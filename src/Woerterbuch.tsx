@@ -1,0 +1,110 @@
+import { useMemo, useState } from 'react'
+import { alleWoerter, type Wort } from './vokabeln'
+
+const einfach = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+// Für die Sortierung: führende Klammern wie „(sich) leihen“ oder „(Groß-)Stadt“ ignorieren
+const sortierText = (de: string) => einfach(de.replace(/^\([^)]*\)\s*/, ''))
+
+const sortiert = [...alleWoerter].sort((a, b) => sortierText(a.de).localeCompare(sortierText(b.de), 'de'))
+
+export default function Woerterbuch({ onZurueck }: { onZurueck: () => void }) {
+  const [suche, setSuche] = useState('')
+  const [offen, setOffen] = useState<string | null>(null)
+
+  const gruppen = useMemo(() => {
+    const q = einfach(suche.trim())
+    const treffer = q
+      ? sortiert.filter((w) => [w.de, w.hil, w.en].some((t) => einfach(t).includes(q)))
+      : sortiert
+    const map = new Map<string, Wort[]>()
+    for (const w of treffer) {
+      const b = sortierText(w.de).charAt(0).toUpperCase() || '#'
+      if (!map.has(b)) map.set(b, [])
+      map.get(b)!.push(w)
+    }
+    return { liste: [...map.entries()], anzahl: treffer.length }
+  }, [suche])
+
+  return (
+    <main className="woerterbuch">
+      <div className="kleben">
+        <div className="leiste">
+          <button className="zurueck" onClick={onZurueck}>
+            ‹ Start
+          </button>
+          <span className="leiste-titel">Wörterbuch</span>
+          <span />
+        </div>
+        <div className="suchfeld">
+          <input
+            type="search"
+            placeholder="Wort suchen (Deutsch oder Hiligaynon)"
+            value={suche}
+            onChange={(e) => setSuche(e.target.value)}
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+        </div>
+        <div className="wb-spalten">
+          <span>Deutsch</span>
+          <span>Hiligaynon</span>
+        </div>
+      </div>
+
+      <p className="wb-anzahl">{suche.trim() ? `${gruppen.anzahl} Treffer` : `${gruppen.anzahl} Wörter`}</p>
+
+      {gruppen.liste.map(([buchstabe, woerter]) => (
+        <section key={buchstabe} className="wb-gruppe">
+          <h2 className="wb-buchstabe">{buchstabe}</h2>
+          <ul className="gruppe">
+            {woerter.map((w) => (
+              <li key={w.id} className={offen === w.id ? 'wb-eintrag offen' : 'wb-eintrag'}>
+                <button className="wb-zeile" onClick={() => setOffen(offen === w.id ? null : w.id)}>
+                  <span className="wb-de">{w.de}</span>
+                  <span className="wb-hil">{w.hil}</span>
+                </button>
+                {offen === w.id && <Eintrag wort={w} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {gruppen.anzahl === 0 && <p className="wb-leer">Nichts gefunden.</p>}
+    </main>
+  )
+}
+
+function Eintrag({ wort }: { wort: Wort }) {
+  return (
+    <div className="wb-details">
+      <p className="wb-en">{wort.en}</p>
+      <p className="wb-meta">
+        {[wort.wortart, wort.thema, `Stufe ${wort.stufe}`].filter(Boolean).join(' · ')}
+      </p>
+      <div className="marken links">
+        {wort.nutzung !== 'alltag' && <span className={`marke ${wort.nutzung}`}>{wort.nutzung}</span>}
+        {wort.vertrauen === 'niedrig' && <span className="marke warnung">unsicher – ungeprüft</span>}
+        {wort.muttersprachler_geprueft && <span className="marke geprueft">✓ geprüft</span>}
+      </div>
+      {wort.stattdessen && (
+        <p className="stattdessen">
+          Im Alltag sagt man eher: <strong>{wort.stattdessen}</strong>
+        </p>
+      )}
+      {wort.beispiel_hil && (
+        <div className="beispiel">
+          <p className="hil">{wort.beispiel_hil}</p>
+          {wort.beispiel_en && <p className="en">{wort.beispiel_en}</p>}
+        </div>
+      )}
+      {wort.notizen && <p className="notiz">{wort.notizen}</p>}
+      {wort.affixe && <p className="wb-klein">Affixe: {wort.affixe}</p>}
+      <p className="wb-klein">
+        Quellen: {wort.quellen.length ? wort.quellen.join(' · ') : 'keine – aus allgemeinem Wissen'}
+      </p>
+    </div>
+  )
+}

@@ -29,28 +29,30 @@ export default function Sicherung() {
   }
 
   return (
-    <section className="sicherung">
-      <h2>Fortschritt</h2>
-      <div className="knopfreihe">
-        <button className="neben" onClick={speichern}>
-          Sichern
-        </button>
-        <button className="neben" onClick={() => eingabe.current?.click()}>
-          Laden
-        </button>
-        <input
-          ref={eingabe}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(e) => laden(e.target.files?.[0])}
-        />
+    <section className="bereich">
+      <h2 className="abschnitt">Lernstand sichern</h2>
+      <div className="gruppe innen">
+        <div className="knopfreihe">
+          <button className="neben" onClick={speichern}>
+            Sichern
+          </button>
+          <button className="neben" onClick={() => eingabe.current?.click()}>
+            Laden
+          </button>
+          <input
+            ref={eingabe}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => laden(e.target.files?.[0])}
+          />
+        </div>
+        {meldung && <p className={meldung.fehler ? 'meldung fehler' : 'meldung'}>{meldung.text}</p>}
+        <p className="hinweis">
+          Sichern erstellt eine Datei mit deinem Lernstand – als Backup oder um ihn auf ein anderes Gerät zu
+          bringen. Beim Laden wird zusammengeführt: Pro Wort gilt der zuletzt geübte Stand.
+        </p>
       </div>
-      {meldung && <p className={meldung.fehler ? 'meldung fehler' : 'meldung'}>{meldung.text}</p>}
-      <p className="hinweis">
-        Sichern erstellt eine Datei mit deinem Lernstand – als Backup oder um ihn auf ein anderes Gerät zu
-        bringen. Beim Laden wird zusammengeführt: Pro Wort gilt der zuletzt geübte Stand.
-      </p>
     </section>
   )
 }

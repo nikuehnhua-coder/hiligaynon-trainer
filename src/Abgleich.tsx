@@ -30,39 +30,43 @@ export default function Abgleich() {
   }
 
   return (
-    <section className="sicherung">
-      <h2>Abgleich zwischen Geräten</h2>
-      {!angemeldet ? (
-        <>
-          <p className="hinweis">
-            Melde dich auf iPhone und Mac mit derselben E-Mail an – dann haben beide automatisch denselben
-            Lernstand.
-          </p>
-          <button className="neben" onClick={anmelden}>
-            Anmelden
-          </button>
-        </>
-      ) : (
-        <>
-          <p className="status-zeile">
-            <span className={`punkt ${punktKlasse(status?.phase)}`} />
-            {statusText(status?.phase, status?.error)}
-          </p>
-          <p className="hinweis">
-            Angemeldet als {nutzer.email ?? nutzer.userId}
-            {lizenz?.type === 'eval' && lizenz.evalDaysLeft !== undefined && ` · Testphase: noch ${lizenz.evalDaysLeft} Tage`}
-            {lizenz?.status === 'expired' && ' · Testphase abgelaufen – Abgleich pausiert'}
-          </p>
-          <div className="knopfreihe">
-            <button className="neben" onClick={jetzt} disabled={beschaeftigt}>
-              {beschaeftigt ? 'Gleicht ab …' : 'Jetzt abgleichen'}
+    <section className="bereich">
+      <h2 className="abschnitt">Abgleich zwischen Geräten</h2>
+      <div className="gruppe innen">
+        {!angemeldet ? (
+          <>
+            <p className="hinweis">
+              Melde dich auf iPhone und Mac mit derselben E-Mail an – dann haben beide automatisch denselben
+              Lernstand.
+            </p>
+            <button className="neben" onClick={anmelden}>
+              Anmelden
             </button>
-            <button className="neben" onClick={() => db.cloud.logout()}>
-              Abmelden
-            </button>
-          </div>
-        </>
-      )}
+          </>
+        ) : (
+          <>
+            <p className="status-zeile">
+              <span className={`punkt ${punktKlasse(status?.phase)}`} />
+              {statusText(status?.phase, status?.error)}
+            </p>
+            <p className="hinweis">
+              Angemeldet als {nutzer.email ?? nutzer.userId}
+              {lizenz?.type === 'eval' &&
+                lizenz.evalDaysLeft !== undefined &&
+                ` · Testphase: noch ${lizenz.evalDaysLeft} Tage`}
+              {lizenz?.status === 'expired' && ' · Testphase abgelaufen – Abgleich pausiert'}
+            </p>
+            <div className="knopfreihe">
+              <button className="neben" onClick={jetzt} disabled={beschaeftigt}>
+                {beschaeftigt ? 'Gleicht ab …' : 'Jetzt abgleichen'}
+              </button>
+              <button className="neben" onClick={() => db.cloud.logout()}>
+                Abmelden
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </section>
   )
 }
@@ -134,7 +138,10 @@ export function AnmeldeDialog() {
   const [werte, setWerte] = useState<Record<string, string>>({})
   if (!ui) return null
 
-  const felder = Object.entries(ui.fields ?? {}) as [string, { type: string; placeholder?: string; label?: string }][]
+  const felder = Object.entries(ui.fields ?? {}) as [
+    string,
+    { type: string; placeholder?: string; label?: string },
+  ][]
 
   function absenden(e: React.FormEvent) {
     e.preventDefault()
@@ -147,7 +154,9 @@ export function AnmeldeDialog() {
     <div className="dialog-hintergrund">
       <form className="dialog" onSubmit={absenden}>
         <h2>{TITEL[ui.type] ?? ui.title}</h2>
-        {ui.type === 'email' && <p className="hinweis">Du bekommst einen Code per E-Mail – kein Passwort nötig.</p>}
+        {ui.type === 'email' && (
+          <p className="hinweis">Du bekommst einen Code per E-Mail – kein Passwort nötig.</p>
+        )}
         {ui.alerts.map((a, i) => (
           <p key={i} className={a.type === 'error' ? 'meldung fehler' : 'meldung'}>
             {alertText(a)}
@@ -163,14 +172,27 @@ export function AnmeldeDialog() {
             inputMode={name === 'otp' ? 'numeric' : undefined}
             autoComplete={name === 'email' ? 'email' : name === 'otp' ? 'one-time-code' : 'off'}
             autoCapitalize="off"
-            placeholder={name === 'email' ? 'deine@email.de' : name === 'otp' ? 'Code aus der E-Mail' : feld.placeholder ?? feld.label}
+            placeholder={
+              name === 'email'
+                ? 'deine@email.de'
+                : name === 'otp'
+                  ? 'Code aus der E-Mail'
+                  : (feld.placeholder ?? feld.label)
+            }
             value={werte[name] ?? ''}
             onChange={(e) => setWerte((w) => ({ ...w, [name]: e.target.value.trim() }))}
           />
         ))}
         <div className="knopfreihe">
           {ui.cancelLabel !== null && ui.type !== 'message-alert' && (
-            <button type="button" className="neben" onClick={() => { setWerte({}); ui.onCancel() }}>
+            <button
+              type="button"
+              className="neben"
+              onClick={() => {
+                setWerte({})
+                ui.onCancel()
+              }}
+            >
               Abbrechen
             </button>
           )}

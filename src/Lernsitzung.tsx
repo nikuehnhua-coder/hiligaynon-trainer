@@ -133,6 +133,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         <button className="zurueck" onClick={onEnde}>
           ‹ Beenden
         </button>
+        <span className="leiste-titel">Lernen</span>
         <span className="geschafft">{geschafft} geschafft</span>
       </div>
       <div className="schalter">

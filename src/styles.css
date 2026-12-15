@@ -91,22 +91,25 @@ body {
 }
 
 .kopf-sonne {
-  width: 104px;
-  height: 52px;
+  width: 112px;
+  height: 56px;
   color: #fcd116;
-  margin-bottom: 8px;
+  display: block;
+  margin-bottom: -1px; /* Scheibe sitzt direkt auf den Großbuchstaben */
 }
 
 .kopf h1 {
   margin: 0;
-  font-size: 2.2rem;
+  font-size: 2.3rem;
+  font-weight: 800;
   color: white;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+  letter-spacing: 0.08em;
+  line-height: 0.76; /* ≈ Höhe der Großbuchstaben, damit die Sonne aufsitzt */
+  padding-left: 0.08em; /* gleicht den Buchstabenabstand am Ende aus */
 }
 
 .unterzeile {
-  margin: 6px 0 0;
+  margin: 14px 0 0;
   color: rgba(255, 255, 255, 0.78);
 }
 
@@ -168,24 +171,121 @@ body {
   line-height: 1.5;
 }
 
-.info {
+/* ---------- Bereiche & Karten (App-Optik) ---------- */
+.heute {
+  box-shadow: 0 1px 2px rgba(15, 82, 87, 0.06), 0 4px 14px rgba(15, 82, 87, 0.06);
+}
+
+.fortschritt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.balken {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--linie);
+  overflow: hidden;
+}
+
+.balken span {
+  display: block;
+  height: 100%;
+  background: var(--sonne);
+  border-radius: 3px;
+}
+
+.bereich {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.abschnitt {
+  margin: 0 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--leise);
+}
+
+.gruppe {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--papier);
+  border: 1px solid var(--linie);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 82, 87, 0.05);
+}
+
+.gruppe.innen {
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.info p {
-  margin: 0;
-}
-
-.einstellung {
+.zeile {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  min-height: 52px;
+  background: none;
+  border: none;
+  color: var(--text);
+  text-align: left;
+  font-size: 1rem;
 }
 
-.einstellung select {
+.zeile + .zeile {
+  border-top: 1px solid var(--linie);
+}
+
+.zeile.tippbar:active {
+  background: var(--sand);
+}
+
+.zeile-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zeile-text small {
+  color: var(--leise);
+  font-size: 0.82rem;
+}
+
+.zeile-symbol {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--meer);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.zeile-symbol svg {
+  width: 22px;
+  height: 22px;
+  fill: #fcd116;
+}
+
+.pfeil {
+  color: var(--leise);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.zeile select {
   font: inherit;
   padding: 6px 10px;
   border-radius: 8px;
@@ -202,22 +302,168 @@ body {
 }
 
 .leiste {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  margin: calc(-1 * (env(safe-area-inset-top) + 16px)) calc(50% - 50vw) 0;
+  padding: calc(env(safe-area-inset-top) + 6px) max(16px, calc(50vw - 254px)) 6px;
+  min-height: calc(env(safe-area-inset-top) + 52px);
+  background: var(--meer);
+  color: white;
+}
+
+.leiste-titel {
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .zurueck {
+  justify-self: start;
   background: none;
   border: none;
-  color: var(--meer);
+  color: white;
   padding: 8px 0;
   font-size: 1rem;
 }
 
 .geschafft {
-  color: var(--leise);
+  justify-self: end;
+  color: rgba(255, 255, 255, 0.78);
   font-size: 0.9rem;
+}
+
+/* ---------- Wörterbuch ---------- */
+.woerterbuch {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kleben {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  margin: calc(-1 * (env(safe-area-inset-top) + 16px)) calc(50% - 50vw) 0;
+  background: var(--meer);
+  box-shadow: 0 2px 10px rgba(15, 30, 32, 0.15);
+}
+
+.kleben .leiste {
+  margin: 0;
+}
+
+.suchfeld {
+  padding: 0 max(16px, calc(50vw - 254px)) 10px;
+}
+
+.suchfeld input {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--text);
+}
+
+.wb-spalten {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px max(32px, calc(50vw - 238px));
+  background: var(--meer-hell);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.wb-anzahl {
+  margin: 0 4px;
+  color: var(--leise);
+  font-size: 0.85rem;
+}
+
+.wb-gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wb-buchstabe {
+  margin: 0 4px;
+  font-size: 0.85rem;
+  color: var(--meer);
+}
+
+.wb-eintrag + .wb-eintrag {
+  border-top: 1px solid var(--linie);
+}
+
+.wb-zeile {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--text);
+}
+
+.wb-zeile:active,
+.wb-eintrag.offen .wb-zeile {
+  background: var(--sand);
+}
+
+.wb-de {
+  flex: 1;
+}
+
+.wb-hil {
+  font-weight: 700;
+  color: var(--meer);
+  text-align: right;
+}
+
+.wb-details {
+  padding: 4px 16px 16px;
+  background: var(--sand);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb-details p {
+  margin: 0;
+}
+
+.wb-en {
+  font-style: italic;
+  color: var(--text);
+}
+
+.wb-meta,
+.wb-klein {
+  color: var(--leise);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.marken.links {
+  justify-content: flex-start;
+}
+
+.marken.links:empty {
+  display: none;
+}
+
+.wb-leer {
+  text-align: center;
+  color: var(--leise);
 }
 
 .karte {
@@ -437,20 +683,6 @@ body {
 }
 
 /* ---------- Sicherung ---------- */
-.sicherung {
-  border-top: 1px solid var(--linie);
-  padding-top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sicherung h2 {
-  margin: 0;
-  font-size: 1rem;
-  color: var(--text);
-}
-
 .knopfreihe {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -668,4 +900,8 @@ body {
 
 .bewertung.gedimmt {
   opacity: 0.55;
+}
+
+.wb-details .beispiel {
+  background: var(--papier);
 }

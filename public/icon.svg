@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="0" fill="#0f5257"/>
-  <circle cx="256" cy="210" r="92" fill="#f2b84b"/>
-  <path d="M0 330 C 90 290, 170 370, 256 330 S 420 290, 512 330 L512 512 L0 512 Z" fill="#1b7a7f"/>
-  <path d="M0 395 C 90 355, 170 435, 256 395 S 420 355, 512 395 L512 512 L0 512 Z" fill="#f7f2e8"/>
-  <text x="256" y="482" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="74" text-anchor="middle" fill="#0f5257">HIL</text>
+  <rect width="512" height="512" fill="#0f5257"/>
+  <g transform="translate(0.0 0.0) scale(1.0)"><path d="M334.0 279.0 L456.0 268.0 L334.0 257.0 Z M330.6 292.0 L420.3 302.9 L334.0 276.4 Z M334.0 259.6 L420.3 233.1 L330.6 244.0 Z M318.9 220.6 L397.4 126.6 L303.4 205.1 Z M325.8 232.2 L396.9 176.5 L317.1 218.8 Z M305.2 206.9 L347.5 127.1 L291.8 198.2 Z M267.0 190.0 L256.0 68.0 L245.0 190.0 Z M280.0 193.4 L290.9 103.7 L264.4 190.0 Z M247.6 190.0 L221.1 103.7 L232.0 193.4 Z M208.6 205.1 L114.6 126.6 L193.1 220.6 Z M220.2 198.2 L164.5 127.1 L206.8 206.9 Z M194.9 218.8 L115.1 176.5 L186.2 232.2 Z M178.0 257.0 L56.0 268.0 L178.0 279.0 Z M181.4 244.0 L91.7 233.1 L178.0 259.6 Z M178.0 276.4 L91.7 302.9 L181.4 292.0 Z" fill="#fcd116"/>
+  <circle cx="256" cy="268" r="66" fill="#fcd116"/></g>
+  <path d="M0 272 C 90 242, 170 302, 256 272 S 420 242, 512 272 L512 512 L0 512 Z" fill="#1b7a7f"/>
+  <path d="M0 308 C 90 280, 170 336, 256 308 S 420 280, 512 308 L512 512 L0 512 Z" fill="#f7f2e8"/>
+  <text x="256" y="478" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="800" font-size="168" letter-spacing="6" text-anchor="middle" fill="#0f5257">HIL</text>
 </svg>

@@ -40,17 +40,32 @@ async function neueHeuteGelernt(): Promise<number> {
   return db.lernlog.where('zeit').aboveOrEqual(seit).filter((w) => w.warNeu).count()
 }
 
-/** Neue Karten in Lernreihenfolge. Die Gegenrichtung (Deutsch → Hiligaynon) wird erst
- *  freigeschaltet, wenn das Wort an einem früheren Tag schon einmal gelernt wurde. */
-async function neueKandidaten(): Promise<Lernkarte[]> {
+/** Welche Richtung(en) gerade geübt werden – jederzeit in der Lernsitzung umschaltbar. */
+export type RichtungsWahl = 'beide' | Richtung
+export const STANDARD_RICHTUNG: RichtungsWahl = 'beide'
+
+const passt = (r: Richtung, wahl: RichtungsWahl) => wahl === 'beide' || wahl === r
+
+/** Neue Karten in Lernreihenfolge. Bei "beide" wird die Gegenrichtung (Deutsch → Hiligaynon) erst
+ *  freigeschaltet, wenn das Wort an einem früheren Tag schon einmal gelernt wurde. Wer ausdrücklich
+ *  nur Deutsch → Hiligaynon übt, bekommt alle Wörter (bereits bekannte zuerst). */
+async function neueKandidaten(wahl: RichtungsWahl): Promise<Lernkarte[]> {
   const vorhanden = new Map((await db.karten.toArray()).map((k) => [k.id, k]))
   const heute = beginnLerntag()
+
+  if (wahl === 'de-hil') {
+    const offen = alleWoerter.filter((w) => !vorhanden.has(karteId(w.id, 'de-hil')))
+    const bekannt = offen.filter((w) => vorhanden.has(karteId(w.id, 'hil-de')))
+    const unbekannt = offen.filter((w) => !vorhanden.has(karteId(w.id, 'hil-de')))
+    return [...bekannt, ...unbekannt].map((wort) => ({ wort, richtung: 'de-hil', karte: null }))
+  }
+
   const gegenrichtung: Lernkarte[] = []
   const erstrichtung: Lernkarte[] = []
   for (const wort of alleWoerter) {
     const hin = vorhanden.get(karteId(wort.id, 'hil-de'))
     if (!hin) erstrichtung.push({ wort, richtung: 'hil-de', karte: null })
-    else if (!vorhanden.has(karteId(wort.id, 'de-hil')) && hin.erstelltAm < heute)
+    else if (wahl === 'beide' && !vorhanden.has(karteId(wort.id, 'de-hil')) && hin.erstelltAm < heute)
       gegenrichtung.push({ wort, richtung: 'de-hil', karte: null })
   }
   // abwechselnd mischen, damit jeden Tag sowohl neue Wörter als auch die Gegenrichtung drankommen
@@ -67,12 +82,12 @@ function zuLernkarte(k: Karte): Lernkarte | null {
   return wort ? { wort, richtung: k.richtung, karte: k } : null
 }
 
-export async function naechsteKarte(letzteId?: string): Promise<Lernkarte | null> {
+export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Promise<Lernkarte | null> {
   const jetzt = Date.now()
 
   // 1. Fällige Karten (die gerade gezeigte nur, wenn sonst nichts da ist)
   const faellig = (await db.karten.where('faellig').belowOrEqual(jetzt).sortBy('faellig')).filter(
-    (k) => alleWoerter.some((w) => w.id === k.wortId),
+    (k) => passt(k.richtung, wahl) && alleWoerter.some((w) => w.id === k.wortId),
   )
   const andere = faellig.find((k) => k.id !== letzteId)
   if (andere) return zuLernkarte(andere)
@@ -80,7 +95,7 @@ export async function naechsteKarte(letzteId?: string): Promise<Lernkarte | null
   // 2. Neue Karten, solange das Tageslimit nicht erreicht ist
   const limit = await holeEinstellung('neueProTag', STANDARD_NEUE_PRO_TAG)
   if ((await neueHeuteGelernt()) < limit) {
-    const neu = (await neueKandidaten())[0]
+    const neu = (await neueKandidaten(wahl))[0]
     if (neu) return neu
   }
 
@@ -88,7 +103,7 @@ export async function naechsteKarte(letzteId?: string): Promise<Lernkarte | null
 
   // 3. Karten, die gerade gelernt werden und bald fällig sind, schon jetzt zeigen
   const bald = (await db.karten.where('faellig').belowOrEqual(jetzt + VORAUS_LERNEN_MS).sortBy('faellig')).find(
-    (k) => k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning,
+    (k) => passt(k.richtung, wahl) && (k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning),
   )
   return bald ? zuLernkarte(bald) : null
 }
@@ -101,17 +116,18 @@ export interface Ueberblick {
   naechsteFaelligkeit: number | null
 }
 
-export async function ueberblick(): Promise<Ueberblick> {
+export async function ueberblick(wahl: RichtungsWahl): Promise<Ueberblick> {
   const jetzt = Date.now()
-  const karten = await db.karten.toArray()
+  const alle = await db.karten.toArray()
+  const karten = alle.filter((k) => passt(k.richtung, wahl))
   const limit = await holeEinstellung('neueProTag', STANDARD_NEUE_PRO_TAG)
   const neuUebrig = Math.max(0, limit - (await neueHeuteGelernt()))
-  const kandidaten = (await neueKandidaten()).length
+  const kandidaten = (await neueKandidaten(wahl)).length
   const spaeter = karten.filter((k) => k.faellig > jetzt).map((k) => k.faellig)
   return {
     faelligJetzt: karten.filter((k) => k.faellig <= jetzt).length,
     neuVerfuegbar: Math.min(neuUebrig, kandidaten),
-    gelernteWoerter: new Set(karten.map((k) => k.wortId)).size,
+    gelernteWoerter: new Set(alle.map((k) => k.wortId)).size,
     woerterGesamt: alleWoerter.length,
     naechsteFaelligkeit: spaeter.length ? Math.min(...spaeter) : null,
   }

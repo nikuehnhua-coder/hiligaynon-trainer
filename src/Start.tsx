@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
-import { STANDARD_NEUE_PRO_TAG, ueberblick } from './lernen'
+import { STANDARD_NEUE_PRO_TAG, STANDARD_RICHTUNG, ueberblick, type RichtungsWahl } from './lernen'
 import Sicherung from './Sicherung'
 import Abgleich from './Abgleich'
 
@@ -19,7 +19,7 @@ export default function Start({ onLernen }: { onLernen: () => void }) {
   // Hängt von beiden Tabellen ab, damit sich die Zahlen nach jeder Bewertung aktualisieren.
   const u = useLiveQuery(async () => {
     await db.lernlog.count()
-    return ueberblick()
+    return ueberblick(await holeEinstellung<RichtungsWahl>('richtung', STANDARD_RICHTUNG))
   })
   const neueProTag = useLiveQuery(() => holeEinstellung('neueProTag', STANDARD_NEUE_PRO_TAG))
 

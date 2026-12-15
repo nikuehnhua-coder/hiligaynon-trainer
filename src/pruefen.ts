@@ -1,0 +1,98 @@
+// Prüft eingetippte Antworten tolerant: Groß/klein, Akzente, Bindestriche, Leerzeichen und
+// Satzzeichen zählen nicht. "Fast richtig" bei vertauschten Vokalen e/i bzw. o/u (im Hiligaynon
+// oft austauschbar) und bei kleinen Tippfehlern.
+import type { Richtung } from './db'
+import type { Wort } from './vokabeln'
+
+export type Ergebnis = 'richtig' | 'fast' | 'falsch'
+
+export interface Pruefung {
+  ergebnis: Ergebnis
+  grund?: string
+}
+
+const ARTIKEL = /^(der|die|das|ein|eine|to|the|a|an)\s+/
+
+/** Kleinbuchstaben, ohne Akzente, ohne Bindestriche/Leerzeichen/Satzzeichen. */
+export function normal(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') // Akzente und Umlaut-Punkte
+    .replace(/ß/g, 'ss')
+    .trim()
+    .replace(ARTIKEL, '')
+    .replace(/[^a-z0-9ñ]/g, '')
+}
+
+const vokaleGleich = (s: string) => s.replace(/i/g, 'e').replace(/u/g, 'o')
+
+/** Alle akzeptierten Schreibweisen: "Huhn; Hähnchen" → ["Huhn", "Hähnchen"],
+ *  "(gekochter) Reis" → ["gekochter Reis", "Reis"]. */
+export function varianten(text: string): string[] {
+  const teile = text
+    .split(/[;,/]/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+  const ergebnis = new Set<string>()
+  for (const t of teile) {
+    ergebnis.add(t.replace(/[()]/g, ''))
+    ergebnis.add(t.replace(/\([^)]*\)/g, '').trim())
+  }
+  return [...ergebnis].filter(Boolean)
+}
+
+function abstand(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+  return d[a.length][b.length]
+}
+
+const erlaubteTippfehler = (laenge: number) => (laenge >= 9 ? 2 : laenge >= 4 ? 1 : 0)
+
+/** Was als Antwort akzeptiert wird: Hiligaynon → Deutsch nimmt auch die englische Bedeutung. */
+export function loesungen(wort: Wort, richtung: Richtung): string[] {
+  return richtung === 'de-hil' ? varianten(wort.hil) : [...varianten(wort.de), ...varianten(wort.en)]
+}
+
+export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefung {
+  const e = normal(eingabe)
+  if (!e) return { ergebnis: 'falsch' }
+  const ziele = loesungen(wort, richtung).map(normal).filter(Boolean)
+
+  if (ziele.includes(e)) return { ergebnis: 'richtig' }
+  if (richtung === 'de-hil' && ziele.some((z) => vokaleGleich(z) === vokaleGleich(e)))
+    return { ergebnis: 'fast', grund: 'e/i oder o/u vertauscht' }
+  if (ziele.some((z) => abstand(z, e) <= erlaubteTippfehler(z.length)))
+    return { ergebnis: 'fast', grund: 'kleiner Tippfehler' }
+  return { ergebnis: 'falsch' }
+}
+
+// ---------- Multiple Choice ----------
+
+const antwortText = (w: Wort, richtung: Richtung) => (richtung === 'de-hil' ? w.hil : w.de)
+
+/** Vier Antworten: die richtige plus drei Ablenker – bevorzugt aus demselben Thema bzw. derselben Wortart. */
+export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: string; text: string }[] {
+  const richtig = antwortText(wort, richtung)
+  const gesehen = new Set([normal(richtig)])
+  const mischen = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1])
+  const andere = alle.filter((w) => w.id !== wort.id)
+  const sortiert = [
+    ...mischen(andere.filter((w) => w.thema === wort.thema)),
+    ...mischen(andere.filter((w) => w.thema !== wort.thema && w.wortart === wort.wortart)),
+    ...mischen(andere.filter((w) => w.thema !== wort.thema && w.wortart !== wort.wortart)),
+  ]
+  const ablenker: { id: string; text: string }[] = []
+  for (const w of sortiert) {
+    const t = antwortText(w, richtung)
+    if (gesehen.has(normal(t))) continue
+    gesehen.add(normal(t))
+    ablenker.push({ id: w.id, text: t })
+    if (ablenker.length === 3) break
+  }
+  return mischen([{ id: wort.id, text: richtig }, ...ablenker])
+}

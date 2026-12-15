@@ -182,7 +182,7 @@ button {
   min-height: 320px;
 }
 
-.karte:not(.offen) {
+.karte.tippbar:not(.offen) {
   cursor: pointer;
 }
 
@@ -506,4 +506,116 @@ button {
 
 .dialog .knopfreihe {
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+/* ---------- Lernmodus & Richtung ---------- */
+.schalter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.segmente {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--linie);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.segmente button {
+  border: none;
+  background: none;
+  border-radius: 8px;
+  padding: 7px 4px;
+  font-size: 0.85rem;
+  color: var(--leise);
+}
+
+.segmente button.aktiv {
+  background: var(--papier);
+  color: var(--meer);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.optionen {
+  display: grid;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid var(--linie);
+  background: var(--papier);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.option.hil {
+  color: var(--meer);
+  font-weight: 600;
+}
+
+.option:active {
+  background: var(--sand);
+}
+
+.nummer {
+  font-size: 0.75rem;
+  color: var(--leise);
+  border: 1px solid var(--linie);
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 400;
+}
+
+.tippen {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.tippen .haupt {
+  width: auto;
+  padding: 12px 18px;
+}
+
+.tippen .haupt:disabled {
+  opacity: 0.5;
+}
+
+.rueckmeldung {
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.rueckmeldung.richtig { background: #d1fae5; color: #065f46; }
+.rueckmeldung.fast { background: #fde7c7; color: #8a4b00; }
+.rueckmeldung.falsch { background: #fde2d8; color: #9a3412; }
+
+.bewertung.vorschlag {
+  outline: 3px solid var(--sonne);
+  outline-offset: 2px;
+}
+
+.bewertung.gedimmt {
+  opacity: 0.55;
 }

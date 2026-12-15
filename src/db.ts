@@ -27,6 +27,17 @@ export interface Wiederholung {
   fsrsLog: DefaultSchedulerRevlog
 }
 
+/** Eine abgeschlossene Lektion (für Punkte, Serie und Statistik). */
+export interface LektionsEintrag {
+  id: string // `${lektionId}|${zeit}`
+  lektionId: string
+  zeit: number
+  xp: number
+  fehler: number
+  aufgaben: number
+  neueWoerter: number
+}
+
 export interface Einstellung {
   schluessel: string
   wert: unknown
@@ -36,6 +47,7 @@ export const db = new Dexie('hiligaynon-trainer', { addons: [dexieCloud] }) as D
   karten: EntityTable<Karte, 'id'>
   lernlog: EntityTable<Wiederholung, 'id'>
   einstellungen: EntityTable<Einstellung, 'schluessel'>
+  lektionslog: EntityTable<LektionsEintrag, 'id'>
 }
 
 db.version(1).stores({
@@ -56,6 +68,8 @@ db.version(2)
   })
 
 db.version(3).stores({ wiederholungen: null })
+
+db.version(4).stores({ lektionslog: 'id, zeit' })
 
 db.cloud.configure({
   databaseUrl: SYNC_URL,

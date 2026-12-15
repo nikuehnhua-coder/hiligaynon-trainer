@@ -8,7 +8,7 @@ const sortierText = (de: string) => einfach(de.replace(/^\([^)]*\)\s*/, ''))
 
 const sortiert = [...alleWoerter].sort((a, b) => sortierText(a.de).localeCompare(sortierText(b.de), 'de'))
 
-export default function Woerterbuch({ onZurueck }: { onZurueck: () => void }) {
+export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
   const [suche, setSuche] = useState('')
   const [offen, setOffen] = useState<string | null>(null)
 
@@ -30,9 +30,13 @@ export default function Woerterbuch({ onZurueck }: { onZurueck: () => void }) {
     <main className="woerterbuch">
       <div className="kleben">
         <div className="leiste">
-          <button className="zurueck" onClick={onZurueck}>
-            ‹ Start
-          </button>
+          {onZurueck ? (
+            <button className="zurueck" onClick={onZurueck}>
+              ‹ Start
+            </button>
+          ) : (
+            <span />
+          )}
           <span className="leiste-titel">Wörterbuch</span>
           <span />
         </div>

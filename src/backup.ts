@@ -1,4 +1,4 @@
-import { db, wiederholungId, type Einstellung, type Karte, type Wiederholung } from './db'
+import { db, wiederholungId, type Einstellung, type Karte, type LektionsEintrag, type Wiederholung } from './db'
 
 // Sicherungsdatei: enthält den kompletten Lernfortschritt. Beim Laden wird zusammengeführt,
 // nicht überschrieben – pro Karte gewinnt die zuletzt geübte Version.
@@ -10,6 +10,7 @@ interface BackupDatei {
   karten: Karte[]
   wiederholungen: Omit<Wiederholung, 'id'>[]
   einstellungen: Einstellung[]
+  lektionen?: LektionsEintrag[] // ab App-Version mit Lernpfad
 }
 
 const DATUMSFELDER = new Set(['dueAt', 'lastReviewAt', 'reviewTime'])
@@ -22,6 +23,7 @@ export async function backupDatei(): Promise<File> {
     karten: await db.karten.toArray(),
     wiederholungen: (await db.lernlog.toArray()).map(({ id: _id, ...rest }) => rest),
     einstellungen: await db.einstellungen.toArray(),
+    lektionen: await db.lektionslog.toArray(),
   }
   const tag = new Date().toISOString().slice(0, 10)
   return new File([JSON.stringify(inhalt)], `hiligaynon-fortschritt-${tag}.json`, { type: 'application/json' })
@@ -76,7 +78,7 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
   }
 
   const ergebnis: LadeErgebnis = { kartenNeu: 0, kartenAktualisiert: 0, wiederholungenNeu: 0 }
-  await db.transaction('rw', db.karten, db.lernlog, db.einstellungen, async () => {
+  await db.transaction('rw', [db.karten, db.lernlog, db.einstellungen, db.lektionslog], async () => {
     for (const roh of inhalt.karten) {
       const k = ohneSyncFelder(roh)
       const lokal = await db.karten.get(k.id)
@@ -95,6 +97,10 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
         await db.lernlog.put({ ...w, id: wiederholungId(w.karteId, w.zeit) })
         ergebnis.wiederholungenNeu++
       }
+    }
+    for (const roh of inhalt.lektionen ?? []) {
+      const l = ohneSyncFelder(roh)
+      if (!(await db.lektionslog.get(l.id))) await db.lektionslog.put(l)
     }
     for (const e of inhalt.einstellungen ?? []) {
       if (!(await db.einstellungen.get(e.schluessel))) await db.einstellungen.put(ohneSyncFelder(e))

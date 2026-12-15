@@ -133,7 +133,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         <button className="zurueck" onClick={onEnde}>
           ‹ Beenden
         </button>
-        <span className="leiste-titel">Lernen</span>
+        <span className="leiste-titel">Wiederholen</span>
         <span className="geschafft">{geschafft} geschafft</span>
       </div>
       <div className="schalter">
@@ -151,7 +151,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
           <p className="ende-gross">Salamat!</p>
           <p>
             {geschafft > 0 ? `${geschafft} Karten geschafft. ` : ''}
-            {wahl === 'beide' ? 'Für jetzt ist alles erledigt.' : 'In dieser Richtung ist gerade nichts fällig.'}
+            {wahl === 'beide' ? 'Alles wiederholt – weiter geht es im Lernpfad.' : 'In dieser Richtung ist gerade nichts fällig.'}
           </p>
           <button className="haupt" onClick={onEnde}>
             Zurück

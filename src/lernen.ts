@@ -1,5 +1,5 @@
 import { DefaultScheduler, Rating, State, type Grade } from 'ts-fsrs'
-import { db, karteId, wiederholungId, holeEinstellung, type Karte, type Richtung } from './db'
+import { db, karteId, wiederholungId, type Karte, type Richtung } from './db'
 import { alleWoerter, type Wort } from './vokabeln'
 
 // FSRS über ts-fsrs. Neue Wörter kommen in derselben Sitzung nach 1 und 10 Minuten wieder.
@@ -13,7 +13,16 @@ const schedulerPromise = DefaultScheduler({
   maximumInterval: 365 * 3,
 })
 
-export const STANDARD_NEUE_PRO_TAG = 10
+// Nach einer Lektion ist die Kurzzeit-Lernphase schon erledigt: die Wörter gehen direkt in die
+// Wiederholung (bei „gut“ nach etwa 2 Tagen, mit Fehlern nach etwa 1 Tag).
+const lektionsSchedulerPromise = DefaultScheduler({
+  desiredRetention: 0.9,
+  enableFuzz: true,
+  enableShortTerm: false,
+  allowModelOverride: false,
+  maximumInterval: 365 * 3,
+})
+
 const VORAUS_LERNEN_MS = 20 * 60 * 1000 // Lernkarten bis zu 20 Min. früher zeigen, statt zu warten
 const TAGESWECHSEL_STUNDE = 4 // ein Lerntag beginnt um 4 Uhr morgens
 
@@ -35,47 +44,11 @@ export interface Vorschau {
   abstandMs: number
 }
 
-async function neueHeuteGelernt(): Promise<number> {
-  const seit = beginnLerntag()
-  return db.lernlog.where('zeit').aboveOrEqual(seit).filter((w) => w.warNeu).count()
-}
-
 /** Welche Richtung(en) gerade geübt werden – jederzeit in der Lernsitzung umschaltbar. */
 export type RichtungsWahl = 'beide' | Richtung
 export const STANDARD_RICHTUNG: RichtungsWahl = 'beide'
 
 const passt = (r: Richtung, wahl: RichtungsWahl) => wahl === 'beide' || wahl === r
-
-/** Neue Karten in Lernreihenfolge. Bei "beide" wird die Gegenrichtung (Deutsch → Hiligaynon) erst
- *  freigeschaltet, wenn das Wort an einem früheren Tag schon einmal gelernt wurde. Wer ausdrücklich
- *  nur Deutsch → Hiligaynon übt, bekommt alle Wörter (bereits bekannte zuerst). */
-async function neueKandidaten(wahl: RichtungsWahl): Promise<Lernkarte[]> {
-  const vorhanden = new Map((await db.karten.toArray()).map((k) => [k.id, k]))
-  const heute = beginnLerntag()
-
-  if (wahl === 'de-hil') {
-    const offen = alleWoerter.filter((w) => !vorhanden.has(karteId(w.id, 'de-hil')))
-    const bekannt = offen.filter((w) => vorhanden.has(karteId(w.id, 'hil-de')))
-    const unbekannt = offen.filter((w) => !vorhanden.has(karteId(w.id, 'hil-de')))
-    return [...bekannt, ...unbekannt].map((wort) => ({ wort, richtung: 'de-hil', karte: null }))
-  }
-
-  const gegenrichtung: Lernkarte[] = []
-  const erstrichtung: Lernkarte[] = []
-  for (const wort of alleWoerter) {
-    const hin = vorhanden.get(karteId(wort.id, 'hil-de'))
-    if (!hin) erstrichtung.push({ wort, richtung: 'hil-de', karte: null })
-    else if (wahl === 'beide' && !vorhanden.has(karteId(wort.id, 'de-hil')) && hin.erstelltAm < heute)
-      gegenrichtung.push({ wort, richtung: 'de-hil', karte: null })
-  }
-  // abwechselnd mischen, damit jeden Tag sowohl neue Wörter als auch die Gegenrichtung drankommen
-  const gemischt: Lernkarte[] = []
-  for (let i = 0; i < Math.max(gegenrichtung.length, erstrichtung.length); i++) {
-    if (erstrichtung[i]) gemischt.push(erstrichtung[i])
-    if (gegenrichtung[i]) gemischt.push(gegenrichtung[i])
-  }
-  return gemischt
-}
 
 function zuLernkarte(k: Karte): Lernkarte | null {
   const wort = alleWoerter.find((w) => w.id === k.wortId)
@@ -92,12 +65,7 @@ export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Pro
   const andere = faellig.find((k) => k.id !== letzteId)
   if (andere) return zuLernkarte(andere)
 
-  // 2. Neue Karten, solange das Tageslimit nicht erreicht ist
-  const limit = await holeEinstellung('neueProTag', STANDARD_NEUE_PRO_TAG)
-  if ((await neueHeuteGelernt()) < limit) {
-    const neu = (await neueKandidaten(wahl))[0]
-    if (neu) return neu
-  }
+  // (Neue Wörter kommen über die Lektionen im Lernpfad, nicht hier.)
 
   if (faellig[0]) return zuLernkarte(faellig[0])
 
@@ -120,17 +88,50 @@ export async function ueberblick(wahl: RichtungsWahl): Promise<Ueberblick> {
   const jetzt = Date.now()
   const alle = await db.karten.toArray()
   const karten = alle.filter((k) => passt(k.richtung, wahl))
-  const limit = await holeEinstellung('neueProTag', STANDARD_NEUE_PRO_TAG)
-  const neuUebrig = Math.max(0, limit - (await neueHeuteGelernt()))
-  const kandidaten = (await neueKandidaten(wahl)).length
   const spaeter = karten.filter((k) => k.faellig > jetzt).map((k) => k.faellig)
   return {
     faelligJetzt: karten.filter((k) => k.faellig <= jetzt).length,
-    neuVerfuegbar: Math.min(neuUebrig, kandidaten),
+    neuVerfuegbar: 0,
     gelernteWoerter: new Set(alle.map((k) => k.wortId)).size,
     woerterGesamt: alleWoerter.length,
     naechsteFaelligkeit: spaeter.length ? Math.min(...spaeter) : null,
   }
+}
+
+/** Schließt die Wörter einer Lektion ab: neue Wörter bekommen Karten in beiden Richtungen. */
+export async function lektionsWoerterSpeichern(woerter: Wort[], fehlerProWort: Map<string, number>) {
+  const s = await lektionsSchedulerPromise
+  const jetzt = new Date()
+  const vorhanden = new Set((await db.karten.toArray()).map((k) => k.id))
+  await db.transaction('rw', db.karten, db.lernlog, async () => {
+    for (const wort of woerter) {
+      const bewertung: Grade = (fehlerProWort.get(wort.id) ?? 0) > 0 ? Rating.Hard : Rating.Good
+      for (const richtung of ['hil-de', 'de-hil'] as Richtung[]) {
+        const id = karteId(wort.id, richtung)
+        if (vorhanden.has(id)) continue
+        const { card, revlog } = s.review({ card: s.newCard({ now: jetzt }), grade: bewertung, now: jetzt })
+        await db.karten.put({
+          id,
+          wortId: wort.id,
+          richtung,
+          fsrs: card,
+          faellig: new Date(card.dueAt).getTime(),
+          erstelltAm: jetzt.getTime(),
+        })
+        await db.lernlog.put({
+          id: wiederholungId(id, jetzt.getTime()),
+          karteId: id,
+          wortId: wort.id,
+          richtung,
+          bewertung,
+          warNeu: true,
+          zeit: jetzt.getTime(),
+          fsrsLog: revlog,
+        })
+      }
+    }
+  })
+  navigator.storage?.persist?.().catch(() => {})
 }
 
 export async function vorschau(lk: Lernkarte): Promise<Vorschau[]> {

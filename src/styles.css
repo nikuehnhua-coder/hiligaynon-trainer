@@ -1,0 +1,387 @@
+:root {
+  --meer: #0f5257;
+  --meer-hell: #1b7a7f;
+  --sand: #f7f2e8;
+  --papier: #fffdf8;
+  --sonne: #f2b84b;
+  --text: #1f2a2b;
+  --leise: #6b7676;
+  --linie: #e4dccb;
+  --nochmal: #c2410c;
+  --schwer: #b7791f;
+  --gut: #0f766e;
+  --leicht: #2563eb;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text);
+  background: var(--sand);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  max-width: 540px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Start ---------- */
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kopf h1 {
+  margin: 12px 0 0;
+  font-size: 2.2rem;
+  color: var(--meer);
+  letter-spacing: -0.02em;
+}
+
+.unterzeile {
+  margin: 4px 0 0;
+  color: var(--leise);
+}
+
+.heute {
+  background: var(--papier);
+  border: 1px solid var(--linie);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.zahlen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.zahlen > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.zahl {
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--meer);
+  line-height: 1;
+}
+
+.zahl.neu {
+  color: var(--schwer);
+}
+
+.label {
+  color: var(--leise);
+  margin-top: 4px;
+}
+
+.haupt {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  background: var(--meer);
+  color: white;
+}
+
+.haupt:active {
+  background: var(--meer-hell);
+}
+
+.fertig {
+  margin: 0;
+  color: var(--leise);
+  line-height: 1.5;
+}
+
+.info {
+  color: var(--leise);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.info p {
+  margin: 0;
+}
+
+.einstellung {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.einstellung select {
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--linie);
+  background: var(--papier);
+}
+
+/* ---------- Lernen ---------- */
+.lernen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.leiste {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.zurueck {
+  background: none;
+  border: none;
+  color: var(--meer);
+  padding: 8px 0;
+  font-size: 1rem;
+}
+
+.geschafft {
+  color: var(--leise);
+  font-size: 0.9rem;
+}
+
+.karte {
+  flex: 1;
+  background: var(--papier);
+  border: 1px solid var(--linie);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 320px;
+}
+
+.karte:not(.offen) {
+  cursor: pointer;
+}
+
+.karte-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--leise);
+  font-size: 0.85rem;
+}
+
+.vorne,
+.hinten {
+  text-align: center;
+}
+
+.vorne {
+  padding-top: 24px;
+}
+
+.karte.offen .vorne {
+  padding-top: 0;
+}
+
+.hinten {
+  border-top: 1px dashed var(--linie);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wort {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.wort.hil {
+  color: var(--meer);
+  font-size: 2.3rem;
+}
+
+.en {
+  margin: 4px 0 0;
+  color: var(--leise);
+  font-style: italic;
+}
+
+.thema {
+  margin: 12px 0 0;
+  color: var(--leise);
+  font-size: 0.85rem;
+}
+
+.marken {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.marke {
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--linie);
+  color: var(--text);
+}
+
+.marke.neu {
+  background: var(--sonne);
+}
+
+.marke.warnung,
+.marke.veraltet,
+.marke.ersetzt {
+  background: #fde7c7;
+  color: #8a4b00;
+}
+
+.marke.geprueft {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.stattdessen {
+  margin: 0;
+}
+
+.beispiel {
+  background: var(--sand);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.beispiel p {
+  margin: 0;
+}
+
+.beispiel .hil {
+  color: var(--meer);
+  font-weight: 600;
+}
+
+.notiz {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--leise);
+  line-height: 1.45;
+}
+
+.details {
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--leise);
+}
+
+.details summary {
+  cursor: pointer;
+  text-align: center;
+}
+
+.details dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 10px 0 0;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.details ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.steuerung {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom) + 8px);
+}
+
+.bewertungen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.bewertung {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 4px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+
+.bewertung small {
+  font-weight: 400;
+  opacity: 0.85;
+  font-size: 0.75rem;
+}
+
+.bewertung:disabled {
+  opacity: 0.6;
+}
+
+.bewertung.nochmal { background: var(--nochmal); }
+.bewertung.schwer { background: var(--schwer); }
+.bewertung.gut { background: var(--gut); }
+.bewertung.leicht { background: var(--leicht); }
+
+.ende {
+  margin: auto 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ende-gross {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--meer);
+  margin: 0;
+}
+
+.ende p {
+  margin: 0;
+  color: var(--leise);
+}

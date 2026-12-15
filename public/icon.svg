@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#0f5257"/>
+  <circle cx="256" cy="210" r="92" fill="#f2b84b"/>
+  <path d="M0 330 C 90 290, 170 370, 256 330 S 420 290, 512 330 L512 512 L0 512 Z" fill="#1b7a7f"/>
+  <path d="M0 395 C 90 355, 170 435, 256 395 S 420 355, 512 395 L512 512 L0 512 Z" fill="#f7f2e8"/>
+  <text x="256" y="482" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="74" text-anchor="middle" fill="#0f5257">HIL</text>
+</svg>

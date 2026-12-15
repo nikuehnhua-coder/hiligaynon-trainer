@@ -1,0 +1,29 @@
+# Quellen und Lizenzen der Vokabeldaten
+
+Jeder Eintrag nennt im Feld `quellen` genau, woher er stammt.
+
+## Motus, *Hiligaynon Dictionary* (1971)
+
+Cecile L. Motus: *Hiligaynon Dictionary*. PALI Language Texts: Philippines.
+University of Hawaiʻi Press, Honolulu 1971. Open-Access-Ausgabe (Humanities Open Book Program),
+lizenziert unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+<https://scholarspace.manoa.hawaii.edu/handle/10125/62877>
+
+Übernommen wurden englische Bedeutungen, Affixangaben, Betonung und Beispielsätze
+(in der Schreibweise von 1971, z. B. *u* statt *o*, Akzente für die Betonung).
+
+## Wiktionary
+
+English Wiktionary, Hiligaynon-Einträge, abgerufen am 15.12.2026.
+Lizenz: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## Lizenz dieser Daten
+
+Die Dateien in `data/` sind aus den oben genannten Quellen abgeleitet. Deutsche Übersetzungen,
+Themen und Notizen sind eigene Ergänzungen. Die Daten werden nicht kommerziell und unter
+denselben Bedingungen (CC BY-NC-SA 4.0) weitergegeben.
+
+## Wichtig
+
+Beide Wörterbücher sagen nichts darüber aus, ob ein Wort **heute** in Iloilo/Bacolod im Alltag
+benutzt wird. `muttersprachler_geprueft: false` heißt: noch nicht von einem Muttersprachler bestätigt.

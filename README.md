@@ -17,3 +17,12 @@ bestehende Datei eintragen oder eine neue Datei anlegen. Prüfen mit:
 ```bash
 npm run check-data
 ```
+
+Die Dateien werden nach Namen sortiert geladen (`stufe1-1-…` vor `stufe1-2-…`); in dieser
+Reihenfolge kommen neue Wörter beim Lernen dran.
+
+## Quellen und Lizenz der Daten
+
+Die Vokabeln stammen aus Motus, *Hiligaynon Dictionary* (1971, CC BY-NC-SA 4.0) und Wiktionary
+(CC BY-SA 4.0). Details siehe [`data/QUELLEN.md`](data/QUELLEN.md). Die Daten in `data/` stehen
+unter CC BY-NC-SA 4.0 (nicht kommerziell).

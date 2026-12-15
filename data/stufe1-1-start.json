@@ -60,12 +60,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 178: „ma’áyu“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/maayo (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Wurzel 'ayo' + ma- ist eine Annahme, nicht aus der Quelle."
+    "notizen": "Bei Motus (1971): ma’áyu – well, good, fine. Wurzel 'ayo' + ma- ist eine Annahme, nicht aus der Quelle."
   },
   {
     "id": "salamat",
@@ -81,11 +82,13 @@
     "stufe": 1,
     "nutzung": "alltag",
     "stattdessen": null,
-    "quellen": [],
-    "vertrauen": "niedrig",
+    "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 236: „salámat“ (CC BY-NC-SA 4.0)"
+    ],
+    "vertrauen": "mittel",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Wiktionary hat keinen Hiligaynon-Abschnitt. Eintrag aus allgemeinem Wissen – bitte prüfen (Motus 1971)."
+    "notizen": "Bei Motus (1971): salámat – thank you. Bei Wiktionary kein Hiligaynon-Eintrag."
   },
   {
     "id": "palihog",
@@ -101,11 +104,13 @@
     "stufe": 1,
     "nutzung": "alltag",
     "stattdessen": null,
-    "quellen": [],
-    "vertrauen": "niedrig",
+    "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 201: „palíhug“ (CC BY-NC-SA 4.0)"
+    ],
+    "vertrauen": "mittel",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Wiktionary hat keinen Hiligaynon-Abschnitt. Eintrag aus allgemeinem Wissen – bitte prüfen (Motus 1971)."
+    "notizen": "Bei Motus (1971): palíhug – to please. Bei Wiktionary kein Hiligaynon-Eintrag."
   },
   {
     "id": "kamusta",
@@ -121,11 +126,13 @@
     "stufe": 1,
     "nutzung": "alltag",
     "stattdessen": null,
-    "quellen": [],
-    "vertrauen": "niedrig",
+    "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 61: „kamústa“ (CC BY-NC-SA 4.0)"
+    ],
+    "vertrauen": "mittel",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Wiktionary hat keinen Hiligaynon-Abschnitt. Schreibweise (kamusta/kumusta) und Herkunft (span. ¿cómo está?) ungeprüft."
+    "notizen": "Bei Motus (1971): kamústa – how are you. Wiktionary hat keinen Hiligaynon-Abschnitt. Schreibweise (kamusta/kumusta) und Herkunft (span. ¿cómo está?) ungeprüft."
   },
   {
     "id": "huo",
@@ -142,12 +149,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 140: „hú’u“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/indi (huo als Gegenwort zu indì genannt, abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Nur indirekt belegt (als Gegenwort bei indì). Achtung: 'oo' ist Cebuano/Tagalog; ob man in Iloilo auch 'oo' hört, bitte prüfen lassen."
+    "notizen": "Bei Motus (1971): hú’u – yes, affirmative particle. Nur indirekt belegt (als Gegenwort bei indì). Achtung: 'oo' ist Cebuano/Tagalog; ob man in Iloilo auch 'oo' hört, bitte prüfen lassen."
   },
   {
     "id": "indi",
@@ -164,12 +172,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 147: „índi’“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/indi (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Wiktionary schreibt indì (Knacklaut am Ende). Vergleiche Tagalog 'hindi'."
+    "notizen": "Bei Motus (1971): índi’ – negative particle, no. Wiktionary schreibt indì (Knacklaut am Ende). Vergleiche Tagalog 'hindi'."
   },
   {
     "id": "isa",
@@ -186,12 +195,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 150: „isá“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/isa (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: isá. Heißt auch 'allein'. Offen: Werden bei Preisen und Uhrzeiten eher spanische/englische Zahlen benutzt? Bitte prüfen lassen."
+    "notizen": "Bei Motus (1971): isá – one; first. Betonung: isá. Heißt auch 'allein'. Offen: Werden bei Preisen und Uhrzeiten eher spanische/englische Zahlen benutzt? Bitte prüfen lassen."
   },
   {
     "id": "duha",
@@ -208,12 +218,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 96: „duhá“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/duha (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: duhá. Ordinalzahl: ikaduha (der/die zweite)."
+    "notizen": "Bei Motus (1971): duhá – two. Betonung: duhá. Ordinalzahl: ikaduha (der/die zweite)."
   },
   {
     "id": "tatlo",
@@ -230,12 +241,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 275: „tátlu“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/tatlo (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: tátlo. Ordinalzahl: ikatlo."
+    "notizen": "Bei Motus (1971): tátlu – three; third; thirty; thirteen. Betonung: tátlo. Ordinalzahl: ikatlo."
   },
   {
     "id": "apat",
@@ -252,12 +264,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 13: „ápat“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/apat (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: ápat."
+    "notizen": "Bei Motus (1971): ápat – four; forty; fourth; fourteen. Betonung: ápat."
   },
   {
     "id": "lima",
@@ -274,12 +287,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 167: „limá“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/lima (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: limá = fünf. Anders betont (líma) heißt es 'Hand' oder 'Limette'."
+    "notizen": "Bei Motus (1971): limá – five; fifth. Betonung: limá = fünf. Anders betont (líma) heißt es 'Hand' oder 'Limette'."
   },
   {
     "id": "kan-on",
@@ -296,12 +310,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 62: „kán’un“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/kan-on (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": null
+    "notizen": "Bei Motus (1971): kán’un – cooked steamed rice."
   },
   {
     "id": "tubig",
@@ -318,12 +333,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 285: „túbig“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/tubig (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: túbig. Als Verb: gießen, bewässern."
+    "notizen": "Bei Motus (1971): túbig – water, liquid. Betonung: túbig. Als Verb: gießen, bewässern."
   },
   {
     "id": "isda",
@@ -340,12 +356,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 150: „ísda’“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/isda (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": null
+    "notizen": "Bei Motus (1971): ísda’ – fish."
   },
   {
     "id": "manok",
@@ -362,12 +379,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 181: „manúk“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/manok (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": null
+    "notizen": "Bei Motus (1971): manúk – chicken."
   },
   {
     "id": "kaon",
@@ -384,12 +402,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 67: „ka’ún“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/kaon (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: kaón. Abgeleitete Formen laut Wiktionary: magkaon, kaonon, pakaon."
+    "notizen": "Bei Motus (1971): ka’ún – to eat, to devour. Betonung: kaón. Abgeleitete Formen laut Wiktionary: magkaon, kaonon, pakaon."
   },
   {
     "id": "namit",
@@ -406,12 +425,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 189: „námit“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/namit (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Wiktionary führt namit nur als Substantiv (Delikatesse) und manamit als Ableitung. Die Bedeutung 'lecker!' als Ausruf ist ungeprüft."
+    "notizen": "Bei Motus (1971): námit – delicious. Wiktionary führt namit nur als Substantiv (Delikatesse) und manamit als Ableitung. Die Bedeutung 'lecker!' als Ausruf ist ungeprüft."
   },
   {
     "id": "gutom",
@@ -428,12 +448,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 112: „gútum“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/gutom (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Abgeleitet laut Wiktionary: gutomon."
+    "notizen": "Bei Motus (1971): gútum – hunger, craving. Abgeleitet laut Wiktionary: gutomon."
   },
   {
     "id": "bakal",
@@ -442,7 +463,7 @@
     "de": "kaufen",
     "wortart": "Verb",
     "wurzel": "bakal",
-    "affixe": null,
+    "affixe": "mag-, -un",
     "beispiel_hil": null,
     "beispiel_en": null,
     "thema": "Markt",
@@ -450,12 +471,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971): „bakál“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/bakal (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: bakál."
+    "notizen": "Bei Motus (1971): bakál – to buy, to purchase. Betonung: bakál."
   },
   {
     "id": "baligya",
@@ -472,12 +494,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 26: „balígya’“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/baligya (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: balígyà."
+    "notizen": "Bei Motus (1971): balígya’ – goods for sale. Betonung: balígyà."
   },
   {
     "id": "barato",
@@ -494,12 +517,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 31: „baráto“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/barato (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Aus dem Spanischen (barato). Gegenteil: mahal."
+    "notizen": "Bei Motus (1971): baráto – cheap, inexpensive. Aus dem Spanischen (barato). Gegenteil: mahal."
   },
   {
     "id": "mahal",
@@ -516,12 +540,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 180: „mahál“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/barato (mahal als Gegenwort genannt, abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Nur indirekt belegt (als Gegenwort zu barato); eigene Wiktionary-Seite hat keinen Hiligaynon-Abschnitt."
+    "notizen": "Bei Motus (1971): mahál – expensive, dear, cherished. Nur indirekt belegt (als Gegenwort zu barato); eigene Wiktionary-Seite hat keinen Hiligaynon-Abschnitt."
   },
   {
     "id": "pila",
@@ -537,11 +562,13 @@
     "stufe": 1,
     "nutzung": "alltag",
     "stattdessen": null,
-    "quellen": [],
-    "vertrauen": "niedrig",
+    "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 215: „pilá“ (CC BY-NC-SA 4.0)"
+    ],
+    "vertrauen": "mittel",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Wiktionary hat keinen Hiligaynon-Abschnitt. Eintrag aus allgemeinem Wissen – bitte prüfen."
+    "notizen": "Bei Motus (1971): pilá – how much, how many. Bei Wiktionary kein Hiligaynon-Eintrag."
   },
   {
     "id": "diin",
@@ -558,12 +585,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 92: „di’ín“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/diin (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Betonung: diín. Wiktionary nennt zusätzlich die Bedeutung 'dort'."
+    "notizen": "Bei Motus (1971): di’ín – where. Betonung: diín. Wiktionary nennt zusätzlich die Bedeutung 'dort'."
   },
   {
     "id": "wala-links",
@@ -580,12 +608,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971): „walá“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/wala (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "walá = links. Gleich geschrieben, aber anders betont: walâ = nichts, niemand, nicht vorhanden."
+    "notizen": "Bei Motus (1971): walá – left side. walá = links. Gleich geschrieben, aber anders betont: walâ = nichts, niemand, nicht vorhanden."
   },
   {
     "id": "tuo-rechts",
@@ -602,12 +631,13 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 294: „tu’ú“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/wala (tuo als Gegenwort zu walá genannt, abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Nur indirekt belegt. Die Wiktionary-Seite 'tuo' nennt nur 'glauben'."
+    "notizen": "Bei Motus (1971): tu’ú – right side. Nur indirekt belegt. Die Wiktionary-Seite 'tuo' nennt nur 'glauben'."
   },
   {
     "id": "diretso",
@@ -644,11 +674,12 @@
     "nutzung": "alltag",
     "stattdessen": null,
     "quellen": [
+      "Motus, Hiligaynon Dictionary (1971), S. 3: „ága“ (CC BY-NC-SA 4.0)",
       "Wiktionary: https://en.wiktionary.org/wiki/aga (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
+    "vertrauen": "hoch",
     "muttersprachler_geprueft": false,
     "audio": null,
-    "notizen": "Verkleinerungsform laut Wiktionary: agá-ága."
+    "notizen": "Bei Motus (1971): ága – morning. Verkleinerungsform laut Wiktionary: agá-ága."
   }
 ]

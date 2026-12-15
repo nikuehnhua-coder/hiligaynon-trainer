@@ -3,6 +3,7 @@ import { db, holeEinstellung, setzeEinstellung } from './db'
 import { STANDARD_NEUE_PRO_TAG, STANDARD_RICHTUNG, ueberblick, type RichtungsWahl } from './lernen'
 import Sicherung from './Sicherung'
 import Abgleich from './Abgleich'
+import Sonne from './Sonne'
 
 function zeitText(ts: number) {
   const d = new Date(ts)
@@ -29,6 +30,7 @@ export default function Start({ onLernen }: { onLernen: () => void }) {
   return (
     <main className="start">
       <header className="kopf">
+        <Sonne className="kopf-sonne" />
         <h1>Hiligaynon</h1>
         <p className="unterzeile">Ilonggo, wie es in Iloilo gesprochen wird</p>
       </header>

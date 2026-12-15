@@ -48,16 +48,66 @@ button {
   gap: 20px;
 }
 
+/* Farbiger Streifen hinter der Statusleiste (iPhone), auf allen Seiten */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--meer);
+  z-index: 5;
+}
+
+body {
+  overflow-x: clip;
+}
+
+/* Kopfleiste: volle Breite, reicht bis unter die Statusleiste */
+.kopf {
+  position: relative;
+  margin: calc(-1 * (env(safe-area-inset-top) + 16px)) calc(50% - 50vw) 4px;
+  padding: calc(env(safe-area-inset-top) + 22px) 16px 34px;
+  background: var(--meer);
+  color: white;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Wellenkante unten, wie beim App-Symbol */
+.kopf::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 18px;
+  background: var(--sand);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C 70 0, 130 20, 200 10 S 330 0, 400 10 L400 18 L0 18 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C 70 0, 130 20, 200 10 S 330 0, 400 10 L400 18 L0 18 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.kopf-sonne {
+  width: 104px;
+  height: 52px;
+  color: #fcd116;
+  margin-bottom: 8px;
+}
+
 .kopf h1 {
-  margin: 12px 0 0;
+  margin: 0;
   font-size: 2.2rem;
-  color: var(--meer);
-  letter-spacing: -0.02em;
+  color: white;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 
 .unterzeile {
-  margin: 4px 0 0;
-  color: var(--leise);
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .heute {

@@ -91,11 +91,11 @@ body {
 }
 
 .kopf-sonne {
-  width: 112px;
-  height: 56px;
+  width: 96px;
+  height: 48px;
   color: #fcd116;
   display: block;
-  margin-bottom: -1px; /* Scheibe sitzt direkt auf den Großbuchstaben */
+  margin-bottom: 10px; /* etwas Luft zwischen Sonne und Schriftzug */
 }
 
 .kopf h1 {

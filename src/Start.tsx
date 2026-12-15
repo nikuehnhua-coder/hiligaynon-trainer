@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { STANDARD_NEUE_PRO_TAG, ueberblick } from './lernen'
 import Sicherung from './Sicherung'
+import Abgleich from './Abgleich'
 
 function zeitText(ts: number) {
   const d = new Date(ts)
@@ -17,7 +18,7 @@ function zeitText(ts: number) {
 export default function Start({ onLernen }: { onLernen: () => void }) {
   // Hängt von beiden Tabellen ab, damit sich die Zahlen nach jeder Bewertung aktualisieren.
   const u = useLiveQuery(async () => {
-    await db.wiederholungen.count()
+    await db.lernlog.count()
     return ueberblick()
   })
   const neueProTag = useLiveQuery(() => holeEinstellung('neueProTag', STANDARD_NEUE_PRO_TAG))
@@ -74,6 +75,7 @@ export default function Start({ onLernen }: { onLernen: () => void }) {
         </label>
       </section>
 
+      <Abgleich />
       <Sicherung />
     </main>
   )

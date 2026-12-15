@@ -436,3 +436,74 @@ button {
   font-size: 0.8rem;
   line-height: 1.45;
 }
+
+/* ---------- Abgleich & Anmelde-Dialog ---------- */
+.status-zeile {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.punkt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sonne);
+  flex-shrink: 0;
+}
+
+.punkt.ok { background: var(--gut); }
+.punkt.fehler { background: var(--nochmal); }
+.punkt.aus { background: var(--leise); }
+
+.dialog-hintergrund {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 30, 32, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top) + 60px) 16px 16px;
+  z-index: 10;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 420px;
+  background: var(--papier);
+  border-radius: 20px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.dialog h2 {
+  margin: 0;
+  color: var(--meer);
+}
+
+.eingabe {
+  font: inherit;
+  font-size: 1.05rem; /* ab 16px zoomt iOS beim Tippen nicht hinein */
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--linie);
+  background: white;
+}
+
+.haupt.klein {
+  padding: 12px;
+  font-size: 1rem;
+}
+
+.neben:disabled {
+  opacity: 0.6;
+}
+
+.dialog .knopfreihe {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}

@@ -1,5 +1,5 @@
 import { DefaultScheduler, Rating, State, type Grade } from 'ts-fsrs'
-import { db, karteId, holeEinstellung, type Karte, type Richtung } from './db'
+import { db, karteId, wiederholungId, holeEinstellung, type Karte, type Richtung } from './db'
 import { alleWoerter, type Wort } from './vokabeln'
 
 // FSRS über ts-fsrs. Neue Wörter kommen in derselben Sitzung nach 1 und 10 Minuten wieder.
@@ -37,7 +37,7 @@ export interface Vorschau {
 
 async function neueHeuteGelernt(): Promise<number> {
   const seit = beginnLerntag()
-  return db.wiederholungen.where('zeit').aboveOrEqual(seit).filter((w) => w.warNeu).count()
+  return db.lernlog.where('zeit').aboveOrEqual(seit).filter((w) => w.warNeu).count()
 }
 
 /** Neue Karten in Lernreihenfolge. Die Gegenrichtung (Deutsch → Hiligaynon) wird erst
@@ -133,7 +133,7 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
   const vorher = lk.karte?.fsrs ?? s.newCard({ now: jetzt })
   const { card, revlog } = s.review({ card: vorher, grade: bewertung, now: jetzt })
   const id = karteId(lk.wort.id, lk.richtung)
-  await db.transaction('rw', db.karten, db.wiederholungen, async () => {
+  await db.transaction('rw', db.karten, db.lernlog, async () => {
     await db.karten.put({
       id,
       wortId: lk.wort.id,
@@ -142,7 +142,8 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
       faellig: new Date(card.dueAt).getTime(),
       erstelltAm: lk.karte?.erstelltAm ?? jetzt.getTime(),
     })
-    await db.wiederholungen.add({
+    await db.lernlog.put({
+      id: wiederholungId(id, jetzt.getTime()),
       karteId: id,
       wortId: lk.wort.id,
       richtung: lk.richtung,

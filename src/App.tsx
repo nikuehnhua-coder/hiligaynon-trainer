@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Start from './Start'
 import Lernsitzung from './Lernsitzung'
+import { AnmeldeDialog } from './Abgleich'
 
 export default function App() {
   const [ansicht, setAnsicht] = useState<'start' | 'lernen'>('start')
@@ -11,6 +12,7 @@ export default function App() {
       ) : (
         <Lernsitzung onEnde={() => setAnsicht('start')} />
       )}
+      <AnmeldeDialog />
     </div>
   )
 }

@@ -3,3 +3,8 @@ dist
 dev-dist
 .DS_Store
 *.local
+
+# Dexie Cloud Zugangsdaten – niemals hochladen
+dexie-cloud.json
+dexie-cloud.key
+*.key

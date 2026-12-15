@@ -1,4 +1,4 @@
-import { db, type Einstellung, type Karte, type Wiederholung } from './db'
+import { db, wiederholungId, type Einstellung, type Karte, type Wiederholung } from './db'
 
 // Sicherungsdatei: enthält den kompletten Lernfortschritt. Beim Laden wird zusammengeführt,
 // nicht überschrieben – pro Karte gewinnt die zuletzt geübte Version.
@@ -20,7 +20,7 @@ export async function backupDatei(): Promise<File> {
     format: 1,
     erstellt: new Date().toISOString(),
     karten: await db.karten.toArray(),
-    wiederholungen: (await db.wiederholungen.toArray()).map(({ id: _id, ...rest }) => rest),
+    wiederholungen: (await db.lernlog.toArray()).map(({ id: _id, ...rest }) => rest),
     einstellungen: await db.einstellungen.toArray(),
   }
   const tag = new Date().toISOString().slice(0, 10)
@@ -48,6 +48,12 @@ export async function backupSpeichern(): Promise<'geteilt' | 'heruntergeladen' |
   return 'heruntergeladen'
 }
 
+// Felder, die der Abgleich selbst verwaltet (Besitzer, Bereich) – beim Laden nicht übernehmen.
+function ohneSyncFelder<T extends object>(o: T): T {
+  const { realmId: _r, owner: _o, ...rest } = o as T & { realmId?: string; owner?: string }
+  return rest as T
+}
+
 const zeitVon = (k: Karte) => (k.fsrs.lastReviewAt ? new Date(k.fsrs.lastReviewAt).getTime() : 0)
 
 export interface LadeErgebnis {
@@ -70,8 +76,9 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
   }
 
   const ergebnis: LadeErgebnis = { kartenNeu: 0, kartenAktualisiert: 0, wiederholungenNeu: 0 }
-  await db.transaction('rw', db.karten, db.wiederholungen, db.einstellungen, async () => {
-    for (const k of inhalt.karten) {
+  await db.transaction('rw', db.karten, db.lernlog, db.einstellungen, async () => {
+    for (const roh of inhalt.karten) {
+      const k = ohneSyncFelder(roh)
       const lokal = await db.karten.get(k.id)
       if (!lokal) {
         await db.karten.put(k)
@@ -81,15 +88,16 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
         ergebnis.kartenAktualisiert++
       }
     }
-    const vorhanden = new Set((await db.wiederholungen.toArray()).map((w) => `${w.karteId}|${w.zeit}`))
-    for (const w of inhalt.wiederholungen ?? []) {
+    const vorhanden = new Set((await db.lernlog.toArray()).map((w) => `${w.karteId}|${w.zeit}`))
+    for (const roh of inhalt.wiederholungen ?? []) {
+      const w = ohneSyncFelder(roh)
       if (!vorhanden.has(`${w.karteId}|${w.zeit}`)) {
-        await db.wiederholungen.add(w)
+        await db.lernlog.put({ ...w, id: wiederholungId(w.karteId, w.zeit) })
         ergebnis.wiederholungenNeu++
       }
     }
     for (const e of inhalt.einstellungen ?? []) {
-      if (!(await db.einstellungen.get(e.schluessel))) await db.einstellungen.put(e)
+      if (!(await db.einstellungen.get(e.schluessel))) await db.einstellungen.put(ohneSyncFelder(e))
     }
   })
   return ergebnis

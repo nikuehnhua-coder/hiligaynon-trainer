@@ -1,5 +1,9 @@
 import Dexie, { type EntityTable } from 'dexie'
+import dexieCloud from 'dexie-cloud-addon'
 import type { DefaultSchedulerCard, DefaultSchedulerRevlog } from 'ts-fsrs'
+
+// Adresse der Dexie-Cloud-Datenbank für den Abgleich zwischen Geräten (nicht geheim).
+const SYNC_URL = 'https://zhg7aiyi4.dexie.cloud'
 
 export type Richtung = 'hil-de' | 'de-hil'
 
@@ -13,7 +17,7 @@ export interface Karte {
 }
 
 export interface Wiederholung {
-  id?: number
+  id: string // `${karteId}|${zeit}` – auf allen Geräten eindeutig
   karteId: string
   wortId: string
   richtung: Richtung
@@ -28,9 +32,9 @@ export interface Einstellung {
   wert: unknown
 }
 
-export const db = new Dexie('hiligaynon-trainer') as Dexie & {
+export const db = new Dexie('hiligaynon-trainer', { addons: [dexieCloud] }) as Dexie & {
   karten: EntityTable<Karte, 'id'>
-  wiederholungen: EntityTable<Wiederholung, 'id'>
+  lernlog: EntityTable<Wiederholung, 'id'>
   einstellungen: EntityTable<Einstellung, 'schluessel'>
 }
 
@@ -40,7 +44,29 @@ db.version(1).stores({
   einstellungen: 'schluessel',
 })
 
+// Version 1 speicherte Wiederholungen mit fortlaufender Nummer. Für den Abgleich braucht jede
+// Wiederholung eine geräteübergreifend eindeutige ID – daher die neue Tabelle "lernlog".
+db.version(2)
+  .stores({ lernlog: 'id, karteId, zeit' })
+  .upgrade(async (tx) => {
+    const alt = await tx.table('wiederholungen').toArray()
+    await tx.table('lernlog').bulkPut(
+      alt.map(({ id: _id, ...w }) => ({ ...w, id: `${w.karteId}|${w.zeit}` })),
+    )
+  })
+
+db.version(3).stores({ wiederholungen: null })
+
+db.cloud.configure({
+  databaseUrl: SYNC_URL,
+  requireAuth: false, // App funktioniert ohne Anmeldung; Abgleich erst nach Login
+  customLoginGui: true,
+  socialAuth: false,
+  nameSuffix: false, // bestehende Daten auf dem Gerät weiterverwenden
+})
+
 export const karteId = (wortId: string, richtung: Richtung) => `${wortId}|${richtung}`
+export const wiederholungId = (karteId: string, zeit: number) => `${karteId}|${zeit}`
 
 export async function holeEinstellung<T>(schluessel: string, standard: T): Promise<T> {
   const e = await db.einstellungen.get(schluessel)

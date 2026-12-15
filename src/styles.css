@@ -385,3 +385,54 @@ button {
   margin: 0;
   color: var(--leise);
 }
+
+/* ---------- Sicherung ---------- */
+.sicherung {
+  border-top: 1px solid var(--linie);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sicherung h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.knopfreihe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.neben {
+  border: 1px solid var(--meer);
+  background: var(--papier);
+  color: var(--meer);
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.neben:active {
+  background: var(--sand);
+}
+
+.meldung {
+  margin: 0;
+  color: var(--gut);
+  font-size: 0.9rem;
+}
+
+.meldung.fehler {
+  color: var(--nochmal);
+}
+
+.hinweis {
+  margin: 0;
+  color: var(--leise);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}

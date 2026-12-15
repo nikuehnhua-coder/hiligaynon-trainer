@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { STANDARD_NEUE_PRO_TAG, ueberblick } from './lernen'
+import Sicherung from './Sicherung'
 
 function zeitText(ts: number) {
   const d = new Date(ts)
@@ -72,6 +73,8 @@ export default function Start({ onLernen }: { onLernen: () => void }) {
           </select>
         </label>
       </section>
+
+      <Sicherung />
     </main>
   )
 }

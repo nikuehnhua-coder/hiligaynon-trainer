@@ -4,7 +4,7 @@
 // einem kleinen Sockel wie ein Diorama.
 import type { CSSProperties, ReactNode } from 'react'
 
-const F = {
+export const F = {
   wand: '#fbf6ea',
   wandS: '#e0d4ba',
   stein: '#ecdfc4',

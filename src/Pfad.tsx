@@ -7,6 +7,7 @@ import { halteDerLinie, linieVon, ortVon } from './route'
 import { Jeepney, Stempel } from './Jeepney'
 import { Buch, Flamme, Wiederholen } from './Symbole'
 import { Deko, Wahrzeichen } from './Landschaft'
+import { ThemenIcon } from './ThemenIcons'
 import { AbfrageSchalter } from './Schalter'
 import Sonne from './Sonne'
 import { wortNachId } from './vokabeln'
@@ -204,7 +205,7 @@ export default function Pfad({
                       >
                         <Fortschrittsring teile={e.lektionen.length} fertig={fertigeLektionen} />
                         <span className="halt-kreis">
-                          <span className="halt-nummer">{i + 1}</span>
+                          <ThemenIcon thema={e.thema} />
                           {z === 'fertig' && <span className="halt-haken">✓</span>}
                         </span>
                       </button>
@@ -233,7 +234,6 @@ export default function Pfad({
           )
         })}
         <div className="pfad-ende">
-          <span>🏁</span>
           <p>Endstation – weitere Linien kommen mit neuen Wörtern dazu.</p>
         </div>
       </div>
@@ -477,7 +477,7 @@ function HaltBlatt({
             </small>
             <h2>{ortVon(einheit)}</h2>
             <p className="halt-thema" style={{ color: einheit.farbe }}>
-              {einheit.titel}
+              <ThemenIcon thema={einheit.thema} className="klein" /> {einheit.titel}
             </p>
           </div>
           {zustand === 'fertig' && <Stempel einheit={einheit} className="mini" />}

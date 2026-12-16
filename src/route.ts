@@ -33,7 +33,7 @@ export const LINIEN: Record<number, Linie> = {
   },
   3: {
     name: 'Negros Occidental',
-    anreise: '⛴️ Mit der Fähre nach Bacolod',
+    anreise: 'Mit der Fähre nach Bacolod',
     orte: [
       'Bacolod',
       'Talisay',
@@ -55,7 +55,7 @@ export const LINIEN: Record<number, Linie> = {
   },
   5: {
     name: 'Soccsksargen',
-    anreise: '✈️ Mit dem Flieger nach Mindanao',
+    anreise: 'Mit dem Flieger nach Mindanao',
     orte: ['Koronadal', 'General Santos', 'Tacurong', 'Isulan', 'Polomolok', 'Tupi', 'Banga', 'Surallah'],
   },
 }

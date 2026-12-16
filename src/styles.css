@@ -2476,12 +2476,8 @@ body {
   color: var(--text);
 }
 
-.status-wert.serie .symbol {
-  color: var(--rot);
-}
-
-.status-wert.woerter .symbol {
-  color: var(--blau);
+.status-wert .symbol {
+  color: var(--meer);
 }
 
 .status:not(.an) .status-wert.serie .symbol {
@@ -2493,13 +2489,6 @@ body {
   opacity: 1;
 }
 
-.ring-vorne.voll {
-  stroke: var(--gruen);
-}
-
-.ring-haken {
-  fill: var(--gruen);
-}
 
 /* ---------- Wiederholen-Karte ---------- */
 
@@ -2737,15 +2726,7 @@ body {
   position: relative;
 }
 
-.leiste::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: var(--zierstreifen);
-}
+
 
 .wb-buchstabe {
   display: grid;
@@ -2992,4 +2973,26 @@ body {
   opacity: 1;
   scale: 1;
   transition-delay: 0.35s;
+}
+
+/* Themen-Icons in den Haltepunkten */
+.halt .themen-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.halt.fertig .halt-kreis {
+  background: color-mix(in srgb, var(--thema) 18%, var(--papier));
+  border-color: var(--thema);
+}
+
+.halt.gesperrt .themen-icon {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.themen-icon.klein {
+  width: 1.4em;
+  height: 1.4em;
+  vertical-align: -0.35em;
 }

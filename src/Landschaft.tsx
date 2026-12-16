@@ -1166,6 +1166,113 @@ const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: React
       </>
     ),
   },
+  'La Carlota': {
+    name: ['Zuckerrohr', 'Sugarcane'],
+    bild: (
+      <>
+        <Sockel breit={34} />
+        {/* Zuckerrohrfeld */}
+        {[14, 20, 26, 32, 38, 44].map((x, i) => (
+          <g key={x}>
+            <path d={`M${x} 55V${22 + (i % 3) * 3}`} stroke={F.blatt} strokeWidth="2.2" />
+            <path
+              d={`M${x} 55V${22 + (i % 3) * 3}`}
+              stroke={F.blattS}
+              strokeWidth="2.2"
+              strokeDasharray="0.8 5"
+            />
+            <path
+              d={`M${x} ${26 + (i % 3) * 3}q-6-3-9 1M${x} ${30 + (i % 3) * 3}q6-4 9 0M${x} ${37 + (i % 3) * 3}q-5-2-8 2`}
+              stroke={F.blatt}
+              strokeWidth="1.4"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </g>
+        ))}
+        {/* Karren mit geschnittenem Rohr */}
+        <path d="M50 46h22v5H50z" fill={F.holz} />
+        <path d="M50 46h22v1.6H50z" fill={F.holzS} />
+        {[0, 1, 2, 3].map((i) => (
+          <path
+            key={i}
+            d={`M49 ${44.5 - i * 1.6}h24`}
+            stroke={i % 2 ? F.blattS : '#b8a35a'}
+            strokeWidth="1.6"
+          />
+        ))}
+        <circle cx="55" cy="53" r="3.6" fill={F.holzS} />
+        <circle cx="55" cy="53" r="1.2" fill={F.holz} />
+        <circle cx="67" cy="53" r="3.6" fill={F.holzS} />
+        <circle cx="67" cy="53" r="1.2" fill={F.holz} />
+      </>
+    ),
+  },
+  'San Carlos': {
+    name: ['Fähre nach Cebu', 'Ferry to Cebu'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={34} />
+        {/* Rumpf */}
+        <path d="M14 46h50l-5 9H19z" fill={F.wand} />
+        <path d="M14 46h50l-1 2H15z" fill={F.wandS} />
+        <path d="M17.5 51h43" stroke={F.blau} strokeWidth="2.2" />
+        {/* Aufbauten */}
+        <rect x="22" y="36" width="32" height="10" rx="1.5" fill={F.wand} />
+        <rect x="22" y="36" width="32" height="2" fill={F.teal} />
+        {[25, 31, 37, 43, 49].map((x) => (
+          <rect key={x} x={x} y="40" width="3.5" height="3" rx="0.6" fill={F.glas} />
+        ))}
+        <rect x="28" y="29" width="18" height="7" rx="1.5" fill={F.wand} />
+        <rect x="31" y="31" width="12" height="2.4" rx="0.6" fill={F.glas} />
+        {/* Schornstein */}
+        <path d="M47 29v-7h5v14h-5z" fill={F.dach} />
+        <path d="M47 24h5" stroke={F.gelb} strokeWidth="1.4" />
+        <Rauch x={50} y={17} />
+        <path d="M8 57q3-1.6 6 0M66 56q3-1.6 6 0" stroke="#e6f3f2" strokeWidth="1.1" fill="none" />
+      </>
+    ),
+  },
+  Pontevedra: {
+    name: ['Capiz-Muscheln', 'Capiz shells'],
+    bild: (
+      <>
+        <Sockel art="sand" breit={30} />
+        {/* Fenster mit Capiz-Scheiben */}
+        <rect x="20" y="16" width="40" height="34" rx="2" fill={F.holz} />
+        <rect x="22.5" y="18.5" width="35" height="29" fill="#f4ecd8" />
+        {[0, 1, 2, 3, 4].map((r) =>
+          [0, 1, 2, 3, 4, 5].map((c) => (
+            <rect
+              key={`${r}-${c}`}
+              x={23 + c * 5.8}
+              y={19 + r * 5.7}
+              width="5"
+              height="4.9"
+              fill={(r + c) % 3 === 0 ? '#efe3c6' : '#f8f2e4'}
+            />
+          )),
+        )}
+        <path d="M40 18.5v29M22.5 33h35" stroke={F.holz} strokeWidth="1.6" />
+        {/* lose Muscheln im Sand */}
+        {[
+          [16, 54, -10],
+          [64, 55, 12],
+          [56, 57, -4],
+        ].map(([x, y, w], i) => (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${w})`}>
+            <ellipse cx="0" cy="0" rx="4" ry="3.2" fill="#f7f0e0" stroke={F.steinS} strokeWidth="0.6" />
+            <path
+              d="M-2.4 -1.2q2.4 1 4.8 0M-2.8 0.8q2.8 1 5.6 0"
+              stroke="#e4d6b6"
+              strokeWidth="0.5"
+              fill="none"
+            />
+          </g>
+        ))}
+      </>
+    ),
+  },
   Panay: {
     name: 'Dakong Lingganay',
     bild: (

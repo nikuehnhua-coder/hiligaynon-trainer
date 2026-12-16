@@ -1628,7 +1628,23 @@ body {
 }
 
 .stempelheft .stempel strong.lang {
-  font-size: 0.66rem;
+  font-size: 0.62rem;
+}
+
+.stempelheft .stempel-thema.lang {
+  font-size: 0.58rem;
+}
+
+/* Lange Themen wie „Eigenschaften“ passen sonst nicht in den schmalen Stempel */
+.stempelheft .stempel {
+  padding: 8px 5px;
+}
+
+.stempelheft .stempel-thema {
+  font-size: 0.64rem;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 
 .stempelheft-linie {

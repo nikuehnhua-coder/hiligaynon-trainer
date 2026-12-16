@@ -50,7 +50,9 @@ export function Stempel({
         {tx('Linie', 'Route')} {einheit.stufe}
       </span>
       <strong className={ort.length > 9 ? 'lang' : ''}>{ort}</strong>
-      <span className="stempel-thema">{einheitTitel(einheit)}</span>
+      <span className={`stempel-thema ${einheitTitel(einheit).length > 11 ? 'lang' : ''}`}>
+        {einheitTitel(einheit)}
+      </span>
     </div>
   )
 }

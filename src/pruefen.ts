@@ -88,7 +88,17 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
       .map((p) => p[1])
   // Wörter, die auf der Frageseite gleich aussehen (z. B. siya = er/sie und siya = Stuhl), nie als Ablenker
   const frage = (w: Wort) => normal(richtung === 'de-hil' ? bedeutung(w) : w.hil)
-  const andere = alle.filter((w) => w.id !== wort.id && frage(w) !== frage(wort))
+  // Auch Wörter mit einer gemeinsamen Teilbedeutung (salapi = „Geld; 50-Centavo-Münze“, kwarta = „Geld“)
+  // wären ebenfalls richtig und taugen deshalb nicht als Ablenker
+  const teile = (w: Wort) =>
+    bedeutung(w)
+      .split(/[;,]/)
+      .map((t) => normal(t.replace(/\(.*?\)/g, '')))
+      .filter(Boolean)
+  const eigeneTeile = new Set(teile(wort))
+  const andere = alle.filter(
+    (w) => w.id !== wort.id && frage(w) !== frage(wort) && !teile(w).some((t) => eigeneTeile.has(t)),
+  )
   const sortiert = [
     ...mischen(andere.filter((w) => w.thema === wort.thema)),
     ...mischen(andere.filter((w) => w.thema !== wort.thema && w.wortart === wort.wortart)),

@@ -186,7 +186,7 @@ export default function Einstufung({ stufe, onEnde }: { stufe: number; onEnde: (
       <div className="lektion-kopf">
         <button
           className="schliessen"
-          onClick={() => setFertig(true)}
+          onClick={() => (ergebnis.size === 0 ? onEnde() : setFertig(true))}
           aria-label={tx('Test beenden', 'End test')}
         >
           ✕

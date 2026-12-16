@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from './db'
+import { db, holeEinstellung, setzeEinstellung } from './db'
 import { belohnungsStand, xpFuerLektion } from './belohnung'
 import { lektionGeschafft, pfad, STUFEN, type Einheit, type Lektion } from './lernpfad'
 import { halteDerLinie, linieVon, ortVon } from './route'
 import { Jeepney, Stempel } from './Jeepney'
 import { Buch, Flamme, Wiederholen } from './Symbole'
+import { Deko, Wahrzeichen } from './Landschaft'
 import { AbfrageSchalter } from './Schalter'
 import Sonne from './Sonne'
 import { wortNachId } from './vokabeln'
@@ -14,7 +15,7 @@ type Zustand = 'fertig' | 'aktuell' | 'gesperrt'
 
 // Geometrie der Strecke (in px, die Strecke ist immer STRECKE breit)
 const STRECKE = 340
-const ABSTAND = 132
+const ABSTAND = 160
 const OBEN = 112
 const xVon = (i: number) => (i % 2 === 0 ? 96 : STRECKE - 96)
 const yVon = (i: number) => OBEN + i * ABSTAND
@@ -36,6 +37,8 @@ export default function Pfad({
     }
   })
   const [offen, setOffen] = useState<Einheit | null>(null)
+  // Fahrt des Jeepneys vom letzten zum neuen aktuellen Halt (nach einer geschafften Lektion)
+  const [fahrt, setFahrt] = useState<{ von: string | null; nach: string } | null>(null)
   const aktuellRef = useRef<HTMLButtonElement>(null)
   const gescrollt = useRef(false)
 
@@ -48,10 +51,33 @@ export default function Pfad({
       halt.scrollIntoView({ block: 'center' })
   }, [daten])
 
+  const fertigMit = (e: Einheit, gelernt: Set<string>) =>
+    e.lektionen.every((l) => lektionGeschafft(l, gelernt))
+  const aktuellId = daten ? pfad.find((e) => !fertigMit(e, daten.gelernt))?.id : undefined
+
+  // Merken, wo der Jeepney zuletzt stand; ist der aktuelle Halt weitergerückt, fährt er dorthin.
+  useEffect(() => {
+    if (!aktuellId) return
+    let abbruch = false
+    holeEinstellung<string | null>('jeepneyBei', null).then((bei) => {
+      if (abbruch) return
+      const alt = pfad.findIndex((e) => e.id === bei)
+      const neu = pfad.findIndex((e) => e.id === aktuellId)
+      if (bei && alt >= 0 && alt < neu) {
+        const gleicheLinie = pfad[alt].stufe === pfad[neu].stufe
+        setFahrt({ von: gleicheLinie ? bei : null, nach: aktuellId })
+      }
+      setzeEinstellung('jeepneyBei', aktuellId)
+    })
+    return () => {
+      abbruch = true
+    }
+  }, [aktuellId])
+
   if (!daten) return null
   const { gelernt, faellig, stand } = daten
 
-  const fertig = (e: Einheit) => e.lektionen.every((l) => lektionGeschafft(l, gelernt))
+  const fertig = (e: Einheit) => fertigMit(e, gelernt)
   const aktuell = pfad.find((e) => !fertig(e))
   const zustand = (e: Einheit): Zustand => (fertig(e) ? 'fertig' : e === aktuell ? 'aktuell' : 'gesperrt')
   const zielAnteil = Math.min(1, stand.xpHeute / stand.tagesziel)
@@ -109,7 +135,7 @@ export default function Pfad({
           // bis wohin die Strecke schon gefahren ist (Index des aktuellen Halts, sonst alles/nichts)
           const iAktuell = halte.findIndex((e) => zustand(e) === 'aktuell')
           const bis = halte.every((e) => zustand(e) === 'fertig') ? halte.length - 1 : iAktuell - 1
-          const hoehe = yVon(halte.length - 1) + 64
+          const hoehe = yVon(halte.length - 1) + 150
           return (
             <section key={stufe} className={`linie linie-${stufe} ${erreicht ? 'erreicht' : ''}`}>
               {linie.anreise && <p className="anreise">{linie.anreise}</p>}
@@ -135,6 +161,15 @@ export default function Pfad({
                   <path className="mittellinie" d={streckenPfad(halte.length - 1)} />
                 </svg>
 
+                {fahrt && halte.some((e) => e.id === fahrt.nach) && (
+                  <JeepneyFahrt
+                    anzahl={halte.length}
+                    von={fahrt.von ? halte.findIndex((e) => e.id === fahrt.von) : null}
+                    nach={halte.findIndex((e) => e.id === fahrt.nach)}
+                    onAnkunft={() => setFahrt(null)}
+                  />
+                )}
+
                 {halte.map((e, i) => {
                   const z = zustand(e)
                   const x = xVon(i)
@@ -143,7 +178,18 @@ export default function Pfad({
                   const fertigeLektionen = e.lektionen.filter((l) => lektionGeschafft(l, gelernt)).length
                   return (
                     <div key={e.id}>
-                      {z === 'aktuell' && (
+                      <Wahrzeichen
+                        ort={ortVon(e)}
+                        className={`${z} ${links ? 'links' : 'rechts'}`}
+                        style={{ top: y + 48, ...(links ? { left: 0 } : { right: 0 }) }}
+                      />
+                      {i < halte.length - 1 && (
+                        <Deko
+                          nummer={e.nummer + stufe * 3}
+                          style={{ top: y + 58, ...(links ? { right: 6 } : { left: 6 }) }}
+                        />
+                      )}
+                      {z === 'aktuell' && !fahrt && (
                         <div className="jeepney-platz" style={jeepneyLage(i)}>
                           {gelernt.size === 0 && <span className="einsteigen">Einsteigen!</span>}
                           <Jeepney />
@@ -208,10 +254,126 @@ export default function Pfad({
   )
 }
 
+/** Parkplatz des Jeepneys: auf der Straße kurz vor dem Halt `i`. */
+function parkplatz(i: number) {
+  return i === 0
+    ? { x: xVon(0), y: yVon(0) - 62 }
+    : { x: (xVon(i - 1) + xVon(i)) / 2, y: yVon(i) - ABSTAND / 2 }
+}
+
+/** Der Jeepney tuckert mit Abgaswölkchen die Straße entlang zum neuen Halt. */
+function JeepneyFahrt({
+  anzahl,
+  von,
+  nach,
+  onAnkunft,
+}: {
+  anzahl: number
+  von: number | null
+  nach: number
+  onAnkunft: () => void
+}) {
+  const pfadRef = useRef<SVGPathElement>(null)
+  const autoRef = useRef<HTMLDivElement>(null)
+  const ankunft = useRef(onAnkunft)
+  ankunft.current = onAnkunft
+
+  useEffect(() => {
+    const p = pfadRef.current
+    const auto = autoRef.current
+    const strecke = auto?.parentElement
+    if (!p || !auto || !strecke) return
+    const gesamt = p.getTotalLength()
+    const laengeBei = (ziel: { x: number; y: number }) => {
+      let beste = 0
+      let abstand = Infinity
+      for (let l = 0; l <= gesamt; l += 2) {
+        const q = p.getPointAtLength(l)
+        const d = (q.x - ziel.x) ** 2 + (q.y - ziel.y) ** 2
+        if (d < abstand) {
+          abstand = d
+          beste = l
+        }
+      }
+      return beste
+    }
+    const l0 = von === null || von < 0 ? 0 : laengeBei(parkplatz(von))
+    const l1 = laengeBei(parkplatz(nach))
+    let richtung = 1
+    const setze = (l: number) => {
+      const q = p.getPointAtLength(l)
+      const v = p.getPointAtLength(Math.min(gesamt, l + 4))
+      if (Math.abs(v.x - q.x) > 0.6) richtung = v.x < q.x ? -1 : 1
+      auto.style.transform = `translate(${q.x - 30}px, ${q.y - 30}px)`
+      auto.style.setProperty('--richtung', String(richtung))
+      return q
+    }
+    const puff = (q: { x: number; y: number }, gross = false) => {
+      const el = document.createElement('span')
+      el.className = `abgas ${gross ? 'gross' : ''}`
+      el.style.left = `${q.x + (richtung > 0 ? -30 : 26)}px`
+      el.style.top = `${q.y - 4}px`
+      el.style.setProperty('--weg', `${-richtung * (12 + Math.random() * 10)}px`)
+      strecke.appendChild(el)
+      el.addEventListener('animationend', () => el.remove())
+    }
+
+    let q = setze(l0)
+    // Ausschnitt so legen, dass Start und Ziel zu sehen sind
+    const oben = strecke.getBoundingClientRect().top + window.scrollY
+    const mitte = oben + (q.y + parkplatz(nach).y) / 2
+    window.scrollTo({ top: Math.max(0, mitte - window.innerHeight / 2), behavior: 'smooth' })
+
+    const zeiten: number[] = []
+    let raf = 0
+    // Motor anlassen: ein paar dicke Wolken
+    auto.classList.add('startet')
+    ;[450, 650, 850].forEach((t) => zeiten.push(window.setTimeout(() => puff(q, true), t)))
+    zeiten.push(
+      window.setTimeout(() => {
+        auto.classList.remove('startet')
+        const dauer = Math.min(3600, 1100 + (l1 - l0) * 7)
+        const start = performance.now()
+        let letzterPuff = 0
+        const schritt = (jetzt: number) => {
+          const t = Math.min(1, (jetzt - start) / dauer)
+          const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
+          q = setze(l0 + (l1 - l0) * e)
+          if (jetzt - letzterPuff > 120 && t < 0.95) {
+            letzterPuff = jetzt
+            puff(q)
+          }
+          if (t < 1) raf = requestAnimationFrame(schritt)
+          else {
+            auto.classList.add('angekommen')
+            zeiten.push(window.setTimeout(() => ankunft.current(), 450))
+          }
+        }
+        raf = requestAnimationFrame(schritt)
+      }, 1000),
+    )
+    return () => {
+      cancelAnimationFrame(raf)
+      zeiten.forEach(clearTimeout)
+      strecke.querySelectorAll('.abgas').forEach((el) => el.remove())
+    }
+  }, [von, nach])
+
+  return (
+    <>
+      <svg className="strasse messen" aria-hidden="true">
+        <path ref={pfadRef} d={streckenPfad(anzahl - 1)} />
+      </svg>
+      <div className="jeepney-fahrt" ref={autoRef}>
+        <Jeepney />
+      </div>
+    </>
+  )
+}
+
 /** Der Jeepney steht auf der Straße kurz vor dem aktuellen Halt und schaut in Fahrtrichtung. */
 function jeepneyLage(i: number): React.CSSProperties {
-  const x = i === 0 ? xVon(0) : (xVon(i - 1) + xVon(i)) / 2
-  const y = i === 0 ? yVon(0) - 62 : yVon(i) - ABSTAND / 2
+  const { x, y } = parkplatz(i)
   const nachLinks = i > 0 && xVon(i) < xVon(i - 1)
   return { left: x - 30, top: y - 30, '--richtung': nachLinks ? -1 : 1 } as React.CSSProperties
 }

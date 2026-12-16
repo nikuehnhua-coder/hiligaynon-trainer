@@ -208,10 +208,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
     )
 
   return (
-    <main
-      className={`lektion ${ausgang ? 'mit-blatt' : ''}`}
-      style={{ '--thema': einheit.farbe } as React.CSSProperties}
-    >
+    <main className={`lektion ${ausgang ? 'mit-blatt' : ''}`}>
       <div className="lektion-kopf">
         <button className="schliessen" onClick={abbrechen} aria-label="Lektion abbrechen">
           ✕
@@ -654,7 +651,7 @@ function Abschluss({
         links: Math.random() * 100,
         verzoegerung: Math.random() * 0.6,
         dauer: 1.6 + Math.random() * 1.2,
-        farbe: ['#fcd116', '#0f5257', '#1b7a7f', '#ce1126', '#0038a8', '#f2b84b'][i % 6],
+        farbe: ['#dfae3d', '#0f5257', '#1b7a7f', '#9b2f3a', '#3b5b8c', '#b8653a'][i % 6],
         drehung: Math.random() * 360,
       })),
     [],

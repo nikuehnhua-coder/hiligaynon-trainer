@@ -8,3 +8,6 @@ dev-dist
 dexie-cloud.json
 dexie-cloud.key
 *.key
+
+# Rohaufnahmen zum Schneiden (nicht ins Repo)
+audio-eingang/

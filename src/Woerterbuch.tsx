@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { alleWoerter, type Wort } from './vokabeln'
+import { Vorlesen } from './Aussprache'
 import {
   ausgangssprache,
   bedeutung,
@@ -116,6 +117,12 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
 function Eintrag({ wort }: { wort: Wort }) {
   return (
     <div className="wb-details">
+      {wort.audio && (
+        <div className="wb-ton">
+          <Vorlesen wort={wort} auto klein />
+          <span className="hil">{wort.hil}</span>
+        </div>
+      )}
       {ausgangssprache() === 'de' ? (
         <p className="wb-en">{wort.en}</p>
       ) : (

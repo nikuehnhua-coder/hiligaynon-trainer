@@ -12,6 +12,7 @@ import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useS
 import type { RichtungsWahl } from './lernen'
 import Sonne from './Sonne'
 import { Flamme } from './Symbole'
+import { Vorlesen } from './Aussprache'
 import { alleWoerter, type Wort } from './vokabeln'
 
 /** Eine Abfrage legt nur fest, *wann* ein Wort drankommt. Wie (Auswahl/Tippen/Aufdecken) und in welcher
@@ -70,6 +71,7 @@ function planen(woerter: Wort[], neu: Set<string>): Aufgabe[] {
 interface Ausgang {
   ergebnis: Ergebnis
   loesung?: string
+  wortId?: string
 }
 
 export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
@@ -135,7 +137,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   const beantwortet = useCallback(
     (ergebnis: Ergebnis, loesung?: string, wortId?: string) => {
       zaehlen(ergebnis, wortId)
-      setAusgang({ ergebnis, loesung })
+      setAusgang({ ergebnis, loesung, wortId })
     },
     [zaehlen],
   )
@@ -265,7 +267,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
         />
       )}
 
-      {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} onWeiter={weiter} />}
+      {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} richtung={wie?.richtung} onWeiter={weiter} />}
     </main>
   )
 }
@@ -310,7 +312,10 @@ function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
     <>
       <section className="aufgabe neu-wort">
         <span className="marke neu">{tx('Neues Wort', 'New word')}</span>
-        <p className="gross hil">{wort.hil}</p>
+        <div className="mit-ton">
+          <p className="gross hil">{wort.hil}</p>
+          <Vorlesen wort={wort} auto />
+        </div>
         <p className="mittel">{bedeutung(wort, true)}</p>
         {ausgangssprache() === 'de' && <p className="en">{wort.en}</p>}
         {wort.beispiel_hil && (
@@ -375,7 +380,10 @@ function Auswahl({
     <>
       <section className="aufgabe">
         <p className="frage">{frageText(richtung)}</p>
-        <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+        <div className="mit-ton">
+          <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+          {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
+        </div>
       </section>
       <div className="lektion-fuss">
         <div className="wahl-gitter">
@@ -430,10 +438,16 @@ function Aufdecken({
             ? tx('Weißt du, was das heißt?', 'Do you know what this means?')
             : tx('Weißt du es auf Hiligaynon?', 'Do you know it in Hiligaynon?')}
         </p>
-        <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+        <div className="mit-ton">
+          <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+          {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
+        </div>
         {offen ? (
           <div className="aufgedeckt">
-            <p className={`mittel ${richtung === 'de-hil' ? 'hil' : ''}`}>{loesungText(wort, richtung)}</p>
+            <div className="mit-ton">
+              <p className={`mittel ${richtung === 'de-hil' ? 'hil' : ''}`}>{loesungText(wort, richtung)}</p>
+              {richtung === 'de-hil' && <Vorlesen wort={wort} auto klein />}
+            </div>
             {richtung === 'de-hil' && <p className="en">{wort.en}</p>}
           </div>
         ) : (
@@ -488,7 +502,10 @@ function Tippen({
             ? tx('Schreib auf Hiligaynon', 'Write in Hiligaynon')
             : spracheInfo(ausgangssprache()).auf}
         </p>
-        <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+        <div className="mit-ton">
+          <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+          {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
+        </div>
       </section>
       <form className="lektion-fuss" onSubmit={pruefen}>
         <input
@@ -606,12 +623,15 @@ const lobListe = () =>
 function Rueckmeldung({
   ausgang,
   serie,
+  richtung,
   onWeiter,
 }: {
   ausgang: Ausgang
   serie: number
+  richtung?: Richtung
   onWeiter: () => void
 }) {
+  const wort = ausgang.wortId ? alleWoerter.find((w) => w.id === ausgang.wortId) : undefined
   useEnter(onWeiter)
   const lob = useMemo(() => {
     const l = lobListe()
@@ -626,7 +646,10 @@ function Rueckmeldung({
   return (
     <div className={`rueckmeldung-blatt ${ausgang.ergebnis}`}>
       <div className="blatt-text">
-        <strong>{titel}</strong>
+        <strong className="mit-ton">
+          {titel}
+          {wort && <Vorlesen wort={wort} auto={richtung === 'de-hil'} klein />}
+        </strong>
         {ausgang.ergebnis !== 'richtig' && ausgang.loesung && (
           <span>
             {tx('Richtig', 'Correct')}: <b>{ausgang.loesung}</b>

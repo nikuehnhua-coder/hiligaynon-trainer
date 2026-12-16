@@ -9,6 +9,18 @@ export function toeneSetzen(wert: boolean) {
   an = wert
 }
 
+/** Gemeinsamer Audio-Kontext; `immer` auch bei ausgeschalteten Tönen (z. B. Aussprache auf Knopfdruck). */
+export function audioKontext(immer = false): AudioContext | null {
+  if (!an && !immer) return null
+  try {
+    ctx ??= new AudioContext()
+    if (ctx.state === 'suspended') ctx.resume()
+    return ctx
+  } catch {
+    return null
+  }
+}
+
 function audio(): AudioContext | null {
   if (!an) return null
   try {

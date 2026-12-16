@@ -24,6 +24,7 @@ import {
   wortartName,
 } from './sprache'
 import { alleWoerter, type Wort } from './vokabeln'
+import { Vorlesen } from './Aussprache'
 
 export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
   const abfrage = useAbfrage()
@@ -196,7 +197,13 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
 
         <div className="vorne">
           {hilZuerst ? (
-            <p className="wort hil">{wort.hil}</p>
+            <div className="mit-ton">
+              <div className="mit-ton">
+                <p className="wort hil">{wort.hil}</p>
+                <Vorlesen wort={wort} auto klein />
+              </div>
+              <Vorlesen wort={wort} auto klein />
+            </div>
           ) : (
             <>
               <p className="wort">{bedeutung(wort, true)}</p>

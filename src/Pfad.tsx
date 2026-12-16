@@ -18,7 +18,7 @@ type Zustand = 'fertig' | 'aktuell' | 'gesperrt'
 
 // Geometrie der Strecke (in px, die Strecke ist immer STRECKE breit)
 const STRECKE = 340
-const ABSTAND = 160
+const ABSTAND = 230
 const OBEN = 112
 const xVon = (i: number) => (i % 2 === 0 ? 96 : STRECKE - 96)
 const yVon = (i: number) => OBEN + i * ABSTAND
@@ -150,7 +150,7 @@ export default function Pfad({
           // bis wohin die Strecke schon gefahren ist (Index des aktuellen Halts, sonst alles/nichts)
           const iAktuell = halte.findIndex((e) => zustand(e) === 'aktuell')
           const bis = halte.every((e) => zustand(e) === 'fertig') ? halte.length - 1 : iAktuell - 1
-          const hoehe = yVon(halte.length - 1) + 150
+          const hoehe = yVon(halte.length - 1) + 170
           return (
             <section key={stufe} className={`linie linie-${stufe} ${erreicht ? 'erreicht' : ''}`}>
               {linie.anreise && <p className="anreise">{tx(linie.anreise.de, linie.anreise.en)}</p>}
@@ -196,12 +196,12 @@ export default function Pfad({
                       <Wahrzeichen
                         ort={ortVon(e)}
                         className={`${z} ${links ? 'links' : 'rechts'}`}
-                        style={{ top: y + 48, ...(links ? { left: 0 } : { right: 0 }) }}
+                        style={{ top: y + 62, ...(links ? { left: -4 } : { right: -4 }) }}
                       />
                       {i < halte.length - 1 && (
                         <Deko
                           nummer={e.nummer + stufe * 3}
-                          style={{ top: y + 58, ...(links ? { right: 6 } : { left: 6 }) }}
+                          style={{ top: y + 72, ...(links ? { right: 0 } : { left: 0 }) }}
                         />
                       )}
                       {z === 'aktuell' && !fahrt && (
@@ -214,7 +214,7 @@ export default function Pfad({
                       )}
                       <button
                         className={`halt ${z}`}
-                        style={{ left: x - 42, top: y - 42, '--thema': e.farbe } as React.CSSProperties}
+                        style={{ left: x - 46, top: y - 46, '--thema': e.farbe } as React.CSSProperties}
                         onClick={() => setOffen(e)}
                         aria-label={`${tx('Halt', 'Stop')} ${ortVon(e)}: ${einheitTitel(e)}`}
                         ref={z === 'aktuell' ? aktuellRef : undefined}
@@ -229,7 +229,7 @@ export default function Pfad({
                         className={`halt-schild ${z} ${links ? 'rechts-davon' : 'links-davon'}`}
                         style={
                           {
-                            ...(links ? { left: x + 50 } : { right: STRECKE - x + 50 }),
+                            ...(links ? { left: x + 54 } : { right: STRECKE - x + 54 }),
                             top: y - 26,
                             ['--thema' as string]: e.farbe,
                           } as React.CSSProperties

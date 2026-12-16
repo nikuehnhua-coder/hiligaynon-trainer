@@ -2,52 +2,54 @@
 import { useId } from 'react'
 type P = { className?: string }
 
-/** Flamme im Jeepney-Stil: äußere Flamme in der Grundfarbe mit Schattenseite und Glanzlicht,
- *  darin eine goldene und eine helle Kernflamme, dazu zwei Funken. */
+/** Flamme im Jeepney-Stil: rundlich, mit Schattenseite und Glanzlicht, goldener Mitte, hellem Kern
+ *  und zwei Funken. Die Konturen sind mit gleichfarbigem Rand weich gerundet. */
 export const Flamme = ({ className = '' }: P) => {
   const id = useId()
   const aussen =
-    'M12.5 1.6c.7 3.3-.9 5.2-2.6 7C8.2 10.4 6.3 12.4 6.3 15.3a5.7 5.7 0 0 0 5.7 5.7 5.9 5.9 0 0 0 5.9-6c0-2.6-1.1-4.2-2-5.4-.3 1.5-1.1 2.5-2.1 3 .7-4.1-.1-8.4-1.3-11Z'
+    'M12.6 3.2c.4 2.4-.8 4-2.3 5.5C8.6 10.4 6.7 12.3 6.7 15.2c0 3.2 2.4 5.6 5.5 5.6s5.7-2.5 5.7-5.7c0-2.2-.9-3.7-1.8-4.9-.4 1-1 1.7-1.7 2.1.3-3.4-.5-6.6-1.8-9.1Z'
+  const weich = { strokeWidth: 1.8, strokeLinejoin: 'round' as const }
   return (
     <svg className={`symbol flamme ${className}`} viewBox="0 0 24 24" aria-hidden="true">
       <clipPath id={id}>
-        <path d={aussen} />
+        <path d={aussen} stroke="#000" {...weich} />
       </clipPath>
-      <path d={aussen} fill="currentColor" />
+      <path d={aussen} fill="currentColor" stroke="currentColor" {...weich} />
       <g clipPath={`url(#${id})`}>
-        <path d="M13.2 0h11v24h-11c2.6-2.2 3.4-5.6 2-9.4-.7-1.9-.4-3.6.2-5.1Z" fill="#000" opacity="0.17" />
-        <ellipse cx="12" cy="22.4" rx="6" ry="2.2" fill="#000" opacity="0.12" />
+        <path d="M13.4 0h11v24h-11c2.4-2.2 3.2-5.4 1.9-9-.7-1.9-.4-3.6.2-5Z" fill="#000" opacity="0.16" />
+        <ellipse cx="12.2" cy="22.6" rx="6.4" ry="2.6" fill="#000" opacity="0.1" />
       </g>
       <path
-        d="M10.9 5.6C9.6 7.4 7.6 9.4 7.5 12.3"
+        d="M10.8 6.6C9.6 8.1 8 9.8 7.9 12.3"
         fill="none"
         stroke="#fff"
-        strokeOpacity="0.38"
-        strokeWidth="1.1"
+        strokeOpacity="0.4"
+        strokeWidth="1.3"
         strokeLinecap="round"
       />
       <path
         className="fl-mitte"
-        d="M12.3 20.7a4 4 0 0 1-4-4.1c0-2.4 1.8-3.9 3-5.5.5 1.4 1.3 2.3 2.3 2.8 1.2.6 2.6 1.7 2.6 3.1a4 4 0 0 1-3.9 3.7Z"
+        d="M12.3 20.2a3.6 3.6 0 0 1-3.7-3.7c0-2.1 1.6-3.4 2.7-4.8.5 1.2 1.2 1.9 2.1 2.4 1.1.6 2.4 1.5 2.4 2.7a3.6 3.6 0 0 1-3.5 3.4Z"
         fill="#dfae3d"
+        stroke="#dfae3d"
+        {...weich}
       />
       <path
         className="fl-mitte-schatten"
-        d="M14 13.9c1.2.6 2.2 1.6 2.2 2.9a4 4 0 0 1-3.9 3.9c1.6-1.3 2.4-3.6 1.7-6.8Z"
+        d="M14 14.3c1 .6 1.9 1.4 1.9 2.5a3.5 3.5 0 0 1-3.2 3.4c1.3-1.2 1.9-3.2 1.3-5.9Z"
         fill="#b8862b"
-        opacity="0.55"
+        opacity="0.5"
       />
       <path
         className="fl-kern"
-        d="M12.3 20.7a2.2 2.2 0 0 1-2.2-2.3c0-1.3 1-2.1 1.7-3 .3.8.8 1.3 1.3 1.6.7.4 1.3 1 1.3 1.7a2.2 2.2 0 0 1-2.1 2Z"
+        d="M12.3 20.1a2 2 0 0 1-2-2.1c0-1.1.9-1.8 1.5-2.6.3.7.7 1.1 1.2 1.4.6.4 1.2.8 1.2 1.5a2 2 0 0 1-1.9 1.8Z"
         fill="#fbecc0"
+        stroke="#fbecc0"
+        strokeWidth="1"
+        strokeLinejoin="round"
       />
-      <path
-        className="fl-funke"
-        d="M18.2 3.4c.5.6.6 1.3.1 1.8-.5.4-1.2.2-1.3-.4-.1-.5.4-.9 1.2-1.4Z"
-        fill="#dfae3d"
-      />
-      <circle className="fl-funke" cx="19.6" cy="7.6" r="0.6" fill="#dfae3d" opacity="0.75" />
+      <circle className="fl-funke" cx="17.9" cy="4.6" r="1.05" fill="#dfae3d" />
+      <circle className="fl-funke" cx="19.7" cy="7.9" r="0.65" fill="#dfae3d" opacity="0.75" />
     </svg>
   )
 }

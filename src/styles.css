@@ -3079,3 +3079,38 @@ body {
   color: var(--meer);
   letter-spacing: 0.02em;
 }
+
+/* ---------- Längerer Pfad, größere Bilder ---------- */
+.halt {
+  width: 92px;
+  height: 92px;
+}
+.halt-kreis {
+  width: 68px;
+  height: 68px;
+}
+.halt .themen-icon {
+  width: 44px;
+  height: 44px;
+}
+.wahrzeichen {
+  width: 128px;
+}
+.wahrzeichen svg {
+  width: 118px;
+  height: 94px;
+}
+.wahrzeichen figcaption {
+  font-size: 0.68rem;
+  max-width: 130px;
+}
+.deko {
+  width: 88px;
+  height: 65px;
+}
+.status:not(.an) .status-wert.serie .fl-mitte {
+  stroke: #e2dacb;
+}
+.status:not(.an) .status-wert.serie .fl-kern {
+  stroke: #f1ece2;
+}

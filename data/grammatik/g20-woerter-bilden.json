@@ -1,0 +1,296 @@
+{
+  "id": "g20-woerter-bilden",
+  "stufe": 4,
+  "nach_halt": 2,
+  "titel": {
+    "de": "Wörter bilden: -an, pag-, manug-",
+    "en": "Building words: -an, pag-, manug-"
+  },
+  "kurz": {
+    "de": "simbahan · ang pagkaon · manugtahi",
+    "en": "simbahan · ang pagkaon · manugtahi"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Orte mit -an",
+        "en": "Places with -an"
+      },
+      "text": {
+        "de": "Hängt man **-an** (nach Vokal oft **-han**) an eine Wurzel, entsteht der **Ort**, an dem etwas passiert – oder das Ding, mit dem man es tut.",
+        "en": "Adding **-an** (after a vowel often **-han**) to a root gives the **place** where something happens – or the thing used for it."
+      },
+      "tabelle": [
+        [
+          "simba → simbahan",
+          "in die Kirche gehen → Kirche",
+          "go to church → church"
+        ],
+        [
+          "tinda → tindahan",
+          "verkaufen → Laden",
+          "sell → store"
+        ],
+        [
+          "sakay → sakayan",
+          "mitfahren → Fahrzeug",
+          "ride → vehicle"
+        ],
+        [
+          "hampang → hampangan",
+          "spielen → Spielzeug",
+          "play → toy"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Ano ina nga balay?",
+          "de": "Was ist das für ein Gebäude?",
+          "en": "What is that building?"
+        },
+        {
+          "hil": "Simbahan ina.",
+          "de": "Das ist eine Kirche.",
+          "en": "That is a church."
+        },
+        {
+          "hil": "Eskwelahan ina.",
+          "de": "Das ist eine Schule.",
+          "en": "That is a school."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Das Tun als Ding: pag-",
+        "en": "The action as a thing: pag-"
+      },
+      "text": {
+        "de": "Mit **pag-** und *ang* davor wird aus einem Verb ein Hauptwort: *ang pagluto* – das Kochen.",
+        "en": "With **pag-** and *ang* in front, a verb becomes a noun: *ang pagluto* – cooking."
+      },
+      "beispiele": [
+        {
+          "hil": "Gusto niya ang pagkaon.",
+          "de": "Er mag das Essen.",
+          "en": "He likes the food."
+        },
+        {
+          "hil": "Gusto niya ang paglakat sang babayi.",
+          "de": "Ihm gefällt, wie die Frau geht.",
+          "en": "He likes the way the woman walks."
+        },
+        {
+          "hil": "Mahapos lang ang pagluto sina.",
+          "de": "Das zu kochen ist ganz einfach.",
+          "en": "It’s easy to cook that."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Berufe mit manug-",
+        "en": "Jobs with manug-"
+      },
+      "text": {
+        "de": "**manug-** vor einer Tätigkeit macht daraus den Menschen, der sie ausübt.",
+        "en": "**manug-** before an activity names the person who does it."
+      },
+      "tabelle": [
+        [
+          "manugtahi",
+          "Schneider(in)",
+          "dressmaker"
+        ],
+        [
+          "manugluto",
+          "Koch, Köchin",
+          "cook"
+        ],
+        [
+          "manugkanta",
+          "Sänger(in)",
+          "singer"
+        ],
+        [
+          "manugtudlo",
+          "Lehrer(in)",
+          "teacher"
+        ],
+        [
+          "manugbantay",
+          "Wächter(in)",
+          "watchman"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Ano ang trabaho sang imo iloy?",
+          "de": "Was arbeitet deine Mutter?",
+          "en": "What does your mother do?"
+        },
+        {
+          "hil": "Manugtahi siya.",
+          "de": "Sie ist Schneiderin.",
+          "en": "She is a dressmaker."
+        },
+        {
+          "hil": "Si Camilo manugsulat.",
+          "de": "Camilo ist Schriftsteller.",
+          "en": "Camilo is a writer."
+        }
+      ],
+      "tipp": {
+        "de": "Für viele Berufe hört man auch spanische oder englische Wörter wie *maestro* oder *nars* – das Lehrbuch zeigt beides.",
+        "en": "For many jobs you also hear Spanish or English words like *maestro* or *nars* – the textbook shows both."
+      }
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "luecke",
+      "satz": "___ ina.",
+      "optionen": [
+        "Simbahan",
+        "Simba",
+        "Pagsimba"
+      ],
+      "richtig": "Simbahan",
+      "de": "Das ist eine Kirche.",
+      "en": "That is a church.",
+      "quelle": "L53"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was ist eine *tindahan*?",
+        "en": "What is a *tindahan*?"
+      },
+      "optionen": [
+        {
+          "de": "ein Laden",
+          "en": "a store"
+        },
+        {
+          "de": "ein(e) Verkäufer(in)",
+          "en": "a seller"
+        },
+        {
+          "de": "verkaufen",
+          "en": "to sell"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L53"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Eskwelahan ina.",
+      "extra": [
+        "nga"
+      ],
+      "de": "Das ist eine Schule.",
+      "en": "That is a school.",
+      "quelle": "L53"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *hampangan*?",
+        "en": "What does *hampangan* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Spielzeug",
+          "en": "toy"
+        },
+        {
+          "de": "Spieler(in)",
+          "en": "player"
+        },
+        {
+          "de": "spielen",
+          "en": "to play"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L53"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Gusto niya ang pagkaon.",
+      "extra": [
+        "magkaon"
+      ],
+      "de": "Er mag das Essen.",
+      "en": "He likes the food.",
+      "quelle": "L54"
+    },
+    {
+      "art": "luecke",
+      "satz": "Mahapos lang ang ___ sina.",
+      "optionen": [
+        "pagluto",
+        "magluto",
+        "manugluto"
+      ],
+      "richtig": "pagluto",
+      "de": "Das zu kochen ist ganz einfach.",
+      "en": "It’s easy to cook that.",
+      "quelle": "L54"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ siya.",
+      "optionen": [
+        "Manugtahi",
+        "Pagtahi",
+        "Tahian"
+      ],
+      "richtig": "Manugtahi",
+      "de": "Sie ist Schneiderin.",
+      "en": "She is a dressmaker.",
+      "quelle": "L54"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ano ang trabaho sang imo iloy?",
+      "extra": [
+        "nimo"
+      ],
+      "de": "Was arbeitet deine Mutter?",
+      "en": "What does your mother do?",
+      "quelle": "L54"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wie heißt „Sänger(in)“ mit manug-?",
+        "en": "How do you say “singer” with manug-?"
+      },
+      "optionen": [
+        "manugkanta",
+        "pagkanta",
+        "kantahan"
+      ],
+      "richtig": 0,
+      "quelle": "L54"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Si Camilo manugsulat.",
+      "extra": [
+        "pagsulat"
+      ],
+      "de": "Camilo ist Schriftsteller.",
+      "en": "Camilo is a writer.",
+      "quelle": "L54"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit XII, Lektionen 53–54"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (anu → ano, ina’ → ina, pagka’un → pagkaon, paglutu’ → pagluto, mahapus → mahapos, imu → imo, iluy → iloy, sya → siya)."
+}

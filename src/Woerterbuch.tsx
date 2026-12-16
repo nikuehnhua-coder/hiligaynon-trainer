@@ -18,6 +18,8 @@ const einfach = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
 // Für die Sortierung: führende Klammern wie „(sich) leihen“ oder „(Groß-)Stadt“ ignorieren
 const sortierText = (de: string) => einfach(de.replace(/^\([^)]*\)\s*/, ''))
 
+const BESTER = '='
+
 export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
   const [suche, setSuche] = useState('')
   const [offen, setOffen] = useState<string | null>(null)
@@ -36,12 +38,35 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
   const gruppen = useMemo(() => {
     const q = einfach(suche.trim())
     const treffer = q
-      ? sortiert.filter((w) =>
-          (sprache === 'en' ? [w.hil, w.en] : [w.de, w.hil, w.en]).some((t) => einfach(t).includes(q)),
+      ? sortiert.filter(
+          (w) =>
+            [w.hil, bedeutung(w, false, sprache)].some((t) => einfach(t).includes(q)) ||
+            // Englisch als Zweitsprache nur am Wortanfang („haus“ soll nicht „exhausted“ finden)
+            (sprache !== 'en' &&
+              einfach(w.en)
+                .split(/[^a-z]+/)
+                .some((t) => t.startsWith(q))),
         )
       : sortiert
     const map = new Map<string, Wort[]>()
+    // Genaue Treffer (das Wort selbst oder eine seiner Bedeutungen) stehen ganz oben
+    const genau = (w: Wort) =>
+      einfach(w.hil) === q ||
+      bedeutung(w, false, sprache)
+        .split(/[;,]/)
+        .some(
+          (t) =>
+            einfach(
+              t
+                .replace(/\(.*?\)/g, '')
+                .replace(/[?!.]/g, '')
+                .trim(),
+            ) === q,
+        )
+    const oben = q ? treffer.filter(genau) : []
+    if (oben.length) map.set(BESTER, oben)
     for (const w of treffer) {
+      if (oben.includes(w)) continue
       const b =
         sortierText(bedeutung(w, false, sprache))
           .charAt(0)
@@ -94,7 +119,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
 
       {gruppen.liste.map(([buchstabe, woerter]) => (
         <section key={buchstabe} className="wb-gruppe">
-          <h2 className="wb-buchstabe">{buchstabe}</h2>
+          <h2 className="wb-buchstabe">{buchstabe === BESTER ? tx('Genau', 'Exact match') : buchstabe}</h2>
           <ul className="gruppe">
             {woerter.map((w) => (
               <li key={w.id} className={offen === w.id ? 'wb-eintrag offen' : 'wb-eintrag'}>

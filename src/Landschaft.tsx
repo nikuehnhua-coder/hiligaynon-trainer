@@ -1,75 +1,249 @@
 // Kleine Bilder am Straßenrand der Jeepney-Route: Wahrzeichen der Orte und Alltags-Deko.
-// Flach und in den matten Farben des Jeepneys gezeichnet.
+// Stil wie der Jeepney: flache Flächen, mintfarbene Fenster, dunkle Zierleisten, gelb-weinrote
+// Streifen. Gebäude bekommen eine schattige Seitenfläche (halb 2D, halb 3D), alles steht auf
+// einem kleinen Sockel wie ein Diorama.
 import type { CSSProperties, ReactNode } from 'react'
 
-const C = {
+const F = {
+  wand: '#fbf6ea',
+  wandS: '#e0d4ba',
+  stein: '#ecdfc4',
+  steinS: '#c8b48d',
+  ocker: '#e3c182',
+  ockerS: '#c19a57',
+  dach: '#9b2f3a',
+  dachS: '#74212b',
   teal: '#1b7a7f',
-  tealD: '#0b3d40',
-  tealL: '#d7eeee',
+  tealS: '#125a5e',
+  trim: '#0b3d40',
+  glas: '#d7eeee',
   gelb: '#dfae3d',
-  wein: '#9b2f3a',
-  terra: '#b8653a',
-  salbei: '#5f8a5e',
-  blatt: '#3f6b47',
+  gelbS: '#b98d2a',
   blau: '#3b5b8c',
-  wasser: '#9cc3c4',
-  creme: '#fffdf8',
-  sand: '#efe4cf',
-  stein: '#e6dac2',
-  steinD: '#c9b996',
-  ocker: '#d9b77a',
-  dunkel: '#1f2a2b',
+  blauS: '#2b4468',
+  terra: '#b8653a',
+  terraS: '#8f4b2a',
+  gras: '#cbd9a9',
+  grasS: '#a2b47f',
+  blatt: '#5f8a5e',
+  blattS: '#44694a',
   holz: '#8a5a3b',
+  holzS: '#664029',
+  wasser: '#93c2c2',
+  wasserS: '#6c9fa1',
+  sand: '#efe2c4',
+  sandS: '#d3bf94',
+  rauch: '#ddd5c6',
   rose: '#c97a8a',
 }
 
-const Boden = ({ breit = 34 }: { breit?: number }) => (
-  <ellipse cx="40" cy="60" rx={breit} ry="3.5" fill="#e3d8c3" />
-)
+const TIEFE = 0.55 // so steil laufen die Seitenflächen nach hinten
 
-const Kreuz = ({ x, y, f = C.tealD }: { x: number; y: number; f?: string }) => (
-  <path d={`M${x} ${y}v6M${x - 2} ${y + 2}h4`} stroke={f} strokeWidth="1.3" strokeLinecap="round" />
-)
+/* ---------------- Bausteine ---------------- */
 
-const Palme = ({ x, y, h = 30, s = 1 }: { x: number; y: number; h?: number; s?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <path
-      d={`M0 0 Q3 ${-h / 2} 1 ${-h}`}
-      stroke={C.holz}
-      strokeWidth="2.6"
-      fill="none"
-      strokeLinecap="round"
-    />
-    <g transform={`translate(1 ${-h})`} fill={C.salbei}>
-      <path d="M0 0 Q-9 -5 -15 2 Q-8 -1 0 1Z" />
-      <path d="M0 0 Q9 -5 15 2 Q8 -1 0 1Z" />
-      <path d="M0 0 Q-4 -9 -11 -9 Q-5 -5 0 0Z" fill={C.blatt} />
-      <path d="M0 0 Q4 -9 11 -9 Q5 -5 0 0Z" fill={C.blatt} />
-      <path d="M0 0 Q-2 6 -9 10 Q-4 4 0 0Z" />
-      <circle cx="0" cy="1.5" r="1.8" fill={C.holz} />
+function Sockel({
+  art = 'gras',
+  breit = 35,
+}: {
+  art?: 'gras' | 'sand' | 'wasser' | 'stein'
+  breit?: number
+}) {
+  const [oben, rand] = {
+    gras: [F.gras, F.grasS],
+    sand: [F.sand, F.sandS],
+    wasser: [F.wasser, F.wasserS],
+    stein: [F.stein, F.steinS],
+  }[art]
+  return (
+    <g>
+      <ellipse cx="40" cy="58.5" rx={breit} ry="6" fill={rand} />
+      <rect x={40 - breit} y="55" width={breit * 2} height="3.5" fill={rand} />
+      <ellipse cx="40" cy="55" rx={breit} ry="6" fill={oben} />
+      {art === 'wasser' && (
+        <path
+          d={`M${48 - breit} 54q3-2 6 0t6 0M28 57q3-2 6 0t6 0M${breit + 20} 54q3-2 6 0t6 0`}
+          stroke="#e6f3f2"
+          strokeWidth="1.1"
+          fill="none"
+          strokeLinecap="round"
+        />
+      )}
     </g>
+  )
+}
+
+/** Quader: Vorderseite flach, rechts eine schattige Seitenfläche, optional Oberseite. */
+function Quader({
+  x,
+  y,
+  b,
+  h,
+  t = 8,
+  f,
+  s,
+  o,
+}: {
+  x: number
+  y: number
+  b: number
+  h: number
+  t?: number
+  f: string
+  s: string
+  o?: string
+}) {
+  const dy = t * TIEFE
+  return (
+    <g>
+      {t > 0 && <path d={`M${x + b} ${y}l${t} ${-dy}v${h}l${-t} ${dy}z`} fill={s} />}
+      {o && t > 0 && <path d={`M${x} ${y}l${t} ${-dy}h${b}l${-t} ${dy}z`} fill={o} />}
+      <rect x={x} y={y} width={b} height={h} fill={f} />
+    </g>
+  )
+}
+
+type Dach = { x: number; y: number; b: number; r: number; t?: number; f?: string; s?: string }
+
+/** Satteldach: Giebeldreieck vorne, Dachfläche nach hinten. */
+function Giebel({ x, y, b, r, t = 8, f = F.dach, s = F.dachS }: Dach) {
+  const dy = t * TIEFE
+  return (
+    <g>
+      <path d={`M${x + b / 2} ${y - r}l${t} ${-dy}L${x + b + 2 + t} ${y - dy}L${x + b + 2} ${y}z`} fill={s} />
+      <path d={`M${x - 2} ${y}L${x + b / 2} ${y - r}L${x + b + 2} ${y}z`} fill={f} />
+    </g>
+  )
+}
+
+/** Spitzhelm eines Turms. */
+function Helm({ x, y, b, r, t = 5, f = F.dach, s = F.dachS }: Dach) {
+  const dy = t * TIEFE
+  const spitze = `${x + b / 2 + t / 2} ${y - r - dy / 2}`
+  return (
+    <g>
+      <path d={`M${spitze}L${x + b + t + 1} ${y - dy}L${x + b + 1} ${y}z`} fill={s} />
+      <path d={`M${x - 1} ${y}L${spitze}L${x + b + 1} ${y}z`} fill={f} />
+    </g>
+  )
+}
+
+/** Gelb-weinroter Zierstreifen wie am Jeepney. */
+const Streifen = ({ x, y, b }: { x: number; y: number; b: number }) => (
+  <g>
+    <rect x={x} y={y} width={b} height="1.6" fill={F.gelb} />
+    <rect x={x} y={y + 2.1} width={b} height="0.9" fill={F.dach} />
   </g>
 )
+
+const Bogen = ({
+  x,
+  y,
+  b = 4,
+  h = 7,
+  f = F.glas,
+}: {
+  x: number
+  y: number
+  b?: number
+  h?: number
+  f?: string
+}) => <path d={`M${x} ${y + h}v${-(h - b / 2)}a${b / 2} ${b / 2} 0 0 1 ${b} 0v${h - b / 2}z`} fill={f} />
+
+const Kreuz = ({ x, y }: { x: number; y: number }) => (
+  <path d={`M${x} ${y}v6M${x - 2} ${y + 2}h4`} stroke={F.trim} strokeWidth="1.3" strokeLinecap="round" />
+)
+
+function Palme({
+  x,
+  y,
+  h = 30,
+  s = 1,
+  neig = 4,
+}: {
+  x: number
+  y: number
+  h?: number
+  s?: number
+  neig?: number
+}) {
+  const kx = neig * 0.7
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path
+        d={`M-1.8 0Q${neig} ${-h / 2} ${kx - 1.1} ${-h}h2.2Q${neig + 2.6} ${-h / 2} 1.8 0z`}
+        fill={F.holz}
+      />
+      <path
+        d={`M0.6 0Q${neig + 2} ${-h / 2} ${kx + 1.1} ${-h}`}
+        stroke={F.holzS}
+        strokeWidth="1.2"
+        fill="none"
+      />
+      <g transform={`translate(${kx} ${-h})`}>
+        <path d="M0 0C-5-7-13-6-17 1C-11-2-6-1 0 1Z" fill={F.blattS} />
+        <path d="M0 0C5-7 13-6 17 1C11-2 6-1 0 1Z" fill={F.blattS} />
+        <path d="M0 0C-7-3-13 1-15 8C-10 3-5 2 0 1Z" fill={F.blatt} />
+        <path d="M0 0C7-3 13 1 15 8C10 3 5 2 0 1Z" fill={F.blatt} />
+        <path d="M0 0C-2-6 2-11 6-12C3-8 2-4 0 0Z" fill={F.blatt} />
+        <circle cx="-1.6" cy="2" r="1.8" fill={F.holzS} />
+        <circle cx="1.4" cy="2.4" r="1.8" fill={F.holz} />
+      </g>
+    </g>
+  )
+}
 
 const Dampf = ({ x, y }: { x: number; y: number }) => (
-  <g stroke={C.steinD} strokeWidth="1.4" fill="none" strokeLinecap="round" className="dampf">
-    <path d={`M${x} ${y} q-3 -4 0 -8 q3 -4 0 -8`} />
-    <path d={`M${x + 7} ${y + 1} q-3 -4 0 -8 q3 -4 0 -8`} />
-    <path d={`M${x + 14} ${y} q-3 -4 0 -8 q3 -4 0 -8`} />
+  <g stroke={F.rauch} strokeWidth="1.6" fill="none" strokeLinecap="round" className="dampf">
+    <path d={`M${x} ${y}q-3-4 0-8q3-4 0-8`} />
+    <path d={`M${x + 6} ${y + 1}q-3-4 0-8q3-4 0-8`} />
+    <path d={`M${x + 12} ${y}q-3-4 0-8q3-4 0-8`} />
   </g>
 )
 
-const Wellen = ({ y, f = C.wasser }: { y: number; f?: string }) => (
-  <g>
-    <path d={`M4 ${y} h72 v${62 - y} H4z`} fill={f} opacity="0.55" />
-    <path
-      d={`M6 ${y + 4} q4 -3 8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0 t8 0`}
-      stroke={C.creme}
-      strokeWidth="1.3"
-      fill="none"
-    />
+const Rauch = ({ x, y }: { x: number; y: number }) => (
+  <g className="rauch" fill={F.rauch}>
+    <circle cx={x} cy={y} r="3" />
+    <circle cx={x + 4} cy={y - 5} r="4" />
+    <circle cx={x + 9} cy={y - 11} r="5" />
   </g>
 )
+
+/** Schüssel mit Zierstreifen; Inhalt als children (liegt auf der Suppenfläche). */
+function Schale({
+  id,
+  cx,
+  cy,
+  r,
+  suppe,
+  children,
+}: {
+  id: string
+  cx: number
+  cy: number
+  r: number
+  suppe: string
+  children?: ReactNode
+}) {
+  const h = r * 0.78
+  const koerper = `M${cx - r} ${cy}A${r} ${h} 0 0 0 ${cx + r} ${cy}Z`
+  return (
+    <g>
+      <rect x={cx - r * 0.35} y={cy + h - 2} width={r * 0.7} height="3.5" rx="1" fill={F.wandS} />
+      <clipPath id={id}>
+        <path d={koerper} />
+      </clipPath>
+      <path d={koerper} fill={F.wand} />
+      <g clipPath={`url(#${id})`}>
+        <rect x={cx + r * 0.35} y={cy} width={r} height={h + 2} fill={F.wandS} opacity="0.7" />
+        <rect x={cx - r} y={cy + h * 0.32} width={2 * r} height={r * 0.1} fill={F.teal} />
+        <rect x={cx - r} y={cy + h * 0.32 + r * 0.13} width={2 * r} height={r * 0.05} fill={F.dach} />
+      </g>
+      <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.24} fill={F.wandS} />
+      <ellipse cx={cx} cy={cy + 0.4} rx={r * 0.86} ry={r * 0.18} fill={suppe} />
+      {children}
+    </g>
+  )
+}
 
 /* ------------------------------------------------------------------ */
 /* Wahrzeichen (viewBox 0 0 80 64)                                      */
@@ -80,22 +254,23 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Jaro Cathedral',
     bild: (
       <>
-        <Boden />
+        <Sockel />
         {/* freistehender Glockenturm */}
-        <path d="M9 58V22h13v36z" fill={C.stein} />
-        <path d="M9 34h13M9 46h13" stroke={C.steinD} strokeWidth="1.2" />
-        <path d="M8 22l7.5-11 7.5 11z" fill={C.wein} />
-        <rect x="13" y="26" width="5" height="6" rx="2.5" fill={C.tealD} />
-        <rect x="13" y="38" width="5" height="6" rx="2.5" fill={C.tealD} />
-        <Kreuz x={15.5} y={5} />
+        <Quader x={9} y={22} b={12} h={34} t={5} f={F.stein} s={F.steinS} />
+        <path d="M9 33h12M9 44h12" stroke={F.steinS} strokeWidth="1.2" />
+        <Bogen x={13} y={24} b={4} h={7} f={F.trim} />
+        <Bogen x={13} y={35} b={4} h={7} f={F.trim} />
+        <Helm x={9} y={22} b={12} r={10} t={5} />
+        <Kreuz x={17.5} y={6} />
         {/* Kathedrale */}
-        <path d="M28 58V32h44v26z" fill={C.creme} stroke={C.steinD} strokeWidth="1" />
-        <path d="M26 33l24-15 24 15z" fill={C.wein} />
-        <path d="M44 58V45a6 6 0 0 1 12 0v13z" fill={C.tealD} />
-        <circle cx="50" cy="28" r="3.2" fill={C.gelb} />
-        <rect x="33" y="40" width="5" height="9" rx="2.5" fill={C.teal} />
-        <rect x="62" y="40" width="5" height="9" rx="2.5" fill={C.teal} />
-        <Kreuz x={50} y={11} />
+        <Quader x={29} y={33} b={34} h={23} t={9} f={F.wand} s={F.wandS} />
+        <Giebel x={29} y={33} b={34} r={14} t={9} />
+        <Streifen x={29} y={33.5} b={34} />
+        <circle cx="46" cy="25" r="3" fill={F.glas} stroke={F.trim} strokeWidth="1" />
+        <Bogen x={41.5} y={46} b={9} h={10} f={F.trim} />
+        <Bogen x={33} y={40} b={4} h={8} />
+        <Bogen x={55} y={40} b={4} h={8} />
+        <Kreuz x={46} y={12} />
       </>
     ),
   },
@@ -103,23 +278,28 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Pancit Molo',
     bild: (
       <>
-        <Boden />
+        <Sockel />
         {/* gotische Kirche mit zwei Spitztürmen */}
-        <path d="M14 58V26h8v32zM44 58V26h8v32z" fill={C.creme} stroke={C.steinD} strokeWidth="1" />
-        <path d="M13 26l5-16 5 16zM43 26l5-16 5 16z" fill={C.wein} />
-        <path d="M22 58V36h22v22z" fill={C.stein} />
-        <path d="M21 37l12-9 12 9z" fill={C.wein} />
-        <path d="M29 58v-9a4 4 0 0 1 8 0v9z" fill={C.tealD} />
-        <path d="M17 33v6M48 33v6" stroke={C.tealD} strokeWidth="2.4" strokeLinecap="round" />
+        <Quader x={18} y={36} b={16} h={20} t={7} f={F.wand} s={F.wandS} />
+        <Giebel x={18} y={36} b={16} r={9} t={7} />
+        <Quader x={9} y={26} b={9} h={30} t={4} f={F.wand} s={F.wandS} />
+        <Quader x={34} y={26} b={9} h={30} t={4} f={F.wand} s={F.wandS} />
+        <Helm x={9} y={26} b={9} r={15} t={4} />
+        <Helm x={34} y={26} b={9} r={15} t={4} />
+        <Streifen x={9} y={27} b={9} />
+        <Streifen x={34} y={27} b={9} />
+        <Bogen x={11.5} y={33} b={4} h={8} />
+        <Bogen x={36.5} y={33} b={4} h={8} />
+        <Bogen x={23} y={47} b={6} h={9} f={F.trim} />
         {/* Schüssel Pancit Molo */}
-        <path d="M50 46h28a14 12 0 0 1-28 0z" fill={C.teal} />
-        <path d="M52 52h24" stroke={C.tealL} strokeWidth="1.4" />
-        <ellipse cx="64" cy="46" rx="14" ry="3" fill={C.gelb} />
-        <circle cx="59" cy="45.5" r="2.6" fill={C.creme} />
-        <circle cx="66" cy="45" r="2.6" fill={C.creme} />
-        <circle cx="70" cy="46.5" r="1" fill={C.salbei} />
-        <circle cx="62" cy="47" r="1" fill={C.salbei} />
-        <Dampf x={57} y={39} />
+        <Schale id="schale-molo" cx={62} cy={44} r={12} suppe="#e8c77a">
+          <ellipse cx="57.5" cy="44" rx="2.8" ry="1.8" fill={F.wand} />
+          <ellipse cx="64" cy="43.6" rx="2.8" ry="1.8" fill={F.wand} />
+          <ellipse cx="68" cy="45" rx="1.8" ry="1.2" fill={F.wand} />
+          <circle cx="61" cy="45.6" r="0.9" fill={F.blatt} />
+          <circle cx="66.5" cy="46" r="0.9" fill={F.blatt} />
+        </Schale>
+        <Dampf x={56} y={37} />
       </>
     ),
   },
@@ -127,25 +307,26 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'La Paz Batchoy',
     bild: (
       <>
-        <Boden breit={30} />
-        <path d="M12 34h56a28 22 0 0 1-56 0z" fill={C.terra} />
-        <path d="M17 46h46" stroke={C.creme} strokeWidth="1.6" strokeDasharray="4 3" />
-        <ellipse cx="40" cy="34" rx="28" ry="5.5" fill={C.gelb} />
-        <path
-          d="M18 33q4-3 8 0t8 0t8 0t8 0t8 0t6 0"
-          stroke="#f1d38a"
-          strokeWidth="1.6"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <ellipse cx="33" cy="32" rx="5" ry="3" fill={C.creme} />
-        <circle cx="33" cy="32" r="1.8" fill={C.gelb} stroke={C.terra} strokeWidth="0.6" />
-        <path d="M43 30l5-2 4 3-4 2z" fill={C.holz} />
-        <path d="M48 33l4-1.5 3 2-3 1.6z" fill="#c38a5c" />
-        <circle cx="26" cy="34" r="1.1" fill={C.salbei} />
-        <circle cx="54" cy="35" r="1.1" fill={C.salbei} />
-        <circle cx="40" cy="35" r="1.1" fill={C.salbei} />
-        <Dampf x={31} y={24} />
+        <Sockel art="stein" breit={30} />
+        <Schale id="schale-batchoy" cx={40} cy={32} r={24} suppe="#e2ad5a">
+          <path
+            d="M22 32q3-2.4 6 0t6 0t6 0t6 0t6 0t6 0"
+            stroke="#f4dc9c"
+            strokeWidth="1.8"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <ellipse cx="31" cy="31" rx="5" ry="2.6" fill={F.wand} />
+          <ellipse cx="31" cy="30.8" rx="2" ry="1.3" fill={F.gelb} />
+          <path d="M42 29.5l5-1.5 4 2.2-4.4 1.8z" fill={F.holz} />
+          <path d="M48 32.6l4-1 3 1.6-3 1.2z" fill={F.terra} />
+          <circle cx="38" cy="33.4" r="1" fill={F.blatt} />
+          <circle cx="54" cy="31" r="1" fill={F.blatt} />
+          <circle cx="25" cy="32.6" r="1" fill={F.blatt} />
+          <circle cx="44" cy="34" r="0.9" fill="#c38a5c" />
+        </Schale>
+        <path d="M58 30l10-12" stroke={F.wandS} strokeWidth="3" strokeLinecap="round" />
+        <Dampf x={30} y={22} />
       </>
     ),
   },
@@ -153,18 +334,19 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Esplanade',
     bild: (
       <>
-        <Wellen y={44} />
-        <path d="M4 44h72" stroke={C.steinD} strokeWidth="2" />
+        <Sockel art="wasser" />
+        <Quader x={8} y={45} b={58} h={4} t={8} f={F.steinS} s="#b39f78" o={F.stein} />
         <path
-          d="M6 37h70M10 37v7M22 37v7M34 37v7M46 37v7M58 37v7M70 37v7"
-          stroke={C.tealD}
-          strokeWidth="1.3"
+          d="M10 45V39M20 45V39M30 45V39M40 45V39M50 45V39M60 45V39M9 39h53"
+          stroke={F.trim}
+          strokeWidth="1.2"
         />
-        <Palme x={18} y={37} h={28} />
-        <Palme x={62} y={37} h={24} s={0.9} />
-        <path d="M40 37V14" stroke={C.tealD} strokeWidth="1.8" />
-        <path d="M36 14h8l-1.5-4h-5z" fill={C.tealD} />
-        <circle cx="40" cy="16" r="2" fill={C.gelb} />
+        <Palme x={20} y={42} h={30} />
+        <Palme x={58} y={42} h={24} s={0.9} neig={-3} />
+        <path d="M40 42V15" stroke={F.trim} strokeWidth="1.8" />
+        <path d="M36 15h8l-1.5 5h-5z" fill={F.trim} />
+        <rect x="37.4" y="16" width="5.2" height="3.4" fill={F.gelb} />
+        <circle cx="40" cy="17.6" r="6" fill={F.gelb} opacity="0.2" />
       </>
     ),
   },
@@ -172,33 +354,42 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Blumen von Arevalo',
     bild: (
       <>
-        <Boden />
-        <path d="M18 44h44l-5 15H23z" fill={C.holz} />
-        <path d="M20 49h40M22 54h36" stroke="#a87650" strokeWidth="1.4" />
+        <Sockel />
+        {/* Blumenkarren */}
+        <Quader x={14} y={38} b={42} h={12} t={8} f={F.teal} s={F.tealS} o={F.holz} />
+        <Streifen x={14} y={43} b={42} />
+        <path d="M56 46l16-4" stroke={F.holz} strokeWidth="2" strokeLinecap="round" />
         {[
-          [24, 34, C.wein],
-          [34, 28, C.gelb],
-          [46, 30, C.rose],
-          [56, 35, C.wein],
-          [40, 38, C.creme],
-          [29, 40, C.rose],
-          [51, 41, C.gelb],
+          [20, 28, F.dach],
+          [28, 24, F.gelb],
+          [37, 27, F.rose],
+          [46, 23, F.wand],
+          [54, 28, F.dach],
+          [24, 33, F.rose],
+          [42, 33, F.gelb],
+          [33, 33, F.wand],
+          [51, 33, F.rose],
         ].map(([x, y, f], i) => (
           <g key={i}>
-            <path d={`M${x} ${y} L${40} 46`} stroke={C.blatt} strokeWidth="1.2" />
+            <path d={`M${x} ${y}v${38 - (y as number)}`} stroke={F.blatt} strokeWidth="1.2" />
             {[0, 72, 144, 216, 288].map((w) => (
               <circle
                 key={w}
-                cx={(x as number) + 3.2 * Math.cos((w * Math.PI) / 180)}
-                cy={(y as number) + 3.2 * Math.sin((w * Math.PI) / 180)}
-                r="2.6"
+                cx={(x as number) + 2.6 * Math.cos((w * Math.PI) / 180)}
+                cy={(y as number) + 2.6 * Math.sin((w * Math.PI) / 180)}
+                r="2.2"
                 fill={f as string}
               />
             ))}
-            <circle cx={x as number} cy={y as number} r="1.6" fill={f === C.gelb ? C.terra : C.gelb} />
+            <circle cx={x as number} cy={y as number} r="1.3" fill={f === F.gelb ? F.terra : F.gelb} />
           </g>
         ))}
-        <path d="M16 44q6-6 10 0M54 44q6-6 10 0" fill={C.salbei} />
+        {[22, 50].map((cx) => (
+          <g key={cx}>
+            <circle cx={cx} cy="52" r="5" fill={F.trim} />
+            <circle cx={cx} cy="52" r="2" fill={F.stein} />
+          </g>
+        ))}
       </>
     ),
   },
@@ -206,19 +397,25 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Hafen',
     bild: (
       <>
-        <Wellen y={46} />
+        <Sockel art="wasser" />
         {/* Kran */}
-        <path d="M64 46V12M64 12H44M64 18l-8-6M58 12v10" stroke={C.gelb} strokeWidth="2.2" fill="none" />
-        <rect x="56" y="22" width="5" height="4" fill={C.tealD} />
+        <path d="M66 50V12M66 12H46M66 19l-7-7M60 12v9" stroke={F.gelb} strokeWidth="2.4" fill="none" />
+        <path d="M68 50V14" stroke={F.gelbS} strokeWidth="1.4" />
+        <rect x="57" y="21" width="6" height="4" fill={F.trim} />
         {/* Schiff */}
-        <path d="M8 40h50l-6 9H13z" fill={C.wein} />
-        <path d="M8 40h50" stroke={C.creme} strokeWidth="1.4" />
-        <rect x="16" y="29" width="22" height="11" rx="1.5" fill={C.creme} />
-        <rect x="20" y="23" width="12" height="6" rx="1" fill={C.creme} />
-        <path d="M19 33h3M25 33h3M31 33h3" stroke={C.teal} strokeWidth="2.2" />
-        <rect x="40" y="33" width="8" height="7" fill={C.blau} />
-        <rect x="48" y="35" width="7" height="5" fill={C.teal} />
-        <path d="M26 23v-5" stroke={C.dunkel} strokeWidth="2.4" />
+        <path d="M8 42h46l-5 9H13z" fill={F.dach} />
+        <path d="M54 42l5-3-4 9-6 3z" fill={F.dachS} />
+        <path d="M8 42h46l5-3H13z" fill={F.wandS} />
+        <Quader x={16} y={31} b={20} h={10} t={5} f={F.wand} s={F.wandS} o={F.wand} />
+        <Quader x={20} y={25} b={11} h={6} t={4} f={F.wand} s={F.wandS} o={F.wand} />
+        <rect x="18.5" y="34" width="4" height="3" fill={F.glas} />
+        <rect x="24.5" y="34" width="4" height="3" fill={F.glas} />
+        <rect x="30.5" y="34" width="4" height="3" fill={F.glas} />
+        <rect x="23" y="20" width="4" height="5" fill={F.gelb} />
+        <rect x="23" y="21.5" width="4" height="1.2" fill={F.dach} />
+        <Quader x={39} y={35} b={8} h={6} t={4} f={F.blau} s={F.blauS} o="#5b7aa8" />
+        <Quader x={48} y={37} b={6} h={4} t={3} f={F.teal} s={F.tealS} o="#3d9599" />
+        <Streifen x={9} y={45} b={42} />
       </>
     ),
   },
@@ -226,42 +423,34 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Calle Real',
     bild: (
       <>
-        <Boden breit={36} />
+        <Sockel art="stein" breit={36} />
         {[
-          [5, 22, C.creme],
-          [28, 16, C.ocker],
-          [53, 24, C.tealL],
-        ].map(([x, top, f], i) => (
-          <g key={i}>
-            <path
-              d={`M${x} 58V${top}h23v${58 - (top as number)}z`}
-              fill={f as string}
-              stroke={C.steinD}
-              strokeWidth="0.8"
-            />
-            <path d={`M${(x as number) - 1} ${top}h25`} stroke={C.wein} strokeWidth="2.4" />
-            <path
-              d={`M${(x as number) + 3} ${(top as number) + 7}h17`}
-              stroke={C.tealD}
-              strokeWidth="1"
-              strokeDasharray="2 1.5"
-            />
-            {[4, 10, 16].map((dx) => (
-              <rect
-                key={dx}
-                x={(x as number) + dx}
-                y={(top as number) + 9}
-                width="3.5"
-                height="7"
-                rx="1.75"
-                fill={C.teal}
+          [6, 24, F.wand, F.wandS],
+          [28, 18, F.ocker, F.ockerS],
+          [50, 26, F.glas, '#b5d3d3'],
+        ].map(([x, top, f, s], i) => {
+          const xx = x as number
+          const tt = top as number
+          return (
+            <g key={i}>
+              <Quader x={xx} y={tt} b={22} h={56 - tt} t={i === 2 ? 7 : 0} f={f as string} s={s as string} />
+              <rect x={xx - 1} y={tt - 2} width="24" height="3" fill={F.trim} />
+              <Streifen x={xx} y={tt + 1.5} b={22} />
+              <path d={`M${xx + 1} ${tt + 15}h20`} stroke={F.trim} strokeWidth="1.2" />
+              <path
+                d={`M${xx + 2} ${tt + 15}v-3M${xx + 8} ${tt + 15}v-3M${xx + 14} ${tt + 15}v-3M${xx + 20} ${tt + 15}v-3M${xx + 1} ${tt + 12}h20`}
+                stroke={F.trim}
+                strokeWidth="0.7"
               />
-            ))}
-            {[3, 9.5, 16].map((dx) => (
-              <path key={dx} d={`M${(x as number) + dx} 58v-8a2.2 2.2 0 0 1 4.4 0v8z`} fill={C.tealD} />
-            ))}
-          </g>
-        ))}
+              {[3, 9.5, 16].map((dx) => (
+                <Bogen key={dx} x={xx + dx} y={tt + 6} b={3.4} h={6} f={F.teal} />
+              ))}
+              {[2.5, 9, 15.5].map((dx) => (
+                <Bogen key={dx} x={xx + dx} y={48} b={4.4} h={8} f={F.trim} />
+              ))}
+            </g>
+          )
+        })}
       </>
     ),
   },
@@ -269,23 +458,27 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Reisfelder',
     bild: (
       <>
-        <path d="M2 40h76l-4 20H6z" fill="#cfe0b8" />
-        <path d="M6 46h68M5 52h70" stroke={C.wasser} strokeWidth="2" />
-        {[10, 18, 26, 34, 42, 50, 58, 66].map((x) =>
-          [41, 47, 53].map((y) => (
-            <path
-              key={`${x}-${y}`}
-              d={`M${x + (y % 2) * 3} ${y + 3}l-1.5-4M${x + (y % 2) * 3} ${y + 3}l1.5-4M${x + (y % 2) * 3} ${y + 3}v-4.5`}
-              stroke={C.salbei}
-              strokeWidth="1.1"
-              strokeLinecap="round"
-            />
-          )),
+        <Sockel art="gras" breit={36} />
+        {[49, 53, 57].map((y, r) =>
+          Array.from({ length: 9 }, (_, i) => {
+            const x = 10 + i * 7 + (r % 2) * 3
+            return (
+              <path
+                key={`${r}-${i}`}
+                d={`M${x} ${y}l-1.5-4M${x} ${y}l1.5-4M${x} ${y}v-4.5`}
+                stroke={r === 1 ? F.blattS : F.blatt}
+                strokeWidth="1.1"
+                strokeLinecap="round"
+              />
+            )
+          }),
         )}
-        {/* Salakot-Hut am Feldrand */}
-        <path d="M50 30l9-6 9 6z" fill={C.gelb} />
-        <path d="M52 30h14" stroke={C.holz} strokeWidth="1" />
-        <Palme x={16} y={40} h={26} s={0.9} />
+        {/* Nipa-Hütte auf Stelzen */}
+        <path d="M44 46V36M60 46V36M50 46V37" stroke={F.holzS} strokeWidth="1.6" />
+        <Quader x={42} y={27} b={18} h={9} t={6} f="#d8b77d" s="#b9955c" />
+        <rect x="48" y="29" width="6" height="7" fill={F.holzS} />
+        <Giebel x={42} y={27} b={18} r={10} t={6} f="#c9a160" s="#a6823f" />
+        <Palme x={20} y={46} h={30} />
       </>
     ),
   },
@@ -293,16 +486,18 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Kirche & Golfplatz',
     bild: (
       <>
-        <path d="M30 58q20-14 48 0z" fill="#b9d39f" />
-        <path d="M60 50V24" stroke={C.dunkel} strokeWidth="1.3" />
-        <path d="M60 24l11 4-11 4z" fill={C.wein} />
-        <circle cx="54" cy="52" r="1.4" fill={C.creme} />
-        <Boden breit={22} />
-        <path d="M6 58V30h30v28z" fill={C.ocker} />
-        <path d="M4 31l17-12 17 12z" fill={C.terra} />
-        <path d="M17 58v-9a4 4 0 0 1 8 0v9z" fill={C.tealD} />
-        <circle cx="21" cy="38" r="2.4" fill={C.creme} />
-        <Kreuz x={21} y={12} />
+        <Sockel />
+        <path d="M44 55q14-12 30-2" fill="#b4ca8c" />
+        <path d="M62 48V22" stroke={F.trim} strokeWidth="1.3" />
+        <path d="M62 22l11 4-11 4z" fill={F.dach} />
+        <ellipse cx="57" cy="50" rx="2" ry="0.9" fill={F.trim} />
+        <circle cx="53" cy="51" r="1.3" fill={F.wand} />
+        <Quader x={8} y={30} b={28} h={26} t={8} f={F.ocker} s={F.ockerS} />
+        <Giebel x={8} y={30} b={28} r={13} t={8} f={F.terra} s={F.terraS} />
+        <Streifen x={8} y={30.5} b={28} />
+        <Bogen x={18} y={46} b={8} h={10} f={F.trim} />
+        <circle cx="22" cy="39" r="2.6" fill={F.glas} stroke={F.trim} strokeWidth="0.8" />
+        <Kreuz x={22} y={10} />
       </>
     ),
   },
@@ -310,21 +505,24 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Tinu-om',
     bild: (
       <>
-        <Boden breit={30} />
-        <ellipse cx="40" cy="54" rx="30" ry="5" fill={C.creme} stroke={C.steinD} strokeWidth="1" />
+        <Sockel art="stein" breit={32} />
+        {/* Bilao (geflochtenes Tablett) */}
+        <ellipse cx="40" cy="50" rx="30" ry="6.5" fill={F.ockerS} />
+        <ellipse cx="40" cy="48.5" rx="28" ry="5.5" fill={F.ocker} />
+        <path d="M16 48.5h48M20 46h40M20 51h40" stroke={F.ockerS} strokeWidth="0.6" strokeDasharray="2 2" />
         {[
-          [26, 1],
-          [52, -1],
+          [27, -4],
+          [52, 5],
         ].map(([x, d]) => (
-          <g key={x} transform={`translate(${x} 0) rotate(${d * 6} 0 44)`}>
-            <path d="M-12 52q-2-16 12-22q14 6 12 22z" fill={C.salbei} />
-            <path d="M0 30v22" stroke={C.blatt} strokeWidth="1.4" />
-            <path d="M-7 40l7 3 7-3M-9 47l9 3 9-3" stroke={C.blatt} strokeWidth="0.9" fill="none" />
-            <path d="M-11 44h22" stroke={C.holz} strokeWidth="1.6" />
-            <path d="M0 30q-2-5 2-7" stroke={C.salbei} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <g key={x} transform={`translate(${x} 0) rotate(${d} 0 48)`}>
+            <path d="M-12 48q-1-17 12-21q13 4 12 21z" fill={F.blatt} />
+            <path d="M0 27q13 4 12 21h-5q1-14-7-21z" fill={F.blattS} />
+            <path d="M-8 40q8 3 16 0M-10 45q10 3 20 0" stroke={F.blattS} strokeWidth="0.9" fill="none" />
+            <path d="M-11.5 43q11.5 3 23 0" stroke={F.holz} strokeWidth="1.6" fill="none" />
+            <path d="M0 27q-3-4 1-7" stroke={F.blatt} strokeWidth="2.2" fill="none" strokeLinecap="round" />
           </g>
         ))}
-        <Dampf x={33} y={22} />
+        <Dampf x={34} y={21} />
       </>
     ),
   },
@@ -332,26 +530,42 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Zuckerrohr',
     bild: (
       <>
-        <Boden />
-        <path d="M56 58V22h7v36z" fill={C.steinD} />
-        <path d="M55 22h9" stroke={C.wein} strokeWidth="2.4" />
-        <circle cx="62" cy="15" r="4" fill={C.stein} />
-        <circle cx="68" cy="10" r="5" fill={C.stein} />
-        <path d="M44 58V40h22v18z" fill={C.stein} />
-        <path d="M44 40l11-6 11 6z" fill={C.terra} />
-        {[10, 17, 24, 31, 38].map((x, i) => (
+        <Sockel />
+        {/* Karren voller Zuckerrohr */}
+        <Quader x={34} y={38} b={28} h={9} t={7} f={F.holz} s={F.holzS} o="#a77653" />
+        <Streifen x={34} y={41} b={28} />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path
+            key={i}
+            d={`M${33 + i * 1.5} ${36 - i * 1.6}h32`}
+            stroke={i % 2 ? '#9db36a' : '#86a058'}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+        ))}
+        <circle cx="42" cy="50" r="5.5" fill={F.trim} />
+        <circle cx="42" cy="50" r="2" fill={F.stein} />
+        <circle cx="58" cy="50" r="5.5" fill={F.trim} />
+        <circle cx="58" cy="50" r="2" fill={F.stein} />
+        {/* Zuckerrohr-Feld */}
+        {[8, 13, 18, 23, 28].map((x, i) => (
           <g key={x}>
             <path
-              d={`M${x} 58V${20 + (i % 2) * 6}`}
-              stroke={i % 2 ? C.salbei : '#8aa35a'}
+              d={`M${x} 56V${18 + (i % 2) * 7}`}
+              stroke={i % 2 ? '#9db36a' : '#86a058'}
               strokeWidth="2.4"
             />
-            <path d={`M${x - 1} 40h2M${x - 1} 48h2M${x - 1} 32h2`} stroke={C.blatt} strokeWidth="1" />
             <path
-              d={`M${x} ${22 + (i % 2) * 6}q-8 2 -11 8M${x} ${26 + (i % 2) * 6}q8 0 10 7`}
-              stroke={C.blatt}
+              d={`M${x - 1.2} 46h2.4M${x - 1.2} 38h2.4M${x - 1.2} 30h2.4`}
+              stroke={F.blattS}
+              strokeWidth="1"
+            />
+            <path
+              d={`M${x} ${20 + (i % 2) * 7}q-7 1-9 8M${x} ${23 + (i % 2) * 7}q7 0 9 7`}
+              stroke={i % 2 ? F.blatt : F.blattS}
               strokeWidth="1.6"
               fill="none"
+              strokeLinecap="round"
             />
           </g>
         ))}
@@ -362,15 +576,16 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Goldmaske von Oton',
     bild: (
       <>
-        <Boden breit={22} />
-        <path d="M24 12h32v8q0 30-16 36q-16-6-16-36z" fill={C.gelb} />
-        <path d="M24 12h32v8q0 30-16 36q-16-6-16-36z" fill="none" stroke={C.terra} strokeWidth="1.2" />
-        <path d="M29 26q4-3 8 0q-4 3-8 0zM43 26q4-3 8 0q-4 3-8 0z" fill={C.terra} />
-        <path d="M37 32q3 9 6 0" stroke={C.terra} strokeWidth="1.2" fill="#e9c66a" />
-        <path d="M33 43q7 4 14 0" stroke={C.terra} strokeWidth="1.6" fill="none" strokeLinecap="round" />
-        <path d="M28 16h24" stroke="#f2d78f" strokeWidth="1.4" />
-        <circle cx="26" cy="22" r="1.2" fill={C.terra} />
-        <circle cx="54" cy="22" r="1.2" fill={C.terra} />
+        <Sockel art="stein" breit={26} />
+        {/* Sockel im Museum */}
+        <Quader x={24} y={44} b={28} h={12} t={7} f={F.wand} s={F.wandS} o={F.stein} />
+        <Streifen x={24} y={47} b={28} />
+        <path d="M27 14h24v7q0 18-12 22q-12-4-12-22z" fill={F.gelb} />
+        <path d="M39 14h12v7q0 18-12 22z" fill={F.gelbS} />
+        <path d="M30 24q3.5-2.6 7 0q-3.5 2.6-7 0zM41 24q3.5-2.6 7 0q-3.5 2.6-7 0z" fill={F.holzS} />
+        <path d="M37.5 28q1.5 6 3 0" stroke={F.holzS} strokeWidth="1" fill="none" />
+        <path d="M34 36q5 3 10 0" stroke={F.holzS} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+        <path d="M28 17h22" stroke="#f1d792" strokeWidth="1.3" />
       </>
     ),
   },
@@ -378,19 +593,27 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Fischerei',
     bild: (
       <>
-        <Wellen y={40} />
-        {[
-          [26, 30, C.blau, 1],
-          [54, 22, C.terra, -1],
-          [42, 48, C.teal, 1],
-        ].map(([x, y, f, d], i) => (
-          <g key={i} transform={`translate(${x} ${y}) scale(${d} 1)`}>
-            <path d="M-11 0q8-8 18 0q-10 8-18 0z" fill={f as string} />
-            <path d="M7 0l6-5v10z" fill={f as string} />
-            <circle cx="-6" cy="-1" r="1.2" fill={C.creme} />
-            <path d="M-1 -4q2 4 0 8" stroke={C.creme} strokeWidth="0.9" fill="none" />
-          </g>
-        ))}
+        <Sockel art="wasser" />
+        {/* Fischfalle aus Bambus */}
+        <path d="M10 54V30M18 54V26M26 54V30M34 54V26" stroke={F.holz} strokeWidth="1.8" />
+        <path d="M9 34h26M9 42h26" stroke={F.ocker} strokeWidth="1.3" />
+        {/* springender Fisch */}
+        <g transform="translate(55 30) rotate(-25)">
+          <path d="M-12 0q8-8 19 0q-11 8-19 0z" fill={F.blau} />
+          <path d="M-12 0q8 8 19 0z" fill={F.blauS} />
+          <path d="M7 0l6-5v10z" fill={F.blauS} />
+          <circle cx="-7" cy="-1" r="1.1" fill={F.wand} />
+          <path d="M-2-4q2 4 0 8" stroke={F.glas} strokeWidth="0.9" fill="none" />
+        </g>
+        <path
+          d="M46 50q4-6 8 0M60 48q3-4 6 0"
+          stroke={F.wand}
+          strokeWidth="1.4"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <circle cx="50" cy="45" r="1" fill={F.wand} />
+        <circle cx="63" cy="43" r="1.3" fill={F.wand} />
       </>
     ),
   },
@@ -398,17 +621,18 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Strand & Bangka',
     bild: (
       <>
-        <path d="M4 50h72v10H4z" fill={C.sand} />
-        <path d="M4 42h72v8H4z" fill={C.wasser} opacity="0.6" />
-        <path d="M14 46h60" stroke={C.creme} strokeWidth="1.2" strokeDasharray="6 4" />
+        <Sockel art="sand" />
         {/* Auslegerboot */}
-        <path d="M22 44h34l-5 6H27z" fill={C.creme} stroke={C.tealD} strokeWidth="0.8" />
-        <path d="M23 46h32" stroke={C.wein} strokeWidth="1.4" />
-        <path d="M18 51h42" stroke={C.holz} strokeWidth="1.4" />
-        <path d="M30 44l-2 7M48 44l2 7" stroke={C.holz} strokeWidth="1" />
-        <path d="M39 44V22" stroke={C.holz} strokeWidth="1.4" />
-        <path d="M39 23l12 17H39z" fill={C.gelb} />
-        <Palme x={68} y={52} h={30} s={0.9} />
+        <path d="M18 52h46" stroke={F.holz} strokeWidth="1.6" />
+        <path d="M14 46h48l-6 6H20z" fill={F.wand} />
+        <path d="M14 46h48l4-3H18z" fill={F.wandS} />
+        <rect x="16" y="47.5" width="44" height="1.4" fill={F.teal} />
+        <rect x="17" y="49.4" width="42" height="0.8" fill={F.dach} />
+        <path d="M26 46l-3 6M50 46l3 6" stroke={F.holz} strokeWidth="1.1" />
+        <path d="M38 44V18" stroke={F.holz} strokeWidth="1.5" />
+        <path d="M38 19l13 20H38z" fill={F.gelb} />
+        <path d="M38 19l13 20h-4z" fill={F.gelbS} />
+        <Palme x={68} y={52} h={32} s={0.9} neig={-4} />
       </>
     ),
   },
@@ -416,26 +640,26 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Miag-ao Church',
     bild: (
       <>
-        <Boden breit={36} />
-        <path d="M4 58V20h14v38z" fill={C.ocker} />
-        <path d="M6 20V14h10v6M8 14v-4h6v4" fill={C.ocker} />
-        <path d="M62 58V28h14v30z" fill={C.ocker} />
-        <path d="M64 28v-5h10v5" fill={C.ocker} />
-        <path d="M18 58V30h44v28z" fill="#e3c68f" />
-        <path d="M16 31l24-13 24 13z" fill={C.ocker} />
-        <path d="M34 58v-11a6 6 0 0 1 12 0v11z" fill={C.tealD} />
+        <Sockel breit={37} />
+        <Quader x={4} y={20} b={14} h={36} t={5} f={F.ocker} s={F.ockerS} o="#ecd09b" />
+        <Quader x={6} y={14} b={10} h={6} t={4} f={F.ocker} s={F.ockerS} o="#ecd09b" />
+        <Quader x={18} y={30} b={42} h={26} t={9} f="#ebcf96" s={F.ockerS} />
+        <Giebel x={18} y={30} b={42} r={13} t={9} f={F.ocker} s={F.ockerS} />
+        <Quader x={60} y={27} b={12} h={29} t={4} f={F.ocker} s={F.ockerS} o="#ecd09b" />
+        <Streifen x={18} y={31} b={42} />
+        <Bogen x={33} y={44} b={12} h={12} f={F.trim} />
         {/* Kokospalme als Relief */}
-        <path d="M40 41V27" stroke={C.holz} strokeWidth="1.6" />
+        <path d="M39 42V30" stroke={F.holzS} strokeWidth="1.6" />
         <path
-          d="M40 27q-6-2-9 2M40 27q6-2 9 2M40 27q-3-4-7-4M40 27q3-4 7-4"
-          stroke={C.salbei}
+          d="M39 30q-6-2-9 2M39 30q6-2 9 2M39 30q-3-4-7-4M39 30q3-4 7-4"
+          stroke={F.blatt}
           strokeWidth="1.6"
           fill="none"
         />
-        <rect x="9" y="26" width="4" height="6" rx="2" fill={C.tealD} />
-        <rect x="9" y="38" width="4" height="6" rx="2" fill={C.tealD} />
-        <rect x="67" y="34" width="4" height="6" rx="2" fill={C.tealD} />
-        <Kreuz x={40} y={11} />
+        <Bogen x={9} y={25} b={4} h={7} f={F.trim} />
+        <Bogen x={9} y={38} b={4} h={7} f={F.trim} />
+        <Bogen x={64} y={33} b={4} h={7} f={F.trim} />
+        <Kreuz x={39} y={12} />
       </>
     ),
   },
@@ -443,16 +667,18 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Campo Santo',
     bild: (
       <>
-        <path d="M14 58V52h52v6zM18 52v-4h44v4z" fill={C.stein} />
-        <path d="M24 48V24h32v24z" fill={C.creme} stroke={C.steinD} strokeWidth="1" />
-        <path d="M24 24q16-16 32 0z" fill={C.creme} stroke={C.steinD} strokeWidth="1" />
-        <path d="M22 24h36" stroke={C.ocker} strokeWidth="2.2" />
-        <path d="M35 48v-10a5 5 0 0 1 10 0v10z" fill={C.tealD} />
-        <circle cx="40" cy="18" r="2.4" fill={C.ocker} />
-        <path d="M28 30v10M52 30v10" stroke={C.ocker} strokeWidth="2" />
-        <Kreuz x={40} y={4} />
-        <Kreuz x={10} y={46} f={C.steinD} />
-        <Kreuz x={70} y={46} f={C.steinD} />
+        <Sockel />
+        <Quader x={14} y={50} b={50} h={5} t={8} f={F.stein} s={F.steinS} o="#f3e9d4" />
+        <Quader x={20} y={45} b={38} h={5} t={7} f={F.stein} s={F.steinS} o="#f3e9d4" />
+        <Quader x={26} y={24} b={26} h={21} t={6} f={F.wand} s={F.wandS} />
+        <path d="M26 24q13-15 26 0z" fill={F.wand} />
+        <Streifen x={26} y={24} b={26} />
+        <Bogen x={35} y={34} b={8} h={11} f={F.trim} />
+        <circle cx="39" cy="18" r="2.2" fill={F.ocker} />
+        <path d="M29 30v10M49 30v10" stroke={F.ocker} strokeWidth="2" />
+        <Kreuz x={39} y={4} />
+        <Kreuz x={9} y={44} />
+        <Kreuz x={71} y={44} />
       </>
     ),
   },
@@ -460,24 +686,23 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Guimaras-Mangos',
     bild: (
       <>
-        <Boden breit={30} />
-        <ellipse cx="40" cy="55" rx="28" ry="5" fill={C.holz} />
-        <ellipse cx="40" cy="53.5" rx="25" ry="3.5" fill="#a87650" />
+        <Sockel />
+        {/* Holzkiste */}
+        <Quader x={16} y={38} b={40} h={16} t={9} f={F.holz} s={F.holzS} o="#6d4630" />
+        <path d="M16 43.5h40M16 49h40" stroke={F.holzS} strokeWidth="1" />
+        <Streifen x={16} y={40} b={40} />
         {[
-          [28, 46, -20],
-          [50, 46, 15],
-          [39, 38, -5],
+          [24, 33, -15],
+          [36, 32, 10],
+          [48, 33, -5],
+          [30, 27, 20],
+          [43, 27, -20],
+          [56, 30, 8],
         ].map(([x, y, r], i) => (
           <g key={i} transform={`translate(${x} ${y}) rotate(${r})`}>
-            <path d="M-11 0q0-9 10-9q12 0 11 8q-1 8-11 8q-10 0-10-7z" fill={C.gelb} />
-            <path
-              d="M-11 0q0-9 10-9q12 0 11 8q-1 8-11 8q-10 0-10-7z"
-              fill="none"
-              stroke="#c98d2a"
-              strokeWidth="0.9"
-            />
-            <path d="M6 -6q3 1 3 4" stroke="#f3d58a" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-            <path d="M-10 -3q-3-3-1-6q3 1 2 5z" fill={C.salbei} />
+            <path d="M-8 0q0-7 8-7q9 0 8 6q-1 6-8 6q-8 0-8-5z" fill={F.gelb} />
+            <path d="M8-1q-1 6-8 6q-8 0-8-5q5 3 16-1z" fill={F.gelbS} />
+            <path d="M4-5q2 1 2 3" stroke="#f3d58a" strokeWidth="1.2" fill="none" strokeLinecap="round" />
           </g>
         ))}
       </>
@@ -487,14 +712,16 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Roca Encantada',
     bild: (
       <>
-        <Wellen y={46} />
-        <path d="M14 50q2-14 12-18q12-4 22 0q12 4 16 18z" fill={C.steinD} />
-        <path d="M22 44q6-6 12-4M44 42q6 0 10 6" stroke="#b09f7c" strokeWidth="1.2" fill="none" />
-        <path d="M30 34V22h20v12z" fill={C.creme} stroke={C.steinD} strokeWidth="0.8" />
-        <path d="M28 23l12-8 12 8z" fill={C.wein} />
-        <rect x="34" y="26" width="4" height="5" fill={C.teal} />
-        <rect x="42" y="26" width="4" height="5" fill={C.teal} />
-        <Palme x={58} y={40} h={18} s={0.8} />
+        <Sockel art="wasser" />
+        <path d="M12 53q2-16 13-21q14-5 25 0q13 5 17 21z" fill={F.steinS} />
+        <path d="M40 30q16 3 27 23H50q2-14-10-23z" fill="#a8946d" />
+        <path d="M20 46q6-5 11-4M47 40q5 2 8 7" stroke="#a8946d" strokeWidth="1.2" fill="none" />
+        <Quader x={27} y={21} b={18} h={11} t={6} f={F.wand} s={F.wandS} />
+        <Giebel x={27} y={21} b={18} r={8} t={6} />
+        <Streifen x={27} y={21.5} b={18} />
+        <rect x="30" y="26" width="4" height="5" fill={F.glas} />
+        <rect x="38" y="26" width="4" height="5" fill={F.glas} />
+        <Palme x={60} y={42} h={18} s={0.8} />
       </>
     ),
   },
@@ -502,14 +729,16 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Guisi-Leuchtturm',
     bild: (
       <>
-        <path d="M4 50q20-10 40-6t32 6v10H4z" fill="#c8d9b0" />
-        <path d="M32 50V18h14v32z" fill={C.stein} />
-        <path d="M32 30h14M32 40h14" stroke={C.steinD} strokeWidth="1.2" />
-        <path d="M30 18h18l-2-6H32z" fill={C.wein} />
-        <path d="M35 12h8v-5h-8z" fill={C.gelb} />
-        <path d="M33 7l6-4 6 4z" fill={C.tealD} />
-        <path d="M46 10l18-6v12z" fill={C.gelb} opacity="0.35" />
-        <path d="M37 50v-6a2 2 0 0 1 4 0v6z" fill={C.tealD} />
+        <Sockel />
+        <path d="M30 56l2-36h14l2 36z" fill={F.wand} />
+        <path d="M39 20h7l2 36h-9z" fill={F.wandS} />
+        <path d="M31.3 32h15.4M30.6 44h16.8" stroke={F.dach} strokeWidth="3" />
+        <path d="M30 20h18v-3H30z" fill={F.trim} />
+        <rect x="33" y="10" width="12" height="7" fill={F.gelb} />
+        <path d="M33 13.5h12" stroke={F.trim} strokeWidth="0.8" />
+        <path d="M31 10l8-6 8 6z" fill={F.dach} />
+        <path d="M46 11l24-7v16z" fill={F.gelb} opacity="0.3" />
+        <Bogen x={37} y={48} b={4} h={8} f={F.trim} />
       </>
     ),
   },
@@ -517,27 +746,30 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'MassKara',
     bild: (
       <>
-        <Boden breit={20} />
-        {[C.wein, C.gelb, C.teal, C.blau, C.terra, C.gelb, C.wein].map((f, i) => (
+        <Sockel breit={24} />
+        <path d="M40 56V44" stroke={F.holz} strokeWidth="2.4" />
+        {[F.dach, F.gelb, F.teal, F.blau, F.terra, F.gelb, F.dach].map((f, i) => (
           <path
             key={i}
-            d="M0 0q-4-14 0-24q4 10 0 24z"
+            d="M0 0q-4.5-14 0-25q4.5 11 0 25z"
             fill={f}
-            transform={`translate(40 26) rotate(${-54 + i * 18})`}
+            transform={`translate(40 25) rotate(${-54 + i * 18})`}
           />
         ))}
-        <circle cx="40" cy="36" r="17" fill={C.creme} stroke={C.gelb} strokeWidth="2.4" />
+        <circle cx="40" cy="31" r="15" fill={F.wand} />
+        <path d="M40 16a15 15 0 0 1 0 30a12 15 0 0 0 0-30z" fill={F.wandS} opacity="0.6" />
+        <circle cx="40" cy="31" r="15" fill="none" stroke={F.gelb} strokeWidth="2.2" />
         <path
-          d="M29 32q4-5 8 0M43 32q4-5 8 0"
-          stroke={C.tealD}
+          d="M30 28q3.5-4 7 0M43 28q3.5-4 7 0"
+          stroke={F.trim}
           strokeWidth="2"
           fill="none"
           strokeLinecap="round"
         />
-        <path d="M30 40q10 10 20 0q-10 4-20 0z" fill={C.wein} />
-        <circle cx="27" cy="38" r="2.4" fill={C.rose} />
-        <circle cx="53" cy="38" r="2.4" fill={C.rose} />
-        <path d="M24 27l3 2M56 27l-3 2" stroke={C.teal} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M31 35q9 9 18 0q-9 3.5-18 0z" fill={F.dach} />
+        <path d="M33 36.4h14" stroke={F.wand} strokeWidth="1.2" />
+        <circle cx="28.5" cy="33" r="2.2" fill={F.rose} />
+        <circle cx="51.5" cy="33" r="2.2" fill={F.rose} />
       </>
     ),
   },
@@ -545,20 +777,24 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'The Ruins',
     bild: (
       <>
-        <path d="M4 58q36-8 72 0z" fill="#b9d39f" />
-        <path d="M10 56V24h60v32z" fill={C.stein} />
-        <path d="M8 24h64v-4H8z" fill={C.steinD} />
+        <Sockel />
+        <Quader x={10} y={24} b={52} h={32} t={8} f={F.stein} s={F.steinS} o="#f1e6cf" />
+        {[13, 30, 47].map((x) => (
+          <g key={x}>
+            <Bogen x={x} y={42} b={10} h={14} f="#f6f0e2" />
+            <Bogen x={x} y={28} b={10} h={10} f="#f6f0e2" />
+          </g>
+        ))}
+        <path d="M10 40h52" stroke={F.steinS} strokeWidth="1.8" />
+        <path d="M10 24h52" stroke={F.steinS} strokeWidth="1" />
         <path
-          d="M14 56V44a5 5 0 0 1 10 0v12zM35 56V44a5 5 0 0 1 10 0v12zM56 56V44a5 5 0 0 1 10 0v12z"
-          fill="#f5efe2"
+          d="M64 24q5 9 2 18M12 24q-3 9 1 14"
+          stroke={F.blatt}
+          strokeWidth="2"
+          fill="none"
+          strokeLinecap="round"
         />
-        <path
-          d="M14 38V30a5 5 0 0 1 10 0v8zM35 38V30a5 5 0 0 1 10 0v8zM56 38V30a5 5 0 0 1 10 0v8z"
-          fill="#f5efe2"
-        />
-        <path d="M10 41h60" stroke={C.steinD} strokeWidth="1.6" />
-        <path d="M66 24q4 8 2 16" stroke={C.salbei} strokeWidth="2" fill="none" strokeLinecap="round" />
-        <path d="M12 24q-2 10 2 14" stroke={C.salbei} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        <circle cx="66" cy="30" r="1.6" fill={F.blatt} />
       </>
     ),
   },
@@ -566,21 +802,22 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Ahnenhäuser',
     bild: (
       <>
-        <Boden />
-        <path d="M10 58V42h60v16z" fill={C.stein} />
-        <path
-          d="M18 58v-8a3 3 0 0 1 6 0v8zM37 58v-8a3 3 0 0 1 6 0v8zM56 58v-8a3 3 0 0 1 6 0v8z"
-          fill={C.tealD}
-        />
-        <path d="M6 42V26h68v16z" fill={C.holz} />
-        {[10, 23, 36, 49, 62].map((x) => (
+        <Sockel breit={36} />
+        {/* unten Stein, oben Holz mit Capiz-Fenstern */}
+        <Quader x={10} y={42} b={52} h={14} t={9} f={F.stein} s={F.steinS} />
+        {[15, 32, 49].map((x) => (
+          <Bogen key={x} x={x} y={47} b={7} h={9} f={F.trim} />
+        ))}
+        <Quader x={7} y={27} b={58} h={15} t={9} f={F.holz} s={F.holzS} />
+        {[10, 21, 32, 43, 54].map((x) => (
           <g key={x}>
-            <rect x={x} y="29" width="10" height="10" fill="#f3ead6" />
-            <path d={`M${x} 34h10M${x + 5} 29v10`} stroke={C.holz} strokeWidth="0.6" />
+            <rect x={x} y="30" width="9" height="9" fill="#f3ead6" />
+            <path d={`M${x} 34.5h9M${x + 4.5} 30v9`} stroke={F.holz} strokeWidth="0.6" />
           </g>
         ))}
-        <path d="M2 27l38-14 38 14z" fill={C.wein} />
-        <path d="M6 42h68" stroke={C.dunkel} strokeWidth="1" />
+        <path d="M65 27l9-5-11-9-4 3z" fill={F.dachS} />
+        <path d="M3 28l12-12h44l7 12z" fill={F.dach} />
+        <Streifen x={7} y={41} b={58} />
       </>
     ),
   },
@@ -588,20 +825,19 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     name: 'Zuckermühle',
     bild: (
       <>
-        <Boden />
-        <path d="M14 58V36h40v22z" fill={C.stein} />
-        <path d="M14 36l10-6 10 6 10-6 10 6z" fill={C.terra} />
-        <path d="M20 44h6v6h-6zM32 44h6v6h-6zM44 44h6v6h-6z" fill={C.teal} />
-        <path d="M56 58V14h7v44z" fill={C.steinD} />
-        <path d="M55 14h9" stroke={C.wein} strokeWidth="2.4" />
-        <circle cx="62" cy="8" r="4" fill={C.stein} />
-        <circle cx="70" cy="5" r="3" fill={C.stein} />
-        {[6, 70].map((x) => (
-          <g key={x}>
-            <path d={`M${x} 58V34`} stroke="#8aa35a" strokeWidth="2.2" />
-            <path d={`M${x} 36q-6 2-8 7M${x} 38q6 0 8 6`} stroke={C.blatt} strokeWidth="1.4" fill="none" />
-          </g>
-        ))}
+        <Sockel />
+        <Quader x={10} y={34} b={40} h={22} t={9} f={F.stein} s={F.steinS} />
+        <path d="M10 34l10-8v8l10-8v8l10-8v8l10-8v8z" fill={F.terra} />
+        <path d="M50 34l9-5v-6l-9 3z" fill={F.terraS} />
+        <Streifen x={10} y={35} b={40} />
+        <rect x="15" y="42" width="7" height="6" fill={F.glas} />
+        <rect x="27" y="42" width="7" height="6" fill={F.glas} />
+        <rect x="39" y="42" width="7" height="6" fill={F.glas} />
+        <rect x="58" y="12" width="8" height="44" fill={F.steinS} />
+        <rect x="62" y="12" width="4" height="44" fill="#ad9870" />
+        <rect x="58" y="16" width="8" height="2.4" fill={F.dach} />
+        <rect x="58" y="19" width="8" height="1.2" fill={F.gelb} />
+        <Rauch x={64} y={8} />
       </>
     ),
   },
@@ -632,117 +868,124 @@ export function Wahrzeichen({
 /* Deko am Straßenrand (viewBox 0 0 64 48)                              */
 /* ------------------------------------------------------------------ */
 
+const KleinerSockel = ({ breit = 22 }: { breit?: number }) => (
+  <g>
+    <ellipse cx="32" cy="45.5" rx={breit} ry="3.4" fill={F.grasS} />
+    <ellipse cx="32" cy="43.5" rx={breit} ry="3.4" fill={F.gras} />
+  </g>
+)
+
 const DEKO: ReactNode[] = [
   // Palmen
   <>
-    <ellipse cx="32" cy="45" rx="22" ry="2.5" fill="#e3d8c3" />
-    <Palme x={24} y={45} h={34} />
-    <Palme x={42} y={45} h={24} s={0.85} />
+    <KleinerSockel />
+    <Palme x={26} y={44} h={34} />
+    <Palme x={42} y={44} h={24} s={0.85} neig={-3} />
   </>,
   // Sari-sari-Laden
   <>
-    <ellipse cx="32" cy="45" rx="26" ry="2.5" fill="#e3d8c3" />
-    <path d="M12 45V22h40v23z" fill={C.creme} stroke={C.steinD} strokeWidth="0.8" />
-    <path d="M10 22h44l-3-8H13z" fill={C.teal} />
-    <path d="M10 22h44" stroke={C.gelb} strokeWidth="2" />
-    <path d="M16 26h32v9H16z" fill={C.tealD} />
-    <path d="M16 30h32" stroke={C.gelb} strokeWidth="0.8" strokeDasharray="1.5 1.5" />
-    <path d="M14 35h36v3H14z" fill={C.holz} />
-    {[18, 24, 30, 36, 42].map((x, i) => (
+    <KleinerSockel breit={26} />
+    <Quader x={12} y={22} b={34} h={22} t={8} f={F.wand} s={F.wandS} />
+    <path d="M48 22l7-4-3-7-4 0z" fill={F.tealS} />
+    <path d="M10 22h38l-4-11H14z" fill={F.teal} />
+    <Streifen x={10} y={22} b={38} />
+    <rect x="16" y="26" width="26" height="9" fill={F.trim} />
+    {[18, 23, 28, 33, 38].map((x, i) => (
       <rect
         key={x}
         x={x}
-        y="27.5"
+        y="28.5"
         width="3"
-        height="2"
-        fill={[C.wein, C.gelb, C.creme, C.terra, C.blau][i]}
+        height="3.5"
+        fill={[F.dach, F.gelb, F.wand, F.terra, F.blau][i]}
       />
     ))}
-    <path
-      d="M14 18q3 3 6 0q3 3 6 0q3 3 6 0q3 3 6 0q3 3 6 0q3 3 6 0"
-      stroke={C.creme}
-      strokeWidth="1"
-      fill="none"
-    />
+    <path d="M16 35h26v2H16z" fill={F.holz} />
   </>,
-  // Tricycle
+  // Tricycle in Jeepney-Farben
   <>
-    <ellipse cx="32" cy="45" rx="24" ry="2.5" fill="#e3d8c3" />
-    <path d="M10 22h24v16H10z" fill={C.wein} />
-    <path d="M8 22q14-8 28 0z" fill={C.tealD} />
-    <path d="M13 25h8v7h-8z" fill={C.tealL} />
-    <path d="M34 34h14l4-6h-6" stroke={C.dunkel} strokeWidth="2" fill="none" strokeLinejoin="round" />
-    <path d="M36 32h10v4H36z" fill={C.blau} />
-    <path d="M10 37h26" stroke={C.gelb} strokeWidth="1.6" />
+    <ellipse cx="32" cy="45" rx="24" ry="2.6" fill={F.grasS} opacity="0.6" />
+    <path d="M10 21h24v17H10z" fill={F.teal} />
+    <path d="M34 21l3-2v17l-3 2z" fill={F.tealS} />
+    <path d="M8 21q14-8 28 0z" fill={F.trim} />
+    <rect x="13" y="24" width="10" height="6" rx="1" fill={F.glas} />
+    <rect x="10" y="32" width="24" height="1.6" fill={F.gelb} />
+    <rect x="10" y="34.1" width="24" height="0.9" fill={F.dach} />
+    <path d="M37 34h12l4-7h-6" stroke={F.trim} strokeWidth="2" fill="none" strokeLinejoin="round" />
+    <path d="M38 31h10v4H38z" fill={F.dach} />
     {[16, 50].map((cx) => (
       <g key={cx}>
-        <circle cx={cx} cy="40" r="5" fill={C.dunkel} />
-        <circle cx={cx} cy="40" r="1.8" fill="#c9c9c9" />
+        <circle cx={cx} cy="40" r="5" fill={F.trim} />
+        <circle cx={cx} cy="40" r="1.9" fill={F.stein} />
       </g>
     ))}
   </>,
-  // Banane
+  // Bananenstaude
   <>
-    <ellipse cx="32" cy="45" rx="16" ry="2.5" fill="#e3d8c3" />
-    <path d="M32 45V20" stroke="#8aa35a" strokeWidth="3" />
-    <path d="M32 22q-14-6-20 6q10-6 20-2z" fill={C.salbei} />
-    <path d="M32 22q14-8 22 2q-10-4-22 2z" fill={C.blatt} />
-    <path d="M32 24q-6-14 4-20q-2 10-2 18z" fill={C.salbei} />
-    <path d="M32 30q12-2 16 10q-8-8-16-6z" fill={C.salbei} />
-    <path d="M30 26q2 6 0 10q-3-2-3-6z" fill={C.gelb} />
-    <circle cx="29" cy="37" r="1.8" fill={C.wein} />
+    <KleinerSockel breit={16} />
+    <path d="M30.5 44V20h3v24z" fill="#9db36a" />
+    <path d="M32 44V20h1.5v24z" fill="#86a058" />
+    <path d="M32 22q-14-6-20 6q10-6 20-2z" fill={F.blatt} />
+    <path d="M32 22q14-8 22 2q-10-4-22 2z" fill={F.blattS} />
+    <path d="M32 24q-6-14 4-20q-2 10-2 18z" fill={F.blatt} />
+    <path d="M32 30q12-2 16 10q-8-8-16-6z" fill={F.blattS} />
+    <path d="M30 26q2 6 0 10q-3-2-3-6z" fill={F.gelb} />
+    <path d="M30 26q2 6 0 10q-1-5 0-10z" fill={F.gelbS} />
+    <circle cx="29" cy="37.5" r="1.8" fill={F.dach} />
   </>,
-  // Wasserbüffel
+  // Wasserbüffel mit Reiher
   <>
-    <ellipse cx="32" cy="45" rx="24" ry="2.5" fill="#e3d8c3" />
-    <path d="M14 26q2-4 10-4h16q8 0 8 8v6H16q-4 0-4-6z" fill="#6f6a64" />
-    <path d="M18 36v8M24 36v8M38 36v8M44 36v8" stroke="#5c5751" strokeWidth="3" strokeLinecap="round" />
-    <path d="M48 26q6-2 8 4q-2 6-8 4z" fill="#6f6a64" />
+    <KleinerSockel breit={24} />
+    <path d="M14 26q2-5 10-5h16q8 0 8 8v6H16q-4 0-4-6z" fill="#77716a" />
+    <path d="M14 30q2 5 6 5h28v-4q-10 3-34-1z" fill="#615c56" />
+    <path d="M18 35v8M24 35v8M38 35v8M44 35v8" stroke="#56514c" strokeWidth="3" strokeLinecap="round" />
+    <path d="M47 24q7-2 9 4q-2 7-9 5z" fill="#77716a" />
     <path
-      d="M50 25q-4-6 2-8M54 25q6-4 4-9"
-      stroke={C.stein}
+      d="M49 24q-4-6 2-8M54 24q6-4 4-9"
+      stroke={F.stein}
       strokeWidth="2"
       fill="none"
       strokeLinecap="round"
     />
-    <circle cx="53" cy="29" r="0.9" fill={C.creme} />
-    <path d="M12 27q-3 4-1 9" stroke="#6f6a64" strokeWidth="1.4" fill="none" />
-    <path d="M30 22q2-4 6-2" stroke={C.creme} strokeWidth="0" />
-    <circle cx="30" cy="20" r="2" fill={C.creme} />
-    <path d="M28 19l-3-1M30 18v-2" stroke={C.creme} strokeWidth="0.8" />
+    <circle cx="52.5" cy="28" r="0.9" fill={F.wand} />
+    <path d="M12 27q-3 4-1 9" stroke="#77716a" strokeWidth="1.4" fill="none" />
+    <path d="M28 21q-1-4 2-5q3 0 3 3z" fill={F.wand} />
+    <path d="M33 18l3-1" stroke={F.gelb} strokeWidth="1" />
+    <path d="M29 21v2M31 21v2" stroke={F.gelbS} strokeWidth="0.7" />
   </>,
   // Nipa-Hütte
   <>
-    <ellipse cx="32" cy="45" rx="24" ry="2.5" fill="#e3d8c3" />
-    <path d="M16 45V32M48 45V32M26 45V34M38 45V34" stroke={C.holz} strokeWidth="1.8" />
-    <path d="M14 32h36V22H14z" fill="#d3b27a" />
-    <path d="M18 26h28M18 29h28" stroke="#b9955c" strokeWidth="0.7" />
-    <path d="M27 24h8v8h-8z" fill={C.holz} />
-    <path d="M8 23L32 8l24 15z" fill="#c9a160" />
-    <path d="M12 20h40M18 15h28" stroke="#b08a4c" strokeWidth="0.8" />
-    <path d="M38 45l6-8" stroke={C.holz} strokeWidth="1.4" />
+    <KleinerSockel breit={24} />
+    <path d="M17 44V31M43 44V31M30 44V32" stroke={F.holzS} strokeWidth="1.8" />
+    <Quader x={14} y={22} b={26} h={10} t={7} f="#d8b77d" s="#b9955c" />
+    <path d="M14 26h26M14 29h26" stroke="#b9955c" strokeWidth="0.7" />
+    <rect x="23" y="24" width="8" height="8" fill={F.holzS} />
+    <Giebel x={14} y={22} b={26} r={13} t={7} f="#c9a160" s="#a6823f" />
+    <path d="M36 44l6-9" stroke={F.holz} strokeWidth="1.4" />
   </>,
   // Mangobaum
   <>
-    <ellipse cx="32" cy="45" rx="18" ry="2.5" fill="#e3d8c3" />
-    <path d="M32 45V28M32 34l-5-5M32 32l6-5" stroke={C.holz} strokeWidth="3" strokeLinecap="round" />
-    <circle cx="22" cy="20" r="10" fill={C.salbei} />
-    <circle cx="42" cy="20" r="10" fill={C.salbei} />
-    <circle cx="32" cy="13" r="11" fill={C.blatt} />
-    <circle cx="32" cy="24" r="9" fill={C.blatt} />
+    <KleinerSockel breit={18} />
+    <path d="M30.5 44V28h3v16z" fill={F.holz} />
+    <path d="M32 33l-6-5M32 31l6-5" stroke={F.holz} strokeWidth="2.4" strokeLinecap="round" />
+    <circle cx="22" cy="21" r="10" fill={F.blatt} />
+    <circle cx="43" cy="21" r="10" fill={F.blattS} />
+    <circle cx="32" cy="14" r="11" fill={F.blatt} />
+    <circle cx="35" cy="24" r="9" fill={F.blattS} />
     {[
-      [22, 24],
+      [22, 25],
       [38, 16],
-      [44, 25],
-      [28, 10],
+      [45, 26],
+      [28, 11],
     ].map(([x, y]) => (
-      <ellipse key={x} cx={x} cy={y} rx="2" ry="2.8" fill={C.gelb} />
+      <ellipse key={x} cx={x} cy={y} rx="2" ry="2.8" fill={F.gelb} />
     ))}
   </>,
   // Bougainvillea
   <>
-    <ellipse cx="32" cy="45" rx="20" ry="2.5" fill="#e3d8c3" />
-    <path d="M14 45q0-20 18-22q18 2 18 22z" fill={C.salbei} />
+    <KleinerSockel breit={20} />
+    <path d="M14 44q0-20 18-22q18 2 18 22z" fill={F.blatt} />
+    <path d="M32 22q18 2 18 22H38q2-14-6-22z" fill={F.blattS} />
     {[
       [20, 34],
       [26, 28],
@@ -753,7 +996,7 @@ const DEKO: ReactNode[] = [
       [38, 40],
       [22, 41],
     ].map(([x, y], i) => (
-      <circle key={i} cx={x} cy={y} r="3" fill={i % 3 === 0 ? C.wein : C.rose} />
+      <circle key={i} cx={x} cy={y} r="3" fill={i % 3 === 0 ? F.dach : F.rose} />
     ))}
   </>,
 ]

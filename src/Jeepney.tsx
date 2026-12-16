@@ -47,9 +47,7 @@ export function Stempel({
     >
       <span className="stempel-linie">Linie {einheit.stufe}</span>
       <strong className={ort.length > 9 ? 'lang' : ''}>{ort}</strong>
-      <span className="stempel-thema">
-        {einheit.symbol} {einheit.titel}
-      </span>
+      <span className="stempel-thema">{einheit.titel}</span>
     </div>
   )
 }

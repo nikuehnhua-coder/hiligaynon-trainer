@@ -204,7 +204,7 @@ export default function Pfad({
                       >
                         <Fortschrittsring teile={e.lektionen.length} fertig={fertigeLektionen} />
                         <span className="halt-kreis">
-                          <span className="halt-symbol">{e.symbol}</span>
+                          <span className="halt-nummer">{i + 1}</span>
                           {z === 'fertig' && <span className="halt-haken">✓</span>}
                         </span>
                       </button>
@@ -326,32 +326,40 @@ function JeepneyFahrt({
 
     const zeiten: number[] = []
     let raf = 0
-    // Motor anlassen: ein paar dicke Wolken
-    auto.classList.add('startet')
-    ;[450, 650, 850].forEach((t) => zeiten.push(window.setTimeout(() => puff(q, true), t)))
-    zeiten.push(
-      window.setTimeout(() => {
-        auto.classList.remove('startet')
-        const dauer = Math.min(3600, 1100 + (l1 - l0) * 7)
-        const start = performance.now()
-        let letzterPuff = 0
-        const schritt = (jetzt: number) => {
-          const t = Math.min(1, (jetzt - start) / dauer)
-          const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
-          q = setze(l0 + (l1 - l0) * e)
-          if (jetzt - letzterPuff > 120 && t < 0.95) {
-            letzterPuff = jetzt
-            puff(q)
-          }
-          if (t < 1) raf = requestAnimationFrame(schritt)
-          else {
-            auto.classList.add('angekommen')
-            zeiten.push(window.setTimeout(() => ankunft.current(), 450))
-          }
+    const spaeter = (ms: number, f: () => void) => zeiten.push(window.setTimeout(f, ms))
+
+    // 1. Motor anlassen: Ruckeln und dicke Wolken
+    spaeter(700, () => auto.classList.add('startet'))
+    ;[900, 1150, 1400, 1650].forEach((t) => spaeter(t, () => puff(q, true)))
+
+    // 2. Anfahren: Schnauze hebt sich, dann gemütlich die Straße entlang (Kamera fährt mit)
+    spaeter(1900, () => {
+      auto.classList.remove('startet')
+      auto.classList.add('anfahren')
+      spaeter(900, () => auto.classList.remove('anfahren'))
+      const dauer = Math.min(6500, 2600 + (l1 - l0) * 11)
+      const start = performance.now()
+      let letzterPuff = 0
+      const schritt = (jetzt: number) => {
+        const t = Math.min(1, (jetzt - start) / dauer)
+        const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2
+        q = setze(l0 + (l1 - l0) * e)
+        const ziel = oben + q.y - window.innerHeight * 0.45
+        const diff = ziel - window.scrollY
+        if (Math.abs(diff) > 3) window.scrollTo(0, window.scrollY + diff * 0.05)
+        if (jetzt - letzterPuff > 170 && t < 0.92) {
+          letzterPuff = jetzt
+          puff(q)
         }
-        raf = requestAnimationFrame(schritt)
-      }, 1000),
-    )
+        if (t < 1) raf = requestAnimationFrame(schritt)
+        else {
+          // 3. Bremsen, nach vorne nicken, „Para!“ rufen
+          auto.classList.add('angekommen')
+          spaeter(1900, () => ankunft.current())
+        }
+      }
+      raf = requestAnimationFrame(schritt)
+    })
     return () => {
       cancelAnimationFrame(raf)
       zeiten.forEach(clearTimeout)
@@ -365,7 +373,10 @@ function JeepneyFahrt({
         <path ref={pfadRef} d={streckenPfad(anzahl - 1)} />
       </svg>
       <div className="jeepney-fahrt" ref={autoRef}>
-        <Jeepney />
+        <span className="para">Para!</span>
+        <div className="jeepney-neigung">
+          <Jeepney />
+        </div>
       </div>
     </>
   )
@@ -462,11 +473,11 @@ function HaltBlatt({
         <div className="halt-kopf">
           <div>
             <small className="blatt-ueber">
-              🚏 Linie {einheit.stufe} · Halt {halte.indexOf(einheit) + 1} von {halte.length}
+              Linie {einheit.stufe} · Halt {halte.indexOf(einheit) + 1} von {halte.length}
             </small>
             <h2>{ortVon(einheit)}</h2>
             <p className="halt-thema" style={{ color: einheit.farbe }}>
-              {einheit.symbol} {einheit.titel}
+              {einheit.titel}
             </p>
           </div>
           {zustand === 'fertig' && <Stempel einheit={einheit} className="mini" />}

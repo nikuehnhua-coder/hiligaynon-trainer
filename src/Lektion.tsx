@@ -222,7 +222,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
-          {einheit.symbol} {ortVon(einheit)} · {einheit.titel} · Lektion {lektion.nummer}
+          {ortVon(einheit)} · {einheit.titel} · Lektion {lektion.nummer}
         </p>
         {abfrage && (
           <button

@@ -80,7 +80,9 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
   const richtig = antwortText(wort, richtung)
   const gesehen = new Set([normal(richtig)])
   const mischen = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((p) => p[1])
-  const andere = alle.filter((w) => w.id !== wort.id)
+  // Wörter, die auf der Frageseite gleich aussehen (z. B. siya = er/sie und siya = Stuhl), nie als Ablenker
+  const frage = (w: Wort) => normal(richtung === 'de-hil' ? w.de : w.hil)
+  const andere = alle.filter((w) => w.id !== wort.id && frage(w) !== frage(wort))
   const sortiert = [
     ...mischen(andere.filter((w) => w.thema === wort.thema)),
     ...mischen(andere.filter((w) => w.thema !== wort.thema && w.wortart === wort.wortart)),

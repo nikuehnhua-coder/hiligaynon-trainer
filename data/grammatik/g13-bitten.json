@@ -1,0 +1,277 @@
+{
+  "id": "g13-bitten",
+  "stufe": 2,
+  "nach_halt": 13,
+  "titel": {
+    "de": "Bitten und auffordern",
+    "en": "Requests and commands"
+  },
+  "kurz": {
+    "de": "Basaha ang libro. · Ihatag · Indi pag-…-a",
+    "en": "Basaha ang libro. · Ihatag · Indi pag-…-a"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Tu das!: -a",
+        "en": "Do it!: -a"
+      },
+      "text": {
+        "de": "Geht es um ein bestimmtes Ding (*ang*), hängt man **-a** an die Wurzel. Manchmal kommt ein *h* dazu oder ein Vokal fällt weg.",
+        "en": "When it’s about a particular thing (*ang*), add **-a** to the root. Sometimes an *h* is added or a vowel drops."
+      },
+      "tabelle": [
+        [
+          "basa → basaha",
+          "lies!",
+          "read!"
+        ],
+        [
+          "inom → imna",
+          "trink!",
+          "drink!"
+        ],
+        [
+          "hulam → hulama",
+          "leih aus!",
+          "borrow!"
+        ],
+        [
+          "bakal → bakla",
+          "kauf!",
+          "buy!"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Basaha ang libro.",
+          "de": "Lies das Buch.",
+          "en": "Read the book."
+        },
+        {
+          "hil": "Imna ang bulong.",
+          "de": "Nimm die Medizin.",
+          "en": "Drink the medicine."
+        },
+        {
+          "hil": "Hulama ang libro.",
+          "de": "Leih dir das Buch aus.",
+          "en": "Borrow the book."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Gib hin, leg hin: i-",
+        "en": "Give, put: i-"
+      },
+      "text": {
+        "de": "Wird etwas weitergegeben, hingelegt oder serviert, steht **i-** vorn.",
+        "en": "When something is handed over, put somewhere or served, use **i-** in front."
+      },
+      "beispiele": [
+        {
+          "hil": "Ihatag ang bulak kay Vida.",
+          "de": "Gib Vida die Blume.",
+          "en": "Give the flower to Vida."
+        },
+        {
+          "hil": "Iserbe nga mainit.",
+          "de": "Heiß servieren.",
+          "en": "Serve hot."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Bitte und lass …: palihog, pa-",
+        "en": "Please and let …: palihog, pa-"
+      },
+      "text": {
+        "de": "*palihog* macht daraus eine Bitte. Mit **pa-** vorn heißt es „lass (jemanden) …“.",
+        "en": "*palihog* turns it into a polite request. With **pa-** in front it means “let (someone) …”."
+      },
+      "beispiele": [
+        {
+          "hil": "Pahulama ako palihog sang kwarta.",
+          "de": "Leih mir bitte Geld.",
+          "en": "Please lend me some money."
+        },
+        {
+          "hil": "Patuloga ang bata.",
+          "de": "Lass das Kind schlafen.",
+          "en": "Let the child sleep."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Nicht!: indi pag-…-a",
+        "en": "Don’t!: indi pag-…-a"
+      },
+      "text": {
+        "de": "Verbote bildet man mit *indi*, dazu **pag-** vorn und **-a** hinten.",
+        "en": "Prohibitions use *indi*, plus **pag-** in front and **-a** at the end."
+      },
+      "beispiele": [
+        {
+          "hil": "Indi pagbakla ang lapis.",
+          "de": "Kauf den Bleistift nicht.",
+          "en": "Don’t buy the pencil."
+        },
+        {
+          "hil": "Pero kinahanglan ko.",
+          "de": "Aber ich brauche ihn.",
+          "en": "But I need it."
+        },
+        {
+          "hil": "Indi paghambala si Miguel.",
+          "de": "Sprich nicht mit Miguel.",
+          "en": "Don’t talk to Miguel."
+        },
+        {
+          "hil": "Indi pagtanduga ang pagkaon.",
+          "de": "Fass das Essen nicht an.",
+          "en": "Don’t touch the food."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "luecke",
+      "satz": "___ ang libro.",
+      "optionen": [
+        "Basaha",
+        "Nagbasa",
+        "Magbasa"
+      ],
+      "richtig": "Basaha",
+      "de": "Lies das Buch.",
+      "en": "Read the book.",
+      "quelle": "L45"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Imna ang bulong.",
+      "extra": [
+        "sang"
+      ],
+      "de": "Nimm die Medizin.",
+      "en": "Drink the medicine.",
+      "quelle": "L45"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Indi pagbakla ang lapis.*?",
+        "en": "What does *Indi pagbakla ang lapis.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Kauf den Bleistift nicht.",
+          "en": "Don’t buy the pencil."
+        },
+        {
+          "de": "Kauf den Bleistift.",
+          "en": "Buy the pencil."
+        },
+        {
+          "de": "Ich kaufe den Bleistift nicht.",
+          "en": "I’m not buying the pencil."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L47"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ihatag ang bulak kay Vida.",
+      "extra": [
+        "sa"
+      ],
+      "de": "Gib Vida die Blume.",
+      "en": "Give the flower to Vida.",
+      "quelle": "L46"
+    },
+    {
+      "art": "luecke",
+      "satz": "Pahulama ako ___ sang kwarta.",
+      "optionen": [
+        "palihog",
+        "salamat",
+        "indi"
+      ],
+      "richtig": "palihog",
+      "de": "Leih mir bitte Geld.",
+      "en": "Please lend me some money.",
+      "quelle": "L45"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Indi paghambala si Miguel.",
+      "extra": [
+        "wala"
+      ],
+      "de": "Sprich nicht mit Miguel.",
+      "en": "Don’t talk to Miguel.",
+      "quelle": "L47"
+    },
+    {
+      "art": "luecke",
+      "satz": "Indi ___ ang pagkaon.",
+      "optionen": [
+        "pagtanduga",
+        "tanduga",
+        "nagtandog"
+      ],
+      "richtig": "pagtanduga",
+      "de": "Fass das Essen nicht an.",
+      "en": "Don’t touch the food.",
+      "quelle": "L47"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wie sagst du „Lass das Kind schlafen“?",
+        "en": "How do you say “Let the child sleep”?"
+      },
+      "optionen": [
+        "Patuloga ang bata.",
+        "Natulog ang bata.",
+        "Matulog ang bata."
+      ],
+      "richtig": 0,
+      "quelle": "L45"
+    },
+    {
+      "art": "luecke",
+      "satz": "Indi pagbakla ang lapis. – Pero ___ ko.",
+      "optionen": [
+        "kinahanglan",
+        "ginbakal",
+        "indi"
+      ],
+      "richtig": "kinahanglan",
+      "de": "Kauf den Bleistift nicht. – Aber ich brauche ihn.",
+      "en": "Don’t buy the pencil. – But I need it.",
+      "quelle": "L47"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Hulama ang libro.",
+      "extra": [
+        "nag"
+      ],
+      "de": "Leih dir das Buch aus.",
+      "en": "Borrow the book.",
+      "quelle": "L45"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit X, Lektionen 45–47"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (basaha, imna bleiben; bulung → bulong, palihug → palihog, patuluga → patuloga, pagka’un → pagkaon). „Imna ang bulong“ ist aus einer Ersetzungsübung des Lehrbuchs zusammengesetzt."
+}

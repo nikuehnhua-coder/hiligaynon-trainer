@@ -1,0 +1,288 @@
+{
+  "id": "g11-was-getan",
+  "stufe": 2,
+  "nach_halt": 7,
+  "titel": {
+    "de": "Was getan wird: gin-, gina-, -on",
+    "en": "What gets done: gin-, gina-, -on"
+  },
+  "kurz": {
+    "de": "Ginbakal ko ang sapatos.",
+    "en": "Ginbakal ko ang sapatos."
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Das Ding im Mittelpunkt",
+        "en": "The thing in focus"
+      },
+      "text": {
+        "de": "Oft steht nicht der Handelnde, sondern **das Ding** im Mittelpunkt. Dann bekommt das Ding *ang*, und der Handelnde kommt als *ko, mo, niya* … oder mit *ni/sang*. Diese Satzart ist im Alltag die beliebteste.",
+        "en": "Often the focus is not the doer but **the thing**. Then the thing gets *ang*, and the doer comes as *ko, mo, niya* … or with *ni/sang*. This is the favourite sentence type in everyday speech."
+      },
+      "beispiele": [
+        {
+          "hil": "Nagabakal ang bata sang pastilyas.",
+          "de": "Das Kind kauft Süßigkeiten.",
+          "en": "The child is buying candy."
+        },
+        {
+          "hil": "Ginabakal sang bata ang pastilyas.",
+          "de": "Das Kind kauft die Süßigkeiten.",
+          "en": "The child is buying the candy."
+        }
+      ],
+      "tipp": {
+        "de": "*sang pastilyas* = irgendwelche Süßigkeiten, *ang pastilyas* = genau diese.",
+        "en": "*sang pastilyas* = some candy, *ang pastilyas* = that particular candy."
+      }
+    },
+    {
+      "titel": {
+        "de": "Die drei Formen",
+        "en": "The three forms"
+      },
+      "text": {
+        "de": "Wie bei *nag-, ga-, ma-* gibt es drei Formen: **gin-** (fertig), **gina-** (im Gang), **-on** (geplant). Bei *-on* fällt manchmal ein Vokal weg: *bakal* → *baklon*.",
+        "en": "As with *nag-, ga-, ma-* there are three forms: **gin-** (done), **gina-** (ongoing), **-on** (planned). With *-on* a vowel sometimes drops: *bakal* → *baklon*."
+      },
+      "tabelle": [
+        [
+          "ginbakal",
+          "hat (es) gekauft",
+          "bought (it)"
+        ],
+        [
+          "ginabakal",
+          "kauft (es) gerade",
+          "is buying (it)"
+        ],
+        [
+          "baklon",
+          "wird (es) kaufen",
+          "will buy (it)"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Ginbakal ko ang sapatos.",
+          "de": "Ich habe die Schuhe gekauft.",
+          "en": "I bought the shoes."
+        },
+        {
+          "hil": "Ginatilaw ko.",
+          "de": "Ich probiere es gerade an.",
+          "en": "I am trying it on."
+        },
+        {
+          "hil": "Ano ang lutuon ni Maria?",
+          "de": "Was wird Maria kochen?",
+          "en": "What will Maria cook?"
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Was …? fragen",
+        "en": "Asking “what …?”"
+      },
+      "text": {
+        "de": "Gefragt wird mit *Ano ang …*. In der Antwort steht das Ding vorn.",
+        "en": "Ask with *Ano ang …*. In the answer the thing comes first."
+      },
+      "beispiele": [
+        {
+          "hil": "Ano ang ginbakal nila?",
+          "de": "Was haben sie gekauft?",
+          "en": "What did they buy?"
+        },
+        {
+          "hil": "Ano ang ginapangita mo?",
+          "de": "Was suchst du?",
+          "en": "What are you looking for?"
+        },
+        {
+          "hil": "Blusa ang ginapangita ko.",
+          "de": "Ich suche eine Bluse.",
+          "en": "I am looking for a blouse."
+        },
+        {
+          "hil": "Ano ang kaunon mo?",
+          "de": "Was wirst du essen?",
+          "en": "What will you eat?"
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Noch nicht: wala pa",
+        "en": "Not yet: wala pa"
+      },
+      "text": {
+        "de": "Ist etwas noch nicht getan, antwortet man mit *wala pa*.",
+        "en": "If something hasn’t been done yet, answer with *wala pa*."
+      },
+      "beispiele": [
+        {
+          "hil": "Ginluto na nila ang adobo?",
+          "de": "Haben sie den Adobo schon gekocht?",
+          "en": "Have they cooked the adobo yet?"
+        },
+        {
+          "hil": "Wala pa. Ginaluto pa nila.",
+          "de": "Noch nicht. Sie kochen ihn gerade.",
+          "en": "Not yet. They are still cooking it."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Ginbakal ko ang sapatos.*?",
+        "en": "What does *Ginbakal ko ang sapatos.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Ich habe die Schuhe gekauft.",
+          "en": "I bought the shoes."
+        },
+        {
+          "de": "Ich kaufe gerade Schuhe.",
+          "en": "I am buying shoes."
+        },
+        {
+          "de": "Ich werde Schuhe kaufen.",
+          "en": "I will buy shoes."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L16"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ ko ang sapatos.",
+      "optionen": [
+        "Ginbakal",
+        "Nagbakal",
+        "Mabakal"
+      ],
+      "richtig": "Ginbakal",
+      "de": "Ich habe die Schuhe gekauft.",
+      "en": "I bought the shoes.",
+      "quelle": "L16"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ano ang ginbakal nila?",
+      "extra": [
+        "sila"
+      ],
+      "de": "Was haben sie gekauft?",
+      "en": "What did they buy?",
+      "quelle": "L16"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ano ang ___ mo?",
+      "optionen": [
+        "ginapangita",
+        "ginpangita",
+        "nagpangita"
+      ],
+      "richtig": "ginapangita",
+      "de": "Was suchst du (gerade)?",
+      "en": "What are you looking for?",
+      "quelle": "L16"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Blusa ang ginapangita ko.",
+      "extra": [
+        "ako"
+      ],
+      "de": "Ich suche eine Bluse.",
+      "en": "I am looking for a blouse.",
+      "quelle": "L16"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ano ang ___ ni Maria?",
+      "optionen": [
+        "lutuon",
+        "ginluto",
+        "nagluto"
+      ],
+      "richtig": "lutuon",
+      "de": "Was wird Maria kochen?",
+      "en": "What will Maria cook?",
+      "quelle": "L17"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Welcher Satz stellt die Süßigkeiten in den Mittelpunkt?",
+        "en": "Which sentence puts the candy in focus?"
+      },
+      "optionen": [
+        "Ginabakal sang bata ang pastilyas.",
+        "Nagabakal ang bata sang pastilyas."
+      ],
+      "richtig": 0,
+      "quelle": "Einheit IV"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ginbakal ___ ang sapatos.",
+      "optionen": [
+        "ko",
+        "ako",
+        "akon"
+      ],
+      "richtig": "ko",
+      "de": "Ich habe die Schuhe gekauft.",
+      "en": "I bought the shoes.",
+      "quelle": "L16"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Wala pa. Ginaluto pa nila.",
+      "extra": [
+        "na"
+      ],
+      "de": "Noch nicht. Sie kochen ihn gerade.",
+      "en": "Not yet. They are still cooking it.",
+      "quelle": "L17"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Ano ang kaunon mo?*",
+        "en": "What does *Ano ang kaunon mo?* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Was wirst du essen?",
+          "en": "What will you eat?"
+        },
+        {
+          "de": "Was hast du gegessen?",
+          "en": "What did you eat?"
+        },
+        {
+          "de": "Was isst du gerade?",
+          "en": "What are you eating?"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L17"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit IV, Lektionen 16–17"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (sapatus → sapatos, ku → ko, lutu’un → lutuon, ka’unun → kaunon, ginlutu’ → ginluto, blosa → blusa, ginapangita’ → ginapangita)."
+}

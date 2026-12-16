@@ -1,0 +1,291 @@
+{
+  "id": "g8-wollen",
+  "stufe": 2,
+  "nach_halt": 3,
+  "titel": {
+    "de": "Mögen, wollen, brauchen",
+    "en": "Like, want, need"
+  },
+  "kurz": {
+    "de": "gusto, luyag, kinahanglan · Gusto ko magkaon.",
+    "en": "gusto, luyag, kinahanglan · Gusto ko magkaon."
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "gusto, luyag, kinahanglan",
+        "en": "gusto, luyag, kinahanglan"
+      },
+      "text": {
+        "de": "Diese drei Wörter stehen **vorn**. Wer etwas mag oder braucht, folgt als *ko, mo, niya* … – die Formen aus „Wem gehört’s?“. Das, was man mag, steht am Ende.",
+        "en": "These three words come **first**. The person who likes or needs follows as *ko, mo, niya* … – the forms from “Whose is it?”. What is liked comes last."
+      },
+      "tabelle": [
+        [
+          "gusto",
+          "mögen, haben wollen",
+          "like, want"
+        ],
+        [
+          "luyag",
+          "mögen, gern haben",
+          "like"
+        ],
+        [
+          "kinahanglan",
+          "brauchen",
+          "need"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Gusto mo siya?",
+          "de": "Magst du ihn/sie?",
+          "en": "Do you like him/her?"
+        },
+        {
+          "hil": "Huo, gusto ko siya.",
+          "de": "Ja, ich mag ihn/sie.",
+          "en": "Yes, I like him/her."
+        },
+        {
+          "hil": "Kinahanglan ko asin.",
+          "de": "Ich brauche Salz.",
+          "en": "I need salt."
+        }
+      ],
+      "tipp": {
+        "de": "*gusto* klingt nach „haben wollen“, besonders beim Essen. Bei Menschen hört man eher *luyag*.",
+        "en": "*gusto* leans towards “want”, especially with food. For people, *luyag* is more usual."
+      }
+    },
+    {
+      "titel": {
+        "de": "Was möchtest du?",
+        "en": "What would you like?"
+      },
+      "text": {
+        "de": "Gefragt wird mit *Ano ang gusto mo?* In der Antwort steht entweder das Gewünschte vorn (mit *ang gusto*) oder *gusto* bleibt vorn.",
+        "en": "Ask with *Ano ang gusto mo?* In the answer, either the wanted thing comes first (with *ang gusto*) or *gusto* stays in front."
+      },
+      "beispiele": [
+        {
+          "hil": "Ano ang gusto mo?",
+          "de": "Was möchtest du?",
+          "en": "What would you like?"
+        },
+        {
+          "hil": "Mansanas ang gusto ko.",
+          "de": "Ich möchte einen Apfel.",
+          "en": "I would like an apple."
+        },
+        {
+          "hil": "Luyag nakon kape.",
+          "de": "Ich hätte gern Kaffee.",
+          "en": "I would like coffee."
+        },
+        {
+          "hil": "Kalamay ang kinahanglan ko.",
+          "de": "Ich brauche Zucker.",
+          "en": "I need sugar."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Etwas tun wollen: mag-",
+        "en": "Wanting to do something: mag-"
+      },
+      "text": {
+        "de": "Will man etwas **tun**, bekommt das Verb **mag-**: *kaon* → *magkaon*. Diese Form ändert sich nicht, egal wann.",
+        "en": "To want to **do** something, the verb takes **mag-**: *kaon* → *magkaon*. This form never changes, whatever the time."
+      },
+      "beispiele": [
+        {
+          "hil": "Gusto ko magkaon.",
+          "de": "Ich möchte essen.",
+          "en": "I would like to eat."
+        },
+        {
+          "hil": "Gusto ko mag-inom sang tsa.",
+          "de": "Ich möchte Tee trinken.",
+          "en": "I would like to drink tea."
+        },
+        {
+          "hil": "Luyag namon magbulig.",
+          "de": "Wir möchten helfen.",
+          "en": "We would like to help."
+        },
+        {
+          "hil": "Gusto nila maghambal sang Hiligaynon.",
+          "de": "Sie möchten Hiligaynon sprechen.",
+          "en": "They would like to speak Hiligaynon."
+        }
+      ],
+      "tipp": {
+        "de": "Statt *ko* geht hier auch *ako*: *Gusto ako magkaon.*",
+        "en": "Instead of *ko* you can also say *ako* here: *Gusto ako magkaon.*"
+      }
+    },
+    {
+      "titel": {
+        "de": "Nicht mögen: indi",
+        "en": "Not liking: indi"
+      },
+      "text": {
+        "de": "Verneint wird mit *indi* ganz vorn. Kleine Wörter wie *ko* und *siya* rücken direkt dahinter.",
+        "en": "Negate with *indi* at the very front. Small words like *ko* and *siya* move right behind it."
+      },
+      "beispiele": [
+        {
+          "hil": "Indi ko siya luyag.",
+          "de": "Ich mag ihn/sie nicht.",
+          "en": "I don’t like him/her."
+        },
+        {
+          "hil": "Indi, indi ko siya kinahanglan.",
+          "de": "Nein, ich brauche ihn/sie nicht.",
+          "en": "No, I don’t need him/her."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "bausteine",
+      "hil": "Gusto ko magkaon.",
+      "extra": [
+        "ang"
+      ],
+      "de": "Ich möchte essen.",
+      "en": "I would like to eat.",
+      "quelle": "L14"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ano ang ___ mo?",
+      "optionen": [
+        "gusto",
+        "magkaon",
+        "ako"
+      ],
+      "richtig": "gusto",
+      "de": "Was möchtest du?",
+      "en": "What would you like?",
+      "quelle": "L13"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Mansanas ang gusto ko.",
+      "extra": [
+        "sang"
+      ],
+      "de": "Ich möchte einen Apfel.",
+      "en": "I would like an apple.",
+      "quelle": "L13"
+    },
+    {
+      "art": "luecke",
+      "satz": "Gusto ko ___ sang tsa.",
+      "optionen": [
+        "mag-inom",
+        "nag-inom",
+        "inom"
+      ],
+      "richtig": "mag-inom",
+      "de": "Ich möchte Tee trinken.",
+      "en": "I would like to drink tea.",
+      "quelle": "L14"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Kinahanglan ko asin.*?",
+        "en": "What does *Kinahanglan ko asin.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Ich brauche Salz.",
+          "en": "I need salt."
+        },
+        {
+          "de": "Ich mag Salz.",
+          "en": "I like salt."
+        },
+        {
+          "de": "Ich habe Salz.",
+          "en": "I have salt."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L13"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Luyag namon magbulig.",
+      "extra": [
+        "naton"
+      ],
+      "de": "Wir (ohne dich) möchten helfen.",
+      "en": "We (not you) would like to help.",
+      "quelle": "L14"
+    },
+    {
+      "art": "luecke",
+      "satz": "Indi ___ siya luyag.",
+      "optionen": [
+        "ko",
+        "ako",
+        "akon"
+      ],
+      "richtig": "ko",
+      "de": "Ich mag ihn/sie nicht.",
+      "en": "I don’t like him/her.",
+      "quelle": "L12"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wie fragst du „Was brauchst du?“",
+        "en": "How do you ask “What do you need?”"
+      },
+      "optionen": [
+        "Ano ang kinahanglan mo?",
+        "Ano ang gusto mo?",
+        "Kinahanglan mo ano ang?"
+      ],
+      "richtig": 0,
+      "quelle": "L13"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Gusto nila maghambal sang Hiligaynon.",
+      "extra": [
+        "sa"
+      ],
+      "de": "Sie möchten Hiligaynon sprechen.",
+      "en": "They would like to speak Hiligaynon.",
+      "quelle": "L14"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Welcher Satz heißt „Ich möchte schwimmen“?",
+        "en": "Which sentence means “I would like to swim”?"
+      },
+      "optionen": [
+        "Luyag ko maglangoy.",
+        "Luyag ko langoy.",
+        "Maglangoy luyag ko."
+      ],
+      "richtig": 0,
+      "quelle": "L14"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit III, Lektionen 12–14"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (ku → ko, nakun → nakon, namun → namon, sya → siya, magka’un → magkaon, kafe → kape, hu’u → huo)."
+}

@@ -1,0 +1,264 @@
+{
+  "id": "g12-nicht",
+  "stufe": 2,
+  "nach_halt": 9,
+  "titel": {
+    "de": "Nicht: wala und indi",
+    "en": "Not: wala and indi"
+  },
+  "kurz": {
+    "de": "Wala ako nagkaon. · Indi kami mahampang.",
+    "en": "Wala ako nagkaon. · Indi kami mahampang."
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "wala: ist nicht passiert",
+        "en": "wala: didn’t happen"
+      },
+      "text": {
+        "de": "Für etwas, das **nicht passiert ist** oder gerade nicht passiert, steht *wala* vorn. Das Verb behält *nag-* oder *ga-*.",
+        "en": "For something that **didn’t happen** or isn’t happening, put *wala* in front. The verb keeps *nag-* or *ga-*."
+      },
+      "beispiele": [
+        {
+          "hil": "Wala ako nagkaon kaina.",
+          "de": "Ich habe vorhin nichts gegessen.",
+          "en": "I didn’t eat earlier."
+        },
+        {
+          "hil": "Wala sila nagtuon.",
+          "de": "Sie haben nicht gelernt.",
+          "en": "They didn’t study."
+        },
+        {
+          "hil": "Wala nag-upod ang bata.",
+          "de": "Das Kind ist nicht mitgekommen.",
+          "en": "The child didn’t come along."
+        }
+      ],
+      "tipp": {
+        "de": "*Wala.* allein ist auch die Antwort „Nein“ auf eine Frage nach etwas Getanem: *Gasakay ang pasahero sa bus? – Wala.*",
+        "en": "*Wala.* on its own also answers “No” to a question about an action: *Gasakay ang pasahero sa bus? – Wala.*"
+      }
+    },
+    {
+      "titel": {
+        "de": "indi: wird nicht, will nicht, ist nicht",
+        "en": "indi: won’t, doesn’t want, isn’t"
+      },
+      "text": {
+        "de": "Für **Zukunft und Wollen** nimmt man *indi*. *indi* verneint auch Sätze ohne Verb.",
+        "en": "For the **future and wanting** use *indi*. *indi* also negates sentences without a verb."
+      },
+      "beispiele": [
+        {
+          "hil": "Indi kami mahampang sang football.",
+          "de": "Wir werden nicht Football spielen.",
+          "en": "We won’t play football."
+        },
+        {
+          "hil": "Indi ako gusto sang kan-on.",
+          "de": "Ich mag keinen Reis.",
+          "en": "I don’t like rice."
+        },
+        {
+          "hil": "Indi ako maestra.",
+          "de": "Ich bin keine Lehrerin.",
+          "en": "I am not a teacher."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "noch nicht, nicht mehr",
+        "en": "not yet, no more"
+      },
+      "text": {
+        "de": "Mit *pa* (noch) und *na* (schon) entstehen feste Wendungen:",
+        "en": "With *pa* (still) and *na* (already) you get fixed phrases:"
+      },
+      "tabelle": [
+        [
+          "wala pa",
+          "noch nicht (passiert)",
+          "not yet (happened)"
+        ],
+        [
+          "wala na",
+          "nicht mehr (da)",
+          "no more, gone"
+        ],
+        [
+          "indi pa",
+          "noch nicht",
+          "not yet"
+        ],
+        [
+          "indi na",
+          "nicht mehr",
+          "not any more"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Wala pa ako gana.",
+          "de": "Ich habe noch keinen Appetit.",
+          "en": "I have no appetite yet."
+        },
+        {
+          "hil": "Wala na ako sang kwarta.",
+          "de": "Ich habe kein Geld mehr.",
+          "en": "I have no more money."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "luecke",
+      "satz": "___ ako nagkaon kaina.",
+      "optionen": [
+        "Wala",
+        "Indi"
+      ],
+      "richtig": "Wala",
+      "de": "Ich habe vorhin nichts gegessen.",
+      "en": "I didn’t eat earlier.",
+      "quelle": "L23"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ kami mahampang sang football.",
+      "optionen": [
+        "Indi",
+        "Wala"
+      ],
+      "richtig": "Indi",
+      "de": "Wir werden nicht Football spielen.",
+      "en": "We won’t play football.",
+      "quelle": "L32"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Wala sila nagtuon.",
+      "extra": [
+        "indi"
+      ],
+      "de": "Sie haben nicht gelernt.",
+      "en": "They didn’t study.",
+      "quelle": "L22"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Wala pa.*?",
+        "en": "What does *Wala pa.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Noch nicht.",
+          "en": "Not yet."
+        },
+        {
+          "de": "Nicht mehr.",
+          "en": "Not any more."
+        },
+        {
+          "de": "Nein, danke.",
+          "en": "No, thanks."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L17"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Indi ako maestra.",
+      "extra": [
+        "wala"
+      ],
+      "de": "Ich bin keine Lehrerin.",
+      "en": "I am not a teacher.",
+      "quelle": "L5"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "*Nag-upod ang bata?* – Wie sagst du „Nein, es ist nicht mitgekommen“?",
+        "en": "*Nag-upod ang bata?* – How do you say “No, the child didn’t come along”?"
+      },
+      "optionen": [
+        "Wala nag-upod ang bata.",
+        "Indi nag-upod ang bata."
+      ],
+      "richtig": 0,
+      "quelle": "L22"
+    },
+    {
+      "art": "luecke",
+      "satz": "Wala ___ ako sang kwarta.",
+      "optionen": [
+        "na",
+        "pa",
+        "gid"
+      ],
+      "richtig": "na",
+      "de": "Ich habe kein Geld mehr.",
+      "en": "I have no more money.",
+      "quelle": "L33"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Indi ako gusto sang kan-on.",
+      "extra": [
+        "wala"
+      ],
+      "de": "Ich mag keinen Reis.",
+      "en": "I don’t like rice.",
+      "quelle": "L32"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wann nimmst du *indi* statt *wala*?",
+        "en": "When do you use *indi* instead of *wala*?"
+      },
+      "optionen": [
+        {
+          "de": "Bei Zukunft, Wollen und Sätzen ohne Verb",
+          "en": "For the future, wanting and sentences without a verb"
+        },
+        {
+          "de": "Bei Dingen, die schon passiert sind",
+          "en": "For things that already happened"
+        },
+        {
+          "de": "Nur in Fragen",
+          "en": "Only in questions"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L23"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ginluto na nila ang adobo? – Wala ___.",
+      "optionen": [
+        "pa",
+        "na",
+        "gid"
+      ],
+      "richtig": "pa",
+      "de": "Haben sie den Adobo schon gekocht? – Noch nicht.",
+      "en": "Have they cooked the adobo yet? – Not yet.",
+      "quelle": "L17"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Lektionen 5, 15, 17, 22, 23, 32, 33, 54"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (wala’/wa’ay → wala, nagka’un → nagkaon, nagtu’un → nagtuon, nag’upud → nag-upod, kan’un → kan-on, ma’estra → maestra). Die Regel „wala für Geschehenes, indi für Zukunft/Wollen“ ist eine eigene Zusammenfassung der Lehrbuchbeispiele."
+}

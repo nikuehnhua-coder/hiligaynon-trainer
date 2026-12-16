@@ -1,0 +1,319 @@
+{
+  "id": "g9-gefuehle",
+  "stufe": 2,
+  "nach_halt": 4,
+  "titel": {
+    "de": "Hunger, Durst, müde",
+    "en": "Hungry, thirsty, tired"
+  },
+  "kurz": {
+    "de": "ginagutom, gingutom · na und pa",
+    "en": "ginagutom, gingutom · na and pa"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Zustände mit gina-",
+        "en": "States with gina-"
+      },
+      "text": {
+        "de": "Körpergefühle wie Hunger oder Müdigkeit bekommen **gina-** vorn: *gutom* (Hunger) → *ginagutom* (Hunger haben). Wer es fühlt, steht als *ako, ka, siya* … dahinter.",
+        "en": "Body feelings like hunger or tiredness take **gina-**: *gutom* (hunger) → *ginagutom* (to be hungry). The person who feels it follows as *ako, ka, siya* …"
+      },
+      "tabelle": [
+        [
+          "ginagutom",
+          "Hunger haben",
+          "be hungry"
+        ],
+        [
+          "ginauhaw",
+          "Durst haben",
+          "be thirsty"
+        ],
+        [
+          "ginatuyo",
+          "schläfrig sein",
+          "be sleepy"
+        ],
+        [
+          "ginakapoy",
+          "müde sein",
+          "be tired"
+        ],
+        [
+          "ginahadlok",
+          "Angst haben",
+          "be afraid"
+        ],
+        [
+          "ginatamad",
+          "keine Lust haben",
+          "feel lazy"
+        ],
+        [
+          "ginamingaw",
+          "einsam sein, vermissen",
+          "be lonely"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Ginatuyo ako.",
+          "de": "Ich bin schläfrig.",
+          "en": "I am sleepy."
+        },
+        {
+          "hil": "Ginahadlok kita.",
+          "de": "Wir haben Angst.",
+          "en": "We are afraid."
+        },
+        {
+          "hil": "Ginamingaw siya.",
+          "de": "Er/sie ist einsam.",
+          "en": "He/she is lonely."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Vorhin: gin-",
+        "en": "Earlier: gin-"
+      },
+      "text": {
+        "de": "Ist das Gefühl schon vorbei, wird *gina-* zu **gin-**.",
+        "en": "If the feeling is already over, *gina-* becomes **gin-**."
+      },
+      "beispiele": [
+        {
+          "hil": "Gingutom ka kaina?",
+          "de": "Hattest du vorhin Hunger?",
+          "en": "Were you hungry earlier?"
+        },
+        {
+          "hil": "Huo, gingutom ako.",
+          "de": "Ja, ich hatte Hunger.",
+          "en": "Yes, I was hungry."
+        },
+        {
+          "hil": "Ginkapoy kami sa pagbulig.",
+          "de": "Wir wurden vom Helfen müde.",
+          "en": "We got tired from helping."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "schon und noch: na, pa",
+        "en": "already and still: na, pa"
+      },
+      "text": {
+        "de": "*na* heißt „schon, jetzt“, *pa* heißt „noch“. Beide stehen gleich hinter dem ersten Wort.",
+        "en": "*na* means “already, now”, *pa* means “still, yet”. Both go right after the first word."
+      },
+      "beispiele": [
+        {
+          "hil": "Ginagutom na si Carlos.",
+          "de": "Carlos hat jetzt Hunger.",
+          "en": "Carlos is hungry now."
+        },
+        {
+          "hil": "Ginauhaw ka pa?",
+          "de": "Hast du noch Durst?",
+          "en": "Are you still thirsty?"
+        },
+        {
+          "hil": "Indi, indi na ako ginauhaw.",
+          "de": "Nein, ich habe keinen Durst mehr.",
+          "en": "No, I’m not thirsty any more."
+        },
+        {
+          "hil": "Indi pa.",
+          "de": "Noch nicht.",
+          "en": "Not yet."
+        }
+      ],
+      "tipp": {
+        "de": "*indi na* = nicht mehr, *indi pa* = noch nicht.",
+        "en": "*indi na* = not any more, *indi pa* = not yet."
+      }
+    },
+    {
+      "titel": {
+        "de": "Auch so: na-",
+        "en": "Also: na-"
+      },
+      "text": {
+        "de": "Statt *gina-* hört man bei manchen Gefühlen auch **na-**.",
+        "en": "Instead of *gina-*, some feelings also take **na-**."
+      },
+      "beispiele": [
+        {
+          "hil": "Nauhaw ka pa?",
+          "de": "Hast du noch Durst?",
+          "en": "Are you still thirsty?"
+        },
+        {
+          "hil": "Natamad ka na?",
+          "de": "Ist dir schon langweilig?",
+          "en": "Are you bored already?"
+        },
+        {
+          "hil": "Huo, nauhaw pa ako.",
+          "de": "Ja, ich habe noch Durst.",
+          "en": "Yes, I’m still thirsty."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "luecke",
+      "satz": "___ ako.",
+      "optionen": [
+        "Ginatuyo",
+        "Tuyo",
+        "Gintuyo"
+      ],
+      "richtig": "Ginatuyo",
+      "de": "Ich bin (gerade) schläfrig.",
+      "en": "I am sleepy (now).",
+      "quelle": "L15"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ginagutom na si Carlos.",
+      "extra": [
+        "pa"
+      ],
+      "de": "Carlos hat jetzt Hunger.",
+      "en": "Carlos is hungry now.",
+      "quelle": "L15"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Gingutom ka kaina?*",
+        "en": "What does *Gingutom ka kaina?* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Hattest du vorhin Hunger?",
+          "en": "Were you hungry earlier?"
+        },
+        {
+          "de": "Hast du jetzt Hunger?",
+          "en": "Are you hungry now?"
+        },
+        {
+          "de": "Hast du noch Hunger?",
+          "en": "Are you still hungry?"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L15"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ginauhaw ka ___?",
+      "optionen": [
+        "pa",
+        "na",
+        "ako"
+      ],
+      "richtig": "pa",
+      "de": "Hast du noch Durst?",
+      "en": "Are you still thirsty?",
+      "quelle": "L15"
+    },
+    {
+      "art": "luecke",
+      "satz": "Indi, indi ___ ako ginauhaw.",
+      "optionen": [
+        "na",
+        "pa",
+        "gid"
+      ],
+      "richtig": "na",
+      "de": "Nein, ich habe keinen Durst mehr.",
+      "en": "No, I’m not thirsty any more.",
+      "quelle": "L15"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ginahadlok kita.",
+      "extra": [
+        "kami"
+      ],
+      "de": "Wir (alle) haben Angst.",
+      "en": "We (all) are afraid.",
+      "quelle": "L15"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was heißt *Indi pa.*?",
+        "en": "What does *Indi pa.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Noch nicht.",
+          "en": "Not yet."
+        },
+        {
+          "de": "Nicht mehr.",
+          "en": "Not any more."
+        },
+        {
+          "de": "Nein, danke.",
+          "en": "No, thanks."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L15"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Huo, gingutom ako.",
+      "extra": [
+        "ginagutom"
+      ],
+      "de": "Ja, ich hatte Hunger.",
+      "en": "Yes, I was hungry.",
+      "quelle": "L15"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wie sagst du „Ich bin müde“?",
+        "en": "How do you say “I am tired”?"
+      },
+      "optionen": [
+        "Ginakapoy ako.",
+        "Ginakapoy akon.",
+        "Gintuyo ako."
+      ],
+      "richtig": 0,
+      "quelle": "L15"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ginamingaw ___.",
+      "optionen": [
+        "siya",
+        "niya",
+        "iya"
+      ],
+      "richtig": "siya",
+      "de": "Er/sie ist einsam.",
+      "en": "He/she is lonely.",
+      "quelle": "L15"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit IV, Lektion 15"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (gutum → gutom, kapuy → kapoy, tuyu → tuyo, hadluk → hadlok, ka’ina → kaina, aku → ako, hu’u → huo). Im Alltag hört man auch Formen ohne Vorsilbe (z. B. „gutom na ako“); das prüft ein Muttersprachler noch."
+}

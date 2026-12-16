@@ -1,0 +1,300 @@
+{
+  "id": "g10-tun",
+  "stufe": 2,
+  "nach_halt": 5,
+  "titel": {
+    "de": "Wer tut was: nag-, ga-, ma-",
+    "en": "Who does what: nag-, ga-, ma-"
+  },
+  "kurz": {
+    "de": "nagkaon · gakaon · makaon",
+    "en": "nagkaon · gakaon · makaon"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Die Zeit steckt im Verb",
+        "en": "Time sits in the verb"
+      },
+      "text": {
+        "de": "Hiligaynon beugt Verben nicht nach Zeit wie „aß, esse, werde essen“. Die Vorsilbe sagt, ob etwas **fertig**, **im Gang** oder **geplant** ist. Steht der Handelnde im Mittelpunkt (*ako, si Maria, ang bata*), nimmt man diese drei:",
+        "en": "Hiligaynon verbs don’t change for tense like “ate, eat, will eat”. The prefix says whether something is **done**, **ongoing** or **planned**. When the doer is the focus (*ako, si Maria, ang bata*), you use these three:"
+      },
+      "tabelle": [
+        [
+          "nagkaon",
+          "hat gegessen (fertig)",
+          "ate (done)"
+        ],
+        [
+          "gakaon / nagakaon",
+          "isst (gerade oder immer)",
+          "eats, is eating"
+        ],
+        [
+          "makaon",
+          "wird essen (geplant)",
+          "will eat (planned)"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Nagkaon ako.",
+          "de": "Ich habe gegessen.",
+          "en": "I ate."
+        },
+        {
+          "hil": "Gakaon ang babayi sa restaurant.",
+          "de": "Die Frau isst im Restaurant.",
+          "en": "The woman is eating in a restaurant."
+        },
+        {
+          "hil": "Makaon ako.",
+          "de": "Ich werde essen.",
+          "en": "I will eat."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "ga- ist die Kurzform",
+        "en": "ga- is the short form"
+      },
+      "text": {
+        "de": "*naga-* und *ga-* bedeuten dasselbe. Im Alltag hört man fast nur **ga-**. Es steht auch für Gewohnheiten.",
+        "en": "*naga-* and *ga-* mean the same. In everyday speech you mostly hear **ga-**. It is also used for habits."
+      },
+      "beispiele": [
+        {
+          "hil": "Gahampang kita sang basketball.",
+          "de": "Wir spielen Basketball.",
+          "en": "We are playing basketball."
+        },
+        {
+          "hil": "Gapaligo ka adlaw-adlaw?",
+          "de": "Badest du jeden Tag?",
+          "en": "Do you take a bath every day?"
+        },
+        {
+          "hil": "Huo, gapaligo ako.",
+          "de": "Ja.",
+          "en": "Yes, I do."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Was tust du? Nag-ano ka?",
+        "en": "What are you doing? Nag-ano ka?"
+      },
+      "text": {
+        "de": "Auch *ano* (was) bekommt die Vorsilben: **Nag-ano** ka? (Was hast du gemacht?), **Ga-ano** ka? (Was machst du?), **Ma-ano** ka? (Was wirst du tun?).",
+        "en": "Even *ano* (what) takes the prefixes: **Nag-ano** ka? (What did you do?), **Ga-ano** ka? (What are you doing?), **Ma-ano** ka? (What will you do?)."
+      },
+      "beispiele": [
+        {
+          "hil": "Nag-ano siya? – Nagtudlo siya sang English.",
+          "de": "Was hat er gemacht? – Er hat Englisch unterrichtet.",
+          "en": "What did he do? – He taught English."
+        },
+        {
+          "hil": "Ma-ano ka? – Mahampang ako.",
+          "de": "Was wirst du tun? – Ich werde spielen.",
+          "en": "What will you do? – I will play."
+        },
+        {
+          "hil": "San-o ka makadto sa eskwelahan?",
+          "de": "Wann gehst du zur Schule?",
+          "en": "When will you go to school?"
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "sang oder sa",
+        "en": "sang or sa"
+      },
+      "text": {
+        "de": "Was man tut oder nimmt, bekommt **sang**. Ein Ort oder Ziel bekommt **sa**.",
+        "en": "What you do or take gets **sang**. A place or destination gets **sa**."
+      },
+      "beispiele": [
+        {
+          "hil": "Mabakal ako sang sapatos.",
+          "de": "Ich werde Schuhe kaufen.",
+          "en": "I will buy shoes."
+        },
+        {
+          "hil": "Masakay sila sa bus.",
+          "de": "Sie werden den Bus nehmen.",
+          "en": "They will take the bus."
+        },
+        {
+          "hil": "Galangoy sila sa dagat.",
+          "de": "Sie schwimmen im Meer.",
+          "en": "They are swimming in the sea."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Nagkaon ako.*?",
+        "en": "What does *Nagkaon ako.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Ich habe gegessen.",
+          "en": "I ate."
+        },
+        {
+          "de": "Ich esse gerade.",
+          "en": "I am eating."
+        },
+        {
+          "de": "Ich werde essen.",
+          "en": "I will eat."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L20"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ ako sang sapatos.",
+      "optionen": [
+        "Mabakal",
+        "Nagbakal",
+        "Gabakal"
+      ],
+      "richtig": "Mabakal",
+      "de": "Ich werde Schuhe kaufen.",
+      "en": "I will buy shoes.",
+      "quelle": "L20"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Gahampang kita sang basketball.",
+      "extra": [
+        "sa"
+      ],
+      "de": "Wir spielen Basketball.",
+      "en": "We are playing basketball.",
+      "quelle": "L21"
+    },
+    {
+      "art": "luecke",
+      "satz": "Galangoy sila ___ dagat.",
+      "optionen": [
+        "sa",
+        "sang",
+        "si"
+      ],
+      "richtig": "sa",
+      "de": "Sie schwimmen im Meer.",
+      "en": "They are swimming in the sea.",
+      "quelle": "L21"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Nagtudlo siya sang English.",
+      "extra": [
+        "natudlo"
+      ],
+      "de": "Er hat Englisch unterrichtet.",
+      "en": "He taught English.",
+      "quelle": "L20"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wie fragst du „Was hat er gemacht?“",
+        "en": "How do you ask “What did he do?”"
+      },
+      "optionen": [
+        "Nag-ano siya?",
+        "Ma-ano siya?",
+        "Ga-ano siya?"
+      ],
+      "richtig": 0,
+      "quelle": "L20"
+    },
+    {
+      "art": "luecke",
+      "satz": "San-o ka ___ sa eskwelahan?",
+      "optionen": [
+        "makadto",
+        "nagkadto",
+        "kadto"
+      ],
+      "richtig": "makadto",
+      "de": "Wann wirst du zur Schule gehen?",
+      "en": "When will you go to school?",
+      "quelle": "L20"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Masakay sila sa bus.",
+      "extra": [
+        "sang"
+      ],
+      "de": "Sie werden den Bus nehmen.",
+      "en": "They will take the bus.",
+      "quelle": "L20"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was stimmt über *nagakaon* und *gakaon*?",
+        "en": "What is true about *nagakaon* and *gakaon*?"
+      },
+      "optionen": [
+        {
+          "de": "Beide bedeuten dasselbe.",
+          "en": "Both mean the same."
+        },
+        {
+          "de": "*gakaon* ist Vergangenheit.",
+          "en": "*gakaon* is past."
+        },
+        {
+          "de": "*nagakaon* ist Zukunft.",
+          "en": "*nagakaon* is future."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L21"
+    },
+    {
+      "art": "luecke",
+      "satz": "Gapaligo ka ___?",
+      "optionen": [
+        "adlaw-adlaw",
+        "kahapon",
+        "buwas"
+      ],
+      "richtig": "adlaw-adlaw",
+      "de": "Badest du jeden Tag?",
+      "en": "Do you take a bath every day?",
+      "quelle": "L22"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Naghibi si Nena.",
+      "extra": [
+        "mahibi"
+      ],
+      "de": "Nena hat geweint.",
+      "en": "Nena cried.",
+      "quelle": "L20"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit V, Lektionen 20–22"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (ka’un → kaon, tudlu’ → tudlo, sapatus → sapatos, kadtu → kadto, eskwelahan bleibt, paligu’ → paligo, adlawadlaw → adlaw-adlaw, sya → siya, aku → ako). Dass im Alltag fast nur ga- statt naga- benutzt wird, ist eine Beobachtung aus modernen Texten, nicht aus dem Lehrbuch."
+}

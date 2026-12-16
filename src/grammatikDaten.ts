@@ -69,9 +69,9 @@ export interface Grammatik {
 
 const dateien = import.meta.glob<Grammatik>('../data/grammatik/*.json', { eager: true, import: 'default' })
 
-export const alleGrammatik: Grammatik[] = Object.keys(dateien)
-  .sort()
-  .map((p) => dateien[p])
+export const alleGrammatik: Grammatik[] = Object.values(dateien).sort(
+  (a, b) => a.stufe - b.stufe || a.nach_halt - b.nach_halt,
+)
 
 /** Kennung im Lektionslog, damit Punkte, Serie und Abgleich wie bei Lektionen funktionieren. */
 export const grammatikLogId = (g: Grammatik) => `g:${g.id}`

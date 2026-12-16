@@ -22,7 +22,8 @@ import Sonne from './Sonne'
 import { wortDatei, wortNachId } from './vokabeln'
 import { motor } from './klang'
 
-type Zustand = 'fertig' | 'aktuell' | 'gesperrt'
+// wieder: Halt mit Stempel, der durch neu dazugekommene Wörter wieder offen ist
+type Zustand = 'fertig' | 'wieder' | 'aktuell' | 'gesperrt'
 
 // Geometrie der Strecke (in px, die Strecke ist immer STRECKE breit)
 const STRECKE = 340
@@ -58,6 +59,7 @@ export default function Pfad({
       faellig: karten.filter((k) => k.faellig <= jetzt && wortNachId.has(k.wortId)).length,
       stand: await belohnungsStand(),
       grammatik: await fertigeGrammatik(),
+      stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
     }
   })
   const [offen, setOffen] = useState<Einheit | null>(null)
@@ -96,7 +98,9 @@ export default function Pfad({
     })()
   }, [daten])
 
-  const aktuellId = daten ? pfad.find((e) => !haltFertig(e, daten.gelernt, daten.grammatik))?.id : undefined
+  const aktuellId = daten
+    ? pfad.find((e) => !haltFertig(e, daten.gelernt, daten.grammatik) && !daten.stempel.has(e.id))?.id
+    : undefined
 
   // Merken, wo der Jeepney zuletzt stand; ist der aktuelle Halt weitergerückt, fährt er dorthin.
   useEffect(() => {
@@ -121,8 +125,10 @@ export default function Pfad({
   const { gelernt, faellig, stand, grammatik } = daten
 
   const fertig = (e: Einheit) => haltFertig(e, gelernt, grammatik)
-  const aktuell = pfad.find((e) => !fertig(e))
-  const zustand = (e: Einheit): Zustand => (fertig(e) ? 'fertig' : e === aktuell ? 'aktuell' : 'gesperrt')
+  const aktuell = pfad.find((e) => !fertig(e) && !daten.stempel.has(e.id))
+  const zustand = (e: Einheit): Zustand =>
+    fertig(e) ? 'fertig' : daten.stempel.has(e.id) ? 'wieder' : e === aktuell ? 'aktuell' : 'gesperrt'
+  const erledigt = (e: Einheit) => zustand(e) === 'fertig' || zustand(e) === 'wieder'
   const zielAnteil = Math.min(1, stand.xpHeute / stand.tagesziel)
   const stufen = [...new Set(pfad.map((e) => e.stufe))]
 
@@ -190,7 +196,7 @@ export default function Pfad({
           const erreicht = halte.some((e) => zustand(e) !== 'gesperrt')
           // bis wohin die Strecke schon gefahren ist (Index des aktuellen Halts, sonst alles/nichts)
           const iAktuell = halte.findIndex((e) => zustand(e) === 'aktuell')
-          const bis = halte.every((e) => zustand(e) === 'fertig') ? halte.length - 1 : iAktuell - 1
+          const bis = halte.every(erledigt) ? halte.length - 1 : iAktuell - 1
           const hoehe = yVon(halte.length - 1) + 170
           return (
             <section key={stufe} className={`linie linie-${stufe} ${erreicht ? 'erreicht' : ''}`}>
@@ -206,10 +212,10 @@ export default function Pfad({
                   </small>
                 </div>
                 <span className="linien-stand">
-                  {halte.filter((e) => zustand(e) === 'fertig').length}/{halte.length}
+                  {halte.filter(erledigt).length}/{halte.length}
                 </span>
               </div>
-              {halte.some((e) => zustand(e) !== 'fertig') && (
+              {!halte.every(erledigt) && (
                 <button className="einstufung-knopf" onClick={() => onEinstufung(stufe)}>
                   {tx('Schon bekannt? Einstufungstest', 'Know these already? Placement test')}
                 </button>
@@ -285,8 +291,12 @@ export default function Pfad({
                         }
                         onClick={() => setOffen(e)}
                       >
-                        {z === 'aktuell' && (
+                        {z === 'aktuell' ? (
                           <small className="naechster">{tx('Nächster Halt', 'Next stop')}</small>
+                        ) : (
+                          z === 'wieder' && (
+                            <small className="naechster neu-dazu">{tx('Neue Wörter', 'New words')}</small>
+                          )
                         )}
                         <strong>{ortVon(e)}</strong>
                         <span>
@@ -587,7 +597,7 @@ function HaltBlatt({
               <ThemenIcon thema={einheit.thema} className="klein" /> {einheitTitel(einheit)}
             </p>
           </div>
-          {zustand === 'fertig' && <Stempel einheit={einheit} className="mini" />}
+          {(zustand === 'fertig' || zustand === 'wieder') && <Stempel einheit={einheit} className="mini" />}
         </div>
 
         <div className="etappen">

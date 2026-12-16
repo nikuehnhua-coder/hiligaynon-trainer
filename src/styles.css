@@ -2592,6 +2592,12 @@ body {
   color: var(--thema);
 }
 
+/* Halt mit Stempel, der durch neu dazugekommene Wörter wieder offen ist */
+.halt-schild .naechster.neu-dazu {
+  color: var(--meer);
+  opacity: 0.85;
+}
+
 .stempel {
   --farbe: var(--rot);
 }

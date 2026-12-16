@@ -1173,9 +1173,8 @@ body {
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .linie.erreicht .linien-schild strong {
@@ -2552,13 +2551,16 @@ body {
 }
 
 .halt-schild span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  display: block;
+  line-height: 1.35;
 }
 
+/* Der Themenpunkt steht als Zeichen im Text, damit er bei Umbrüchen am Anfang der ersten Zeile bleibt */
 .halt-schild span::before {
   content: '';
+  display: inline-block;
+  vertical-align: 0.05em;
+  margin-right: 5px;
   width: 8px;
   height: 8px;
   border-radius: 50%;

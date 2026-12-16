@@ -145,12 +145,19 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
     ...mischen(andere.filter((w) => w.thema !== wort.thema && w.wortart !== wort.wortart)),
   ]
   const ablenker: { id: string; text: string }[] = []
-  for (const w of sortiert) {
-    const t = antwortText(w, richtung)
-    if (gesehen.has(normal(t))) continue
-    gesehen.add(normal(t))
-    ablenker.push({ id: w.id, text: t })
-    if (ablenker.length === 3) break
+  // Ablenker sollen sich auch untereinander unterscheiden („laut; lärmend“ und „laut; kräftig“ nicht zusammen);
+  // nur wenn es nicht anders reicht, wird diese Regel im zweiten Durchgang gelockert
+  const benutzteTeile = new Set<string>()
+  for (const streng of [true, false]) {
+    for (const w of sortiert) {
+      if (ablenker.length === 3) break
+      const t = antwortText(w, richtung)
+      if (gesehen.has(normal(t))) continue
+      if (streng && teile(w).some((x) => benutzteTeile.has(x))) continue
+      gesehen.add(normal(t))
+      teile(w).forEach((x) => benutzteTeile.add(x))
+      ablenker.push({ id: w.id, text: t })
+    }
   }
   return mischen([{ id: wort.id, text: richtig }, ...ablenker])
 }

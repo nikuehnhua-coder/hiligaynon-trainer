@@ -1020,6 +1020,75 @@ const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: React
       </>
     ),
   },
+  'Roxas City': {
+    name: ['Meeresfrüchte', 'Seafood'],
+    bild: (
+      <>
+        <Sockel art="sand" breit={30} />
+        {/* flacher Flechtkorb (bilao) */}
+        <ellipse cx="40" cy="49" rx="27" ry="8" fill={F.ockerS} />
+        <ellipse cx="40" cy="46.5" rx="27" ry="8" fill={F.ocker} />
+        <ellipse cx="40" cy="46.5" rx="22" ry="5.8" fill="none" stroke={F.ockerS} strokeWidth="0.8" />
+        <ellipse cx="40" cy="46.5" rx="16" ry="4" fill="none" stroke={F.ockerS} strokeWidth="0.6" />
+        {/* Muscheln */}
+        {[
+          [24, 45, -12],
+          [56, 46, 14],
+          [50, 49.5, 4],
+        ].map(([x, y, w], i) => (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${w})`}>
+            <path d="M-5 1q5-9 10 0z" fill={F.wand} stroke={F.steinS} strokeWidth="0.6" />
+            <path d="M0 1v-6M-2.6 1l-1-4.6M2.6 1l1-4.6" stroke={F.steinS} strokeWidth="0.5" />
+          </g>
+        ))}
+        {/* Garnelen */}
+        {[
+          [31, 49.5, 0],
+          [46, 42.5, 180],
+        ].map(([x, y, w], i) => (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${w})`}>
+            <path d="M-6 0q1-6 7-5q5 1 4 5q-1 2-3 1q0-3-3-3q-3 0-3 2z" fill={F.terra} />
+            <path d="M-2-4.2v3M1-4.5v3" stroke={F.terraS} strokeWidth="0.6" />
+          </g>
+        ))}
+        {/* Krabbe obenauf */}
+        <g transform="translate(40 36)">
+          <path
+            d="M-9 1l-5-4M-9 3l-6-1M9 1l5-4M9 3l6-1"
+            stroke={F.dachS}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path d="M-7-3q-6-7-2-10q0 4 3 5zM7-3q6-7 2-10q0 4-3 5z" fill={F.dach} />
+          <ellipse cx="0" cy="1" rx="10" ry="6.5" fill={F.dach} />
+          <path d="M-8 0q8-5 16 0" stroke="#b9505b" strokeWidth="1.2" fill="none" />
+          <circle cx="-3" cy="-4.6" r="1.3" fill={F.trim} />
+          <circle cx="3" cy="-4.6" r="1.3" fill={F.trim} />
+        </g>
+      </>
+    ),
+  },
+  Panay: {
+    name: 'Dakong Lingganay',
+    bild: (
+      <>
+        <Sockel art="stein" breit={26} />
+        {/* Holzgestell */}
+        <path d="M17 56l6-40M63 56l-6-40" stroke={F.holz} strokeWidth="3.4" strokeLinecap="round" />
+        <path d="M17 56l6-40" stroke={F.holzS} strokeWidth="1.2" strokeLinecap="round" />
+        <rect x="15" y="12" width="50" height="6" rx="1.5" fill={F.holz} />
+        <rect x="15" y="16" width="50" height="2" fill={F.holzS} />
+        {/* große Glocke */}
+        <rect x="37.5" y="18" width="5" height="4" fill={F.trim} />
+        <path d="M27 48q0-6 3-12q1-14 10-14t10 14q3 6 3 12z" fill={F.gelbS} />
+        <path d="M30 36q1-14 10-14q-6 4-6 16q-1 6-1 10h-6q0-6 3-12z" fill={F.gelb} />
+        <path d="M26 48h28v2.6H26z" fill={F.gelbS} />
+        <path d="M29.5 38h21" stroke="#9c7622" strokeWidth="0.9" />
+        <path d="M28 44h24" stroke="#9c7622" strokeWidth="0.9" />
+        <circle cx="40" cy="53" r="2.4" fill={F.trim} />
+      </>
+    ),
+  },
 }
 
 export function Wahrzeichen({

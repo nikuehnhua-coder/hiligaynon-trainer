@@ -2633,10 +2633,10 @@ body {
 }
 
 .schieber-plaettchen.wackelt {
-  animation: wackeln 0.55s ease-out;
+  animation: quetschen 0.55s ease-out;
 }
 
-@keyframes wackeln {
+@keyframes quetschen {
   0% {
     transform: scale(1, 1);
   }
@@ -3469,4 +3469,92 @@ body {
 }
 .g-tipp b {
   color: #8f6a1e;
+}
+
+/* ---------- Übergänge ---------- */
+/* Jeder neue Bildschirm (Tab, Lektion, Grammatik …) blendet weich ein */
+.app > main {
+  animation: seite-ein 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes seite-ein {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* Jede neue Aufgabe gleitet von rechts herein */
+.lektion .aufgabe,
+.einstufung .aufgabe {
+  animation: aufgabe-ein 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes aufgabe-ein {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+.lektion .lektion-fuss {
+  animation: einblenden 0.3s ease-out;
+}
+/* Fortschrittsbalken wächst weich mit */
+.fortschritt-balken span {
+  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Bausteine springen sanft an ihren Platz */
+.g-ablage .g-stein {
+  animation: stein-ein 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes stein-ein {
+  from {
+    transform: translateY(18px) scale(0.9);
+    opacity: 0;
+  }
+}
+.g-stein {
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+/* Lücke füllt sich mit einem kleinen Hüpfer */
+.g-luecke.richtig,
+.g-luecke.falsch {
+  animation: hopsen 0.35s ease-out;
+}
+/* Tabellen und Beispiele der Erklärkarten erscheinen nacheinander */
+.g-karte > * {
+  animation: aufgabe-ein 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.g-karte > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.g-karte > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.g-karte > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+.g-karte > :nth-child(5) {
+  animation-delay: 0.2s;
+}
+/* Blatt schließt nicht abrupt: Hintergrund etwas weicher */
+.blatt {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app > main,
+  .lektion .aufgabe,
+  .einstufung .aufgabe,
+  .lektion .lektion-fuss,
+  .g-ablage .g-stein,
+  .g-karte > *,
+  .g-luecke.richtig,
+  .g-luecke.falsch {
+    animation: none;
+  }
+  .fortschritt-balken span {
+    transition: none;
+  }
 }

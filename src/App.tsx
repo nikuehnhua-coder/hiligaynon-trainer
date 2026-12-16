@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import Pfad from './Pfad'
 import Lektion from './Lektion'
 import Lernsitzung from './Lernsitzung'
+import Einstufung from './Einstufung'
 import Profil from './Profil'
 import Woerterbuch from './Woerterbuch'
 import { AnmeldeDialog } from './Abgleich'
@@ -10,7 +11,8 @@ import type { Lektion as LektionT } from './lernpfad'
 import { tx, useSpracheGeladen } from './sprache'
 
 type Tab = 'pfad' | 'woerterbuch' | 'profil'
-type Vollbild = { art: 'lektion'; lektion: LektionT } | { art: 'wiederholen' } | null
+type Vollbild =
+  { art: 'lektion'; lektion: LektionT } | { art: 'wiederholen' } | { art: 'einstufung'; stufe: number } | null
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('pfad')
@@ -29,6 +31,8 @@ export default function App() {
       <div className="app" key={sprache}>
         {vollbild.art === 'lektion' ? (
           <Lektion key={vollbild.lektion.id} lektion={vollbild.lektion} onEnde={() => setVollbild(null)} />
+        ) : vollbild.art === 'einstufung' ? (
+          <Einstufung stufe={vollbild.stufe} onEnde={() => setVollbild(null)} />
         ) : (
           <Lernsitzung onEnde={() => setVollbild(null)} />
         )}
@@ -42,6 +46,7 @@ export default function App() {
         <Pfad
           onLektion={(lektion) => setVollbild({ art: 'lektion', lektion })}
           onWiederholen={() => setVollbild({ art: 'wiederholen' })}
+          onEinstufung={(stufe) => setVollbild({ art: 'einstufung', stufe })}
         />
       )}
       {tab === 'woerterbuch' && <Woerterbuch />}

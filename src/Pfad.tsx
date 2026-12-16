@@ -26,9 +26,11 @@ const yVon = (i: number) => OBEN + i * ABSTAND
 export default function Pfad({
   onLektion,
   onWiederholen,
+  onEinstufung,
 }: {
   onLektion: (l: Lektion) => void
   onWiederholen: () => void
+  onEinstufung: (stufe: number) => void
 }) {
   const daten = useLiveQuery(async () => {
     const karten = await db.karten.toArray()
@@ -168,6 +170,11 @@ export default function Pfad({
                   {halte.filter((e) => zustand(e) === 'fertig').length}/{halte.length}
                 </span>
               </div>
+              {halte.some((e) => zustand(e) !== 'fertig') && (
+                <button className="einstufung-knopf" onClick={() => onEinstufung(stufe)}>
+                  {tx('Schon bekannt? Einstufungstest', 'Know these already? Placement test')}
+                </button>
+              )}
 
               <div className="strecke" style={{ width: STRECKE, height: hoehe }}>
                 <svg className="strasse" width={STRECKE} height={hoehe} aria-hidden="true">

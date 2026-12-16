@@ -1,0 +1,252 @@
+// Einstufungstest pro Linie: aus jedem noch offenen Halt werden bis zu drei Wörter abgefragt.
+// Wer einen Halt besteht, bekommt ihn gutgeschrieben (Wörter landen in den Wiederholungen).
+import { useEffect, useMemo, useState } from 'react'
+import { db, type Richtung } from './db'
+import { klang } from './klang'
+import { lektionsWoerterSpeichern } from './lernen'
+import { lektionGeschafft, type Einheit } from './lernpfad'
+import { auswahl } from './pruefen'
+import { halteDerLinie, linieVon, ortVon } from './route'
+import { bedeutung, einheitTitel, stufeName, tx } from './sprache'
+import { ThemenIcon } from './ThemenIcons'
+import { alleWoerter, type Wort } from './vokabeln'
+
+const PRO_HALT = 3
+const ERLAUBTE_FEHLER = 1 // pro Halt
+const ABBRUCH_NACH = 2 // so viele nicht bestandene Halte in Folge beenden den Test
+
+interface Frage {
+  halt: Einheit
+  wort: Wort
+  richtung: Richtung
+}
+
+const mischen = <T,>(a: T[]) =>
+  a
+    .map((x) => [Math.random(), x] as const)
+    .sort((p, q) => p[0] - q[0])
+    .map((p) => p[1])
+
+export default function Einstufung({ stufe, onEnde }: { stufe: number; onEnde: () => void }) {
+  const [fragen, setFragen] = useState<Frage[] | null>(null)
+  const [nr, setNr] = useState(0)
+  const [fehler, setFehler] = useState<Map<string, number>>(new Map()) // Wort-ID → 1
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null)
+  const [fertig, setFertig] = useState(false)
+  const [speichert, setSpeichert] = useState(false)
+
+  // Start: offene Halte der Linie, je bis zu drei Wörter, Richtung abwechselnd
+  useEffect(() => {
+    ;(async () => {
+      const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
+      const offen = halteDerLinie(stufe).filter(
+        (e) => !e.lektionen.every((l) => lektionGeschafft(l, gelernt)),
+      )
+      let i = 0
+      setFragen(
+        offen.flatMap((halt) =>
+          mischen(woerterVon(halt))
+            .slice(0, PRO_HALT)
+            .map((wort) => ({ halt, wort, richtung: (i++ % 2 === 0 ? 'hil-de' : 'de-hil') as Richtung })),
+        ),
+      )
+    })()
+  }, [stufe])
+
+  const halte = useMemo(() => [...new Set((fragen ?? []).map((f) => f.halt))], [fragen])
+
+  // Ergebnis pro Halt (nur für Halte, deren Fragen alle beantwortet sind)
+  const ergebnis = useMemo(() => {
+    const m = new Map<string, boolean>()
+    if (!fragen) return m
+    for (const h of halte) {
+      const eigene = fragen.map((f, i) => ({ f, i })).filter(({ f }) => f.halt === h)
+      if (eigene.some(({ i }) => i >= nr)) continue
+      const falsch = eigene.filter(({ f }) => fehler.has(f.wort.id)).length
+      m.set(h.id, falsch <= ERLAUBTE_FEHLER)
+    }
+    return m
+  }, [fragen, halte, nr, fehler])
+
+  // Nach zwei nicht bestandenen Halten in Folge ist Schluss: ab da ist es wohl neu
+  useEffect(() => {
+    if (!fragen || fertig) return
+    const bewertet = halte.filter((h) => ergebnis.has(h.id))
+    const letzte = bewertet.slice(-ABBRUCH_NACH)
+    if (nr >= fragen.length || (letzte.length === ABBRUCH_NACH && letzte.every((h) => !ergebnis.get(h.id))))
+      setFertig(true)
+  }, [nr, fragen, halte, ergebnis, fertig])
+
+  const frage = fragen?.[nr]
+  const optionen = useMemo(() => (frage ? auswahl(frage.wort, frage.richtung, alleWoerter) : []), [frage])
+
+  function antworten(id: string | null) {
+    if (!frage || gewaehlt) return
+    const richtig = id === frage.wort.id
+    setGewaehlt(id ?? 'weiss-nicht')
+    if (richtig) klang.richtig()
+    else {
+      klang.falsch()
+      setFehler((f) => new Map(f).set(frage.wort.id, 1))
+    }
+    setTimeout(
+      () => {
+        setGewaehlt(null)
+        setNr((n) => n + 1)
+      },
+      richtig ? 650 : 1300,
+    )
+  }
+
+  async function uebernehmen() {
+    setSpeichert(true)
+    for (const h of halte.filter((h) => ergebnis.get(h.id)))
+      await lektionsWoerterSpeichern(woerterVon(h), fehler)
+    onEnde()
+  }
+
+  if (!fragen) return null
+
+  if (fragen.length === 0)
+    return (
+      <main className="abschluss einstufung-ende">
+        <h1>{tx('Alles geschafft!', 'All done!')}</h1>
+        <p className="abschluss-unter">
+          {tx('Auf dieser Linie ist kein Halt mehr offen.', 'There are no open stops left on this route.')}
+        </p>
+        <button className="haupt abschluss-weiter" onClick={onEnde}>
+          {tx('Zurück', 'Back')}
+        </button>
+      </main>
+    )
+
+  if (fertig) {
+    const bestanden = halte.filter((h) => ergebnis.get(h.id))
+    return (
+      <main className="abschluss einstufung-ende">
+        <h1>
+          {bestanden.length > 0
+            ? tx(
+                `${bestanden.length} von ${halte.length} Halten`,
+                `${bestanden.length} of ${halte.length} stops`,
+              )
+            : tx('Hier fängst du am besten von vorne an', 'Best to start from the beginning here')}
+        </h1>
+        <p className="abschluss-unter">
+          {bestanden.length > 0
+            ? tx(
+                'Diese Halte kannst du überspringen. Ihre Wörter kommen in deine Wiederholungen, damit sie sitzen bleiben.',
+                'You can skip these stops. Their words go into your reviews so they stay fresh.',
+              )
+            : tx(
+                'Die Wörter dieser Linie sind noch weitgehend neu – die Lektionen lohnen sich.',
+                'The words on this route are still mostly new – the lessons are worth it.',
+              )}
+        </p>
+        <ul className="einstufung-liste gruppe">
+          {halte.map((h) => {
+            const status = ergebnis.has(h.id) ? (ergebnis.get(h.id) ? 'ja' : 'nein') : 'offen'
+            return (
+              <li key={h.id} className={status} style={{ '--thema': h.farbe } as React.CSSProperties}>
+                <ThemenIcon thema={h.thema} className="klein" />
+                <span>
+                  <strong>{ortVon(h)}</strong>
+                  <small>{einheitTitel(h)}</small>
+                </span>
+                <b>{status === 'ja' ? '✓' : status === 'nein' ? '✗' : '–'}</b>
+              </li>
+            )
+          })}
+        </ul>
+        {bestanden.length > 0 ? (
+          <>
+            <button className="haupt abschluss-weiter" onClick={uebernehmen} disabled={speichert}>
+              {tx(
+                `${bestanden.length === 1 ? 'Halt' : 'Halte'} überspringen`,
+                `Skip ${bestanden.length === 1 ? 'stop' : 'stops'}`,
+              )}
+            </button>
+            <button className="neben einstufung-verwerfen" onClick={onEnde}>
+              {tx('Nichts übernehmen', 'Don’t apply')}
+            </button>
+          </>
+        ) : (
+          <button className="haupt abschluss-weiter" onClick={onEnde}>
+            {tx('Zurück zur Route', 'Back to the route')}
+          </button>
+        )}
+      </main>
+    )
+  }
+
+  if (!frage) return null
+  const hilFrage = frage.richtung === 'hil-de'
+  return (
+    <main className="lektion einstufung">
+      <div className="lektion-kopf">
+        <button
+          className="schliessen"
+          onClick={() => setFertig(true)}
+          aria-label={tx('Test beenden', 'End test')}
+        >
+          ✕
+        </button>
+        <div className="fortschritt-balken">
+          <span style={{ width: `${Math.round((100 * nr) / fragen.length)}%` }} />
+        </div>
+      </div>
+      <div className="lektion-zeile">
+        <p className="lektion-titel">
+          {tx('Einstufungstest', 'Placement test')} · {tx('Linie', 'Route')} {stufe} · {linieVon(stufe).name}{' '}
+          · {stufeName(stufe)}
+        </p>
+      </div>
+
+      <section className="aufgabe">
+        <p className="einstufung-halt">
+          <ThemenIcon thema={frage.halt.thema} className="klein" /> {ortVon(frage.halt)} ·{' '}
+          {einheitTitel(frage.halt)}
+        </p>
+        <p className="frage">
+          {hilFrage
+            ? tx('Was bedeutet das?', 'What does this mean?')
+            : tx('Wie sagt man das auf Hiligaynon?', 'How do you say this in Hiligaynon?')}
+        </p>
+        <p className={`gross ${hilFrage ? 'hil' : ''}`}>
+          {hilFrage ? frage.wort.hil : bedeutung(frage.wort)}
+        </p>
+      </section>
+
+      <div className="lektion-fuss">
+        <div className="wahl-gitter">
+          {optionen.map((o, i) => {
+            const z = gewaehlt
+              ? o.id === frage.wort.id
+                ? 'richtig'
+                : o.id === gewaehlt
+                  ? 'falsch'
+                  : 'aus'
+              : ''
+            return (
+              <button
+                key={o.id}
+                className={`wahl ${hilFrage ? '' : 'hil'} ${z}`}
+                onClick={() => antworten(o.id)}
+              >
+                <span className="nummer">{i + 1}</span>
+                {o.text}
+              </button>
+            )
+          })}
+        </div>
+        <button className="neben weiss-nicht" onClick={() => antworten(null)} disabled={gewaehlt !== null}>
+          {tx('Weiß ich nicht', 'I don’t know')}
+        </button>
+      </div>
+    </main>
+  )
+}
+
+const woerterVon = (h: Einheit) => [
+  ...new Map(h.lektionen.flatMap((l) => l.woerter).map((w) => [w.id, w])).values(),
+]

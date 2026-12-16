@@ -3114,3 +3114,72 @@ body {
 .status:not(.an) .status-wert.serie .fl-kern {
   stroke: #f1ece2;
 }
+
+/* ---------- Einstufungstest ---------- */
+.einstufung-knopf {
+  margin: 8px auto 4px;
+  padding: 6px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--meer) 35%, var(--linie));
+  border-radius: 999px;
+  background: var(--papier);
+  color: var(--meer);
+  font-size: 0.8rem;
+  font-weight: 700;
+  position: relative;
+  z-index: 2;
+}
+.einstufung-knopf:active {
+  transform: scale(0.97);
+}
+.einstufung-halt {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--leise);
+}
+.einstufung .weiss-nicht {
+  width: 100%;
+  margin-top: 10px;
+}
+.einstufung-ende {
+  gap: 12px;
+}
+.einstufung-liste {
+  width: 100%;
+  max-width: 420px;
+  text-align: left;
+}
+.einstufung-liste li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+.einstufung-liste li + li {
+  border-top: 1px solid var(--linie);
+}
+.einstufung-liste li > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.einstufung-liste small {
+  color: var(--leise);
+  font-size: 0.78rem;
+}
+.einstufung-liste b {
+  font-size: 1.1rem;
+}
+.einstufung-liste li.ja b {
+  color: var(--gut);
+}
+.einstufung-liste li.nein b {
+  color: var(--nochmal);
+}
+.einstufung-liste li.offen {
+  opacity: 0.55;
+}
+.einstufung-verwerfen {
+  width: 100%;
+  max-width: 420px;
+}

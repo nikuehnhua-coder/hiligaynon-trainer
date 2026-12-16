@@ -63,6 +63,7 @@ const THEMENFARBE: Record<string, string> = {
   Gesundheit: FARBEN.rose,
   Freizeit: FARBEN.ocker,
   Reisen: FARBEN.petrol,
+  Redewendungen: FARBEN.ocker,
 }
 
 export const STUFEN: Record<number, string> = {

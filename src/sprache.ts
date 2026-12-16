@@ -79,6 +79,7 @@ const THEMEN_EN: Record<string, string> = {
   Natur: 'Nature',
   Eigenschaften: 'Describing things',
   Gespräche: 'Conversation',
+  Redewendungen: 'Expressions',
   Arbeit: 'Work',
   Gesellschaft: 'Society',
   Kultur: 'Culture',

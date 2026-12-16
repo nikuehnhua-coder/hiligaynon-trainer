@@ -47,6 +47,7 @@ export const LINIEN: Record<number, Linie> = {
       'Kabankalan',
       'Sipalay',
       'San Carlos',
+      'Escalante',
     ],
   },
   4: {

@@ -12,7 +12,7 @@ lizenziert unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa
 Übernommen wurden englische Bedeutungen, Affixangaben, Betonung und Beispielsätze
 (in der Schreibweise von 1971, z. B. *u* statt *o*, Akzente für die Betonung).
 
-## Motus, *Hiligaynon Lessons* (1971) – Grammatik
+## Motus, *Hiligaynon Lessons* (1971) – Grammatik und Redewendungen
 
 Cecile L. Motus: *Hiligaynon Lessons*. PALI Language Texts: Philippines.
 University of Hawaiʻi Press, Honolulu 1971. Open-Access-Ausgabe (Humanities Open Book Program),
@@ -21,6 +21,10 @@ lizenziert unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa
 Grundlage der Grammatik-Halte in `data/grammatik/`: Reihenfolge, Erklärungen und alle Beispiel- und
 Übungssätze stammen aus diesem Lehrbuch (Schreibweise modernisiert, z. B. *aku → ako*, *sya → siya*,
 *manga → mga*). Die Erklärungstexte sind eigene, gekürzte Zusammenfassungen.
+
+Die Redewendungen in `stufe3-3-redewendungen.json` stammen aus dem Anhang „Useful Expressions“ des
+Lehrbuchs, ebenfalls in heutiger Schreibweise (Original jeweils in `notizen`). Da nur eine Quelle sie
+belegt, stehen sie auf `vertrauen: "mittel"`.
 
 ## Wiktionary
 

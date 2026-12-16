@@ -32,8 +32,10 @@ const vokaleGleich = (s: string) => s.replace(/i/g, 'e').replace(/u/g, 'o')
 /** Alle akzeptierten Schreibweisen: "Huhn; Hähnchen" → ["Huhn", "Hähnchen"],
  *  "(gekochter) Reis" → ["gekochter Reis", "Reis"]. */
 export function varianten(text: string): string[] {
+  // Ganze Sätze („Ti, kita mo na?“) nicht am Komma zerlegen – sonst würde schon „Ti“ als richtig gelten
+  const satz = /[.?!]\s*$/.test(text.trim())
   const teile = text
-    .split(/[;,/]/)
+    .split(satz ? /[;/]/ : /[;,/]/)
     .map((t) => t.trim())
     .filter(Boolean)
   const ergebnis = new Set<string>()

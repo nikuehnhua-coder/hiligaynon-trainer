@@ -307,6 +307,17 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="20.5" cy="22" r="1.7" fill={F.trim} />
     </>
   ),
+  Redewendungen: (
+    <>
+      <path
+        d="M9 6h22a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5H19l-7 7v-7H9a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z"
+        fill={F.gelb}
+      />
+      <path d="M31 6a5 5 0 0 1 5 5v11a5 5 0 0 1-5 5h-3a5 5 0 0 0 5-5V11a5 5 0 0 0-5-5z" fill={F.gelbS} />
+      <path d="M20 10.5v8" stroke={F.wand} strokeWidth="3.4" strokeLinecap="round" />
+      <circle cx="20" cy="23" r="1.9" fill={F.wand} />
+    </>
+  ),
   Arbeit: (
     <>
       <path d="M15 12V8a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4" stroke={F.trim} strokeWidth="2.2" fill="none" />

@@ -1273,6 +1273,114 @@ const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: React
       </>
     ),
   },
+  Bago: {
+    name: ['Flussbrücke', 'River bridge'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={35} />
+        {/* Ufer links und rechts */}
+        <path d="M5 56q4-8 14-8h3v10H5z" fill={F.gras} />
+        <path d="M75 56q-4-8-14-8h-3v10h17z" fill={F.gras} />
+        {/* Bogenbrücke */}
+        <path d="M14 40h52v4H14z" fill={F.stein} />
+        <path d="M14 43.4h52" stroke={F.steinS} strokeWidth="1.2" />
+        <path d="M22 44v12h6v-4q12-10 24 0v4h6V44z" fill={F.stein} />
+        <path d="M28 52q12-10 24 0" stroke={F.steinS} strokeWidth="1.2" fill="none" />
+        {/* Geländer */}
+        <path d="M14 36h52M14 36v4M66 36v4" stroke={F.trim} strokeWidth="1.1" />
+        {[20, 26, 32, 38, 44, 50, 56, 62].map((x) => (
+          <path key={x} d={`M${x} 36v4`} stroke={F.trim} strokeWidth="0.8" />
+        ))}
+        <Palme x={10} y={50} h={24} />
+      </>
+    ),
+  },
+  Himamaylan: {
+    name: ['Mangroven', 'Mangroves'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={34} />
+        {[
+          [22, 40, 12],
+          [42, 34, 15],
+          [60, 42, 11],
+        ].map(([x, y, r], i) => (
+          <g key={i}>
+            {/* Stelzwurzeln */}
+            {[-6, -3, 0, 3, 6].map((d) => (
+              <path
+                key={d}
+                d={`M${x} ${y + 8}q${d * 0.6} 4 ${d * 1.2} ${56 - y - 8}`}
+                stroke={F.holzS}
+                strokeWidth="1.1"
+                fill="none"
+                strokeLinecap="round"
+              />
+            ))}
+            <path d={`M${x} ${y + 9}V${y + 2}`} stroke={F.holz} strokeWidth="1.8" />
+            <ellipse cx={x} cy={y} rx={r} ry={r * 0.62} fill={F.blattS} />
+            <ellipse cx={x - r * 0.2} cy={y - r * 0.15} rx={r * 0.8} ry={r * 0.45} fill={F.blatt} />
+          </g>
+        ))}
+      </>
+    ),
+  },
+  Kabankalan: {
+    name: ['Reisernte', 'Rice harvest'],
+    bild: (
+      <>
+        <Sockel breit={34} />
+        {/* Garbenbündel: unten gespreizt, in der Mitte gebunden, oben hängende Ähren */}
+        {[16, 29].map((x) => (
+          <g key={x}>
+            {[-4, -2, 0, 2, 4].map((d) => (
+              <path
+                key={d}
+                d={`M${x + d * 1.1} 55Q${x + d * 0.15} 44 ${x + d * 0.9} 32q${d * 0.6 + (d >= 0 ? 2 : -2)} -1 ${d * 0.6 + (d >= 0 ? 3.5 : -3.5)} 4`}
+                stroke={d % 4 === 0 ? F.gelbS : F.gelb}
+                strokeWidth="1.3"
+                fill="none"
+                strokeLinecap="round"
+              />
+            ))}
+            <path d={`M${x - 2.6} 45h5.2`} stroke={F.holz} strokeWidth="2.2" strokeLinecap="round" />
+          </g>
+        ))}
+        {/* Reissäcke */}
+        {[
+          [46, 50],
+          [58, 50],
+          [52, 41],
+        ].map(([x, y], i) => (
+          <g key={i}>
+            <rect x={x - 6} y={y - 4} width="12" height="9" rx="3.5" fill={F.wand} />
+            <path d={`M${x - 6} ${y + 2.5}h12`} stroke={F.wandS} strokeWidth="1.4" />
+            <path d={`M${x - 3} ${y - 0.5}h6`} stroke={F.teal} strokeWidth="1.1" />
+          </g>
+        ))}
+      </>
+    ),
+  },
+  Escalante: {
+    name: ['Auslegerboot', 'Outrigger boat'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={35} />
+        {/* Ausleger */}
+        <path d="M10 53h60" stroke={F.holzS} strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M24 46l-6 7M56 46l6 7" stroke={F.holz} strokeWidth="1.3" />
+        <path d="M24 46l-10 7M56 46l10 7" stroke={F.holz} strokeWidth="1" />
+        {/* Rumpf */}
+        <path d="M14 44q26 8 52 0l-3 6q-23 5-46 0z" fill={F.wand} />
+        <path d="M15.5 47q24.5 6 49 0" stroke={F.teal} strokeWidth="1.6" fill="none" />
+        <path d="M15 44q25 7.5 50 0" stroke={F.dach} strokeWidth="1.1" fill="none" />
+        {/* Mast und Segel */}
+        <path d="M40 46V16" stroke={F.holz} strokeWidth="1.4" />
+        <path d="M41 18q14 12 4 26H41z" fill={F.ocker} />
+        <path d="M41 25h7M41 33h9" stroke={F.ockerS} strokeWidth="0.8" />
+      </>
+    ),
+  },
   Panay: {
     name: 'Dakong Lingganay',
     bild: (

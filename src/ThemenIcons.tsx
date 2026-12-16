@@ -413,6 +413,26 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="29" cy="35" r="1.4" fill={F.trim} />
     </>
   ),
+  Grammatik: (
+    <>
+      {/* Eskwelahan: kleines Schulhaus mit Glockentürmchen */}
+      <path d="M17.5 5.5h5v5h-5z" fill={F.wand} />
+      <path d="M22.5 5.5l1.6-1v5l-1.6 1z" fill={F.wandS} />
+      <path d="M16.5 5.8L20 2.4l3.5 3.4z" fill={F.dach} />
+      <path d="M19 9.6a1 1 0 0 1 2 0v.9h-2z" fill={F.gelb} />
+      <path d="M4 34h32v2H4z" fill={F.steinS} />
+      <path d="M6 18h27v16H6z" fill={F.ocker} />
+      <path d="M33 18l3-2v16l-3 2z" fill={F.ockerS} />
+      <path d="M3.5 18.5L20 9.5l16.5 9z" fill={F.teal} />
+      <path d="M36.5 18.5l-2.4.2L20 11l0-1.5z" fill={F.tealS} />
+      <Streifen x={6} y={18.6} b={27} />
+      <rect x="8.5" y="23" width="6" height="5" rx="0.6" fill={F.glas} />
+      <rect x="24.5" y="23" width="6" height="5" rx="0.6" fill={F.glas} />
+      <path d="M11.5 23v5M8.5 25.5h6M27.5 23v5M24.5 25.5h6" stroke={F.ockerS} strokeWidth="0.8" />
+      <path d="M17 34v-7.5a3 3 0 0 1 6 0V34z" fill={F.holz} />
+      <path d="M20 23.5v10.5" stroke={F.holzS} strokeWidth="0.7" />
+    </>
+  ),
   Gesellschaft: (
     <>
       {/* Barangay-Halle mit Fahne */}

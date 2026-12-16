@@ -1,0 +1,295 @@
+{
+  "id": "g7-besitz",
+  "stufe": 2,
+  "nach_halt": 1,
+  "titel": {
+    "de": "Wem gehört’s?",
+    "en": "Whose is it?"
+  },
+  "kurz": {
+    "de": "akon, imo, iya · nakon, ko · kay, ni, sang",
+    "en": "akon, imo, iya · nakon, ko · kay, ni, sang"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "mein, dein, sein: vor dem Ding",
+        "en": "my, your, his: before the thing"
+      },
+      "text": {
+        "de": "Diese Wörter stehen **vor** dem, was jemandem gehört. Allein bedeuten sie „meins, deins …“.",
+        "en": "These words come **before** the thing owned. On their own they mean “mine, yours …”."
+      },
+      "tabelle": [
+        [
+          "akon",
+          "mein, meins",
+          "my, mine"
+        ],
+        [
+          "imo",
+          "dein, deins",
+          "your, yours"
+        ],
+        [
+          "iya",
+          "sein, ihr",
+          "his, her(s)"
+        ],
+        [
+          "aton",
+          "unser (mit dir)",
+          "our (including you)"
+        ],
+        [
+          "amon",
+          "unser (ohne dich)",
+          "our (not yours)"
+        ],
+        [
+          "inyo",
+          "euer",
+          "your (plural)"
+        ],
+        [
+          "ila",
+          "ihr (von mehreren)",
+          "their"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Akon libro ini.",
+          "de": "Das ist mein Buch.",
+          "en": "This is my book."
+        },
+        {
+          "hil": "Imo libro ina.",
+          "de": "Das (bei dir) ist dein Buch.",
+          "en": "That is your book."
+        },
+        {
+          "hil": "Iya.",
+          "de": "Seins. / Ihrs.",
+          "en": "His. / Hers."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "…oder dahinter: nakon, nimo, niya",
+        "en": "…or after it: nakon, nimo, niya"
+      },
+      "text": {
+        "de": "Dieselbe Bedeutung gibt es in einer zweiten Form **hinter** dem Ding. Im Gespräch kürzt man nakon und nimo oft zu **ko** und **mo**.",
+        "en": "The same meaning has a second form that comes **after** the thing. In conversation nakon and nimo are often shortened to **ko** and **mo**."
+      },
+      "tabelle": [
+        [
+          "nakon, ko",
+          "mein",
+          "my"
+        ],
+        [
+          "nimo, mo",
+          "dein",
+          "your"
+        ],
+        [
+          "niya",
+          "sein, ihr",
+          "his, her"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Amay nakon siya.",
+          "de": "Er ist mein Vater.",
+          "en": "He is my father."
+        },
+        {
+          "hil": "Tatay ko siya.",
+          "de": "Er ist mein Papa.",
+          "en": "He is my dad."
+        },
+        {
+          "hil": "Iloy niya.",
+          "de": "Ihre Mutter.",
+          "en": "Her mother."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Wem? Bei Namen und Dingen",
+        "en": "Whose? With names and things"
+      },
+      "text": {
+        "de": "**Kay sin-o?** fragt „wem gehört …?“. Bei Namen steht **kay** vor dem Ding oder **ni** dahinter. Bei anderen Wörtern steht **sang**.",
+        "en": "**Kay sin-o?** asks “whose …?”. With names, **kay** comes before the thing or **ni** after it. With other words, use **sang**."
+      },
+      "beispiele": [
+        {
+          "hil": "Kay sin-o ini? – Akon.",
+          "de": "Wem gehört das? – Mir.",
+          "en": "Whose is this? – Mine."
+        },
+        {
+          "hil": "Kay Maria libro ini.",
+          "de": "Das ist Marias Buch.",
+          "en": "This is Maria’s book."
+        },
+        {
+          "hil": "Ina ang balay ni Mrs. Reyes.",
+          "de": "Das ist das Haus von Mrs. Reyes.",
+          "en": "That is Mrs. Reyes’s house."
+        },
+        {
+          "hil": "Ina ang balay sang prinsipal.",
+          "de": "Das ist das Haus des Schulleiters.",
+          "en": "That is the principal’s house."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "bausteine",
+      "hil": "Akon libro ini.",
+      "extra": [
+        "imo"
+      ],
+      "de": "Das ist mein Buch.",
+      "en": "This is my book.",
+      "quelle": "L24"
+    },
+    {
+      "art": "luecke",
+      "satz": "Kay sin-o ini? – ___.",
+      "optionen": [
+        "Akon",
+        "Ako",
+        "Nakon"
+      ],
+      "richtig": "Akon",
+      "de": "Wem gehört das? – Mir.",
+      "en": "Whose is this? – Mine.",
+      "quelle": "L24"
+    },
+    {
+      "art": "luecke",
+      "satz": "Amay ___ siya.",
+      "optionen": [
+        "nakon",
+        "akon",
+        "ako"
+      ],
+      "richtig": "nakon",
+      "de": "Er ist mein Vater.",
+      "en": "He is my father.",
+      "quelle": "L10"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Tatay ko siya.*?",
+        "en": "What does *Tatay ko siya.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Er ist mein Papa.",
+          "en": "He is my dad."
+        },
+        {
+          "de": "Er ist dein Papa.",
+          "en": "He is your dad."
+        },
+        {
+          "de": "Ich bin sein Papa.",
+          "en": "I am his dad."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L10"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Kay sin-o ini?",
+      "extra": [
+        "ano"
+      ],
+      "de": "Wem gehört das?",
+      "en": "Whose is this?",
+      "quelle": "L24"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ina ang balay ___ Mrs. Reyes.",
+      "optionen": [
+        "ni",
+        "sang",
+        "si"
+      ],
+      "richtig": "ni",
+      "de": "Das ist das Haus von Mrs. Reyes.",
+      "en": "That is Mrs. Reyes’s house.",
+      "quelle": "Einheit VI"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ina ang balay ___ prinsipal.",
+      "optionen": [
+        "sang",
+        "ni",
+        "kay"
+      ],
+      "richtig": "sang",
+      "de": "Das ist das Haus des Schulleiters.",
+      "en": "That is the principal’s house.",
+      "quelle": "Einheit VI"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Imo libro ina.",
+      "extra": [
+        "akon"
+      ],
+      "de": "Das (bei dir) ist dein Buch.",
+      "en": "That is your book.",
+      "quelle": "L24"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ Maria libro ini.",
+      "optionen": [
+        "Kay",
+        "Ni",
+        "Si"
+      ],
+      "richtig": "Kay",
+      "de": "Das ist Marias Buch.",
+      "en": "This is Maria’s book.",
+      "quelle": "L24"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Du sprichst mit einem Gast über das Haus deiner Familie. Welches Wort heißt hier „unser“?",
+        "en": "You talk to a guest about your family’s house. Which word means “our” here?"
+      },
+      "optionen": [
+        "amon",
+        "aton",
+        "inyo"
+      ],
+      "richtig": 0,
+      "quelle": "Einheit VI"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheiten III und VI, Lektionen 10, 24–26"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (akun → akon, imu → imo, nakun → nakon, nimu → nimo, ku → ko, iluy → iloy)."
+}

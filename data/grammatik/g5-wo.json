@@ -1,0 +1,82 @@
+{
+  "id": "g5-wo",
+  "stufe": 1,
+  "nach_halt": 6,
+  "titel": { "de": "Wo ist was?", "en": "Where is it?" },
+  "kurz": { "de": "diin · ari, ara, ato · sa · auf, unter, in", "en": "diin · ari, ara, ato · sa · on, under, in" },
+  "karten": [
+    {
+      "titel": { "de": "diin? – wo?", "en": "diin? – where?" },
+      "text": {
+        "de": "Mit **diin** fragt man nach dem Ort. Das Gesuchte bekommt wie gewohnt **si** oder **ang**. Wer es nicht weiß, sagt **Ambot.**",
+        "en": "**diin** asks about a place. What you’re looking for gets **si** or **ang** as usual. If you don’t know, say **Ambot.**"
+      },
+      "beispiele": [
+        { "hil": "Diin si Maria?", "de": "Wo ist Maria?", "en": "Where is Maria?" },
+        { "hil": "Diin ang kwaderno?", "de": "Wo ist das Heft?", "en": "Where is the notebook?" },
+        { "hil": "Ambot.", "de": "Weiß ich nicht.", "en": "I don’t know." }
+      ]
+    },
+    {
+      "titel": { "de": "hier, da, dort", "en": "here, there, over there" },
+      "text": {
+        "de": "Wie bei ini, ina und ato gibt es drei Entfernungen. Oft sagt man sie doppelt, das ändert die Bedeutung nicht. Allein stehen kann nur das erste Wort: Ari! Ara! Ato!",
+        "en": "Just like ini, ina and ato there are three distances. People often say them doubled, with no change in meaning. Only the first word can stand alone: Ari! Ara! Ato!"
+      },
+      "tabelle": [
+        ["ari (diri)", "hier (bei mir)", "here (near me)"],
+        ["ara (dira)", "da (bei dir)", "there (near you)"],
+        ["ato (didto)", "dort (weit weg)", "over there (far away)"]
+      ],
+      "beispiele": [
+        { "hil": "Ari ako.", "de": "Ich bin hier.", "en": "I am here." },
+        { "hil": "Ato didto ang kahoy.", "de": "Der Baum ist dort drüben.", "en": "The tree is over there." }
+      ]
+    },
+    {
+      "titel": { "de": "sa: in, an, auf", "en": "sa: in, at, on" },
+      "text": {
+        "de": "**sa** zeigt den Ort, ganz gleich ob „in“, „an“ oder „auf“.",
+        "en": "**sa** marks the place, whether it means “in”, “at” or “on”."
+      },
+      "beispiele": [
+        { "hil": "Ari ako sa kwarto.", "de": "Ich bin hier im Zimmer.", "en": "I am here in the room." },
+        { "hil": "Ang kwaderno ara dira sa lamesa.", "de": "Das Heft liegt da auf dem Tisch.", "en": "The notebook is there on the table." }
+      ]
+    },
+    {
+      "titel": { "de": "auf, unter, in, hinter, vor", "en": "on, under, in, behind, in front" },
+      "text": {
+        "de": "Genauer wird es mit einem Ortswort: **sa** + Ortswort + **sang** + Ding. Vor einem Personennamen steht **ni** statt sang.",
+        "en": "To be more precise, use a place word: **sa** + place word + **sang** + thing. Before a person’s name, use **ni** instead of sang."
+      },
+      "tabelle": [
+        ["sa ibabaw sang …", "auf …", "on top of …"],
+        ["sa idalom sang …", "unter …", "under …"],
+        ["sa sulod sang …", "in …", "inside …"],
+        ["sa likod sang …", "hinter …", "behind …"],
+        ["sa atubangan sang …", "vor …", "in front of …"]
+      ],
+      "beispiele": [
+        { "hil": "Ang libro sa ibabaw sang lamesa.", "de": "Das Buch liegt auf dem Tisch.", "en": "The book is on the table." },
+        { "hil": "Ari sa likod ni Lourdes.", "de": "Hier hinter Lourdes.", "en": "Here behind Lourdes." }
+      ]
+    }
+  ],
+  "uebungen": [
+    { "art": "bausteine", "hil": "Diin si Maria?", "extra": ["ang"], "de": "Wo ist Maria?", "en": "Where is Maria?", "quelle": "L27" },
+    { "art": "luecke", "satz": "___ ang kwaderno?", "optionen": ["Diin", "Sin-o", "Ano"], "richtig": "Diin", "de": "Wo ist das Heft?", "en": "Where is the notebook?", "quelle": "L27" },
+    { "art": "bausteine", "hil": "Ari ako sa kwarto.", "extra": ["ang"], "de": "Ich bin hier im Zimmer.", "en": "I am here in the room.", "quelle": "L27" },
+    { "art": "wahl", "frage": { "de": "Dein Freund fragt, wo sein Buch ist. Es liegt direkt neben ihm. Was antwortest du?", "en": "Your friend asks where his book is. It’s right next to him. What do you answer?" }, "optionen": ["Ara dira.", "Ari diri.", "Ato didto."], "richtig": 0, "quelle": "L27" },
+    { "art": "luecke", "satz": "Ang libro ___ ibabaw sang lamesa.", "optionen": ["sa", "ang", "si"], "richtig": "sa", "de": "Das Buch liegt auf dem Tisch.", "en": "The book is on the table.", "quelle": "L28" },
+    { "art": "luecke", "satz": "Ang husay ari sa ___ sang aparador.", "optionen": ["idalom", "ibabaw", "sulod"], "richtig": "idalom", "de": "Der Kamm liegt (hier) unter dem Schrank.", "en": "The comb is (here) under the cabinet.", "quelle": "L28" },
+    { "art": "bausteine", "hil": "Ato didto ang kahoy.", "auch": ["Ang kahoy ato didto."], "extra": ["ari"], "de": "Der Baum ist dort drüben.", "en": "The tree is over there.", "quelle": "L27" },
+    { "art": "luecke", "satz": "Ari sa likod ___ Lourdes.", "optionen": ["ni", "sang", "si"], "richtig": "ni", "de": "Hier hinter Lourdes.", "en": "Here behind Lourdes.", "quelle": "L28" },
+    { "art": "bausteine", "hil": "Sa sulod sang kahon ang lapis.", "auch": ["Ang lapis sa sulod sang kahon."], "extra": ["ni"], "de": "Der Bleistift ist in der Schachtel.", "en": "The pencil is in the box.", "quelle": "L28" },
+    { "art": "wahl", "frage": { "de": "Was heißt *Ambot.*?", "en": "What does *Ambot.* mean?" }, "optionen": [{ "de": "Weiß ich nicht.", "en": "I don’t know." }, { "de": "Hier.", "en": "Here." }, { "de": "Wo?", "en": "Where?" }], "richtig": 0, "quelle": "L27" }
+  ],
+  "quellen": ["Motus, Hiligaynon Lessons (1971), Einheit VII, Lektionen 27–28"],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (di’in → diin, ara’ dira’ → ara dira, atu didtu → ato didto, idalum → idalom, sulud → sulod, likud → likod, kahuy → kahoy, kahun → kahon, ambut → ambot)."
+}

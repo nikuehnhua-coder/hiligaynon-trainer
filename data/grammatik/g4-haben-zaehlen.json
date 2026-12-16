@@ -1,0 +1,76 @@
+{
+  "id": "g4-haben-zaehlen",
+  "stufe": 1,
+  "nach_halt": 5,
+  "titel": { "de": "Haben, es gibt, zählen", "en": "Having, there is, counting" },
+  "kurz": { "de": "may · wala · Zahl + ka · pila, tagpila", "en": "may · wala · number + ka · pila, tagpila" },
+  "karten": [
+    {
+      "titel": { "de": "may: haben und es gibt", "en": "may: have and there is" },
+      "text": {
+        "de": "**may** steht am Anfang, direkt danach kommt das, was es gibt. Wer es hat, steht dahinter. Dasselbe Muster heißt „haben“ oder „es gibt“.",
+        "en": "**may** comes first, followed directly by what exists. Whoever has it comes after that. The same pattern means “have” or “there is”."
+      },
+      "beispiele": [
+        { "hil": "May kutsara siya.", "de": "Er hat einen Löffel.", "en": "He has a spoon." },
+        { "hil": "May patatas kamo?", "de": "Habt ihr Kartoffeln?", "en": "Do you have potatoes?" },
+        { "hil": "Huo, may ara.", "de": "Ja, haben wir. (Ja, gibt es.)", "en": "Yes, we have. (Yes, there is.)" }
+      ]
+    },
+    {
+      "titel": { "de": "wala: nicht haben, gibt es nicht", "en": "wala: don’t have, there isn’t" },
+      "text": {
+        "de": "Das Gegenteil von may ist **wala**, nicht indi. **wala** allein ist schon eine ganze Antwort: „Gibt’s nicht“ oder „Haben wir nicht“.",
+        "en": "The opposite of may is **wala**, not indi. **wala** on its own is a complete answer: “There isn’t any” or “We don’t have any”."
+      },
+      "beispiele": [
+        { "hil": "Wala kami patatas.", "de": "Wir haben keine Kartoffeln.", "en": "We don’t have potatoes." },
+        { "hil": "Wala, wala siya kutsara.", "de": "Nein, er hat keinen Löffel.", "en": "No, he doesn’t have a spoon." }
+      ],
+      "tipp": {
+        "de": "Man hört auch „Wala kami sang patatas“, mit sang vor dem Ding. Beide Formen stehen im Lehrbuch.",
+        "en": "You also hear “Wala kami sang patatas”, with sang before the thing. The textbook has both forms."
+      }
+    },
+    {
+      "titel": { "de": "Zahl + ka", "en": "Number + ka" },
+      "text": {
+        "de": "Nach einer Zahl steht immer **ka**, dann das Gezählte. Mit **pila** fragt man „wie viel?“ oder „wie viele?“.",
+        "en": "After a number there is always **ka**, then the thing counted. **pila** asks “how much?” or “how many?”."
+      },
+      "beispiele": [
+        { "hil": "tatlo ka kilo", "de": "drei Kilo", "en": "three kilos" },
+        { "hil": "Beinte ka bilog.", "de": "Zwanzig Stück.", "en": "Twenty pieces." },
+        { "hil": "Pila ka kilo?", "de": "Wie viele Kilo?", "en": "How many kilos?" }
+      ]
+    },
+    {
+      "titel": { "de": "Preise: pila und tagpila", "en": "Prices: pila and tagpila" },
+      "text": {
+        "de": "**pila** fragt nach dem Preis für alles zusammen. **tagpila** fragt nach dem Preis pro Stück, pro Kilo und so weiter. Die Antwort beginnt dann mit **tag**.",
+        "en": "**pila** asks the price for everything together. **tagpila** asks the price per piece, per kilo and so on. The answer then starts with **tag**."
+      },
+      "beispiele": [
+        { "hil": "Tagpila ini? – Tag pisos.", "de": "Was kostet das pro Stück? – Einen Peso das Stück.", "en": "How much is this each? – One peso each." },
+        { "hil": "Pila ini?", "de": "Wie viel kostet das (alles)?", "en": "How much is this (altogether)?" },
+        { "hil": "Tag pisos ang kilo.", "de": "Einen Peso das Kilo.", "en": "One peso per kilo." }
+      ]
+    }
+  ],
+  "uebungen": [
+    { "art": "bausteine", "hil": "May kutsara siya.", "extra": ["indi"], "de": "Er hat einen Löffel.", "en": "He has a spoon.", "quelle": "L32" },
+    { "art": "luecke", "satz": "___ kami patatas.", "optionen": ["Wala", "Indi", "May"], "richtig": "Wala", "de": "Wir haben keine Kartoffeln.", "en": "We don’t have potatoes.", "quelle": "L32" },
+    { "art": "luecke", "satz": "May patatas kamo? – Huo, may ___.", "optionen": ["ara", "wala", "ka"], "richtig": "ara", "de": "Habt ihr Kartoffeln? – Ja, haben wir.", "en": "Do you have potatoes? – Yes, we have.", "quelle": "L32" },
+    { "art": "wahl", "frage": { "de": "„Haben wir nicht.“ Wie verneinst du *may*?", "en": "“We don’t have any.” How do you negate *may*?" }, "optionen": ["Wala.", "Indi.", "Ang."], "richtig": 0, "quelle": "L32" },
+    { "art": "luecke", "satz": "Tatlo ___ kilo.", "optionen": ["ka", "ang", "si"], "richtig": "ka", "de": "Drei Kilo.", "en": "Three kilos.", "quelle": "L32" },
+    { "art": "bausteine", "hil": "Wala kami patatas.", "extra": ["indi"], "de": "Wir haben keine Kartoffeln.", "en": "We don’t have potatoes.", "quelle": "L32" },
+    { "art": "bausteine", "hil": "Pila ka kilo?", "extra": ["tagpila"], "de": "Wie viele Kilo?", "en": "How many kilos?", "quelle": "L32" },
+    { "art": "luecke", "satz": "___ ini? – Tag pisos.", "optionen": ["Tagpila", "Sin-o", "Ano"], "richtig": "Tagpila", "de": "Was kostet das pro Stück? – Einen Peso das Stück.", "en": "How much is this each? – One peso each.", "quelle": "L30" },
+    { "art": "bausteine", "hil": "Beinte ka bilog.", "extra": ["ang"], "de": "Zwanzig Stück.", "en": "Twenty pieces.", "quelle": "L32" },
+    { "art": "bausteine", "hil": "May patatas kamo?", "extra": ["wala"], "de": "Habt ihr Kartoffeln?", "en": "Do you have potatoes?", "quelle": "L32" }
+  ],
+  "quellen": ["Motus, Hiligaynon Lessons (1971), Lektionen 30 und 32"],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (wala’ → wala, ara’ → ara, tatlu → tatlo, bilug → bilog, beynte → beinte). Die Preise (Peso, Centavo) sind von 1971."
+}

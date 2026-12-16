@@ -1,0 +1,75 @@
+{
+  "id": "g3-mehrzahl",
+  "stufe": 1,
+  "nach_halt": 4,
+  "titel": { "de": "Mehrere: mga, wir, ihr, sie", "en": "More than one: mga, we, you, they" },
+  "kurz": { "de": "mga · kita oder kami · sanday · kag", "en": "mga · kita or kami · sanday · kag" },
+  "karten": [
+    {
+      "titel": { "de": "mga macht die Mehrzahl", "en": "mga makes plurals" },
+      "text": {
+        "de": "Das Wort selbst bleibt gleich. Für die Mehrzahl stellt man **mga** davor, gesprochen „manga“.",
+        "en": "The word itself stays the same. For the plural you put **mga** in front, pronounced “manga”."
+      },
+      "beispiele": [
+        { "hil": "doktor", "de": "Arzt", "en": "doctor" },
+        { "hil": "mga doktor", "de": "Ärzte", "en": "doctors" },
+        { "hil": "Mga doktor kita.", "de": "Wir sind Ärzte.", "en": "We are doctors." }
+      ]
+    },
+    {
+      "titel": { "de": "Zweimal „wir“", "en": "Two kinds of “we”" },
+      "text": {
+        "de": "Hiligaynon hat zwei Wörter für „wir“. **kita** heißt „wir mit dir“: Die Person, mit der du sprichst, gehört dazu. **kami** heißt „wir ohne dich“.",
+        "en": "Hiligaynon has two words for “we”. **kita** means “we including you”: the person you are talking to is part of it. **kami** means “we, but not you”."
+      },
+      "beispiele": [
+        { "hil": "Pilipino kamo? – Indi, Amerikano kami.", "de": "Seid ihr Filipinos? – Nein, wir sind Amerikaner.", "en": "Are you Filipinos? – No, we are Americans." },
+        { "hil": "Mga doktor kita.", "de": "Wir (du und ich) sind Ärzte.", "en": "We (you and I) are doctors." }
+      ]
+    },
+    {
+      "titel": { "de": "Alle Fürwörter für das Thema", "en": "All topic pronouns" },
+      "text": {
+        "de": "siya steht für „er“ und „sie“, Hiligaynon unterscheidet da nicht.",
+        "en": "siya means both “he” and “she”; Hiligaynon makes no difference there."
+      },
+      "tabelle": [
+        ["ako", "ich", "I"],
+        ["ikaw, ka", "du", "you (one person)"],
+        ["siya", "er, sie", "he, she"],
+        ["kita", "wir (mit dir)", "we (including you)"],
+        ["kami", "wir (ohne dich)", "we (not you)"],
+        ["kamo", "ihr", "you (several people)"],
+        ["sila", "sie (mehrere)", "they"]
+      ]
+    },
+    {
+      "titel": { "de": "sanday und kag", "en": "sanday and kag" },
+      "text": {
+        "de": "Vor mehreren Namen steht **sanday** statt si. **kag** heißt „und“.",
+        "en": "Before several names you use **sanday** instead of si. **kag** means “and”."
+      },
+      "beispiele": [
+        { "hil": "Sanday Maria, Clara kag ako.", "de": "Maria, Clara und ich.", "en": "Maria, Clara and I." },
+        { "hil": "Sila sanday Nena, Rosita kag Rodolfo.", "de": "Das sind Nena, Rosita und Rodolfo.", "en": "They are Nena, Rosita and Rodolfo." }
+      ]
+    }
+  ],
+  "uebungen": [
+    { "art": "wahl", "frage": { "de": "Was ist die Mehrzahl von *maestro*?", "en": "What is the plural of *maestro*?" }, "optionen": ["mga maestro", "maestros", "sanday maestro"], "richtig": 0, "quelle": "L8" },
+    { "art": "bausteine", "hil": "Mga doktor kita.", "extra": ["kami"], "de": "Wir (du und ich) sind Ärzte.", "en": "We (you and I) are doctors.", "quelle": "L8" },
+    { "art": "wahl", "frage": { "de": "Du erzählst einer Verkäuferin von dir und deiner Freundin. Welches „wir“?", "en": "You tell a shop assistant about you and your girlfriend. Which “we”?" }, "optionen": ["kami", "kita", "kamo"], "richtig": 0, "quelle": "L8" },
+    { "art": "luecke", "satz": "Pilipino ___? – Indi, Amerikano kami.", "optionen": ["kamo", "kita", "sila"], "richtig": "kamo", "de": "Seid ihr Filipinos? – Nein, wir sind Amerikaner.", "en": "Are you Filipinos? – No, we are Americans.", "quelle": "L8" },
+    { "art": "bausteine", "hil": "Indi, Amerikano kami.", "extra": ["kita"], "de": "Nein, wir sind Amerikaner. (ohne dich)", "en": "No, we are Americans. (not you)", "quelle": "L8" },
+    { "art": "wahl", "frage": { "de": "Du sprichst mit einem Freund über euch beide. Welches „wir“?", "en": "You talk to a friend about the two of you. Which “we”?" }, "optionen": ["kita", "kami", "sila"], "richtig": 0, "quelle": "L8" },
+    { "art": "luecke", "satz": "Indi ___ mga abogado.", "optionen": ["kami", "ako", "siya"], "richtig": "kami", "de": "Wir (ohne dich) sind keine Anwälte.", "en": "We (not you) are not lawyers.", "quelle": "Zusatzlektion 4" },
+    { "art": "luecke", "satz": "Sanday Maria, Clara ___ ako.", "optionen": ["kag", "o", "si"], "richtig": "kag", "de": "Maria, Clara und ich.", "en": "Maria, Clara and I.", "quelle": "L8" },
+    { "art": "bausteine", "hil": "Sila sanday Nena, Rosita kag Rodolfo.", "extra": ["si"], "de": "Das sind Nena, Rosita und Rodolfo.", "en": "They are Nena, Rosita and Rodolfo.", "quelle": "L8" },
+    { "art": "wahl", "frage": { "de": "Was bedeutet *Indi kita mga maestro?*", "en": "What does *Indi kita mga maestro?* mean?" }, "optionen": [{ "de": "Sind wir (du und ich) keine Lehrer?", "en": "Aren’t we (you and I) teachers?" }, { "de": "Seid ihr keine Lehrer?", "en": "Aren’t you (all) teachers?" }, { "de": "Ist er kein Lehrer?", "en": "Isn’t he a teacher?" }], "richtig": 0, "quelle": "Zusatzlektion 4" }
+  ],
+  "quellen": ["Motus, Hiligaynon Lessons (1971), Lektion 8 und Zusatzlektion 4"],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (manga → mga, kamu → kamo, aku → ako)."
+}

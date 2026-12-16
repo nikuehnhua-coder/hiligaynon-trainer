@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { belohnungsStand, xpFuerLektion } from './belohnung'
-import { lektionGeschafft, pfad, type Einheit, type Lektion } from './lernpfad'
+import {
+  haltFertig,
+  lektionGeschafft,
+  pfad,
+  sperrendeGrammatik,
+  type Einheit,
+  type Lektion,
+} from './lernpfad'
+import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { anzahl, einheitTitel, stufeName, tx } from './sprache'
 import { halteDerLinie, linieVon, ortVon } from './route'
 import { Jeepney, Stempel } from './Jeepney'
@@ -27,10 +35,12 @@ export default function Pfad({
   onLektion,
   onWiederholen,
   onEinstufung,
+  onGrammatik,
 }: {
   onLektion: (l: Lektion) => void
   onWiederholen: () => void
   onEinstufung: (stufe: number) => void
+  onGrammatik: (g: Grammatik) => void
 }) {
   const daten = useLiveQuery(async () => {
     const karten = await db.karten.toArray()
@@ -39,6 +49,7 @@ export default function Pfad({
       gelernt: new Set(karten.map((k) => k.wortId)),
       faellig: karten.filter((k) => k.faellig <= jetzt && wortNachId.has(k.wortId)).length,
       stand: await belohnungsStand(),
+      grammatik: await fertigeGrammatik(),
     }
   })
   const [offen, setOffen] = useState<Einheit | null>(null)
@@ -56,9 +67,7 @@ export default function Pfad({
       halt.scrollIntoView({ block: 'center' })
   }, [daten])
 
-  const fertigMit = (e: Einheit, gelernt: Set<string>) =>
-    e.lektionen.every((l) => lektionGeschafft(l, gelernt))
-  const aktuellId = daten ? pfad.find((e) => !fertigMit(e, daten.gelernt))?.id : undefined
+  const aktuellId = daten ? pfad.find((e) => !haltFertig(e, daten.gelernt, daten.grammatik))?.id : undefined
 
   // Merken, wo der Jeepney zuletzt stand; ist der aktuelle Halt weitergerückt, fährt er dorthin.
   useEffect(() => {
@@ -80,9 +89,9 @@ export default function Pfad({
   }, [aktuellId])
 
   if (!daten) return null
-  const { gelernt, faellig, stand } = daten
+  const { gelernt, faellig, stand, grammatik } = daten
 
-  const fertig = (e: Einheit) => fertigMit(e, gelernt)
+  const fertig = (e: Einheit) => haltFertig(e, gelernt, grammatik)
   const aktuell = pfad.find((e) => !fertig(e))
   const zustand = (e: Einheit): Zustand => (fertig(e) ? 'fertig' : e === aktuell ? 'aktuell' : 'gesperrt')
   const zielAnteil = Math.min(1, stand.xpHeute / stand.tagesziel)
@@ -147,6 +156,7 @@ export default function Pfad({
       <div className="route">
         {stufen.map((stufe) => {
           const halte = halteDerLinie(stufe)
+          const orte = halte.filter((e) => !e.grammatik)
           const linie = linieVon(stufe)
           const erreicht = halte.some((e) => zustand(e) !== 'gesperrt')
           // bis wohin die Strecke schon gefahren ist (Index des aktuellen Halts, sonst alles/nichts)
@@ -160,7 +170,7 @@ export default function Pfad({
                 <span className="linien-nummer">{stufe}</span>
                 <div>
                   <strong>
-                    {ortVon(halte[0])} – {ortVon(halte[halte.length - 1])}
+                    {ortVon(orte[0])} – {ortVon(orte[orte.length - 1])}
                   </strong>
                   <small>
                     {linie.name} · {tx('Stufe', 'Level')} {stufe}: {stufeName(stufe)}
@@ -197,7 +207,10 @@ export default function Pfad({
                   const x = xVon(i)
                   const y = yVon(i)
                   const links = x < STRECKE / 2
-                  const fertigeLektionen = e.lektionen.filter((l) => lektionGeschafft(l, gelernt)).length
+                  const teile = e.grammatik ? 1 : e.lektionen.length
+                  const fertigeLektionen = e.grammatik
+                    ? Number(z === 'fertig')
+                    : e.lektionen.filter((l) => lektionGeschafft(l, gelernt)).length
                   return (
                     <div key={e.id}>
                       <Wahrzeichen
@@ -220,13 +233,13 @@ export default function Pfad({
                         </div>
                       )}
                       <button
-                        className={`halt ${z}`}
+                        className={`halt ${z} ${e.grammatik ? 'schule' : ''}`}
                         style={{ left: x - 46, top: y - 46, '--thema': e.farbe } as React.CSSProperties}
                         onClick={() => setOffen(e)}
                         aria-label={`${tx('Halt', 'Stop')} ${ortVon(e)}: ${einheitTitel(e)}`}
                         ref={z === 'aktuell' ? aktuellRef : undefined}
                       >
-                        <Fortschrittsring teile={e.lektionen.length} fertig={fertigeLektionen} />
+                        <Fortschrittsring teile={teile} fertig={fertigeLektionen} />
                         <span className="halt-kreis">
                           <ThemenIcon thema={e.thema} />
                           {z === 'fertig' && <span className="halt-haken">✓</span>}
@@ -248,7 +261,9 @@ export default function Pfad({
                         )}
                         <strong>{ortVon(e)}</strong>
                         <span>
-                          {einheitTitel(e)} · {fertigeLektionen}/{e.lektionen.length}
+                          {e.grammatik
+                            ? `${tx('Grammatik', 'Grammar')}: ${einheitTitel(e)}`
+                            : `${einheitTitel(e)} · ${fertigeLektionen}/${teile}`}
                         </span>
                       </div>
                     </div>
@@ -268,9 +283,23 @@ export default function Pfad({
         </div>
       </div>
 
-      {offen && (
+      {offen?.grammatik && (
+        <GrammatikBlatt
+          einheit={offen}
+          grammatik={offen.grammatik}
+          zustand={zustand(offen)}
+          onStart={(g) => {
+            setOffen(null)
+            onGrammatik(g)
+          }}
+          onSchliessen={() => setOffen(null)}
+        />
+      )}
+      {offen && !offen.grammatik && (
         <HaltBlatt
           einheit={offen}
+          sperre={sperrendeGrammatik(offen, grammatik)}
+          onZurSperre={(e) => setOffen(e)}
           zustand={zustand(offen)}
           gelernt={gelernt}
           onStart={(l) => {
@@ -491,12 +520,16 @@ function Ring({ anteil }: { anteil: number }) {
 
 function HaltBlatt({
   einheit,
+  sperre,
+  onZurSperre,
   zustand,
   gelernt,
   onStart,
   onSchliessen,
 }: {
   einheit: Einheit
+  sperre: Einheit | null
+  onZurSperre: (e: Einheit) => void
   zustand: Zustand
   gelernt: Set<string>
   onStart: (l: Lektion) => void
@@ -546,29 +579,103 @@ function HaltBlatt({
           ))}
         </div>
 
+        {sperre && !wahlFertig ? (
+          <>
+            <p className="hinweis">
+              {tx(
+                `Vorher kommt noch der Grammatik-Halt „${einheitTitel(sperre)}“. Er ist Pflicht: Danach fährt der Jeepney weiter.`,
+                `First comes the grammar stop “${einheitTitel(sperre)}”. It’s required: after that the jeepney drives on.`,
+              )}
+            </p>
+            <button className="haupt" onClick={() => onZurSperre(sperre)}>
+              {tx('Zum Grammatik-Halt', 'Go to the grammar stop')}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="hinweis">
+              {wahlFertig
+                ? tx(
+                    'Schon geschafft – nochmal üben festigt die Wörter.',
+                    'Already done – practising again makes the words stick.',
+                  )
+                : zustand === 'gesperrt'
+                  ? tx(
+                      'Dieser Halt liegt weiter vorne auf der Route. Du kannst trotzdem schon hinfahren, wenn du die Wörter vielleicht kennst.',
+                      'This stop is further down the route. You can still ride there if you might know the words already.',
+                    )
+                  : tx(
+                      `${anzahl(neu, 'neues Wort', 'neue Wörter', '', '')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} bekannte` : ''}. Wie abgefragt wird, stellst du hier ein – auch mitten in der Lektion.`,
+                      `${anzahl(neu, '', '', 'new word', 'new words')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} known` : ''}. Choose how you’re quizzed here – you can change it mid-lesson too.`,
+                    )}
+            </p>
+            <AbfrageSchalter />
+            <button className="haupt" onClick={() => onStart(wahl)}>
+              {wahlFertig
+                ? tx('Nochmal üben', 'Practise again')
+                : zustand === 'gesperrt'
+                  ? tx('Trotzdem hinfahren', 'Ride there anyway')
+                  : tx("Los geht's", "Let's go")}{' '}
+              <span className="xp-hinweis">
+                {tx('bis', 'up to')} +{xpFuerLektion(0)} XP
+              </span>
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function GrammatikBlatt({
+  einheit,
+  grammatik,
+  zustand,
+  onStart,
+  onSchliessen,
+}: {
+  einheit: Einheit
+  grammatik: Grammatik
+  zustand: Zustand
+  onStart: (g: Grammatik) => void
+  onSchliessen: () => void
+}) {
+  const halte = halteDerLinie(einheit.stufe)
+  return (
+    <div className="blatt-hintergrund" onClick={onSchliessen}>
+      <div className="blatt" onClick={(e) => e.stopPropagation()}>
+        <div className="blatt-griff" />
+        <div className="halt-kopf">
+          <div>
+            <small className="blatt-ueber">
+              {tx('Linie', 'Route')} {einheit.stufe} · {tx('Halt', 'Stop')} {halte.indexOf(einheit) + 1}{' '}
+              {tx('von', 'of')} {halte.length} · {tx('Pflichthalt', 'Required stop')}
+            </small>
+            <h2>{einheitTitel(einheit)}</h2>
+            <p className="halt-thema" style={{ color: einheit.farbe }}>
+              <ThemenIcon thema="Grammatik" className="klein" /> {tx('Grammatik', 'Grammar')} ·{' '}
+              {tx(grammatik.kurz.de, grammatik.kurz.en)}
+            </p>
+          </div>
+        </div>
+        <ol className="g-inhalt">
+          {grammatik.karten.map((k) => (
+            <li key={k.titel.de}>{tx(k.titel.de, k.titel.en)}</li>
+          ))}
+        </ol>
         <p className="hinweis">
-          {wahlFertig
+          {zustand === 'fertig'
             ? tx(
-                'Schon geschafft – nochmal üben festigt die Wörter.',
-                'Already done – practising again makes the words stick.',
+                'Schon geschafft. Du kannst die Erklärungen jederzeit nochmal lesen und üben.',
+                'Already done. You can reread the explanations and practise any time.',
               )
-            : zustand === 'gesperrt'
-              ? tx(
-                  'Dieser Halt liegt weiter vorne auf der Route. Du kannst trotzdem schon hinfahren, wenn du die Wörter vielleicht kennst.',
-                  'This stop is further down the route. You can still ride there if you might know the words already.',
-                )
-              : tx(
-                  `${anzahl(neu, 'neues Wort', 'neue Wörter', '', '')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} bekannte` : ''}. Wie abgefragt wird, stellst du hier ein – auch mitten in der Lektion.`,
-                  `${anzahl(neu, '', '', 'new word', 'new words')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} known` : ''}. Choose how you’re quizzed here – you can change it mid-lesson too.`,
-                )}
+            : tx(
+                `Erst ${grammatik.karten.length} kurze Erklärungen, dann ${grammatik.uebungen.length} Übungen mit Sätzen aus dem Lehrbuch. Danach fährt der Jeepney weiter.`,
+                `First ${grammatik.karten.length} short explanations, then ${grammatik.uebungen.length} exercises with sentences from the textbook. After that the jeepney drives on.`,
+              )}
         </p>
-        <AbfrageSchalter />
-        <button className="haupt" onClick={() => onStart(wahl)}>
-          {wahlFertig
-            ? tx('Nochmal üben', 'Practise again')
-            : zustand === 'gesperrt'
-              ? tx('Trotzdem hinfahren', 'Ride there anyway')
-              : tx("Los geht's", "Let's go")}{' '}
+        <button className="haupt" onClick={() => onStart(grammatik)}>
+          {zustand === 'fertig' ? tx('Nochmal üben', 'Practise again') : tx("Los geht's", "Let's go")}{' '}
           <span className="xp-hinweis">
             {tx('bis', 'up to')} +{xpFuerLektion(0)} XP
           </span>

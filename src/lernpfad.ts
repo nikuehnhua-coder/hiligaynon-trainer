@@ -4,6 +4,7 @@
 // Aufbau: Stufe → Thema → Lektionen mit bis zu 14 Wörtern. Große Themen werden in mehrere Einheiten
 // (höchstens 4 Lektionen) geteilt, und innerhalb einer Stufe wechseln sich die Themen ab.
 import { alleWoerter, type Wort } from './vokabeln'
+import { alleGrammatik, type Grammatik } from './grammatikDaten'
 
 const MAX_WOERTER = 14
 const MAX_LEKTIONEN = 4
@@ -22,7 +23,8 @@ export interface Einheit {
   titel: string // z. B. „Essen 2“
   symbol: string
   farbe: string // Themenfarbe für Haltestelle, Lektion und Stempel
-  lektionen: Lektion[]
+  lektionen: Lektion[] // bei Grammatik-Halten leer
+  grammatik?: Grammatik // gesetzt, wenn der Halt ein Grammatik-Halt ist
 }
 
 const SYMBOLE: Record<string, string> = {
@@ -137,7 +139,25 @@ function baue(): Einheit[] {
 
     // Themen abwechseln: erst Teil 1 aller Themen, dann Teil 2 …
     const runden = Math.max(...proThema.map((t) => t.length))
-    for (let r = 0; r < runden; r++) for (const t of proThema) if (t[r]) einheiten.push(t[r])
+    const linie: Omit<Einheit, 'nummer'>[] = []
+    for (let r = 0; r < runden; r++) for (const t of proThema) if (t[r]) linie.push(t[r])
+
+    // Grammatik-Halte hinter den n-ten Vokabelhalt der Linie setzen (von hinten, damit die Zählung stimmt)
+    const grammatik = alleGrammatik
+      .filter((g) => g.stufe === stufe)
+      .sort((a, b) => b.nach_halt - a.nach_halt || b.id.localeCompare(a.id))
+    for (const g of grammatik)
+      linie.splice(Math.min(g.nach_halt, linie.length), 0, {
+        id: `g-${g.id}`,
+        stufe,
+        thema: 'Grammatik',
+        titel: g.titel.de,
+        symbol: '📘',
+        farbe: FARBEN.salbei,
+        lektionen: [],
+        grammatik: g,
+      })
+    einheiten.push(...linie)
   }
 
   let n = 0
@@ -151,6 +171,20 @@ function baue(): Einheit[] {
 export const pfad: Einheit[] = baue()
 export const alleLektionen: Lektion[] = pfad.flatMap((e) => e.lektionen)
 export const einheitVon = (l: Lektion) => pfad.find((e) => e.lektionen.includes(l))!
+
+/** Ein Halt ist fertig, wenn alle Lektionen geschafft sind – bzw. die Grammatik einmal durchgearbeitet wurde. */
+export function haltFertig(e: Einheit, gelernt: Set<string>, grammatik: Set<string>) {
+  return e.grammatik ? grammatik.has(e.grammatik.id) : e.lektionen.every((l) => lektionGeschafft(l, gelernt))
+}
+
+/** Der erste noch offene Grammatik-Halt vor `e` – solange es ihn gibt, ist `e` gesperrt (Pflichthalt). */
+export function sperrendeGrammatik(e: Einheit, grammatik: Set<string>) {
+  for (const x of pfad) {
+    if (x === e) return null
+    if (x.grammatik && !grammatik.has(x.grammatik.id)) return x
+  }
+  return null
+}
 
 /** Eine Lektion gilt als geschafft, wenn alle ihre Wörter schon gelernt wurden. */
 export function lektionGeschafft(l: Lektion, gelernt: Set<string>) {

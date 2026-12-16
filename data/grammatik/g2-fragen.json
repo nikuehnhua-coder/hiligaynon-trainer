@@ -1,0 +1,89 @@
+{
+  "id": "g2-fragen",
+  "stufe": 1,
+  "nach_halt": 3,
+  "titel": { "de": "Fragen stellen, Nein sagen", "en": "Asking questions, saying no" },
+  "kurz": { "de": "huo · indi · sin-o · ano · ini, ina, ato", "en": "huo · indi · sin-o · ano · ini, ina, ato" },
+  "karten": [
+    {
+      "titel": { "de": "Ja-Nein-Fragen", "en": "Yes/no questions" },
+      "text": {
+        "de": "Eine Ja-Nein-Frage sieht aus wie eine Aussage, nur die Stimme geht am Ende hoch. Man antwortet mit **huo** (ja) oder **indi** (nein).",
+        "en": "A yes/no question looks just like a statement; only the voice rises at the end. You answer with **huo** (yes) or **indi** (no)."
+      },
+      "beispiele": [
+        { "hil": "Pilipino siya.", "de": "Er ist Filipino.", "en": "He is Filipino." },
+        { "hil": "Pilipino siya?", "de": "Ist er Filipino?", "en": "Is he Filipino?" },
+        { "hil": "Huo, Amerikano ako.", "de": "Ja, ich bin Amerikaner.", "en": "Yes, I am an American." }
+      ]
+    },
+    {
+      "titel": { "de": "Verneinen mit indi", "en": "Negating with indi" },
+      "text": {
+        "de": "**indi** kommt an den Satzanfang. Ein Fürwort wie ako oder siya steht meist direkt dahinter, es darf aber auch ans Ende. Bei „nicht haben“ und „gibt es nicht“ nimmt man ein anderes Wort, das kommt später.",
+        "en": "**indi** goes at the start of the sentence. A pronoun like ako or siya usually follows right after it, but it may also go at the end. “Not have” and “there isn’t” use a different word, which comes later."
+      },
+      "beispiele": [
+        { "hil": "Maestra ako.", "de": "Ich bin Lehrerin.", "en": "I am a teacher." },
+        { "hil": "Indi ako maestra.", "de": "Ich bin keine Lehrerin.", "en": "I am not a teacher." },
+        { "hil": "Indi, indi ako Pilipino.", "de": "Nein, ich bin kein Filipino.", "en": "No, I am not a Filipino." }
+      ]
+    },
+    {
+      "titel": { "de": "Wer? Was?", "en": "Who? What?" },
+      "text": {
+        "de": "Fragewörter stehen vorn: **sin-o** fragt nach Personen, **ano** nach Dingen.",
+        "en": "Question words come first: **sin-o** asks about people, **ano** about things."
+      },
+      "beispiele": [
+        { "hil": "Sin-o ina? – Si Maria.", "de": "Wer ist das? – Maria.", "en": "Who is that? – Maria." },
+        { "hil": "Ano ini? – Lapis ini.", "de": "Was ist das? – Das ist ein Bleistift.", "en": "What is this? – This is a pencil." },
+        { "hil": "Ano ka?", "de": "Was bist du (von Beruf)?", "en": "What are you (by profession)?" }
+      ]
+    },
+    {
+      "titel": { "de": "ini, ina, ato", "en": "ini, ina, ato" },
+      "text": {
+        "de": "Für „dies“ und „das“ gibt es drei Entfernungen. Im Gespräch kürzt man sie oft zu ni, na und to.",
+        "en": "“This” and “that” come in three distances. In conversation they are often shortened to ni, na and to."
+      },
+      "tabelle": [
+        ["ini", "dies hier (bei mir)", "this (near me)"],
+        ["ina", "das da (bei dir)", "that (near you)"],
+        ["ato", "das dort (weit weg von uns beiden)", "that over there (far from both of us)"]
+      ],
+      "beispiele": [
+        { "hil": "Libro ina.", "de": "Das (bei dir) ist ein Buch.", "en": "That (near you) is a book." },
+        { "hil": "Ano ato?", "de": "Was ist das da drüben?", "en": "What is that over there?" }
+      ]
+    },
+    {
+      "titel": { "de": "…, oder? · o", "en": "…, right? · o" },
+      "text": {
+        "de": "Mit **indi bala?** oder kurz **ano?** / **no?** am Satzende fragt man nach Bestätigung. **o** heißt „oder“.",
+        "en": "Adding **indi bala?** or simply **ano?** / **no?** at the end asks for confirmation. **o** means “or”."
+      },
+      "beispiele": [
+        { "hil": "Si Antonio ikaw, indi bala?", "de": "Du bist Antonio, oder?", "en": "You are Antonio, aren’t you?" },
+        { "hil": "Nars ka o kusinera?", "de": "Bist du Krankenschwester oder Köchin?", "en": "Are you a nurse or a cook?" }
+      ]
+    }
+  ],
+  "uebungen": [
+    { "art": "luecke", "satz": "Amerikano ka? – ___, Amerikano ako.", "optionen": ["Huo", "Indi"], "richtig": "Huo", "de": "Bist du Amerikaner? – Ja, ich bin Amerikaner.", "en": "Are you an American? – Yes, I am an American.", "quelle": "L7" },
+    { "art": "bausteine", "hil": "Indi ako maestra.", "auch": ["Indi maestra ako."], "extra": ["si"], "de": "Ich bin keine Lehrerin.", "en": "I am not a teacher.", "quelle": "L5" },
+    { "art": "luecke", "satz": "___ ina? – Lapis ina.", "optionen": ["Ano", "Sin-o"], "richtig": "Ano", "de": "Was ist das? – Das ist ein Bleistift.", "en": "What is that? – That is a pencil.", "quelle": "Zusatzlektion 1" },
+    { "art": "bausteine", "hil": "Sin-o siya?", "extra": ["ano"], "de": "Wer ist er?", "en": "Who is he?", "quelle": "L5" },
+    { "art": "luecke", "satz": "___ ina? – Si Maria.", "optionen": ["Sin-o", "Ano"], "richtig": "Sin-o", "de": "Wer ist das? – Maria.", "en": "Who is that? – Maria.", "quelle": "L5" },
+    { "art": "luecke", "satz": "Libro ___.", "optionen": ["ini", "ina", "ato"], "richtig": "ina", "de": "Das (bei dir) ist ein Buch.", "en": "That (near you) is a book.", "quelle": "Zusatzlektion 1" },
+    { "art": "bausteine", "hil": "Indi siya doktor.", "auch": ["Indi doktor siya."], "extra": ["huo"], "de": "Er ist kein Arzt.", "en": "He is not a doctor.", "quelle": "L5" },
+    { "art": "wahl", "frage": { "de": "Wie fragst du: „Was ist das da drüben?“ (weit weg)", "en": "How do you ask: “What is that over there?” (far away)" }, "optionen": ["Ano ato?", "Ano ini?", "Sin-o ato?"], "richtig": 0, "quelle": "Zusatzlektion 1" },
+    { "art": "bausteine", "hil": "Ano ini?", "extra": ["sin-o"], "de": "Was ist das (hier bei mir)?", "en": "What is this (here)?", "quelle": "Zusatzlektion 1" },
+    { "art": "bausteine", "hil": "Si Antonio ikaw, indi bala?", "extra": ["ang"], "de": "Du bist Antonio, oder?", "en": "You are Antonio, aren’t you?", "quelle": "L9" },
+    { "art": "luecke", "satz": "Nars ka ___ kusinera?", "optionen": ["o", "kag", "si"], "richtig": "o", "de": "Bist du Krankenschwester oder Köchin?", "en": "Are you a nurse or a cook?", "quelle": "L9" }
+  ],
+  "quellen": ["Motus, Hiligaynon Lessons (1971), Zusatzlektionen 1 und 4, Lektionen 5, 7 und 9"],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (hu’u → huo, indi’ → indi, sin’u → sin-o, anu → ano, ina’ → ina, atu → ato)."
+}

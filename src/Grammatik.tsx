@@ -1,0 +1,525 @@
+// Grammatik-Halt: erst kurze Erklärkarten lesen, dann üben (Sätze bauen, Lücken füllen, auswählen).
+// Falsche Antworten kommen am Ende noch einmal – wie in den Lektionen.
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
+import {
+  grammatikLogId,
+  type Bausteine,
+  type Grammatik as GrammatikT,
+  type Karte,
+  type Luecke,
+  type Text,
+  type Uebung,
+  type Wahl,
+} from './grammatikDaten'
+import { Abschluss, Rueckmeldung, useEnter } from './Lektion'
+import { Flamme } from './Symbole'
+import { ausgangssprache, tx } from './sprache'
+import type { Ergebnis } from './pruefen'
+import { klang } from './klang'
+
+const mischen = <T,>(a: T[]) =>
+  a
+    .map((x) => [Math.random(), x] as const)
+    .sort((p, q) => p[0] - q[0])
+    .map(([, x]) => x)
+
+const t = (x: Text) => tx(x.de, x.en)
+
+/** **fett** und *Hiligaynon* im Fließtext hervorheben. */
+function Formatiert({ text }: { text: string }) {
+  const teile = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
+  return (
+    <>
+      {teile.map((s, i) =>
+        s.startsWith('**') ? (
+          <b key={i} className="g-hil">
+            {s.slice(2, -2)}
+          </b>
+        ) : s.startsWith('*') ? (
+          <i key={i} className="g-hil">
+            {s.slice(1, -1)}
+          </i>
+        ) : (
+          <Fragment key={i}>{s}</Fragment>
+        ),
+      )}
+    </>
+  )
+}
+
+export function KartenInhalt({ karte }: { karte: Karte }) {
+  const englisch = ausgangssprache() === 'en'
+  return (
+    <div className="g-karte">
+      <h2>{t(karte.titel)}</h2>
+      <p className="g-text">
+        <Formatiert text={t(karte.text)} />
+      </p>
+      {karte.tabelle && (
+        <table className="g-tabelle">
+          <tbody>
+            {karte.tabelle.map(([hil, de, en]) => (
+              <tr key={hil}>
+                <th>{hil}</th>
+                <td>{englisch ? en : de}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {karte.beispiele && (
+        <ul className="g-beispiele">
+          {karte.beispiele.map((b) => (
+            <li key={b.hil}>
+              <span className="g-hil">{b.hil}</span>
+              <span>{englisch ? b.en : b.de}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {karte.tipp && (
+        <p className="g-tipp">
+          <b>{tx('Tipp', 'Tip')}:</b> <Formatiert text={t(karte.tipp)} />
+        </p>
+      )}
+    </div>
+  )
+}
+
+interface Ausgang {
+  ergebnis: Ergebnis
+  loesung?: string
+}
+
+export default function Grammatik({
+  grammatik,
+  nurLesen = false,
+  onEnde,
+}: {
+  grammatik: GrammatikT
+  nurLesen?: boolean
+  onEnde: () => void
+}) {
+  const [karte, setKarte] = useState(0)
+  const [schlange, setSchlange] = useState<Uebung[]>(grammatik.uebungen)
+  const [ueben, setUeben] = useState(false)
+  const [schritt, setSchritt] = useState(0)
+  const [erledigt, setErledigt] = useState(0)
+  const [ausgang, setAusgang] = useState<Ausgang | null>(null)
+  const [serie, setSerie] = useState(0)
+  const [fehler, setFehler] = useState(0)
+  const [aufgaben, setAufgaben] = useState(0)
+  const [abschluss, setAbschluss] = useState<{ vorher: Stand; nachher: Stand; xp: number } | null>(null)
+  const vorher = useRef<Stand | null>(null)
+
+  useEffect(() => {
+    belohnungsStand().then((s) => (vorher.current = s))
+  }, [])
+
+  const karten = grammatik.karten.length
+  const gesamt = karten + erledigt + schlange.length
+  const fortschritt = (ueben ? karten + erledigt : karte) / Math.max(1, gesamt)
+  const uebung = ueben ? schlange[0] : undefined
+  const fertig = ueben && schlange.length === 0
+
+  const beantwortet = useCallback((ergebnis: Ergebnis, loesung?: string) => {
+    setAufgaben((n) => n + 1)
+    if (ergebnis === 'falsch') {
+      klang.falsch()
+      setSerie(0)
+      setFehler((n) => n + 1)
+    } else {
+      klang.richtig()
+      setSerie((s) => s + 1)
+    }
+    setAusgang({ ergebnis, loesung })
+  }, [])
+
+  const weiter = useCallback(() => {
+    const falsch = ausgang?.ergebnis === 'falsch'
+    setSchlange(([erste, ...rest]) => (falsch && erste ? [...rest, erste] : rest))
+    if (!falsch) setErledigt((n) => n + 1)
+    setSchritt((n) => n + 1)
+    setAusgang(null)
+  }, [ausgang])
+
+  // Alles geübt → speichern und feiern
+  useEffect(() => {
+    if (!fertig || abschluss) return
+    ;(async () => {
+      const xp = xpFuerLektion(fehler)
+      await lektionEintragen({ lektionId: grammatikLogId(grammatik), xp, fehler, aufgaben, neueWoerter: 0 })
+      klang.geschafft()
+      setAbschluss({
+        vorher: vorher.current ?? (await belohnungsStand()),
+        nachher: await belohnungsStand(),
+        xp,
+      })
+    })()
+  }, [fertig, abschluss, fehler, aufgaben, grammatik])
+
+  const naechsteKarte = useCallback(() => {
+    if (karte < karten - 1) setKarte((k) => k + 1)
+    else if (nurLesen) onEnde()
+    else setUeben(true)
+  }, [karte, karten, nurLesen, onEnde])
+
+  function abbrechen() {
+    if (
+      nurLesen ||
+      (!ueben && karte === 0) ||
+      window.confirm(
+        tx(
+          'Grammatik abbrechen? Der Fortschritt hier geht verloren.',
+          'Quit this grammar stop? Your progress here will be lost.',
+        ),
+      )
+    )
+      onEnde()
+  }
+
+  if (abschluss)
+    return (
+      <Abschluss
+        {...abschluss}
+        titel={fehler === 0 ? tx('Fehlerfrei!', 'Flawless!') : tx('Grammatik geschafft!', 'Grammar done!')}
+        unter={tx(
+          `„${grammatik.titel.de}“ steht jetzt in deinem Grammatik-Heft`,
+          `“${grammatik.titel.en}” is now in your grammar notebook`,
+        )}
+        stempel={null}
+        fehler={fehler}
+        aufgaben={aufgaben}
+        neueWoerter={[]}
+        onWeiter={onEnde}
+      />
+    )
+
+  return (
+    <main className={`lektion grammatik ${ausgang ? 'mit-blatt' : ''}`}>
+      <div className="lektion-kopf">
+        <button className="schliessen" onClick={abbrechen} aria-label={tx('Schließen', 'Close')}>
+          ✕
+        </button>
+        <div className="fortschritt-balken">
+          <span style={{ width: `${Math.round((nurLesen ? (karte + 1) / karten : fortschritt) * 100)}%` }} />
+        </div>
+        <span className={`kombo ${serie >= 3 ? 'an' : ''}`}>
+          <Flamme /> {serie}
+        </span>
+      </div>
+      <div className="lektion-zeile">
+        <p className="lektion-titel">
+          {tx('Grammatik', 'Grammar')} · {t(grammatik.titel)}
+        </p>
+      </div>
+
+      {!ueben && (
+        <Lesen
+          key={karte}
+          karte={grammatik.karten[karte]}
+          nr={karte}
+          anzahl={karten}
+          letzte={karte === karten - 1}
+          nurLesen={nurLesen}
+          onZurueck={karte > 0 ? () => setKarte((k) => k - 1) : undefined}
+          onWeiter={naechsteKarte}
+        />
+      )}
+
+      {uebung && (
+        <UebungAnsicht key={schritt} uebung={uebung} gesperrt={ausgang !== null} onAntwort={beantwortet} />
+      )}
+
+      {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} onWeiter={weiter} />}
+    </main>
+  )
+}
+
+function Lesen({
+  karte,
+  nr,
+  anzahl,
+  letzte,
+  nurLesen,
+  onZurueck,
+  onWeiter,
+}: {
+  karte: Karte
+  nr: number
+  anzahl: number
+  letzte: boolean
+  nurLesen: boolean
+  onZurueck?: () => void
+  onWeiter: () => void
+}) {
+  useEnter(onWeiter)
+  return (
+    <>
+      <section className="aufgabe g-lesen">
+        <p className="frage">
+          {tx('Erklärung', 'Explanation')} {nr + 1}/{anzahl}
+        </p>
+        <KartenInhalt karte={karte} />
+      </section>
+      <div className="lektion-fuss g-knoepfe">
+        {onZurueck && (
+          <button className="neben" onClick={onZurueck}>
+            {tx('Zurück', 'Back')}
+          </button>
+        )}
+        <button className="haupt" onClick={onWeiter}>
+          {!letzte
+            ? tx('Weiter', 'Continue')
+            : nurLesen
+              ? tx('Fertig', 'Done')
+              : tx('Jetzt üben', 'Practise now')}
+        </button>
+      </div>
+    </>
+  )
+}
+
+function UebungAnsicht({
+  uebung,
+  gesperrt,
+  onAntwort,
+}: {
+  uebung: Uebung
+  gesperrt: boolean
+  onAntwort: (e: Ergebnis, loesung?: string) => void
+}) {
+  switch (uebung.art) {
+    case 'bausteine':
+      return <BausteinAufgabe u={uebung} gesperrt={gesperrt} onAntwort={onAntwort} />
+    case 'luecke':
+      return <LueckenAufgabe u={uebung} gesperrt={gesperrt} onAntwort={onAntwort} />
+    case 'wahl':
+      return <WahlAufgabe u={uebung} gesperrt={gesperrt} onAntwort={onAntwort} />
+  }
+}
+
+// ---------- Sätze bauen ----------
+
+const woerterVon = (satz: string) =>
+  satz
+    .split(/\s+/)
+    .map((w) => w.replace(/[.,!?¿]/g, ''))
+    .filter(Boolean)
+const vergleich = (s: string) => woerterVon(s).join(' ').toLowerCase()
+
+function BausteinAufgabe({
+  u,
+  gesperrt,
+  onAntwort,
+}: {
+  u: Bausteine
+  gesperrt: boolean
+  onAntwort: (e: Ergebnis, loesung?: string) => void
+}) {
+  // Großschreibung nur für Namen: Wörter, die irgendwo mitten im Satz groß geschrieben stehen
+  const bausteine = useMemo(() => {
+    const namen = new Set(
+      [u.hil, ...(u.auch ?? [])].flatMap((s) => woerterVon(s).slice(1)).filter((w) => /^\p{Lu}/u.test(w)),
+    )
+    const zeige = (w: string) => (namen.has(w) ? w : w.toLowerCase())
+    return mischen([...woerterVon(u.hil), ...(u.extra ?? [])].map(zeige)).map((text, id) => ({ id, text }))
+  }, [u])
+  const [gelegt, setGelegt] = useState<number[]>([])
+  const [geprueft, setGeprueft] = useState(false)
+
+  const pruefen = useCallback(() => {
+    if (gesperrt || geprueft || gelegt.length === 0) return
+    setGeprueft(true)
+    const antwort = gelegt.map((id) => bausteine[id].text).join(' ')
+    const richtig = [u.hil, ...(u.auch ?? [])].some((s) => vergleich(s) === antwort.toLowerCase())
+    onAntwort(richtig ? 'richtig' : 'falsch', u.hil)
+  }, [gesperrt, geprueft, gelegt, bausteine, u, onAntwort])
+  useEnter(pruefen)
+
+  return (
+    <>
+      <section className="aufgabe">
+        <p className="frage">{tx('Bilde den Satz auf Hiligaynon', 'Build the sentence in Hiligaynon')}</p>
+        <p className="g-vorgabe">{tx(u.de, u.en)}</p>
+        <div className={`g-ablage ${gelegt.length ? '' : 'leer'}`}>
+          {gelegt.map((id) => (
+            <button
+              key={id}
+              className="g-stein"
+              disabled={geprueft}
+              onClick={() => setGelegt((g) => g.filter((x) => x !== id))}
+            >
+              {bausteine[id].text}
+            </button>
+          ))}
+        </div>
+        <div className="g-vorrat">
+          {bausteine.map((b) => {
+            const benutzt = gelegt.includes(b.id)
+            return (
+              <button
+                key={b.id}
+                className={`g-stein ${benutzt ? 'benutzt' : ''}`}
+                disabled={benutzt || geprueft}
+                onClick={() => setGelegt((g) => [...g, b.id])}
+              >
+                {b.text}
+              </button>
+            )
+          })}
+        </div>
+      </section>
+      {!geprueft && (
+        <div className="lektion-fuss">
+          <button className="haupt" disabled={gelegt.length === 0} onClick={pruefen}>
+            {tx('Prüfen', 'Check')}
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
+// ---------- Lücke füllen ----------
+
+function LueckenAufgabe({
+  u,
+  gesperrt,
+  onAntwort,
+}: {
+  u: Luecke
+  gesperrt: boolean
+  onAntwort: (e: Ergebnis, loesung?: string) => void
+}) {
+  const optionen = useMemo(() => mischen(u.optionen), [u])
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null)
+  const loesung = u.satz.replace('___', u.richtig)
+  const waehle = (o: string) => {
+    if (gesperrt || gewaehlt) return
+    setGewaehlt(o)
+    onAntwort(o === u.richtig ? 'richtig' : 'falsch', loesung)
+  }
+  useZifferntasten(optionen, waehle)
+  const [vor, nach] = u.satz.split('___')
+  return (
+    <>
+      <section className="aufgabe">
+        <p className="frage">{tx('Welches Wort fehlt?', 'Which word is missing?')}</p>
+        <p className="g-satz">
+          {vor}
+          <span className={`g-luecke ${gewaehlt ? (gewaehlt === u.richtig ? 'richtig' : 'falsch') : ''}`}>
+            {gewaehlt ?? '    '}
+          </span>
+          {nach}
+        </p>
+        <p className="g-vorgabe klein">{tx(u.de, u.en)}</p>
+      </section>
+      <div className="lektion-fuss">
+        <Optionen
+          optionen={optionen.map((o) => ({ schluessel: o, inhalt: o }))}
+          richtig={u.richtig}
+          gewaehlt={gewaehlt}
+          hil
+          onWahl={waehle}
+        />
+      </div>
+    </>
+  )
+}
+
+// ---------- Auswählen ----------
+
+function WahlAufgabe({
+  u,
+  gesperrt,
+  onAntwort,
+}: {
+  u: Wahl
+  gesperrt: boolean
+  onAntwort: (e: Ergebnis, loesung?: string) => void
+}) {
+  const text = (o: string | Text) => (typeof o === 'string' ? o : t(o))
+  const hil = typeof u.optionen[0] === 'string'
+  const optionen = useMemo(() => mischen(u.optionen.map((o, i) => ({ schluessel: String(i), o }))), [u])
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null)
+  const waehle = (k: string) => {
+    if (gesperrt || gewaehlt) return
+    setGewaehlt(k)
+    onAntwort(k === String(u.richtig) ? 'richtig' : 'falsch', text(u.optionen[u.richtig]))
+  }
+  useZifferntasten(
+    optionen.map((o) => o.schluessel),
+    waehle,
+  )
+  return (
+    <>
+      <section className="aufgabe">
+        <p className="g-frage">
+          <Formatiert text={t(u.frage)} />
+        </p>
+      </section>
+      <div className="lektion-fuss">
+        <Optionen
+          optionen={optionen.map(({ schluessel, o }) => ({ schluessel, inhalt: text(o) }))}
+          richtig={String(u.richtig)}
+          gewaehlt={gewaehlt}
+          hil={hil}
+          onWahl={waehle}
+        />
+      </div>
+    </>
+  )
+}
+
+function Optionen({
+  optionen,
+  richtig,
+  gewaehlt,
+  hil,
+  onWahl,
+}: {
+  optionen: { schluessel: string; inhalt: ReactNode }[]
+  richtig: string
+  gewaehlt: string | null
+  hil?: boolean
+  onWahl: (k: string) => void
+}) {
+  return (
+    <div className="wahl-gitter">
+      {optionen.map((o, i) => {
+        const zustand = gewaehlt
+          ? o.schluessel === richtig
+            ? 'richtig'
+            : o.schluessel === gewaehlt
+              ? 'falsch'
+              : 'aus'
+          : ''
+        return (
+          <button
+            key={o.schluessel}
+            className={`wahl ${hil ? 'hil' : ''} ${zustand}`}
+            onClick={() => onWahl(o.schluessel)}
+          >
+            <span className="nummer">{i + 1}</span>
+            {o.inhalt}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function useZifferntasten(schluessel: string[], waehle: (k: string) => void) {
+  const ref = useRef(waehle)
+  ref.current = waehle
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => {
+      const k = schluessel[Number(e.key) - 1]
+      if (k !== undefined) ref.current(k)
+    }
+    window.addEventListener('keydown', taste)
+    return () => window.removeEventListener('keydown', taste)
+  }, [schluessel])
+}

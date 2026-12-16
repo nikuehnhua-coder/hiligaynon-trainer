@@ -620,7 +620,7 @@ const lobListe = () =>
     ? ['Great!', 'Correct!', 'Well done!', 'Nice!', 'Maayo gid!', 'Exactly!']
     : ['Super!', 'Richtig!', 'Sehr gut!', 'Klasse!', 'Maayo gid!', 'Genau!']
 
-function Rueckmeldung({
+export function Rueckmeldung({
   ausgang,
   serie,
   richtung,
@@ -669,7 +669,9 @@ function Rueckmeldung({
   )
 }
 
-function Abschluss({
+export function Abschluss({
+  titel,
+  unter,
   vorher,
   nachher,
   xp,
@@ -679,6 +681,8 @@ function Abschluss({
   neueWoerter,
   onWeiter,
 }: {
+  titel?: string
+  unter?: string
   vorher: Stand
   nachher: Stand
   xp: number
@@ -741,20 +745,26 @@ function Abschluss({
         <Sonne className="abschluss-sonne" />
       )}
       <h1>
-        {stempel
-          ? tx(`${ortVon(stempel)} erreicht!`, `You reached ${ortVon(stempel)}!`)
-          : fehler === 0
-            ? tx('Fehlerfrei!', 'Flawless!')
-            : tx('Lektion geschafft!', 'Lesson complete!')}
+        {titel
+          ? titel
+          : stempel
+            ? tx(`${ortVon(stempel)} erreicht!`, `You reached ${ortVon(stempel)}!`)
+            : fehler === 0
+              ? tx('Fehlerfrei!', 'Flawless!')
+              : tx('Lektion geschafft!', 'Lesson complete!')}
       </h1>
       <p className="abschluss-unter">
-        {stempel ? tx('Neuer Stempel in deinem Heft · ', 'New stamp in your book · ') : ''}
-        {neueWoerter.length > 0
-          ? tx(
-              `${anzahl(neueWoerter.length, 'neues Wort', 'neue Wörter', '', '')} gelernt`,
-              `${anzahl(neueWoerter.length, '', '', 'new word', 'new words')} learned`,
-            )
-          : tx('Wiederholt und gefestigt', 'Reviewed and reinforced')}
+        {unter ?? (
+          <>
+            {stempel ? tx('Neuer Stempel in deinem Heft · ', 'New stamp in your book · ') : ''}
+            {neueWoerter.length > 0
+              ? tx(
+                  `${anzahl(neueWoerter.length, 'neues Wort', 'neue Wörter', '', '')} gelernt`,
+                  `${anzahl(neueWoerter.length, '', '', 'new word', 'new words')} learned`,
+                )
+              : tx('Wiederholt und gefestigt', 'Reviewed and reinforced')}
+          </>
+        )}
       </p>
 
       <div className="kacheln">
@@ -816,7 +826,7 @@ function Abschluss({
 }
 
 /** Enter-Taste (Computer) löst die Hauptaktion aus. */
-function useEnter(aktion: () => void) {
+export function useEnter(aktion: () => void) {
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
       const ziel = e.target as HTMLElement

@@ -86,12 +86,17 @@ const THEMEN_EN: Record<string, string> = {
   Gesundheit: 'Health',
   Freizeit: 'Free time',
   Reisen: 'Travel',
+  Grammatik: 'Grammar',
 }
 export const themaName = (thema: string) => (aktuell === 'en' ? (THEMEN_EN[thema] ?? thema) : thema)
 
 /** Titel einer Einheit („Essen 2“) in der App-Sprache. */
-export const einheitTitel = (e: { thema: string; titel: string }) =>
-  e.titel.replace(e.thema, themaName(e.thema))
+export const einheitTitel = (e: {
+  thema: string
+  titel: string
+  grammatik?: { titel: { de: string; en: string } }
+}) =>
+  e.grammatik ? tx(e.grammatik.titel.de, e.grammatik.titel.en) : e.titel.replace(e.thema, themaName(e.thema))
 
 const STUFEN_EN: Record<number, string> = {
   1: 'Survival',

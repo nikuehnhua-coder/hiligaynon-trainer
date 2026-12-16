@@ -4,6 +4,8 @@ import Pfad from './Pfad'
 import Lektion from './Lektion'
 import Lernsitzung from './Lernsitzung'
 import Einstufung from './Einstufung'
+import Grammatik from './Grammatik'
+import type { Grammatik as GrammatikT } from './grammatikDaten'
 import Profil from './Profil'
 import Woerterbuch from './Woerterbuch'
 import { AnmeldeDialog } from './Abgleich'
@@ -12,7 +14,11 @@ import { tx, useSpracheGeladen } from './sprache'
 
 type Tab = 'pfad' | 'woerterbuch' | 'profil'
 type Vollbild =
-  { art: 'lektion'; lektion: LektionT } | { art: 'wiederholen' } | { art: 'einstufung'; stufe: number } | null
+  | { art: 'lektion'; lektion: LektionT }
+  | { art: 'wiederholen' }
+  | { art: 'einstufung'; stufe: number }
+  | { art: 'grammatik'; grammatik: GrammatikT; nurLesen?: boolean }
+  | null
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('pfad')
@@ -31,6 +37,13 @@ export default function App() {
       <div className="app" key={sprache}>
         {vollbild.art === 'lektion' ? (
           <Lektion key={vollbild.lektion.id} lektion={vollbild.lektion} onEnde={() => setVollbild(null)} />
+        ) : vollbild.art === 'grammatik' ? (
+          <Grammatik
+            key={vollbild.grammatik.id}
+            grammatik={vollbild.grammatik}
+            nurLesen={vollbild.nurLesen}
+            onEnde={() => setVollbild(null)}
+          />
         ) : vollbild.art === 'einstufung' ? (
           <Einstufung stufe={vollbild.stufe} onEnde={() => setVollbild(null)} />
         ) : (
@@ -47,10 +60,13 @@ export default function App() {
           onLektion={(lektion) => setVollbild({ art: 'lektion', lektion })}
           onWiederholen={() => setVollbild({ art: 'wiederholen' })}
           onEinstufung={(stufe) => setVollbild({ art: 'einstufung', stufe })}
+          onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik })}
         />
       )}
       {tab === 'woerterbuch' && <Woerterbuch />}
-      {tab === 'profil' && <Profil />}
+      {tab === 'profil' && (
+        <Profil onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik, nurLesen: true })} />
+      )}
 
       <nav className="tabs">
         <div className="tabs-innen">

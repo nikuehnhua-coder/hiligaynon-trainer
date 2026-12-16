@@ -65,10 +65,16 @@ export const linieVon = (stufe: number): Linie => LINIEN[stufe] ?? { name: `Lini
 const ortNamen = new Map<string, string>()
 for (const stufe of new Set(pfad.map((e) => e.stufe))) {
   const orte = linieVon(stufe).orte
-  pfad.filter((e) => e.stufe === stufe).forEach((e, i) => ortNamen.set(e.id, orte[i] ?? `Halt ${i + 1}`))
+  pfad
+    .filter((e) => e.stufe === stufe && !e.grammatik)
+    .forEach((e, i) => ortNamen.set(e.id, orte[i] ?? `Halt ${i + 1}`))
 }
 
-export const ortVon = (e: Einheit) => ortNamen.get(e.id) ?? e.titel
+/** Ortsname des Halts; Grammatik-Halte sind die „Eskwelahan“ (Schule) an der Strecke. */
+export const ortVon = (e: Einheit) => (e.grammatik ? 'Eskwelahan' : (ortNamen.get(e.id) ?? e.titel))
 
 /** Alle Einheiten einer Stufe, in Fahrtrichtung. */
 export const halteDerLinie = (stufe: number) => pfad.filter((e) => e.stufe === stufe)
+
+/** Nur die Vokabelhalte einer Stufe (für Stempelheft und Einstufungstest). */
+export const vokabelHalte = (stufe: number) => halteDerLinie(stufe).filter((e) => !e.grammatik)

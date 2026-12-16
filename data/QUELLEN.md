@@ -12,6 +12,16 @@ lizenziert unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa
 Übernommen wurden englische Bedeutungen, Affixangaben, Betonung und Beispielsätze
 (in der Schreibweise von 1971, z. B. *u* statt *o*, Akzente für die Betonung).
 
+## Motus, *Hiligaynon Lessons* (1971) – Grammatik
+
+Cecile L. Motus: *Hiligaynon Lessons*. PALI Language Texts: Philippines.
+University of Hawaiʻi Press, Honolulu 1971. Open-Access-Ausgabe (Humanities Open Book Program),
+lizenziert unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+Grundlage der Grammatik-Halte in `data/grammatik/`: Reihenfolge, Erklärungen und alle Beispiel- und
+Übungssätze stammen aus diesem Lehrbuch (Schreibweise modernisiert, z. B. *aku → ako*, *sya → siya*,
+*manga → mga*). Die Erklärungstexte sind eigene, gekürzte Zusammenfassungen.
+
 ## Wiktionary
 
 English Wiktionary, Hiligaynon-Einträge, abgerufen am 15.12.2026.

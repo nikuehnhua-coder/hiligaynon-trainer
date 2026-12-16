@@ -1,0 +1,60 @@
+{
+  "id": "g6-nga",
+  "stufe": 1,
+  "nach_halt": 7,
+  "titel": { "de": "Wörter verbinden mit nga", "en": "Linking words with nga" },
+  "kurz": { "de": "nga · -ng · Satz oder Beschreibung", "en": "nga · -ng · sentence or description" },
+  "karten": [
+    {
+      "titel": { "de": "nga verbindet", "en": "nga links words" },
+      "text": {
+        "de": "Will man ein Wort näher beschreiben, setzt man **nga** dazwischen. Das funktioniert mit Eigenschaften, mit zwei Nomen und mit ini/ina/ato.",
+        "en": "To describe a word more closely, put **nga** between the two words. This works with qualities, with two nouns and with ini/ina/ato."
+      },
+      "beispiele": [
+        { "hil": "bata nga lalaki", "de": "Junge (wörtlich: Kind, männlich)", "en": "boy (literally: child, male)" },
+        { "hil": "matahum nga babayi", "de": "hübsche Frau", "en": "pretty woman" },
+        { "hil": "ato nga bata", "de": "das Kind dort", "en": "that child over there" }
+      ]
+    },
+    {
+      "titel": { "de": "Kurz: -ng", "en": "Short form: -ng" },
+      "text": {
+        "de": "Endet das erste Wort auf einen Vokal, wird nga zu **-ng** und hängt sich an das Wort. Deshalb heißt es **Maayong aga!**, darin steckt schon ein nga.",
+        "en": "If the first word ends in a vowel, nga becomes **-ng** and attaches to it. That’s why it is **Maayong aga!**: there’s already a nga hidden inside."
+      },
+      "beispiele": [
+        { "hil": "maayo nga aga → maayong aga", "de": "guter Morgen", "en": "good morning" },
+        { "hil": "ini nga patatas → ining patatas", "de": "diese Kartoffeln", "en": "these potatoes" },
+        { "hil": "Pila ining patatas?", "de": "Was kosten diese Kartoffeln?", "en": "How much are these potatoes?" }
+      ]
+    },
+    {
+      "titel": { "de": "Satz oder Beschreibung?", "en": "Sentence or description?" },
+      "text": {
+        "de": "Ohne nga stehen die Teile als Satz nebeneinander. Mit nga werden sie zu einer Beschreibung, die selbst wieder Teil eines Satzes sein kann. Das beschreibende Wort darf vor oder hinter dem Nomen stehen.",
+        "en": "Without nga the parts form a sentence. With nga they become one description, which can itself be part of a sentence. The describing word may come before or after the noun."
+      },
+      "beispiele": [
+        { "hil": "Ang bata lalaki.", "de": "Das Kind ist ein Junge. (Satz)", "en": "The child is a boy. (sentence)" },
+        { "hil": "ang bata nga lalaki", "de": "der Junge (Beschreibung)", "en": "the boy (description)" },
+        { "hil": "Ang matahum nga babayi reyna.", "de": "Die hübsche Frau ist Königin.", "en": "The pretty woman is a queen." }
+      ]
+    }
+  ],
+  "uebungen": [
+    { "art": "luecke", "satz": "ang matahum ___ babayi", "optionen": ["nga", "ka", "sa"], "richtig": "nga", "de": "die hübsche Frau", "en": "the pretty woman", "quelle": "L39" },
+    { "art": "wahl", "frage": { "de": "Woraus besteht *Maayong aga*?", "en": "What is *Maayong aga* made of?" }, "optionen": [{ "de": "maayo + nga + aga", "en": "maayo + nga + aga" }, { "de": "maayo + ang + aga", "en": "maayo + ang + aga" }, { "de": "ein einziges Wort", "en": "a single word" }], "richtig": 0, "quelle": "L30" },
+    { "art": "wahl", "frage": { "de": "Satz oder Beschreibung? *Ang bata lalaki.*", "en": "Sentence or description? *Ang bata lalaki.*" }, "optionen": [{ "de": "Satz: Das Kind ist ein Junge.", "en": "Sentence: The child is a boy." }, { "de": "Beschreibung: der Junge", "en": "Description: the boy" }], "richtig": 0, "quelle": "L39" },
+    { "art": "bausteine", "hil": "Diin ang bata nga lalaki?", "extra": ["ka"], "de": "Wo ist der Junge?", "en": "Where is the boy?", "quelle": "L39" },
+    { "art": "luecke", "satz": "Pila ini___ patatas?", "optionen": ["ng", "nga", "ka"], "richtig": "ng", "de": "Was kosten diese Kartoffeln?", "en": "How much are these potatoes?", "quelle": "L30" },
+    { "art": "wahl", "frage": { "de": "Welcher Ausdruck heißt „der Junge“?", "en": "Which phrase means “the boy”?" }, "optionen": ["ang bata nga lalaki", "ang bata ka lalaki", "ang bata sa lalaki"], "richtig": 0, "quelle": "L39" },
+    { "art": "bausteine", "hil": "Ang matahum nga babayi reyna.", "extra": ["ka"], "de": "Die hübsche Frau ist Königin.", "en": "The pretty woman is a queen.", "quelle": "L39" },
+    { "art": "luecke", "satz": "Maayo___ aga!", "optionen": ["ng", "nga", "ka"], "richtig": "ng", "de": "Guten Morgen!", "en": "Good morning!", "quelle": "L30" },
+    { "art": "bausteine", "hil": "Diin ato nga bata?", "extra": ["ang"], "de": "Wo ist das Kind dort?", "en": "Where is that child?", "quelle": "L39" }
+  ],
+  "quellen": ["Motus, Hiligaynon Lessons (1971), Einheit VIII, Lektion 39; Lektion 30 (nga/-ng)"],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (bata’ → bata, ma’ayu → maayo, di’in → diin, atu → ato)."
+}

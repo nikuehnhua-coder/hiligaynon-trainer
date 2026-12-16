@@ -1,0 +1,80 @@
+{
+  "id": "g1-satzbau",
+  "stufe": 1,
+  "nach_halt": 2,
+  "titel": { "de": "Wie ein Satz gebaut ist", "en": "How a sentence is built" },
+  "kurz": { "de": "Aussage und Thema · si und ang", "en": "Comment and topic · si and ang" },
+  "karten": [
+    {
+      "titel": { "de": "Kein Wort für „sein“", "en": "No word for “to be”" },
+      "text": {
+        "de": "Ein einfacher Satz hat zwei Teile: eine **Aussage** und das **Thema**, über das man etwas sagt. Die beiden stehen einfach nebeneinander, ein Wort für „sein“ braucht man nicht.",
+        "en": "A simple sentence has two parts: a **comment** and the **topic** it is about. They simply stand side by side; there is no word for “to be”."
+      },
+      "beispiele": [
+        { "hil": "Doktor ako.", "de": "Ich bin Arzt. (wörtlich: Arzt ich)", "en": "I am a doctor. (literally: doctor I)" },
+        { "hil": "Maestro siya.", "de": "Er ist Lehrer.", "en": "He is a teacher." },
+        { "hil": "Amerikano ka?", "de": "Bist du Amerikaner?", "en": "Are you an American?" }
+      ]
+    },
+    {
+      "titel": { "de": "Die Aussage steht meist vorn", "en": "The comment usually comes first" },
+      "text": {
+        "de": "Meist kommt zuerst die Aussage, dann das Thema, also andersherum als im Deutschen. Beide Reihenfolgen sind richtig und bedeuten dasselbe.",
+        "en": "Usually the comment comes first and the topic second. Both orders are correct and mean the same thing."
+      },
+      "beispiele": [
+        { "hil": "Matahum si Maria.", "de": "Maria ist hübsch.", "en": "Maria is pretty." },
+        { "hil": "Si Maria matahum.", "de": "Maria ist hübsch.", "en": "Maria is pretty." }
+      ]
+    },
+    {
+      "titel": { "de": "si vor Namen, ang vor allem anderen", "en": "si before names, ang before everything else" },
+      "text": {
+        "de": "Das Thema bekommt ein kleines Wort davor: **si** vor Personennamen, **ang** vor anderen Wörtern (ähnlich wie „der, die, das“). Vor ako, ikaw und siya steht nichts, sie sind schon selbst ein Thema.",
+        "en": "The topic gets a little word in front: **si** before people’s names, **ang** before other words (much like “the”). Nothing goes before ako, ikaw and siya; they are a topic by themselves."
+      },
+      "beispiele": [
+        { "hil": "Maestra si Maria.", "de": "Maria ist Lehrerin.", "en": "Maria is a teacher." },
+        { "hil": "Maestro ang lalaki.", "de": "Der Mann ist Lehrer.", "en": "The man is a teacher." },
+        { "hil": "Maestro siya.", "de": "Er ist Lehrer.", "en": "He is a teacher." }
+      ],
+      "tipp": {
+        "de": "Spanische Lehnwörter zeigen oft das Geschlecht: maestro (Lehrer), maestra (Lehrerin).",
+        "en": "Spanish loanwords often show gender: maestro (male teacher), maestra (female teacher)."
+      }
+    },
+    {
+      "titel": { "de": "Zwei Namen oder Dinge im Satz", "en": "Two names or things in one sentence" },
+      "text": {
+        "de": "Stehen zwei Teile mit si oder ang zusammen, heißt das „X ist **der/die** Y“. So stellt man sich auch vor.",
+        "en": "When two parts with si or ang stand together, it means “X is **the** Y”. This is also how you introduce yourself."
+      },
+      "beispiele": [
+        { "hil": "Si Maria ang maestra.", "de": "Maria ist die Lehrerin.", "en": "Maria is the teacher." },
+        { "hil": "Ako si Maria.", "de": "Ich bin Maria.", "en": "I am Maria." },
+        { "hil": "Ikaw si Carlos.", "de": "Du bist Carlos.", "en": "You are Carlos." }
+      ],
+      "tipp": {
+        "de": "ka ist die Kurzform von ikaw. In den Beispielsätzen steht ka nie am Satzanfang, dort steht ikaw.",
+        "en": "ka is the short form of ikaw. In the example sentences ka never starts a sentence; ikaw does."
+      }
+    }
+  ],
+  "uebungen": [
+    { "art": "bausteine", "hil": "Doktor ako.", "auch": ["Ako doktor."], "extra": ["si"], "de": "Ich bin Arzt.", "en": "I am a doctor.", "quelle": "L7" },
+    { "art": "luecke", "satz": "Maestra ___ Maria.", "optionen": ["si", "ang", "ako"], "richtig": "si", "de": "Maria ist Lehrerin.", "en": "Maria is a teacher.", "quelle": "Einheit II" },
+    { "art": "bausteine", "hil": "Maestro ang lalaki.", "auch": ["Ang lalaki maestro."], "extra": ["si"], "de": "Der Mann ist Lehrer.", "en": "The man is a teacher.", "quelle": "Einheit II" },
+    { "art": "wahl", "frage": { "de": "Was bedeutet *Pintor siya.*?", "en": "What does *Pintor siya.* mean?" }, "optionen": [{ "de": "Er ist Maler.", "en": "He is a painter." }, { "de": "Ich bin Maler.", "en": "I am a painter." }, { "de": "Bist du Maler?", "en": "Are you a painter?" }], "richtig": 0, "quelle": "L5" },
+    { "art": "luecke", "satz": "Si Juan ___ prinsipal.", "optionen": ["ang", "si", "ka"], "richtig": "ang", "de": "Juan ist der Schulleiter.", "en": "Juan is the principal.", "quelle": "L6" },
+    { "art": "bausteine", "hil": "Matahum si Maria.", "auch": ["Si Maria matahum."], "extra": ["ang"], "de": "Maria ist hübsch.", "en": "Maria is pretty.", "quelle": "Einheit II" },
+    { "art": "luecke", "satz": "Amerikano ___?", "optionen": ["ka", "ako", "siya"], "richtig": "ka", "de": "Bist du Amerikaner?", "en": "Are you an American?", "quelle": "L7" },
+    { "art": "bausteine", "hil": "Ako si Maria.", "auch": ["Si Maria ako."], "extra": ["ang"], "de": "Ich bin Maria.", "en": "I am Maria.", "quelle": "L5" },
+    { "art": "luecke", "satz": "___ Juan ang prinsipal.", "optionen": ["Si", "Ang", "Ka"], "richtig": "Si", "de": "Juan ist der Schulleiter.", "en": "Juan is the principal.", "quelle": "L6" },
+    { "art": "bausteine", "hil": "Si Maria ang maestra.", "auch": ["Ang maestra si Maria."], "extra": ["ako"], "de": "Maria ist die Lehrerin.", "en": "Maria is the teacher.", "quelle": "L6" }
+  ],
+  "quellen": ["Motus, Hiligaynon Lessons (1971), Einheit II, Lektionen 5–7"],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (aku → ako, sya → siya, ma’estro → maestro)."
+}

@@ -3268,3 +3268,205 @@ body {
   height: 30px;
   margin-right: 12px;
 }
+
+/* ---------- Grammatik ---------- */
+.g-lesen {
+  align-items: stretch;
+  text-align: left;
+}
+.g-karte h2 {
+  font-size: 1.35rem;
+  margin: 0.2rem 0 0.6rem;
+  color: var(--dunkel, #0b3d40);
+}
+.g-text {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin: 0 0 0.9rem;
+}
+.g-hil {
+  color: var(--petrol, #1b7a7f);
+  font-style: normal;
+  font-weight: 700;
+}
+.g-beispiele {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.8rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.g-beispiele li {
+  background: #fffdf7;
+  border: 1.5px solid #e7dcc5;
+  border-radius: 14px;
+  padding: 0.6rem 0.8rem;
+  display: grid;
+  gap: 0.15rem;
+}
+.g-beispiele li span:last-child {
+  color: #6b675c;
+  font-size: 0.92rem;
+}
+.g-tabelle {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0 0 0.9rem;
+  background: #fffdf7;
+  border: 1.5px solid #e7dcc5;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.g-tabelle th,
+.g-tabelle td {
+  text-align: left;
+  padding: 0.45rem 0.8rem;
+  border-bottom: 1px solid #efe6d2;
+  font-size: 0.97rem;
+}
+.g-tabelle tr:last-child th,
+.g-tabelle tr:last-child td {
+  border-bottom: 0;
+}
+.g-tabelle th {
+  color: #1b7a7f;
+  white-space: nowrap;
+  width: 40%;
+}
+.g-tipp {
+  background: #f6ecd2;
+  border-radius: 14px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.93rem;
+  line-height: 1.45;
+  margin: 0;
+}
+.g-knoepfe {
+  display: flex;
+  gap: 0.6rem;
+}
+.g-knoepfe .haupt {
+  flex: 1;
+}
+.g-knoepfe .neben {
+  flex: 0 0 auto;
+  padding: 0 1.1rem;
+  border-radius: 16px;
+  border: 2px solid #e7dcc5;
+  background: #fffdf7;
+  font-weight: 700;
+  color: #0b3d40;
+}
+.g-vorgabe {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.2rem 0 1rem;
+}
+.g-vorgabe.klein {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #6b675c;
+  margin-top: 0.6rem;
+}
+.g-ablage,
+.g-vorrat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+.g-ablage {
+  min-height: 3.4rem;
+  padding: 0.5rem 0;
+  border-top: 2px solid #e7dcc5;
+  border-bottom: 2px solid #e7dcc5;
+  margin-bottom: 1.2rem;
+  width: 100%;
+  align-content: flex-start;
+}
+.g-stein {
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0b3d40;
+  background: #fffdf7;
+  border: 2px solid #e7dcc5;
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+.g-stein:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+.g-stein.benutzt {
+  color: transparent;
+  background: #efe6d2;
+  border-color: #efe6d2;
+}
+.g-stein:disabled {
+  cursor: default;
+}
+.g-satz {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #0b3d40;
+  line-height: 1.6;
+  margin: 0.4rem 0 0;
+}
+.g-luecke {
+  display: inline-block;
+  min-width: 3.2rem;
+  border-bottom: 3px solid #1b7a7f;
+  color: #1b7a7f;
+  text-align: center;
+  margin: 0 0.1rem;
+}
+.g-luecke.richtig {
+  color: #4f7a4e;
+  border-color: #4f7a4e;
+}
+.g-luecke.falsch {
+  color: #9b2f3a;
+  border-color: #9b2f3a;
+}
+.g-frage {
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.45;
+  margin: 0.4rem 0;
+}
+.g-inhalt {
+  margin: 0.4rem 0 0.2rem;
+  padding-left: 1.3rem;
+  line-height: 1.7;
+  font-weight: 600;
+  color: #0b3d40;
+}
+.halt.schule .halt-kreis {
+  border-radius: 22px;
+}
+.g-heft-zeile {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.g-heft-zeile.zu {
+  opacity: 0.55;
+  cursor: default;
+}
+.lektion-fuss.g-knoepfe {
+  flex-direction: row;
+  align-items: stretch;
+}
+.g-knoepfe .neben {
+  min-height: 3.4rem;
+}
+.g-tipp b {
+  color: #8f6a1e;
+}

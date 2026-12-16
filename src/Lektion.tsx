@@ -7,9 +7,11 @@ import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } 
 import { ortVon } from './route'
 import { Stempel } from './Jeepney'
 import { auswahl, pruefe, type Ergebnis } from './pruefen'
-import { AbfrageSchalter, MODI, RICHTUNGEN, useAbfrage, type Lernmodus } from './Schalter'
+import { AbfrageSchalter, MODI, richtungen, useAbfrage, type Lernmodus } from './Schalter'
+import { ausgangssprache, bedeutung, spracheInfo, useSprache } from './sprache'
 import type { RichtungsWahl } from './lernen'
 import Sonne from './Sonne'
+import { Flamme } from './Symbole'
 import { alleWoerter, type Wort } from './vokabeln'
 
 /** Eine Abfrage legt nur fest, *wann* ein Wort drankommt. Wie (Auswahl/Tippen/Aufdecken) und in welcher
@@ -73,6 +75,7 @@ interface Ausgang {
 export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
   const einheit = einheitVon(lektion)
   const abfrage = useAbfrage()
+  const sprache = useSprache()
   const [schalterOffen, setSchalterOffen] = useState(false)
   const [neu, setNeu] = useState<Set<string> | null>(null)
   const [schlange, setSchlange] = useState<Aufgabe[]>([])
@@ -205,7 +208,10 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
     )
 
   return (
-    <main className={`lektion ${ausgang ? 'mit-blatt' : ''}`}>
+    <main
+      className={`lektion ${ausgang ? 'mit-blatt' : ''}`}
+      style={{ '--thema': einheit.farbe } as React.CSSProperties}
+    >
       <div className="lektion-kopf">
         <button className="schliessen" onClick={abbrechen} aria-label="Lektion abbrechen">
           ✕
@@ -213,7 +219,9 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
         <div className="fortschritt-balken">
           <span style={{ width: `${Math.round(fortschritt * 100)}%` }} />
         </div>
-        <span className={`kombo ${serie >= 3 ? 'an' : ''}`}>🔥 {serie}</span>
+        <span className={`kombo ${serie >= 3 ? 'an' : ''}`}>
+          <Flamme /> {serie}
+        </span>
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
@@ -229,7 +237,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
             aria-expanded={schalterOffen}
           >
             {MODI.find((m) => m.wert === abfrage.modus)?.text} ·{' '}
-            {RICHTUNGEN.find((r) => r.wert === abfrage.richtung)?.text} ▾
+            {richtungen(sprache).find((r) => r.wert === abfrage.richtung)?.text} ▾
           </button>
         )}
       </div>
@@ -241,7 +249,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
 
       {aufgabe && abfrage && !(aufgabe.art === 'paare' && abfrage.modus !== 'gemischt') && (
         <AufgabeAnsicht
-          key={`${schritt}|${wie?.art}|${wie?.richtung}`}
+          key={`${schritt}|${wie?.art}|${wie?.richtung}|${sprache}`}
           aufgabe={aufgabe}
           wie={wie}
           gesperrt={ausgang !== null}
@@ -297,8 +305,8 @@ function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
       <section className="aufgabe neu-wort">
         <span className="marke neu">Neues Wort</span>
         <p className="gross hil">{wort.hil}</p>
-        <p className="mittel">{wort.de}</p>
-        <p className="en">{wort.en}</p>
+        <p className="mittel">{bedeutung(wort, true)}</p>
+        {ausgangssprache() === 'de' && <p className="en">{wort.en}</p>}
         {wort.beispiel_hil && (
           <div className="beispiel">
             <p className="hil">{wort.beispiel_hil}</p>
@@ -317,8 +325,8 @@ function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
 }
 
 const frageText = (r: Richtung) => (r === 'hil-de' ? 'Was bedeutet das?' : 'Wie sagt man das auf Hiligaynon?')
-const frageWort = (w: Wort, r: Richtung) => (r === 'hil-de' ? w.hil : w.de)
-const loesungText = (w: Wort, r: Richtung) => (r === 'hil-de' ? w.de : w.hil)
+const frageWort = (w: Wort, r: Richtung) => (r === 'hil-de' ? w.hil : bedeutung(w))
+const loesungText = (w: Wort, r: Richtung) => (r === 'hil-de' ? bedeutung(w) : w.hil)
 
 function Auswahl({
   wort,
@@ -460,7 +468,9 @@ function Tippen({
   return (
     <>
       <section className="aufgabe">
-        <p className="frage">{richtung === 'de-hil' ? 'Schreib auf Hiligaynon' : 'Schreib auf Deutsch'}</p>
+        <p className="frage">
+          {richtung === 'de-hil' ? 'Schreib auf Hiligaynon' : spracheInfo(ausgangssprache()).auf}
+        </p>
         <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
       </section>
       <form className="lektion-fuss" onSubmit={pruefen}>
@@ -470,7 +480,7 @@ function Tippen({
           value={eingabe}
           readOnly={gesperrt}
           onChange={(e) => setEingabe(e.target.value)}
-          placeholder={richtung === 'de-hil' ? 'Auf Hiligaynon …' : 'Auf Deutsch …'}
+          placeholder={richtung === 'de-hil' ? 'Auf Hiligaynon …' : `${spracheInfo(ausgangssprache()).auf} …`}
           autoCapitalize="off"
           autoCorrect="off"
           autoComplete="off"
@@ -555,7 +565,7 @@ function Paare({
                 disabled={gesperrt || gefunden.has(w.id)}
                 onClick={() => setWahlR(w.id)}
               >
-                {w.de}
+                {bedeutung(w)}
               </button>
             ))}
           </div>
@@ -695,7 +705,9 @@ function Abschluss({
         </div>
         <div className={`kachel serie ${serieNeu ? 'leuchtet' : ''}`}>
           <span className="kachel-titel">Serie</span>
-          <span className="kachel-wert">🔥 {nachher.serie}</span>
+          <span className="kachel-wert">
+            <Flamme /> {nachher.serie}
+          </span>
         </div>
       </div>
 
@@ -722,7 +734,7 @@ function Abschluss({
         <div className="chips">
           {neueWoerter.map((w) => (
             <span key={w.id} className="chip">
-              <b>{w.hil}</b> {w.de}
+              <b>{w.hil}</b> {bedeutung(w)}
             </span>
           ))}
         </div>

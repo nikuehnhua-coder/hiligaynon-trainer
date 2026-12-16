@@ -5,6 +5,7 @@ import { belohnungsStand, xpFuerLektion } from './belohnung'
 import { lektionGeschafft, pfad, STUFEN, type Einheit, type Lektion } from './lernpfad'
 import { halteDerLinie, linieVon, ortVon } from './route'
 import { Jeepney, Stempel } from './Jeepney'
+import { Buch, Flamme, Wiederholen } from './Symbole'
 import { AbfrageSchalter } from './Schalter'
 import Sonne from './Sonne'
 import { wortNachId } from './vokabeln'
@@ -66,7 +67,9 @@ export default function Pfad({
 
       <section className="statusleiste">
         <div className={`status ${stand.heuteAktiv ? 'an' : ''}`}>
-          <span className="status-wert">🔥 {stand.serie}</span>
+          <span className="status-wert serie">
+            <Flamme /> {stand.serie}
+          </span>
           <span className="status-text">{stand.serie === 1 ? 'Tag Serie' : 'Tage Serie'}</span>
         </div>
         <div className="status">
@@ -76,14 +79,18 @@ export default function Pfad({
           </span>
         </div>
         <div className="status">
-          <span className="status-wert">📚 {gelernt.size}</span>
+          <span className="status-wert woerter">
+            <Buch /> {gelernt.size}
+          </span>
           <span className="status-text">Wörter</span>
         </div>
       </section>
 
       {faellig > 0 && (
         <button className="wiederholen-karte" onClick={onWiederholen}>
-          <span className="wk-symbol">🔁</span>
+          <span className="wk-symbol">
+            <Wiederholen />
+          </span>
           <span className="zeile-text">
             <strong>
               {faellig} {faellig === 1 ? 'Karte' : 'Karten'} wiederholen
@@ -104,7 +111,7 @@ export default function Pfad({
           const bis = halte.every((e) => zustand(e) === 'fertig') ? halte.length - 1 : iAktuell - 1
           const hoehe = yVon(halte.length - 1) + 64
           return (
-            <section key={stufe} className={`linie ${erreicht ? 'erreicht' : ''}`}>
+            <section key={stufe} className={`linie linie-${stufe} ${erreicht ? 'erreicht' : ''}`}>
               {linie.anreise && <p className="anreise">{linie.anreise}</p>}
               <div className="linien-schild">
                 <span className="linien-nummer">{stufe}</span>
@@ -144,7 +151,7 @@ export default function Pfad({
                       )}
                       <button
                         className={`halt ${z}`}
-                        style={{ left: x - 42, top: y - 42 }}
+                        style={{ left: x - 42, top: y - 42, '--thema': e.farbe } as React.CSSProperties}
                         onClick={() => setOffen(e)}
                         aria-label={`Halt ${ortVon(e)}: ${e.titel}`}
                         ref={z === 'aktuell' ? aktuellRef : undefined}
@@ -158,7 +165,11 @@ export default function Pfad({
                       <div
                         className={`halt-schild ${z} ${links ? 'rechts-davon' : 'links-davon'}`}
                         style={
-                          links ? { left: x + 50, top: y - 26 } : { right: STRECKE - x + 50, top: y - 26 }
+                          {
+                            ...(links ? { left: x + 50 } : { right: STRECKE - x + 50 }),
+                            top: y - 26,
+                            ['--thema' as string]: e.farbe,
+                          } as React.CSSProperties
                         }
                         onClick={() => setOffen(e)}
                       >
@@ -292,7 +303,7 @@ function HaltBlatt({
               🚏 Linie {einheit.stufe} · Halt {halte.indexOf(einheit) + 1} von {halte.length}
             </small>
             <h2>{ortVon(einheit)}</h2>
-            <p className="halt-thema">
+            <p className="halt-thema" style={{ color: einheit.farbe }}>
               {einheit.symbol} {einheit.titel}
             </p>
           </div>

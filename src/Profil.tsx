@@ -5,6 +5,8 @@ import { toeneSetzen } from './klang'
 import { lektionGeschafft, pfad } from './lernpfad'
 import { halteDerLinie, linieVon } from './route'
 import { Stempel } from './Jeepney'
+import { Blitz, Buch, Flamme, StempelSymbol } from './Symbole'
+import { SPRACHEN, spracheSetzen, type Sprache } from './sprache'
 import { alleWoerter } from './vokabeln'
 import Abgleich from './Abgleich'
 import Sicherung from './Sicherung'
@@ -22,6 +24,7 @@ export default function Profil() {
       ),
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
+      sprache: await holeEinstellung<Sprache>('sprache', 'de'),
     }
   })
   if (!daten) return null
@@ -40,19 +43,27 @@ export default function Profil() {
         <h2 className="abschnitt">Dein Fortschritt</h2>
         <div className="kacheln vier">
           <div className="kachel">
-            <span className="kachel-wert">🔥 {stand.serie}</span>
+            <span className="kachel-wert serie">
+              <Flamme /> {stand.serie}
+            </span>
             <span className="kachel-titel">Tage Serie</span>
           </div>
           <div className="kachel">
-            <span className="kachel-wert">⚡ {stand.xpGesamt}</span>
+            <span className="kachel-wert xp">
+              <Blitz /> {stand.xpGesamt}
+            </span>
             <span className="kachel-titel">XP gesamt</span>
           </div>
           <div className="kachel">
-            <span className="kachel-wert">📚 {daten.gelernt}</span>
+            <span className="kachel-wert woerter">
+              <Buch /> {daten.gelernt}
+            </span>
             <span className="kachel-titel">von {alleWoerter.length} Wörtern</span>
           </div>
           <div className="kachel">
-            <span className="kachel-wert">🎫 {daten.gesammelt.size}</span>
+            <span className="kachel-wert stempel-zahl">
+              <StempelSymbol /> {daten.gesammelt.size}
+            </span>
             <span className="kachel-titel">von {pfad.length} Stempeln</span>
           </div>
         </div>
@@ -106,6 +117,19 @@ export default function Profil() {
       <section className="bereich">
         <h2 className="abschnitt">Einstellungen</h2>
         <div className="gruppe">
+          <label className="zeile">
+            <span className="zeile-text">
+              Lernen von
+              <small>In welcher Sprache die Bedeutungen der Wörter stehen</small>
+            </span>
+            <select value={daten.sprache} onChange={(e) => spracheSetzen(e.target.value as Sprache)}>
+              {SPRACHEN.map((s) => (
+                <option key={s.wert} value={s.wert}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="zeile">
             <span className="zeile-text">
               Tagesziel

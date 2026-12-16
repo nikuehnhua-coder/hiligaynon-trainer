@@ -1,16 +1,26 @@
 import { useMemo, useState } from 'react'
 import { alleWoerter, type Wort } from './vokabeln'
+import { bedeutung, spracheInfo, useSprache } from './sprache'
 
 const einfach = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 // Für die Sortierung: führende Klammern wie „(sich) leihen“ oder „(Groß-)Stadt“ ignorieren
 const sortierText = (de: string) => einfach(de.replace(/^\([^)]*\)\s*/, ''))
 
-const sortiert = [...alleWoerter].sort((a, b) => sortierText(a.de).localeCompare(sortierText(b.de), 'de'))
-
 export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
   const [suche, setSuche] = useState('')
   const [offen, setOffen] = useState<string | null>(null)
+  const sprache = useSprache()
+  const sortiert = useMemo(
+    () =>
+      [...alleWoerter].sort((a, b) =>
+        sortierText(bedeutung(a, false, sprache)).localeCompare(
+          sortierText(bedeutung(b, false, sprache)),
+          sprache,
+        ),
+      ),
+    [sprache],
+  )
 
   const gruppen = useMemo(() => {
     const q = einfach(suche.trim())
@@ -19,12 +29,15 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
       : sortiert
     const map = new Map<string, Wort[]>()
     for (const w of treffer) {
-      const b = sortierText(w.de).charAt(0).toUpperCase() || '#'
+      const b =
+        sortierText(bedeutung(w, false, sprache))
+          .charAt(0)
+          .toUpperCase() || '#'
       if (!map.has(b)) map.set(b, [])
       map.get(b)!.push(w)
     }
     return { liste: [...map.entries()], anzahl: treffer.length }
-  }, [suche])
+  }, [suche, sortiert, sprache])
 
   return (
     <main className="woerterbuch">
@@ -43,7 +56,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
         <div className="suchfeld">
           <input
             type="search"
-            placeholder="Wort suchen (Deutsch oder Hiligaynon)"
+            placeholder={`Wort suchen (${spracheInfo(sprache).name} oder Hiligaynon)`}
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
             autoCorrect="off"
@@ -52,7 +65,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
           />
         </div>
         <div className="wb-spalten">
-          <span>Deutsch</span>
+          <span>{spracheInfo(sprache).name}</span>
           <span>Hiligaynon</span>
         </div>
       </div>
@@ -66,7 +79,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
             {woerter.map((w) => (
               <li key={w.id} className={offen === w.id ? 'wb-eintrag offen' : 'wb-eintrag'}>
                 <button className="wb-zeile" onClick={() => setOffen(offen === w.id ? null : w.id)}>
-                  <span className="wb-de">{w.de}</span>
+                  <span className="wb-de">{bedeutung(w, false, sprache)}</span>
                   <span className="wb-hil">{w.hil}</span>
                 </button>
                 {offen === w.id && <Eintrag wort={w} />}
@@ -84,7 +97,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
 function Eintrag({ wort }: { wort: Wort }) {
   return (
     <div className="wb-details">
-      <p className="wb-en">{wort.en}</p>
+      <p className="wb-en">{wort.de === bedeutung(wort) ? wort.en : `Deutsch: ${wort.de}`}</p>
       <p className="wb-meta">
         {[wort.wortart, wort.thema, `Stufe ${wort.stufe}`].filter(Boolean).join(' · ')}
       </p>

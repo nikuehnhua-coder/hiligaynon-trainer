@@ -70,7 +70,12 @@ export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Pro
   if (faellig[0]) return zuLernkarte(faellig[0])
 
   // 3. Karten, die gerade gelernt werden und bald fällig sind, schon jetzt zeigen
-  const bald = (await db.karten.where('faellig').belowOrEqual(jetzt + VORAUS_LERNEN_MS).sortBy('faellig')).find(
+  const bald = (
+    await db.karten
+      .where('faellig')
+      .belowOrEqual(jetzt + VORAUS_LERNEN_MS)
+      .sortBy('faellig')
+  ).find(
     (k) => passt(k.richtung, wahl) && (k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning),
   )
   return bald ? zuLernkarte(bald) : null

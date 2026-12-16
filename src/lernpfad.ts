@@ -21,6 +21,7 @@ export interface Einheit {
   thema: string
   titel: string // z. B. „Essen 2“
   symbol: string
+  farbe: string // Themenfarbe für Haltestelle, Lektion und Stempel
   lektionen: Lektion[]
 }
 
@@ -45,6 +46,41 @@ const SYMBOLE: Record<string, string> = {
   Arbeit: '💼',
   Gesellschaft: '🏛️',
   Kultur: '🎭',
+}
+
+// Farben im Stil bemalter Jeepneys – kräftig, aber nicht grell
+export const FARBEN = {
+  rot: '#d9483b',
+  orange: '#e9822f',
+  gelb: '#e0a91b',
+  gruen: '#3a9a5c',
+  petrol: '#1b7a7f',
+  blau: '#2f62b8',
+  lila: '#7b5cb8',
+  pink: '#d4558a',
+}
+
+const THEMENFARBE: Record<string, string> = {
+  Begrüßung: FARBEN.pink,
+  Grundwörter: FARBEN.blau,
+  Zahlen: FARBEN.lila,
+  Essen: FARBEN.orange,
+  Markt: FARBEN.rot,
+  Wege: FARBEN.gruen,
+  Zeit: FARBEN.petrol,
+  Familie: FARBEN.pink,
+  Wetter: FARBEN.blau,
+  Gefühle: FARBEN.rot,
+  Verben: FARBEN.orange,
+  Körper: FARBEN.pink,
+  Zuhause: FARBEN.gelb,
+  Tiere: FARBEN.gruen,
+  Natur: FARBEN.petrol,
+  Eigenschaften: FARBEN.lila,
+  Gespräche: FARBEN.blau,
+  Arbeit: FARBEN.orange,
+  Gesellschaft: FARBEN.rot,
+  Kultur: FARBEN.lila,
 }
 
 export const STUFEN: Record<number, string> = {
@@ -86,6 +122,7 @@ function baue(): Einheit[] {
         thema,
         titel: gruppen.length > 1 ? `${thema} ${i + 1}` : thema,
         symbol: SYMBOLE[thema] ?? '✨',
+        farbe: THEMENFARBE[thema] ?? FARBEN.petrol,
         lektionen: g.map((w, j) => ({ id: `${stufe}-${thema}-${i + 1}-${j + 1}`, nummer: 0, woerter: w })),
       }))
     })

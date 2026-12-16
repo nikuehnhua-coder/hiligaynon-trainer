@@ -1,7 +1,9 @@
 // Gemeinsame Einstellung „Wie wird abgefragt?“ – gilt in Lektionen und beim Wiederholen gleichermaßen.
+import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { holeEinstellung, setzeEinstellung } from './db'
 import { STANDARD_RICHTUNG, type RichtungsWahl } from './lernen'
+import { spracheInfo, useSprache, type Sprache } from './sprache'
 
 export type Lernmodus = 'gemischt' | 'aufdecken' | 'auswahl' | 'tippen'
 export const STANDARD_MODUS: Lernmodus = 'gemischt'
@@ -13,10 +15,10 @@ export const MODI: { wert: Lernmodus; text: string }[] = [
   { wert: 'tippen', text: 'Tippen' },
 ]
 
-export const RICHTUNGEN: { wert: RichtungsWahl; text: string }[] = [
+export const richtungen = (s: Sprache): { wert: RichtungsWahl; text: string }[] => [
   { wert: 'beide', text: 'Beide' },
-  { wert: 'hil-de', text: 'Hil → De' },
-  { wert: 'de-hil', text: 'De → Hil' },
+  { wert: 'hil-de', text: `Hil → ${spracheInfo(s).kurz}` },
+  { wert: 'de-hil', text: `${spracheInfo(s).kurz} → Hil` },
 ]
 
 /** Aktuelle Abfrage-Einstellung (undefined, solange sie noch lädt). */
@@ -29,11 +31,16 @@ export function useAbfrage(): { modus: Lernmodus; richtung: RichtungsWahl } | un
 
 export function AbfrageSchalter({ gesperrt = false }: { gesperrt?: boolean }) {
   const abfrage = useAbfrage()
+  const sprache = useSprache()
   if (!abfrage) return null
   return (
     <div className={`schalter ${gesperrt ? 'gesperrt' : ''}`}>
       <Segmente werte={MODI} aktiv={abfrage.modus} onWahl={(m) => setzeEinstellung('lernmodus', m)} />
-      <Segmente werte={RICHTUNGEN} aktiv={abfrage.richtung} onWahl={(r) => setzeEinstellung('richtung', r)} />
+      <Segmente
+        werte={richtungen(sprache)}
+        aktiv={abfrage.richtung}
+        onWahl={(r) => setzeEinstellung('richtung', r)}
+      />
     </div>
   )
 }
@@ -47,8 +54,13 @@ export function Segmente<T extends string>({
   aktiv: T
   onWahl: (w: T) => void
 }) {
+  const index = Math.max(
+    0,
+    werte.findIndex((w) => w.wert === aktiv),
+  )
   return (
     <div className="segmente" role="radiogroup">
+      <Schieber index={index} anzahl={werte.length} rand={3} abstand={3} />
       {werte.map((w) => (
         <button
           key={w.wert}
@@ -65,5 +77,44 @@ export function Segmente<T extends string>({
         </button>
       ))}
     </div>
+  )
+}
+
+/** Hintergrund-Plättchen, das zur gewählten Option rutscht und dort kurz nachwackelt.
+ *  Der Elternteil braucht `position: relative`; `rand` = Innenabstand, `abstand` = Lücke zwischen Optionen. */
+export function Schieber({
+  index,
+  anzahl,
+  rand = 0,
+  abstand = 0,
+  className = '',
+}: {
+  index: number
+  anzahl: number
+  rand?: number
+  abstand?: number
+  className?: string
+}) {
+  // Beim ersten Zeichnen nicht wackeln, erst bei einem Wechsel
+  const vorher = useRef(index)
+  const [wackeln, setWackeln] = useState(0)
+  useEffect(() => {
+    if (vorher.current !== index) setWackeln((n) => n + 1)
+    vorher.current = index
+  }, [index])
+  return (
+    <span
+      className={`schieber ${className}`}
+      aria-hidden="true"
+      style={{
+        top: rand,
+        bottom: rand,
+        left: rand,
+        width: `calc((100% - ${2 * rand + (anzahl - 1) * abstand}px) / ${anzahl})`,
+        transform: `translateX(calc(${index} * (100% + ${abstand}px)))`,
+      }}
+    >
+      <span key={wackeln} className={`schieber-plaettchen ${wackeln ? 'wackelt' : ''}`} />
+    </span>
   )
 }

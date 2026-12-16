@@ -12,10 +12,12 @@ import {
 } from './lernen'
 import { auswahl, pruefe, type Pruefung } from './pruefen'
 import { AbfrageSchalter, useAbfrage } from './Schalter'
+import { bedeutung, spracheInfo, useSprache } from './sprache'
 import { alleWoerter, type Wort } from './vokabeln'
 
 export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
   const abfrage = useAbfrage()
+  const sprache = useSprache()
   const wahl = abfrage?.richtung
 
   const [karte, setKarte] = useState<Lernkarte | null | undefined>(undefined)
@@ -59,7 +61,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
 
   const optionen = useMemo(
     () => (karte && modus === 'auswahl' ? auswahl(karte.wort, karte.richtung, alleWoerter) : []),
-    [karte, modus],
+    [karte, modus, sprache],
   )
 
   const bewerte = useCallback(
@@ -164,7 +166,11 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         onClick={() => modus === 'aufdecken' && setAufgedeckt(true)}
       >
         <div className="karte-kopf">
-          <span className="richtung">{hilZuerst ? 'Hiligaynon → Deutsch' : 'Deutsch → Hiligaynon'}</span>
+          <span className="richtung">
+            {hilZuerst
+              ? `Hiligaynon → ${spracheInfo(sprache).name}`
+              : `${spracheInfo(sprache).name} → Hiligaynon`}
+          </span>
           {karte.karte === null && <span className="marke neu">neu</span>}
         </div>
 
@@ -173,8 +179,8 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
             <p className="wort hil">{wort.hil}</p>
           ) : (
             <>
-              <p className="wort">{wort.de}</p>
-              <p className="en">{wort.en}</p>
+              <p className="wort">{bedeutung(wort, true)}</p>
+              {sprache === 'de' && <p className="en">{wort.en}</p>}
             </>
           )}
           <p className="thema">
@@ -228,7 +234,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
               autoFocus
               value={eingabe}
               onChange={(e) => setEingabe(e.target.value)}
-              placeholder={hilZuerst ? 'Auf Deutsch …' : 'Auf Hiligaynon …'}
+              placeholder={hilZuerst ? `${spracheInfo(sprache).auf} …` : 'Auf Hiligaynon …'}
               autoCapitalize="off"
               autoCorrect="off"
               autoComplete="off"
@@ -276,8 +282,8 @@ function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
     <div className="hinten">
       {hilZuerst ? (
         <>
-          <p className="wort">{wort.de}</p>
-          <p className="en">{wort.en}</p>
+          <p className="wort">{bedeutung(wort, true)}</p>
+          {wort.en && bedeutung(wort, true) !== wort.en && <p className="en">{wort.en}</p>}
         </>
       ) : (
         <p className="wort hil">{wort.hil}</p>

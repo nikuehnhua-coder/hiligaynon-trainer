@@ -1,4 +1,11 @@
-import { db, wiederholungId, type Einstellung, type Karte, type LektionsEintrag, type Wiederholung } from './db'
+import {
+  db,
+  wiederholungId,
+  type Einstellung,
+  type Karte,
+  type LektionsEintrag,
+  type Wiederholung,
+} from './db'
 
 // Sicherungsdatei: enthält den kompletten Lernfortschritt. Beim Laden wird zusammengeführt,
 // nicht überschrieben – pro Karte gewinnt die zuletzt geübte Version.
@@ -26,7 +33,9 @@ export async function backupDatei(): Promise<File> {
     lektionen: await db.lektionslog.toArray(),
   }
   const tag = new Date().toISOString().slice(0, 10)
-  return new File([JSON.stringify(inhalt)], `hiligaynon-fortschritt-${tag}.json`, { type: 'application/json' })
+  return new File([JSON.stringify(inhalt)], `hiligaynon-fortschritt-${tag}.json`, {
+    type: 'application/json',
+  })
 }
 
 /** Auf dem Handy über das Teilen-Menü (AirDrop, Dateien, iCloud Drive), am Computer als Download. */

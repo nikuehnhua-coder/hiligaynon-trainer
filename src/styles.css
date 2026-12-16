@@ -1231,6 +1231,7 @@ body {
 }
 
 .halt {
+  --thema: var(--meer);
   position: absolute;
   width: 84px;
   height: 84px;
@@ -1239,13 +1240,14 @@ body {
   background: none;
   display: grid;
   place-items: center;
-  transition: transform 0.08s;
+  transition: transform 0.12s;
 }
 
 .halt:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 
+/* Ring und Kreis haben denselben Mittelpunkt – kein versetzter Schatten mehr */
 .halt-ring {
   position: absolute;
   inset: 0;
@@ -1254,59 +1256,64 @@ body {
 
 .halt-ring circle {
   fill: none;
-  stroke: #ddd4c1;
+  stroke: #e6dece;
   stroke-width: 5;
   stroke-linecap: round;
 }
 
 .halt-ring circle.voll {
-  stroke: var(--gelb);
+  stroke: var(--thema);
+}
+
+.halt.gesperrt .halt-ring circle {
+  stroke: #ebe4d6;
 }
 
 .halt-kreis {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #e8e0cf;
-  box-shadow: 0 5px 0 #cdc3ad;
+  background: #f1ebdf;
+  border: 3px solid #e3dac8;
+  box-shadow: 0 0 0 3px var(--sand);
 }
 
 .halt-symbol {
-  font-size: 1.8rem;
+  font-size: 1.7rem;
   line-height: 1;
 }
 
 .halt.gesperrt .halt-symbol {
   filter: grayscale(1);
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
 .halt.fertig .halt-kreis {
-  background: var(--meer);
-  box-shadow: 0 5px 0 var(--meer-dunkel);
+  background: var(--thema);
+  border-color: color-mix(in srgb, var(--thema) 75%, black);
 }
 
 .halt.aktuell .halt-kreis {
   background: var(--papier);
-  box-shadow: 0 5px 0 var(--meer), 0 0 0 4px var(--meer);
-  animation: halt-puls 2s ease-in-out infinite;
+  border: 4px solid var(--thema);
+  animation: halt-puls 2.2s ease-in-out infinite;
 }
 
 .halt-haken {
   position: absolute;
-  right: -4px;
-  bottom: -2px;
+  right: -6px;
+  bottom: -4px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--gelb);
-  color: var(--meer-dunkel);
-  font-size: 0.85rem;
+  color: var(--text);
+  font-size: 0.8rem;
   font-weight: 900;
   border: 2px solid var(--papier);
 }
@@ -1314,10 +1321,10 @@ body {
 @keyframes halt-puls {
   0%,
   100% {
-    box-shadow: 0 5px 0 var(--meer), 0 0 0 4px var(--meer), 0 0 0 8px rgba(27, 122, 127, 0.18);
+    box-shadow: 0 0 0 3px var(--sand), 0 0 0 7px color-mix(in srgb, var(--thema) 22%, transparent);
   }
   50% {
-    box-shadow: 0 5px 0 var(--meer), 0 0 0 4px var(--meer), 0 0 0 16px rgba(27, 122, 127, 0.04);
+    box-shadow: 0 0 0 3px var(--sand), 0 0 0 13px color-mix(in srgb, var(--thema) 6%, transparent);
   }
 }
 
@@ -2369,4 +2376,440 @@ body {
     opacity: 1;
     transform: none;
   }
+}
+
+/* =====================================================================
+   Farbe & Charakter: Jeepney-Farben, eigene Schrift, Schieberegler
+   ===================================================================== */
+:root {
+  --rot: #d9483b;
+  --orange: #e9822f;
+  --blau: #2f62b8;
+  --gruen: #3a9a5c;
+  --lila: #7b5cb8;
+  --pink: #d4558a;
+  --sand: #f8f1e4;
+  --anzeige: 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Jeepney-Zierstreifen: Rot · Gelb · Blau */
+  --zierstreifen: linear-gradient(
+    90deg,
+    var(--rot) 0 33.3%,
+    var(--gelb) 33.3% 66.6%,
+    var(--blau) 66.6% 100%
+  );
+}
+
+/* Ganz leichtes Banig-Flechtmuster im Hintergrund */
+body {
+  background-color: var(--sand);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(150, 110, 50, 0.035) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, rgba(150, 110, 50, 0.035) 0 6px, transparent 6px 12px);
+}
+
+:root {
+  background: transparent;
+}
+
+.kopf h1,
+.abschnitt,
+.leiste-titel,
+.linien-schild strong,
+.halt-schild strong,
+.blatt h2,
+.haupt,
+.gross,
+.mittel,
+.abschluss h1,
+.kachel-wert,
+.status-wert,
+.stempel strong,
+.wb-buchstabe,
+.einsteigen,
+.etappe-text strong,
+.ende-gross {
+  font-family: var(--anzeige);
+}
+
+.kopf h1 {
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+
+.abschnitt {
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+/* Hauptknöpfe: etwas greifbarer */
+.haupt {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 0 var(--meer-dunkel);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.haupt:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--meer-dunkel);
+}
+
+.haupt:disabled {
+  box-shadow: none;
+}
+
+.haupt.zweit {
+  box-shadow: inset 0 0 0 2px var(--linie), 0 4px 0 var(--linie);
+}
+
+/* ---------- Statusleiste mit Zierstreifen ---------- */
+.statusleiste {
+  overflow: hidden;
+  position: relative;
+}
+
+.statusleiste::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--zierstreifen);
+}
+
+.symbol {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.14em;
+  flex-shrink: 0;
+}
+
+.status-wert {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+}
+
+.status-wert.serie .symbol {
+  color: var(--rot);
+}
+
+.status-wert.woerter .symbol {
+  color: var(--blau);
+}
+
+.status:not(.an) .status-wert.serie .symbol {
+  color: #c9bfae;
+}
+
+.status:not(.an) .status-wert:first-child {
+  filter: none;
+  opacity: 1;
+}
+
+.ring-vorne.voll {
+  stroke: var(--gruen);
+}
+
+.ring-haken {
+  fill: var(--gruen);
+}
+
+/* ---------- Wiederholen-Karte ---------- */
+.wiederholen-karte {
+  background: var(--blau);
+  box-shadow: 0 5px 0 #1f4685;
+}
+
+.wiederholen-karte:active {
+  box-shadow: 0 2px 0 #1f4685;
+}
+
+.wk-symbol {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 1.4rem;
+}
+
+/* ---------- Linienfarben (Schild, Nummer, Stempel) ---------- */
+.linie {
+  --linienfarbe: var(--rot);
+}
+
+.linie-2 {
+  --linienfarbe: var(--blau);
+}
+
+.linie-3 {
+  --linienfarbe: var(--orange);
+}
+
+.linie-4 {
+  --linienfarbe: var(--gruen);
+}
+
+.linie-5 {
+  --linienfarbe: var(--lila);
+}
+
+.linie.erreicht .linien-schild {
+  border-color: var(--linienfarbe);
+  box-shadow: 0 4px 0 var(--linienfarbe);
+}
+
+.linie.erreicht .linien-nummer {
+  background: var(--linienfarbe);
+  color: white;
+}
+
+.linie.erreicht .linien-schild strong {
+  color: var(--linienfarbe);
+}
+
+.linien-schild {
+  overflow: hidden;
+}
+
+.linie.erreicht .linien-schild::before,
+.linie.erreicht .linien-schild::after {
+  background: var(--linienfarbe);
+}
+
+.halt-schild.aktuell strong,
+.halt-schild.fertig strong {
+  color: var(--text);
+}
+
+.halt-schild span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.halt-schild span::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--thema);
+  flex-shrink: 0;
+}
+
+.halt-schild.gesperrt span::before {
+  opacity: 0.45;
+}
+
+.halt-schild .naechster {
+  color: var(--thema);
+}
+
+.stempel {
+  --farbe: var(--rot);
+}
+
+.stempel.linie-2 {
+  --farbe: var(--blau);
+}
+
+.stempel.linie-3 {
+  --farbe: var(--orange);
+}
+
+.stempel.linie-4 {
+  --farbe: var(--gruen);
+}
+
+.stempel.linie-5 {
+  --farbe: var(--lila);
+}
+
+.stempel.leer {
+  --farbe: #d3c9b5;
+}
+
+/* ---------- Schieberegler mit Wackeln ---------- */
+.segmente {
+  position: relative;
+  isolation: isolate;
+}
+
+.segmente button {
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s;
+}
+
+.segmente button.aktiv {
+  background: none;
+  box-shadow: none;
+  color: var(--meer);
+}
+
+.schieber {
+  position: absolute;
+  z-index: 0;
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.schieber-plaettchen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--papier);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), inset 0 -2px 0 var(--gelb);
+}
+
+.schieber-plaettchen.wackelt {
+  animation: wackeln 0.55s ease-out;
+}
+
+@keyframes wackeln {
+  0% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(1.14, 0.88);
+  }
+  45% {
+    transform: scale(0.93, 1.07);
+  }
+  65% {
+    transform: scale(1.05, 0.96);
+  }
+  82% {
+    transform: scale(0.98, 1.02);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+/* Tab-Leiste */
+.tabs-innen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100%, 480px);
+}
+
+.tabs .tab {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+}
+
+.tab-schieber .schieber-plaettchen {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--gelb) 30%, var(--papier));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gelb) 60%, transparent);
+}
+
+.tab.aktiv svg {
+  filter: none;
+}
+
+/* ---------- Lektion in Themenfarbe ---------- */
+.lektion {
+  --thema: var(--meer);
+}
+
+.fortschritt-balken span {
+  background: var(--thema);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12), inset 0 4px 0 rgba(255, 255, 255, 0.25);
+}
+
+.lektion .marke.neu {
+  background: color-mix(in srgb, var(--thema) 16%, white);
+  color: color-mix(in srgb, var(--thema) 80%, black);
+  font-weight: 700;
+}
+
+.lektion .gross.hil,
+.lektion .mittel.hil {
+  color: color-mix(in srgb, var(--thema) 80%, black);
+}
+
+.kombo {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.kombo.an {
+  color: var(--rot);
+}
+
+.kachel-wert {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+}
+
+.kachel-wert.serie .symbol,
+.kachel.serie .symbol {
+  color: var(--rot);
+}
+
+.kachel-wert.xp .symbol {
+  color: var(--gelb-dunkel);
+}
+
+.kachel-wert.woerter .symbol {
+  color: var(--blau);
+}
+
+.kachel-wert.stempel-zahl .symbol {
+  color: var(--orange);
+}
+
+/* ---------- Kopf-Leisten & Wörterbuch ---------- */
+.leiste {
+  position: relative;
+}
+
+.leiste::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--zierstreifen);
+}
+
+.wb-buchstabe {
+  display: grid;
+  place-items: center;
+  width: fit-content;
+  align-self: flex-start;
+  padding: 0 8px;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--rot);
+  color: white;
+  font-size: 0.95rem;
+}
+
+.wb-gruppe:nth-child(4n + 1) .wb-buchstabe {
+  background: var(--blau);
+}
+
+.wb-gruppe:nth-child(4n + 2) .wb-buchstabe {
+  background: var(--orange);
+}
+
+.wb-gruppe:nth-child(4n + 3) .wb-buchstabe {
+  background: var(--gruen);
 }

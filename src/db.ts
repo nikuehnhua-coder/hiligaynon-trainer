@@ -62,9 +62,9 @@ db.version(2)
   .stores({ lernlog: 'id, karteId, zeit' })
   .upgrade(async (tx) => {
     const alt = await tx.table('wiederholungen').toArray()
-    await tx.table('lernlog').bulkPut(
-      alt.map(({ id: _id, ...w }) => ({ ...w, id: `${w.karteId}|${w.zeit}` })),
-    )
+    await tx
+      .table('lernlog')
+      .bulkPut(alt.map(({ id: _id, ...w }) => ({ ...w, id: `${w.karteId}|${w.zeit}` })))
   })
 
 db.version(3).stores({ wiederholungen: null })

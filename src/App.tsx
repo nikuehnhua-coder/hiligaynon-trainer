@@ -1,3 +1,4 @@
+import { Schieber } from './Schalter'
 import { useEffect, useState } from 'react'
 import Pfad from './Pfad'
 import Lektion from './Lektion'
@@ -42,19 +43,26 @@ export default function App() {
       {tab === 'profil' && <Profil />}
 
       <nav className="tabs">
-        <TabKnopf aktiv={tab === 'pfad'} onClick={() => setTab('pfad')} text="Lernen">
-          <path d="M5 20c0-4 3-5 7-6s7-2 7-6" fill="none" strokeWidth="2.2" strokeLinecap="round" />
-          <circle cx="5" cy="20" r="2.4" />
-          <circle cx="12" cy="13.6" r="2.4" />
-          <circle cx="19" cy="5" r="2.4" />
-        </TabKnopf>
-        <TabKnopf aktiv={tab === 'woerterbuch'} onClick={() => setTab('woerterbuch')} text="Wörterbuch">
-          <path d="M12 6.5C10.2 5 7.6 4.4 3.5 4.5v13.2c4 0 6.6.6 8.5 2 1.9-1.4 4.5-2 8.5-2V4.5c-4.1-.1-6.7.5-8.5 2Z" />
-        </TabKnopf>
-        <TabKnopf aktiv={tab === 'profil'} onClick={() => setTab('profil')} text="Profil">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6Z" />
-        </TabKnopf>
+        <div className="tabs-innen">
+          <Schieber
+            index={['pfad', 'woerterbuch', 'profil'].indexOf(tab)}
+            anzahl={3}
+            className="tab-schieber"
+          />
+          <TabKnopf aktiv={tab === 'pfad'} onClick={() => setTab('pfad')} text="Lernen">
+            <path d="M5 20c0-4 3-5 7-6s7-2 7-6" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="5" cy="20" r="2.4" />
+            <circle cx="12" cy="13.6" r="2.4" />
+            <circle cx="19" cy="5" r="2.4" />
+          </TabKnopf>
+          <TabKnopf aktiv={tab === 'woerterbuch'} onClick={() => setTab('woerterbuch')} text="Wörterbuch">
+            <path d="M12 6.5C10.2 5 7.6 4.4 3.5 4.5v13.2c4 0 6.6.6 8.5 2 1.9-1.4 4.5-2 8.5-2V4.5c-4.1-.1-6.7.5-8.5 2Z" />
+          </TabKnopf>
+          <TabKnopf aktiv={tab === 'profil'} onClick={() => setTab('profil')} text="Profil">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6Z" />
+          </TabKnopf>
+        </div>
       </nav>
       <AnmeldeDialog />
     </div>

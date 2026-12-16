@@ -3015,3 +3015,67 @@ body {
 .deko {
   filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.07));
 }
+
+/* ---------- Flamme: ohne Serie grau, ohne Funken ---------- */
+.status:not(.an) .status-wert.serie .fl-mitte {
+  fill: #e2dacb;
+}
+.status:not(.an) .status-wert.serie .fl-kern {
+  fill: #f1ece2;
+}
+.status:not(.an) .status-wert.serie .fl-funke,
+.status:not(.an) .status-wert.serie .fl-mitte-schatten {
+  display: none;
+}
+.kombo:not(.an) .fl-funke {
+  display: none;
+}
+
+/* ---------- Sprache der App ---------- */
+.gruppe.sprachwahl {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 12px;
+  border-color: color-mix(in srgb, var(--meer) 30%, var(--linie));
+}
+.sprachwahl-kopf {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.sprachwahl-kopf > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sprachwahl-kopf strong {
+  font-size: 1.02rem;
+  color: var(--text);
+}
+.sprachwahl-kopf small {
+  color: var(--leise);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+.weltkugel {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--meer);
+  fill: none;
+  stroke: #fffdf8;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.sprachwahl-fuss {
+  margin: -4px 0 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: var(--meer);
+  letter-spacing: 0.02em;
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Rating, type Grade } from 'ts-fsrs'
 import {
-  BEWERTUNGEN,
+  bewertungen,
   type RichtungsWahl,
   abstandText,
   bewerten,
@@ -12,7 +12,17 @@ import {
 } from './lernen'
 import { auswahl, pruefe, type Pruefung } from './pruefen'
 import { AbfrageSchalter, useAbfrage } from './Schalter'
-import { bedeutung, spracheInfo, useSprache } from './sprache'
+import {
+  anzahl,
+  ausgangssprache as sprache_,
+  bedeutung,
+  nutzungName,
+  spracheInfo,
+  themaName,
+  tx,
+  useSprache,
+  wortartName,
+} from './sprache'
 import { alleWoerter, type Wort } from './vokabeln'
 
 export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
@@ -124,10 +134,12 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
     <>
       <div className="leiste">
         <button className="zurueck" onClick={onEnde}>
-          ‹ Beenden
+          ‹ {tx('Beenden', 'Done')}
         </button>
-        <span className="leiste-titel">Wiederholen</span>
-        <span className="geschafft">{geschafft} geschafft</span>
+        <span className="leiste-titel">{tx('Wiederholen', 'Review')}</span>
+        <span className="geschafft">
+          {geschafft} {tx('geschafft', 'done')}
+        </span>
       </div>
       <AbfrageSchalter />
     </>
@@ -140,13 +152,21 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         <div className="ende">
           <p className="ende-gross">Salamat!</p>
           <p>
-            {geschafft > 0 ? `${geschafft} Karten geschafft. ` : ''}
+            {geschafft > 0
+              ? `${anzahl(geschafft, 'Karte', 'Karten', 'card', 'cards')} ${tx('geschafft', 'done')}. `
+              : ''}
             {wahl === 'beide'
-              ? 'Alles wiederholt – weiter geht es im Lernpfad.'
-              : 'In dieser Richtung ist gerade nichts fällig.'}
+              ? tx(
+                  'Alles wiederholt – weiter geht es im Lernpfad.',
+                  'All reviewed – carry on along the route.',
+                )
+              : tx(
+                  'In dieser Richtung ist gerade nichts fällig.',
+                  'Nothing due in this direction right now.',
+                )}
           </p>
           <button className="haupt" onClick={onEnde}>
-            Zurück
+            {tx('Zurück', 'Back')}
           </button>
         </div>
       </main>
@@ -171,7 +191,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
               ? `Hiligaynon → ${spracheInfo(sprache).name}`
               : `${spracheInfo(sprache).name} → Hiligaynon`}
           </span>
-          {karte.karte === null && <span className="marke neu">neu</span>}
+          {karte.karte === null && <span className="marke neu">{tx('neu', 'new')}</span>}
         </div>
 
         <div className="vorne">
@@ -184,15 +204,19 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
             </>
           )}
           <p className="thema">
-            {wort.thema}
-            {wort.wortart ? ` · ${wort.wortart}` : ''}
+            {themaName(wort.thema)}
+            {wort.wortart ? ` · ${wortartName(wort.wortart)}` : ''}
           </p>
         </div>
 
         {aufgedeckt && modus === 'auswahl' && gewaehlt && (
           <Rueckmeldung
             ergebnis={gewaehlt === wort.id ? 'richtig' : 'falsch'}
-            text={gewaehlt === wort.id ? undefined : `Du hast „${gewaehltText}“ gewählt.`}
+            text={
+              gewaehlt === wort.id
+                ? undefined
+                : tx(`Du hast „${gewaehltText}“ gewählt.`, `You picked “${gewaehltText}”.`)
+            }
           />
         )}
         {aufgedeckt && modus === 'tippen' && pruefung && (
@@ -201,7 +225,8 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
             text={
               pruefung.ergebnis === 'richtig'
                 ? undefined
-                : `Du hast „${eingabe.trim()}“ geschrieben${pruefung.grund ? ` (${pruefung.grund})` : ''}.`
+                : tx(`Du hast „${eingabe.trim()}“ geschrieben`, `You wrote “${eingabe.trim()}”`) +
+                  `${pruefung.grund ? ` (${pruefung.grund})` : ''}.`
             }
           />
         )}
@@ -212,7 +237,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
       <div className="steuerung">
         {!aufgedeckt && modus === 'aufdecken' && (
           <button className="haupt" onClick={() => setAufgedeckt(true)}>
-            Aufdecken
+            {tx('Aufdecken', 'Reveal')}
           </button>
         )}
 
@@ -234,7 +259,9 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
               autoFocus
               value={eingabe}
               onChange={(e) => setEingabe(e.target.value)}
-              placeholder={hilZuerst ? `${spracheInfo(sprache).auf} …` : 'Auf Hiligaynon …'}
+              placeholder={
+                hilZuerst ? `${spracheInfo(sprache).auf} …` : tx('Auf Hiligaynon …', 'In Hiligaynon …')
+              }
               autoCapitalize="off"
               autoCorrect="off"
               autoComplete="off"
@@ -242,14 +269,14 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
               enterKeyHint="done"
             />
             <button type="submit" className="haupt klein" disabled={!eingabe.trim()}>
-              Prüfen
+              {tx('Prüfen', 'Check')}
             </button>
           </form>
         )}
 
         {aufgedeckt && (
           <div className="bewertungen">
-            {BEWERTUNGEN.map((b) => (
+            {bewertungen().map((b) => (
               <button
                 key={b.wert}
                 className={`bewertung ${b.klasse} ${vorschlag === b.wert ? 'vorschlag' : ''} ${vorschlag && vorschlag !== b.wert ? 'gedimmt' : ''}`}
@@ -268,7 +295,11 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
 }
 
 function Rueckmeldung({ ergebnis, text }: { ergebnis: 'richtig' | 'fast' | 'falsch'; text?: string }) {
-  const titel = { richtig: '✓ Richtig!', fast: '≈ Fast richtig', falsch: '✗ Leider falsch' }[ergebnis]
+  const titel = {
+    richtig: tx('✓ Richtig!', '✓ Correct!'),
+    fast: tx('≈ Fast richtig', '≈ Almost'),
+    falsch: tx('✗ Leider falsch', '✗ Not quite'),
+  }[ergebnis]
   return (
     <div className={`rueckmeldung ${ergebnis}`}>
       <strong>{titel}</strong>
@@ -290,14 +321,20 @@ function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
       )}
 
       <div className="marken">
-        {wort.nutzung !== 'alltag' && <span className={`marke ${wort.nutzung}`}>{wort.nutzung}</span>}
-        {wort.vertrauen === 'niedrig' && <span className="marke warnung">unsicher – ungeprüft</span>}
-        {wort.muttersprachler_geprueft && <span className="marke geprueft">✓ geprüft</span>}
+        {wort.nutzung !== 'alltag' && (
+          <span className={`marke ${wort.nutzung}`}>{nutzungName(wort.nutzung)}</span>
+        )}
+        {wort.vertrauen === 'niedrig' && (
+          <span className="marke warnung">{tx('unsicher – ungeprüft', 'uncertain – unverified')}</span>
+        )}
+        {wort.muttersprachler_geprueft && (
+          <span className="marke geprueft">{tx('✓ geprüft', '✓ verified')}</span>
+        )}
       </div>
 
       {wort.stattdessen && (
         <p className="stattdessen">
-          Im Alltag sagt man eher: <strong>{wort.stattdessen}</strong>
+          {tx('Im Alltag sagt man eher', 'People usually say')}: <strong>{wort.stattdessen}</strong>
         </p>
       )}
 
@@ -308,28 +345,28 @@ function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
         </div>
       )}
 
-      {wort.notizen && <p className="notiz">{wort.notizen}</p>}
+      {wort.notizen && sprache_() === 'de' && <p className="notiz">{wort.notizen}</p>}
 
       <details className="details" onClick={(e) => e.stopPropagation()}>
-        <summary>Details &amp; Quellen</summary>
+        <summary>{tx('Details & Quellen', 'Details & sources')}</summary>
         <dl>
           {wort.wurzel && (
             <>
-              <dt>Wurzel</dt>
+              <dt>{tx('Wurzel', 'Root')}</dt>
               <dd>{wort.wurzel}</dd>
             </>
           )}
           {wort.affixe && (
             <>
-              <dt>Affixe</dt>
+              <dt>{tx('Affixe', 'Affixes')}</dt>
               <dd>{wort.affixe}</dd>
             </>
           )}
-          <dt>Stufe</dt>
+          <dt>{tx('Stufe', 'Level')}</dt>
           <dd>{wort.stufe}</dd>
-          <dt>Vertrauen</dt>
-          <dd>{wort.vertrauen}</dd>
-          <dt>Quellen</dt>
+          <dt>{tx('Vertrauen', 'Confidence')}</dt>
+          <dd>{tx(wort.vertrauen, { hoch: 'high', mittel: 'medium', niedrig: 'low' }[wort.vertrauen])}</dd>
+          <dt>{tx('Quellen', 'Sources')}</dt>
           <dd>
             {wort.quellen.length ? (
               <ul>
@@ -338,9 +375,15 @@ function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
                 ))}
               </ul>
             ) : (
-              'keine – aus allgemeinem Wissen'
+              tx('keine – aus allgemeinem Wissen', 'none – from general knowledge')
             )}
           </dd>
+          {wort.notizen && sprache_() === 'en' && (
+            <>
+              <dt>Research notes (German)</dt>
+              <dd>{wort.notizen}</dd>
+            </>
+          )}
         </dl>
       </details>
     </div>

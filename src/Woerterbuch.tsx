@@ -1,6 +1,16 @@
 import { useMemo, useState } from 'react'
 import { alleWoerter, type Wort } from './vokabeln'
-import { bedeutung, spracheInfo, useSprache } from './sprache'
+import {
+  ausgangssprache,
+  bedeutung,
+  nutzungName,
+  spracheInfo,
+  stufeName,
+  themaName,
+  tx,
+  useSprache,
+  wortartName,
+} from './sprache'
 
 const einfach = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -25,7 +35,9 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
   const gruppen = useMemo(() => {
     const q = einfach(suche.trim())
     const treffer = q
-      ? sortiert.filter((w) => [w.de, w.hil, w.en].some((t) => einfach(t).includes(q)))
+      ? sortiert.filter((w) =>
+          (sprache === 'en' ? [w.hil, w.en] : [w.de, w.hil, w.en]).some((t) => einfach(t).includes(q)),
+        )
       : sortiert
     const map = new Map<string, Wort[]>()
     for (const w of treffer) {
@@ -50,13 +62,16 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
           ) : (
             <span />
           )}
-          <span className="leiste-titel">Wörterbuch</span>
+          <span className="leiste-titel">{tx('Wörterbuch', 'Dictionary')}</span>
           <span />
         </div>
         <div className="suchfeld">
           <input
             type="search"
-            placeholder={`Wort suchen (${spracheInfo(sprache).name} oder Hiligaynon)`}
+            placeholder={tx(
+              `Wort suchen (${spracheInfo(sprache).name} oder Hiligaynon)`,
+              `Search (${spracheInfo(sprache).name} or Hiligaynon)`,
+            )}
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
             autoCorrect="off"
@@ -70,7 +85,11 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
         </div>
       </div>
 
-      <p className="wb-anzahl">{suche.trim() ? `${gruppen.anzahl} Treffer` : `${gruppen.anzahl} Wörter`}</p>
+      <p className="wb-anzahl">
+        {suche.trim()
+          ? `${gruppen.anzahl} ${tx('Treffer', gruppen.anzahl === 1 ? 'result' : 'results')}`
+          : `${gruppen.anzahl} ${tx('Wörter', 'words')}`}
+      </p>
 
       {gruppen.liste.map(([buchstabe, woerter]) => (
         <section key={buchstabe} className="wb-gruppe">
@@ -89,7 +108,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
         </section>
       ))}
 
-      {gruppen.anzahl === 0 && <p className="wb-leer">Nichts gefunden.</p>}
+      {gruppen.anzahl === 0 && <p className="wb-leer">{tx('Nichts gefunden.', 'Nothing found.')}</p>}
     </main>
   )
 }
@@ -97,18 +116,34 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
 function Eintrag({ wort }: { wort: Wort }) {
   return (
     <div className="wb-details">
-      <p className="wb-en">{wort.de === bedeutung(wort) ? wort.en : `Deutsch: ${wort.de}`}</p>
+      {ausgangssprache() === 'de' ? (
+        <p className="wb-en">{wort.en}</p>
+      ) : (
+        bedeutung(wort, true) !== bedeutung(wort) && <p className="wb-en">{bedeutung(wort, true)}</p>
+      )}
       <p className="wb-meta">
-        {[wort.wortart, wort.thema, `Stufe ${wort.stufe}`].filter(Boolean).join(' · ')}
+        {[
+          wort.wortart && wortartName(wort.wortart),
+          themaName(wort.thema),
+          `${tx('Stufe', 'Level')} ${wort.stufe} (${stufeName(wort.stufe)})`,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       <div className="marken links">
-        {wort.nutzung !== 'alltag' && <span className={`marke ${wort.nutzung}`}>{wort.nutzung}</span>}
-        {wort.vertrauen === 'niedrig' && <span className="marke warnung">unsicher – ungeprüft</span>}
-        {wort.muttersprachler_geprueft && <span className="marke geprueft">✓ geprüft</span>}
+        {wort.nutzung !== 'alltag' && (
+          <span className={`marke ${wort.nutzung}`}>{nutzungName(wort.nutzung)}</span>
+        )}
+        {wort.vertrauen === 'niedrig' && (
+          <span className="marke warnung">{tx('unsicher – ungeprüft', 'uncertain – unverified')}</span>
+        )}
+        {wort.muttersprachler_geprueft && (
+          <span className="marke geprueft">{tx('✓ geprüft', '✓ verified')}</span>
+        )}
       </div>
       {wort.stattdessen && (
         <p className="stattdessen">
-          Im Alltag sagt man eher: <strong>{wort.stattdessen}</strong>
+          {tx('Im Alltag sagt man eher', 'People usually say')}: <strong>{wort.stattdessen}</strong>
         </p>
       )}
       {wort.beispiel_hil && (
@@ -117,11 +152,21 @@ function Eintrag({ wort }: { wort: Wort }) {
           {wort.beispiel_en && <p className="en">{wort.beispiel_en}</p>}
         </div>
       )}
-      {wort.notizen && <p className="notiz">{wort.notizen}</p>}
-      {wort.affixe && <p className="wb-klein">Affixe: {wort.affixe}</p>}
+      {wort.notizen && ausgangssprache() === 'de' && <p className="notiz">{wort.notizen}</p>}
+      {wort.affixe && (
+        <p className="wb-klein">
+          {tx('Affixe', 'Affixes')}: {wort.affixe}
+        </p>
+      )}
       <p className="wb-klein">
-        Quellen: {wort.quellen.length ? wort.quellen.join(' · ') : 'keine – aus allgemeinem Wissen'}
+        {tx('Quellen', 'Sources')}:{' '}
+        {wort.quellen.length
+          ? wort.quellen.join(' · ')
+          : tx('keine – aus allgemeinem Wissen', 'none – from general knowledge')}
       </p>
+      {wort.notizen && ausgangssprache() === 'en' && (
+        <p className="wb-klein">Research notes (German): {wort.notizen}</p>
+      )}
     </div>
   )
 }

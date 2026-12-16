@@ -1,6 +1,7 @@
 // Kleine Bildbausteine für die Jeepney-Route: der Jeepney selbst und die Stempel der Haltestellen.
 import type { Einheit } from './lernpfad'
 import { ortVon } from './route'
+import { einheitTitel, tx } from './sprache'
 
 export function Jeepney({ className = '' }: { className?: string }) {
   return (
@@ -45,9 +46,11 @@ export function Stempel({
       className={`stempel linie-${einheit.stufe} ${gesammelt ? '' : 'leer'} ${className}`}
       style={{ '--schraeg': `${gesammelt ? schraeg : 0}deg` } as React.CSSProperties}
     >
-      <span className="stempel-linie">Linie {einheit.stufe}</span>
+      <span className="stempel-linie">
+        {tx('Linie', 'Route')} {einheit.stufe}
+      </span>
       <strong className={ort.length > 9 ? 'lang' : ''}>{ort}</strong>
-      <span className="stempel-thema">{einheit.titel}</span>
+      <span className="stempel-thema">{einheitTitel(einheit)}</span>
     </div>
   )
 }

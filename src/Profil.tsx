@@ -6,12 +6,13 @@ import { lektionGeschafft, pfad } from './lernpfad'
 import { halteDerLinie, linieVon } from './route'
 import { Stempel } from './Jeepney'
 import { Blitz, Buch, Flamme, StempelSymbol } from './Symbole'
-import { SPRACHEN, spracheSetzen, type Sprache } from './sprache'
+import { SPRACHEN, spracheSetzen, tx, type Sprache } from './sprache'
+import { Segmente } from './Schalter'
 import { alleWoerter } from './vokabeln'
 import Abgleich from './Abgleich'
 import Sicherung from './Sicherung'
 
-const WOCHENTAG = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
+const wochentag = (d: Date) => tx('So Mo Di Mi Do Fr Sa', 'Su Mo Tu We Th Fr Sa').split(' ')[d.getDay()]
 
 export default function Profil() {
   const daten = useLiveQuery(async () => {
@@ -35,42 +36,46 @@ export default function Profil() {
     <main className="profil">
       <div className="leiste">
         <span />
-        <span className="leiste-titel">Profil</span>
+        <span className="leiste-titel">{tx('Profil', 'Profile')}</span>
         <span />
       </div>
 
       <section className="bereich">
-        <h2 className="abschnitt">Dein Fortschritt</h2>
+        <h2 className="abschnitt">{tx('Dein Fortschritt', 'Your progress')}</h2>
         <div className="kacheln vier">
           <div className="kachel">
             <span className="kachel-wert serie">
               <Flamme /> {stand.serie}
             </span>
-            <span className="kachel-titel">Tage Serie</span>
+            <span className="kachel-titel">{tx('Tage Serie', 'Day streak')}</span>
           </div>
           <div className="kachel">
             <span className="kachel-wert xp">
               <Blitz /> {stand.xpGesamt}
             </span>
-            <span className="kachel-titel">XP gesamt</span>
+            <span className="kachel-titel">{tx('XP gesamt', 'Total XP')}</span>
           </div>
           <div className="kachel">
             <span className="kachel-wert woerter">
               <Buch /> {daten.gelernt}
             </span>
-            <span className="kachel-titel">von {alleWoerter.length} Wörtern</span>
+            <span className="kachel-titel">
+              {tx('von', 'of')} {alleWoerter.length} {tx('Wörtern', 'words')}
+            </span>
           </div>
           <div className="kachel">
             <span className="kachel-wert stempel-zahl">
               <StempelSymbol /> {daten.gesammelt.size}
             </span>
-            <span className="kachel-titel">von {pfad.length} Stempeln</span>
+            <span className="kachel-titel">
+              {tx('von', 'of')} {pfad.length} {tx('Stempeln', 'stamps')}
+            </span>
           </div>
         </div>
       </section>
 
       <section className="bereich">
-        <h2 className="abschnitt">Diese Woche</h2>
+        <h2 className="abschnitt">{tx('Diese Woche', 'This week')}</h2>
         <div className="gruppe innen">
           <div className="woche">
             {stand.woche.map((t) => (
@@ -83,23 +88,28 @@ export default function Profil() {
                   />
                   <i style={{ bottom: `${(100 * stand.tagesziel) / maxXp}%` }} />
                 </div>
-                <span className="woche-name">{WOCHENTAG[new Date(t.tag).getDay()]}</span>
+                <span className="woche-name">{wochentag(new Date(t.tag))}</span>
               </div>
             ))}
           </div>
-          <p className="hinweis">Die Linie zeigt dein Tagesziel. Volle Tage leuchten gelb.</p>
+          <p className="hinweis">
+            {tx(
+              'Die Linie zeigt dein Tagesziel. Volle Tage leuchten gelb.',
+              'The line marks your daily goal. Full days glow yellow.',
+            )}
+          </p>
         </div>
       </section>
 
       <section className="bereich">
-        <h2 className="abschnitt">Stempelheft</h2>
+        <h2 className="abschnitt">{tx('Stempelheft', 'Stamp book')}</h2>
         <div className="gruppe innen">
           {[...new Set(pfad.map((e) => e.stufe))].map((stufe) => {
             const halte = halteDerLinie(stufe)
             return (
               <div key={stufe}>
                 <p className="stempelheft-linie">
-                  Linie {stufe} · {linieVon(stufe).name} (
+                  {tx('Linie', 'Route')} {stufe} · {linieVon(stufe).name} (
                   {halte.filter((e) => daten.gesammelt.has(e.id)).length}/{halte.length})
                 </p>
                 <div className="stempelheft">
@@ -110,30 +120,49 @@ export default function Profil() {
               </div>
             )
           })}
-          <p className="hinweis">Jeden Halt, den du ganz geschafft hast, gibt es als Stempel.</p>
+          <p className="hinweis">
+            {tx(
+              'Jeden Halt, den du ganz geschafft hast, gibt es als Stempel.',
+              'Every stop you fully complete earns you a stamp.',
+            )}
+          </p>
         </div>
       </section>
 
       <section className="bereich">
-        <h2 className="abschnitt">Einstellungen</h2>
+        <h2 className="abschnitt">{tx('Einstellungen', 'Settings')}</h2>
+        <div className="gruppe sprachwahl">
+          <div className="sprachwahl-kopf">
+            <Weltkugel />
+            <span>
+              <strong>Sprache · Language</strong>
+              <small>
+                {tx(
+                  'Die ganze App ist in dieser Sprache, und du lernst Hiligaynon von ihr aus: Bedeutungen, Fragen, Antworten und Wörterbuch.',
+                  'The whole app is in this language, and you learn Hiligaynon from it: meanings, questions, answers and dictionary.',
+                )}
+              </small>
+            </span>
+          </div>
+          <Segmente
+            werte={SPRACHEN.map((s) => ({ wert: s.wert, text: s.name }))}
+            aktiv={daten.sprache}
+            onWahl={(s: Sprache) => spracheSetzen(s)}
+          />
+          <p className="sprachwahl-fuss">
+            {daten.sprache === 'en' ? 'English → Hiligaynon' : 'Deutsch → Hiligaynon'}
+          </p>
+        </div>
         <div className="gruppe">
           <label className="zeile">
             <span className="zeile-text">
-              Lernen von
-              <small>In welcher Sprache die Bedeutungen der Wörter stehen</small>
-            </span>
-            <select value={daten.sprache} onChange={(e) => spracheSetzen(e.target.value as Sprache)}>
-              {SPRACHEN.map((s) => (
-                <option key={s.wert} value={s.wert}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="zeile">
-            <span className="zeile-text">
-              Tagesziel
-              <small>Eine Lektion bringt 10–15 XP, jede Wiederholung 1 XP</small>
+              {tx('Tagesziel', 'Daily goal')}
+              <small>
+                {tx(
+                  'Eine Lektion bringt 10–15 XP, jede Wiederholung 1 XP',
+                  'A lesson earns 10–15 XP, each review 1 XP',
+                )}
+              </small>
             </span>
             <select
               value={daten.tagesziel}
@@ -147,7 +176,7 @@ export default function Profil() {
             </select>
           </label>
           <label className="zeile">
-            <span className="zeile-text">Töne</span>
+            <span className="zeile-text">{tx('Töne', 'Sounds')}</span>
             <input
               type="checkbox"
               className="schalter-knopf"
@@ -164,5 +193,14 @@ export default function Profil() {
       <Abgleich />
       <Sicherung />
     </main>
+  )
+}
+
+function Weltkugel() {
+  return (
+    <svg className="weltkugel" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
+    </svg>
   )
 }

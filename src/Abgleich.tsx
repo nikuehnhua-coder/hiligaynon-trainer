@@ -1,3 +1,4 @@
+import { tx } from './sprache'
 import { useState } from 'react'
 import { useObservable } from 'dexie-react-hooks'
 import type { DXCAlert, DXCUserInteraction } from 'dexie-cloud-addon'
@@ -31,16 +32,18 @@ export default function Abgleich() {
 
   return (
     <section className="bereich">
-      <h2 className="abschnitt">Abgleich zwischen Geräten</h2>
+      <h2 className="abschnitt">{tx('Abgleich zwischen Geräten', 'Sync between devices')}</h2>
       <div className="gruppe innen">
         {!angemeldet ? (
           <>
             <p className="hinweis">
-              Melde dich auf iPhone und Mac mit derselben E-Mail an – dann haben beide automatisch denselben
-              Lernstand.
+              {tx(
+                'Melde dich auf iPhone und Mac mit derselben E-Mail an – dann haben beide automatisch denselben Lernstand.',
+                'Sign in on iPhone and Mac with the same email – both then share the same progress automatically.',
+              )}
             </p>
             <button className="neben" onClick={anmelden}>
-              Anmelden
+              {tx('Anmelden', 'Sign in')}
             </button>
           </>
         ) : (
@@ -50,18 +53,22 @@ export default function Abgleich() {
               {statusText(status?.phase, status?.error)}
             </p>
             <p className="hinweis">
-              Angemeldet als {nutzer.email ?? nutzer.userId}
+              {tx('Angemeldet als', 'Signed in as')} {nutzer.email ?? nutzer.userId}
               {lizenz?.type === 'eval' &&
                 lizenz.evalDaysLeft !== undefined &&
-                ` · Testphase: noch ${lizenz.evalDaysLeft} Tage`}
-              {lizenz?.status === 'expired' && ' · Testphase abgelaufen – Abgleich pausiert'}
+                tx(
+                  ` · Testphase: noch ${lizenz.evalDaysLeft} Tage`,
+                  ` · Trial: ${lizenz.evalDaysLeft} days left`,
+                )}
+              {lizenz?.status === 'expired' &&
+                tx(' · Testphase abgelaufen – Abgleich pausiert', ' · Trial expired – sync paused')}
             </p>
             <div className="knopfreihe">
               <button className="neben" onClick={jetzt} disabled={beschaeftigt}>
-                {beschaeftigt ? 'Gleicht ab …' : 'Jetzt abgleichen'}
+                {beschaeftigt ? tx('Gleicht ab …', 'Syncing …') : tx('Jetzt abgleichen', 'Sync now')}
               </button>
               <button className="neben" onClick={() => db.cloud.logout()}>
-                Abmelden
+                {tx('Abmelden', 'Sign out')}
               </button>
             </div>
           </>
@@ -81,53 +88,62 @@ function punktKlasse(phase?: string) {
 function statusText(phase?: string, fehler?: Error) {
   switch (phase) {
     case 'in-sync':
-      return 'Abgeglichen'
+      return tx('Abgeglichen', 'In sync')
     case 'pushing':
     case 'pulling':
     case 'not-in-sync':
     case 'initial':
-      return 'Gleicht ab …'
+      return tx('Gleicht ab …', 'Syncing …')
     case 'offline':
-      return 'Offline – gleicht ab, sobald wieder Internet da ist'
+      return tx(
+        'Offline – gleicht ab, sobald wieder Internet da ist',
+        'Offline – will sync once you’re back online',
+      )
     case 'error':
-      return `Fehler beim Abgleich${fehler?.message ? `: ${fehler.message}` : ''}`
+      return `${tx('Fehler beim Abgleich', 'Sync error')}${fehler?.message ? `: ${fehler.message}` : ''}`
     default:
-      return 'Verbinde …'
+      return tx('Verbinde …', 'Connecting …')
   }
 }
 
 // ---------- Anmelde-Dialog (ersetzt den englischen Standard-Dialog) ----------
 
-const TITEL: Record<DXCUserInteraction['type'], string> = {
-  email: 'Anmelden',
-  otp: 'Code eingeben',
-  'message-alert': 'Hinweis',
-  'logout-confirmation': 'Abmelden?',
-  generic: 'Anmelden',
-}
+const titel = (): Record<DXCUserInteraction['type'], string> => ({
+  email: tx('Anmelden', 'Sign in'),
+  otp: tx('Code eingeben', 'Enter code'),
+  'message-alert': tx('Hinweis', 'Note'),
+  'logout-confirmation': tx('Abmelden?', 'Sign out?'),
+  generic: tx('Anmelden', 'Sign in'),
+})
 
-const KNOPF: Record<DXCUserInteraction['type'], string> = {
-  email: 'Code schicken',
-  otp: 'Anmelden',
+const knopf = (): Record<DXCUserInteraction['type'], string> => ({
+  email: tx('Code schicken', 'Send code'),
+  otp: tx('Anmelden', 'Sign in'),
   'message-alert': 'OK',
-  'logout-confirmation': 'Trotzdem abmelden',
-  generic: 'Weiter',
-}
+  'logout-confirmation': tx('Trotzdem abmelden', 'Sign out anyway'),
+  generic: tx('Weiter', 'Continue'),
+})
 
 function alertText(a: DXCAlert): string {
   const p = a.messageParams ?? {}
   switch (a.messageCode) {
     case 'OTP_SENT':
-      return `Wir haben dir einen Code${p.email ? ` an ${p.email}` : ''} geschickt. Schau auch im Spam-Ordner nach.`
+      return tx(
+        `Wir haben dir einen Code${p.email ? ` an ${p.email}` : ''} geschickt. Schau auch im Spam-Ordner nach.`,
+        `We sent you a code${p.email ? ` at ${p.email}` : ''}. Check your spam folder too.`,
+      )
     case 'INVALID_OTP':
-      return 'Der Code stimmt nicht. Versuch es nochmal.'
+      return tx('Der Code stimmt nicht. Versuch es nochmal.', 'That code isn’t right. Try again.')
     case 'INVALID_EMAIL':
-      return 'Diese E-Mail-Adresse ist ungültig.'
+      return tx('Diese E-Mail-Adresse ist ungültig.', 'This email address is invalid.')
     case 'LICENSE_LIMIT_REACHED':
     case 'NO_SEATS_AVAILABLE':
-      return 'Im kostenlosen Tarif ist kein Platz mehr frei.'
+      return tx('Im kostenlosen Tarif ist kein Platz mehr frei.', 'The free plan has no free seats left.')
     case 'LOGOUT_CONFIRMATION':
-      return 'Es gibt noch Änderungen, die nicht abgeglichen sind. Beim Abmelden gehen sie auf diesem Gerät verloren.'
+      return tx(
+        'Es gibt noch Änderungen, die nicht abgeglichen sind. Beim Abmelden gehen sie auf diesem Gerät verloren.',
+        'Some changes haven’t synced yet. Signing out will lose them on this device.',
+      )
     default:
       return a.message
   }
@@ -153,9 +169,14 @@ export function AnmeldeDialog() {
   return (
     <div className="dialog-hintergrund">
       <form className="dialog" onSubmit={absenden}>
-        <h2>{TITEL[ui.type] ?? ui.title}</h2>
+        <h2>{titel()[ui.type] ?? ui.title}</h2>
         {ui.type === 'email' && (
-          <p className="hinweis">Du bekommst einen Code per E-Mail – kein Passwort nötig.</p>
+          <p className="hinweis">
+            {tx(
+              'Du bekommst einen Code per E-Mail – kein Passwort nötig.',
+              'You’ll get a code by email – no password needed.',
+            )}
+          </p>
         )}
         {ui.alerts.map((a, i) => (
           <p key={i} className={a.type === 'error' ? 'meldung fehler' : 'meldung'}>
@@ -174,9 +195,9 @@ export function AnmeldeDialog() {
             autoCapitalize="off"
             placeholder={
               name === 'email'
-                ? 'deine@email.de'
+                ? tx('deine@email.de', 'you@email.com')
                 : name === 'otp'
-                  ? 'Code aus der E-Mail'
+                  ? tx('Code aus der E-Mail', 'Code from the email')
                   : (feld.placeholder ?? feld.label)
             }
             value={werte[name] ?? ''}
@@ -193,11 +214,11 @@ export function AnmeldeDialog() {
                 ui.onCancel()
               }}
             >
-              Abbrechen
+              {tx('Abbrechen', 'Cancel')}
             </button>
           )}
           <button type="submit" className="haupt klein">
-            {KNOPF[ui.type] ?? ui.submitLabel}
+            {knopf()[ui.type] ?? ui.submitLabel}
           </button>
         </div>
       </form>

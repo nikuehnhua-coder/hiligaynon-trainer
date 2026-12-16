@@ -3,20 +3,20 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { holeEinstellung, setzeEinstellung } from './db'
 import { STANDARD_RICHTUNG, type RichtungsWahl } from './lernen'
-import { spracheInfo, useSprache, type Sprache } from './sprache'
+import { spracheInfo, tx, useSprache, type Sprache } from './sprache'
 
 export type Lernmodus = 'gemischt' | 'aufdecken' | 'auswahl' | 'tippen'
 export const STANDARD_MODUS: Lernmodus = 'gemischt'
 
-export const MODI: { wert: Lernmodus; text: string }[] = [
-  { wert: 'gemischt', text: 'Gemischt' },
-  { wert: 'aufdecken', text: 'Aufdecken' },
-  { wert: 'auswahl', text: 'Auswahl' },
-  { wert: 'tippen', text: 'Tippen' },
+export const modi = (): { wert: Lernmodus; text: string }[] => [
+  { wert: 'gemischt', text: tx('Gemischt', 'Mixed') },
+  { wert: 'aufdecken', text: tx('Aufdecken', 'Flashcard') },
+  { wert: 'auswahl', text: tx('Auswahl', 'Choice') },
+  { wert: 'tippen', text: tx('Tippen', 'Typing') },
 ]
 
 export const richtungen = (s: Sprache): { wert: RichtungsWahl; text: string }[] => [
-  { wert: 'beide', text: 'Beide' },
+  { wert: 'beide', text: tx('Beide', 'Both') },
   { wert: 'hil-de', text: `Hil → ${spracheInfo(s).kurz}` },
   { wert: 'de-hil', text: `${spracheInfo(s).kurz} → Hil` },
 ]
@@ -35,7 +35,7 @@ export function AbfrageSchalter({ gesperrt = false }: { gesperrt?: boolean }) {
   if (!abfrage) return null
   return (
     <div className={`schalter ${gesperrt ? 'gesperrt' : ''}`}>
-      <Segmente werte={MODI} aktiv={abfrage.modus} onWahl={(m) => setzeEinstellung('lernmodus', m)} />
+      <Segmente werte={modi()} aktiv={abfrage.modus} onWahl={(m) => setzeEinstellung('lernmodus', m)} />
       <Segmente
         werte={richtungen(sprache)}
         aktiv={abfrage.richtung}

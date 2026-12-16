@@ -1,6 +1,7 @@
 // Prüft eingetippte Antworten tolerant: Groß/klein, Akzente, Bindestriche, Leerzeichen und
 // Satzzeichen zählen nicht. "Fast richtig" bei vertauschten Vokalen e/i bzw. o/u (im Hiligaynon
 // oft austauschbar) und bei kleinen Tippfehlern.
+import { tx } from './sprache'
 import type { Richtung } from './db'
 import type { Wort } from './vokabeln'
 import { bedeutung } from './sprache'
@@ -66,9 +67,9 @@ export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefun
 
   if (ziele.includes(e)) return { ergebnis: 'richtig' }
   if (richtung === 'de-hil' && ziele.some((z) => vokaleGleich(z) === vokaleGleich(e)))
-    return { ergebnis: 'fast', grund: 'e/i oder o/u vertauscht' }
+    return { ergebnis: 'fast', grund: tx('e/i oder o/u vertauscht', 'e/i or o/u swapped') }
   if (ziele.some((z) => abstand(z, e) <= erlaubteTippfehler(z.length)))
-    return { ergebnis: 'fast', grund: 'kleiner Tippfehler' }
+    return { ergebnis: 'fast', grund: tx('kleiner Tippfehler', 'small typo') }
   return { ergebnis: 'falsch' }
 }
 

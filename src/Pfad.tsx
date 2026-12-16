@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { belohnungsStand, xpFuerLektion } from './belohnung'
-import { lektionGeschafft, pfad, STUFEN, type Einheit, type Lektion } from './lernpfad'
+import { lektionGeschafft, pfad, type Einheit, type Lektion } from './lernpfad'
+import { anzahl, einheitTitel, stufeName, tx } from './sprache'
 import { halteDerLinie, linieVon, ortVon } from './route'
 import { Jeepney, Stempel } from './Jeepney'
 import { Buch, Flamme, Wiederholen } from './Symbole'
@@ -90,7 +91,9 @@ export default function Pfad({
       <header className="kopf">
         <Sonne className="kopf-sonne" />
         <h1>HILIGAYNON</h1>
-        <p className="unterzeile">Ilonggo, wie es in Iloilo gesprochen wird</p>
+        <p className="unterzeile">
+          {tx('Ilonggo, wie es in Iloilo gesprochen wird', 'Ilonggo as it’s spoken in Iloilo')}
+        </p>
       </header>
 
       <section className="statusleiste">
@@ -98,19 +101,21 @@ export default function Pfad({
           <span className="status-wert serie">
             <Flamme /> {stand.serie}
           </span>
-          <span className="status-text">{stand.serie === 1 ? 'Tag Serie' : 'Tage Serie'}</span>
+          <span className="status-text">
+            {stand.serie === 1 ? tx('Tag Serie', 'day streak') : tx('Tage Serie', 'day streak')}
+          </span>
         </div>
         <div className="status">
           <Ring anteil={zielAnteil} />
           <span className="status-text">
-            {Math.min(stand.xpHeute, stand.tagesziel)}/{stand.tagesziel} XP heute
+            {Math.min(stand.xpHeute, stand.tagesziel)}/{stand.tagesziel} {tx('XP heute', 'XP today')}
           </span>
         </div>
         <div className="status">
           <span className="status-wert woerter">
             <Buch /> {gelernt.size}
           </span>
-          <span className="status-text">Wörter</span>
+          <span className="status-text">{tx('Wörter', 'words')}</span>
         </div>
       </section>
 
@@ -121,9 +126,17 @@ export default function Pfad({
           </span>
           <span className="zeile-text">
             <strong>
-              {faellig} {faellig === 1 ? 'Karte' : 'Karten'} wiederholen
+              {tx(
+                `${anzahl(faellig, 'Karte', 'Karten', '', '')} wiederholen`,
+                `Review ${anzahl(faellig, '', '', 'card', 'cards')}`,
+              )}
             </strong>
-            <small>Damit Gelerntes sitzen bleibt · +1 XP pro Karte</small>
+            <small>
+              {tx(
+                'Damit Gelerntes sitzen bleibt · +1 XP pro Karte',
+                'So what you learned sticks · +1 XP per card',
+              )}
+            </small>
           </span>
           <span className="pfeil">›</span>
         </button>
@@ -140,7 +153,7 @@ export default function Pfad({
           const hoehe = yVon(halte.length - 1) + 150
           return (
             <section key={stufe} className={`linie linie-${stufe} ${erreicht ? 'erreicht' : ''}`}>
-              {linie.anreise && <p className="anreise">{linie.anreise}</p>}
+              {linie.anreise && <p className="anreise">{tx(linie.anreise.de, linie.anreise.en)}</p>}
               <div className="linien-schild">
                 <span className="linien-nummer">{stufe}</span>
                 <div>
@@ -148,7 +161,7 @@ export default function Pfad({
                     {ortVon(halte[0])} – {ortVon(halte[halte.length - 1])}
                   </strong>
                   <small>
-                    {linie.name} · Stufe {stufe}: {STUFEN[stufe] ?? ''}
+                    {linie.name} · {tx('Stufe', 'Level')} {stufe}: {stufeName(stufe)}
                   </small>
                 </div>
                 <span className="linien-stand">
@@ -193,7 +206,9 @@ export default function Pfad({
                       )}
                       {z === 'aktuell' && !fahrt && (
                         <div className="jeepney-platz" style={jeepneyLage(i)}>
-                          {gelernt.size === 0 && <span className="einsteigen">Einsteigen!</span>}
+                          {gelernt.size === 0 && (
+                            <span className="einsteigen">{tx('Einsteigen!', 'Hop on!')}</span>
+                          )}
                           <Jeepney />
                         </div>
                       )}
@@ -201,7 +216,7 @@ export default function Pfad({
                         className={`halt ${z}`}
                         style={{ left: x - 42, top: y - 42, '--thema': e.farbe } as React.CSSProperties}
                         onClick={() => setOffen(e)}
-                        aria-label={`Halt ${ortVon(e)}: ${e.titel}`}
+                        aria-label={`${tx('Halt', 'Stop')} ${ortVon(e)}: ${einheitTitel(e)}`}
                         ref={z === 'aktuell' ? aktuellRef : undefined}
                       >
                         <Fortschrittsring teile={e.lektionen.length} fertig={fertigeLektionen} />
@@ -221,10 +236,12 @@ export default function Pfad({
                         }
                         onClick={() => setOffen(e)}
                       >
-                        {z === 'aktuell' && <small className="naechster">Nächster Halt</small>}
+                        {z === 'aktuell' && (
+                          <small className="naechster">{tx('Nächster Halt', 'Next stop')}</small>
+                        )}
                         <strong>{ortVon(e)}</strong>
                         <span>
-                          {e.titel} · {fertigeLektionen}/{e.lektionen.length}
+                          {einheitTitel(e)} · {fertigeLektionen}/{e.lektionen.length}
                         </span>
                       </div>
                     </div>
@@ -235,7 +252,12 @@ export default function Pfad({
           )
         })}
         <div className="pfad-ende">
-          <p>Endstation – weitere Linien kommen mit neuen Wörtern dazu.</p>
+          <p>
+            {tx(
+              'Endstation – weitere Linien kommen mit neuen Wörtern dazu.',
+              'End of the line – more routes come with new words.',
+            )}
+          </p>
         </div>
       </div>
 
@@ -488,11 +510,12 @@ function HaltBlatt({
         <div className="halt-kopf">
           <div>
             <small className="blatt-ueber">
-              Linie {einheit.stufe} · Halt {halte.indexOf(einheit) + 1} von {halte.length}
+              {tx('Linie', 'Route')} {einheit.stufe} · {tx('Halt', 'Stop')} {halte.indexOf(einheit) + 1}{' '}
+              {tx('von', 'of')} {halte.length}
             </small>
             <h2>{ortVon(einheit)}</h2>
             <p className="halt-thema" style={{ color: einheit.farbe }}>
-              <ThemenIcon thema={einheit.thema} className="klein" /> {einheit.titel}
+              <ThemenIcon thema={einheit.thema} className="klein" /> {einheitTitel(einheit)}
             </p>
           </div>
           {zustand === 'fertig' && <Stempel einheit={einheit} className="mini" />}
@@ -507,8 +530,10 @@ function HaltBlatt({
             >
               <span className="etappe-nr">{geschafft(l) ? '✓' : i + 1}</span>
               <span className="etappe-text">
-                <strong>Lektion {l.nummer}</strong>
-                <small>{l.woerter.length} Wörter</small>
+                <strong>
+                  {tx('Lektion', 'Lesson')} {l.nummer}
+                </strong>
+                <small>{anzahl(l.woerter.length, 'Wort', 'Wörter', 'word', 'words')}</small>
               </span>
             </button>
           ))}
@@ -516,15 +541,30 @@ function HaltBlatt({
 
         <p className="hinweis">
           {wahlFertig
-            ? 'Schon geschafft – nochmal üben festigt die Wörter.'
+            ? tx(
+                'Schon geschafft – nochmal üben festigt die Wörter.',
+                'Already done – practising again makes the words stick.',
+              )
             : zustand === 'gesperrt'
-              ? 'Dieser Halt liegt weiter vorne auf der Route. Du kannst trotzdem schon hinfahren, wenn du die Wörter vielleicht kennst.'
-              : `${neu} neue ${neu === 1 ? 'Wort' : 'Wörter'}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} bekannte` : ''}. Wie abgefragt wird, stellst du hier ein – auch mitten in der Lektion.`}
+              ? tx(
+                  'Dieser Halt liegt weiter vorne auf der Route. Du kannst trotzdem schon hinfahren, wenn du die Wörter vielleicht kennst.',
+                  'This stop is further down the route. You can still ride there if you might know the words already.',
+                )
+              : tx(
+                  `${anzahl(neu, 'neues Wort', 'neue Wörter', '', '')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} bekannte` : ''}. Wie abgefragt wird, stellst du hier ein – auch mitten in der Lektion.`,
+                  `${anzahl(neu, '', '', 'new word', 'new words')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} known` : ''}. Choose how you’re quizzed here – you can change it mid-lesson too.`,
+                )}
         </p>
         <AbfrageSchalter />
         <button className="haupt" onClick={() => onStart(wahl)}>
-          {wahlFertig ? 'Nochmal üben' : zustand === 'gesperrt' ? 'Trotzdem hinfahren' : "Los geht's"}{' '}
-          <span className="xp-hinweis">bis +{xpFuerLektion(0)} XP</span>
+          {wahlFertig
+            ? tx('Nochmal üben', 'Practise again')
+            : zustand === 'gesperrt'
+              ? tx('Trotzdem hinfahren', 'Ride there anyway')
+              : tx("Los geht's", "Let's go")}{' '}
+          <span className="xp-hinweis">
+            {tx('bis', 'up to')} +{xpFuerLektion(0)} XP
+          </span>
         </button>
       </div>
     </div>

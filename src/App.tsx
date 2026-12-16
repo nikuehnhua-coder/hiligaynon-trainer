@@ -7,6 +7,7 @@ import Profil from './Profil'
 import Woerterbuch from './Woerterbuch'
 import { AnmeldeDialog } from './Abgleich'
 import type { Lektion as LektionT } from './lernpfad'
+import { tx, useSpracheGeladen } from './sprache'
 
 type Tab = 'pfad' | 'woerterbuch' | 'profil'
 type Vollbild = { art: 'lektion'; lektion: LektionT } | { art: 'wiederholen' } | null
@@ -15,13 +16,17 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('pfad')
   const [vollbild, setVollbild] = useState<Vollbild>(null)
 
+  const sprache = useSpracheGeladen()
+
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [tab, vollbild])
 
+  if (!sprache) return null // erst zeichnen, wenn die App-Sprache feststeht
+
   if (vollbild)
     return (
-      <div className="app">
+      <div className="app" key={sprache}>
         {vollbild.art === 'lektion' ? (
           <Lektion key={vollbild.lektion.id} lektion={vollbild.lektion} onEnde={() => setVollbild(null)} />
         ) : (
@@ -32,7 +37,7 @@ export default function App() {
     )
 
   return (
-    <div className="app mit-tabs">
+    <div className="app mit-tabs" key={sprache}>
       {tab === 'pfad' && (
         <Pfad
           onLektion={(lektion) => setVollbild({ art: 'lektion', lektion })}
@@ -49,16 +54,20 @@ export default function App() {
             anzahl={3}
             className="tab-schieber"
           />
-          <TabKnopf aktiv={tab === 'pfad'} onClick={() => setTab('pfad')} text="Lernen">
+          <TabKnopf aktiv={tab === 'pfad'} onClick={() => setTab('pfad')} text={tx('Lernen', 'Learn')}>
             <path d="M5 20c0-4 3-5 7-6s7-2 7-6" fill="none" strokeWidth="2.2" strokeLinecap="round" />
             <circle cx="5" cy="20" r="2.4" />
             <circle cx="12" cy="13.6" r="2.4" />
             <circle cx="19" cy="5" r="2.4" />
           </TabKnopf>
-          <TabKnopf aktiv={tab === 'woerterbuch'} onClick={() => setTab('woerterbuch')} text="Wörterbuch">
+          <TabKnopf
+            aktiv={tab === 'woerterbuch'}
+            onClick={() => setTab('woerterbuch')}
+            text={tx('Wörterbuch', 'Dictionary')}
+          >
             <path d="M12 6.5C10.2 5 7.6 4.4 3.5 4.5v13.2c4 0 6.6.6 8.5 2 1.9-1.4 4.5-2 8.5-2V4.5c-4.1-.1-6.7.5-8.5 2Z" />
           </TabKnopf>
-          <TabKnopf aktiv={tab === 'profil'} onClick={() => setTab('profil')} text="Profil">
+          <TabKnopf aktiv={tab === 'profil'} onClick={() => setTab('profil')} text={tx('Profil', 'Profile')}>
             <circle cx="12" cy="8" r="4" />
             <path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6Z" />
           </TabKnopf>

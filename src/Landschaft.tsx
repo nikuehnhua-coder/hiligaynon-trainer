@@ -2,6 +2,7 @@
 // Stil wie der Jeepney: flache Flächen, mintfarbene Fenster, dunkle Zierleisten, gelb-weinrote
 // Streifen. Gebäude bekommen eine schattige Seitenfläche (halb 2D, halb 3D), alles steht auf
 // einem kleinen Sockel wie ein Diorama.
+import { tx } from './sprache'
 import {
   Children,
   cloneElement,
@@ -430,7 +431,7 @@ function Schale({
 /* Wahrzeichen (viewBox 0 0 80 64)                                      */
 /* ------------------------------------------------------------------ */
 
-const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
+const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: ReactNode }> = {
   Jaro: {
     name: 'Jaro Cathedral',
     bild: (
@@ -532,7 +533,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Arevalo: {
-    name: 'Blumen von Arevalo',
+    name: ['Blumen von Arevalo', 'Arevalo flowers'],
     bild: (
       <>
         <Sockel />
@@ -575,7 +576,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Lapuz: {
-    name: 'Hafen',
+    name: ['Hafen', 'Port'],
     bild: (
       <>
         <Sockel art="wasser" />
@@ -636,7 +637,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Pavia: {
-    name: 'Reisfelder',
+    name: ['Reisfelder', 'Rice fields'],
     bild: (
       <>
         <Sockel art="gras" breit={36} />
@@ -661,7 +662,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   'Santa Barbara': {
-    name: 'Kirche & Golfplatz',
+    name: ['Kirche & Golfplatz', 'Church & golf course'],
     bild: (
       <>
         <Sockel />
@@ -705,7 +706,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Passi: {
-    name: 'Zuckerrohr',
+    name: ['Zuckerrohr', 'Sugarcane'],
     bild: (
       <>
         <Sockel />
@@ -751,7 +752,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Oton: {
-    name: 'Goldmaske von Oton',
+    name: ['Goldmaske von Oton', 'Oton gold mask'],
     bild: (
       <>
         <Sockel art="stein" breit={26} />
@@ -768,7 +769,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Tigbauan: {
-    name: 'Fischerei',
+    name: ['Fischerei', 'Fishing'],
     bild: (
       <>
         <Sockel art="wasser" />
@@ -796,7 +797,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Guimbal: {
-    name: 'Strand & Bangka',
+    name: ['Strand & Bangka', 'Beach & bangka'],
     bild: (
       <>
         <Sockel art="sand" />
@@ -861,7 +862,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Jordan: {
-    name: 'Guimaras-Mangos',
+    name: ['Guimaras-Mangos', 'Guimaras mangoes'],
     bild: (
       <>
         <Sockel />
@@ -904,7 +905,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   'Nueva Valencia': {
-    name: 'Guisi-Leuchtturm',
+    name: ['Guisi-Leuchtturm', 'Guisi lighthouse'],
     bild: (
       <>
         <Sockel />
@@ -977,7 +978,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Silay: {
-    name: 'Ahnenhäuser',
+    name: ['Ahnenhäuser', 'Ancestral houses'],
     bild: (
       <>
         <Sockel breit={36} />
@@ -1000,7 +1001,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
     ),
   },
   Victorias: {
-    name: 'Zuckermühle',
+    name: ['Zuckermühle', 'Sugar mill'],
     bild: (
       <>
         <Sockel />
@@ -1037,7 +1038,7 @@ export function Wahrzeichen({
       <svg viewBox="0 0 80 64" aria-hidden="true">
         {weich(w.bild)}
       </svg>
-      <figcaption>{w.name}</figcaption>
+      <figcaption>{typeof w.name === 'string' ? w.name : tx(...w.name)}</figcaption>
     </figure>
   )
 }

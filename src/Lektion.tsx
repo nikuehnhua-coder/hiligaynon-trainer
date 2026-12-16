@@ -7,8 +7,8 @@ import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } 
 import { ortVon } from './route'
 import { Stempel } from './Jeepney'
 import { auswahl, pruefe, type Ergebnis } from './pruefen'
-import { AbfrageSchalter, MODI, richtungen, useAbfrage, type Lernmodus } from './Schalter'
-import { ausgangssprache, bedeutung, spracheInfo, useSprache } from './sprache'
+import { AbfrageSchalter, modi, richtungen, useAbfrage, type Lernmodus } from './Schalter'
+import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useSprache } from './sprache'
 import type { RichtungsWahl } from './lernen'
 import Sonne from './Sonne'
 import { Flamme } from './Symbole'
@@ -191,7 +191,12 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   function abbrechen() {
     if (
       erledigt === 0 ||
-      window.confirm('Lektion abbrechen? Der Fortschritt in dieser Lektion geht verloren.')
+      window.confirm(
+        tx(
+          'Lektion abbrechen? Der Fortschritt in dieser Lektion geht verloren.',
+          'Quit this lesson? Your progress in this lesson will be lost.',
+        ),
+      )
     )
       onEnde()
   }
@@ -210,7 +215,11 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   return (
     <main className={`lektion ${ausgang ? 'mit-blatt' : ''}`}>
       <div className="lektion-kopf">
-        <button className="schliessen" onClick={abbrechen} aria-label="Lektion abbrechen">
+        <button
+          className="schliessen"
+          onClick={abbrechen}
+          aria-label={tx('Lektion abbrechen', 'Quit lesson')}
+        >
           ✕
         </button>
         <div className="fortschritt-balken">
@@ -222,7 +231,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
-          {ortVon(einheit)} · {einheit.titel} · Lektion {lektion.nummer}
+          {ortVon(einheit)} · {einheitTitel(einheit)} · {tx('Lektion', 'Lesson')} {lektion.nummer}
         </p>
         {abfrage && (
           <button
@@ -233,7 +242,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
             }}
             aria-expanded={schalterOffen}
           >
-            {MODI.find((m) => m.wert === abfrage.modus)?.text} ·{' '}
+            {modi().find((m) => m.wert === abfrage.modus)?.text} ·{' '}
             {richtungen(sprache).find((r) => r.wert === abfrage.richtung)?.text} ▾
           </button>
         )}
@@ -300,7 +309,7 @@ function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
   return (
     <>
       <section className="aufgabe neu-wort">
-        <span className="marke neu">Neues Wort</span>
+        <span className="marke neu">{tx('Neues Wort', 'New word')}</span>
         <p className="gross hil">{wort.hil}</p>
         <p className="mittel">{bedeutung(wort, true)}</p>
         {ausgangssprache() === 'de' && <p className="en">{wort.en}</p>}
@@ -310,18 +319,23 @@ function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
             {wort.beispiel_en && <p className="en">{wort.beispiel_en}</p>}
           </div>
         )}
-        {wort.vertrauen === 'niedrig' && <span className="marke warnung">unsicher – ungeprüft</span>}
+        {wort.vertrauen === 'niedrig' && (
+          <span className="marke warnung">{tx('unsicher – ungeprüft', 'uncertain – unverified')}</span>
+        )}
       </section>
       <div className="lektion-fuss">
         <button className="haupt" onClick={onWeiter}>
-          Weiter
+          {tx('Weiter', 'Continue')}
         </button>
       </div>
     </>
   )
 }
 
-const frageText = (r: Richtung) => (r === 'hil-de' ? 'Was bedeutet das?' : 'Wie sagt man das auf Hiligaynon?')
+const frageText = (r: Richtung) =>
+  r === 'hil-de'
+    ? tx('Was bedeutet das?', 'What does this mean?')
+    : tx('Wie sagt man das auf Hiligaynon?', 'How do you say this in Hiligaynon?')
 const frageWort = (w: Wort, r: Richtung) => (r === 'hil-de' ? w.hil : bedeutung(w))
 const loesungText = (w: Wort, r: Richtung) => (r === 'hil-de' ? bedeutung(w) : w.hil)
 
@@ -412,7 +426,9 @@ function Aufdecken({
     <>
       <section className="aufgabe" onClick={() => setOffen(true)}>
         <p className="frage">
-          {richtung === 'hil-de' ? 'Weißt du, was das heißt?' : 'Weißt du es auf Hiligaynon?'}
+          {richtung === 'hil-de'
+            ? tx('Weißt du, was das heißt?', 'Do you know what this means?')
+            : tx('Weißt du es auf Hiligaynon?', 'Do you know it in Hiligaynon?')}
         </p>
         <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
         {offen ? (
@@ -421,22 +437,24 @@ function Aufdecken({
             {richtung === 'de-hil' && <p className="en">{wort.en}</p>}
           </div>
         ) : (
-          <p className="tipp-hinweis">Erst im Kopf beantworten, dann aufdecken.</p>
+          <p className="tipp-hinweis">
+            {tx('Erst im Kopf beantworten, dann aufdecken.', 'Answer in your head first, then reveal.')}
+          </p>
         )}
       </section>
       <div className="lektion-fuss">
         {offen ? (
           <div className="selbst-wahl">
             <button className="haupt zweit" onClick={() => bewerte('falsch')}>
-              Nicht gewusst
+              {tx('Nicht gewusst', 'Didn’t know')}
             </button>
             <button className="haupt" onClick={() => bewerte('richtig')}>
-              Gewusst
+              {tx('Gewusst', 'Knew it')}
             </button>
           </div>
         ) : (
           <button className="haupt" onClick={() => setOffen(true)}>
-            Aufdecken
+            {tx('Aufdecken', 'Reveal')}
           </button>
         )}
       </div>
@@ -466,7 +484,9 @@ function Tippen({
     <>
       <section className="aufgabe">
         <p className="frage">
-          {richtung === 'de-hil' ? 'Schreib auf Hiligaynon' : spracheInfo(ausgangssprache()).auf}
+          {richtung === 'de-hil'
+            ? tx('Schreib auf Hiligaynon', 'Write in Hiligaynon')
+            : spracheInfo(ausgangssprache()).auf}
         </p>
         <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
       </section>
@@ -477,7 +497,11 @@ function Tippen({
           value={eingabe}
           readOnly={gesperrt}
           onChange={(e) => setEingabe(e.target.value)}
-          placeholder={richtung === 'de-hil' ? 'Auf Hiligaynon …' : `${spracheInfo(ausgangssprache()).auf} …`}
+          placeholder={
+            richtung === 'de-hil'
+              ? tx('Auf Hiligaynon …', 'In Hiligaynon …')
+              : `${spracheInfo(ausgangssprache()).auf} …`
+          }
           autoCapitalize="off"
           autoCorrect="off"
           autoComplete="off"
@@ -486,7 +510,7 @@ function Tippen({
         />
         {!gesperrt && (
           <button type="submit" className="haupt" disabled={!eingabe.trim()}>
-            Prüfen
+            {tx('Prüfen', 'Check')}
           </button>
         )}
       </form>
@@ -538,7 +562,7 @@ function Paare({
   return (
     <>
       <section className="aufgabe">
-        <p className="frage">Finde die Paare</p>
+        <p className="frage">{tx('Finde die Paare', 'Match the pairs')}</p>
       </section>
       <div className="lektion-fuss">
         <div className="paare">
@@ -574,7 +598,10 @@ function Paare({
 
 // ---------- Rückmeldung & Abschluss ----------
 
-const LOB = ['Super!', 'Richtig!', 'Sehr gut!', 'Klasse!', 'Maayo gid!', 'Genau!']
+const lobListe = () =>
+  ausgangssprache() === 'en'
+    ? ['Great!', 'Correct!', 'Well done!', 'Nice!', 'Maayo gid!', 'Exactly!']
+    : ['Super!', 'Richtig!', 'Sehr gut!', 'Klasse!', 'Maayo gid!', 'Genau!']
 
 function Rueckmeldung({
   ausgang,
@@ -586,25 +613,34 @@ function Rueckmeldung({
   onWeiter: () => void
 }) {
   useEnter(onWeiter)
-  const lob = useMemo(() => LOB[Math.floor(Math.random() * LOB.length)], [])
+  const lob = useMemo(() => {
+    const l = lobListe()
+    return l[Math.floor(Math.random() * l.length)]
+  }, [])
   const titel =
-    ausgang.ergebnis === 'richtig' ? lob : ausgang.ergebnis === 'fast' ? 'Fast richtig!' : 'Nicht ganz.'
+    ausgang.ergebnis === 'richtig'
+      ? lob
+      : ausgang.ergebnis === 'fast'
+        ? tx('Fast richtig!', 'Almost!')
+        : tx('Nicht ganz.', 'Not quite.')
   return (
     <div className={`rueckmeldung-blatt ${ausgang.ergebnis}`}>
       <div className="blatt-text">
         <strong>{titel}</strong>
         {ausgang.ergebnis !== 'richtig' && ausgang.loesung && (
           <span>
-            Richtig: <b>{ausgang.loesung}</b>
+            {tx('Richtig', 'Correct')}: <b>{ausgang.loesung}</b>
           </span>
         )}
-        {ausgang.ergebnis === 'falsch' && <span className="klein">Kommt am Ende nochmal.</span>}
+        {ausgang.ergebnis === 'falsch' && (
+          <span className="klein">{tx('Kommt am Ende nochmal.', 'Coming up again at the end.')}</span>
+        )}
         {ausgang.ergebnis !== 'falsch' && serie >= 3 && (
-          <span className="klein">🔥 {serie} richtig in Folge!</span>
+          <span className="klein">{tx(`${serie} richtig in Folge!`, `${serie} in a row!`)}</span>
         )}
       </div>
       <button className="haupt" onClick={onWeiter}>
-        Weiter
+        {tx('Weiter', 'Continue')}
       </button>
     </div>
   )
@@ -682,26 +718,33 @@ function Abschluss({
         <Sonne className="abschluss-sonne" />
       )}
       <h1>
-        {stempel ? `${ortVon(stempel)} erreicht!` : fehler === 0 ? 'Fehlerfrei!' : 'Lektion geschafft!'}
+        {stempel
+          ? tx(`${ortVon(stempel)} erreicht!`, `You reached ${ortVon(stempel)}!`)
+          : fehler === 0
+            ? tx('Fehlerfrei!', 'Flawless!')
+            : tx('Lektion geschafft!', 'Lesson complete!')}
       </h1>
       <p className="abschluss-unter">
-        {stempel ? 'Neuer Stempel in deinem Heft · ' : ''}
+        {stempel ? tx('Neuer Stempel in deinem Heft · ', 'New stamp in your book · ') : ''}
         {neueWoerter.length > 0
-          ? `${neueWoerter.length} neue ${neueWoerter.length === 1 ? 'Wort' : 'Wörter'} gelernt`
-          : 'Wiederholt und gefestigt'}
+          ? tx(
+              `${anzahl(neueWoerter.length, 'neues Wort', 'neue Wörter', '', '')} gelernt`,
+              `${anzahl(neueWoerter.length, '', '', 'new word', 'new words')} learned`,
+            )
+          : tx('Wiederholt und gefestigt', 'Reviewed and reinforced')}
       </p>
 
       <div className="kacheln">
         <div className="kachel xp">
-          <span className="kachel-titel">Punkte</span>
+          <span className="kachel-titel">{tx('Punkte', 'Points')}</span>
           <span className="kachel-wert">+{angezeigtXp}</span>
         </div>
         <div className="kachel genau">
-          <span className="kachel-titel">Treffsicher</span>
+          <span className="kachel-titel">{tx('Treffsicher', 'Accuracy')}</span>
           <span className="kachel-wert">{genauigkeit} %</span>
         </div>
         <div className={`kachel serie ${serieNeu ? 'leuchtet' : ''}`}>
-          <span className="kachel-titel">Serie</span>
+          <span className="kachel-titel">{tx('Serie', 'Streak')}</span>
           <span className="kachel-wert">
             <Flamme /> {nachher.serie}
           </span>
@@ -710,14 +753,19 @@ function Abschluss({
 
       {serieNeu && (
         <p className="jubel">
-          {nachher.serie === 1 ? 'Deine Serie beginnt heute!' : `${nachher.serie} Tage in Folge – weiter so!`}
+          {nachher.serie === 1
+            ? tx('Deine Serie beginnt heute!', 'Your streak starts today!')
+            : tx(
+                `${nachher.serie} Tage in Folge – weiter so!`,
+                `${nachher.serie} days in a row – keep it up!`,
+              )}
         </p>
       )}
-      {zielNeu && <p className="jubel">🎉 Tagesziel erreicht!</p>}
+      {zielNeu && <p className="jubel">{tx('Tagesziel erreicht!', 'Daily goal reached!')}</p>}
 
       <div className="tagesziel">
         <div className="tagesziel-text">
-          <span>Tagesziel</span>
+          <span>{tx('Tagesziel', 'Daily goal')}</span>
           <span>
             {Math.min(nachher.xpHeute, nachher.tagesziel)} / {nachher.tagesziel} XP
           </span>
@@ -738,7 +786,7 @@ function Abschluss({
       )}
 
       <button className="haupt abschluss-weiter" onClick={onWeiter}>
-        Weiter
+        {tx('Weiter', 'Continue')}
       </button>
     </main>
   )

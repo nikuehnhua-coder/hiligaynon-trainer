@@ -1,3 +1,4 @@
+import { anzahl, tx } from './sprache'
 import { DefaultScheduler, Rating, State, type Grade } from 'ts-fsrs'
 import { db, karteId, wiederholungId, type Karte, type Richtung } from './db'
 import { alleWoerter, type Wort } from './vokabeln'
@@ -179,21 +180,21 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
   navigator.storage?.persist?.().catch(() => {})
 }
 
-export const BEWERTUNGEN: { wert: Grade; text: string; klasse: string }[] = [
-  { wert: Rating.Again, text: 'Nochmal', klasse: 'nochmal' },
-  { wert: Rating.Hard, text: 'Schwer', klasse: 'schwer' },
-  { wert: Rating.Good, text: 'Gut', klasse: 'gut' },
-  { wert: Rating.Easy, text: 'Leicht', klasse: 'leicht' },
+export const bewertungen = (): { wert: Grade; text: string; klasse: string }[] => [
+  { wert: Rating.Again, text: tx('Nochmal', 'Again'), klasse: 'nochmal' },
+  { wert: Rating.Hard, text: tx('Schwer', 'Hard'), klasse: 'schwer' },
+  { wert: Rating.Good, text: tx('Gut', 'Good'), klasse: 'gut' },
+  { wert: Rating.Easy, text: tx('Leicht', 'Easy'), klasse: 'leicht' },
 ]
 
 export function abstandText(ms: number): string {
   const min = ms / 60000
-  if (min < 1) return '< 1 Min.'
-  if (min < 60) return `${Math.round(min)} Min.`
+  if (min < 1) return tx('< 1 Min.', '< 1 min')
+  if (min < 60) return `${Math.round(min)} ${tx('Min.', 'min')}`
   const std = min / 60
-  if (std < 24) return `${Math.round(std)} Std.`
+  if (std < 24) return `${Math.round(std)} ${tx('Std.', 'h')}`
   const tage = std / 24
-  if (tage < 30) return `${Math.round(tage)} ${Math.round(tage) === 1 ? 'Tag' : 'Tage'}`
-  if (tage < 365) return `${Math.round(tage / 30)} Mon.`
-  return `${(tage / 365).toFixed(1).replace('.', ',')} J.`
+  if (tage < 30) return anzahl(Math.round(tage), 'Tag', 'Tage', 'day', 'days')
+  if (tage < 365) return `${Math.round(tage / 30)} ${tx('Mon.', 'mo')}`
+  return tx(`${(tage / 365).toFixed(1).replace('.', ',')} J.`, `${(tage / 365).toFixed(1)} yr`)
 }

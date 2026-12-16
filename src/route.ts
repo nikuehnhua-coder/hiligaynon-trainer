@@ -4,7 +4,7 @@ import { pfad, type Einheit } from './lernpfad'
 
 export interface Linie {
   name: string
-  anreise?: string // Hinweis beim Umsteigen, z. B. Fähre
+  anreise?: { de: string; en: string } // Hinweis beim Umsteigen, z. B. Fähre
   orte: string[]
 }
 
@@ -33,7 +33,7 @@ export const LINIEN: Record<number, Linie> = {
   },
   3: {
     name: 'Negros Occidental',
-    anreise: 'Mit der Fähre nach Bacolod',
+    anreise: { de: 'Mit der Fähre nach Bacolod', en: 'By ferry to Bacolod' },
     orte: [
       'Bacolod',
       'Talisay',
@@ -55,7 +55,7 @@ export const LINIEN: Record<number, Linie> = {
   },
   5: {
     name: 'Soccsksargen',
-    anreise: 'Mit dem Flieger nach Mindanao',
+    anreise: { de: 'Mit dem Flieger nach Mindanao', en: 'By plane to Mindanao' },
     orte: ['Koronadal', 'General Santos', 'Tacurong', 'Isulan', 'Polomolok', 'Tupi', 'Banga', 'Surallah'],
   },
 }

@@ -1,3 +1,4 @@
+import { tx } from './sprache'
 import {
   db,
   wiederholungId,
@@ -80,10 +81,12 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
       DATUMSFELDER.has(schluessel) && typeof wert === 'string' ? new Date(wert) : wert,
     )
   } catch {
-    throw new Error('Die Datei ist keine gültige Sicherung.')
+    throw new Error(tx('Die Datei ist keine gültige Sicherung.', 'This file is not a valid backup.'))
   }
   if (inhalt?.app !== 'hiligaynon-trainer' || !Array.isArray(inhalt.karten)) {
-    throw new Error('Das ist keine Sicherung vom Hiligaynon-Trainer.')
+    throw new Error(
+      tx('Das ist keine Sicherung vom Hiligaynon-Trainer.', 'This is not a Hiligaynon Trainer backup.'),
+    )
   }
 
   const ergebnis: LadeErgebnis = { kartenNeu: 0, kartenAktualisiert: 0, wiederholungenNeu: 0 }

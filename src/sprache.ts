@@ -1,5 +1,5 @@
-// Ausgangssprache: von welcher Sprache aus gelernt wird (Deutsch oder Englisch).
-// Die App-Texte bleiben deutsch; es ändern sich die Bedeutungen der Wörter in Fragen, Antworten und Wörterbuch.
+// Sprache der App: Deutsch oder Englisch. Sie bestimmt alle Texte der Oberfläche und zugleich,
+// von welcher Sprache aus Hiligaynon gelernt wird (Bedeutungen in Fragen, Antworten, Wörterbuch).
 import { useLiveQuery } from 'dexie-react-hooks'
 import { holeEinstellung, setzeEinstellung } from './db'
 import type { Wort } from './vokabeln'
@@ -15,11 +15,24 @@ export const spracheInfo = (s: Sprache) => SPRACHEN.find((x) => x.wert === s)!
 let aktuell: Sprache = 'de'
 holeEinstellung<Sprache>('sprache', 'de').then((s) => (aktuell = s))
 
+/** Text in der App-Sprache: tx('Weiter', 'Continue'). */
+export const tx = (de: string, en: string) => (aktuell === 'en' ? en : de)
+
 export const ausgangssprache = () => aktuell
 
 export async function spracheSetzen(s: Sprache) {
   aktuell = s
   await setzeEinstellung('sprache', s)
+}
+
+/** Sprache, sobald sie aus der Datenbank geladen ist (vorher undefined). */
+export function useSpracheGeladen(): Sprache | undefined {
+  const s = useLiveQuery(() => holeEinstellung<Sprache>('sprache', 'de'))
+  if (s) {
+    aktuell = s
+    document.documentElement.lang = s
+  }
+  return s
 }
 
 /** Aktuelle Ausgangssprache; Komponenten zeichnen sich beim Umstellen neu. */
@@ -46,3 +59,76 @@ export function bedeutung(w: Wort, lang = false, s: Sprache = aktuell): string {
   if (s === 'en') return lang ? w.en.replace(/\.$/, '') : kurzEn(w.en)
   return w.de
 }
+
+// Namen der Themen und Stufen (die Daten verwenden die deutschen Namen als Schlüssel)
+const THEMEN_EN: Record<string, string> = {
+  Begrüßung: 'Greetings',
+  Grundwörter: 'Basics',
+  Zahlen: 'Numbers',
+  Essen: 'Food',
+  Markt: 'Market',
+  Wege: 'Getting around',
+  Zeit: 'Time',
+  Familie: 'Family',
+  Wetter: 'Weather',
+  Gefühle: 'Feelings',
+  Verben: 'Verbs',
+  Körper: 'Body',
+  Zuhause: 'Home',
+  Tiere: 'Animals',
+  Natur: 'Nature',
+  Eigenschaften: 'Describing things',
+  Gespräche: 'Conversation',
+  Arbeit: 'Work',
+  Gesellschaft: 'Society',
+  Kultur: 'Culture',
+}
+export const themaName = (thema: string) => (aktuell === 'en' ? (THEMEN_EN[thema] ?? thema) : thema)
+
+/** Titel einer Einheit („Essen 2“) in der App-Sprache. */
+export const einheitTitel = (e: { thema: string; titel: string }) =>
+  e.titel.replace(e.thema, themaName(e.thema))
+
+const STUFEN_EN: Record<number, string> = {
+  1: 'Survival',
+  2: 'Everyday life',
+  3: 'Conversations',
+  4: 'Advanced',
+  5: 'Advanced II',
+}
+const STUFEN_DE: Record<number, string> = {
+  1: 'Überleben',
+  2: 'Alltag',
+  3: 'Gespräche',
+  4: 'Fortgeschritten',
+  5: 'Fortgeschritten II',
+}
+export const stufeName = (n: number) => (aktuell === 'en' ? STUFEN_EN[n] : STUFEN_DE[n]) ?? ''
+
+const WORTARTEN_EN: Record<string, string> = {
+  Ausdruck: 'phrase',
+  Adjektiv: 'adjective',
+  Interjektion: 'interjection',
+  Adverb: 'adverb',
+  Zahlwort: 'numeral',
+  Substantiv: 'noun',
+  Verb: 'verb',
+  Fragewort: 'question word',
+  Pronomen: 'pronoun',
+  Demonstrativ: 'demonstrative',
+  Konjunktion: 'conjunction',
+  Partikel: 'particle',
+}
+export const wortartName = (w: string) => (aktuell === 'en' ? (WORTARTEN_EN[w] ?? w) : w)
+
+/** Einzahl/Mehrzahl in der App-Sprache: anzahl(3, 'Wort', 'Wörter', 'word', 'words') → „3 Wörter“. */
+export const anzahl = (n: number, de1: string, deN: string, en1: string, enN: string) =>
+  `${n} ${aktuell === 'en' ? (n === 1 ? en1 : enN) : n === 1 ? de1 : deN}`
+
+const NUTZUNG_EN: Record<string, string> = {
+  alltag: 'everyday',
+  formell: 'formal',
+  veraltet: 'archaic',
+  ersetzt: 'replaced',
+}
+export const nutzungName = (n: string) => (aktuell === 'en' ? (NUTZUNG_EN[n] ?? n) : n)

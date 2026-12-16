@@ -416,6 +416,15 @@ function JeepneyFahrt({
       el.addEventListener('animationend', () => el.remove())
     }
 
+    // „Bewegung reduzieren“: Jeepney steht gleich am Ziel, keine Fahrt
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const z = setze(l1)
+      const y = strecke.getBoundingClientRect().top + window.scrollY + z.y
+      window.scrollTo({ top: Math.max(0, y - window.innerHeight / 2) })
+      const t = window.setTimeout(() => ankunft.current(), 600)
+      return () => window.clearTimeout(t)
+    }
+
     let q = setze(l0)
     // Ausschnitt so legen, dass Start und Ziel zu sehen sind
     const oben = strecke.getBoundingClientRect().top + window.scrollY

@@ -235,7 +235,7 @@ const ICONS: Record<string, ReactNode> = {
   ),
   Zuhause: (
     <>
-      <path d="M10 35V27M28 35V27M19 35v-7" stroke={F.holzS} strokeWidth="2" />
+      <path d="M9.5 35V27M28.5 35V27M19 35v-7M33.5 32v-7" stroke={F.holzS} strokeWidth="2" />
       <path d="M8 18h22v10H8z" fill="#d8b77d" />
       <path d="M30 18l5-3v10l-5 3z" fill="#b9955c" />
       <path d="M8 22h22M8 25h22" stroke="#b9955c" strokeWidth="0.7" />

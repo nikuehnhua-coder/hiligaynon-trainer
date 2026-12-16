@@ -11,6 +11,7 @@ import { ThemenIcon } from './ThemenIcons'
 import { AbfrageSchalter } from './Schalter'
 import Sonne from './Sonne'
 import { wortNachId } from './vokabeln'
+import { motor } from './klang'
 
 type Zustand = 'fertig' | 'aktuell' | 'gesperrt'
 
@@ -328,8 +329,14 @@ function JeepneyFahrt({
     let raf = 0
     const spaeter = (ms: number, f: () => void) => zeiten.push(window.setTimeout(f, ms))
 
+    let sound: ReturnType<typeof motor> = null
     // 1. Motor anlassen: Ruckeln und dicke Wolken
-    spaeter(700, () => auto.classList.add('startet'))
+    spaeter(700, () => {
+      auto.classList.add('startet')
+      sound = motor()
+      sound?.anlassen()
+    })
+    spaeter(1500, () => sound?.hupe())
     ;[900, 1150, 1400, 1650].forEach((t) => spaeter(t, () => puff(q, true)))
 
     // 2. Anfahren: Schnauze hebt sich, dann gemütlich die Straße entlang (Kamera fährt mit)
@@ -338,6 +345,7 @@ function JeepneyFahrt({
       auto.classList.add('anfahren')
       spaeter(900, () => auto.classList.remove('anfahren'))
       const dauer = Math.min(6500, 2600 + (l1 - l0) * 11)
+      sound?.fahren(dauer / 1000)
       const start = performance.now()
       let letzterPuff = 0
       const schritt = (jetzt: number) => {
@@ -355,6 +363,8 @@ function JeepneyFahrt({
         else {
           // 3. Bremsen, nach vorne nicken, „Para!“ rufen
           auto.classList.add('angekommen')
+          sound?.bremsen()
+          spaeter(1300, () => sound?.stopp())
           spaeter(1900, () => ankunft.current())
         }
       }
@@ -363,6 +373,11 @@ function JeepneyFahrt({
     return () => {
       cancelAnimationFrame(raf)
       zeiten.forEach(clearTimeout)
+      try {
+        sound?.stopp()
+      } catch {
+        /* schon aus */
+      }
       strecke.querySelectorAll('.abgas').forEach((el) => el.remove())
     }
   }, [von, nach])

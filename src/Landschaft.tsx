@@ -2,19 +2,55 @@
 // Stil wie der Jeepney: flache Flächen, mintfarbene Fenster, dunkle Zierleisten, gelb-weinrote
 // Streifen. Gebäude bekommen eine schattige Seitenfläche (halb 2D, halb 3D), alles steht auf
 // einem kleinen Sockel wie ein Diorama.
-import type { CSSProperties, ReactNode } from 'react'
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
+
+const FORMEN = new Set(['path', 'rect', 'circle', 'ellipse'])
+
+/** Rundet alle Ecken etwas ab wie beim Jeepney: gefüllte Formen bekommen eine feine Kontur in
+ *  ihrer eigenen Farbe mit runden Ecken. Eigene Bausteine werden dafür direkt ausgewertet. */
+function weich(knoten: ReactNode): ReactNode {
+  return Children.map(knoten, (k) => {
+    if (!isValidElement(k)) return k
+    const el = k as ReactElement<Record<string, unknown>>
+    if (typeof el.type === 'function') return weich((el.type as (p: unknown) => ReactNode)(el.props))
+    const p = el.props
+    const neu: Record<string, unknown> = {}
+    if (
+      typeof el.type === 'string' &&
+      FORMEN.has(el.type) &&
+      typeof p.fill === 'string' &&
+      p.fill !== 'none' &&
+      p.stroke === undefined &&
+      p.opacity === undefined
+    ) {
+      neu.stroke = p.fill
+      neu.strokeWidth = 0.9
+      neu.strokeLinejoin = 'round'
+    }
+    if (p.children !== undefined && el.type !== 'clipPath' && el.type !== 'text')
+      neu.children = weich(p.children as ReactNode)
+    return Object.keys(neu).length ? cloneElement(el, neu) : el
+  })
+}
 
 export const F = {
   wand: '#fbf6ea',
-  wandS: '#e0d4ba',
+  wandS: '#e7dcc5',
   stein: '#ecdfc4',
-  steinS: '#c8b48d',
+  steinS: '#d2c09c',
   ocker: '#e3c182',
-  ockerS: '#c19a57',
+  ockerS: '#cda766',
   dach: '#9b2f3a',
-  dachS: '#74212b',
+  dachS: '#7f2833',
   teal: '#1b7a7f',
-  tealS: '#125a5e',
+  tealS: '#15676b',
   trim: '#0b3d40',
   glas: '#d7eeee',
   gelb: '#dfae3d',
@@ -28,7 +64,7 @@ export const F = {
   blatt: '#5f8a5e',
   blattS: '#44694a',
   holz: '#8a5a3b',
-  holzS: '#664029',
+  holzS: '#6f4a33',
   wasser: '#93c2c2',
   wasserS: '#6c9fa1',
   sand: '#efe2c4',
@@ -153,6 +189,34 @@ const Kreuz = ({ x, y }: { x: number; y: number }) => (
   <path d={`M${x} ${y}v6M${x - 2} ${y + 2}h4`} stroke={F.trim} strokeWidth="1.3" strokeLinecap="round" />
 )
 
+/** Ein Palmwedel, nach rechts zeigend; `seite` spiegelt, `w` hebt ihn an. */
+function Wedel({ seite, w, l, f, s }: { seite: number; w: number; l: number; f: string; s: string }) {
+  return (
+    <g transform={`scale(${seite} 1) rotate(${-w})`}>
+      <path
+        d={`M0 0C${l * 0.3} ${-l * 0.3} ${l * 0.72} ${-l * 0.26} ${l} ${l * 0.14}C${l * 0.68} ${-l * 0.02} ${l * 0.32} ${l * 0.06} 0 2.2Z`}
+        fill={f}
+      />
+      <path
+        d={`M0 1.2C${l * 0.3} ${-l * 0.14} ${l * 0.7} ${-l * 0.1} ${l} ${l * 0.14}`}
+        stroke={s}
+        strokeWidth="0.8"
+        fill="none"
+        strokeLinecap="round"
+      />
+      {[0.32, 0.5, 0.68, 0.84].map((k) => (
+        <path
+          key={k}
+          d={`M${l * k} ${-l * 0.1 + l * 0.12 * k * k}l${l * 0.05} ${l * 0.12}`}
+          stroke={s}
+          strokeWidth="0.7"
+          strokeLinecap="round"
+        />
+      ))}
+    </g>
+  )
+}
+
 function Palme({
   x,
   y,
@@ -167,27 +231,143 @@ function Palme({
   neig?: number
 }) {
   const kx = neig * 0.7
+  const punkt = (u: number) => ({
+    x: 2 * (1 - u) * u * neig + u * u * kx,
+    y: 2 * (1 - u) * u * (-h / 2) + u * u * -h,
+  })
+  const hell = '#7aa374'
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="0.6" rx="4" ry="1.2" fill={F.grasS} />
       <path
-        d={`M-1.8 0Q${neig} ${-h / 2} ${kx - 1.1} ${-h}h2.2Q${neig + 2.6} ${-h / 2} 1.8 0z`}
+        d={`M-2 0Q${neig - 0.4} ${-h / 2} ${kx - 1.2} ${-h}h2.4Q${neig + 2.8} ${-h / 2} 2 0z`}
         fill={F.holz}
       />
       <path
-        d={`M0.6 0Q${neig + 2} ${-h / 2} ${kx + 1.1} ${-h}`}
-        stroke={F.holzS}
-        strokeWidth="1.2"
-        fill="none"
+        d={`M0.4 0Q${neig + 1.4} ${-h / 2} ${kx + 0.2} ${-h}h1Q${neig + 2.8} ${-h / 2} 2 0z`}
+        fill={F.holzS}
       />
+      {[0.12, 0.26, 0.4, 0.54, 0.68, 0.82].map((u) => {
+        const q = punkt(u)
+        return (
+          <path
+            key={u}
+            d={`M${q.x - 1.8} ${q.y}q1.9 1.1 3.9 0`}
+            stroke="#5c3b28"
+            strokeWidth="0.7"
+            fill="none"
+            strokeLinecap="round"
+          />
+        )
+      })}
       <g transform={`translate(${kx} ${-h})`}>
-        <path d="M0 0C-5-7-13-6-17 1C-11-2-6-1 0 1Z" fill={F.blattS} />
-        <path d="M0 0C5-7 13-6 17 1C11-2 6-1 0 1Z" fill={F.blattS} />
-        <path d="M0 0C-7-3-13 1-15 8C-10 3-5 2 0 1Z" fill={F.blatt} />
-        <path d="M0 0C7-3 13 1 15 8C10 3 5 2 0 1Z" fill={F.blatt} />
-        <path d="M0 0C-2-6 2-11 6-12C3-8 2-4 0 0Z" fill={F.blatt} />
-        <circle cx="-1.6" cy="2" r="1.8" fill={F.holzS} />
-        <circle cx="1.4" cy="2.4" r="1.8" fill={F.holz} />
+        <Wedel seite={1} w={40} l={13} f={F.blattS} s="#36573c" />
+        <Wedel seite={-1} w={40} l={13} f={F.blattS} s="#36573c" />
+        <Wedel seite={1} w={78} l={11} f={F.blattS} s="#36573c" />
+        <Wedel seite={1} w={8} l={17} f={F.blatt} s={F.blattS} />
+        <Wedel seite={-1} w={8} l={17} f={F.blatt} s={F.blattS} />
+        <circle cx="-1.8" cy="2.2" r="1.9" fill={F.holzS} />
+        <circle cx="1.6" cy="2.6" r="1.9" fill={F.holz} />
+        <circle cx="0" cy="3.8" r="1.7" fill={F.holzS} />
+        <Wedel seite={1} w={-28} l={14} f={hell} s={F.blatt} />
+        <Wedel seite={-1} w={-28} l={14} f={hell} s={F.blatt} />
+        <Wedel seite={-1} w={70} l={11} f={F.blatt} s={F.blattS} />
       </g>
+    </g>
+  )
+}
+
+/** Nipa-Hütte auf Stelzen, die wirklich auf dem Boden stehen (auch hinten rechts). */
+function NipaHuette({
+  x,
+  boden,
+  b = 18,
+  h = 9,
+  t = 6,
+  stelze = 9,
+}: {
+  x: number
+  boden: number
+  b?: number
+  h?: number
+  t?: number
+  stelze?: number
+}) {
+  const dy = t * TIEFE
+  const fl = boden - stelze
+  const y = fl - h
+  const r = h + 2
+  const wand = '#dcbf86'
+  const wandS = '#c2a067'
+  const dach = '#c9a160'
+  const dachS = '#a8843f'
+  return (
+    <g>
+      <ellipse
+        cx={x + b / 2 + t / 2}
+        cy={boden - dy / 2}
+        rx={b / 2 + t}
+        ry={dy / 2 + 1.4}
+        fill="#000"
+        opacity="0.08"
+      />
+      {/* hintere Stelze */}
+      <rect x={x + b + t - 2.6} y={fl - dy} width="1.8" height={stelze} rx="0.6" fill={F.holzS} />
+      {[x + 0.4, x + b / 2 - 1, x + b - 2.4].map((sx) => (
+        <rect key={sx} x={sx} y={fl} width="2" height={stelze} rx="0.6" fill={F.holz} />
+      ))}
+      <Quader x={x - 1} y={fl - 1.6} b={b + 2} h={2} t={t} f={F.holz} s={F.holzS} o="#a77653" />
+      <Quader x={x} y={y} b={b} h={h - 1.6} t={t} f={wand} s={wandS} />
+      {Array.from({ length: Math.floor(b / 2.4) }, (_, i) => (
+        <path key={i} d={`M${x + 1.6 + i * 2.4} ${y + 0.5}v${h - 2.6}`} stroke="#c9a96f" strokeWidth="0.55" />
+      ))}
+      {[0.3, 0.6].map((k) => (
+        <path
+          key={k}
+          d={`M${x + b + t * k} ${y - dy * k + 0.5}v${h - 2.6}`}
+          stroke="#ad8c55"
+          strokeWidth="0.55"
+        />
+      ))}
+      <rect x={x + 2.5} y={y + 2} width={b * 0.24} height={h - 3.6} rx="0.4" fill={F.holzS} />
+      <rect x={x + b * 0.56} y={y + 2} width={b * 0.28} height={h * 0.38} rx="0.4" fill={F.holzS} />
+      <path d={`M${x + b * 0.54} ${y + 2.2 + h * 0.38}h${b * 0.32}`} stroke={F.holz} strokeWidth="0.9" />
+      <Giebel x={x} y={y} b={b} r={r} t={t} f={dach} s={dachS} />
+      {[0.3, 0.55, 0.78].map((k) => {
+        const halb = (b / 2 + 2) * (1 - k)
+        return (
+          <path
+            key={k}
+            d={`M${x + b / 2 - halb + 0.6} ${y - r * k}h${2 * halb - 1.2}`}
+            stroke="#b08a4c"
+            strokeWidth="0.7"
+            strokeDasharray="1.6 1.2"
+          />
+        )
+      })}
+      {[0.25, 0.5, 0.75].map((u) => {
+        const vx = x + b + 2 - u * (b / 2 + 2) // entlang der Dachkante
+        const vy = y - u * r
+        return (
+          <path
+            key={u}
+            d={`M${vx} ${vy}l${t} ${-dy}`}
+            stroke="#8f6d33"
+            strokeWidth="0.6"
+            strokeLinecap="round"
+          />
+        )
+      })}
+      <path d={`M${x + 0.8} ${y}h${b - 1.6}`} stroke="#b08a4c" strokeWidth="1.2" strokeLinecap="round" />
+      {/* Leiter */}
+      <path
+        d={`M${x + b * 0.18} ${fl + 0.4}l-3 ${stelze - 0.4}M${x + b * 0.18 + 3} ${fl + 0.4}l-3 ${stelze - 0.4}`}
+        stroke={F.holz}
+        strokeWidth="0.9"
+      />
+      {[0.3, 0.6].map((k) => (
+        <path key={k} d={`M${x + b * 0.18 - 3 * k} ${fl + stelze * k}h3`} stroke={F.holz} strokeWidth="0.8" />
+      ))}
     </g>
   )
 }
@@ -234,7 +414,8 @@ function Schale({
       </clipPath>
       <path d={koerper} fill={F.wand} />
       <g clipPath={`url(#${id})`}>
-        <rect x={cx + r * 0.35} y={cy} width={r} height={h + 2} fill={F.wandS} opacity="0.7" />
+        <rect x={cx - r} y={cy} width={2 * r} height={h + 2} fill={F.wandS} />
+        <ellipse cx={cx - r * 0.2} cy={cy - h * 0.06} rx={r * 0.9} ry={h * 0.98} fill={F.wand} />
         <rect x={cx - r} y={cy + h * 0.32} width={2 * r} height={r * 0.1} fill={F.teal} />
         <rect x={cx - r} y={cy + h * 0.32 + r * 0.13} width={2 * r} height={r * 0.05} fill={F.dach} />
       </g>
@@ -474,10 +655,7 @@ const WAHRZEICHEN: Record<string, { name: string; bild: ReactNode }> = {
           }),
         )}
         {/* Nipa-Hütte auf Stelzen */}
-        <path d="M44 46V36M60 46V36M50 46V37" stroke={F.holzS} strokeWidth="1.6" />
-        <Quader x={42} y={27} b={18} h={9} t={6} f="#d8b77d" s="#b9955c" />
-        <rect x="48" y="29" width="6" height="7" fill={F.holzS} />
-        <Giebel x={42} y={27} b={18} r={10} t={6} f="#c9a160" s="#a6823f" />
+        <NipaHuette x={42} boden={56} b={18} h={10} t={6} stelze={9} />
         <Palme x={20} y={46} h={30} />
       </>
     ),
@@ -857,7 +1035,7 @@ export function Wahrzeichen({
   return (
     <figure className={`wahrzeichen ${className}`} style={style}>
       <svg viewBox="0 0 80 64" aria-hidden="true">
-        {w.bild}
+        {weich(w.bild)}
       </svg>
       <figcaption>{w.name}</figcaption>
     </figure>
@@ -879,14 +1057,14 @@ const DEKO: ReactNode[] = [
   // Palmen
   <>
     <KleinerSockel />
-    <Palme x={26} y={44} h={34} />
+    <Palme x={24} y={44} h={34} />
     <Palme x={42} y={44} h={24} s={0.85} neig={-3} />
   </>,
   // Sari-sari-Laden
   <>
     <KleinerSockel breit={26} />
     <Quader x={12} y={22} b={34} h={22} t={8} f={F.wand} s={F.wandS} />
-    <path d="M48 22l7-4-3-7-4 0z" fill={F.tealS} />
+    <path d="M48 22l8-4.4-4-11-8 4.4z" fill={F.tealS} />
     <path d="M10 22h38l-4-11H14z" fill={F.teal} />
     <Streifen x={10} y={22} b={38} />
     <rect x="16" y="26" width="26" height="9" fill={F.trim} />
@@ -911,8 +1089,12 @@ const DEKO: ReactNode[] = [
     <rect x="13" y="24" width="10" height="6" rx="1" fill={F.glas} />
     <rect x="10" y="32" width="24" height="1.6" fill={F.gelb} />
     <rect x="10" y="34.1" width="24" height="0.9" fill={F.dach} />
-    <path d="M37 34h12l4-7h-6" stroke={F.trim} strokeWidth="2" fill="none" strokeLinejoin="round" />
-    <path d="M38 31h10v4H38z" fill={F.dach} />
+    <path d="M50 40L46.6 25" stroke={F.trim} strokeWidth="2" strokeLinecap="round" />
+    <path d="M44.4 25.4l4.6-1.2" stroke={F.trim} strokeWidth="1.8" strokeLinecap="round" />
+    <path d="M36 35.5h12.4l1.6-4.6c-3-1.4-8-1.6-12.4-0.4z" fill={F.dach} />
+    <path d="M44 35.5h4.4l1.6-4.6c-1.6-0.6-3.6-0.9-5.4-1z" fill={F.dachS} />
+    <rect x="35.4" y="29.4" width="6.4" height="2" rx="1" fill={F.trim} />
+    <circle cx="48.8" cy="28.6" r="1.6" fill={F.gelb} />
     {[16, 50].map((cx) => (
       <g key={cx}>
         <circle cx={cx} cy="40" r="5" fill={F.trim} />
@@ -922,89 +1104,184 @@ const DEKO: ReactNode[] = [
   </>,
   // Bananenstaude
   <>
-    <KleinerSockel breit={16} />
-    <path d="M30.5 44V20h3v24z" fill="#9db36a" />
-    <path d="M32 44V20h1.5v24z" fill="#86a058" />
-    <path d="M32 22q-14-6-20 6q10-6 20-2z" fill={F.blatt} />
-    <path d="M32 22q14-8 22 2q-10-4-22 2z" fill={F.blattS} />
-    <path d="M32 24q-6-14 4-20q-2 10-2 18z" fill={F.blatt} />
-    <path d="M32 30q12-2 16 10q-8-8-16-6z" fill={F.blattS} />
-    <path d="M30 26q2 6 0 10q-3-2-3-6z" fill={F.gelb} />
-    <path d="M30 26q2 6 0 10q-1-5 0-10z" fill={F.gelbS} />
-    <circle cx="29" cy="37.5" r="1.8" fill={F.dach} />
+    <KleinerSockel breit={17} />
+    <path d="M29.6 44V19h4.8v25z" fill="#93ab62" />
+    <path d="M32.4 44V19h2v25z" fill="#7d9852" />
+    <path d="M30 26h4M30 32h4M30 38h4" stroke="#7d9852" strokeWidth="0.7" />
+    {/* hintere Blätter */}
+    <path d="M32 21C24 12 13 13 8 19C15 18 24 19 32 23Z" fill={F.blattS} />
+    <path d="M32 21C24 12 13 13 8 19" stroke="#36573c" strokeWidth="0.7" fill="none" />
+    <path d="M14 15.4l1.4 3M20 14.4l0.6 3.4" stroke="#36573c" strokeWidth="0.6" />
+    <path d="M33 20C38 6 48 5 53 9C46 10 38 14 33 22Z" fill={F.blattS} />
+    {/* vordere Blätter */}
+    <path d="M33 23C42 15 54 17 58 25C50 22 41 23 33 26Z" fill={F.blatt} />
+    <path d="M33 24.4C42 18 52 19 58 25" stroke="#8fb487" strokeWidth="0.8" fill="none" />
+    <path d="M44 19.6l-0.6 3.4M51 20.4l-1.6 3" stroke={F.blattS} strokeWidth="0.7" />
+    <path d="M31 25C25 21 15 25 12 33C19 28 25 28 31 29Z" fill={F.blatt} />
+    <path d="M31 26.4C24 24 16 27 12 33" stroke="#8fb487" strokeWidth="0.8" fill="none" />
+    <path d="M33 21C33 10 38 4 43 3C40 9 37 15 34 23Z" fill="#7aa374" />
+    <path d="M33.6 21C34 11 38 6 43 3" stroke={F.blatt} strokeWidth="0.7" fill="none" />
+    {/* Bananenstaude mit Blüte */}
+    <path d="M30 27q3 1 3 6q-1 5-4 6q-3-3-2-8q1-3 3-4z" fill={F.gelb} />
+    <path d="M30 27q3 1 3 6q-1 5-4 6q2-4 1-12z" fill={F.gelbS} />
+    <path d="M28.4 30q1 1 3 0.4M28 34q1.4 1 3.6 0.2" stroke={F.gelbS} strokeWidth="0.6" fill="none" />
+    <path d="M28.6 40.4q-1.6 1.6-1 4.2q2.4-0.6 2.6-3z" fill={F.dach} />
   </>,
   // Wasserbüffel mit Reiher
   <>
-    <KleinerSockel breit={24} />
-    <path d="M14 26q2-5 10-5h16q8 0 8 8v6H16q-4 0-4-6z" fill="#77716a" />
-    <path d="M14 30q2 5 6 5h28v-4q-10 3-34-1z" fill="#615c56" />
-    <path d="M18 35v8M24 35v8M38 35v8M44 35v8" stroke="#56514c" strokeWidth="3" strokeLinecap="round" />
-    <path d="M47 24q7-2 9 4q-2 7-9 5z" fill="#77716a" />
+    <KleinerSockel breit={25} />
+    <ellipse cx="32" cy="43.4" rx="18" ry="2" fill="#000" opacity="0.08" />
+    {/* hintere Beine */}
+    <rect x="20.5" y="33" width="3.4" height="10" rx="1.5" fill="#57524c" />
+    <rect x="40.5" y="33" width="3.4" height="10" rx="1.5" fill="#57524c" />
+    {/* Schwanz */}
+    <path d="M13.6 27q-2.6 5-1.4 10" stroke="#6b665f" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+    <ellipse cx="12.4" cy="37.4" rx="1.1" ry="1.8" fill="#4d4944" />
+    {/* Körper */}
     <path
-      d="M49 24q-4-6 2-8M54 24q6-4 4-9"
-      stroke={F.stein}
-      strokeWidth="2"
+      d="M14 28C14 21 19 18 26 18H37C43 18 47 20 48 25V32C48 35 46 36 43 36H19C16 36 14 34 14 31Z"
+      fill="#7d776f"
+    />
+    <path
+      d="M14 30C17 33 24 34 33 33.6C40 33.4 45 32 48 29V32C48 35 46 36 43 36H19C16 36 14 34 14 31Z"
+      fill="#67625b"
+    />
+    <path
+      d="M18 20.6C21 18.8 25 18.4 30 18.6"
+      stroke="#958e84"
+      strokeWidth="1.6"
       fill="none"
       strokeLinecap="round"
     />
-    <circle cx="52.5" cy="28" r="0.9" fill={F.wand} />
-    <path d="M12 27q-3 4-1 9" stroke="#77716a" strokeWidth="1.4" fill="none" />
-    <path d="M28 21q-1-4 2-5q3 0 3 3z" fill={F.wand} />
-    <path d="M33 18l3-1" stroke={F.gelb} strokeWidth="1" />
-    <path d="M29 21v2M31 21v2" stroke={F.gelbS} strokeWidth="0.7" />
+    <path d="M22 25q4 2 8 0M34 24.4q3 1.6 6 0" stroke="#6b665f" strokeWidth="0.7" fill="none" />
+    {/* vordere Beine mit Hufen */}
+    <rect x="17" y="33" width="3.6" height="10.4" rx="1.6" fill="#6f6a63" />
+    <rect x="37" y="33" width="3.6" height="10.4" rx="1.6" fill="#6f6a63" />
+    <rect x="17" y="41.6" width="3.6" height="1.8" rx="0.8" fill={F.trim} />
+    <rect x="37" y="41.6" width="3.6" height="1.8" rx="0.8" fill={F.trim} />
+    <rect x="20.5" y="41.6" width="3.4" height="1.8" rx="0.8" fill={F.trim} />
+    <rect x="40.5" y="41.6" width="3.4" height="1.8" rx="0.8" fill={F.trim} />
+    {/* Kopf */}
+    <path
+      d="M45 24C49 22 54 23.6 55.6 27.6C57 31.6 55 35 51.6 35C48.4 35 46 32.6 45.6 29.4Z"
+      fill="#7d776f"
+    />
+    <path d="M51 34.6C54 35 56.6 32.6 55.6 28.6C55 31.6 53 33.6 50 33.8Z" fill="#67625b" />
+    <ellipse cx="53.6" cy="32.4" rx="2.6" ry="2" fill="#5a554f" />
+    <circle cx="53" cy="32.2" r="0.45" fill={F.trim} />
+    <circle cx="54.6" cy="32.4" r="0.45" fill={F.trim} />
+    <ellipse cx="46.6" cy="25.4" rx="2.4" ry="1.2" fill="#67625b" transform="rotate(-20 46.6 25.4)" />
+    <circle cx="51" cy="27" r="0.9" fill={F.trim} />
+    <circle cx="51.3" cy="26.7" r="0.3" fill={F.wand} />
+    {/* Hörner */}
+    <path d="M48.6 23.4C44 21.6 41.6 17.6 43.4 13.6C44.4 17 47 19.6 51.4 21.6Z" fill={F.stein} />
+    <path d="M48.6 23.4C45 21.8 43 19 43.4 13.6C44 17.6 46.4 20.6 50.4 22.4Z" fill={F.steinS} />
+    <path d="M52.4 22C56 20 57 16.4 55.4 13C55.2 16.6 53.6 19 50.6 20.6Z" fill={F.steinS} />
+    {/* Reiher auf dem Rücken */}
+    <path
+      d="M27 18.4C26 15.6 27.6 13 30.4 13.2C32.6 13.4 33.6 15.4 32.6 17.6C31.6 19 29 19.4 27 18.4Z"
+      fill={F.wand}
+    />
+    <path d="M27 18.4C29 19.2 31.4 18.8 32.6 17.6C31 18 29 18 27.6 17.2Z" fill={F.wandS} />
+    <path
+      d="M31.6 13.6C32 11.6 33 10.6 34.4 10.6"
+      stroke={F.wand}
+      strokeWidth="1.4"
+      fill="none"
+      strokeLinecap="round"
+    />
+    <path d="M34.4 10.4l2.8 0.6-2.8 0.6z" fill={F.gelb} />
+    <circle cx="34.2" cy="10.6" r="0.35" fill={F.trim} />
   </>,
   // Nipa-Hütte
   <>
-    <KleinerSockel breit={24} />
-    <path d="M17 44V31M43 44V31M30 44V32" stroke={F.holzS} strokeWidth="1.8" />
-    <Quader x={14} y={22} b={26} h={10} t={7} f="#d8b77d" s="#b9955c" />
-    <path d="M14 26h26M14 29h26" stroke="#b9955c" strokeWidth="0.7" />
-    <rect x="23" y="24" width="8" height="8" fill={F.holzS} />
-    <Giebel x={14} y={22} b={26} r={13} t={7} f="#c9a160" s="#a6823f" />
-    <path d="M36 44l6-9" stroke={F.holz} strokeWidth="1.4" />
+    <KleinerSockel breit={25} />
+    <NipaHuette x={14} boden={44.5} b={24} h={11} t={7} stelze={9} />
   </>,
   // Mangobaum
   <>
     <KleinerSockel breit={18} />
-    <path d="M30.5 44V28h3v16z" fill={F.holz} />
-    <path d="M32 33l-6-5M32 31l6-5" stroke={F.holz} strokeWidth="2.4" strokeLinecap="round" />
-    <circle cx="22" cy="21" r="10" fill={F.blatt} />
-    <circle cx="43" cy="21" r="10" fill={F.blattS} />
-    <circle cx="32" cy="14" r="11" fill={F.blatt} />
-    <circle cx="35" cy="24" r="9" fill={F.blattS} />
+    <ellipse cx="32" cy="43.4" rx="12" ry="2" fill="#000" opacity="0.08" />
+    <path d="M30 44C30.6 38 30.6 33 29.6 28H34.4C33.4 33 33.4 38 34 44Z" fill={F.holz} />
+    <path d="M32.4 44C32.8 38 32.8 33 32.4 28H34.4C33.4 33 33.4 38 34 44Z" fill={F.holzS} />
+    <path d="M31 32l-6-5.4M33 30.6l6-5" stroke={F.holz} strokeWidth="2.2" strokeLinecap="round" />
+    {/* Laubkrone in drei Tönen */}
+    <circle cx="20.5" cy="22" r="9.5" fill={F.blattS} />
+    <circle cx="43.5" cy="22" r="9.5" fill="#3f6444" />
+    <circle cx="36" cy="25.6" r="8.6" fill="#3f6444" />
+    <circle cx="31" cy="14.6" r="11" fill={F.blatt} />
+    <circle cx="24" cy="25" r="7.6" fill={F.blatt} />
+    <circle cx="27" cy="10.6" r="5.4" fill="#79a274" />
+    <circle cx="18.6" cy="18.6" r="4" fill="#79a274" />
     {[
-      [22, 25],
-      [38, 16],
-      [45, 26],
-      [28, 11],
+      [22, 13],
+      [35, 9],
+      [40, 17],
+      [27, 20],
+      [16, 24],
+      [33, 21],
+      [45, 25],
     ].map(([x, y]) => (
-      <ellipse key={x} cx={x} cy={y} rx="2" ry="2.8" fill={F.gelb} />
+      <path
+        key={`${x}-${y}`}
+        d={`M${x} ${y}q1.4-1.4 2.8 0`}
+        stroke="#36573c"
+        strokeWidth="0.7"
+        fill="none"
+        strokeLinecap="round"
+      />
+    ))}
+    {[
+      [22, 27],
+      [39, 18],
+      [45, 27.4],
+      [29, 23],
+    ].map(([x, y]) => (
+      <g key={`${x}-${y}`}>
+        <path d={`M${x} ${y - 3.4}v1`} stroke={F.blattS} strokeWidth="0.6" />
+        <ellipse cx={x} cy={y} rx="2.1" ry="2.9" fill={F.gelb} />
+        <path d={`M${x + 0.6} ${y - 2.6}a2.1 2.9 0 0 1 0 5.6a1.2 2.9 0 0 0 0-5.6z`} fill={F.gelbS} />
+        <circle cx={x - 0.7} cy={y - 1.1} r="0.55" fill="#f1d78f" />
+      </g>
     ))}
   </>,
   // Bougainvillea
   <>
     <KleinerSockel breit={20} />
-    <path d="M14 44q0-20 18-22q18 2 18 22z" fill={F.blatt} />
-    <path d="M32 22q18 2 18 22H38q2-14-6-22z" fill={F.blattS} />
+    <ellipse cx="32" cy="43.4" rx="15" ry="2" fill="#000" opacity="0.08" />
+    <path d="M14 44C14 31 21 22 32 21C43 22 50 31 50 44Z" fill={F.blattS} />
+    <path d="M16 44C16 33 22 25 31 24C39 25 44 32 44 44Z" fill={F.blatt} />
+    <path d="M20 33C21 28 25 25 29 24.6C26 27 23 30 22 34Z" fill="#79a274" />
     {[
-      [20, 34],
-      [26, 28],
-      [34, 26],
-      [41, 30],
-      [45, 38],
-      [30, 36],
-      [38, 40],
-      [22, 41],
-    ].map(([x, y], i) => (
-      <circle key={i} cx={x} cy={y} r="3" fill={i % 3 === 0 ? F.dach : F.rose} />
-    ))}
+      [19, 37],
+      [24, 30],
+      [31, 26.4],
+      [39, 28.6],
+      [45, 36],
+      [28, 35],
+      [37, 38.6],
+      [23, 41],
+      [42, 31],
+      [33, 31.4],
+    ].map(([x, y], i) => {
+      const f = i % 3 === 0 ? F.dach : F.rose
+      return (
+        <g key={i}>
+          <circle cx={x - 1.3} cy={y + 0.6} r="1.8" fill={f} />
+          <circle cx={x + 1.3} cy={y + 0.6} r="1.8" fill={f} />
+          <circle cx={x} cy={y - 1} r="1.8" fill={f} />
+          <circle cx={x - 0.4} cy={y - 1.3} r="0.6" fill="#e6b1bd" />
+          <circle cx={x} cy={y + 0.2} r="0.45" fill={F.wand} />
+        </g>
+      )
+    })}
   </>,
 ]
 
 export function Deko({ nummer, style }: { nummer: number; style?: CSSProperties }) {
   return (
     <svg className="deko" viewBox="0 0 64 48" aria-hidden="true" style={style}>
-      {DEKO[nummer % DEKO.length]}
+      {weich(DEKO[nummer % DEKO.length])}
     </svg>
   )
 }

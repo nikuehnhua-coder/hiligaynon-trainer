@@ -705,6 +705,36 @@ const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: React
       </>
     ),
   },
+  Janiuay: {
+    name: ['Alter Friedhof', 'Old cemetery'],
+    bild: (
+      <>
+        <Sockel art="stein" breit={32} />
+        {/* breite Treppe */}
+        {[0, 1, 2, 3].map((i) => (
+          <rect
+            key={i}
+            x={24 + i * 2}
+            y={53 - i * 3}
+            width={32 - i * 4}
+            height="3"
+            fill={i % 2 ? F.steinS : F.stein}
+          />
+        ))}
+        {/* Tor mit Spitzbögen */}
+        <Quader x={20} y={22} b={40} h={22} t={6} f={F.stein} s={F.steinS} />
+        <path d="M20 22l20-10 20 10z" fill={F.steinS} />
+        <path d="M33 44V33q7-10 14 0v11z" fill={F.trim} />
+        <path d="M23 40v-6q3-5 6 0v6zM51 40v-6q3-5 6 0v6z" fill="#cdbd98" />
+        <path d="M20 26h40" stroke={F.steinS} strokeWidth="1" />
+        <Kreuz x={40} y={4} />
+        {/* Zinnen */}
+        {[21, 28, 49, 56].map((x) => (
+          <rect key={x} x={x} y="18" width="3" height="4" fill={F.stein} />
+        ))}
+      </>
+    ),
+  },
   Passi: {
     name: ['Zuckerrohr', 'Sugarcane'],
     bild: (
@@ -1017,6 +1047,74 @@ const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: React
         <rect x="58" y="16" width="8" height="2.4" fill={F.dach} />
         <rect x="58" y="19" width="8" height="1.2" fill={F.gelb} />
         <Rauch x={64} y={8} />
+      </>
+    ),
+  },
+  Cadiz: {
+    name: ['Fischerhafen', 'Fishing port'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={33} />
+        {/* Steg */}
+        <path d="M14 50h40l4-3H18z" fill={F.holz} />
+        <path d="M14 50h40v2.4H14z" fill={F.holzS} />
+        {[18, 30, 42, 52].map((x) => (
+          <rect key={x} x={x} y="52" width="2" height="5" fill={F.holzS} />
+        ))}
+        {/* Fischkisten */}
+        <Quader x={20} y={41} b={10} h={7} t={4} f={F.terra} s={F.terraS} />
+        <Quader x={32} y={43} b={9} h={5} t={4} f={F.blau} s={F.blauS} />
+        <path d="M21.5 41q2-2.4 4 0q-2 2.4-4 0zM26 40.6q2-2.4 4 0q-2 2.4-4 0z" fill="#c9d5d6" />
+        {/* Laterne */}
+        <path d="M50 47V24" stroke={F.trim} strokeWidth="1.4" />
+        <path d="M50 24h4" stroke={F.trim} strokeWidth="1.2" />
+        <rect x="52.4" y="25" width="3.2" height="4.6" rx="0.8" fill={F.gelb} />
+        {/* Boot am Steg */}
+        <path d="M58 54q8 3 17-3l-3 0q-6 2-14 1z" fill={F.wand} />
+        <path d="M58 54q8 3 17-3" stroke={F.teal} strokeWidth="1.4" fill="none" />
+        <path d="M66 51V40l6 9z" fill={F.wandS} />
+      </>
+    ),
+  },
+  Sagay: {
+    name: 'Carbin Reef',
+    bild: (
+      <>
+        <Sockel art="wasser" breit={34} />
+        {/* Sandbank mitten im Meer */}
+        <ellipse cx="38" cy="52" rx="20" ry="4.2" fill={F.sandS} />
+        <ellipse cx="38" cy="51" rx="19" ry="3.6" fill={F.sand} />
+        <ellipse cx="38" cy="54" rx="26" ry="5" fill="none" stroke="#b7dcd9" strokeWidth="1.2" />
+        {/* Hütte auf Stelzen */}
+        <path d="M44 50v-8M54 50v-8" stroke={F.holzS} strokeWidth="1.4" />
+        <path d="M42 42h14l-7-7z" fill={F.ockerS} />
+        <path d="M42 42h7v-7z" fill={F.ocker} />
+        {/* Wegweiser */}
+        <path d="M27 50V36" stroke={F.holz} strokeWidth="1.6" />
+        <path d="M27 37h10l2 2-2 2H27z" fill={F.wand} stroke={F.holzS} strokeWidth="0.6" />
+        {/* Seestern */}
+        <path
+          d="M34 50.5l1 -2 1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4z"
+          fill={F.terra}
+          transform="translate(-2 -1)"
+        />
+      </>
+    ),
+  },
+  Sipalay: {
+    name: ['Abendsonne', 'Sunset'],
+    bild: (
+      <>
+        <Sockel art="sand" breit={32} />
+        {/* Sonne hinter dem Meer */}
+        <clipPath id="sipalay-sonne">
+          <rect x="0" y="0" width="80" height="47" />
+        </clipPath>
+        <circle cx="42" cy="47" r="15" fill={F.gelb} opacity="0.85" clipPath="url(#sipalay-sonne)" />
+        <path d="M14 47h52" stroke={F.wasserS} strokeWidth="2.2" />
+        <path d="M22 50h36" stroke={F.wasser} strokeWidth="1.6" />
+        <path d="M30 44h24M33 41h18" stroke="#f3d890" strokeWidth="0.9" />
+        <Palme x={18} y={55} h={30} s={0.9} neig={6} />
       </>
     ),
   },

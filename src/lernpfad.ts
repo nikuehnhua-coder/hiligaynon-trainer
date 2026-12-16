@@ -21,37 +21,9 @@ export interface Einheit {
   stufe: number
   thema: string
   titel: string // z. B. „Essen 2“
-  symbol: string
   farbe: string // Themenfarbe für Haltestelle, Lektion und Stempel
   lektionen: Lektion[] // bei Grammatik-Halten leer
   grammatik?: Grammatik // gesetzt, wenn der Halt ein Grammatik-Halt ist
-}
-
-const SYMBOLE: Record<string, string> = {
-  Begrüßung: '👋',
-  Grundwörter: '🧩',
-  Zahlen: '🔢',
-  Essen: '🍚',
-  Markt: '🛒',
-  Wege: '🧭',
-  Zeit: '⏰',
-  Familie: '👨‍👩‍👧',
-  Wetter: '🌦️',
-  Gefühle: '💛',
-  Verben: '🏃',
-  Körper: '💪',
-  Zuhause: '🏠',
-  Tiere: '🐓',
-  Natur: '🌴',
-  Eigenschaften: '🎨',
-  Gespräche: '💬',
-  Arbeit: '💼',
-  Gesellschaft: '🏛️',
-  Kultur: '🎭',
-  Schule: '✏️',
-  Gesundheit: '💊',
-  Freizeit: '🪁',
-  Reisen: '🧳',
 }
 
 // Farben im Stil bemalter Jeepneys – kräftig, aber nicht grell
@@ -131,7 +103,6 @@ function baue(): Einheit[] {
         stufe,
         thema,
         titel: gruppen.length > 1 ? `${thema} ${i + 1}` : thema,
-        symbol: SYMBOLE[thema] ?? '✨',
         farbe: THEMENFARBE[thema] ?? FARBEN.petrol,
         lektionen: g.map((w, j) => ({ id: `${stufe}-${thema}-${i + 1}-${j + 1}`, nummer: 0, woerter: w })),
       }))
@@ -152,7 +123,6 @@ function baue(): Einheit[] {
         stufe,
         thema: 'Grammatik',
         titel: g.titel.de,
-        symbol: '📘',
         farbe: FARBEN.salbei,
         lektionen: [],
         grammatik: g,

@@ -5,14 +5,30 @@ import { klang } from './klang'
 import { lektionsWoerterSpeichern } from './lernen'
 import { einheitVon, type Lektion as LektionT } from './lernpfad'
 import { auswahl, pruefe, type Ergebnis } from './pruefen'
+import { AbfrageSchalter, MODI, RICHTUNGEN, useAbfrage, type Lernmodus } from './Schalter'
+import type { RichtungsWahl } from './lernen'
 import Sonne from './Sonne'
 import { alleWoerter, type Wort } from './vokabeln'
 
-type Aufgabe =
-  | { art: 'neu'; wort: Wort }
-  | { art: 'auswahl'; wort: Wort; richtung: Richtung }
-  | { art: 'tippen'; wort: Wort; richtung: Richtung }
-  | { art: 'paare'; woerter: Wort[] }
+/** Eine Abfrage legt nur fest, *wann* ein Wort drankommt. Wie (Auswahl/Tippen/Aufdecken) und in welcher
+ *  Richtung, entscheidet die Einstellung erst beim Anzeigen – so wirkt ein Umschalten sofort. */
+interface Abfrage {
+  art: 'abfrage'
+  wort: Wort
+  phase: 'erst' | 'schluss' // erst = gleich nach dem Kennenlernen, schluss = Abschlussrunde
+  vorschlag: 'auswahl' | 'tippen' // was „Gemischt“ an dieser Stelle zeigt
+}
+
+type Aufgabe = { art: 'neu'; wort: Wort } | Abfrage | { art: 'paare'; woerter: Wort[] }
+
+type Wirksam = { art: 'auswahl' | 'tippen' | 'aufdecken'; richtung: Richtung }
+
+function wirksam(a: Abfrage, modus: Lernmodus, wahl: RichtungsWahl): Wirksam {
+  const richtung: Richtung = wahl === 'beide' ? (a.phase === 'erst' ? 'hil-de' : 'de-hil') : wahl
+  return { art: modus === 'gemischt' ? a.vorschlag : modus, richtung }
+}
+
+const HAELFTE = 7 // größere Lektionen werden in Hälften kennengelernt
 
 const mischen = <T,>(a: T[]) =>
   a
@@ -20,22 +36,29 @@ const mischen = <T,>(a: T[]) =>
     .sort((p, q) => p[0] - q[0])
     .map((p) => p[1])
 
-/** Ablauf einer Lektion: neue Wörter paarweise vorstellen und sofort abfragen, dann Paare finden,
- *  zum Schluss jedes Wort noch einmal in Gegenrichtung (abwechselnd Auswahl und Eintippen). */
+/** Ablauf einer Lektion: die Wörter in Hälften (je bis zu 7) kennenlernen – neue paarweise vorstellen und
+ *  sofort abfragen, dann Paare finden. Zum Schluss jedes Wort noch einmal (andere Richtung, wenn „Beide“). */
 function planen(woerter: Wort[], neu: Set<string>): Aufgabe[] {
   const plan: Aufgabe[] = []
-  const neue = woerter.filter((w) => neu.has(w.id))
-  for (let i = 0; i < neue.length; i += 2) {
-    const gruppe = neue.slice(i, i + 2)
-    gruppe.forEach((wort) => plan.push({ art: 'neu', wort }))
-    mischen(gruppe).forEach((wort) => plan.push({ art: 'auswahl', wort, richtung: 'hil-de' }))
+  const haelften = Math.max(1, Math.ceil(woerter.length / HAELFTE))
+  const groesse = Math.ceil(woerter.length / haelften)
+  for (let h = 0; h < haelften; h++) {
+    const teil = woerter.slice(h * groesse, (h + 1) * groesse)
+    const neue = teil.filter((w) => neu.has(w.id))
+    for (let i = 0; i < neue.length; i += 2) {
+      const gruppe = neue.slice(i, i + 2)
+      gruppe.forEach((wort) => plan.push({ art: 'neu', wort }))
+      mischen(gruppe).forEach((wort) =>
+        plan.push({ art: 'abfrage', wort, phase: 'erst', vorschlag: 'auswahl' }),
+      )
+    }
+    mischen(teil.filter((w) => !neu.has(w.id))).forEach((wort) =>
+      plan.push({ art: 'abfrage', wort, phase: 'erst', vorschlag: 'auswahl' }),
+    )
+    if (teil.length >= 3) plan.push({ art: 'paare', woerter: mischen(teil).slice(0, 6) })
   }
-  mischen(woerter.filter((w) => !neu.has(w.id))).forEach((wort) =>
-    plan.push({ art: 'auswahl', wort, richtung: 'hil-de' }),
-  )
-  if (woerter.length >= 3) plan.push({ art: 'paare', woerter: mischen(woerter).slice(0, 5) })
   mischen(woerter).forEach((wort, i) =>
-    plan.push({ art: i % 2 === 0 ? 'auswahl' : 'tippen', wort, richtung: 'de-hil' }),
+    plan.push({ art: 'abfrage', wort, phase: 'schluss', vorschlag: i % 2 === 0 ? 'auswahl' : 'tippen' }),
   )
   return plan
 }
@@ -47,6 +70,8 @@ interface Ausgang {
 
 export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
   const einheit = einheitVon(lektion)
+  const abfrage = useAbfrage()
+  const [schalterOffen, setSchalterOffen] = useState(false)
   const [neu, setNeu] = useState<Set<string> | null>(null)
   const [schlange, setSchlange] = useState<Aufgabe[]>([])
   const [erledigt, setErledigt] = useState(0)
@@ -70,13 +95,19 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   }, [lektion])
 
   const aufgabe = schlange[0]
+  const wie = aufgabe?.art === 'abfrage' && abfrage ? wirksam(aufgabe, abfrage.modus, abfrage.richtung) : null
+
+  // Paare gibt es nur im gemischten Modus – sonst überspringen
+  useEffect(() => {
+    if (aufgabe?.art === 'paare' && abfrage && abfrage.modus !== 'gemischt')
+      setSchlange(([, ...rest]) => rest)
+  }, [aufgabe, abfrage])
   const fertig = neu !== null && schlange.length === 0
 
   const fehlerZahl = [...fehler.values()].reduce((a, b) => a + b, 0)
   const fortschritt = erledigt / Math.max(1, erledigt + schlange.length)
 
-  const beantwortet = useCallback((ergebnis: Ergebnis, loesung?: string, wortId?: string) => {
-    setAusgang({ ergebnis, loesung })
+  const zaehlen = useCallback((ergebnis: Ergebnis, wortId?: string) => {
     setAufgabenGesamt((n) => n + 1)
     if (ergebnis === 'falsch') {
       klang.falsch()
@@ -89,16 +120,35 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
     }
   }, [])
 
-  const weiter = useCallback(() => {
+  const beantwortet = useCallback(
+    (ergebnis: Ergebnis, loesung?: string, wortId?: string) => {
+      zaehlen(ergebnis, wortId)
+      setAusgang({ ergebnis, loesung })
+    },
+    [zaehlen],
+  )
+
+  const naechste = useCallback((falsch: boolean) => {
     setSchlange(([erste, ...rest]) => {
       // Falsch beantwortete Aufgaben kommen am Ende der Lektion noch einmal
-      if (ausgang?.ergebnis === 'falsch' && erste && erste.art !== 'paare') return [...rest, erste]
+      if (falsch && erste && erste.art !== 'paare') return [...rest, erste]
       return rest
     })
-    if (ausgang?.ergebnis !== 'falsch') setErledigt((n) => n + 1)
+    if (!falsch) setErledigt((n) => n + 1)
     setSchritt((n) => n + 1)
     setAusgang(null)
-  }, [ausgang])
+  }, [])
+
+  const weiter = useCallback(() => naechste(ausgang?.ergebnis === 'falsch'), [naechste, ausgang])
+
+  // Aufdecken: man bewertet sich selbst, es geht ohne Rückmeldungsblatt direkt weiter
+  const selbstBewertet = useCallback(
+    (ergebnis: Ergebnis, wortId: string) => {
+      zaehlen(ergebnis, wortId)
+      naechste(ergebnis === 'falsch')
+    },
+    [zaehlen, naechste],
+  )
 
   // Lektion fertig → speichern und feiern
   useEffect(() => {
@@ -148,16 +198,38 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
         </div>
         <span className={`kombo ${serie >= 3 ? 'an' : ''}`}>🔥 {serie}</span>
       </div>
-      <p className="lektion-titel">
-        {einheit.symbol} {einheit.titel} · Lektion {lektion.nummer}
-      </p>
+      <div className="lektion-zeile">
+        <p className="lektion-titel">
+          {einheit.symbol} {einheit.titel} · Lektion {lektion.nummer}
+        </p>
+        {abfrage && (
+          <button
+            className={`modus-chip ${schalterOffen ? 'offen' : ''}`}
+            onClick={(e) => {
+              e.currentTarget.blur()
+              setSchalterOffen((o) => !o)
+            }}
+            aria-expanded={schalterOffen}
+          >
+            {MODI.find((m) => m.wert === abfrage.modus)?.text} ·{' '}
+            {RICHTUNGEN.find((r) => r.wert === abfrage.richtung)?.text} ▾
+          </button>
+        )}
+      </div>
+      {schalterOffen && (
+        <div className="lektion-schalter">
+          <AbfrageSchalter gesperrt={ausgang !== null} />
+        </div>
+      )}
 
-      {aufgabe && (
+      {aufgabe && abfrage && !(aufgabe.art === 'paare' && abfrage.modus !== 'gemischt') && (
         <AufgabeAnsicht
-          key={schritt}
+          key={`${schritt}|${wie?.art}|${wie?.richtung}`}
           aufgabe={aufgabe}
+          wie={wie}
           gesperrt={ausgang !== null}
           onAntwort={beantwortet}
+          onSelbst={selbstBewertet}
           onWeiter={weiter}
         />
       )}
@@ -171,26 +243,31 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
 
 function AufgabeAnsicht({
   aufgabe,
+  wie,
   gesperrt,
   onAntwort,
+  onSelbst,
   onWeiter,
 }: {
   aufgabe: Aufgabe
+  wie: Wirksam | null
   gesperrt: boolean
   onAntwort: (e: Ergebnis, loesung?: string, wortId?: string) => void
+  onSelbst: (e: Ergebnis, wortId: string) => void
   onWeiter: () => void
 }) {
   switch (aufgabe.art) {
     case 'neu':
       return <NeuesWort wort={aufgabe.wort} onWeiter={onWeiter} />
-    case 'auswahl':
-      return (
-        <Auswahl wort={aufgabe.wort} richtung={aufgabe.richtung} gesperrt={gesperrt} onAntwort={onAntwort} />
-      )
-    case 'tippen':
-      return (
-        <Tippen wort={aufgabe.wort} richtung={aufgabe.richtung} gesperrt={gesperrt} onAntwort={onAntwort} />
-      )
+    case 'abfrage':
+      if (!wie) return null
+      if (wie.art === 'aufdecken')
+        return <Aufdecken wort={aufgabe.wort} richtung={wie.richtung} onSelbst={onSelbst} />
+      if (wie.art === 'tippen')
+        return (
+          <Tippen wort={aufgabe.wort} richtung={wie.richtung} gesperrt={gesperrt} onAntwort={onAntwort} />
+        )
+      return <Auswahl wort={aufgabe.wort} richtung={wie.richtung} gesperrt={gesperrt} onAntwort={onAntwort} />
     case 'paare':
       return <Paare woerter={aufgabe.woerter} gesperrt={gesperrt} onAntwort={onAntwort} />
   }
@@ -286,6 +363,60 @@ function Auswahl({
             )
           })}
         </div>
+      </div>
+    </>
+  )
+}
+
+function Aufdecken({
+  wort,
+  richtung,
+  onSelbst,
+}: {
+  wort: Wort
+  richtung: Richtung
+  onSelbst: (e: Ergebnis, wortId: string) => void
+}) {
+  const [offen, setOffen] = useState(false)
+  const bewerte = useCallback(
+    (e: Ergebnis) => {
+      if (e === 'richtig') klang.richtig()
+      onSelbst(e, wort.id)
+    },
+    [onSelbst, wort.id],
+  )
+  useEnter(useCallback(() => (offen ? bewerte('richtig') : setOffen(true)), [offen, bewerte]))
+  return (
+    <>
+      <section className="aufgabe" onClick={() => setOffen(true)}>
+        <p className="frage">
+          {richtung === 'hil-de' ? 'Weißt du, was das heißt?' : 'Weißt du es auf Hiligaynon?'}
+        </p>
+        <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+        {offen ? (
+          <div className="aufgedeckt">
+            <p className={`mittel ${richtung === 'de-hil' ? 'hil' : ''}`}>{loesungText(wort, richtung)}</p>
+            {richtung === 'de-hil' && <p className="en">{wort.en}</p>}
+          </div>
+        ) : (
+          <p className="tipp-hinweis">Erst im Kopf beantworten, dann aufdecken.</p>
+        )}
+      </section>
+      <div className="lektion-fuss">
+        {offen ? (
+          <div className="selbst-wahl">
+            <button className="haupt zweit" onClick={() => bewerte('falsch')}>
+              Nicht gewusst
+            </button>
+            <button className="haupt" onClick={() => bewerte('richtig')}>
+              Gewusst
+            </button>
+          </div>
+        ) : (
+          <button className="haupt" onClick={() => setOffen(true)}>
+            Aufdecken
+          </button>
+        )}
       </div>
     </>
   )

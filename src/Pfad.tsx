@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './db'
 import { belohnungsStand, xpFuerLektion } from './belohnung'
 import { alleLektionen, einheitVon, lektionGeschafft, pfad, STUFEN, type Lektion } from './lernpfad'
+import { AbfrageSchalter } from './Schalter'
 import Sonne from './Sonne'
 import { wortNachId } from './vokabeln'
 
@@ -222,9 +223,10 @@ function LektionsBlatt({
           <p className="hinweis">
             {zustand === 'gesperrt'
               ? 'Diese Lektion liegt weiter vorne im Pfad. Du kannst sie trotzdem schon machen, wenn du die Wörter vielleicht schon kennst.'
-              : 'Du lernst die Wörter kennen und übst sie gleich: auswählen, Paare finden, eintippen.'}
+              : 'Du lernst die Wörter kennen und übst sie gleich. Wie abgefragt wird, stellst du hier ein – auch mitten in der Lektion.'}
           </p>
         )}
+        <AbfrageSchalter />
         <button className="haupt" onClick={onStart}>
           {zustand === 'fertig' ? 'Nochmal üben' : zustand === 'gesperrt' ? 'Trotzdem starten' : "Los geht's"}{' '}
           <span className="xp-hinweis">bis +{xpFuerLektion(0)} XP</span>

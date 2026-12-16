@@ -1,38 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { Rating, type Grade } from 'ts-fsrs'
-import { holeEinstellung, setzeEinstellung } from './db'
 import {
   BEWERTUNGEN,
-  STANDARD_RICHTUNG,
+  type RichtungsWahl,
   abstandText,
   bewerten,
   naechsteKarte,
   vorschau,
   type Lernkarte,
-  type RichtungsWahl,
   type Vorschau,
 } from './lernen'
 import { auswahl, pruefe, type Pruefung } from './pruefen'
+import { AbfrageSchalter, useAbfrage } from './Schalter'
 import { alleWoerter, type Wort } from './vokabeln'
 
-export type Lernmodus = 'aufdecken' | 'auswahl' | 'tippen'
-
-const MODI: { wert: Lernmodus; text: string }[] = [
-  { wert: 'aufdecken', text: 'Aufdecken' },
-  { wert: 'auswahl', text: 'Auswahl' },
-  { wert: 'tippen', text: 'Tippen' },
-]
-
-const RICHTUNGEN: { wert: RichtungsWahl; text: string }[] = [
-  { wert: 'beide', text: 'Beide' },
-  { wert: 'hil-de', text: 'Hil → De' },
-  { wert: 'de-hil', text: 'De → Hil' },
-]
-
 export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
-  const modus = useLiveQuery(() => holeEinstellung<Lernmodus>('lernmodus', 'aufdecken'))
-  const wahl = useLiveQuery(() => holeEinstellung<RichtungsWahl>('richtung', STANDARD_RICHTUNG))
+  const abfrage = useAbfrage()
+  const wahl = abfrage?.richtung
 
   const [karte, setKarte] = useState<Lernkarte | null | undefined>(undefined)
   const [aufgedeckt, setAufgedeckt] = useState(false)
@@ -56,6 +40,13 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
   useEffect(() => {
     if (wahl) laden(wahl)
   }, [wahl, laden])
+
+  // „Gemischt“: pro Karte zufällig Auswahl oder Eintippen
+  const modus = useMemo(
+    () => (abfrage?.modus === 'gemischt' ? (Math.random() < 0.5 ? 'auswahl' : 'tippen') : abfrage?.modus),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [karte, abfrage?.modus],
+  )
 
   // Bei neuer Karte oder anderem Modus: Antwort zurücksetzen
   useEffect(() => {
@@ -136,10 +127,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         <span className="leiste-titel">Wiederholen</span>
         <span className="geschafft">{geschafft} geschafft</span>
       </div>
-      <div className="schalter">
-        <Segmente werte={MODI} aktiv={modus} onWahl={(m) => setzeEinstellung('lernmodus', m)} />
-        <Segmente werte={RICHTUNGEN} aktiv={wahl} onWahl={(r) => setzeEinstellung('richtung', r)} />
-      </div>
+      <AbfrageSchalter />
     </>
   )
 
@@ -151,7 +139,9 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
           <p className="ende-gross">Salamat!</p>
           <p>
             {geschafft > 0 ? `${geschafft} Karten geschafft. ` : ''}
-            {wahl === 'beide' ? 'Alles wiederholt – weiter geht es im Lernpfad.' : 'In dieser Richtung ist gerade nichts fällig.'}
+            {wahl === 'beide'
+              ? 'Alles wiederholt – weiter geht es im Lernpfad.'
+              : 'In dieser Richtung ist gerade nichts fällig.'}
           </p>
           <button className="haupt" onClick={onEnde}>
             Zurück
@@ -268,35 +258,6 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         )}
       </div>
     </main>
-  )
-}
-
-function Segmente<T extends string>({
-  werte,
-  aktiv,
-  onWahl,
-}: {
-  werte: { wert: T; text: string }[]
-  aktiv: T
-  onWahl: (w: T) => void
-}) {
-  return (
-    <div className="segmente" role="radiogroup">
-      {werte.map((w) => (
-        <button
-          key={w.wert}
-          role="radio"
-          aria-checked={w.wert === aktiv}
-          className={w.wert === aktiv ? 'aktiv' : ''}
-          onClick={(e) => {
-            e.currentTarget.blur() // sonst lösen Leertaste/Enter später wieder diesen Knopf aus
-            onWahl(w.wert)
-          }}
-        >
-          {w.text}
-        </button>
-      ))}
-    </div>
   )
 }
 

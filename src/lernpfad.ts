@@ -1,11 +1,11 @@
 // Der Lernpfad wird automatisch aus den Vokabeldaten gebaut – neue Wörter landen von selbst
 // in der passenden Einheit, ohne Codeänderung.
 //
-// Aufbau: Stufe → Thema → Lektionen mit 4–7 Wörtern. Große Themen werden in mehrere Einheiten
+// Aufbau: Stufe → Thema → Lektionen mit bis zu 14 Wörtern. Große Themen werden in mehrere Einheiten
 // (höchstens 4 Lektionen) geteilt, und innerhalb einer Stufe wechseln sich die Themen ab.
 import { alleWoerter, type Wort } from './vokabeln'
 
-const MAX_WOERTER = 7
+const MAX_WOERTER = 14
 const MAX_LEKTIONEN = 4
 
 export interface Lektion {
@@ -36,6 +36,15 @@ const SYMBOLE: Record<string, string> = {
   Wetter: '🌦️',
   Gefühle: '💛',
   Verben: '🏃',
+  Körper: '💪',
+  Zuhause: '🏠',
+  Tiere: '🐓',
+  Natur: '🌴',
+  Eigenschaften: '🎨',
+  Gespräche: '💬',
+  Arbeit: '💼',
+  Gesellschaft: '🏛️',
+  Kultur: '🎭',
 }
 
 export const STUFEN: Record<number, string> = {

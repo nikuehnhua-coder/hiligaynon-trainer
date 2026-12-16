@@ -102,7 +102,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
     ;(async () => {
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
       const n = new Set(lektion.woerter.filter((w) => !gelernt.has(w.id)).map((w) => w.id))
-      haltVorherFertig.current = einheit.lektionen.every((l) => lektionGeschafft(l, gelernt))
+      haltVorherFertig.current = einheit?.lektionen.every((l) => lektionGeschafft(l, gelernt)) ?? false
       vorherRef.current = await belohnungsStand()
       setNeu(n)
       setSchlange(planen(lektion.woerter, n))
@@ -181,7 +181,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       klang.geschafft()
       // Halt jetzt komplett? Dann gibt es den Stempel.
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
-      const haltFertig = einheit.lektionen.every((l) => lektionGeschafft(l, gelernt))
+      const haltFertig = einheit?.lektionen.every((l) => lektionGeschafft(l, gelernt)) ?? false
       setAbschluss({
         vorher: vorherRef.current!,
         nachher: await belohnungsStand(),

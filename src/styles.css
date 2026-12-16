@@ -3560,3 +3560,13 @@ body {
     transition: none;
   }
 }
+
+/* Zähler „geschafft/gesamt“ beim Wiederholen, rechts neben dem Fortschrittsbalken */
+.wh-zaehler {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--leise);
+  font-variant-numeric: tabular-nums;
+  min-width: 2.6em;
+  text-align: right;
+}

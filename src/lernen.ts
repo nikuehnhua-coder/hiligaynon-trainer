@@ -56,6 +56,14 @@ function zuLernkarte(k: Karte): Lernkarte | null {
   return wort ? { wort, richtung: k.richtung, karte: k } : null
 }
 
+/** Wie viele Karten in dieser Richtung gerade fällig sind (für den Fortschrittsbalken beim Wiederholen). */
+export async function faelligAnzahl(wahl: RichtungsWahl): Promise<number> {
+  const ids = new Set(alleWoerter.map((w) => w.id))
+  return (await db.karten.where('faellig').belowOrEqual(Date.now()).toArray()).filter(
+    (k) => passt(k.richtung, wahl) && ids.has(k.wortId),
+  ).length
+}
+
 export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Promise<Lernkarte | null> {
   const jetzt = Date.now()
 
@@ -63,7 +71,9 @@ export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Pro
   const faellig = (await db.karten.where('faellig').belowOrEqual(jetzt).sortBy('faellig')).filter(
     (k) => passt(k.richtung, wahl) && alleWoerter.some((w) => w.id === k.wortId),
   )
-  const andere = faellig.find((k) => k.id !== letzteId)
+  // Möglichst nicht dasselbe Wort direkt in der anderen Richtung – sonst steht die Antwort noch im Kopf
+  const letztesWort = letzteId?.split('|')[0]
+  const andere = faellig.find((k) => k.wortId !== letztesWort) ?? faellig.find((k) => k.id !== letzteId)
   if (andere) return zuLernkarte(andere)
 
   // (Neue Wörter kommen über die Lektionen im Lernpfad, nicht hier.)

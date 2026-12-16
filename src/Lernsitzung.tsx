@@ -5,13 +5,14 @@ import {
   type RichtungsWahl,
   abstandText,
   bewerten,
+  faelligAnzahl,
   naechsteKarte,
   vorschau,
   type Lernkarte,
   type Vorschau,
 } from './lernen'
 import { auswahl, pruefe, type Pruefung } from './pruefen'
-import { AbfrageSchalter, useAbfrage } from './Schalter'
+import { AbfrageSchalter, modi, richtungen, useAbfrage } from './Schalter'
 import {
   anzahl,
   ausgangssprache as sprache_,
@@ -36,6 +37,8 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
   const [abstaende, setAbstaende] = useState<Vorschau[]>([])
   const [geschafft, setGeschafft] = useState(0)
   const [speichert, setSpeichert] = useState(false)
+  const [offen, setOffen] = useState(0)
+  const [schalterOffen, setSchalterOffen] = useState(false)
 
   // Antwort-Zustand für Auswahl und Tippen
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
@@ -47,6 +50,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
     const k = await naechsteKarte(w, letzteId)
     setKarte(k)
     setAbstaende(k ? await vorschau(k) : [])
+    setOffen(await faelligAnzahl(w))
   }, [])
 
   // Neue Karte laden beim Start und wenn die Richtung umgestellt wird
@@ -131,18 +135,41 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
 
   if (karte === undefined || !modus || !wahl) return null
 
+  const gesamt = geschafft + offen
   const kopfleiste = (
     <>
-      <div className="leiste">
-        <button className="zurueck" onClick={onEnde}>
-          ‹ {tx('Beenden', 'Done')}
+      <div className="lektion-kopf">
+        <button className="schliessen" onClick={onEnde} aria-label={tx('Wiederholen beenden', 'End review')}>
+          ✕
         </button>
-        <span className="leiste-titel">{tx('Wiederholen', 'Review')}</span>
-        <span className="geschafft">
-          {geschafft} {tx('geschafft', 'done')}
+        <div className="fortschritt-balken">
+          <span style={{ width: `${gesamt ? Math.round((100 * geschafft) / gesamt) : 100}%` }} />
+        </div>
+        <span className="wh-zaehler">
+          {geschafft}/{gesamt}
         </span>
       </div>
-      <AbfrageSchalter />
+      <div className="lektion-zeile">
+        <p className="lektion-titel">{tx('Wiederholen', 'Review')}</p>
+        {abfrage && (
+          <button
+            className={`modus-chip ${schalterOffen ? 'offen' : ''}`}
+            onClick={(e) => {
+              e.currentTarget.blur()
+              setSchalterOffen((o) => !o)
+            }}
+            aria-expanded={schalterOffen}
+          >
+            {modi().find((m) => m.wert === abfrage.modus)?.text} ·{' '}
+            {richtungen(sprache).find((r) => r.wert === abfrage.richtung)?.text} ▾
+          </button>
+        )}
+      </div>
+      {schalterOffen && (
+        <div className="lektion-schalter">
+          <AbfrageSchalter />
+        </div>
+      )}
     </>
   )
 

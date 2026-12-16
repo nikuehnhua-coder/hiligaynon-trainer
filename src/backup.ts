@@ -115,7 +115,11 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
       if (!(await db.lektionslog.get(l.id))) await db.lektionslog.put(l)
     }
     for (const e of inhalt.einstellungen ?? []) {
-      if (!(await db.einstellungen.get(e.schluessel))) await db.einstellungen.put(ohneSyncFelder(e))
+      const lokal = await db.einstellungen.get(e.schluessel)
+      if (!lokal) await db.einstellungen.put(ohneSyncFelder(e))
+      // Stempel aus beiden Ständen behalten
+      else if (e.schluessel === 'stempel' && Array.isArray(e.wert) && Array.isArray(lokal.wert))
+        await db.einstellungen.put({ schluessel: 'stempel', wert: [...new Set([...lokal.wert, ...e.wert])] })
     }
   })
   return ergebnis

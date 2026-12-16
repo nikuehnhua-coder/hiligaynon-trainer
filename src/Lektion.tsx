@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Nachfrage } from './Nachfrage'
 import { db, holeEinstellung, stempelSammeln, type Richtung } from './db'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
 import { klang } from './klang'
@@ -201,18 +202,24 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
     })()
   }, [fertig, abschluss, neu, lektion, einheit, fehler, fehlerZahl, aufgabenGesamt])
 
+  const [nachfragen, setNachfragen] = useState(false)
   function abbrechen() {
-    if (
-      erledigt === 0 ||
-      window.confirm(
-        tx(
-          'Lektion abbrechen? Der Fortschritt in dieser Lektion geht verloren.',
-          'Quit this lesson? Your progress in this lesson will be lost.',
-        ),
-      )
-    )
-      onEnde()
+    if (erledigt === 0) onEnde()
+    else setNachfragen(true)
   }
+  const abbruchFrage = nachfragen && (
+    <Nachfrage
+      titel={tx('Lektion abbrechen?', 'Quit this lesson?')}
+      text={tx(
+        'Der Fortschritt in dieser Lektion geht verloren.',
+        'Your progress in this lesson will be lost.',
+      )}
+      bleiben={tx('Weitermachen', 'Keep going')}
+      verlassen={tx('Abbrechen', 'Quit')}
+      onBleiben={() => setNachfragen(false)}
+      onVerlassen={onEnde}
+    />
+  )
 
   if (abschluss)
     return (
@@ -279,6 +286,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       )}
 
       {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} richtung={wie?.richtung} onWeiter={weiter} />}
+      {abbruchFrage}
     </main>
   )
 }

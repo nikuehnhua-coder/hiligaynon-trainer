@@ -1,5 +1,6 @@
 // Grammatik-Halt: erst kurze Erklärkarten lesen, dann üben (Sätze bauen, Lücken füllen, auswählen).
 // Falsche Antworten kommen am Ende noch einmal – wie in den Lektionen.
+import { Nachfrage } from './Nachfrage'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
 import {
@@ -165,19 +166,21 @@ export default function Grammatik({
     else setUeben(true)
   }, [karte, karten, nurLesen, onEnde])
 
+  const [nachfragen, setNachfragen] = useState(false)
   function abbrechen() {
-    if (
-      nurLesen ||
-      (!ueben && karte === 0) ||
-      window.confirm(
-        tx(
-          'Grammatik abbrechen? Der Fortschritt hier geht verloren.',
-          'Quit this grammar stop? Your progress here will be lost.',
-        ),
-      )
-    )
-      onEnde()
+    if (nurLesen || (!ueben && karte === 0)) onEnde()
+    else setNachfragen(true)
   }
+  const abbruchFrage = nachfragen && (
+    <Nachfrage
+      titel={tx('Grammatik abbrechen?', 'Quit this grammar stop?')}
+      text={tx('Der Fortschritt hier geht verloren.', 'Your progress here will be lost.')}
+      bleiben={tx('Weitermachen', 'Keep going')}
+      verlassen={tx('Abbrechen', 'Quit')}
+      onBleiben={() => setNachfragen(false)}
+      onVerlassen={onEnde}
+    />
+  )
 
   if (abschluss)
     return (
@@ -233,6 +236,7 @@ export default function Grammatik({
       )}
 
       {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} onWeiter={weiter} />}
+      {abbruchFrage}
     </main>
   )
 }

@@ -17,10 +17,10 @@
       "Wiktionary: https://en.wiktionary.org/wiki/maayo (abgerufen 2026-12-15)",
       "Wiktionary: https://en.wiktionary.org/wiki/aga (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
     "audio": "audio/maayong-aga.m4a",
-    "notizen": "Aus maayo (gut) + aga (Morgen) zusammengesetzt. Die Teile stehen auf Wiktionary, die feste Wendung selbst nicht."
+    "notizen": "Aus maayo (gut) + aga (Morgen) zusammengesetzt. Die Teile stehen auf Wiktionary, die feste Wendung selbst nicht. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "maayong-gab-i",
@@ -40,10 +40,10 @@
       "Wiktionary: https://en.wiktionary.org/wiki/maayo (abgerufen 2026-12-15)",
       "Wiktionary: https://en.wiktionary.org/wiki/gab-i (abgerufen 2026-12-15)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
     "audio": "audio/maayong-gab-i.m4a",
-    "notizen": "Aus maayo (gut) + gab-i (Abend, Nacht) zusammengesetzt. Die Teile stehen auf Wiktionary, die feste Wendung selbst nicht."
+    "notizen": "Aus maayo (gut) + gab-i (Abend, Nacht) zusammengesetzt. Die Teile stehen auf Wiktionary, die feste Wendung selbst nicht. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "maayo",
@@ -64,9 +64,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/maayo (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
+    "muttersprachler_geprueft": true,
     "audio": "audio/maayo.m4a",
-    "notizen": "Bei Motus (1971): ma’áyu – well, good, fine. Wurzel 'ayo' + ma- ist eine Annahme, nicht aus der Quelle."
+    "notizen": "Bei Motus (1971): ma’áyu – well, good, fine. Wurzel 'ayo' + ma- ist eine Annahme, nicht aus der Quelle. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "salamat",
@@ -85,10 +85,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 236: „salámat“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
     "audio": "audio/salamat.m4a",
-    "notizen": "Bei Motus (1971): salámat – thank you. Bei Wiktionary kein Hiligaynon-Eintrag."
+    "notizen": "Bei Motus (1971): salámat – thank you. Bei Wiktionary kein Hiligaynon-Eintrag. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "palihog",
@@ -107,10 +107,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 201: „palíhug“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
     "audio": "audio/palihog.m4a",
-    "notizen": "Bei Motus (1971): palíhug – to please. Bei Wiktionary kein Hiligaynon-Eintrag."
+    "notizen": "Bei Motus (1971): palíhug – to please. Bei Wiktionary kein Hiligaynon-Eintrag. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "kamusta",
@@ -129,10 +129,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 61: „kamústa“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
     "audio": "audio/kamusta.m4a",
-    "notizen": "Bei Motus (1971): kamústa – how are you. Wiktionary hat keinen Hiligaynon-Abschnitt. Schreibweise (kamusta/kumusta) und Herkunft (span. ¿cómo está?) ungeprüft."
+    "notizen": "Bei Motus (1971): kamústa – how are you. Wiktionary hat keinen Hiligaynon-Abschnitt. Schreibweise (kamusta/kumusta) und Herkunft (span. ¿cómo está?) ungeprüft. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "huo",

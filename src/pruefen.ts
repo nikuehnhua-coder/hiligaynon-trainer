@@ -3,7 +3,7 @@
 // oft austauschbar) und bei kleinen Tippfehlern.
 import { tx } from './sprache'
 import type { Richtung } from './db'
-import type { Wort } from './vokabeln'
+import { alleWoerter, type Wort } from './vokabeln'
 import { bedeutung } from './sprache'
 
 export type Ergebnis = 'richtig' | 'fast' | 'falsch'
@@ -58,6 +58,14 @@ function abstand(a: string, b: string): number {
 const erlaubteTippfehler = (laenge: number) => (laenge >= 9 ? 2 : laenge >= 4 ? 1 : 0)
 
 /** Was als Antwort akzeptiert wird: in Richtung Ausgangssprache zählen Deutsch und Englisch. */
+/** Einzelne Bedeutungen eines Worts („Geld; 50-Centavo-Münze“ → geld, 50centavomunze), ohne Klammerzusätze. */
+function bedeutungsTeile(w: Wort): string[] {
+  return bedeutung(w)
+    .split(/[;,]/)
+    .map((t) => normal(t.replace(/\(.*?\)/g, '')))
+    .filter(Boolean)
+}
+
 export function loesungen(wort: Wort, richtung: Richtung): string[] {
   return richtung === 'de-hil' ? varianten(wort.hil) : [...varianten(wort.de), ...varianten(wort.en)]
 }
@@ -68,6 +76,24 @@ export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefun
   const ziele = loesungen(wort, richtung).map(normal).filter(Boolean)
 
   if (ziele.includes(e)) return { ergebnis: 'richtig' }
+  // Ein anderes Wort mit derselben Bedeutung (bayaw/hipag, kilat/linti) ist nicht falsch – nur nicht das gesuchte
+  if (richtung === 'de-hil') {
+    const eigene = new Set(bedeutungsTeile(wort))
+    const synonym = alleWoerter.find(
+      (w) =>
+        w.id !== wort.id &&
+        varianten(w.hil).some((v) => normal(v) === e) &&
+        bedeutungsTeile(w).some((t) => eigene.has(t)),
+    )
+    if (synonym)
+      return {
+        ergebnis: 'fast',
+        grund: tx(
+          `„${synonym.hil}“ heißt das auch – gesucht war ein anderes Wort`,
+          `“${synonym.hil}” means that too – but another word was asked for`,
+        ),
+      }
+  }
   if (richtung === 'de-hil' && ziele.some((z) => vokaleGleich(z) === vokaleGleich(e)))
     return { ergebnis: 'fast', grund: tx('e/i oder o/u vertauscht', 'e/i or o/u swapped') }
   if (ziele.some((z) => abstand(z, e) <= erlaubteTippfehler(z.length)))
@@ -92,11 +118,7 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
   const frage = (w: Wort) => normal(richtung === 'de-hil' ? bedeutung(w) : w.hil)
   // Auch Wörter mit einer gemeinsamen Teilbedeutung (salapi = „Geld; 50-Centavo-Münze“, kwarta = „Geld“)
   // wären ebenfalls richtig und taugen deshalb nicht als Ablenker
-  const teile = (w: Wort) =>
-    bedeutung(w)
-      .split(/[;,]/)
-      .map((t) => normal(t.replace(/\(.*?\)/g, '')))
-      .filter(Boolean)
+  const teile = bedeutungsTeile
   const eigeneTeile = new Set(teile(wort))
   const andere = alle.filter(
     (w) => w.id !== wort.id && frage(w) !== frage(wort) && !teile(w).some((t) => eigeneTeile.has(t)),

@@ -72,6 +72,7 @@ interface Ausgang {
   ergebnis: Ergebnis
   loesung?: string
   wortId?: string
+  grund?: string
 }
 
 export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
@@ -135,9 +136,9 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   }, [])
 
   const beantwortet = useCallback(
-    (ergebnis: Ergebnis, loesung?: string, wortId?: string) => {
+    (ergebnis: Ergebnis, loesung?: string, wortId?: string, grund?: string) => {
       zaehlen(ergebnis, wortId)
-      setAusgang({ ergebnis, loesung, wortId })
+      setAusgang({ ergebnis, loesung, wortId, grund })
     },
     [zaehlen],
   )
@@ -285,7 +286,7 @@ function AufgabeAnsicht({
   aufgabe: Aufgabe
   wie: Wirksam | null
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
   onSelbst: (e: Ergebnis, wortId: string) => void
   onWeiter: () => void
 }) {
@@ -353,7 +354,7 @@ function Auswahl({
   wort: Wort
   richtung: Richtung
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
 }) {
   const optionen = useMemo(() => auswahl(wort, richtung, alleWoerter), [wort, richtung])
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
@@ -485,14 +486,14 @@ function Tippen({
   wort: Wort
   richtung: Richtung
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
 }) {
   const [eingabe, setEingabe] = useState('')
   function pruefen(e: React.FormEvent) {
     e.preventDefault()
     if (gesperrt || !eingabe.trim()) return
     const p = pruefe(eingabe, wort, richtung)
-    onAntwort(p.ergebnis, loesungText(wort, richtung), wort.id)
+    onAntwort(p.ergebnis, loesungText(wort, richtung), wort.id, p.grund)
   }
   return (
     <>
@@ -542,7 +543,7 @@ function Paare({
 }: {
   woerter: Wort[]
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
 }) {
   const links = useMemo(() => mischen(woerter), [woerter])
   const rechts = useMemo(() => mischen(woerter), [woerter])
@@ -655,6 +656,7 @@ export function Rueckmeldung({
             {tx('Richtig', 'Correct')}: <b>{ausgang.loesung}</b>
           </span>
         )}
+        {ausgang.ergebnis === 'fast' && ausgang.grund && <span className="klein">{ausgang.grund}</span>}
         {ausgang.ergebnis === 'falsch' && (
           <span className="klein">{tx('Kommt am Ende nochmal.', 'Coming up again at the end.')}</span>
         )}

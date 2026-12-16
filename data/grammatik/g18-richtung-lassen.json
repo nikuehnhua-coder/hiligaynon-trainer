@@ -1,0 +1,231 @@
+{
+  "id": "g18-richtung-lassen",
+  "stufe": 3,
+  "nach_halt": 7,
+  "titel": {
+    "de": "Wohin und machen lassen: pa-",
+    "en": "Where to and having it done: pa-"
+  },
+  "kurz": {
+    "de": "Mapa-Manila ako. · Magpagunting ako.",
+    "en": "Mapa-Manila ako. · Magpagunting ako."
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Richtung: pa- vor dem Ort",
+        "en": "Direction: pa- before a place"
+      },
+      "text": {
+        "de": "**pa-** vor einem Ortsnamen heißt „in Richtung, nach“. Davor kommen die bekannten Vorsilben für fertig, im Gang und geplant.",
+        "en": "**pa-** before a place name means “towards, to”. In front of it go the familiar prefixes for done, ongoing and planned."
+      },
+      "beispiele": [
+        {
+          "hil": "Mapa-Manila ako buwas.",
+          "de": "Ich fahre morgen nach Manila.",
+          "en": "I’ll go to Manila tomorrow."
+        },
+        {
+          "hil": "Nagpa-Manila siya kahapon.",
+          "de": "Er ist gestern nach Manila gefahren.",
+          "en": "He went to Manila yesterday."
+        },
+        {
+          "hil": "Nagapa-Manila siya subong.",
+          "de": "Er ist gerade auf dem Weg nach Manila.",
+          "en": "He is on his way to Manila now."
+        },
+        {
+          "hil": "Indi ko gusto. Mapa-Iloilo ako.",
+          "de": "Will ich nicht. Ich fahre nach Iloilo.",
+          "en": "I don’t want to. I’ll go to Iloilo."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Machen lassen: magpa-",
+        "en": "Having something done: magpa-"
+      },
+      "text": {
+        "de": "Mit **magpa-** (geplant), **nagapa-** (im Gang) und **nagpa-** (fertig) lässt man etwas von jemand anderem tun.",
+        "en": "With **magpa-** (planned), **nagapa-** (ongoing) and **nagpa-** (done) you have someone else do something."
+      },
+      "beispiele": [
+        {
+          "hil": "Magpa-ano ka?",
+          "de": "Was lässt du machen?",
+          "en": "What will you have done?"
+        },
+        {
+          "hil": "Magpagunting ako.",
+          "de": "Ich lasse mir die Haare schneiden.",
+          "en": "I’ll get a haircut."
+        },
+        {
+          "hil": "Nagpagunting ang bata.",
+          "de": "Das Kind hat sich die Haare schneiden lassen.",
+          "en": "The child got a haircut."
+        },
+        {
+          "hil": "Nagpabuhat siya sang bayo.",
+          "de": "Sie hat sich ein Kleid nähen lassen.",
+          "en": "She had a dress made."
+        }
+      ],
+      "tipp": {
+        "de": "Im lockeren Gespräch sagt man statt *magpa-* lieber **mapa-**.",
+        "en": "In casual conversation people prefer **mapa-** over *magpa-*."
+      }
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "luecke",
+      "satz": "___ ako buwas.",
+      "optionen": [
+        "Mapa-Manila",
+        "Nagpa-Manila",
+        "Pa-Manila"
+      ],
+      "richtig": "Mapa-Manila",
+      "de": "Ich fahre morgen nach Manila.",
+      "en": "I’ll go to Manila tomorrow.",
+      "quelle": "L48"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Nagpa-Manila siya kahapon.",
+      "extra": [
+        "buwas"
+      ],
+      "de": "Er ist gestern nach Manila gefahren.",
+      "en": "He went to Manila yesterday.",
+      "quelle": "L48"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Nagapa-Manila siya subong.*?",
+        "en": "What does *Nagapa-Manila siya subong.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Er ist gerade auf dem Weg nach Manila.",
+          "en": "He is on his way to Manila now."
+        },
+        {
+          "de": "Er war in Manila.",
+          "en": "He was in Manila."
+        },
+        {
+          "de": "Er kommt aus Manila.",
+          "en": "He comes from Manila."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L48"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Mapa-Iloilo ako.",
+      "extra": [
+        "sa"
+      ],
+      "de": "Ich fahre nach Iloilo.",
+      "en": "I’ll go to Iloilo.",
+      "quelle": "L48"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Magpagunting ako.*?",
+        "en": "What does *Magpagunting ako.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Ich lasse mir die Haare schneiden.",
+          "en": "I’ll get a haircut."
+        },
+        {
+          "de": "Ich schneide (etwas).",
+          "en": "I’ll cut (something)."
+        },
+        {
+          "de": "Ich habe eine Schere.",
+          "en": "I have scissors."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L49"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ ang bata.",
+      "optionen": [
+        "Nagpagunting",
+        "Magpagunting",
+        "Gunting"
+      ],
+      "richtig": "Nagpagunting",
+      "de": "Das Kind hat sich die Haare schneiden lassen.",
+      "en": "The child got a haircut.",
+      "quelle": "L49"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Magpa-ano ka?",
+      "extra": [
+        "nagpa-ano"
+      ],
+      "de": "Was lässt du machen?",
+      "en": "What will you have done?",
+      "quelle": "L49"
+    },
+    {
+      "art": "luecke",
+      "satz": "Nagpabuhat siya ___ bayo.",
+      "optionen": [
+        "sang",
+        "sa",
+        "nga"
+      ],
+      "richtig": "sang",
+      "de": "Sie hat sich ein Kleid nähen lassen.",
+      "en": "She had a dress made.",
+      "quelle": "Einheit X"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was sagt man im lockeren Gespräch eher?",
+        "en": "What do people say more in casual talk?"
+      },
+      "optionen": [
+        "mapa-",
+        "magpa-"
+      ],
+      "richtig": 0,
+      "quelle": "L49"
+    },
+    {
+      "art": "luecke",
+      "satz": "Indi ko gusto. ___ ako.",
+      "optionen": [
+        "Mapa-Iloilo",
+        "Nagpa-Iloilo"
+      ],
+      "richtig": "Mapa-Iloilo",
+      "de": "Will ich nicht. Ich fahre nach Iloilo.",
+      "en": "I don’t want to. I’ll go to Iloilo.",
+      "quelle": "L48"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit X, Lektionen 48–49"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (bwas → buwas, kahapun → kahapon, subung → subong, ku → ko, sya → siya, aku → ako, bayu’ → bayo, Ilo’ilo → Iloilo)."
+}

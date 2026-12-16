@@ -1,0 +1,295 @@
+{
+  "id": "g16-beschreiben",
+  "stufe": 3,
+  "nach_halt": 8,
+  "titel": {
+    "de": "Wie etwas ist: ma-, nga, ka-",
+    "en": "Describing: ma-, nga, ka-"
+  },
+  "kurz": {
+    "de": "matahom · bata nga lalaki · Katahom!",
+    "en": "matahom · bata nga lalaki · Katahom!"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Eigenschaften mit ma-",
+        "en": "Qualities with ma-"
+      },
+      "text": {
+        "de": "Viele Eigenschaftswörter entstehen aus einem Hauptwort mit **ma-**: *tahom* (Schönheit) → *matahom* (schön).",
+        "en": "Many adjectives are made from a noun with **ma-**: *tahom* (beauty) → *matahom* (beautiful)."
+      },
+      "tabelle": [
+        [
+          "tahom → matahom",
+          "Schönheit → schön",
+          "beauty → beautiful"
+        ],
+        [
+          "init → mainit",
+          "Hitze → heiß",
+          "heat → hot"
+        ],
+        [
+          "daku → madaku",
+          "groß → groß",
+          "big → big"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Maniwang siya.",
+          "de": "Er/sie ist dünn.",
+          "en": "He/she is thin."
+        },
+        {
+          "hil": "Maniwang man ikaw.",
+          "de": "Du bist auch dünn.",
+          "en": "You are thin too."
+        },
+        {
+          "hil": "Pero matambok si Teresita.",
+          "de": "Aber Teresita ist dick.",
+          "en": "But Teresita is fat."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Beschreiben mit nga",
+        "en": "Describing with nga"
+      },
+      "text": {
+        "de": "Eine Eigenschaft oder ein Tun hängt man mit **nga** an – das kennst du schon. So wird aus einem Satz eine Beschreibung: „das Kind, das geweint hat“.",
+        "en": "Attach a quality or an action with **nga** – you know this already. That turns a sentence into a description: “the child who cried”."
+      },
+      "beispiele": [
+        {
+          "hil": "Diin ang bata nga lalaki?",
+          "de": "Wo ist der Junge?",
+          "en": "Where is the boy?"
+        },
+        {
+          "hil": "Diin ang bata nga naghibi?",
+          "de": "Wo ist das Kind, das geweint hat?",
+          "en": "Where is the child who cried?"
+        },
+        {
+          "hil": "Ari sa sulod.",
+          "de": "Hier drinnen.",
+          "en": "In here."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Wie schön!: ka-",
+        "en": "How nice!: ka-"
+      },
+      "text": {
+        "de": "Mit **ka-** vorn wird daraus ein Ausruf: *Katahom!* – Wie schön! Wer oder was gemeint ist, folgt mit *sa, kay* oder *sang*.",
+        "en": "With **ka-** in front it becomes an exclamation: *Katahom!* – How beautiful! Who or what is meant follows with *sa, kay* or *sang*."
+      },
+      "beispiele": [
+        {
+          "hil": "Katahom sa imo.",
+          "de": "Wie hübsch du bist.",
+          "en": "How pretty you are."
+        },
+        {
+          "hil": "Salamat.",
+          "de": "Danke.",
+          "en": "Thank you."
+        },
+        {
+          "hil": "Katahom sang dagat.",
+          "de": "Wie schön das Meer ist.",
+          "en": "How nice the sea is."
+        },
+        {
+          "hil": "Kataas kay Pedro.",
+          "de": "Wie groß Pedro ist!",
+          "en": "How tall Pedro is!"
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Wie weit? ano ka-",
+        "en": "How far? ano ka-"
+      },
+      "text": {
+        "de": "Mit *ano* und **ka-** fragst du nach dem Maß.",
+        "en": "With *ano* and **ka-** you ask about a measure."
+      },
+      "beispiele": [
+        {
+          "hil": "Ano kalayo ang suba?",
+          "de": "Wie weit ist der Fluss?",
+          "en": "How far is the river?"
+        },
+        {
+          "hil": "Ara lang, o.",
+          "de": "Gleich da drüben.",
+          "en": "It’s just there."
+        },
+        {
+          "hil": "Ano kalapit ang suba?",
+          "de": "Wie nah ist der Fluss?",
+          "en": "How near is the river?"
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *mainit*?",
+        "en": "What does *mainit* mean?"
+      },
+      "optionen": [
+        {
+          "de": "heiß",
+          "en": "hot"
+        },
+        {
+          "de": "Hitze",
+          "en": "heat"
+        },
+        {
+          "de": "schön",
+          "en": "beautiful"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L40"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ si Teresita.",
+      "optionen": [
+        "Matambok",
+        "Tambok",
+        "Katambok"
+      ],
+      "richtig": "Matambok",
+      "de": "Teresita ist dick.",
+      "en": "Teresita is fat.",
+      "quelle": "L40"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Maniwang man ikaw.",
+      "extra": [
+        "siya"
+      ],
+      "de": "Du bist auch dünn.",
+      "en": "You are thin too.",
+      "quelle": "L40"
+    },
+    {
+      "art": "luecke",
+      "satz": "Diin ang bata ___ naghibi?",
+      "optionen": [
+        "nga",
+        "sang",
+        "sa"
+      ],
+      "richtig": "nga",
+      "de": "Wo ist das Kind, das geweint hat?",
+      "en": "Where is the child who cried?",
+      "quelle": "L39"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Diin ang bata nga lalaki?",
+      "extra": [
+        "sang"
+      ],
+      "de": "Wo ist der Junge?",
+      "en": "Where is the boy?",
+      "quelle": "L39"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Katahom sa imo.*?",
+        "en": "What does *Katahom sa imo.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Wie hübsch du bist.",
+          "en": "How pretty you are."
+        },
+        {
+          "de": "Du bist hübscher.",
+          "en": "You are prettier."
+        },
+        {
+          "de": "Ist das deins?",
+          "en": "Is that yours?"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L41"
+    },
+    {
+      "art": "luecke",
+      "satz": "Katahom ___ dagat.",
+      "optionen": [
+        "sang",
+        "kay",
+        "nga"
+      ],
+      "richtig": "sang",
+      "de": "Wie schön das Meer ist.",
+      "en": "How nice the sea is.",
+      "quelle": "L41"
+    },
+    {
+      "art": "luecke",
+      "satz": "Kataas ___ Pedro.",
+      "optionen": [
+        "kay",
+        "sang",
+        "si"
+      ],
+      "richtig": "kay",
+      "de": "Wie groß Pedro ist!",
+      "en": "How tall Pedro is!",
+      "quelle": "L41"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ano kalayo ang suba?",
+      "extra": [
+        "malayo"
+      ],
+      "de": "Wie weit ist der Fluss?",
+      "en": "How far is the river?",
+      "quelle": "L41"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wie antwortest du auf *Katahom sa imo.*?",
+        "en": "How do you answer *Katahom sa imo.*?"
+      },
+      "optionen": [
+        "Salamat.",
+        "Ambot.",
+        "Indi pa."
+      ],
+      "richtig": 0,
+      "quelle": "L41"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit VIII, Lektionen 39–41"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (tahum → tahom, matambuk → matambok, naghibi’ → naghibi, sulud → sulod, kata’as → kataas, kalayu’ → kalayo, suba’ → suba, ara’ → ara). Das Lehrbuch nennt „madaku’“; im Alltag hört man meist nur „daku“."
+}

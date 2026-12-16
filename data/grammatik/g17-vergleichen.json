@@ -1,0 +1,250 @@
+{
+  "id": "g17-vergleichen",
+  "stufe": 3,
+  "nach_halt": 9,
+  "titel": {
+    "de": "Vergleichen: mas, pinaka-",
+    "en": "Comparing: mas, pinaka-"
+  },
+  "kurz": {
+    "de": "mas matahom · kay · sa tanan · pinakamataas",
+    "en": "mas matahom · kay · sa tanan · pinakamataas"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "mehr: mas … kay",
+        "en": "more: mas … kay"
+      },
+      "text": {
+        "de": "**mas** vor der Eigenschaft heißt „mehr“. Womit verglichen wird, folgt mit *kay* (Namen) oder *sa*.",
+        "en": "**mas** before the quality means “more”. What it is compared with follows with *kay* (names) or *sa*."
+      },
+      "beispiele": [
+        {
+          "hil": "Matahom si Maria.",
+          "de": "Maria ist schön.",
+          "en": "Maria is beautiful."
+        },
+        {
+          "hil": "Mas matahom si Daisy.",
+          "de": "Daisy ist schöner.",
+          "en": "Daisy is more beautiful."
+        },
+        {
+          "hil": "Mas matahom si Lourdes kay Luisa.",
+          "de": "Lourdes ist schöner als Luisa.",
+          "en": "Lourdes is more beautiful than Luisa."
+        },
+        {
+          "hil": "Mas mataas si Pedro sa akon.",
+          "de": "Pedro ist größer als ich.",
+          "en": "Pedro is taller than I am."
+        }
+      ],
+      "tipp": {
+        "de": "Werden beide genannt, kann *mas* auch fehlen: *Mataas si Pedro sa akon.*",
+        "en": "When both are mentioned, *mas* can be left out: *Mataas si Pedro sa akon.*"
+      }
+    },
+    {
+      "titel": {
+        "de": "am meisten: sa tanan, pinaka-",
+        "en": "the most: sa tanan, pinaka-"
+      },
+      "text": {
+        "de": "Für „am …sten“ gibt es zwei Wege: **sa tanan** (von allen) anhängen oder **pinaka-** vorn anfügen.",
+        "en": "For “the …est” there are two ways: add **sa tanan** (of all) or put **pinaka-** in front."
+      },
+      "tabelle": [
+        [
+          "mataas",
+          "groß",
+          "tall"
+        ],
+        [
+          "mas mataas",
+          "größer",
+          "taller"
+        ],
+        [
+          "pinakamataas",
+          "am größten",
+          "tallest"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Mas mataas si Juan sa tanan.",
+          "de": "Juan ist der Größte von allen.",
+          "en": "Juan is the tallest of all."
+        },
+        {
+          "hil": "Sin-o ang pinakamataas?",
+          "de": "Wer ist am größten?",
+          "en": "Who is the tallest?"
+        },
+        {
+          "hil": "Si Carlos ang pinakamataas.",
+          "de": "Carlos ist der Größte.",
+          "en": "Carlos is the tallest."
+        },
+        {
+          "hil": "Pinakamatahom si Carmela.",
+          "de": "Carmela ist die Schönste.",
+          "en": "Carmela is the most beautiful."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "luecke",
+      "satz": "___ matahom si Daisy.",
+      "optionen": [
+        "Mas",
+        "Pinaka",
+        "Ka"
+      ],
+      "richtig": "Mas",
+      "de": "Daisy ist schöner.",
+      "en": "Daisy is more beautiful.",
+      "quelle": "L42"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Mas matahom si Lourdes kay Luisa.",
+      "extra": [
+        "sang"
+      ],
+      "de": "Lourdes ist schöner als Luisa.",
+      "en": "Lourdes is more beautiful than Luisa.",
+      "quelle": "Einheit VIII"
+    },
+    {
+      "art": "luecke",
+      "satz": "Mas mataas si Pedro ___ akon.",
+      "optionen": [
+        "sa",
+        "kay",
+        "si"
+      ],
+      "richtig": "sa",
+      "de": "Pedro ist größer als ich.",
+      "en": "Pedro is taller than I am.",
+      "quelle": "L42"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Sin-o ang pinakamataas?*",
+        "en": "What does *Sin-o ang pinakamataas?* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Wer ist am größten?",
+          "en": "Who is the tallest?"
+        },
+        {
+          "de": "Wer ist größer?",
+          "en": "Who is taller?"
+        },
+        {
+          "de": "Wie groß bist du?",
+          "en": "How tall are you?"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L42"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Si Carlos ang pinakamataas.",
+      "extra": [
+        "mas"
+      ],
+      "de": "Carlos ist der Größte.",
+      "en": "Carlos is the tallest.",
+      "quelle": "L42"
+    },
+    {
+      "art": "luecke",
+      "satz": "Mas mataas si Juan sa ___.",
+      "optionen": [
+        "tanan",
+        "imo",
+        "ila"
+      ],
+      "richtig": "tanan",
+      "de": "Juan ist der Größte von allen.",
+      "en": "Juan is the tallest of all.",
+      "quelle": "L42"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Welcher Satz heißt „Carmela ist die Schönste“?",
+        "en": "Which sentence means “Carmela is the most beautiful”?"
+      },
+      "optionen": [
+        "Pinakamatahom si Carmela.",
+        "Mas matahom si Carmela.",
+        "Matahom si Carmela."
+      ],
+      "richtig": 0,
+      "quelle": "Einheit VIII"
+    },
+    {
+      "art": "luecke",
+      "satz": "Mas matahom si Lourdes ___ Luisa.",
+      "optionen": [
+        "kay",
+        "sa",
+        "sang"
+      ],
+      "richtig": "kay",
+      "de": "Lourdes ist schöner als Luisa.",
+      "en": "Lourdes is more beautiful than Luisa.",
+      "quelle": "Einheit VIII"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Mas manggaranon si Daisy.",
+      "extra": [
+        "kay"
+      ],
+      "de": "Daisy ist reicher.",
+      "en": "Daisy is richer.",
+      "quelle": "L42"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "*Mataas si Pedro sa akon.* – was heißt das?",
+        "en": "*Mataas si Pedro sa akon.* – what does it mean?"
+      },
+      "optionen": [
+        {
+          "de": "Pedro ist größer als ich.",
+          "en": "Pedro is taller than me."
+        },
+        {
+          "de": "Pedro ist bei mir.",
+          "en": "Pedro is with me."
+        },
+        {
+          "de": "Pedro ist mein Freund.",
+          "en": "Pedro is my friend."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L42"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit VIII, Lektion 42"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (matahum → matahom, mata’as → mataas, akun → akon, manggaranun → manggaranon, sin’u → sin-o)."
+}

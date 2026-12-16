@@ -1,0 +1,269 @@
+{
+  "id": "g15-warum",
+  "stufe": 3,
+  "nach_halt": 3,
+  "titel": {
+    "de": "Warum, für wen, welches?",
+    "en": "Why, for whom, which?"
+  },
+  "kurz": {
+    "de": "ngaa · kay · para kay sin-o · diin sini",
+    "en": "ngaa · kay · para kay sin-o · diin sini"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Warum? – Weil …",
+        "en": "Why? – Because …"
+      },
+      "text": {
+        "de": "Gefragt wird mit **ngaa**, geantwortet mit **kay** (weil). Danach geht der Satz ganz normal weiter.",
+        "en": "Ask with **ngaa**, answer with **kay** (because). The sentence then continues as usual."
+      },
+      "beispiele": [
+        {
+          "hil": "Ngaa makadto ka sa tindahan?",
+          "de": "Warum gehst du in den Laden?",
+          "en": "Why will you go to the store?"
+        },
+        {
+          "hil": "Kay mabakal ako sang sorbete.",
+          "de": "Weil ich Eis kaufen will.",
+          "en": "Because I will buy ice cream."
+        },
+        {
+          "hil": "Ngaa nagdalagan si Alfredo?",
+          "de": "Warum ist Alfredo gerannt?",
+          "en": "Why did Alfredo run?"
+        },
+        {
+          "hil": "Kay nagdali siya.",
+          "de": "Weil er es eilig hatte.",
+          "en": "Because he was in a hurry."
+        },
+        {
+          "hil": "Kay ulihi na siya.",
+          "de": "Weil sie schon spät dran war.",
+          "en": "Because she was already late."
+        }
+      ],
+      "tipp": {
+        "de": "*kay* kennst du auch als „von, für“ vor Namen (*kay Maria*). Hier heißt es „weil“.",
+        "en": "You also know *kay* as “of, to” before names (*kay Maria*). Here it means “because”."
+      }
+    },
+    {
+      "titel": {
+        "de": "Für wen? Wofür?",
+        "en": "For whom? What for?"
+      },
+      "text": {
+        "de": "**para** heißt „für“. Vor Namen steht *para kay*, sonst *para sa*.",
+        "en": "**para** means “for”. Before names it is *para kay*, otherwise *para sa*."
+      },
+      "beispiele": [
+        {
+          "hil": "Para kay sin-o ang bulak?",
+          "de": "Für wen ist die Blume?",
+          "en": "Who is the flower for?"
+        },
+        {
+          "hil": "Para kay Miss Ramos.",
+          "de": "Für Frau Ramos.",
+          "en": "For Miss Ramos."
+        },
+        {
+          "hil": "Para sa imo.",
+          "de": "Für dich.",
+          "en": "For you."
+        },
+        {
+          "hil": "Para sa ano ang bulak?",
+          "de": "Wofür ist die Blume?",
+          "en": "What is the flower for?"
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Welches? diin sini, sina, sadto",
+        "en": "Which? diin sini, sina, sadto"
+      },
+      "text": {
+        "de": "„Welches“ hängt davon ab, wie weit weg die Dinge sind – genau wie *ini, ina, ato*.",
+        "en": "“Which” depends on how far away the things are – just like *ini, ina, ato*."
+      },
+      "tabelle": [
+        [
+          "diin sini",
+          "welches (hier bei mir)",
+          "which (of these here)"
+        ],
+        [
+          "diin sina",
+          "welches (bei dir)",
+          "which (of those near you)"
+        ],
+        [
+          "diin sadto",
+          "welches (weit weg)",
+          "which (of those over there)"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Diin sini ang relo ni Daniel?",
+          "de": "Welche von diesen hier ist Daniels Uhr?",
+          "en": "Which of these is Daniel’s watch?"
+        },
+        {
+          "hil": "Ini ang relo ni Daniel.",
+          "de": "Diese ist Daniels Uhr.",
+          "en": "This is Daniel’s watch."
+        },
+        {
+          "hil": "Diin sadto ang kwarto ni Daniel?",
+          "de": "Welches da drüben ist Daniels Zimmer?",
+          "en": "Which one over there is Daniel’s room?"
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "luecke",
+      "satz": "___ makadto ka sa tindahan?",
+      "optionen": [
+        "Ngaa",
+        "Kay",
+        "Diin"
+      ],
+      "richtig": "Ngaa",
+      "de": "Warum gehst du in den Laden?",
+      "en": "Why will you go to the store?",
+      "quelle": "L35"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ mabakal ako sang sorbete.",
+      "optionen": [
+        "Kay",
+        "Ngaa",
+        "Para"
+      ],
+      "richtig": "Kay",
+      "de": "Weil ich Eis kaufen will.",
+      "en": "Because I will buy ice cream.",
+      "quelle": "L35"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ngaa nagdalagan si Alfredo?",
+      "extra": [
+        "kay"
+      ],
+      "de": "Warum ist Alfredo gerannt?",
+      "en": "Why did Alfredo run?",
+      "quelle": "L35"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Kay nagdali siya.",
+      "extra": [
+        "ngaa"
+      ],
+      "de": "Weil er es eilig hatte.",
+      "en": "Because he was in a hurry.",
+      "quelle": "L35"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Kay ulihi na siya.*?",
+        "en": "What does *Kay ulihi na siya.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Weil sie schon spät dran war.",
+          "en": "Because she was already late."
+        },
+        {
+          "de": "Sie kommt später.",
+          "en": "She’ll come later."
+        },
+        {
+          "de": "Warum ist sie spät dran?",
+          "en": "Why is she late?"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L35"
+    },
+    {
+      "art": "luecke",
+      "satz": "Para ___ sin-o ang bulak?",
+      "optionen": [
+        "kay",
+        "sa",
+        "ni"
+      ],
+      "richtig": "kay",
+      "de": "Für wen ist die Blume?",
+      "en": "Who is the flower for?",
+      "quelle": "L36"
+    },
+    {
+      "art": "luecke",
+      "satz": "Para ___ imo.",
+      "optionen": [
+        "sa",
+        "kay",
+        "si"
+      ],
+      "richtig": "sa",
+      "de": "Für dich.",
+      "en": "For you.",
+      "quelle": "L36"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Para sa ano ang bulak?",
+      "extra": [
+        "kay"
+      ],
+      "de": "Wofür ist die Blume?",
+      "en": "What is the flower for?",
+      "quelle": "L36"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Wie fragst du nach einer Uhr, die weit weg liegt: „Welche da drüben …?“",
+        "en": "How do you ask about a watch far away: “Which one over there …?”"
+      },
+      "optionen": [
+        "Diin sadto",
+        "Diin sini",
+        "Diin sina"
+      ],
+      "richtig": 0,
+      "quelle": "L37"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ini ang relo ni Daniel.",
+      "extra": [
+        "sang"
+      ],
+      "de": "Diese ist Daniels Uhr.",
+      "en": "This is Daniel’s watch.",
+      "quelle": "L37"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit VII, Lektionen 35–37"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (nga’a → ngaa, nagdali’ → nagdali, sya → siya, sin’u → sin-o, imu → imo, anu → ano, sina’ → sina, sadtu → sadto). „Sorbete“ steht so im Lehrbuch; im Alltag sagt man oft „ice cream“."
+}

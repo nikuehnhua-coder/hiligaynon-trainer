@@ -1,0 +1,263 @@
+{
+  "id": "g14-koennen",
+  "stufe": 3,
+  "nach_halt": 1,
+  "titel": {
+    "de": "Können: maka-, naka-",
+    "en": "Can: maka-, naka-"
+  },
+  "kurz": {
+    "de": "Makaluto ka? · Nakakaon ka na?",
+    "en": "Makaluto ka? · Nakakaon ka na?"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Kannst du …? maka-",
+        "en": "Can you …? maka-"
+      },
+      "text": {
+        "de": "**maka-** vor dem Verb heißt „kann, könnte“. Es funktioniert wie *ma-*: Wer etwas kann, steht als *ako, ka, siya* … im Satz.",
+        "en": "**maka-** before the verb means “can, could”. It works like *ma-*: whoever is able appears as *ako, ka, siya* …"
+      },
+      "beispiele": [
+        {
+          "hil": "Makaluto ka?",
+          "de": "Kannst du kochen?",
+          "en": "Can you cook?"
+        },
+        {
+          "hil": "Huo, makaluto ako.",
+          "de": "Ja, ich kann kochen.",
+          "en": "Yes, I can cook."
+        },
+        {
+          "hil": "Indi, indi ako makakanta.",
+          "de": "Nein, ich kann nicht singen.",
+          "en": "No, I can’t sing."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Geschafft: naka-",
+        "en": "Managed to: naka-"
+      },
+      "text": {
+        "de": "Für etwas, das man **geschafft hat**, wird *maka-* zu **naka-**. Mit *na* (schon) wird daraus „schon getan“.",
+        "en": "For something you **managed to do**, *maka-* becomes **naka-**. With *na* (already) it means “already done”."
+      },
+      "tabelle": [
+        [
+          "makakaon",
+          "kann essen",
+          "can eat"
+        ],
+        [
+          "nakakaon",
+          "hat gegessen, konnte essen",
+          "has eaten, was able to eat"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Nakakaon ka na?",
+          "de": "Hast du schon gegessen?",
+          "en": "Have you eaten already?"
+        },
+        {
+          "hil": "Nakakaon na ako.",
+          "de": "Ich habe schon gegessen.",
+          "en": "I’ve eaten already."
+        },
+        {
+          "hil": "Indi ako nakatudlo.",
+          "de": "Ich konnte nicht unterrichten.",
+          "en": "I wasn’t able to teach."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Mit dem Ding im Mittelpunkt: ma-, na-",
+        "en": "With the thing in focus: ma-, na-"
+      },
+      "text": {
+        "de": "Steht das Ding im Mittelpunkt (*ang*), heißt „kann“ **ma-** und „konnte“ **na-**. Der Handelnde kommt dann als *ko, mo* …",
+        "en": "When the thing is in focus (*ang*), “can” is **ma-** and “could” is **na-**. The doer then appears as *ko, mo* …"
+      },
+      "beispiele": [
+        {
+          "hil": "Makuha mo ang mansanas?",
+          "de": "Kommst du an die Äpfel?",
+          "en": "Can you get the apples?"
+        },
+        {
+          "hil": "Huo, makuha ko.",
+          "de": "Ja, ich komme ran.",
+          "en": "Yes, I can get them."
+        },
+        {
+          "hil": "Naluto mo ang kan-on?",
+          "de": "Hast du den Reis kochen können?",
+          "en": "Were you able to cook the rice?"
+        },
+        {
+          "hil": "Wala pa.",
+          "de": "Noch nicht.",
+          "en": "Not yet."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Makaluto ka?*",
+        "en": "What does *Makaluto ka?* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Kannst du kochen?",
+          "en": "Can you cook?"
+        },
+        {
+          "de": "Hast du gekocht?",
+          "en": "Did you cook?"
+        },
+        {
+          "de": "Kochst du gerade?",
+          "en": "Are you cooking?"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L43"
+    },
+    {
+      "art": "luecke",
+      "satz": "Huo, ___ ako.",
+      "optionen": [
+        "makaluto",
+        "nakaluto",
+        "luto"
+      ],
+      "richtig": "makaluto",
+      "de": "Ja, ich kann kochen.",
+      "en": "Yes, I can cook.",
+      "quelle": "L43"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Indi ako makakanta.",
+      "extra": [
+        "wala"
+      ],
+      "de": "Ich kann nicht singen.",
+      "en": "I can’t sing.",
+      "quelle": "L43"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ ka na?",
+      "optionen": [
+        "Nakakaon",
+        "Makakaon",
+        "Gakaon"
+      ],
+      "richtig": "Nakakaon",
+      "de": "Hast du schon gegessen?",
+      "en": "Have you eaten already?",
+      "quelle": "L43"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Nakakaon na ako.",
+      "extra": [
+        "pa"
+      ],
+      "de": "Ich habe schon gegessen.",
+      "en": "I’ve eaten already.",
+      "quelle": "L43"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Indi ako nakatudlo.*?",
+        "en": "What does *Indi ako nakatudlo.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Ich konnte nicht unterrichten.",
+          "en": "I wasn’t able to teach."
+        },
+        {
+          "de": "Ich werde nicht unterrichten.",
+          "en": "I won’t teach."
+        },
+        {
+          "de": "Ich unterrichte nicht gern.",
+          "en": "I don’t like teaching."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L43"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ mo ang mansanas?",
+      "optionen": [
+        "Makuha",
+        "Makakuha",
+        "Kuhaa"
+      ],
+      "richtig": "Makuha",
+      "de": "Kommst du an die Äpfel?",
+      "en": "Can you get the apples?",
+      "quelle": "L44"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Huo, makuha ko.",
+      "extra": [
+        "ako"
+      ],
+      "de": "Ja, ich komme ran.",
+      "en": "Yes, I can get them.",
+      "quelle": "L44"
+    },
+    {
+      "art": "luecke",
+      "satz": "Naluto mo ang kan-on? – Wala ___.",
+      "optionen": [
+        "pa",
+        "na",
+        "gid"
+      ],
+      "richtig": "pa",
+      "de": "Hast du den Reis kochen können? – Noch nicht.",
+      "en": "Were you able to cook the rice? – Not yet.",
+      "quelle": "L44"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Welche Vorsilbe heißt „konnte, hat geschafft“, wenn *ako* im Mittelpunkt steht?",
+        "en": "Which prefix means “could, managed to” when *ako* is in focus?"
+      },
+      "optionen": [
+        "naka-",
+        "maka-",
+        "gina-"
+      ],
+      "richtig": 0,
+      "quelle": "L43"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit IX, Lektionen 43–44"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (makalutu’ → makaluto, nakaka’un → nakakaon, nakatudlu’ → nakatudlo, makuha’ → makuha, nalutu’ → naluto, kan’un → kan-on, aku → ako)."
+}

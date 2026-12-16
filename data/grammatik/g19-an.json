@@ -1,0 +1,262 @@
+{
+  "id": "g19-an",
+  "stufe": 3,
+  "nach_halt": 12,
+  "titel": {
+    "de": "Wo und für wen: -an",
+    "en": "Where and for whom: -an"
+  },
+  "kurz": {
+    "de": "ginpintahan · ginapintahan · sulatan · sulati",
+    "en": "ginpintahan · ginapintahan · sulatan · sulati"
+  },
+  "karten": [
+    {
+      "titel": {
+        "de": "Der Ort im Mittelpunkt",
+        "en": "The place in focus"
+      },
+      "text": {
+        "de": "Manchmal steht **der Ort oder die Person** im Mittelpunkt, an der oder für die etwas getan wird. Dann bekommt das Verb **-an** hinten, und der Ort bekommt *ang*.",
+        "en": "Sometimes **the place or person** where or for whom something is done is the focus. Then the verb takes **-an** at the end, and the place gets *ang*."
+      },
+      "beispiele": [
+        {
+          "hil": "Ginlingkuran ko ang siya.",
+          "de": "Ich habe auf dem Stuhl gesessen.",
+          "en": "I sat on the chair."
+        },
+        {
+          "hil": "Gindekorahan nila ang simbahan.",
+          "de": "Sie haben die Kirche geschmückt.",
+          "en": "They decorated the church."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Die drei Formen",
+        "en": "The three forms"
+      },
+      "text": {
+        "de": "Wie gewohnt: **gin-…-an** (fertig), **gina-…-an** (im Gang), **-an** (geplant).",
+        "en": "As usual: **gin-…-an** (done), **gina-…-an** (ongoing), **-an** (planned)."
+      },
+      "tabelle": [
+        [
+          "ginpintahan",
+          "hat (es) gestrichen",
+          "painted (it)"
+        ],
+        [
+          "ginapintahan",
+          "streicht (es) gerade",
+          "is painting (it)"
+        ],
+        [
+          "pintahan",
+          "wird (es) streichen",
+          "will paint (it)"
+        ]
+      ],
+      "beispiele": [
+        {
+          "hil": "Gin-anuhan nila ang simbahan?",
+          "de": "Was haben sie mit der Kirche gemacht?",
+          "en": "What did they do to the church?"
+        },
+        {
+          "hil": "Ginpintahan nila.",
+          "de": "Sie haben sie gestrichen.",
+          "en": "They painted it."
+        },
+        {
+          "hil": "Ginapintahan nila.",
+          "de": "Sie streichen sie gerade.",
+          "en": "They are painting it."
+        },
+        {
+          "hil": "Ginpanilagan sang doktor ang masakiton.",
+          "de": "Der Arzt hat den Kranken untersucht.",
+          "en": "The doctor examined the patient."
+        }
+      ]
+    },
+    {
+      "titel": {
+        "de": "Aufforderung: -an mit mo, oder -i",
+        "en": "Requests: -an with mo, or -i"
+      },
+      "text": {
+        "de": "Eine Aufforderung bildet man mit **-an** plus *mo* – oder kürzer mit **-i**.",
+        "en": "Make a request with **-an** plus *mo* – or more briefly with **-i**."
+      },
+      "beispiele": [
+        {
+          "hil": "Anuhan ko ang papel?",
+          "de": "Was soll ich mit dem Papier machen?",
+          "en": "What shall I do with the paper?"
+        },
+        {
+          "hil": "Sulatan mo sang abakada ang papel.",
+          "de": "Schreib das Alphabet auf das Papier.",
+          "en": "Write the alphabet on the paper."
+        },
+        {
+          "hil": "Sulati sang abakada ang papel.",
+          "de": "Schreib das Alphabet aufs Papier.",
+          "en": "Write the ABC on the paper."
+        }
+      ]
+    }
+  ],
+  "uebungen": [
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Ginpintahan nila.*?",
+        "en": "What does *Ginpintahan nila.* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Sie haben sie gestrichen.",
+          "en": "They painted it."
+        },
+        {
+          "de": "Sie streichen sie gerade.",
+          "en": "They are painting it."
+        },
+        {
+          "de": "Sie werden sie streichen.",
+          "en": "They will paint it."
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L51"
+    },
+    {
+      "art": "luecke",
+      "satz": "___ nila.",
+      "optionen": [
+        "Ginapintahan",
+        "Ginpintahan",
+        "Pintahan"
+      ],
+      "richtig": "Ginapintahan",
+      "de": "Sie streichen sie gerade.",
+      "en": "They are painting it.",
+      "quelle": "L51"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Ginlingkuran ko ang siya.",
+      "extra": [
+        "sa"
+      ],
+      "de": "Ich habe auf dem Stuhl gesessen.",
+      "en": "I sat on the chair.",
+      "quelle": "Einheit XI"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Gindekorahan nila ang simbahan.",
+      "extra": [
+        "sila"
+      ],
+      "de": "Sie haben die Kirche geschmückt.",
+      "en": "They decorated the church.",
+      "quelle": "L51"
+    },
+    {
+      "art": "luecke",
+      "satz": "Gin-anuhan nila ang ___?",
+      "optionen": [
+        "simbahan",
+        "nila",
+        "sang"
+      ],
+      "richtig": "simbahan",
+      "de": "Was haben sie mit der Kirche gemacht?",
+      "en": "What did they do to the church?",
+      "quelle": "L51"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Welches Wort steht im Mittelpunkt von *Ginpanilagan sang doktor ang masakiton.*?",
+        "en": "Which word is the focus of *Ginpanilagan sang doktor ang masakiton.*?"
+      },
+      "optionen": [
+        "masakiton (der Kranke)",
+        "doktor (der Arzt)"
+      ],
+      "richtig": 0,
+      "quelle": "L51"
+    },
+    {
+      "art": "luecke",
+      "satz": "Sulatan ___ sang abakada ang papel.",
+      "optionen": [
+        "mo",
+        "ka",
+        "imo"
+      ],
+      "richtig": "mo",
+      "de": "Schreib das Alphabet auf das Papier.",
+      "en": "Write the alphabet on the paper.",
+      "quelle": "L52"
+    },
+    {
+      "art": "bausteine",
+      "hil": "Sulati sang abakada ang papel.",
+      "extra": [
+        "sa"
+      ],
+      "de": "Schreib das Alphabet aufs Papier.",
+      "en": "Write the ABC on the paper.",
+      "quelle": "L52"
+    },
+    {
+      "art": "wahl",
+      "frage": {
+        "de": "Was bedeutet *Anuhan ko ang papel?*",
+        "en": "What does *Anuhan ko ang papel?* mean?"
+      },
+      "optionen": [
+        {
+          "de": "Was soll ich mit dem Papier machen?",
+          "en": "What shall I do with the paper?"
+        },
+        {
+          "de": "Wo ist das Papier?",
+          "en": "Where is the paper?"
+        },
+        {
+          "de": "Wessen Papier ist das?",
+          "en": "Whose paper is this?"
+        }
+      ],
+      "richtig": 0,
+      "quelle": "L52"
+    },
+    {
+      "art": "luecke",
+      "satz": "Ginpanilagan ___ doktor ang masakiton.",
+      "optionen": [
+        "sang",
+        "ang",
+        "sa"
+      ],
+      "richtig": "sang",
+      "de": "Der Arzt hat den Kranken untersucht.",
+      "en": "The doctor examined the patient.",
+      "quelle": "L51"
+    }
+  ],
+  "quellen": [
+    "Motus, Hiligaynon Lessons (1971), Einheit XI, Lektionen 51–52"
+  ],
+  "vertrauen": "hoch",
+  "muttersprachler_geprueft": false,
+  "notizen": "Sätze aus dem Lehrbuch, Schreibweise modernisiert (ku → ko, mu → mo, masakitun → masakiton, gin’anuhan → gin-anuhan)."
+}

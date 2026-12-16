@@ -323,7 +323,7 @@ function BausteinAufgabe({
     const namen = new Set(
       [u.hil, ...(u.auch ?? [])].flatMap((s) => woerterVon(s).slice(1)).filter((w) => /^\p{Lu}/u.test(w)),
     )
-    const zeige = (w: string) => (namen.has(w) ? w : w.toLowerCase())
+    const zeige = (w: string) => (namen.has(w) ? w : w.charAt(0).toLowerCase() + w.slice(1))
     return mischen([...woerterVon(u.hil), ...(u.extra ?? [])].map(zeige)).map((text, id) => ({ id, text }))
   }, [u])
   const [gelegt, setGelegt] = useState<number[]>([])

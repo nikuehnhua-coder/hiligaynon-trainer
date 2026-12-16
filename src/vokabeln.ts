@@ -31,3 +31,10 @@ export const alleWoerter: Wort[] = Object.keys(dateien)
   .sort((a, b) => a.stufe - b.stufe) // stabil: innerhalb einer Stufe bleibt die Reihenfolge der Datei
 
 export const wortNachId = new Map(alleWoerter.map((w) => [w.id, w]))
+
+/** Aus welcher Datei in data/ ein Wort stammt (ohne .json), z. B. „stufe2-4-zusatzlisten“. */
+export const wortDatei = new Map(
+  Object.entries(dateien).flatMap(([pfad, ws]) =>
+    ws.map((w) => [w.id, pfad.split('/').pop()!.replace('.json', '')]),
+  ),
+)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, holeEinstellung, setzeEinstellung } from './db'
+import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
 import { belohnungsStand, xpFuerLektion } from './belohnung'
 import {
   haltFertig,
@@ -19,7 +19,7 @@ import { Deko, Wahrzeichen } from './Landschaft'
 import { ThemenIcon } from './ThemenIcons'
 import { AbfrageSchalter } from './Schalter'
 import Sonne from './Sonne'
-import { wortNachId } from './vokabeln'
+import { wortDatei, wortNachId } from './vokabeln'
 import { motor } from './klang'
 
 type Zustand = 'fertig' | 'aktuell' | 'gesperrt'
@@ -30,6 +30,14 @@ const ABSTAND = 230
 const OBEN = 112
 const xVon = (i: number) => (i % 2 === 0 ? 96 : STRECKE - 96)
 const yVon = (i: number) => OBEN + i * ABSTAND
+
+/** Dateien, deren Wörter bestehende Themen erweitert haben (siehe Stempel-Nachtrag). */
+const NACHTRAG = new Set([
+  'stufe2-3-monate',
+  'stufe2-4-zusatzlisten',
+  'stufe3-4-zusatzlisten',
+  'stufe4-2-capiz',
+])
 
 export default function Pfad({
   onLektion,
@@ -65,6 +73,27 @@ export default function Pfad({
     const halt = aktuellRef.current
     if (halt && halt.getBoundingClientRect().top > window.innerHeight * 0.7)
       halt.scrollIntoView({ block: 'center' })
+  }, [daten])
+
+  // Fertige Halte als Stempel merken – sie bleiben, auch wenn später neue Wörter dazukommen
+  useEffect(() => {
+    if (!daten) return
+    ;(async () => {
+      const fertig = pfad.filter((e) => !e.grammatik && haltFertig(e, daten.gelernt, daten.grammatik))
+      // Einmalig: Halte, die nur durch die im Dezember 2026 nachgelieferten Wörter wieder offen sind,
+      // bekommen ihren Stempel zurück (alle Wörter von vorher gelernt).
+      if (!(await holeEinstellung('stempel-nachtrag-2026-12', false))) {
+        for (const e of pfad) {
+          if (e.grammatik || fertig.includes(e)) continue
+          const alt = e.lektionen
+            .flatMap((l) => l.woerter)
+            .filter((w) => !NACHTRAG.has(wortDatei.get(w.id) ?? ''))
+          if (alt.length && alt.every((w) => daten.gelernt.has(w.id))) fertig.push(e)
+        }
+        await setzeEinstellung('stempel-nachtrag-2026-12', true)
+      }
+      await stempelSammeln(fertig.map((e) => e.id))
+    })()
   }, [daten])
 
   const aktuellId = daten ? pfad.find((e) => !haltFertig(e, daten.gelernt, daten.grammatik))?.id : undefined

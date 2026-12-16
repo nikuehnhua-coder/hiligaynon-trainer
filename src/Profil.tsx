@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, holeEinstellung, setzeEinstellung } from './db'
+import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
 import { belohnungsStand, STANDARD_TAGESZIEL, TAGESZIELE } from './belohnung'
 import { toeneSetzen } from './klang'
 import { lektionGeschafft, pfad } from './lernpfad'
@@ -21,7 +21,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
     return {
       stand: await belohnungsStand(),
       gelernt: gelernt.size,
-      gesammelt: new Set(
+      gesammelt: await stempelSammeln(
         pfad
           .filter((e) => !e.grammatik && e.lektionen.every((l) => lektionGeschafft(l, gelernt)))
           .map((e) => e.id),
@@ -69,7 +69,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
           </div>
           <div className="kachel">
             <span className="kachel-wert stempel-zahl">
-              <StempelSymbol /> {daten.gesammelt.size}
+              <StempelSymbol /> {pfad.filter((e) => daten.gesammelt.has(e.id)).length}
             </span>
             <span className="kachel-titel">
               {tx('von', 'of')} {pfad.filter((e) => !e.grammatik).length} {tx('Stempeln', 'stamps')}

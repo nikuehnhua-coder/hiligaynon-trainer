@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { db, type Richtung } from './db'
+import { db, stempelSammeln, type Richtung } from './db'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
 import { klang } from './klang'
 import { lektionsWoerterSpeichern } from './lernen'
@@ -182,6 +182,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       // Halt jetzt komplett? Dann gibt es den Stempel.
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
       const haltFertig = einheit?.lektionen.every((l) => lektionGeschafft(l, gelernt)) ?? false
+      if (haltFertig && einheit) await stempelSammeln([einheit.id])
       setAbschluss({
         vorher: vorherRef.current!,
         nachher: await belohnungsStand(),

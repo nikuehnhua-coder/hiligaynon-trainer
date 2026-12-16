@@ -90,3 +90,14 @@ export async function holeEinstellung<T>(schluessel: string, standard: T): Promi
 export async function setzeEinstellung(schluessel: string, wert: unknown) {
   await db.einstellungen.put({ schluessel, wert })
 }
+
+/**
+ * Verdiente Stempel bleiben, auch wenn später neue Wörter zu einem Halt dazukommen und er dadurch
+ * wieder offen ist. `fertig` sind die Halte, die gerade vollständig sind; sie werden dazugemerkt.
+ */
+export async function stempelSammeln(fertig: string[]): Promise<Set<string>> {
+  const alt = await holeEinstellung<string[]>('stempel', [])
+  const alle = new Set([...alt, ...fertig])
+  if (alle.size !== alt.length) await setzeEinstellung('stempel', [...alle])
+  return alle
+}

@@ -26,6 +26,10 @@ Die Redewendungen in `stufe3-3-redewendungen.json` stammen aus dem Anhang „Use
 Lehrbuchs, ebenfalls in heutiger Schreibweise (Original jeweils in `notizen`). Da nur eine Quelle sie
 belegt, stehen sie auf `vertrauen: "mittel"`.
 
+`stufe2-4-zusatzlisten.json` und `stufe3-4-zusatzlisten.json` enthalten Wörter aus den Zusatz-Vokabellisten
+des Lehrbuchs (Gemüse, Küche, Körper, Tiere …). `vertrauen: "hoch"` nur, wenn Wiktionary sie bestätigt;
+sonst `"mittel"` (Lehrbuch und Wörterbuch stammen von derselben Autorin).
+
 ## Wiktionary
 
 English Wiktionary, Hiligaynon-Einträge, abgerufen am 15.12.2026.

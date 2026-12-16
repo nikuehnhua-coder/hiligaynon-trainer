@@ -173,3 +173,10 @@ export function synonymeVon(wort: Wort): Wort[] {
   }
   return liste
 }
+
+/** Überschneiden sich zwei Wörter in Form oder Bedeutung? Dann taugen sie nicht für dieselbe Zuordnen-Runde. */
+export function verwechselbar(a: Wort, b: Wort): boolean {
+  if (normal(a.hil) === normal(b.hil)) return true
+  const teileA = new Set(bedeutungsTeile(a))
+  return bedeutungsTeile(b).some((t) => teileA.has(t))
+}

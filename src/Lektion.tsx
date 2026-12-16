@@ -6,7 +6,7 @@ import { lektionsWoerterSpeichern } from './lernen'
 import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } from './lernpfad'
 import { ortVon } from './route'
 import { Stempel } from './Jeepney'
-import { auswahl, pruefe, synonymeVon, type Ergebnis } from './pruefen'
+import { auswahl, pruefe, synonymeVon, verwechselbar, type Ergebnis } from './pruefen'
 import { AbfrageSchalter, modi, richtungen, useAbfrage, type Lernmodus } from './Schalter'
 import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useSprache } from './sprache'
 import type { RichtungsWahl } from './lernen'
@@ -60,7 +60,12 @@ function planen(woerter: Wort[], neu: Set<string>): Aufgabe[] {
     mischen(teil.filter((w) => !neu.has(w.id))).forEach((wort) =>
       plan.push({ art: 'abfrage', wort, phase: 'erst', vorschlag: 'auswahl' }),
     )
-    if (teil.length >= 3) plan.push({ art: 'paare', woerter: mischen(teil).slice(0, 6) })
+    // Paare: höchstens 6, und keine zwei Wörter, die sich in Form oder Bedeutung überschneiden
+    const paare: Wort[] = []
+    for (const w of mischen(teil)) {
+      if (paare.length < 6 && !paare.some((p) => verwechselbar(p, w))) paare.push(w)
+    }
+    if (paare.length >= 3) plan.push({ art: 'paare', woerter: paare })
   }
   mischen(woerter).forEach((wort, i) =>
     plan.push({ art: 'abfrage', wort, phase: 'schluss', vorschlag: i % 2 === 0 ? 'auswahl' : 'tippen' }),

@@ -98,10 +98,13 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
           <ul className="gruppe">
             {woerter.map((w) => (
               <li key={w.id} className={offen === w.id ? 'wb-eintrag offen' : 'wb-eintrag'}>
-                <button className="wb-zeile" onClick={() => setOffen(offen === w.id ? null : w.id)}>
-                  <span className="wb-de">{bedeutung(w, false, sprache)}</span>
-                  <span className="wb-hil">{w.hil}</span>
-                </button>
+                <div className="wb-reihe">
+                  <button className="wb-zeile" onClick={() => setOffen(offen === w.id ? null : w.id)}>
+                    <span className="wb-de">{bedeutung(w, false, sprache)}</span>
+                    <span className="wb-hil">{w.hil}</span>
+                  </button>
+                  {w.audio && <Vorlesen wort={w} klein />}
+                </div>
                 {offen === w.id && <Eintrag wort={w} />}
               </li>
             ))}
@@ -117,12 +120,6 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
 function Eintrag({ wort }: { wort: Wort }) {
   return (
     <div className="wb-details">
-      {wort.audio && (
-        <div className="wb-ton">
-          <Vorlesen wort={wort} auto klein />
-          <span className="hil">{wort.hil}</span>
-        </div>
-      )}
       {ausgangssprache() === 'de' ? (
         <p className="wb-en">{wort.en}</p>
       ) : (

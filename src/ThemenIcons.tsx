@@ -317,6 +317,102 @@ const ICONS: Record<string, ReactNode> = {
       <rect x="16" y="17" width="5" height="5" rx="1" fill={F.gelb} />
     </>
   ),
+  Schule: (
+    <>
+      {/* Schiefertafel auf Staffelei mit Bleistift */}
+      <path d="M10 36l4-10M30 36l-4-10" stroke={F.holzS} strokeWidth="2" strokeLinecap="round" />
+      <path d="M33 8l2.4-1.6v20l-2.4 1.6z" fill={F.holzS} />
+      <rect x="5" y="8" width="28" height="20" rx="2" fill={F.holz} />
+      <rect x="7.5" y="10.5" width="23" height="15" rx="1" fill={F.blattS} />
+      <path
+        d="M10.5 20.5l2-6 2 6M11.2 18.6h2.6"
+        stroke={F.wand}
+        strokeWidth="1.1"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17.5 14.5v6h1.8a1.5 1.5 0 0 0 0-3h-1.8 1.4a1.5 1.5 0 0 0 0-3z"
+        stroke={F.wand}
+        strokeWidth="1.1"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M27 15.2a2.8 2.8 0 1 0 0 4.6"
+        stroke={F.wand}
+        strokeWidth="1.1"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path d="M8 28h24" stroke={F.holzS} strokeWidth="1.2" />
+      <g transform="rotate(-38 31 31)">
+        <rect x="24" y="29.6" width="12" height="3" rx="0.6" fill={F.gelb} />
+        <rect x="24" y="31.1" width="12" height="1.5" fill={F.gelbS} />
+        <path d="M36 29.6l3 1.5-3 1.5z" fill={F.ocker} />
+        <rect x="22.4" y="29.6" width="1.8" height="3" rx="0.5" fill={F.rose} />
+      </g>
+    </>
+  ),
+  Gesundheit: (
+    <>
+      {/* Medizinflasche aus der Botika und eine Kapsel */}
+      <rect x="11" y="4" width="11" height="5" rx="1.4" fill={F.teal} />
+      <path d="M22 4.6l2-1.2v5l-2 1.2z" fill={F.tealS} />
+      <path d="M12 9h9v3.4c3.8 1.4 5.8 4 5.8 7.6V34H6.2V20c0-3.6 2-6.2 5.8-7.6z" fill={F.terra} />
+      <path d="M21 12.4c3.8 1.4 5.8 4 5.8 7.6V34h-4.6V20.4c0-3-1-5.6-1.2-8z" fill={F.terraS} />
+      <rect x="8.6" y="19" width="15.6" height="11" rx="1.2" fill={F.wand} />
+      <path d="M14.8 21.2h3.4v2.6h2.6v3.4h-2.6v2.6h-3.4v-2.6h-2.6v-3.4h2.6z" fill={F.dach} />
+      <path d="M8.6 19h15.6" stroke={F.wandS} strokeWidth="0.8" />
+      <g transform="rotate(-30 32 30)">
+        <rect x="27" y="27.4" width="11" height="5.2" rx="2.6" fill={F.wand} />
+        <path d="M32.5 27.4h3a2.6 2.6 0 0 1 0 5.2h-3z" fill={F.gelb} />
+        <path d="M27.8 31.4h9.6" stroke={F.wandS} strokeWidth="0.9" strokeLinecap="round" />
+      </g>
+    </>
+  ),
+  Freizeit: (
+    <>
+      {/* Bulador: Papierdrachen mit Schwanz */}
+      <path d="M20 4l11 12-11 14L9 16z" fill={F.gelb} />
+      <path d="M20 4l11 12H20z" fill={F.dach} />
+      <path d="M20 16h11L20 30z" fill={F.gelbS} />
+      <path d="M9 16h11v14z" fill={F.blau} />
+      <path d="M20 4v26M9 16h22" stroke={F.trim} strokeWidth="1" strokeLinecap="round" />
+      <path
+        d="M20 30c-2 2.4 1.6 3.6-0.6 6"
+        stroke={F.trim}
+        strokeWidth="1"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <path d="M17.6 32.6l2.2 1-0.4-2.4zM20.6 35.2l-2.4.8 1.8 1.6z" fill={F.dach} />
+      <path
+        d="M31 16c2.4 3 4 7 4 12"
+        stroke={F.trim}
+        strokeWidth="0.8"
+        strokeDasharray="1.4 1.4"
+        fill="none"
+      />
+    </>
+  ),
+  Reisen: (
+    <>
+      {/* Maleta: Koffer mit Griff, Riemen und Aufklebern */}
+      <path d="M15 11V7.6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2V11" stroke={F.trim} strokeWidth="2.2" fill="none" />
+      <path d="M34 11l2.6-1.8V31l-2.6 1.8z" fill={F.tealS} />
+      <rect x="5" y="11" width="29" height="22" rx="3" fill={F.teal} />
+      <path d="M12 11v22M27 11v22" stroke={F.tealS} strokeWidth="2.4" />
+      <path d="M12 11v22M27 11v22" stroke={F.ocker} strokeWidth="1" />
+      <Streifen x={5} y={20.5} b={29} />
+      <circle cx="19.5" cy="15.6" r="2.6" fill={F.wand} />
+      <path d="M18 15.6h3M19.5 14.1v3" stroke={F.dach} strokeWidth="0.9" />
+      <rect x="16.4" y="25.4" width="7" height="4.4" rx="0.8" fill={F.gelb} transform="rotate(-8 20 27.6)" />
+      <circle cx="10" cy="35" r="1.4" fill={F.trim} />
+      <circle cx="29" cy="35" r="1.4" fill={F.trim} />
+    </>
+  ),
   Gesellschaft: (
     <>
       {/* Barangay-Halle mit Fahne */}

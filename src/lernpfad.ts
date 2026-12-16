@@ -46,6 +46,10 @@ const SYMBOLE: Record<string, string> = {
   Arbeit: '💼',
   Gesellschaft: '🏛️',
   Kultur: '🎭',
+  Schule: '✏️',
+  Gesundheit: '💊',
+  Freizeit: '🪁',
+  Reisen: '🧳',
 }
 
 // Farben im Stil bemalter Jeepneys – kräftig, aber nicht grell
@@ -81,6 +85,10 @@ const THEMENFARBE: Record<string, string> = {
   Arbeit: FARBEN.terrakotta,
   Gesellschaft: FARBEN.wein,
   Kultur: FARBEN.pflaume,
+  Schule: FARBEN.salbei,
+  Gesundheit: FARBEN.rose,
+  Freizeit: FARBEN.ocker,
+  Reisen: FARBEN.petrol,
 }
 
 export const STUFEN: Record<number, string> = {

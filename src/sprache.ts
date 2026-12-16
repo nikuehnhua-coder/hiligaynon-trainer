@@ -82,6 +82,10 @@ const THEMEN_EN: Record<string, string> = {
   Arbeit: 'Work',
   Gesellschaft: 'Society',
   Kultur: 'Culture',
+  Schule: 'School',
+  Gesundheit: 'Health',
+  Freizeit: 'Free time',
+  Reisen: 'Travel',
 }
 export const themaName = (thema: string) => (aktuell === 'en' ? (THEMEN_EN[thema] ?? thema) : thema)
 

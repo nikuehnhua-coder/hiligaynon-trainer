@@ -3255,3 +3255,16 @@ body {
 .mit-ton .mittel {
   margin: 0;
 }
+.wb-reihe {
+  display: flex;
+  align-items: center;
+}
+.wb-reihe .wb-zeile {
+  flex: 1;
+  min-width: 0;
+}
+.wb-reihe .vorlesen {
+  width: 30px;
+  height: 30px;
+  margin-right: 12px;
+}

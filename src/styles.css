@@ -3592,3 +3592,16 @@ body {
   min-width: 2.6em;
   text-align: right;
 }
+
+/* Hinweis, welches gleichbedeutende Wort gerade nicht gesucht ist */
+.nicht-gesucht {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--leise);
+}
+.nicht-gesucht .hil {
+  font-weight: 700;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  opacity: 0.8;
+}

@@ -12,6 +12,7 @@ import {
   type Vorschau,
 } from './lernen'
 import { auswahl, pruefe, type Pruefung } from './pruefen'
+import { NichtGesucht } from './Lektion'
 import { AbfrageSchalter, modi, richtungen, useAbfrage } from './Schalter'
 import {
   anzahl,
@@ -225,16 +226,14 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         <div className="vorne">
           {hilZuerst ? (
             <div className="mit-ton">
-              <div className="mit-ton">
-                <p className="wort hil">{wort.hil}</p>
-                <Vorlesen wort={wort} auto klein />
-              </div>
+              <p className="wort hil">{wort.hil}</p>
               <Vorlesen wort={wort} auto klein />
             </div>
           ) : (
             <>
               <p className="wort">{bedeutung(wort, true)}</p>
               {sprache === 'de' && <p className="en">{wort.en}</p>}
+              <NichtGesucht wort={wort} />
             </>
           )}
           <p className="thema">

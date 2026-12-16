@@ -66,6 +66,28 @@ function bedeutungsTeile(w: Wort): string[] {
     .filter(Boolean)
 }
 
+/** Bedeutungsteile mit Groß-/Kleinschreibung (arm ≠ Arm) und Klammerzusätzen (wir (mit dir) ≠ wir (ohne dich));
+ * ganze Sätze werden nicht zerteilt. */
+function teileGenau(text: string): string[] {
+  const satz = /[.?!]\s*$/.test(text.trim())
+  return (satz ? [text] : text.split(/[;,]/))
+    .map((t) =>
+      t
+        .replace(/^(to|the|a|an)\s+/i, '')
+        .replace(/[.?!]/g, '')
+        .trim(),
+    )
+    .filter(Boolean)
+}
+
+/** Echte Synonyme: dieselbe Bedeutung im Deutschen UND im Englischen (schließt arm/Arm, sieben/sieben aus). */
+function gleicheBedeutung(a: Wort, b: Wort): boolean {
+  if (normal(a.hil) === normal(b.hil)) return false
+  const de = new Set(teileGenau(a.de))
+  const en = new Set(teileGenau(a.en).map((t) => t.toLowerCase()))
+  return teileGenau(b.de).some((t) => de.has(t)) && teileGenau(b.en).some((t) => en.has(t.toLowerCase()))
+}
+
 export function loesungen(wort: Wort, richtung: Richtung): string[] {
   return richtung === 'de-hil' ? varianten(wort.hil) : [...varianten(wort.de), ...varianten(wort.en)]
 }
@@ -78,13 +100,7 @@ export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefun
   if (ziele.includes(e)) return { ergebnis: 'richtig' }
   // Ein anderes Wort mit derselben Bedeutung (bayaw/hipag, kilat/linti) ist nicht falsch – nur nicht das gesuchte
   if (richtung === 'de-hil') {
-    const eigene = new Set(bedeutungsTeile(wort))
-    const synonym = alleWoerter.find(
-      (w) =>
-        w.id !== wort.id &&
-        varianten(w.hil).some((v) => normal(v) === e) &&
-        bedeutungsTeile(w).some((t) => eigene.has(t)),
-    )
+    const synonym = synonymeVon(wort).find((w) => varianten(w.hil).some((v) => normal(v) === e))
     if (synonym)
       return {
         ergebnis: 'fast',
@@ -137,4 +153,16 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
     if (ablenker.length === 3) break
   }
   return mischen([{ id: wort.id, text: richtig }, ...ablenker])
+}
+
+const synonymCache = new Map<string, Wort[]>()
+/** Andere Wörter, die (teilweise) dasselbe bedeuten – z. B. daguob und dalogdog für „Donner“. */
+export function synonymeVon(wort: Wort): Wort[] {
+  const schluessel = wort.id
+  let liste = synonymCache.get(schluessel)
+  if (!liste) {
+    liste = alleWoerter.filter((w) => w.id !== wort.id && gleicheBedeutung(wort, w))
+    synonymCache.set(schluessel, liste)
+  }
+  return liste
 }

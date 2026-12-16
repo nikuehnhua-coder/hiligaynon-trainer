@@ -6,7 +6,7 @@ import { lektionsWoerterSpeichern } from './lernen'
 import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } from './lernpfad'
 import { ortVon } from './route'
 import { Stempel } from './Jeepney'
-import { auswahl, pruefe, type Ergebnis } from './pruefen'
+import { auswahl, pruefe, synonymeVon, type Ergebnis } from './pruefen'
 import { AbfrageSchalter, modi, richtungen, useAbfrage, type Lernmodus } from './Schalter'
 import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useSprache } from './sprache'
 import type { RichtungsWahl } from './lernen'
@@ -348,6 +348,17 @@ const frageText = (r: Richtung) =>
     ? tx('Was bedeutet das?', 'What does this mean?')
     : tx('Wie sagt man das auf Hiligaynon?', 'How do you say this in Hiligaynon?')
 const frageWort = (w: Wort, r: Richtung) => (r === 'hil-de' ? w.hil : bedeutung(w))
+
+/** Haben andere Wörter dieselbe Bedeutung, sagen wir, welche nicht gemeint sind. */
+export function NichtGesucht({ wort }: { wort: Wort }) {
+  const andere = synonymeVon(wort).slice(0, 3)
+  if (!andere.length) return null
+  return (
+    <p className="nicht-gesucht">
+      {tx('nicht', 'not')}: <span className="hil">{andere.map((w) => w.hil).join(', ')}</span>
+    </p>
+  )
+}
 const loesungText = (w: Wort, r: Richtung) => (r === 'hil-de' ? bedeutung(w) : w.hil)
 
 function Auswahl({
@@ -390,6 +401,7 @@ function Auswahl({
           <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
           {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
         </div>
+        {richtung === 'de-hil' && <NichtGesucht wort={wort} />}
       </section>
       <div className="lektion-fuss">
         <div className="wahl-gitter">
@@ -448,6 +460,7 @@ function Aufdecken({
           <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
           {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
         </div>
+        {richtung === 'de-hil' && <NichtGesucht wort={wort} />}
         {offen ? (
           <div className="aufgedeckt">
             <div className="mit-ton">
@@ -512,6 +525,7 @@ function Tippen({
           <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
           {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
         </div>
+        {richtung === 'de-hil' && <NichtGesucht wort={wort} />}
       </section>
       <form className="lektion-fuss" onSubmit={pruefen}>
         <input

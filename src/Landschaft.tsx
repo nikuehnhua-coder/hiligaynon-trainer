@@ -1381,6 +1381,118 @@ const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: React
       </>
     ),
   },
+  Pilar: {
+    name: ['Bucht', 'Bay'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={35} />
+        {/* Landzungen links und rechts */}
+        <path d="M5 56q0-14 12-18q8 2 10 12q-2 5-8 6z" fill={F.blatt} />
+        <path d="M5 56q2-9 10-12q6 1 8 8" fill={F.blattS} opacity="0.45" />
+        <path d="M75 56q0-10-9-13q-7 1-9 9q2 4 8 5z" fill={F.blatt} />
+        {/* kleines Boot in der Bucht */}
+        <path d="M33 50q7 3 14 0l-1.5 3h-11z" fill={F.wand} />
+        <path d="M34 51.2q6 2 12 0" stroke={F.dach} strokeWidth="0.9" fill="none" />
+        <path d="M40 50v-9" stroke={F.holz} strokeWidth="0.9" />
+        <path d="M40.5 41.5l6 7h-6z" fill={F.wand} />
+        <circle cx="58" cy="20" r="5" fill={F.gelb} opacity="0.85" />
+      </>
+    ),
+  },
+  Mambusao: {
+    name: ['Bambushain', 'Bamboo grove'],
+    bild: (
+      <>
+        <Sockel breit={33} />
+        {[18, 24, 31, 38, 46, 53, 60].map((x, i) => {
+          const top = 12 + ((i * 7) % 11)
+          const neig = i % 2 ? 2 : -2
+          return (
+            <g key={x}>
+              <path
+                d={`M${x} 55Q${x + neig * 0.3} 35 ${x + neig} ${top}`}
+                stroke={i % 3 ? F.blatt : F.grasS}
+                strokeWidth="2"
+                fill="none"
+              />
+              {[0.35, 0.6, 0.8].map((t) => (
+                <path
+                  key={t}
+                  d={`M${x + neig * t - 1.4} ${55 - (55 - top) * t}h2.8`}
+                  stroke={F.blattS}
+                  strokeWidth="0.9"
+                />
+              ))}
+              <path
+                d={`M${x + neig} ${top + 2}q-5 1-7 5M${x + neig} ${top + 4}q5 0 7 4M${x + neig * 0.8} ${top + 12}q-4 0-6 4`}
+                stroke={F.blatt}
+                strokeWidth="1.3"
+                fill="none"
+                strokeLinecap="round"
+              />
+            </g>
+          )
+        })}
+      </>
+    ),
+  },
+  Sigma: {
+    name: ['Wasserfall', 'Waterfall'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={33} />
+        {/* Felsen */}
+        <path d="M14 54q-2-24 10-32q8-4 12 2v30z" fill={F.steinS} />
+        <path d="M66 54q2-22-9-30q-8-3-11 3v27z" fill={F.steinS} />
+        <path d="M18 50q0-16 8-24" stroke={F.stein} strokeWidth="2" fill="none" strokeLinecap="round" />
+        {/* fallendes Wasser */}
+        <path d="M36 24h10v28H36z" fill={F.wasser} />
+        <path d="M38.5 25v26M41 25v27M43.5 25v26" stroke="#e6f3f2" strokeWidth="0.9" />
+        <ellipse cx="41" cy="53" rx="9" ry="2.6" fill="#e6f3f2" opacity="0.9" />
+        {/* Grün oben */}
+        <ellipse cx="24" cy="22" rx="9" ry="4.5" fill={F.blatt} />
+        <ellipse cx="58" cy="24" rx="8" ry="4" fill={F.blatt} />
+        <ellipse cx="41" cy="22.5" rx="7" ry="2.6" fill={F.blattS} />
+      </>
+    ),
+  },
+  Dao: {
+    name: ['Hängebrücke', 'Hanging bridge'],
+    bild: (
+      <>
+        <Sockel art="wasser" breit={35} />
+        <path d="M5 56v-6q4-6 10-6v12zM75 56v-6q-4-6-10-6v12z" fill={F.gras} />
+        {/* Pfosten */}
+        <path d="M13 44V28M67 44V28" stroke={F.holz} strokeWidth="2.2" />
+        {/* Tragseile */}
+        <path d="M13 28q27 16 54 0" stroke={F.trim} strokeWidth="1" fill="none" />
+        {/* Laufsteg */}
+        <path d="M13 44q27 8 54 0" stroke={F.holz} strokeWidth="2.4" fill="none" />
+        {Array.from({ length: 11 }, (_, i) => {
+          const x = 17.5 + i * 4.5
+          const t = (x - 13) / 54
+          const yo = 28 + 16 * 4 * t * (1 - t) * 0.5
+          const yu = 44 + 8 * 4 * t * (1 - t) * 0.5
+          return <path key={i} d={`M${x} ${yo}V${yu}`} stroke={F.trim} strokeWidth="0.6" />
+        })}
+      </>
+    ),
+  },
+  Dumarao: {
+    name: ['Hügelland', 'Hill country'],
+    bild: (
+      <>
+        <Sockel breit={35} />
+        <path d="M6 55q10-22 22-20t20 4q10-14 26 16z" fill={F.grasS} />
+        <path d="M10 55q12-16 24-12t18 2q10-8 22 10z" fill={F.gras} />
+        <path d="M14 55q8-8 18-6" stroke={F.grasS} strokeWidth="1" fill="none" />
+        <Palme x={20} y={46} h={18} />
+        <Palme x={66} y={50} h={12} />
+        {/* Hütte am Hang */}
+        <NipaHuette x={46} boden={50} b={10} h={6} t={4} stelze={4} />
+      </>
+    ),
+  },
   Panay: {
     name: 'Dakong Lingganay',
     bild: (

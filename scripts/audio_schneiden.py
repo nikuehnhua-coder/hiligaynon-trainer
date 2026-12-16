@@ -6,6 +6,8 @@ Aufruf:
   python3 scripts/audio_schneiden.py AUFNAHME.m4a wort-id-1 wort-id-2 ...
 Die Wort-IDs in der Reihenfolge der Sprechliste. Bricht ab, wenn die Anzahl der gefundenen
 Wörter nicht passt (dann ohne Änderungen). Nur macOS-Bordmittel (afconvert), kein numpy.
+Ist ein Wort falsch abgegrenzt (z. B. Geräusch direkt danach), kann man den Sprachteil von Hand
+setzen: wort-id@3.50-4.12 (Sekunden in der Aufnahme).
 """
 import array
 import cmath
@@ -152,6 +154,13 @@ def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     quelle, ids = sys.argv[1], sys.argv[2:]
+    hand = {}
+    for i, wid in enumerate(ids):
+        if '@' in wid:
+            wid, bereich = wid.split('@')
+            von, bis = (float(t) for t in bereich.split('-'))
+            hand[i] = (round(von * 100), round(bis * 100))
+            ids[i] = wid
     ziel = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public', 'audio')
     os.makedirs(ziel, exist_ok=True)
     tmp = tempfile.mkdtemp()
@@ -162,6 +171,8 @@ def main():
     seg, thr = finde_woerter(h, len(ids))
     if not seg:
         raise SystemExit(f'Konnte nicht genau {len(ids)} Wörter finden – bitte Aufnahme prüfen.')
+    for i, (a, b) in hand.items():
+        seg[i] = (a, b)
 
     # Pausen (deutlich unter der Schwelle, nicht am Wortrand) für das Rauschprofil
     stille, s = [], None

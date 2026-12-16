@@ -39,10 +39,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 156: „lá’in“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): lá’in. Wurzel lain mit ma-. Achtung: la’ín (andere Betonung) heißt „anders“."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/malain.m4a",
+    "notizen": "Bei Motus (1971): lá’in. Wurzel lain mit ma-. Achtung: la’ín (andere Betonung) heißt „anders“. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "tagpila",
@@ -199,9 +199,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/ako (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): akú."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/ako.m4a",
+    "notizen": "Bei Motus (1971): akú. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "kwarta",
@@ -335,9 +335,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/ikaw (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: ikáw. Kurzform: ka"
+    "muttersprachler_geprueft": true,
+    "audio": "audio/ikaw.m4a",
+    "notizen": "Betonung laut Motus: ikáw. Kurzform: ka Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "presyo",
@@ -471,9 +471,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/siya (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): syá. Gilt für er und sie (und es)."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/siya.m4a",
+    "notizen": "Bei Motus (1971): syá. Gilt für er und sie (und es). Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "bayad",
@@ -585,9 +585,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/kami (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: kamí. „wir“ ohne die angesprochene Person"
+    "muttersprachler_geprueft": true,
+    "audio": "audio/kami.m4a",
+    "notizen": "Betonung laut Motus: kamí. „wir“ ohne die angesprochene Person Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "tindero",
@@ -698,9 +698,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/kita (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: kitá. „wir“ einschließlich der angesprochenen Person"
+    "muttersprachler_geprueft": true,
+    "audio": "audio/kita.m4a",
+    "notizen": "Betonung laut Motus: kitá. „wir“ einschließlich der angesprochenen Person Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "kuha",
@@ -809,9 +809,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/kamo (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): kamú."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/kamo.m4a",
+    "notizen": "Bei Motus (1971): kamú. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "luyag",
@@ -921,9 +921,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/sila (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: silá."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/sila.m4a",
+    "notizen": "Betonung laut Motus: silá. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "gusto",
@@ -1033,9 +1033,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/ini (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: iní. nahe beim Sprecher"
+    "muttersprachler_geprueft": true,
+    "audio": "audio/ini.m4a",
+    "notizen": "Betonung laut Motus: iní. nahe beim Sprecher Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "bilog",
@@ -1144,10 +1144,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 147: „iná’“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: iná’. nahe beim Angesprochenen"
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/ina.m4a",
+    "notizen": "Betonung laut Motus: iná’. nahe beim Angesprochenen Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "hulam",
@@ -1258,10 +1258,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 93: „diri“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: diri."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/diri.m4a",
+    "notizen": "Betonung laut Motus: diri. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "pahulam",
@@ -1350,9 +1350,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/dira (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: dirá’. nahe beim Angesprochenen"
+    "muttersprachler_geprueft": true,
+    "audio": "audio/dira.m4a",
+    "notizen": "Betonung laut Motus: dirá’. nahe beim Angesprochenen Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "pobre",
@@ -1440,10 +1440,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 92: „dídtu“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): dídtu. weit weg von beiden"
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/didto.m4a",
+    "notizen": "Bei Motus (1971): dídtu. weit weg von beiden Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "ayo",
@@ -1530,10 +1530,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 11: „anu“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): anu. Beispielsatz in der Schreibweise von 1971."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/ano.m4a",
+    "notizen": "Bei Motus (1971): anu. Beispielsatz in der Schreibweise von 1971. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "baylo",
@@ -1620,9 +1620,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/sin-o (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): sín’u."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/sin-o.m4a",
+    "notizen": "Bei Motus (1971): sín’u. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "baluyot",
@@ -1707,10 +1707,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 241: „sán’u“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): sán’u."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/san-o.m4a",
+    "notizen": "Bei Motus (1971): sán’u. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "kape",
@@ -1776,9 +1776,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/ngaa (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: ngá’a."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/ngaa.m4a",
+    "notizen": "Betonung laut Motus: ngá’a. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "gatas",
@@ -1842,10 +1842,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 195: „pa’ánu“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): pa’ánu."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/paano.m4a",
+    "notizen": "Bei Motus (1971): pa’ánu. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "tinapay",
@@ -1910,9 +1910,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/kag (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: kág."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/kag.m4a",
+    "notizen": "Betonung laut Motus: kág. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "sabaw",
@@ -1977,9 +1977,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/apang (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: ápang. Motus nennt auch das spanische péro. Beispielsatz in der Schreibweise von 1971."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/apang.m4a",
+    "notizen": "Betonung laut Motus: ápang. Motus nennt auch das spanische péro. Beispielsatz in der Schreibweise von 1971. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "bugas",
@@ -2043,10 +2043,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 180: „mán“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: mán. Beispielsatz in der Schreibweise von 1971."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/man.m4a",
+    "notizen": "Betonung laut Motus: mán. Beispielsatz in der Schreibweise von 1971. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "sud-an",
@@ -2109,10 +2109,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 107: „gíd“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: gíd. Verstärker, z. B. „namit gid“"
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/gid.m4a",
+    "notizen": "Betonung laut Motus: gíd. Verstärker, z. B. „namit gid“ Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "busog",
@@ -2175,10 +2175,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 159: „láng“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: láng."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/lang.m4a",
+    "notizen": "Betonung laut Motus: láng. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "matam-is",
@@ -2243,9 +2243,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/tanan (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: tanán."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/tanan.m4a",
+    "notizen": "Betonung laut Motus: tanán. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "maaslom",
@@ -2310,9 +2310,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/wala (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: walá’. walâ (Betonung hinten mit Knacklaut). Gleich geschrieben wie walá = links."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/wala-nichts.m4a",
+    "notizen": "Betonung laut Motus: walá’. walâ (Betonung hinten mit Knacklaut). Gleich geschrieben wie walá = links. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "mapait",
@@ -2375,10 +2375,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 183: „may“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: may. Beispielsatz in der Schreibweise von 1971."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/may.m4a",
+    "notizen": "Betonung laut Motus: may. Beispielsatz in der Schreibweise von 1971. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "halang",
@@ -2444,9 +2444,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/daku (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: dakú’."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/daku.m4a",
+    "notizen": "Betonung laut Motus: dakú’. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "mainit",
@@ -2511,9 +2511,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/gamay (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: gamáy."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/gamay.m4a",
+    "notizen": "Betonung laut Motus: gamáy. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "pamahaw",
@@ -2578,9 +2578,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/bag-o (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): bág’u."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/bag-o.m4a",
+    "notizen": "Bei Motus (1971): bág’u. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "panyaga",
@@ -2646,9 +2646,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/daan (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: dá’an."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/daan.m4a",
+    "notizen": "Betonung laut Motus: dá’an. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "panyapon",
@@ -2711,10 +2711,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 279: „tigúlang“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: tigúlang."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/tigulang.m4a",
+    "notizen": "Betonung laut Motus: tigúlang. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "pinggan",
@@ -2777,10 +2777,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 87: „dámu’“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): dámu’. Wurzel damo mit ma-."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/madamo.m4a",
+    "notizen": "Bei Motus (1971): dámu’. Wurzel damo mit ma-. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "kutsara",
@@ -2843,10 +2843,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 171: „liwát“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: liwát."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/liwat.m4a",
+    "notizen": "Betonung laut Motus: liwát. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "baso",
@@ -2910,10 +2910,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 248: „sigúro“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: sigúro. aus dem Spanischen (seguro)"
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/siguro.m4a",
+    "notizen": "Betonung laut Motus: sigúro. aus dem Spanischen (seguro) Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "kutsilyo",
@@ -2978,10 +2978,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 67: „1-kay“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): 1-kay. Beispielsatz in der Schreibweise von 1971."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/kay.m4a",
+    "notizen": "Bei Motus (1971): 1-kay. Beispielsatz in der Schreibweise von 1971. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "sibuyas",
@@ -3046,10 +3046,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 76: „kún“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): kún."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/kon.m4a",
+    "notizen": "Bei Motus (1971): kún. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "ahos",
@@ -3116,9 +3116,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/tawo (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): táwu."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/tawo.m4a",
+    "notizen": "Bei Motus (1971): táwu. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "kamatis",
@@ -3185,9 +3185,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/lalaki (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: laláki."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/lalaki.m4a",
+    "notizen": "Betonung laut Motus: laláki. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "urang",
@@ -3250,10 +3250,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971): „babáyi“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: babáyi."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/babayi.m4a",
+    "notizen": "Betonung laut Motus: babáyi. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "alimango",
@@ -3319,9 +3319,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/bata (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: báta’."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/bata.m4a",
+    "notizen": "Betonung laut Motus: báta’. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "langis",
@@ -3387,9 +3387,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/butang (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Betonung laut Motus: butáng."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/butang.m4a",
+    "notizen": "Betonung laut Motus: butáng. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "luy-a",
@@ -3453,10 +3453,10 @@
     "quellen": [
       "Motus, Hiligaynon Dictionary (1971), S. 294: „tú’ud“ (CC BY-NC-SA 4.0)"
     ],
-    "vertrauen": "mittel",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): tú’ud. Wurzel tuod mit ma-."
+    "vertrauen": "hoch",
+    "muttersprachler_geprueft": true,
+    "audio": "audio/matuod.m4a",
+    "notizen": "Bei Motus (1971): tú’ud. Wurzel tuod mit ma-. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "mais",

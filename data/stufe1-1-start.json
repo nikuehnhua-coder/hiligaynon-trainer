@@ -153,9 +153,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/indi (huo als Gegenwort zu indì genannt, abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): hú’u – yes, affirmative particle. Nur indirekt belegt (als Gegenwort bei indì). Achtung: 'oo' ist Cebuano/Tagalog; ob man in Iloilo auch 'oo' hört, bitte prüfen lassen."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/huo.m4a",
+    "notizen": "Bei Motus (1971): hú’u – yes, affirmative particle. Nur indirekt belegt (als Gegenwort bei indì). Achtung: 'oo' ist Cebuano/Tagalog; ob man in Iloilo auch 'oo' hört, bitte prüfen lassen. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "indi",
@@ -176,9 +176,9 @@
       "Wiktionary: https://en.wiktionary.org/wiki/indi (abgerufen 2026-12-15)"
     ],
     "vertrauen": "hoch",
-    "muttersprachler_geprueft": false,
-    "audio": null,
-    "notizen": "Bei Motus (1971): índi’ – negative particle, no. Wiktionary schreibt indì (Knacklaut am Ende). Vergleiche Tagalog 'hindi'."
+    "muttersprachler_geprueft": true,
+    "audio": "audio/indi.m4a",
+    "notizen": "Bei Motus (1971): índi’ – negative particle, no. Wiktionary schreibt indì (Knacklaut am Ende). Vergleiche Tagalog 'hindi'. Von einem Muttersprachler eingesprochen (17.12.2026): Form und Gebrauch bestätigt."
   },
   {
     "id": "isa",

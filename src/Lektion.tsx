@@ -3,7 +3,9 @@ import { db, type Richtung } from './db'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
 import { klang } from './klang'
 import { lektionsWoerterSpeichern } from './lernen'
-import { einheitVon, type Lektion as LektionT } from './lernpfad'
+import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } from './lernpfad'
+import { ortVon } from './route'
+import { Stempel } from './Jeepney'
 import { auswahl, pruefe, type Ergebnis } from './pruefen'
 import { AbfrageSchalter, MODI, RICHTUNGEN, useAbfrage, type Lernmodus } from './Schalter'
 import type { RichtungsWahl } from './lernen'
@@ -80,19 +82,26 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   const [serie, setSerie] = useState(0) // richtige Antworten in Folge
   const [fehler, setFehler] = useState<Map<string, number>>(new Map())
   const [aufgabenGesamt, setAufgabenGesamt] = useState(0)
-  const [abschluss, setAbschluss] = useState<{ vorher: Stand; nachher: Stand; xp: number } | null>(null)
+  const [abschluss, setAbschluss] = useState<{
+    vorher: Stand
+    nachher: Stand
+    xp: number
+    stempel: Einheit | null
+  } | null>(null)
   const vorherRef = useRef<Stand | null>(null)
+  const haltVorherFertig = useRef(false)
 
   // Start: welche Wörter sind neu? Danach Ablauf planen.
   useEffect(() => {
     ;(async () => {
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
       const n = new Set(lektion.woerter.filter((w) => !gelernt.has(w.id)).map((w) => w.id))
+      haltVorherFertig.current = einheit.lektionen.every((l) => lektionGeschafft(l, gelernt))
       vorherRef.current = await belohnungsStand()
       setNeu(n)
       setSchlange(planen(lektion.woerter, n))
     })()
-  }, [lektion])
+  }, [lektion, einheit])
 
   const aufgabe = schlange[0]
   const wie = aufgabe?.art === 'abfrage' && abfrage ? wirksam(aufgabe, abfrage.modus, abfrage.richtung) : null
@@ -164,9 +173,17 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
         neueWoerter: neu.size,
       })
       klang.geschafft()
-      setAbschluss({ vorher: vorherRef.current!, nachher: await belohnungsStand(), xp })
+      // Halt jetzt komplett? Dann gibt es den Stempel.
+      const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
+      const haltFertig = einheit.lektionen.every((l) => lektionGeschafft(l, gelernt))
+      setAbschluss({
+        vorher: vorherRef.current!,
+        nachher: await belohnungsStand(),
+        xp,
+        stempel: haltFertig && !haltVorherFertig.current ? einheit : null,
+      })
     })()
-  }, [fertig, abschluss, neu, lektion, fehler, fehlerZahl, aufgabenGesamt])
+  }, [fertig, abschluss, neu, lektion, einheit, fehler, fehlerZahl, aufgabenGesamt])
 
   function abbrechen() {
     if (
@@ -200,7 +217,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
-          {einheit.symbol} {einheit.titel} · Lektion {lektion.nummer}
+          {einheit.symbol} {ortVon(einheit)} · {einheit.titel} · Lektion {lektion.nummer}
         </p>
         {abfrage && (
           <button
@@ -590,6 +607,7 @@ function Abschluss({
   vorher,
   nachher,
   xp,
+  stempel,
   fehler,
   aufgaben,
   neueWoerter,
@@ -598,6 +616,7 @@ function Abschluss({
   vorher: Stand
   nachher: Stand
   xp: number
+  stempel: Einheit | null
   fehler: number
   aufgaben: number
   neueWoerter: Wort[]
@@ -648,9 +667,18 @@ function Abschluss({
         ))}
       </div>
 
-      <Sonne className="abschluss-sonne" />
-      <h1>{fehler === 0 ? 'Fehlerfrei!' : 'Lektion geschafft!'}</h1>
+      {stempel ? (
+        <div className="stempel-jubel">
+          <Stempel einheit={stempel} className="aufdrucken" />
+        </div>
+      ) : (
+        <Sonne className="abschluss-sonne" />
+      )}
+      <h1>
+        {stempel ? `${ortVon(stempel)} erreicht!` : fehler === 0 ? 'Fehlerfrei!' : 'Lektion geschafft!'}
+      </h1>
       <p className="abschluss-unter">
+        {stempel ? 'Neuer Stempel in deinem Heft · ' : ''}
         {neueWoerter.length > 0
           ? `${neueWoerter.length} neue ${neueWoerter.length === 1 ? 'Wort' : 'Wörter'} gelernt`
           : 'Wiederholt und gefestigt'}

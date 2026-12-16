@@ -1076,189 +1076,332 @@ body {
   font-size: 1.6rem;
 }
 
-/* ---------- Pfad ---------- */
-.pfad {
+/* ---------- Jeepney-Route ---------- */
+.route {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
   padding-top: 4px;
 }
 
-.einheit {
+.linie {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-}
-
-.stufe-trenner {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  color: var(--leise);
-  font-size: 0.75rem;
+  gap: 0;
+}
+
+.anreise {
+  margin: 4px 0 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #e3eef0;
+  color: var(--meer);
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin: 6px 0 2px;
 }
 
-.stufe-trenner::before,
-.stufe-trenner::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--linie);
-}
-
-.einheit-banner {
+/* Routenschild wie auf einem Jeepney */
+.linien-schild {
+  align-self: stretch;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: #e8e1d2;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ece6d8;
   color: #8a8373;
+  border: 3px solid #d9d0bd;
+  position: relative;
+  z-index: 1;
 }
 
-.einheit-banner.aktiv {
-  background: var(--meer-hell);
-  color: white;
+.linie.erreicht .linien-schild {
+  background: var(--papier);
+  color: var(--text);
+  border-color: var(--meer);
   box-shadow: 0 4px 0 var(--meer);
 }
 
-.einheit-banner div {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.linien-schild::before,
+.linien-schild::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
 }
 
-.einheit-banner small {
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.8;
+.linien-schild::before {
+  left: 6px;
 }
 
-.einheit-banner strong {
-  font-size: 1.15rem;
+.linien-schild::after {
+  right: 6px;
 }
 
-.einheit-symbol {
-  font-size: 1.8rem;
-  width: 44px;
-  height: 44px;
+.linien-nummer {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.22);
+  font-size: 1.35rem;
+  font-weight: 900;
+  background: #d9d0bd;
+  color: white;
 }
 
-.einheit-banner:not(.aktiv) .einheit-symbol {
-  filter: grayscale(0.8);
-  opacity: 0.7;
+.linie.erreicht .linien-nummer {
+  background: var(--gelb);
+  color: var(--meer-dunkel);
 }
 
-.einheit-stand {
+.linien-schild div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.linien-schild strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linie.erreicht .linien-schild strong {
+  color: #b40f20;
+}
+
+.linien-schild small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.linien-stand {
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.06);
 }
 
-.knoten-liste {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 6px 0 4px;
-}
-
-.knoten-platz {
+/* Strecke mit Straße und Haltestellen */
+.strecke {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  max-width: 100%;
+  margin-top: -6px;
 }
 
-.knoten {
-  width: 70px;
-  height: 64px;
-  border-radius: 50%;
+.strasse {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.strasse path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.strasse .belag {
+  stroke: #e2dac8;
+  stroke-width: 18;
+}
+
+.strasse .gefahren {
+  stroke: var(--meer-hell);
+  stroke-width: 18;
+}
+
+.strasse .mittellinie {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 2;
+  stroke-dasharray: 9 11;
+}
+
+.halt {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  padding: 0;
   border: none;
-  font-size: 1.5rem;
-  font-weight: 800;
+  background: none;
   display: grid;
   place-items: center;
   transition: transform 0.08s;
 }
 
-.knoten:active {
-  transform: translateY(4px);
+.halt:active {
+  transform: scale(0.95);
 }
 
-.knoten.fertig {
-  background: var(--gelb);
-  color: var(--meer);
-  box-shadow: 0 6px 0 var(--gelb-dunkel);
+.halt-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
 }
 
-.knoten.aktuell {
+.halt-ring circle {
+  fill: none;
+  stroke: #ddd4c1;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.halt-ring circle.voll {
+  stroke: var(--gelb);
+}
+
+.halt-kreis {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e8e0cf;
+  box-shadow: 0 5px 0 #cdc3ad;
+}
+
+.halt-symbol {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.halt.gesperrt .halt-symbol {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.halt.fertig .halt-kreis {
   background: var(--meer);
-  color: var(--gelb);
-  box-shadow: 0 6px 0 var(--meer-dunkel), 0 0 0 7px rgba(27, 122, 127, 0.18);
-  animation: puls 2s ease-in-out infinite;
+  box-shadow: 0 5px 0 var(--meer-dunkel);
 }
 
-.knoten.gesperrt {
-  background: #e4dccb;
-  color: #a39b8a;
-  box-shadow: 0 6px 0 #cdc3ad;
-  font-size: 1.1rem;
+.halt.aktuell .halt-kreis {
+  background: var(--papier);
+  box-shadow: 0 5px 0 var(--meer), 0 0 0 4px var(--meer);
+  animation: halt-puls 2s ease-in-out infinite;
 }
 
-.knoten.fertig:active,
-.knoten.aktuell:active,
-.knoten.gesperrt:active {
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+.halt-haken {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gelb);
+  color: var(--meer-dunkel);
+  font-size: 0.85rem;
+  font-weight: 900;
+  border: 2px solid var(--papier);
 }
 
-@keyframes puls {
+@keyframes halt-puls {
   0%,
   100% {
-    box-shadow: 0 6px 0 var(--meer-dunkel), 0 0 0 6px rgba(27, 122, 127, 0.2);
+    box-shadow: 0 5px 0 var(--meer), 0 0 0 4px var(--meer), 0 0 0 8px rgba(27, 122, 127, 0.18);
   }
   50% {
-    box-shadow: 0 6px 0 var(--meer-dunkel), 0 0 0 12px rgba(27, 122, 127, 0.08);
+    box-shadow: 0 5px 0 var(--meer), 0 0 0 4px var(--meer), 0 0 0 16px rgba(27, 122, 127, 0.04);
   }
 }
 
-.start-blase {
-  position: relative;
-  margin-bottom: 10px;
-  padding: 5px 12px;
+.halt-schild {
+  position: absolute;
+  width: 132px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.halt-schild.links-davon {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.halt-schild strong {
+  font-size: 1.05rem;
+  color: var(--meer);
+  line-height: 1.2;
+}
+
+.halt-schild span {
+  font-size: 0.78rem;
+  color: var(--leise);
+  font-weight: 600;
+}
+
+.halt-schild.gesperrt strong {
+  color: #a39b8a;
+}
+
+.halt-schild .naechster {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #b40f20;
+}
+
+.jeepney-platz {
+  position: absolute;
+  width: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.jeepney {
+  width: 60px;
+  height: 38px;
+  scale: var(--richtung, 1) 1;
+  animation: tuckern 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.12));
+}
+
+@keyframes tuckern {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+  60% {
+    transform: translateY(0) rotate(0.5deg);
+  }
+}
+
+.einsteigen {
+  position: absolute;
+  left: 66px;
+  top: 6px;
+  white-space: nowrap;
+  padding: 4px 10px;
   border-radius: 10px;
   background: var(--papier);
   border: 2px solid var(--linie);
   color: var(--meer);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
   animation: wippen 1.6s ease-in-out infinite;
-}
-
-.start-blase::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 10px;
-  height: 10px;
-  background: var(--papier);
-  border-right: 2px solid var(--linie);
-  border-bottom: 2px solid var(--linie);
-  transform: translateX(-50%) rotate(45deg);
 }
 
 @keyframes wippen {
@@ -1274,16 +1417,219 @@ body {
 .pfad-ende {
   text-align: center;
   color: var(--leise);
-  padding: 12px 0 8px;
+  padding: 4px 0 8px;
 }
 
 .pfad-ende span {
-  font-size: 2.2rem;
+  font-size: 2rem;
 }
 
 .pfad-ende p {
   margin: 4px 0 0;
   font-size: 0.85rem;
+}
+
+/* Haltestellen-Blatt */
+.halt-kopf {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.halt-thema {
+  margin: 2px 0 0;
+  color: var(--leise);
+  font-weight: 600;
+}
+
+.etappen {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.etappe {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--linie);
+  background: var(--papier);
+  text-align: left;
+}
+
+.etappe.gewaehlt {
+  border-color: var(--meer);
+  background: #e9f3f3;
+}
+
+.etappe-nr {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  background: var(--linie);
+  color: var(--leise);
+}
+
+.etappe.fertig .etappe-nr {
+  background: var(--gelb);
+  color: var(--meer-dunkel);
+}
+
+.etappe.gewaehlt .etappe-nr {
+  background: var(--meer);
+  color: white;
+}
+
+.etappe-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.etappe-text strong {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.etappe-text small {
+  font-size: 0.75rem;
+  color: var(--leise);
+}
+
+/* Stempel */
+.stempel {
+  --farbe: var(--meer);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 6px;
+  min-height: 86px;
+  border-radius: 12px;
+  border: 3px solid var(--farbe);
+  outline: 1.5px solid var(--farbe);
+  outline-offset: -8px;
+  color: var(--farbe);
+  text-align: center;
+  transform: rotate(var(--schraeg, 0deg));
+  background: color-mix(in srgb, var(--farbe) 6%, transparent);
+}
+
+.stempel.linie-2 {
+  --farbe: #b40f20;
+}
+
+.stempel.linie-3 {
+  --farbe: #0038a8;
+}
+
+.stempel.linie-4 {
+  --farbe: #8a5a12;
+}
+
+.stempel.linie-5 {
+  --farbe: #6b3fa0;
+}
+
+.stempel-linie {
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+
+.stempel strong {
+  font-size: 0.95rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+
+.stempel strong.lang {
+  font-size: 0.75rem;
+}
+
+.stempel-thema {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.stempel.leer {
+  --farbe: #cfc6b2;
+  border-style: dashed;
+  outline: none;
+  background: none;
+}
+
+.stempel.leer .stempel-thema {
+  visibility: hidden;
+}
+
+.stempel.mini {
+  width: 96px;
+  min-height: 74px;
+  flex-shrink: 0;
+}
+
+.stempel.aufdrucken {
+  width: 170px;
+  min-height: 112px;
+  animation: aufdrucken 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.6s both;
+}
+
+.stempel.aufdrucken strong {
+  font-size: 1.3rem;
+}
+
+@keyframes aufdrucken {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(calc(var(--schraeg) - 20deg));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(var(--schraeg));
+  }
+}
+
+.stempel-jubel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.stempelheft {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.stempelheft .stempel strong {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.stempelheft .stempel strong.lang {
+  font-size: 0.66rem;
+}
+
+.stempelheft-linie {
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+  color: var(--leise);
+  font-weight: 700;
 }
 
 /* ---------- Unteres Blatt (Lektion antippen) ---------- */

@@ -2,7 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { belohnungsStand, STANDARD_TAGESZIEL, TAGESZIELE } from './belohnung'
 import { toeneSetzen } from './klang'
-import { alleLektionen, lektionGeschafft } from './lernpfad'
+import { lektionGeschafft, pfad } from './lernpfad'
+import { halteDerLinie, linieVon } from './route'
+import { Stempel } from './Jeepney'
 import { alleWoerter } from './vokabeln'
 import Abgleich from './Abgleich'
 import Sicherung from './Sicherung'
@@ -15,7 +17,9 @@ export default function Profil() {
     return {
       stand: await belohnungsStand(),
       gelernt: gelernt.size,
-      lektionen: alleLektionen.filter((l) => lektionGeschafft(l, gelernt)).length,
+      gesammelt: new Set(
+        pfad.filter((e) => e.lektionen.every((l) => lektionGeschafft(l, gelernt))).map((e) => e.id),
+      ),
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
     }
@@ -48,8 +52,8 @@ export default function Profil() {
             <span className="kachel-titel">von {alleWoerter.length} Wörtern</span>
           </div>
           <div className="kachel">
-            <span className="kachel-wert">⭐ {daten.lektionen}</span>
-            <span className="kachel-titel">von {alleLektionen.length} Lektionen</span>
+            <span className="kachel-wert">🎫 {daten.gesammelt.size}</span>
+            <span className="kachel-titel">von {pfad.length} Stempeln</span>
           </div>
         </div>
       </section>
@@ -73,6 +77,29 @@ export default function Profil() {
             ))}
           </div>
           <p className="hinweis">Die Linie zeigt dein Tagesziel. Volle Tage leuchten gelb.</p>
+        </div>
+      </section>
+
+      <section className="bereich">
+        <h2 className="abschnitt">Stempelheft</h2>
+        <div className="gruppe innen">
+          {[...new Set(pfad.map((e) => e.stufe))].map((stufe) => {
+            const halte = halteDerLinie(stufe)
+            return (
+              <div key={stufe}>
+                <p className="stempelheft-linie">
+                  Linie {stufe} · {linieVon(stufe).name} (
+                  {halte.filter((e) => daten.gesammelt.has(e.id)).length}/{halte.length})
+                </p>
+                <div className="stempelheft">
+                  {halte.map((e) => (
+                    <Stempel key={e.id} einheit={e} gesammelt={daten.gesammelt.has(e.id)} />
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+          <p className="hinweis">Jeden Halt, den du ganz geschafft hast, gibt es als Stempel.</p>
         </div>
       </section>
 

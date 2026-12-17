@@ -5,7 +5,7 @@ K=1000; C=math.cos(math.radians(10.8))
 def P(lon,lat): return ((lon-LON0)*C*K,(LAT1-lat)*K)
 W,H=P(LON1,LAT0)
 # Spielfeld: frei geformt um die Halte, die Südwestspitze (Anini-y, Nogas) und ganz Guimaras; außen Wolken
-ROH=[(560,232),(584,150),(648,60),(740,22),(826,34),(870,110),(872,232),(902,318),(948,404),(968,520),(952,650),(930,770),(884,872),(800,912),(700,904),(620,862),(570,790),(500,724),(410,708),(320,722),(238,790),(160,890),(70,936),(6,900),(-4,790),(10,700),(58,624),(124,560),(206,512),(300,486),(392,466),(470,432),(522,372),(540,300)]
+ROH=[(560,232),(584,150),(648,60),(740,22),(826,34),(870,110),(872,232),(910,318),(990,400),(1020,520),(1006,650),(980,780),(930,900),(820,970),(690,962),(590,920),(530,840),(470,790),(400,770),(300,800),(220,870),(150,960),(60,1000),(-40,960),(-60,800),(-40,690),(20,610),(96,556),(206,512),(300,486),(392,466),(470,432),(522,372),(540,300)]
 def chaikin(p,n):
   for _ in range(n):
     q=[]
@@ -72,24 +72,41 @@ stadt=O['Iloilo City']
 def frei(x,y,r):  # nicht direkt auf Orten
   return all(math.hypot(x-a,y-b)>r for a,b in O.values())
 def imfeld(x,y,r=14): return inpoly(x,y,FELD) and all(inpoly(x+r*math.cos(k*.785),y+r*math.sin(k*.785),FELD) for k in range(8))
-wald=[];felder=[];palmen=[];wellen=[]
+wald=[];felder=[];palmen=[];wellen=[];baeume=[];flecken=[];steine=[];haeuser=[]
 for _ in range(14000):
   x=random.uniform(GX0,GX1); y=random.uniform(GY0,GY1)
   if not imfeld(x,y): continue
   if land(x,y):
     ka=kueste_abstand(x,y)
-    if ka<=6 and len(palmen)<90 and frei(x,y,14) and math.hypot(x-stadt[0],y-stadt[1])>45: palmen.append([round(x,1),round(y,1),round(random.uniform(.7,1.15),2)])
+    if ka<=6 and len(steine)<60 and random.random()<.3 and frei(x,y,12): steine.append([round(x,1),round(y,1),round(random.uniform(1.2,2.6),1)])
+    elif ka<=6 and len(palmen)<90 and frei(x,y,14) and math.hypot(x-stadt[0],y-stadt[1])>45: palmen.append([round(x,1),round(y,1),round(random.uniform(.7,1.15),2)])
     elif ka>=24 and len(wald)<150 and frei(x,y,22): wald.append([round(x,1),round(y,1),round(random.uniform(9,22),1)])
     elif ka>=12 and len(felder)<90 and frei(x,y,18): felder.append([round(x,1),round(y,1),round(random.uniform(8,16),1),round(random.uniform(-40,40))])
   else:
     if len(wellen)<90 and GX0<x<GX1 and GY0<y<GY1+60 and kueste_abstand_w(x,y) if False else None: pass
+# Einzelbäume, große Farbflecken im Grün, kleine Häuser um die Orte
+cnt=0
+while (len(baeume)<420 or len(flecken)<70) and cnt<60000:
+  cnt+=1; x=random.uniform(GX0,GX1); y=random.uniform(GY0,GY1)
+  if not imfeld(x,y,8) or not land(x,y): continue
+  ka=kueste_abstand(x,y,15)
+  if len(flecken)<70 and ka>=12: flecken.append([round(x,1),round(y,1),round(random.uniform(18,42),1)])
+  elif len(baeume)<420 and ka>=6 and frei(x,y,9): baeume.append([round(x,1),round(y,1),round(random.uniform(2.2,4.2),1)])
+STADT=('Molo','Mandurriao','Arevalo','Lapuz','City Proper','Jaro','La Paz','Iloilo City')
+for n,(ox,oy) in O.items():
+  if n in STADT or n in ('Bacolod',): continue
+  k=0; t=0
+  while k<9 and t<400:
+    t+=1; w=random.uniform(0,6.283); r=random.uniform(9,24); x=ox+r*math.cos(w); y=oy+r*math.sin(w)*0.8
+    if land(x,y) and imfeld(x,y,6) and all(math.hypot(x-a,y-b)>4.5 for a,b,*_ in haeuser):
+      haeuser.append([round(x,1),round(y,1),random.randrange(4)]); k+=1
 # Wellen: im Wasser, nicht zu nah an der Küste
 cnt=0
 while len(wellen)<110 and cnt<20000:
   cnt+=1; x=random.uniform(GX0,GX1); y=random.uniform(GY0,GY1)
   if imfeld(x,y,10) and not land(x,y) and all(not land(x+r*math.cos(k),y+r*math.sin(k)) for r in (10,20) for k in (0,1.6,3.1,4.7)):
     wellen.append([round(x,1),round(y,1)])
-print(len(wald),len(felder),len(palmen),len(wellen),file=sys.stderr)
+print(len(wald),len(felder),len(palmen),len(wellen),len(baeume),len(flecken),len(steine),len(haeuser),file=sys.stderr)
 open(sys.argv[2],'w').write(f"""// Automatisch erzeugt aus geoBoundaries PHL ADM3 (simplified), CC BY 3.0 IGO
 // Quelle: NAMRIA, PSA, OCHA Philippines via geoboundaries.org. Ortskoordinaten: Wikipedia/Wikidata.
 // Projektion: 1 Breitengrad = {K} Einheiten, Ausschnitt {LON0}–{LON1} O, {LAT0}–{LAT1} N.
@@ -106,4 +123,9 @@ export const WALD: [number, number, number][] = {json.dumps(wald)}
 export const FELDER: [number, number, number, number][] = {json.dumps(felder)}
 export const PALMEN: [number, number, number][] = {json.dumps(palmen)}
 export const WELLEN: [number, number][] = {json.dumps(wellen)}
+export const BAEUME: [number, number, number][] = {json.dumps(baeume)}
+export const FLECKEN: [number, number, number][] = {json.dumps(flecken)}
+export const STEINE: [number, number, number][] = {json.dumps(steine)}
+/** Häuschen um die Orte: [x, y, Farbe 0–3] */
+export const HAEUSER: [number, number, number][] = {json.dumps(haeuser)}
 """)

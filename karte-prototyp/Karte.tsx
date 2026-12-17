@@ -3,7 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Jeepney } from '../src/Jeepney'
 import { Wahrzeichen } from '../src/Landschaft'
-import { BREITE, FELDER, GEBIET, HOEHE, LAND, ORTE, PALMEN, SPIELFELD, WALD, WELLEN } from './geodaten'
+import {
+  BAEUME,
+  BREITE,
+  FELDER,
+  FLECKEN,
+  GEBIET,
+  HAEUSER,
+  HOEHE,
+  LAND,
+  ORTE,
+  PALMEN,
+  SPIELFELD,
+  STEINE,
+  WALD,
+  WELLEN,
+} from './geodaten'
 import { FAEHREN, HALT_KNOTEN, HALT_KORREKTUR, NEBENSTRASSEN, NETZ, STRASSEN } from './strassendaten'
 
 /** Halt-Positionen: Wikipedia-Koordinate, wo nötig an die Straße gerückt */
@@ -53,29 +68,61 @@ const NEIGUNG = 40 // Grad, um die die Karte nach hinten kippt
 const PERSPEKTIVE = 1100
 const RAD = (NEIGUNG * Math.PI) / 180
 
-// Halte in geografisch sinnvoller Reihenfolge: Runde durch Iloilo City, dann ins Inland,
-// die Südküste entlang und mit dem Boot nach Guimaras
-const HALTE: { ort: string; linie: number }[] = [
-  ...['Lapuz', 'La Paz', 'City Proper', 'Molo', 'Arevalo', 'Mandurriao', 'Jaro'].map((ort) => ({
-    ort,
-    linie: 1,
-  })),
-  ...[
-    'Pavia',
-    'Santa Barbara',
-    'Passi',
-    'Janiuay',
-    'Cabatuan',
-    'Oton',
-    'Tigbauan',
-    'Guimbal',
-    'Miag-ao',
-    'San Joaquin',
-    'Jordan',
-    'Nueva Valencia',
-    'Buenavista',
-  ].map((ort) => ({ ort, linie: 2 })),
+// Halte: Linie 1 = Stadtteile von Iloilo City (kleiner gezeichnet), Linie 2 = Orte im Umland
+const STADT = ['City Proper', 'Molo', 'La Paz', 'Arevalo', 'Mandurriao', 'Jaro', 'Lapuz']
+const UMLAND = [
+  'Oton',
+  'Tigbauan',
+  'Guimbal',
+  'Miag-ao',
+  'San Joaquin',
+  'Pavia',
+  'Santa Barbara',
+  'Cabatuan',
+  'Janiuay',
+  'Passi',
+  'Jordan',
+  'Buenavista',
+  'Nueva Valencia',
 ]
+const HALTE: { ort: string; linie: number }[] = [
+  ...STADT.map((ort) => ({ ort, linie: 1 })),
+  ...UMLAND.map((ort) => ({ ort, linie: 2 })),
+]
+
+// Verzweigter Pfad: Start in der Stadt; wer einen Halt schafft, schaltet alle Nachbarn frei.
+// Drei Richtungen: Südküste nach Westen, ins Inland nach Norden, mit der Fähre nach Guimaras.
+const START = 'City Proper'
+const PFAD: [string, string][] = [
+  ['City Proper', 'Molo'],
+  ['City Proper', 'La Paz'],
+  ['City Proper', 'Jordan'],
+  ['Molo', 'Arevalo'],
+  ['Molo', 'Mandurriao'],
+  ['La Paz', 'Jaro'],
+  ['La Paz', 'Lapuz'],
+  ['Arevalo', 'Oton'],
+  ['Oton', 'Tigbauan'],
+  ['Tigbauan', 'Guimbal'],
+  ['Guimbal', 'Miag-ao'],
+  ['Miag-ao', 'San Joaquin'],
+  ['Jaro', 'Pavia'],
+  ['Mandurriao', 'Pavia'],
+  ['Pavia', 'Santa Barbara'],
+  ['Santa Barbara', 'Cabatuan'],
+  ['Cabatuan', 'Janiuay'],
+  ['Santa Barbara', 'Passi'],
+  ['Jordan', 'Buenavista'],
+  ['Jordan', 'Nueva Valencia'],
+]
+const nachbarn = (ort: string) => PFAD.flatMap(([a, b]) => (a === ort ? [b] : b === ort ? [a] : []))
+type Zustand = 'erreicht' | 'offen' | 'gesperrt'
+const zustandVon = (ort: string, fertig: Set<string>): Zustand =>
+  fertig.has(ort)
+    ? 'erreicht'
+    : ort === START || nachbarn(ort).some((n) => fertig.has(n))
+      ? 'offen'
+      : 'gesperrt'
 
 // Berge: Bergland im Westen (zur Grenze nach Antique, teils schon in den Wolken), Hügel an der
 // Südwestspitze, bei Lambunao und auf Guimaras – Dekoration. [x, y, Größe, Art 0–2 = Berg, 3 = Hügel]
@@ -90,7 +137,7 @@ const BERGE: [number, number, number, number][] = [
   [250, 532, 1.0, 1],
   [344, 520, 0.9, 0],
   [440, 500, 0.8, 1],
-  [88, 640, 0.9, 1],
+  [120, 628, 0.9, 1],
   [124, 712, 0.75, 3],
   [168, 640, 0.8, 3],
   [104, 786, 0.6, 3],
@@ -137,21 +184,33 @@ function randpunkte(abstand: number) {
   return punkte
 }
 
-// Aufrechte Wolken in drei Reihen entlang des Rands; im Süden (vorne) flacher, damit sie nichts verdecken
-const WOLKEN: [number, number, number, number][] = []
-for (const [abstand, aussen, groesse] of [
-  [26, 46, 2.3],
-  [22, 22, 1.7],
-  [19, 4, 1.15],
+// Aufrechte Wolken entlang des Rands: innen lockerer, durchscheinender Dunst, nach außen immer dichter.
+// Zur Kamera hin (Süden) bleiben sie flach, damit sie das Meer nicht verdecken. [x, y, Größe, Form, Deckkraft]
+const WOLKEN: [number, number, number, number, number][] = []
+for (const [abstand, aussen, groesse, deckkraft, formen] of [
+  [24, 50, 2.4, 1, 5],
+  [20, 28, 1.9, 1, 5],
+  [17, 8, 1.4, 0.92, 5],
+  [19, -14, 1.15, 0.6, 7],
+  [23, -36, 0.95, 0.32, 7],
 ] as const)
   for (const p of randpunkte(abstand)) {
     const d = aussen + zufall() * 10
     const vorne = Math.max(0, p.ny) // zeigt der Rand zur Kamera?
-    if (vorne > 0.45 && aussen > 40) continue // vorne keine hohe Wand, die das Meer verdeckt
-    const g = (groesse + zufall() * 0.6) * (1 - 0.72 * vorne)
-    WOLKEN.push([p.x + p.nx * d, p.y + p.ny * d, g, Math.floor(zufall() * 5)])
+    if (vorne > 0.45 && aussen > 40) continue
+    const g = (groesse + zufall() * 0.5) * (1 - 0.7 * vorne)
+    const form = formen === 7 ? 5 + Math.floor(zufall() * 2) : Math.floor(zufall() * 5)
+    WOLKEN.push([p.x + p.nx * d, p.y + p.ny * d, g, form, deckkraft])
   }
 WOLKEN.sort((a, b) => a[1] - b[1])
+
+// Punkte knapp innerhalb des Rands: weiter darf die Bildmitte nicht hinaus
+const KAMERA_RAND: [number, number][] = randpunkte(4)
+  .map((p): [number, number] => [p.x - p.nx * 50, p.y - p.ny * 50])
+  .filter(([x, y]) => imFeld(x, y) && imFeld(x, y - 40))
+
+// Rand des Spielfelds als Pfad – für den Bodennebel, der sich zum Rand hin verdichtet
+const FELDRAND = 'M' + FELD.map(([x, y]) => `${x} ${y}`).join('L') + 'Z'
 
 // Flache Wolkendecke: alles außerhalb des Spielfelds, mit bauschigem Rand
 const kreis = (x: number, y: number, r: number) =>
@@ -160,8 +219,8 @@ const WOLKENDECKE =
   `M-900 -900H${BREITE + 900}V${HOEHE + 900}H-900Z` + 'M' + FELD.map(([x, y]) => `${x} ${y}`).join('L') + 'Z'
 const WOLKENRAND = randpunkte(16)
   .map((p) => {
-    const r = 12 + zufall() * 12
-    return kreis(p.x + p.nx * (r * 0.45), p.y + p.ny * (r * 0.45), r)
+    const r = 14 + zufall() * 14
+    return kreis(p.x + p.nx * (r * 0.6), p.y + p.ny * (r * 0.6), r)
   })
   .join('')
 
@@ -231,9 +290,12 @@ export function Karte() {
   const raster = useRef(0.6) // Zoomstufe, in der die Karte gerade gezeichnet ist
   const nachzeichnen = useRef(0)
   const zeichneRef = useRef(() => {})
-  const [erreicht, setErreicht] = useState(9) // simulierter Fortschritt
-  const erreichtRef = useRef(erreicht)
-  erreichtRef.current = erreicht
+  // Simulierter Lernstand: geschaffte Halte und wo der Jeepney gerade steht
+  const [fertig, setFertig] = useState<Set<string>>(() => new Set([START, 'Molo']))
+  const [jeepBei, setJeepBei] = useState('Molo')
+  const [unterwegs, setUnterwegs] = useState(false)
+  const jeepRef = useRef(jeepBei)
+  jeepRef.current = jeepBei
 
   // Weitester Zoom: deutlich näher als „alles im Bild“ – zum Anschauen muss man etwas wandern
   const minZoom = useCallback(() => {
@@ -246,7 +308,7 @@ export function Karte() {
 
   // Übersicht: so weit raus wie erlaubt, rund um den aktuellen Halt
   const uebersicht = useCallback(() => {
-    const [x, y] = POS[HALTE[Math.min(erreichtRef.current, HALTE.length - 1)].ort]
+    const [x, y] = POS[jeepRef.current]
     return { x, y: y - 40, s: minZoom() }
   }, [minZoom])
 
@@ -255,8 +317,14 @@ export function Karte() {
     if (!e) return
     const k = kam.current
     k.s = Math.max(minZoom(), Math.min(9, k.s))
-    k.x = Math.max(GEBIET.x0 + 70, Math.min(GEBIET.x1 - 70, k.x))
-    k.y = Math.max(GEBIET.y0 + 150, Math.min(GEBIET.y1 - 150, k.y))
+    // Die Bildmitte bleibt innerhalb der Wolkengrenze (etwas eingerückt)
+    if (!imFeld(k.x, k.y) || !imFeld(k.x, k.y - 40)) {
+      let best = KAMERA_RAND[0]
+      for (const p of KAMERA_RAND)
+        if ((p[0] - k.x) ** 2 + (p[1] - k.y) ** 2 < (best[0] - k.x) ** 2 + (best[1] - k.y) ** 2) best = p
+      k.x = best[0]
+      k.y = best[1]
+    }
     // Scharf bleibt die Karte, weil sie in Zeichengröße R gerendert wird; während eine Geste
     // oder Kamerafahrt läuft, wird nur per CSS-scale nachgezogen und erst danach neu gezeichnet.
     const R = raster.current
@@ -406,14 +474,18 @@ export function Karte() {
       e.preventDefault()
       cancelAnimationFrame(fahrt.current)
       const p = kartenpunkt(e.clientX, e.clientY)
-      if (e.ctrlKey || Math.abs(e.deltaY) > Math.abs(e.deltaX) * 2 || e.deltaMode !== 0) {
-        // Zoomen (Mausrad oder Trackpad-Pinch)
+      // Mausrad erkennt man an groben Rasterschritten (120er), Trackpads liefern feine Werte
+      const wd = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY ?? 0
+      const maus = e.deltaMode !== 0 || (e.deltaX === 0 && wd !== 0 && Math.abs(wd) % 120 === 0)
+      if (e.ctrlKey || maus) {
+        // Zoomen: Trackpad-Pinch (kommt mit ctrlKey) oder Mausrad
         kam.current.s *= Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022))
         zeichne()
         halteFest(p, e.clientX, e.clientY)
       } else {
-        // Trackpad: zwei Finger verschieben seitlich
+        // Trackpad: zwei Finger verschieben in alle Richtungen
         kam.current.x += e.deltaX / kam.current.s
+        kam.current.y += e.deltaY / (kam.current.s * Math.cos(RAD))
       }
       zeichne()
     }
@@ -438,40 +510,36 @@ export function Karte() {
     }
   }, [kartenpunkt, halteFest, zeichne, fliegeZu, uebersicht])
 
-  const aktuell = HALTE[Math.min(erreicht, HALTE.length - 1)]
-
-  // Jeepney: steht am aktuellen Halt; ist ein Halt geschafft, fährt er über die Straßen zum nächsten
+  // Jeepney: steht an einem Halt; wählt man einen anderen offenen Halt, fährt er über die Straßen dorthin
   const jeep = useRef<HTMLDivElement>(null)
-  const vorher = useRef(erreicht)
+  const vorher = useRef(jeepBei)
   useEffect(() => {
     const el = jeep.current
     if (!el) return
-    const name = (i: number) => HALTE[Math.min(i, HALTE.length - 1)].ort
     const setze = (p: [number, number], richtung?: number) => {
       el.style.left = `calc(${p[0]}px * var(--s))`
       el.style.top = `calc(${p[1]}px * var(--s))`
       if (richtung) el.style.setProperty('--richtung', String(richtung))
     }
-    const alt = name(vorher.current)
-    const neu = name(erreicht)
-    const weiter = erreicht === vorher.current + 1 && alt !== neu
-    vorher.current = erreicht
-    if (!weiter) {
-      setze(POS[neu])
+    const alt = vorher.current
+    vorher.current = jeepBei
+    if (alt === jeepBei) {
+      setze(POS[jeepBei])
       return
     }
-    const punkte = route(alt, neu)
+    const punkte = route(alt, jeepBei)
     const laengen = [0]
     for (let i = 1; i < punkte.length; i++)
       laengen.push(
         laengen[i - 1] + Math.hypot(punkte[i][0] - punkte[i - 1][0], punkte[i][1] - punkte[i - 1][1]),
       )
     const gesamt = laengen[laengen.length - 1]
-    const dauer = Math.min(9000, Math.max(1800, gesamt * 28))
-    const zoomZiel = HALTE[Math.min(erreicht, HALTE.length - 1)].linie === 1 ? 5 : 2.6
+    const dauer = Math.min(8000, Math.max(1500, gesamt * 26))
+    const zoomZiel = STADT.includes(jeepBei) ? 5 : 2.6
     let raf = 0
     const t0 = performance.now()
     el.classList.add('faehrt')
+    setUnterwegs(true)
     const schritt = (t: number) => {
       const f = Math.min(1, (t - t0) / dauer)
       const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2
@@ -490,19 +558,32 @@ export function Karte() {
       k.s += (zoomZiel - k.s) * 0.04
       zeichne()
       if (f < 1) raf = requestAnimationFrame(schritt)
-      else el.classList.remove('faehrt')
+      else {
+        el.classList.remove('faehrt')
+        setUnterwegs(false)
+      }
     }
     cancelAnimationFrame(fahrt.current)
     raf = requestAnimationFrame(schritt)
     return () => {
       cancelAnimationFrame(raf)
       el.classList.remove('faehrt')
+      setUnterwegs(false)
     }
-  }, [erreicht, zeichne])
-  const zumHalt = () => {
-    const [x, y] = POS[aktuell.ort]
-    fliegeZu({ x, y, s: aktuell.linie === 1 ? 6.5 : 2.4 })
+  }, [jeepBei, zeichne])
+
+  const zumJeepney = () => {
+    const [x, y] = POS[jeepBei]
+    fliegeZu({ x, y, s: STADT.includes(jeepBei) ? 6.5 : 2.4 })
   }
+  const waehle = (ort: string) => {
+    const [x, y] = POS[ort]
+    if (zustandVon(ort, fertig) === 'gesperrt' || ort === jeepBei)
+      fliegeZu({ x, y, s: Math.max(kam.current.s, STADT.includes(ort) ? 6.5 : 2.4) }, 700)
+    else setJeepBei(ort)
+  }
+  const hier = zustandVon(jeepBei, fertig)
+  const stadtFertig = STADT.filter((o) => fertig.has(o)).length
 
   return (
     <div className="karten-seite">
@@ -527,14 +608,47 @@ export function Karte() {
                     strokeLinecap="round"
                   />
                 </pattern>
+                {/* Pflanzreihen auf den Feldern */}
+                <pattern id="reihen" width="3" height="3" patternUnits="userSpaceOnUse">
+                  <path d="M0 1.5H3" stroke="var(--k-feld-reihe)" strokeWidth="0.7" />
+                </pattern>
               </defs>
               <rect x={-600} y={-600} width={BREITE + 1200} height={HOEHE + 1200} fill="var(--k-meer-tief)" />
-              {/* Wasser wird zur Küste hin heller */}
-              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={56} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={26} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="url(#kaustik)" strokeWidth={26} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="var(--k-schaum)" strokeWidth={10} strokeLinejoin="round" />
-              {/* Kante: Land als dicke Scholle mit Fels-Rand */}
+              {/* Wasser wird zur Küste hin heller, mit zwei gestrichelten Schaumlinien davor */}
+              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={72} strokeLinejoin="round" />
+              <path
+                d={LAND}
+                fill="none"
+                stroke="var(--k-schaum)"
+                strokeWidth={42}
+                strokeLinejoin="round"
+                strokeDasharray="16 10 4 10"
+                opacity={0.55}
+              />
+              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={39} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={30} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="url(#kaustik)" strokeWidth={30} strokeLinejoin="round" />
+              <path
+                d={LAND}
+                fill="none"
+                stroke="var(--k-schaum)"
+                strokeWidth={17}
+                strokeLinejoin="round"
+                strokeDasharray="9 6"
+                strokeLinecap="round"
+                opacity={0.85}
+              />
+              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={14.4} strokeLinejoin="round" />
+              <path
+                d={LAND}
+                fill="none"
+                stroke="var(--k-flach-hell)"
+                strokeWidth={11}
+                strokeLinejoin="round"
+              />
+              {/* Brandung: schmale weiße Linie direkt am Strand */}
+              <path d={LAND} fill="none" stroke="var(--k-schaum)" strokeWidth={8.6} strokeLinejoin="round" />
+              {/* Kante: Land als dicke Scholle mit Fels-Rand, davor Strand mit nassem Saum */}
               <path
                 d={LAND}
                 transform="translate(0 3.5)"
@@ -543,7 +657,14 @@ export function Karte() {
                 strokeWidth={3}
                 strokeLinejoin="round"
               />
-              <path d={LAND} fill="none" stroke="var(--k-strand)" strokeWidth={5} strokeLinejoin="round" />
+              <path
+                d={LAND}
+                fill="none"
+                stroke="var(--k-strand-nass)"
+                strokeWidth={7}
+                strokeLinejoin="round"
+              />
+              <path d={LAND} fill="none" stroke="var(--k-strand)" strokeWidth={5.2} strokeLinejoin="round" />
               <path
                 d={LAND}
                 fill="var(--k-land)"
@@ -551,24 +672,108 @@ export function Karte() {
                 strokeWidth={0.9}
                 strokeLinejoin="round"
               />
-              {FELDER.map(([x, y, r, w], i) => (
-                <rect
-                  key={`f${i}`}
-                  x={x - r}
-                  y={y - r * 0.6}
-                  width={r * 2}
-                  height={r * 1.2}
-                  rx={r * 0.45}
-                  transform={`rotate(${w} ${x} ${y})`}
-                  fill={i % 3 ? 'var(--k-feld)' : 'var(--k-feld2)'}
+              {STEINE.map(([x, y, r], i) => (
+                <g key={`st${i}`}>
+                  <ellipse cx={x + 0.4} cy={y + 0.5} rx={r * 1.3} ry={r} fill="var(--k-stein-schatten)" />
+                  <ellipse cx={x} cy={y} rx={r * 1.2} ry={r * 0.85} fill="var(--k-stein)" />
+                  <ellipse
+                    cx={x - r * 0.3}
+                    cy={y - r * 0.3}
+                    rx={r * 0.5}
+                    ry={r * 0.3}
+                    fill="var(--k-stein-licht)"
+                  />
+                </g>
+              ))}
+              {/* Große, sanfte Farbflecken, damit das Grün lebendig wirkt */}
+              {FLECKEN.map(([x, y, r], i) => (
+                <ellipse
+                  key={`fl${i}`}
+                  cx={x}
+                  cy={y}
+                  rx={r}
+                  ry={r * 0.7}
+                  fill={i % 2 ? 'var(--k-land-dunkel)' : 'var(--k-land-hell)'}
+                  opacity={0.55}
                 />
               ))}
+              {FELDER.map(([x, y, r, w], i) => (
+                <g key={`f${i}`} transform={`rotate(${w} ${x} ${y})`}>
+                  <rect
+                    x={x - r}
+                    y={y - r * 0.6}
+                    width={r * 2}
+                    height={r * 1.2}
+                    rx={r * 0.3}
+                    fill="var(--k-feld-rand)"
+                    transform="translate(0.6 0.8)"
+                  />
+                  <rect
+                    x={x - r}
+                    y={y - r * 0.6}
+                    width={r * 2}
+                    height={r * 1.2}
+                    rx={r * 0.3}
+                    fill={i % 3 ? 'var(--k-feld)' : 'var(--k-feld2)'}
+                  />
+                  <rect
+                    x={x - r}
+                    y={y - r * 0.6}
+                    width={r * 2}
+                    height={r * 1.2}
+                    rx={r * 0.3}
+                    fill="url(#reihen)"
+                  />
+                </g>
+              ))}
               {WALD.map(([x, y, r], i) => (
-                <g key={`w${i}`} fill="var(--k-wald)">
-                  <circle cx={x} cy={y} r={r * 0.6} />
-                  <circle cx={x + r * 0.55} cy={y + r * 0.15} r={r * 0.45} />
-                  <circle cx={x - r * 0.5} cy={y + r * 0.2} r={r * 0.42} />
-                  <circle cx={x + r * 0.1} cy={y - r * 0.4} r={r * 0.4} />
+                <g key={`w${i}`}>
+                  <g fill="var(--k-wald-schatten)" transform="translate(1.2 1.6)">
+                    <circle cx={x} cy={y} r={r * 0.6} />
+                    <circle cx={x + r * 0.55} cy={y + r * 0.15} r={r * 0.45} />
+                    <circle cx={x - r * 0.5} cy={y + r * 0.2} r={r * 0.42} />
+                    <circle cx={x + r * 0.1} cy={y - r * 0.4} r={r * 0.4} />
+                  </g>
+                  <g fill="var(--k-wald)">
+                    <circle cx={x} cy={y} r={r * 0.6} />
+                    <circle cx={x + r * 0.55} cy={y + r * 0.15} r={r * 0.45} />
+                    <circle cx={x - r * 0.5} cy={y + r * 0.2} r={r * 0.42} />
+                    <circle cx={x + r * 0.1} cy={y - r * 0.4} r={r * 0.4} />
+                  </g>
+                  <g fill="var(--k-wald-licht)">
+                    <circle cx={x - r * 0.18} cy={y - r * 0.22} r={r * 0.22} />
+                    <circle cx={x + r * 0.42} cy={y - r * 0.02} r={r * 0.15} />
+                    <circle cx={x - r * 0.04} cy={y - r * 0.55} r={r * 0.14} />
+                  </g>
+                </g>
+              ))}
+              {BAEUME.map(([x, y, r], i) => (
+                <g key={`bm${i}`}>
+                  <circle cx={x + r * 0.35} cy={y + r * 0.45} r={r} fill="var(--k-wald-schatten)" />
+                  <circle cx={x} cy={y} r={r} fill={i % 4 ? 'var(--k-wald)' : 'var(--k-huegel)'} />
+                  <circle cx={x - r * 0.3} cy={y - r * 0.32} r={r * 0.38} fill="var(--k-wald-licht)" />
+                </g>
+              ))}
+              {/* Häuschen von oben: Dach mit First, Schatten */}
+              {HAEUSER.map(([x, y, f], i) => (
+                <g key={`h${i}`} transform={`rotate(${((i * 37) % 30) - 15} ${x} ${y})`}>
+                  <rect x={x - 2.4} y={y - 1.4} width={5.2} height={3.6} rx={0.5} fill="rgba(30,60,40,.28)" />
+                  <rect
+                    x={x - 2.6}
+                    y={y - 1.8}
+                    width={5.2}
+                    height={3.6}
+                    rx={0.5}
+                    fill={`var(--k-dach-${f})`}
+                  />
+                  <rect
+                    x={x - 2.6}
+                    y={y}
+                    width={5.2}
+                    height={1.8}
+                    rx={0.4}
+                    fill={`var(--k-dach-${f}-schatten)`}
+                  />
                 </g>
               ))}
               {/* Straßen (OpenStreetMap) und Fähren */}
@@ -613,6 +818,13 @@ export function Karte() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
+              {/* Bodennebel: verdichtet sich zum Wolkenrand hin */}
+              <g fill="none" stroke="var(--k-wolke)" strokeLinejoin="round">
+                <path d={FELDRAND} strokeWidth={170} opacity={0.1} />
+                <path d={FELDRAND} strokeWidth={120} opacity={0.14} />
+                <path d={FELDRAND} strokeWidth={80} opacity={0.2} />
+                <path d={FELDRAND} strokeWidth={44} opacity={0.3} />
+              </g>
               {/* Wolkendecke außerhalb des Spielfelds */}
               <g transform="translate(0 7)" fill="var(--k-wolke-tief)">
                 <path d={WOLKENDECKE} fillRule="evenodd" />
@@ -652,11 +864,11 @@ export function Karte() {
               </div>
             ))}
 
-            {WOLKEN.map(([x, y, g, form], i) => (
+            {WOLKEN.map(([x, y, g, form, d], i) => (
               <div
                 key={`c${i}`}
                 className="aufrecht wolke"
-                style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
+                style={{ ...ort(x, y), '--g': g, opacity: d } as React.CSSProperties}
               >
                 <Wolke form={form} spiegeln={i % 2 === 1} />
               </div>
@@ -670,28 +882,57 @@ export function Karte() {
 
             <div className="aufrecht stadt-sammel" style={ort(...ORTE['Iloilo City'])}>
               <div className="schild-gruppe">
-                <span className="schild erreicht">7</span>
+                <span className={`schild ${stadtFertig ? 'erreicht' : 'offen'}`}>
+                  {stadtFertig}/{STADT.length}
+                </span>
                 <span className="ortsname">Iloilo City</span>
               </div>
             </div>
 
-            {HALTE.map((h, i) => {
+            {HALTE.map((h) => {
               const [x, y] = POS[h.ort]
-              const zustand = i < erreicht ? 'erreicht' : i === erreicht ? 'aktuell' : 'gesperrt'
+              const zustand = zustandVon(h.ort, fertig)
               return (
                 <div
                   key={h.ort}
                   className={`aufrecht halt linie-${h.linie} ${zustand}`}
                   style={ort(x, y)}
-                  onClick={() =>
-                    fliegeZu({ x, y, s: Math.max(kam.current.s, h.linie === 1 ? 6.5 : 2.4) }, 700)
-                  }
+                  onClick={() => waehle(h.ort)}
                 >
                   <Wahrzeichen ort={h.ort} className="karten-wahrzeichen" />
                   <div className="schild-gruppe">
-                    <span className={`schild ${zustand}`}>{zustand === 'erreicht' ? '✓' : i + 1}</span>
+                    <span className={`schild ${zustand}`}>
+                      {zustand === 'erreicht' ? <Haken /> : zustand === 'offen' ? <Los /> : <Schloss />}
+                    </span>
                     <span className="ortsname">{h.ort}</span>
                   </div>
+                </div>
+              )
+            })}
+
+            {/* Nebel über gesperrten Halten – zieht weg, sobald ein Nachbar geschafft ist */}
+            {HALTE.map((h) => {
+              const [x, y] = POS[h.ort]
+              const weg = zustandVon(h.ort, fertig) !== 'gesperrt'
+              return (
+                <div
+                  key={`n${h.ort}`}
+                  className={`aufrecht nebel linie-${h.linie} ${weg ? 'weg' : ''}`}
+                  style={ort(x, y + 2)}
+                  onClick={() => waehle(h.ort)}
+                >
+                  <img className="nebel-3" src={WOLKENBILDER[4]} alt="" draggable={false} />
+                  <img className="nebel-1" src={WOLKENBILDER[0]} alt="" draggable={false} />
+                  <img className="nebel-2" src={WOLKENBILDER[2]} alt="" draggable={false} />
+                  <img className="nebel-4" src={WOLKENBILDER[3]} alt="" draggable={false} />
+                  {!weg && (
+                    <div className="schild-gruppe">
+                      <span className="schild gesperrt">
+                        <Schloss />
+                      </span>
+                      <span className="ortsname">{h.ort}</span>
+                    </div>
+                  )}
                 </div>
               )
             })}
@@ -707,22 +948,37 @@ export function Karte() {
           −
         </button>
         <button onClick={() => fliegeZu(uebersicht())}>Übersicht</button>
-        <button className="haupt-knopf" onClick={zumHalt}>
-          Zum nächsten Halt
+        <button className="haupt-knopf" onClick={zumJeepney}>
+          Zum Jeepney
         </button>
       </div>
       <div className="prototyp-regler">
-        <label>
-          Fortschritt (Test): {erreicht}/{HALTE.length}
-          <input
-            type="range"
-            min={0}
-            max={HALTE.length}
-            value={erreicht}
-            onChange={(e) => setErreicht(Number(e.target.value))}
-          />
-        </label>
-        <button onClick={() => setErreicht((n) => Math.min(HALTE.length, n + 1))}>Halt geschafft</button>
+        {unterwegs ? (
+          <p>Unterwegs nach {jeepBei} …</p>
+        ) : hier === 'offen' ? (
+          <>
+            <p>
+              Lektion in <b>{jeepBei}</b> (Test)
+            </p>
+            <button onClick={() => setFertig((f) => new Set(f).add(jeepBei))}>Lektion abschließen</button>
+          </>
+        ) : (
+          <p>Tippe einen offenen Ort an, der Jeepney fährt hin.</p>
+        )}
+        <div className="test-knoepfe">
+          <button
+            className="leise"
+            onClick={() => {
+              setFertig(new Set())
+              setJeepBei(START)
+            }}
+          >
+            Neu anfangen
+          </button>
+          <button className="leise" onClick={() => setFertig(new Set(HALTE.map((h) => h.ort)))}>
+            Alles frei
+          </button>
+        </div>
       </div>
       <p className="quelle">
         Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO · Straßen: © OpenStreetMap-Mitwirkende,
@@ -745,48 +1001,172 @@ const FERN: Farben = {
   grat: 'var(--k-fern-grat)',
   furche: 'var(--k-fern-furche)',
 }
+type P = [number, number]
+const bez = (a: P, b: P, c: P, d: P, t: number): P => {
+  const u = 1 - t
+  return [
+    u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
+    u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
+  ]
+}
+const pfad = (pts: P[]) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L') + 'Z'
+const fest = (i: number) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1 // fester Zufall
 
-/** Ein Gipfel aus flachen Facetten: Lichtseite links, Schattenseite rechts, Grate und Rinnen */
+/** Ein Gipfel: breiter, weich auslaufender Fuß, bewaldete Hänge, steinige Spitze mit Graten und Rinnen */
 function Gipfel({
   x,
   oben,
   b,
   f,
-  unten = 122,
+  unten = 140,
+  wald = true,
 }: {
   x: number
   oben: number
   b: number
   f: Farben
   unten?: number
+  wald?: boolean
 }) {
   const h = unten - oben
   const y = (t: number) => oben + h * t
+  // Flanken als Kurven: unten flach auslaufend, oben steil
+  const L: [P, P, P, P] = [
+    [x - b * 1.2, unten],
+    [x - b * 0.5, unten - 4],
+    [x - b * 0.15, y(0.3)],
+    [x, oben],
+  ]
+  const R: [P, P, P, P] = [
+    [x, oben],
+    [x + b * 0.15, y(0.3)],
+    [x + b * 0.5, unten - 4],
+    [x + b * 1.2, unten],
+  ]
+  const links = (t: number) => bez(...L, t)
+  const rechts = (t: number) => bez(...R, t)
+  const stufen = (von: number, bis: number, n: number, fn: (t: number) => P) =>
+    Array.from({ length: n + 1 }, (_, i) => fn(von + ((bis - von) * i) / n))
+  // Breite des Bergs auf einer Höhe (für Bäume am Hang)
+  const randX = (yy: number, seite: 'l' | 'r') => {
+    const fn = seite === 'l' ? links : rechts
+    let best = fn(0)
+    for (let t = 0; t <= 1; t += 0.02) {
+      const p = fn(t)
+      if (Math.abs(p[1] - yy) < Math.abs(best[1] - yy)) best = p
+    }
+    return best[0]
+  }
+  const grat: P[] = [
+    [x - b * 0.02, y(0.22)],
+    [x + b * 0.1, y(0.45)],
+    [x + b * 0.04, y(0.7)],
+    [x + b * 0.12, unten],
+  ]
+  // Steinige Kappe mit gezackter Unterkante
+  const kappeL = stufen(0.74, 1, 5, links)
+  const kappeR = stufen(0, 0.3, 5, rechts)
+  const [lx, ly] = kappeL[0]
+  const [rx, ry] = kappeR[kappeR.length - 1]
+  const zacken: P[] = [
+    [rx, ry],
+    [x + b * 0.2, y(0.27)],
+    [x + b * 0.12, y(0.4)],
+    [x + b * 0.05, y(0.3)],
+    [x - b * 0.06, y(0.38)],
+    [x - b * 0.12, y(0.27)],
+    [lx + b * 0.04, ly + h * 0.06],
+  ]
+  const kappe = [...kappeR, ...zacken.slice(1), ...kappeL]
+  const kappeSchatten: P[] = [
+    ...kappeR,
+    [x + b * 0.2, y(0.27)],
+    [x + b * 0.12, y(0.4)],
+    [x + b * 0.06, y(0.3)],
+    [x - b * 0.02, y(0.22)],
+  ]
+  // Bäume in Reihen am Hang
+  const baeume: [number, number, number, boolean][] = []
+  if (wald)
+    [0.5, 0.6, 0.7, 0.8, 0.9].forEach((t, r) => {
+      const yy = y(t)
+      const x0 = randX(yy, 'l') + 4
+      const x1 = randX(yy, 'r') - 4
+      for (let xx = x0, i = 0; xx < x1; xx += 7 + fest(r * 31 + i) * 4, i++)
+        if (fest(r * 17 + i * 3) < 0.25 + t * 0.6)
+          baeume.push([xx, yy + fest(i + r) * 3, 2.6 + t * 2.2, xx > x + b * 0.08])
+    })
   return (
     <g>
+      <path d={pfad([...stufen(0, 1, 16, links), ...stufen(0, 1, 16, rechts).slice(1)])} fill={f.licht} />
+      <path d={pfad([...stufen(0, 1, 16, rechts), ...grat.reverse()])} fill={f.schatten} />
+      {/* Grate und Rinnen */}
       <path
-        d={`M${x - b} ${unten}C${x - b * 0.55} ${y(0.62)} ${x - b * 0.2} ${y(0.12)} ${x} ${oben}C${x + b * 0.2} ${y(0.12)} ${x + b * 0.55} ${y(0.62)} ${x + b} ${unten}Z`}
-        fill={f.licht}
-      />
-      <path
-        d={`M${x} ${oben}C${x + b * 0.2} ${y(0.12)} ${x + b * 0.55} ${y(0.62)} ${x + b} ${unten}L${x + b * 0.16} ${unten}L${x + b * 0.06} ${y(0.62)}L${x + b * 0.12} ${y(0.4)}L${x - b * 0.02} ${y(0.2)}Z`}
-        fill={f.schatten}
-      />
-      {/* Grate auf der Lichtseite */}
-      <path d={`M${x} ${oben}L${x - b * 0.2} ${y(0.42)}L${x - b * 0.1} ${y(0.3)}Z`} fill={f.grat} />
-      <path
-        d={`M${x - b * 0.3} ${y(0.5)}L${x - b * 0.5} ${y(0.82)}L${x - b * 0.36} ${y(0.72)}Z`}
+        d={pfad([
+          [x - b * 0.12, y(0.3)],
+          [x - b * 0.34, y(0.62)],
+          [x - b * 0.22, y(0.5)],
+        ])}
         fill={f.grat}
       />
-      {/* Rinnen auf der Schattenseite */}
       <path
-        d={`M${x + b * 0.28} ${y(0.3)}L${x + b * 0.4} ${y(0.72)}L${x + b * 0.33} ${y(0.68)}Z`}
+        d={pfad([
+          [x - b * 0.28, y(0.52)],
+          [x - b * 0.48, y(0.86)],
+          [x - b * 0.36, y(0.76)],
+        ])}
+        fill={f.grat}
+      />
+      <path
+        d={pfad([
+          [x - b * 0.2, y(0.42)],
+          [x - b * 0.17, y(0.72)],
+          [x - b * 0.24, y(0.6)],
+        ])}
+        fill={f.furche}
+        opacity={0.5}
+      />
+      <path
+        d={pfad([
+          [x + b * 0.28, y(0.34)],
+          [x + b * 0.42, y(0.76)],
+          [x + b * 0.34, y(0.72)],
+        ])}
         fill={f.furche}
       />
       <path
-        d={`M${x + b * 0.52} ${y(0.55)}L${x + b * 0.7} ${y(0.9)}L${x + b * 0.6} ${y(0.88)}Z`}
+        d={pfad([
+          [x + b * 0.46, y(0.6)],
+          [x + b * 0.6, y(0.9)],
+          [x + b * 0.53, y(0.9)],
+        ])}
         fill={f.furche}
       />
+      {/* Stein */}
+      <path d={pfad(kappe)} fill="var(--k-fels-licht)" />
+      <path d={pfad(kappeSchatten)} fill="var(--k-fels-schatten)" />
+      <path
+        d={pfad([
+          [x, oben],
+          [x - b * 0.07, y(0.2)],
+          [x - b * 0.03, y(0.14)],
+        ])}
+        fill="var(--k-fels-glanz)"
+      />
+      <path
+        d={`M${x - b * 0.1} ${y(0.2)}l${b * 0.04} ${h * 0.08}M${x + b * 0.13} ${y(0.16)}l${b * 0.03} ${h * 0.1}`}
+        stroke="var(--k-fels-riss)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      {baeume.map(([bx, by, r, schatten], i) => (
+        <g key={i}>
+          <circle cx={bx} cy={by} r={r} fill={schatten ? 'var(--k-wald-schatten)' : 'var(--k-wald)'} />
+          {!schatten && (
+            <circle cx={bx - r * 0.3} cy={by - r * 0.35} r={r * 0.38} fill="var(--k-wald-licht)" />
+          )}
+        </g>
+      ))}
     </g>
   )
 }
@@ -807,7 +1187,7 @@ function Baeume({
 }) {
   const kronen: [number, number, number][] = []
   for (let x = von, i = 0; x <= bis; x += schritt, i++) {
-    const z = Math.abs(Math.sin((i + 1) * 12.9898 * saat)) // fester Zufall
+    const z = fest(i * 7 + saat * 13)
     kronen.push([x + z * 3, unten - 3 - z * 5, 5.5 + z * 3.5])
   }
   return (
@@ -822,55 +1202,79 @@ function Baeume({
   )
 }
 
-/** Bergmassiv: hinten ein blaugrüner Gipfel im Dunst, vorne grüne Gipfel mit Waldsaum */
+/** Vorberge: sanfte grüne Wellen vor dem Massiv, damit es weich ins Land übergeht */
+function Vorberge({ saat }: { saat: number }) {
+  return (
+    <g>
+      <path
+        d="M0 140C16 124 40 116 64 120C86 110 116 112 136 120C160 112 192 114 212 124C224 128 234 134 240 140Z"
+        fill="var(--k-huegel)"
+      />
+      <path
+        d="M64 120C86 110 116 112 136 120C122 124 104 128 96 140L84 140C84 132 76 124 64 120Z"
+        fill="var(--k-huegel-schatten)"
+      />
+      <path
+        d="M212 124C224 128 234 134 240 140L214 140C216 134 216 128 212 124Z"
+        fill="var(--k-huegel-schatten)"
+      />
+      <Baeume von={4} bis={236} unten={142} schritt={8} saat={saat} />
+    </g>
+  )
+}
+
+/** Bergmassiv: hinten ein blaugrüner Gipfel im Dunst, vorne grüne Gipfel mit steinigen Spitzen */
 function Berg({ variante }: { variante: number }) {
   const formen = [
     {
-      fern: [136, 20, 62],
+      fern: [156, 24, 74],
       nah: [
-        [78, 6, 74],
-        [166, 64, 38],
+        [92, 6, 90],
+        [196, 66, 52],
       ],
     },
     {
-      fern: [62, 26, 58],
+      fern: [80, 28, 70],
       nah: [
-        [124, 10, 72],
-        [42, 64, 40],
+        [150, 10, 88],
+        [46, 70, 50],
       ],
     },
-    { fern: [150, 34, 52], nah: [[96, 2, 82]] },
+    { fern: [176, 38, 62], nah: [[108, 2, 100]] },
   ][variante % 3]
   const [fx, fo, fb] = formen.fern
   return (
-    <svg viewBox="0 0 200 130" aria-hidden="true">
-      <ellipse cx="100" cy="124" rx="96" ry="6" fill="#000" opacity=".12" />
-      <Gipfel x={fx} oben={fo} b={fb} f={FERN} />
+    <svg viewBox="0 0 240 150" aria-hidden="true">
+      <ellipse cx="120" cy="143" rx="118" ry="7" fill="#000" opacity=".1" />
+      <Gipfel x={fx} oben={fo} b={fb} f={FERN} wald={false} />
       {variante === 2 && (
-        <g fill="var(--k-wolke)" opacity=".9">
-          <ellipse cx="150" cy="58" rx="26" ry="7" />
-          <ellipse cx="136" cy="54" rx="12" ry="6" />
+        <g fill="var(--k-wolke)" opacity=".85">
+          <ellipse cx="178" cy="66" rx="30" ry="7" />
+          <ellipse cx="160" cy="62" rx="14" ry="6" />
         </g>
       )}
       {formen.nah.map(([x, o, b], i) => (
         <Gipfel key={i} x={x} oben={o} b={b} f={NAH} />
       ))}
-      <Baeume von={6} bis={194} unten={124} saat={variante + 1} />
-      <Baeume von={30} bis={80} unten={104} schritt={11} saat={variante + 3} />
+      <Vorberge saat={variante + 1} />
     </svg>
   )
 }
 
-/** Hügel: runde Kuppe mit Licht- und Schattenseite, ein paar Bäumen */
+/** Hügel: runde Kuppe mit Licht- und Schattenseite, Bäumen und weichem Fuß */
 function Huegel() {
   return (
-    <svg viewBox="0 0 200 130" aria-hidden="true">
-      <ellipse cx="100" cy="124" rx="86" ry="5" fill="#000" opacity=".1" />
-      <path d="M16 122C34 70 70 52 100 52C130 52 166 70 184 122Z" fill="var(--k-huegel)" />
-      <path d="M100 52C130 52 166 70 184 122L118 122C124 96 118 70 100 52Z" fill="var(--k-huegel-schatten)" />
-      <path d="M46 80C60 64 78 57 96 56C80 62 64 72 52 86Z" fill="var(--k-berg-grat)" />
-      <Baeume von={22} bis={178} unten={124} schritt={10} saat={5} />
-      <Baeume von={70} bis={110} unten={84} schritt={12} saat={7} />
+    <svg viewBox="0 0 240 150" aria-hidden="true">
+      <ellipse cx="120" cy="143" rx="104" ry="6" fill="#000" opacity=".1" />
+      <path d="M10 140C40 120 66 64 120 60C174 64 200 120 230 140Z" fill="var(--k-huegel)" />
+      <path
+        d="M120 60C174 64 200 120 230 140L140 140C146 108 140 80 120 60Z"
+        fill="var(--k-huegel-schatten)"
+      />
+      <path d="M58 98C72 78 92 66 114 63C96 72 80 84 68 102Z" fill="var(--k-berg-grat)" />
+      <Baeume von={70} bis={170} unten={104} schritt={11} saat={7} />
+      <Baeume von={46} bis={196} unten={122} schritt={10} saat={9} />
+      <Vorberge saat={5} />
     </svg>
   )
 }
@@ -920,5 +1324,39 @@ function Wolke({ form, spiegeln }: { form: number; spiegeln: boolean }) {
       draggable={false}
       style={spiegeln ? { transform: 'scaleX(-1)' } : undefined}
     />
+  )
+}
+
+/** Kleine Symbole für die Ortsschilder (keine Emojis) */
+function Haken() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-label="geschafft">
+      <path
+        d="M3 8.5l3.2 3L13 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+function Los() {
+  return (
+    <svg viewBox="0 0 16 16" width="13" height="13" aria-label="offen">
+      <path
+        d="M5 3.2v9.6c0 .6.6.9 1.1.6l7.3-4.8c.5-.3.5-.9 0-1.2L6.1 2.6C5.6 2.3 5 2.6 5 3.2Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+function Schloss() {
+  return (
+    <svg viewBox="0 0 16 16" width="13" height="13" aria-label="noch im Nebel">
+      <rect x="3" y="7" width="10" height="7.5" rx="2" fill="currentColor" />
+      <path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
   )
 }

@@ -5,7 +5,24 @@
   --k-meer: #2cc3d3;
   --k-flach: #5adcd6;
   --k-licht: #9ff0e6;
-  --k-schaum: #e6fbf6;
+  --k-schaum: #f4fffc;
+  --k-flach-hell: #7fe7dd;
+  --k-strand-nass: #e2b874;
+  --k-land-hell: #93d95c;
+  --k-land-dunkel: #6dbf46;
+  --k-feld-rand: #7cb944;
+  --k-feld-reihe: rgba(90, 150, 50, 0.35);
+  --k-stein: #b9b3a1;
+  --k-stein-licht: #dcd7c7;
+  --k-stein-schatten: #8d8676;
+  --k-dach-0: #e0603f;
+  --k-dach-0-schatten: #b8462d;
+  --k-dach-1: #f0a640;
+  --k-dach-1-schatten: #c98128;
+  --k-dach-2: #4fa7c9;
+  --k-dach-2-schatten: #3784a3;
+  --k-dach-3: #e8e2d4;
+  --k-dach-3-schatten: #c4bca8;
   --k-strand: #f8d98f;
   --k-fels: #7d4a73;
   --k-land: #7fcf4f;
@@ -24,6 +41,10 @@
   --k-fern-schatten: #458f86;
   --k-fern-grat: #8ccfbd;
   --k-fern-furche: #377a74;
+  --k-fels-licht: #d6d0b8;
+  --k-fels-schatten: #9f9a86;
+  --k-fels-glanz: #f1ecd9;
+  --k-fels-riss: #7f7a68;
   --k-stamm: #a8613c;
   --k-wedel: #3bb54a;
   --k-wedel-dunkel: #279441;
@@ -114,9 +135,9 @@ body,
   overflow: visible;
 }
 .berg svg {
-  width: calc(170px * var(--g, 1));
-  left: calc(-85px * var(--g, 1));
-  bottom: calc(-6px * var(--g, 1));
+  width: calc(200px * var(--g, 1));
+  left: calc(-100px * var(--g, 1));
+  bottom: calc(-8px * var(--g, 1));
 }
 .palme svg {
   width: calc(26px * var(--g, 1));
@@ -169,7 +190,8 @@ body,
   display: none;
 }
 /* Stadtteile liegen dicht beieinander: kleinere Wahrzeichen */
-.halt.linie-1 {
+.halt.linie-1,
+.nebel.linie-1 {
   transform: rotateX(-40deg) scale(calc(var(--m, 1) * 0.62));
 }
 
@@ -192,14 +214,83 @@ body,
   border-color: var(--meer);
   color: #fff;
 }
-.schild.aktuell {
-  border-color: #9b2f3a;
-  color: #9b2f3a;
+.schild.offen {
+  background: #9b2f3a;
+  border-color: #fff;
+  color: #fff;
   animation: halt-puls 1.8s ease-in-out infinite;
 }
+.schild.gesperrt {
+  background: #e9eef1;
+  border-color: #c4d2da;
+  color: #7d909b;
+}
+.halt.gesperrt .ortsname {
+  color: #6f8590;
+}
+
+/* Nebel über gesperrten Orten: dichte Wolken, die beim Freischalten auseinanderziehen */
+.nebel {
+  z-index: 1;
+}
+.nebel img {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    transform 2.4s cubic-bezier(0.3, 0.7, 0.3, 1),
+    opacity 2s ease,
+    visibility 0s 2.4s;
+}
+.nebel-3 {
+  width: 150px;
+  left: -96px;
+  bottom: 10px;
+}
+.nebel-1 {
+  width: 130px;
+  left: -10px;
+  bottom: 14px;
+}
+.nebel-2 {
+  width: 150px;
+  left: -70px;
+  bottom: -6px;
+}
+.nebel-4 {
+  width: 110px;
+  left: -30px;
+  bottom: -18px;
+}
+.nebel .schild-gruppe {
+  bottom: 4px;
+}
+.nebel.weg img {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.nebel.weg .nebel-1 {
+  transform: translate(-70px, -14px) scale(1.25);
+}
+.nebel.weg .nebel-2 {
+  transform: translate(70px, -10px) scale(1.25);
+}
+.nebel.weg .nebel-3 {
+  transform: translate(-60px, -30px) scale(1.3);
+}
+.nebel.weg .nebel-4 {
+  transform: translate(40px, 20px) scale(1.4, 0.8);
+}
+/* Unter dem Nebel nur das Schild zeigen, das Wahrzeichen bleibt verborgen */
 .halt.gesperrt .karten-wahrzeichen {
-  opacity: 0.55;
-  filter: grayscale(0.6);
+  visibility: hidden;
+}
+.halt.gesperrt .schild-gruppe {
+  visibility: hidden;
+}
+.ebene:not(.nah) .nebel.linie-1 {
+  display: none;
 }
 
 /* Weit weg: Stadtteile von Iloilo City zu einem Schild zusammenfassen, nur kleine Schilder */
@@ -229,7 +320,8 @@ body,
 .ebene:not(.nah) .stadt-sammel {
   display: block;
 }
-.ebene.fern .halt .karten-wahrzeichen {
+.ebene.fern .halt .karten-wahrzeichen,
+.ebene.fern .nebel {
   opacity: 0;
 }
 
@@ -329,4 +421,18 @@ body,
   transition:
     left 0.4s ease,
     bottom 0.4s ease;
+}
+
+.prototyp-regler p {
+  margin: 0 0 6px;
+}
+.test-knoepfe {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.prototyp-regler button.leise {
+  background: rgba(31, 92, 96, 0.12);
+  color: var(--meer);
+  font-size: 0.75rem;
 }

@@ -61,8 +61,9 @@ def dijkstra(s):
       if dd+w<dist.get(v,1e18): dist[v]=dd+w; vor[v]=(u,i); heapq.heappush(q,(dd+w,v))
   return dist,vor
 gebraucht=set()
-REIHE=['Lapuz','La Paz','City Proper','Molo','Arevalo','Mandurriao','Jaro','Pavia','Santa Barbara','Passi','Janiuay','Cabatuan','Oton','Tigbauan','Guimbal','Miag-ao','San Joaquin','Jordan','Nueva Valencia','Buenavista']
-for o,o2s in [(REIHE[i],[REIHE[i+1]]) for i in range(len(REIHE)-1)]:
+# Verzweigter Pfad: Wege zwischen benachbarten Halten (wie PFAD in Karte.tsx)
+PFAD=[('City Proper','Molo'),('City Proper','La Paz'),('City Proper','Jordan'),('Molo','Arevalo'),('Molo','Mandurriao'),('La Paz','Jaro'),('La Paz','Lapuz'),('Arevalo','Oton'),('Oton','Tigbauan'),('Tigbauan','Guimbal'),('Guimbal','Miag-ao'),('Miag-ao','San Joaquin'),('Jaro','Pavia'),('Mandurriao','Pavia'),('Pavia','Santa Barbara'),('Santa Barbara','Cabatuan'),('Cabatuan','Janiuay'),('Santa Barbara','Passi'),('Jordan','Buenavista'),('Jordan','Nueva Valencia')]
+for o,o2s in [(a,[b]) for a,b in PFAD]:
   dist,vor=dijkstra(halt[o])
   for o2 in o2s:
     v=halt[o2]

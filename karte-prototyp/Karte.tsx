@@ -630,14 +630,32 @@ export function Karte() {
                     strokeLinecap="round"
                   />
                 </pattern>
+                <clipPath id="nur-land">
+                  <path d={LAND} />
+                </clipPath>
                 <radialGradient id="nebelfleck">
                   <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
                   <stop offset="0.45" stopColor="#fff" stopOpacity="0.45" />
                   <stop offset="1" stopColor="#fff" stopOpacity="0" />
                 </radialGradient>
                 {/* Pflanzreihen auf den Feldern */}
-                <pattern id="reihen" width="3" height="3" patternUnits="userSpaceOnUse">
-                  <path d="M0 1.5H3" stroke="var(--k-feld-reihe)" strokeWidth="0.7" />
+                <pattern id="reihen" width="1.7" height="1.9" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M0.85 1.6l-0.35-1M0.85 1.6l0.35-1M0.85 1.6v-1.1"
+                    stroke="var(--k-reis-halm)"
+                    strokeWidth="0.32"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </pattern>
+                <pattern id="reihen-gold" width="1.7" height="1.9" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M0.85 1.6l-0.35-1M0.85 1.6l0.35-1M0.85 1.6v-1.1"
+                    stroke="var(--k-reis-gold-halm)"
+                    strokeWidth="0.32"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
                 </pattern>
               </defs>
               <rect x={-600} y={-600} width={BREITE + 1200} height={HOEHE + 1200} fill="var(--k-meer-tief)" />
@@ -713,6 +731,29 @@ export function Karte() {
                 </g>
               ))}
               {/* Große, sanfte Farbflecken, damit das Grün lebendig wirkt */}
+              {/* Bergfuß im Boden: sanfte Höhenringe, damit die Berge aus der Ebene wachsen */}
+              <g clipPath="url(#nur-land)">
+                {BERGE.map(([x, y, g], i) => (
+                  <g key={`bf${i}`}>
+                    <ellipse
+                      cx={x}
+                      cy={y - 6 * g}
+                      rx={62 * g}
+                      ry={24 * g}
+                      fill="var(--k-land-dunkel)"
+                      opacity={0.35}
+                    />
+                    <ellipse
+                      cx={x}
+                      cy={y - 8 * g}
+                      rx={46 * g}
+                      ry={17 * g}
+                      fill="var(--k-huegel)"
+                      opacity={0.45}
+                    />
+                  </g>
+                ))}
+              </g>
               {FLECKEN.map(([x, y, r], i) => (
                 <ellipse
                   key={`fl${i}`}
@@ -725,33 +766,7 @@ export function Karte() {
                 />
               ))}
               {FELDER.map(([x, y, r, w], i) => (
-                <g key={`f${i}`} transform={`rotate(${w} ${x} ${y})`}>
-                  <rect
-                    x={x - r}
-                    y={y - r * 0.6}
-                    width={r * 2}
-                    height={r * 1.2}
-                    rx={r * 0.3}
-                    fill="var(--k-feld-rand)"
-                    transform="translate(0.6 0.8)"
-                  />
-                  <rect
-                    x={x - r}
-                    y={y - r * 0.6}
-                    width={r * 2}
-                    height={r * 1.2}
-                    rx={r * 0.3}
-                    fill={i % 3 ? 'var(--k-feld)' : 'var(--k-feld2)'}
-                  />
-                  <rect
-                    x={x - r}
-                    y={y - r * 0.6}
-                    width={r * 2}
-                    height={r * 1.2}
-                    rx={r * 0.3}
-                    fill="url(#reihen)"
-                  />
-                </g>
+                <Reisfeld key={`f${i}`} x={x} y={y} r={r} w={w} i={i} />
               ))}
               {WALD.map(([x, y, r], i) => (
                 <g key={`w${i}`}>
@@ -796,7 +811,7 @@ export function Karte() {
                   />
                 </g>
               ))}
-              {/* Straßen (OpenStreetMap): Schatten, Randstreifen, Belag, Mittellinie; dazu die Fähre */}
+              {/* Straßen (OpenStreetMap) und die Fähre */}
               <path
                 d={FAEHREN}
                 fill="none"
@@ -806,27 +821,40 @@ export function Karte() {
                 strokeLinecap="round"
                 opacity={0.95}
               />
+              {/* Betonstraßen: abgefahrener Grasrand, Schotterbankett, Betonplatten mit Fugen */}
               <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <g transform="translate(0.5 1.3)" stroke="var(--k-strasse-schatten)">
-                  <path d={NEBENSTRASSEN} strokeWidth={4} />
-                  <path d={STRASSEN} strokeWidth={5.6} />
+                <g opacity={0.45}>
+                  <path d={NEBENSTRASSEN} stroke="var(--k-strasse-gras)" strokeWidth={5.4} />
+                  <path d={STRASSEN} stroke="var(--k-strasse-gras)" strokeWidth={7.2} />
                 </g>
-                <path d={NEBENSTRASSEN} stroke="var(--k-strasse-rand)" strokeWidth={4} />
-                <path d={STRASSEN} stroke="var(--k-strasse-rand)" strokeWidth={5.6} />
-                <path d={NEBENSTRASSEN} stroke="var(--k-strasse)" strokeWidth={2.7} />
-                <path d={STRASSEN} stroke="var(--k-strasse)" strokeWidth={4.1} />
+                <path d={NEBENSTRASSEN} stroke="var(--k-strasse-bankett)" strokeWidth={3.8} />
+                <path d={STRASSEN} stroke="var(--k-strasse-bankett)" strokeWidth={5.6} />
+                <path d={NEBENSTRASSEN} stroke="var(--k-strasse-kante)" strokeWidth={3} />
+                <path d={STRASSEN} stroke="var(--k-strasse-kante)" strokeWidth={4.7} />
+                <path d={NEBENSTRASSEN} stroke="var(--k-strasse)" strokeWidth={2.6} />
+                <path d={STRASSEN} stroke="var(--k-strasse)" strokeWidth={4.2} />
                 <path
                   d={STRASSEN}
-                  stroke="var(--k-strasse-linie)"
-                  strokeWidth={0.55}
-                  strokeDasharray="2.4 2.2"
+                  stroke="var(--k-strasse-fuge)"
+                  strokeWidth={4.2}
+                  strokeLinecap="butt"
+                  strokeDasharray="0.22 4.4"
                 />
                 <path
                   d={NEBENSTRASSEN}
+                  stroke="var(--k-strasse-fuge)"
+                  strokeWidth={2.6}
+                  strokeLinecap="butt"
+                  strokeDasharray="0.2 3.8"
+                />
+                <path d={STRASSEN} stroke="var(--k-strasse-fuge)" strokeWidth={0.22} />
+                <path
+                  d={STRASSEN}
                   stroke="var(--k-strasse-linie)"
-                  strokeWidth={0.35}
-                  strokeDasharray="1.2 2.4"
-                  opacity={0.7}
+                  strokeWidth={0.4}
+                  strokeDasharray="1.6 2.2"
+                  transform="translate(0 -0.9)"
+                  opacity={0.55}
                 />
               </g>
               {/* Ruhende Nebelflecken direkt im Boden (kosten beim Bewegen nichts) */}
@@ -907,6 +935,24 @@ export function Karte() {
                 <img src={BUSCHBILDER[(i * 7) % 4]} alt="" draggable={false} />
               </div>
             ))}
+
+            {FELDER.filter((_, i) => i % 4 === 1).map(([x, y, r, w], i) => {
+              const a = (w * Math.PI) / 180
+              const dx = -r * 0.55
+              const dy = -r * 0.32
+              return (
+                <div
+                  key={`hu${i}`}
+                  className="aufrecht huette"
+                  style={ort(
+                    x + dx * Math.cos(a) - dy * Math.sin(a),
+                    y + dx * Math.sin(a) + dy * Math.cos(a),
+                  )}
+                >
+                  <img src={HUETTE} alt="" draggable={false} />
+                </div>
+              )
+            })}
 
             {PALMEN.map(([x, y, g], i) => (
               <div
@@ -1060,14 +1106,14 @@ function Gipfel({
   // Flanken als Kurven: unten flach auslaufend, oben steil
   const L: [P, P, P, P] = [
     [x - b * 1.2, unten],
-    [x - b * 0.5, unten - 4],
-    [x - b * 0.15, y(0.3)],
+    [x - b * 0.72, unten - 6],
+    [x - b * 0.5, oben],
     [x, oben],
   ]
   const R: [P, P, P, P] = [
     [x, oben],
-    [x + b * 0.15, y(0.3)],
-    [x + b * 0.5, unten - 4],
+    [x + b * 0.5, oben],
+    [x + b * 0.72, unten - 6],
     [x + b * 1.2, unten],
   ]
   const links = (t: number) => bez(...L, t)
@@ -1091,26 +1137,26 @@ function Gipfel({
     [x + b * 0.12, unten],
   ]
   // Steinige Kappe mit gezackter Unterkante
-  const kappeL = stufen(0.74, 1, 5, links)
-  const kappeR = stufen(0, 0.3, 5, rechts)
+  const kappeL = stufen(0.8, 1, 5, links)
+  const kappeR = stufen(0, 0.2, 5, rechts)
   const [lx, ly] = kappeL[0]
   const [rx, ry] = kappeR[kappeR.length - 1]
   const zacken: P[] = [
     [rx, ry],
-    [x + b * 0.2, y(0.27)],
-    [x + b * 0.12, y(0.4)],
-    [x + b * 0.05, y(0.3)],
-    [x - b * 0.06, y(0.38)],
-    [x - b * 0.12, y(0.27)],
-    [lx + b * 0.04, ly + h * 0.06],
+    [x + b * 0.2, y(0.2)],
+    [x + b * 0.12, y(0.25)],
+    [x + b * 0.04, y(0.21)],
+    [x - b * 0.06, y(0.25)],
+    [x - b * 0.14, y(0.2)],
+    [lx + b * 0.04, ly + h * 0.03],
   ]
   const kappe = [...kappeR, ...zacken.slice(1), ...kappeL]
   const kappeSchatten: P[] = [
     ...kappeR,
-    [x + b * 0.2, y(0.27)],
-    [x + b * 0.12, y(0.4)],
-    [x + b * 0.06, y(0.3)],
-    [x - b * 0.02, y(0.22)],
+    [x + b * 0.2, y(0.2)],
+    [x + b * 0.12, y(0.25)],
+    [x + b * 0.06, y(0.21)],
+    [x + b * 0.02, y(0.12)],
   ]
   // Bäume in Reihen am Hang
   const baeume: [number, number, number, boolean][] = []
@@ -1173,12 +1219,11 @@ function Gipfel({
       <path d={pfad(kappe)} fill="var(--k-fels-licht)" />
       <path d={pfad(kappeSchatten)} fill="var(--k-fels-schatten)" />
       <path
-        d={pfad([
-          [x, oben],
-          [x - b * 0.07, y(0.2)],
-          [x - b * 0.03, y(0.14)],
-        ])}
-        fill="var(--k-fels-glanz)"
+        d={`M${x - b * 0.16} ${y(0.1)}Q${x - b * 0.12} ${oben + 1} ${x - b * 0.01} ${oben + 1.2}`}
+        stroke="var(--k-fels-glanz)"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        fill="none"
       />
       <path
         d={`M${x - b * 0.1} ${y(0.2)}l${b * 0.04} ${h * 0.08}M${x + b * 0.13} ${y(0.16)}l${b * 0.03} ${h * 0.1}`}
@@ -1191,6 +1236,65 @@ function Gipfel({
           <circle cx={bx} cy={by} r={r} fill={schatten ? 'var(--k-wald-schatten)' : 'var(--k-wald)'} />
           {!schatten && (
             <circle cx={bx - r * 0.3} cy={by - r * 0.35} r={r * 0.38} fill="var(--k-wald-licht)" />
+          )}
+        </g>
+      ))}
+    </g>
+  )
+}
+
+/** Reisfeld: Parzellen mit erhöhten Erddämmen, geflutet oder bepflanzt */
+function Reisfeld({ x, y, r, w, i }: { x: number; y: number; r: number; w: number; i: number }) {
+  const sp = r > 11 ? 3 : 2
+  const breit = r * 2
+  const hoch = r * 1.25
+  const damm = Math.max(0.9, r * 0.09)
+  const pw = (breit - damm * (sp + 1)) / sp
+  const ph = (hoch - damm * 3) / 2
+  const x0 = x - r
+  const y0 = y - hoch / 2
+  const parzellen: [number, number, number][] = []
+  for (let zy = 0; zy < 2; zy++)
+    for (let zx = 0; zx < sp; zx++) {
+      const z = fest(i * 11 + zy * 5 + zx * 3)
+      // 0 = geflutet, 1 = jung, 2 = reif
+      parzellen.push([
+        x0 + damm + zx * (pw + damm),
+        y0 + damm + zy * (ph + damm),
+        z < 0.38 ? 0 : z < 0.82 ? 1 : 2,
+      ])
+    }
+  return (
+    <g transform={`rotate(${w} ${x} ${y})`}>
+      {/* Damm-Seitenfläche (Höhe) und Dammkrone */}
+      <rect x={x0} y={y0 + 0.7} width={breit} height={hoch} rx={damm} fill="var(--k-damm-seite)" />
+      <rect x={x0} y={y0} width={breit} height={hoch} rx={damm} fill="var(--k-damm)" />
+      {parzellen.map(([px, py, art], k) => (
+        <g key={k}>
+          <rect x={px} y={py} width={pw} height={ph} rx={0.5} fill="var(--k-damm-seite)" />
+          <rect
+            x={px}
+            y={py + 0.45}
+            width={pw}
+            height={ph - 0.45}
+            rx={0.5}
+            fill={art === 0 ? 'var(--k-reis-wasser)' : art === 1 ? 'var(--k-feld)' : 'var(--k-reis-gold)'}
+          />
+          {art === 0 ? (
+            <path
+              d={`M${px + pw * 0.18} ${py + ph * 0.4}h${pw * 0.3}M${px + pw * 0.55} ${py + ph * 0.72}h${pw * 0.22}`}
+              stroke="var(--k-reis-glanz)"
+              strokeWidth={0.45}
+              strokeLinecap="round"
+            />
+          ) : (
+            <rect
+              x={px + 0.3}
+              y={py + 0.6}
+              width={pw - 0.6}
+              height={ph - 0.9}
+              fill={art === 1 ? 'url(#reihen)' : 'url(#reihen-gold)'}
+            />
           )}
         </g>
       ))}
@@ -1234,56 +1338,93 @@ function Vorberge({ saat }: { saat: number }) {
   return (
     <g>
       <path
-        d="M0 140C16 124 40 116 64 120C86 110 116 112 136 120C160 112 192 114 212 124C224 128 234 134 240 140Z"
+        d="M0 140C16 128 40 122 64 125C86 117 116 119 136 125C160 118 192 120 212 128C224 131 234 135 240 140Z"
         fill="var(--k-huegel)"
       />
       <path
-        d="M64 120C86 110 116 112 136 120C122 124 104 128 96 140L84 140C84 132 76 124 64 120Z"
+        d="M64 125C86 117 116 119 136 125C122 128 104 131 96 140L84 140C84 134 76 128 64 125Z"
         fill="var(--k-huegel-schatten)"
       />
       <path
-        d="M212 124C224 128 234 134 240 140L214 140C216 134 216 128 212 124Z"
+        d="M212 128C224 131 234 135 240 140L214 140C216 135 216 131 212 128Z"
         fill="var(--k-huegel-schatten)"
       />
-      <Baeume von={4} bis={236} unten={142} schritt={8} saat={saat} />
+      <Baeume von={10} bis={230} unten={138} schritt={9} saat={saat} />
     </g>
   )
 }
 
-/** Bergmassiv: hinten ein blaugrüner Gipfel im Dunst, vorne grüne Gipfel mit steinigen Spitzen */
+/** Grasiger Fuß unten im Bild: in Landfarbe, damit der Berg nahtlos in die Ebene übergeht */
+function Fuss() {
+  return (
+    <g>
+      <path d="M0 150V138C30 132 70 130 120 131C170 130 210 132 240 138V150Z" fill="var(--k-land)" />
+      <path
+        d="M20 140C60 135 90 134 120 134.5C150 134 186 135 222 140"
+        stroke="var(--k-land-dunkel)"
+        strokeWidth="2"
+        fill="none"
+        opacity=".5"
+        strokeLinecap="round"
+      />
+    </g>
+  )
+}
+
+/** Bergmassiv in drei Varianten: runde Kappe, sanfte Kette, Gipfel mit Wolkenkragen und Bach */
 function Berg({ variante }: { variante: number }) {
-  const formen = [
-    {
-      fern: [156, 24, 74],
-      nah: [
-        [92, 6, 90],
-        [196, 66, 52],
-      ],
-    },
-    {
-      fern: [80, 28, 70],
-      nah: [
-        [150, 10, 88],
-        [46, 70, 50],
-      ],
-    },
-    { fern: [176, 38, 62], nah: [[108, 2, 100]] },
-  ][variante % 3]
-  const [fx, fo, fb] = formen.fern
+  const v = variante % 3
   return (
     <svg viewBox="0 0 240 150" aria-hidden="true">
-      <ellipse cx="120" cy="143" rx="118" ry="7" fill="#000" opacity=".1" />
-      <Gipfel x={fx} oben={fo} b={fb} f={FERN} wald={false} />
-      {variante === 2 && (
-        <g fill="var(--k-wolke)" opacity=".85">
-          <ellipse cx="178" cy="66" rx="30" ry="7" />
-          <ellipse cx="160" cy="62" rx="14" ry="6" />
-        </g>
+      {v === 0 && (
+        <>
+          <Gipfel x={170} oben={46} b={62} f={FERN} wald={false} />
+          <Gipfel x={104} oben={30} b={86} f={NAH} unten={138} />
+          <Gipfel x={196} oben={84} b={40} f={NAH} unten={138} />
+        </>
       )}
-      {formen.nah.map(([x, o, b], i) => (
-        <Gipfel key={i} x={x} oben={o} b={b} f={NAH} />
-      ))}
+      {v === 1 && (
+        <>
+          <Gipfel x={60} oben={52} b={58} f={FERN} wald={false} />
+          <Gipfel x={186} oben={60} b={56} f={NAH} unten={138} />
+          <Gipfel x={52} oben={70} b={54} f={NAH} unten={138} />
+          <Gipfel x={122} oben={34} b={74} f={NAH} unten={138} />
+        </>
+      )}
+      {v === 2 && (
+        <>
+          <Gipfel x={176} oben={56} b={56} f={FERN} wald={false} />
+          <Gipfel x={112} oben={22} b={90} f={NAH} unten={138} />
+          {/* Wolkenkragen um den Gipfel */}
+          <g fill="var(--k-wolke-tief)" transform="translate(0 2.5)">
+            <ellipse cx="112" cy="60" rx="40" ry="7" />
+          </g>
+          <g fill="var(--k-wolke)">
+            <ellipse cx="112" cy="60" rx="40" ry="7" />
+            <ellipse cx="90" cy="56" rx="15" ry="7" />
+            <ellipse cx="134" cy="55" rx="13" ry="6.5" />
+            <ellipse cx="112" cy="54" rx="11" ry="6" />
+          </g>
+          {/* Bach vom Hang ins Flachland */}
+          <path
+            d="M124 70C120 84 128 94 122 108C118 118 122 128 128 136"
+            stroke="var(--k-flach)"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M124 70C120 84 128 94 122 108C118 118 122 128 128 136"
+            stroke="var(--k-reis-glanz)"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            strokeDasharray="3 4"
+            fill="none"
+          />
+        </>
+      )}
       <Vorberge saat={variante + 1} />
+      <Fuss />
     </svg>
   )
 }
@@ -1292,7 +1433,6 @@ function Berg({ variante }: { variante: number }) {
 function Huegel() {
   return (
     <svg viewBox="0 0 240 150" aria-hidden="true">
-      <ellipse cx="120" cy="143" rx="104" ry="6" fill="#000" opacity=".1" />
       <path d="M10 140C40 120 66 64 120 60C174 64 200 120 230 140Z" fill="var(--k-huegel)" />
       <path
         d="M120 60C174 64 200 120 230 140L140 140C146 108 140 80 120 60Z"
@@ -1302,6 +1442,7 @@ function Huegel() {
       <Baeume von={70} bis={170} unten={104} schritt={11} saat={7} />
       <Baeume von={46} bis={196} unten={122} schritt={10} saat={9} />
       <Vorberge saat={5} />
+      <Fuss />
     </svg>
   )
 }
@@ -1355,6 +1496,13 @@ const BUSCHBILDER = [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" width="200" height="120">${inhalt}</svg>`,
     ),
 )
+
+// Nipa-Hütte auf Stelzen (fertiges Bild), steht an manchen Reisfeldern
+const HUETTE =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="80" height="80"><ellipse cx="20" cy="37" rx="13" ry="2.5" fill="#4e9a36" opacity=".5"/><path d="M11 26V37M29 26V37M20 28V37" stroke="#8a5a32" stroke-width="2"/><path d="M8 30H32" stroke="#8a5a32" stroke-width="1.4"/><rect x="9" y="16" width="22" height="12" fill="#d9a35b"/><path d="M9 20H31M9 24H31" stroke="#c48d48" stroke-width=".8"/><rect x="17" y="19" width="6" height="9" fill="#7a4e2a"/><path d="M4 17L20 4L36 17Z" fill="#c9a04a"/><path d="M20 4L36 17H24Z" fill="#a67f34"/><path d="M8 15L20 5.5" stroke="#e0c070" stroke-width="1" stroke-linecap="round"/></svg>`,
+  )
 
 /** Bauschige Wolke (fertiges Bild) */
 function Wolke({ form, spiegeln }: { form: number; spiegeln: boolean }) {

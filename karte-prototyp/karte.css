@@ -53,10 +53,21 @@
   --k-wolke-schatten: #d2e6f3;
   --k-wolke-tief: #b5d3e8;
   --k-himmel: #8edcf7;
-  --k-strasse: #fbeccb;
+  --k-strasse: #e4e1d8;
   --k-strasse-rand: #b98955;
-  --k-strasse-schatten: rgba(40, 80, 40, 0.28);
-  --k-strasse-linie: #e2b260;
+  --k-strasse-kante: #c4bfb2;
+  --k-strasse-fuge: #b5b0a2;
+  --k-strasse-bankett: #cdb184;
+  --k-strasse-gras: #4f9e3a;
+  --k-strasse-linie: #ffffff;
+  /* Reisfelder */
+  --k-damm: #d8bd84;
+  --k-damm-seite: #a98245;
+  --k-reis-wasser: #8fd6d0;
+  --k-reis-glanz: #e8fbff;
+  --k-reis-halm: #4e9a36;
+  --k-reis-gold: #e6d06a;
+  --k-reis-gold-halm: #c79a2a;
 }
 
 html,
@@ -436,6 +447,16 @@ body,
 .busch {
   pointer-events: none;
 }
+.huette {
+  pointer-events: none;
+}
+.huette img {
+  position: absolute;
+  bottom: -2px;
+  left: -9px;
+  width: 18px;
+}
+.ebene:not(.mittel) .huette,
 .ebene:not(.mittel) .busch {
   display: none;
 }

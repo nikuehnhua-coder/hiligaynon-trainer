@@ -1,15 +1,28 @@
 /* Karten-Prototyp: matt, Türkis-Basis, flach mit etwas Tiefe */
 :root {
-  --k-meer-tief: #2e6e6e;
-  --k-meer: #3d8280;
-  --k-flach: #6ea39b;
-  --k-strand: #eadfbf;
-  --k-land: #c8d1a0;
-  --k-kante: #93a06b;
-  --k-berg: #a9b784;
-  --k-berg-schatten: #8f9e6b;
-  --k-strasse: #efe6cf;
-  --k-strasse-rand: #b9ad8f;
+  /* Kräftig und fröhlich, angelehnt an Kurzgesagt */
+  --k-meer-tief: #1aa7c7;
+  --k-meer: #2cc3d3;
+  --k-flach: #5adcd6;
+  --k-licht: #9ff0e6;
+  --k-schaum: #e6fbf6;
+  --k-strand: #f8d98f;
+  --k-fels: #7d4a73;
+  --k-land: #7fcf4f;
+  --k-feld: #a9df5c;
+  --k-feld2: #c6e66a;
+  --k-wald: #3fa44a;
+  --k-wald-schatten: #2f8a43;
+  --k-huegel: #6cc24c;
+  --k-berg: #8a74c9;
+  --k-berg-schatten: #6a56ad;
+  --k-berg-licht: #b4a5e6;
+  --k-stamm: #a8613c;
+  --k-wedel: #3bb54a;
+  --k-wedel-dunkel: #279441;
+  --k-wolke: #ffffff;
+  --k-wolke-schatten: #cdeaf6;
+  --k-himmel: #8edcf7;
 }
 
 html,
@@ -44,7 +57,7 @@ body,
   position: absolute;
   inset: 0 0 auto;
   height: 30%;
-  background: linear-gradient(#e9e3d3, rgba(233, 227, 211, 0));
+  background: linear-gradient(var(--k-himmel), rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0));
   z-index: 2;
   pointer-events: none;
 }
@@ -82,12 +95,52 @@ body,
   transform-origin: 0 0;
 }
 
-.berg svg {
+.berg svg,
+.palme svg,
+.wolke svg {
   position: absolute;
   bottom: 0;
-  width: calc(120px * var(--g, 1));
-  left: calc(-60px * var(--g, 1));
   overflow: visible;
+}
+.berg svg {
+  width: calc(140px * var(--g, 1));
+  left: calc(-70px * var(--g, 1));
+}
+.palme svg {
+  width: calc(26px * var(--g, 1));
+  left: calc(-13px * var(--g, 1));
+}
+.wolke svg {
+  width: calc(110px * var(--g, 1));
+  left: calc(-55px * var(--g, 1));
+  bottom: calc(-12px * var(--g, 1));
+}
+
+/* Kleine Wellen, die im Wasser aufblitzen (flach auf der Karte) */
+.welle {
+  position: absolute;
+  width: calc(14px * var(--s));
+  height: calc(4px * var(--s));
+  margin: calc(-2px * var(--s)) 0 0 calc(-7px * var(--s));
+  border-top: calc(1.4px * var(--s)) solid rgba(255, 255, 255, 0.9);
+  border-radius: 50% 50% 0 0;
+  animation: welle-blitzen 4s ease-in-out infinite;
+}
+@keyframes welle-blitzen {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(-3px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+}
+
+/* Die Wahrzeichen der App etwas kräftiger, passend zur bunten Karte */
+.karten-wahrzeichen svg {
+  filter: saturate(1.45) brightness(1.04);
 }
 
 .halt {

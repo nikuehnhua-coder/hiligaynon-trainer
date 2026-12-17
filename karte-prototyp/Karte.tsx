@@ -2,55 +2,93 @@
 // Prototyp – noch ohne Anbindung an den Lernstand (Fortschritt wird hier simuliert).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Wahrzeichen } from '../src/Landschaft'
-import { BREITE, HOEHE, LAND, ORTE } from './geodaten'
+import { BREITE, FELDER, GEBIET, HOEHE, LAND, ORTE, PALMEN, WALD, WELLEN } from './geodaten'
 
 const NEIGUNG = 40 // Grad, um die die Karte nach hinten kippt
 const PERSPEKTIVE = 1100
 const RAD = (NEIGUNG * Math.PI) / 180
 
-// Projektion wie in geodaten.ts (1 Breitengrad = 1000 Einheiten)
-const projiziere = (lon: number, lat: number): [number, number] => [
-  (lon - 121.85) * Math.cos((10.8 * Math.PI) / 180) * 1000,
-  (11.25 - lat) * 1000,
-]
-
-// Reihenfolge der Halte wie in src/route.ts (Linie 1 und 2)
+// Halte in geografisch sinnvoller Reihenfolge: Runde durch Iloilo City, dann ins Inland,
+// die Südküste entlang und mit dem Boot nach Guimaras
 const HALTE: { ort: string; linie: number }[] = [
-  ...['Jaro', 'Molo', 'La Paz', 'Mandurriao', 'Arevalo', 'Lapuz', 'City Proper'].map((ort) => ({
+  ...['Lapuz', 'La Paz', 'City Proper', 'Molo', 'Arevalo', 'Mandurriao', 'Jaro'].map((ort) => ({
     ort,
     linie: 1,
   })),
   ...[
     'Pavia',
     'Santa Barbara',
-    'Cabatuan',
-    'Janiuay',
     'Passi',
+    'Janiuay',
+    'Cabatuan',
     'Oton',
     'Tigbauan',
     'Guimbal',
     'Miag-ao',
     'San Joaquin',
     'Jordan',
-    'Buenavista',
     'Nueva Valencia',
+    'Buenavista',
   ].map((ort) => ({ ort, linie: 2 })),
 ]
 
-// Bergland im Westen Panays (Zentralkordillere) und kleine Hügel auf Guimaras – nur Dekoration
-const BERGE: [number, number, number][] = [
-  [122.02, 10.86, 1.2],
-  [122.1, 10.97, 1],
-  [122.17, 11.07, 1.15],
-  [122.24, 10.8, 0.85],
-  [122.08, 10.74, 0.9],
-  [122.28, 11.16, 0.95],
-  [121.98, 11.02, 1.05],
-  [122.2, 10.9, 0.8],
-  [122.36, 11.02, 0.7],
-  [122.62, 10.62, 0.55],
-  [122.12, 11.2, 0.9],
+// Berge im Westen (Grenze zu Antique), Hügel im Inland und auf Guimaras – Dekoration.
+// [x, y, Größe, 0 = Berg / 1 = Hügel]
+const BERGE: [number, number, number, number][] = [
+  [175, 180, 1.4, 0],
+  [240, 135, 1.2, 0],
+  [205, 300, 1.5, 0],
+  [292, 228, 1.1, 0],
+  [172, 420, 1.3, 0],
+  [262, 380, 1.0, 0],
+  [228, 500, 1.1, 0],
+  [335, 125, 1.0, 0],
+  [380, 205, 0.8, 1],
+  [420, 335, 0.7, 1],
+  [352, 452, 0.8, 1],
+  [485, 160, 0.7, 1],
+  [560, 235, 0.6, 1],
+  [765, 640, 0.55, 1],
+  [732, 700, 0.5, 1],
 ]
+
+const imGebiet = (x: number, y: number, rand = 0) =>
+  x > GEBIET.x0 + rand && x < GEBIET.x1 - rand && y > GEBIET.y0 + rand
+
+// Kleiner fester Zufall, damit die Wolken bei jedem Laden gleich liegen
+let saat = 11
+const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647
+
+// Dichte Wolken an Nord-, West- und Ostgrenze (aufrecht) …
+const WOLKEN: [number, number, number][] = []
+for (let x = GEBIET.x0 - 40; x <= GEBIET.x1 + 40; x += 30 + zufall() * 16) {
+  WOLKEN.push([x, GEBIET.y0 - 30 + zufall() * 10, 2.6 + zufall() * 1.2])
+  WOLKEN.push([x + 15, GEBIET.y0 - 6 + zufall() * 10, 1.9 + zufall() * 0.9])
+  WOLKEN.push([x + 8, GEBIET.y0 + 16 + zufall() * 8, 1.2 + zufall() * 0.6])
+}
+for (let y = GEBIET.y0 + 40; y <= GEBIET.y1 + 40; y += 30 + zufall() * 16) {
+  WOLKEN.push([GEBIET.x0 - 16 + zufall() * 8, y, 1.6 + zufall() * 0.8])
+  WOLKEN.push([GEBIET.x0 + 12 + zufall() * 8, y + 14, 1 + zufall() * 0.5])
+  WOLKEN.push([GEBIET.x1 + 16 - zufall() * 8, y, 1.6 + zufall() * 0.8])
+  WOLKEN.push([GEBIET.x1 - 12 - zufall() * 8, y + 14, 1 + zufall() * 0.5])
+}
+// … und eine flache Wolkendecke dahinter, mit gewelltem Rand
+const WOLKENDECKE = (() => {
+  const { x0, y0, x1, y1 } = GEBIET
+  const teile = [
+    `M-700 -700H${BREITE + 700}V${y0}H-700Z`,
+    `M-700 ${y0 - 5}H${x0}V${HOEHE + 700}H-700Z`,
+    `M${x1} ${y0 - 5}H${BREITE + 700}V${HOEHE + 700}H${x1}Z`,
+  ]
+  const kreis = (x: number, y: number, r: number) =>
+    `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
+  for (let x = x0 - 30; x <= x1 + 30; x += 22) teile.push(kreis(x, y0 + 4 + zufall() * 8, 16 + zufall() * 14))
+  for (let y = y0; y <= y1 + 60; y += 22) {
+    teile.push(kreis(x0 + 4 + zufall() * 8, y, 16 + zufall() * 14))
+    teile.push(kreis(x1 - 4 - zufall() * 8, y, 16 + zufall() * 14))
+  }
+  return teile.join('')
+})()
 
 /** Position auf der Karte, mitwachsend mit dem Zoom */
 const ort = (x: number, y: number) => ({ left: `calc(${x}px * var(--s))`, top: `calc(${y}px * var(--s))` })
@@ -88,7 +126,10 @@ export function Karte() {
 
   const minZoom = useCallback(() => {
     const el = buehne.current
-    return el ? Math.min(el.clientWidth / BREITE, el.clientHeight / HOEHE) * 0.8 : 0.3
+    const { x0, y0, x1, y1 } = GEBIET
+    return el
+      ? Math.max(0.55, Math.min(el.clientWidth / (x1 - x0), el.clientHeight / ((y1 - y0) * Math.cos(RAD))))
+      : 0.6
   }, [])
 
   const zeichne = useCallback(() => {
@@ -96,13 +137,13 @@ export function Karte() {
     if (!e) return
     const k = kam.current
     k.s = Math.max(minZoom(), Math.min(9, k.s))
-    k.x = Math.max(0, Math.min(BREITE, k.x))
-    k.y = Math.max(HOEHE * 0.1, Math.min(HOEHE, k.y))
+    k.x = Math.max(GEBIET.x0 + 40, Math.min(GEBIET.x1 - 40, k.x))
+    k.y = Math.max(GEBIET.y0 + 110, Math.min(GEBIET.y1 - 30, k.y))
     // Scharf bleibt die Karte, weil sie in Zeichengröße R gerendert wird; während eine Geste
     // oder Kamerafahrt läuft, wird nur per CSS-scale nachgezogen und erst danach neu gezeichnet.
     const R = raster.current
     const rest = k.s / R
-    e.style.transform = `rotateX(${NEIGUNG}deg) scale(${rest}) translate(${-k.x * R}px, ${-k.y * R}px)`
+    e.style.transform = `rotateX(${NEIGUNG}deg) scale3d(${rest}, ${rest}, ${rest}) translate(${-k.x * R}px, ${-k.y * R}px)`
     e.style.setProperty('--s', String(R))
     // Wahrzeichen wachsen beim Hineinzoomen nur langsam mit
     const g = Math.min(1.5, Math.max(0.45, 0.35 + k.s * 0.32))
@@ -285,20 +326,6 @@ export function Karte() {
     fliegeZu({ x, y, s: aktuell.linie === 1 ? 6.5 : 2.4 })
   }
 
-  // Straße: weiche Kurve durch alle Halte (Catmull-Rom → Bézier)
-  const punkte = HALTE.map((h) => ORTE[h.ort])
-  const strasse = punkte
-    .map((p, i) => {
-      if (i === 0) return `M${p[0]} ${p[1]}`
-      const p0 = punkte[i - 2] ?? punkte[i - 1]
-      const p1 = punkte[i - 1]
-      const p3 = punkte[i + 1] ?? p
-      const c1 = [p1[0] + (p[0] - p0[0]) / 6, p1[1] + (p[1] - p0[1]) / 6]
-      const c2 = [p[0] - (p3[0] - p1[0]) / 6, p[1] - (p3[1] - p1[1]) / 6]
-      return `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p[0]} ${p[1]}`
-    })
-    .join('')
-
   return (
     <div className="karten-seite">
       <div className="buehne" ref={buehne} style={{ perspective: `${PERSPEKTIVE}px` }}>
@@ -311,18 +338,34 @@ export function Karte() {
               viewBox={`0 0 ${BREITE} ${HOEHE}`}
               aria-hidden="true"
             >
-              {/* Wasser wird zur Küste hin heller: zwei weiche Ringe */}
-              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={34} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={12} strokeLinejoin="round" />
-              {/* Kante: das Land bekommt etwas Dicke */}
+              <defs>
+                {/* Lichtnetz im flachen Wasser wie in der Referenz */}
+                <pattern id="kaustik" width="22" height="16" patternUnits="userSpaceOnUse">
+                  <path
+                    d="M0 8 Q5 3 11 6 T22 8 M11 6 Q12 12 8 16 M2 0 Q4 4 0 8 M20 0 Q17 4 22 8"
+                    fill="none"
+                    stroke="var(--k-licht)"
+                    strokeWidth="1.1"
+                    strokeLinecap="round"
+                  />
+                </pattern>
+              </defs>
+              <rect x={-600} y={-600} width={BREITE + 1200} height={HOEHE + 1200} fill="var(--k-meer-tief)" />
+              {/* Wasser wird zur Küste hin heller */}
+              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={56} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={26} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="url(#kaustik)" strokeWidth={26} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-schaum)" strokeWidth={10} strokeLinejoin="round" />
+              {/* Kante: Land als dicke Scholle mit Fels-Rand */}
               <path
                 d={LAND}
                 transform="translate(0 3.5)"
-                fill="var(--k-kante)"
-                stroke="var(--k-kante)"
-                strokeWidth={1}
+                fill="var(--k-fels)"
+                stroke="var(--k-fels)"
+                strokeWidth={3}
+                strokeLinejoin="round"
               />
-              <path d={LAND} fill="none" stroke="var(--k-strand)" strokeWidth={3.2} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-strand)" strokeWidth={5} strokeLinejoin="round" />
               <path
                 d={LAND}
                 fill="var(--k-land)"
@@ -330,43 +373,68 @@ export function Karte() {
                 strokeWidth={0.9}
                 strokeLinejoin="round"
               />
-              {/* Straße */}
-              <path
-                d={strasse}
-                fill="none"
-                stroke="var(--k-strasse-rand)"
-                strokeWidth={5}
-                strokeLinecap="round"
-              />
-              <path
-                d={strasse}
-                fill="none"
-                stroke="var(--k-strasse)"
-                strokeWidth={3.6}
-                strokeLinecap="round"
-              />
-              <path
-                d={strasse}
-                fill="none"
-                stroke="#fffdf8"
-                strokeWidth={0.6}
-                strokeDasharray="3 3"
-                strokeLinecap="round"
-              />
+              {FELDER.map(([x, y, r, w], i) => (
+                <rect
+                  key={`f${i}`}
+                  x={x - r}
+                  y={y - r * 0.6}
+                  width={r * 2}
+                  height={r * 1.2}
+                  rx={r * 0.45}
+                  transform={`rotate(${w} ${x} ${y})`}
+                  fill={i % 3 ? 'var(--k-feld)' : 'var(--k-feld2)'}
+                />
+              ))}
+              {WALD.map(([x, y, r], i) => (
+                <g key={`w${i}`} fill="var(--k-wald)">
+                  <circle cx={x} cy={y} r={r * 0.6} />
+                  <circle cx={x + r * 0.55} cy={y + r * 0.15} r={r * 0.45} />
+                  <circle cx={x - r * 0.5} cy={y + r * 0.2} r={r * 0.42} />
+                  <circle cx={x + r * 0.1} cy={y - r * 0.4} r={r * 0.4} />
+                </g>
+              ))}
+              {/* Wolkendecke außerhalb des Spielfelds */}
+              <path d={WOLKENDECKE} fill="var(--k-wolke-schatten)" transform="translate(0 6)" />
+              <path d={WOLKENDECKE} fill="var(--k-wolke)" />
             </svg>
 
-            {BERGE.map(([lon, lat, g], i) => {
-              const [x, y] = projiziere(lon, lat)
-              return (
-                <div
-                  key={`b${i}`}
-                  className="aufrecht berg"
-                  style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
-                >
-                  <Berg />
-                </div>
-              )
-            })}
+            {WELLEN.map(([x, y], i) => (
+              <div
+                key={`we${i}`}
+                className="welle"
+                style={{ ...ort(x, y), animationDelay: `${(i * 0.37) % 4}s` }}
+              />
+            ))}
+
+            {BERGE.map(([x, y, g, art], i) => (
+              <div
+                key={`b${i}`}
+                className="aufrecht berg"
+                style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
+              >
+                {art ? <Huegel /> : <Berg />}
+              </div>
+            ))}
+
+            {PALMEN.filter(([x, y]) => imGebiet(x, y, 14)).map(([x, y, g], i) => (
+              <div
+                key={`p${i}`}
+                className="aufrecht palme"
+                style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
+              >
+                <Palme spiegeln={i % 2 === 1} />
+              </div>
+            ))}
+
+            {WOLKEN.map(([x, y, g], i) => (
+              <div
+                key={`c${i}`}
+                className="aufrecht wolke"
+                style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
+              >
+                <Wolke variante={i % 3} />
+              </div>
+            ))}
 
             <div className="aufrecht stadt-sammel" style={ort(...ORTE['Iloilo City'])}>
               <div className="schild-gruppe">
@@ -428,17 +496,66 @@ export function Karte() {
   )
 }
 
-/** Flacher, matter Berg mit Licht- und Schattenseite */
+/** Großer Berg: kräftige, abstrakte Flächen in Violett/Blau mit grünem Fuß */
 function Berg() {
   return (
-    <svg viewBox="0 0 120 70" aria-hidden="true">
-      <ellipse cx="60" cy="66" rx="56" ry="5" fill="var(--k-kante)" opacity=".55" />
-      <path d="M6 66 C26 50 40 14 60 10 C80 14 94 50 114 66Z" fill="var(--k-berg)" />
-      <path d="M60 10 C80 14 94 50 114 66 L60 66 C66 44 64 24 60 10Z" fill="var(--k-berg-schatten)" />
+    <svg viewBox="0 0 140 96" aria-hidden="true">
+      <ellipse cx="70" cy="92" rx="64" ry="6" fill="#000" opacity=".12" />
+      <path d="M4 92 C24 70 40 18 70 8 C100 18 116 70 136 92Z" fill="var(--k-berg)" />
+      <path d="M70 8 C100 18 116 70 136 92 L78 92 C86 60 80 30 70 8Z" fill="var(--k-berg-schatten)" />
       <path
-        d="M48 26 C54 18 58 12 60 10 C62 12 66 18 72 26 C66 24 62 28 60 26 C58 28 54 24 48 26Z"
-        fill="#f3ecd9"
+        d="M70 8 C62 16 56 26 52 36 C60 32 64 36 70 30 C74 36 80 32 86 36 C82 24 76 14 70 8Z"
+        fill="var(--k-berg-licht)"
       />
+      <path
+        d="M4 92 C14 82 22 74 30 70 C38 76 44 70 52 74 C60 68 66 76 74 72 C84 78 92 70 100 76 C110 72 122 82 136 92Z"
+        fill="var(--k-wald)"
+      />
+      <path d="M100 76 C110 72 122 82 136 92 L104 92 C106 86 104 80 100 76Z" fill="var(--k-wald-schatten)" />
+    </svg>
+  )
+}
+
+/** Kleiner grüner Hügel */
+function Huegel() {
+  return (
+    <svg viewBox="0 0 140 96" aria-hidden="true">
+      <ellipse cx="70" cy="92" rx="60" ry="5" fill="#000" opacity=".1" />
+      <path d="M10 92 C24 60 50 44 70 44 C92 44 116 60 130 92Z" fill="var(--k-huegel)" />
+      <path d="M70 44 C92 44 116 60 130 92 L84 92 C90 72 84 54 70 44Z" fill="var(--k-wald)" />
+      <circle cx="46" cy="66" r="7" fill="var(--k-wald)" />
+      <circle cx="58" cy="58" r="5" fill="var(--k-wald)" />
+    </svg>
+  )
+}
+
+/** Palme im Stil der Referenz: geschwungener Stamm, kräftige Wedel */
+function Palme({ spiegeln }: { spiegeln: boolean }) {
+  return (
+    <svg viewBox="0 0 60 80" aria-hidden="true" style={spiegeln ? { transform: 'scaleX(-1)' } : undefined}>
+      <ellipse cx="30" cy="77" rx="12" ry="3" fill="#000" opacity=".14" />
+      <path d="M28 77 C26 60 30 44 38 30 L41 31 C34 46 31 60 33 77Z" fill="var(--k-stamm)" />
+      <path d="M38 30 C30 22 18 22 8 30 C18 26 28 28 36 34Z" fill="var(--k-wedel)" />
+      <path d="M38 30 C44 20 56 20 60 28 C52 24 46 28 40 34Z" fill="var(--k-wedel)" />
+      <path d="M38 30 C36 18 30 10 20 8 C28 14 32 22 36 32Z" fill="var(--k-wedel-dunkel)" />
+      <path d="M38 30 C42 18 50 12 58 12 C50 18 44 24 40 32Z" fill="var(--k-wedel-dunkel)" />
+      <path d="M38 30 C30 32 22 40 20 50 C26 42 32 36 38 34Z" fill="var(--k-wedel-dunkel)" />
+      <circle cx="37" cy="32" r="3" fill="var(--k-stamm)" />
+    </svg>
+  )
+}
+
+/** Dicke, weiche Wolke mit flacher Unterseite */
+function Wolke({ variante }: { variante: number }) {
+  const formen = [
+    'M8 60 C2 60 0 50 8 46 C6 34 20 28 28 34 C32 18 54 14 62 28 C70 20 86 24 86 38 C96 36 102 48 96 54 C100 60 96 62 90 62Z',
+    'M6 60 C0 58 2 48 10 48 C10 38 22 34 30 40 C36 26 52 26 56 38 C64 32 74 36 74 46 C82 44 88 52 82 60Z',
+    'M10 60 C2 58 4 46 14 46 C14 30 34 22 46 32 C52 14 78 16 82 32 C94 28 104 42 98 50 C106 54 102 62 94 62Z',
+  ]
+  return (
+    <svg viewBox="0 0 104 64" aria-hidden="true">
+      <path d={formen[variante]} fill="var(--k-wolke)" />
+      <path d="M4 54 C30 50 70 50 100 54 L98 62 L6 62Z" fill="var(--k-wolke-schatten)" opacity=".9" />
     </svg>
   )
 }

@@ -1,7 +1,7 @@
 import json,sys,math,random
 d=json.load(open(sys.argv[1])); orte=json.load(open('orte.json'))
 LON0,LON1,LAT0,LAT1=121.85,123.05,10.35,11.25
-K=1000; C=math.cos(math.radians(10.8))
+F=1.5; K=1000*F; C=math.cos(math.radians(10.8))
 def P(lon,lat): return ((lon-LON0)*C*K,(LAT1-lat)*K)
 W,H=P(LON1,LAT0)
 # Spielfeld: frei geformt um die Halte, die Südwestspitze (Anini-y, Nogas) und ganz Guimaras; außen Wolken
@@ -14,7 +14,7 @@ def chaikin(p,n):
       q+= [(.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]),(.25*a[0]+.75*b[0],.25*a[1]+.75*b[1])]
     p=q
   return p
-FELD=chaikin(ROH,3)
+FELD=chaikin([(x*F,y*F) for x,y in ROH],3)
 GX0=min(p[0] for p in FELD); GY0=min(p[1] for p in FELD); GX1=max(p[0] for p in FELD); GY1=max(p[1] for p in FELD)
 import collections
 geteilt=collections.Counter()
@@ -44,7 +44,7 @@ for f in d['features']:
     ring=poly[0]; xs=[p[0] for p in ring]; ys=[p[1] for p in ring]
     if max(xs)<LON0-.9 or min(xs)>LON1+.9 or max(ys)<LAT0-.9 or min(ys)>LAT1+.9: continue
     bx=[P(*p) for p in ring]; X=[p[0] for p in bx]; Y=[p[1] for p in bx]
-    grob=max(X)<GX0-60 or min(X)>GX1+60 or max(Y)<GY0-60 or min(Y)>GY1+60
+    grob=max(X)<GX0-90 or min(X)>GX1+90 or max(Y)<GY0-90 or min(Y)>GY1+90
     out=glaette(ring,grob)
     if len(out)<3: continue
     polys.append((min(p[0] for p in out),min(p[1] for p in out),max(p[0] for p in out),max(p[1] for p in out),out))
@@ -73,25 +73,25 @@ def frei(x,y,r):  # nicht direkt auf Orten
   return all(math.hypot(x-a,y-b)>r for a,b in O.values())
 def imfeld(x,y,r=14): return inpoly(x,y,FELD) and all(inpoly(x+r*math.cos(k*.785),y+r*math.sin(k*.785),FELD) for k in range(8))
 wald=[];felder=[];palmen=[];wellen=[];baeume=[];flecken=[];steine=[];haeuser=[]
-for _ in range(14000):
+for _ in range(34000):
   x=random.uniform(GX0,GX1); y=random.uniform(GY0,GY1)
   if not imfeld(x,y): continue
   if land(x,y):
     ka=kueste_abstand(x,y)
-    if ka<=6 and len(steine)<60 and random.random()<.3 and frei(x,y,12): steine.append([round(x,1),round(y,1),round(random.uniform(1.2,2.6),1)])
-    elif ka<=6 and len(palmen)<90 and frei(x,y,14) and math.hypot(x-stadt[0],y-stadt[1])>45: palmen.append([round(x,1),round(y,1),round(random.uniform(.7,1.15),2)])
-    elif ka>=24 and len(wald)<200 and frei(x,y,22): wald.append([round(x,1),round(y,1),round(random.uniform(9,22),1)])
-    elif ka>=12 and len(felder)<125 and frei(x,y,18): felder.append([round(x,1),round(y,1),round(random.uniform(8,16),1),round(random.uniform(-40,40))])
+    if ka<=6 and len(steine)<100 and random.random()<.3 and frei(x,y,12): steine.append([round(x,1),round(y,1),round(random.uniform(1.2,2.6),1)])
+    elif ka<=6 and len(palmen)<145 and frei(x,y,14) and math.hypot(x-stadt[0],y-stadt[1])>65: palmen.append([round(x,1),round(y,1),round(random.uniform(.7,1.15),2)])
+    elif ka>=24 and len(wald)<360 and frei(x,y,22): wald.append([round(x,1),round(y,1),round(random.uniform(9,22),1)])
+    elif ka>=12 and len(felder)<225 and frei(x,y,18): felder.append([round(x,1),round(y,1),round(random.uniform(8,16),1),round(random.uniform(-40,40))])
   else:
     if len(wellen)<90 and GX0<x<GX1 and GY0<y<GY1+60 and kueste_abstand_w(x,y) if False else None: pass
 # Einzelbäume, große Farbflecken im Grün, kleine Häuser um die Orte
 cnt=0
-while (len(baeume)<420 or len(flecken)<70) and cnt<60000:
+while (len(baeume)<630 or len(flecken)<125) and cnt<140000:
   cnt+=1; x=random.uniform(GX0,GX1); y=random.uniform(GY0,GY1)
   if not imfeld(x,y,8) or not land(x,y): continue
   ka=kueste_abstand(x,y,15)
-  if len(flecken)<70 and ka>=12: flecken.append([round(x,1),round(y,1),round(random.uniform(18,42),1)])
-  elif len(baeume)<420 and ka>=6 and frei(x,y,9): baeume.append([round(x,1),round(y,1),round(random.uniform(2.2,4.2),1)])
+  if len(flecken)<125 and ka>=12: flecken.append([round(x,1),round(y,1),round(random.uniform(18,42),1)])
+  elif len(baeume)<630 and ka>=6 and frei(x,y,9): baeume.append([round(x,1),round(y,1),round(random.uniform(2.2,4.2),1)])
 STADT=('Molo','Mandurriao','Arevalo','Lapuz','City Proper','Jaro','La Paz','Iloilo City')
 for n,(ox,oy) in O.items():
   if n in STADT or n in ('Bacolod',): continue
@@ -102,7 +102,7 @@ for n,(ox,oy) in O.items():
       haeuser.append([round(x,1),round(y,1),random.randrange(4)]); k+=1
 # Wellen: im Wasser, nicht zu nah an der Küste
 cnt=0
-while len(wellen)<110 and cnt<20000:
+while len(wellen)<190 and cnt<50000:
   cnt+=1; x=random.uniform(GX0,GX1); y=random.uniform(GY0,GY1)
   if imfeld(x,y,10) and not land(x,y) and all(not land(x+r*math.cos(k),y+r*math.sin(k)) for r in (10,20) for k in (0,1.6,3.1,4.7)):
     wellen.append([round(x,1),round(y,1)])

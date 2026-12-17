@@ -4,12 +4,12 @@ import os
 if len(sys.argv)>3:
   ids={e['id'] for e in d['elements']}
   d['elements']+=[e for e in json.load(open(sys.argv[3]))['elements'] if e['id'] not in ids]
-LON0,LAT1=121.85,11.25; C=math.cos(math.radians(10.8)); K=1000
+LON0,LAT1=121.85,11.25; C=math.cos(math.radians(10.8)); F=1.5; K=1000*F
 def P(lon,lat): return ((lon-LON0)*C*K,(LAT1-lat)*K)
-GX0,GY0,GX1,GY1=-60,20,1020,1000
-ORTE={'Lapuz':(718.4,546.1),'La Paz':(715.1,530.0),'City Proper':(702.0,554.8),'Molo':(687.6,550.0),'Arevalo':(649.9,564.2),'Mandurriao':(671.2,533.3),'Jaro':(694.5,526.0),
-'Pavia':(679.4,475.0),'Santa Barbara':(672.3,426.9),'Passi':(766.2,150.0),'Janiuay':(638.5,300.0),'Cabatuan':(618.8,370.0),'Oton':(612.6,556.9),'Tigbauan':(518.3,575.3),'Guimbal':(461.7,580.0),
-'Miag-ao':(378.4,605.8),'San Joaquin':(225.9,650.0),'Jordan':(724.7,654.0),'Nueva Valencia':(677.8,724.0),'Buenavista':(783.9,553.0)}
+GX0,GY0,GX1,GY1=-90,30,1530,1500
+ORTE={'Lapuz':(1077.6,819.2),'La Paz':(1072.7,795.0),'City Proper':(1053.0,832.2),'Molo':(1031.4,825.0),'Arevalo':(974.8,846.3),'Mandurriao':(1006.8,799.9),'Jaro':(1041.8,789.0),
+'Pavia':(1019.1,712.5),'Santa Barbara':(1008.4,640.3),'Passi':(1149.3,225.0),'Janiuay':(957.8,450.0),'Cabatuan':(928.2,555.0),'Oton':(918.9,835.3),'Tigbauan':(777.4,862.9),'Guimbal':(692.5,870.0),
+'Miag-ao':(567.6,908.7),'San Joaquin':(338.9,975.0),'Jordan':(1087.1,981.0),'Nueva Valencia':(1016.7,1086.0),'Buenavista':(1175.8,829.5)}
 RANG={'trunk':0,'primary':1,'secondary':2,'tertiary':3,'faehre':4}
 FAEHREN={'Iloilo - Jordan RORO','Iloilo – Buenavista'}
 ways=[]
@@ -44,7 +44,7 @@ for k,a,b,pts in list(kanten):
   if k=='faehre':
     for n in (a,b):
       dd,m=naechster(pos[n],klassen_netz)
-      if dd<4 and m!=n: kanten.append(('anschluss',n,m,[pos[n],pos[m]]))
+      if dd<6 and m!=n: kanten.append(('anschluss',n,m,[pos[n],pos[m]]))
 def laenge(pts): return sum(math.dist(pts[i],pts[i+1]) for i in range(len(pts)-1))
 adj=collections.defaultdict(list)
 for i,(k,a,b,pts) in enumerate(kanten):
@@ -75,7 +75,7 @@ for o,o2s in [(a,[b]) for a,b in PFAD]:
     while v!=halt[o]: u,i=vor[v]; gebraucht.add(i); v=u
 # Zwei Hauptstraßen laufen sichtbar weiter in die Wolken: Küstenstraße Richtung Osten (nach Banate) und nördlich von Passi
 def weg(von,ziel_p):
-  _,n=naechster(ziel_p,{'trunk','primary','secondary','tertiary'} if ziel_p[0]<150 else {'trunk','primary'})
+  _,n=naechster(ziel_p,{'trunk','primary','secondary','tertiary'} if ziel_p[0]<225 else {'trunk','primary'})
   dist,vor=dijkstra(von); v=n
   if v not in dist: print('kein Weg',ziel_p,file=sys.stderr); return
   while v!=von: u,i=vor[v]; gebraucht.add(i); v=u
@@ -98,7 +98,7 @@ linien=[]
 behalten=set()
 for i,(k,a,b,pts) in enumerate(kanten):
   mx=sum(p[0] for p in pts)/len(pts); my=sum(p[1] for p in pts)/len(pts)
-  stadt=625<mx<740 and 495<my<585
+  stadt=937<mx<1110 and 742<my<877
   if i in gebraucht:
     behalten.add(i)
     s=rdp(pts,0.35)

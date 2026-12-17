@@ -128,24 +128,30 @@ const zustandVon = (ort: string, fertig: Set<string>): Zustand =>
 // Südwestspitze, bei Lambunao und auf Guimaras – Dekoration. [x, y, Größe, Art 0–2 = Berg, 3 = Hügel]
 // Positionen geprüft: die ganze Breite steht auf Land (oder in den Wolken), nichts ragt ins Meer
 const BERGE: [number, number, number, number][] = [
-  [196, 500, 1.6, 0],
-  [292, 478, 1.5, 1],
-  [392, 462, 1.4, 2],
-  [470, 430, 1.3, 0],
-  [540, 312, 1.3, 1],
-  [566, 236, 1.2, 2],
-  [130, 536, 1.2, 2],
-  [250, 532, 1.0, 1],
-  [344, 520, 0.9, 0],
-  [440, 500, 0.8, 1],
-  [170, 648, 0.8, 1],
-  [139, 727, 0.75, 3],
-  [109, 786, 0.6, 3],
-  [600, 300, 0.7, 3],
-  [774, 640, 0.6, 3],
-  [736, 700, 0.55, 3],
-  [777, 745, 0.6, 3],
-  [795, 690, 0.5, 3],
+  [849, 354, 1.38, 2],
+  [900, 450, 0.8, 3],
+  [810, 468, 1.49, 1],
+  [770, 560, 1.1, 2],
+  [705, 645, 1.49, 0],
+  [588, 693, 1.61, 2],
+  [513, 708, 1.3, 0],
+  [438, 717, 1.72, 1],
+  [366, 735, 1.3, 2],
+  [294, 750, 1.84, 0],
+  [660, 750, 0.92, 1],
+  [516, 780, 1.03, 0],
+  [375, 798, 1.15, 1],
+  [195, 804, 1.38, 2],
+  [600, 805, 0.85, 2],
+  [450, 840, 0.9, 0],
+  [265, 870, 1.1, 1],
+  [1161, 960, 0.69, 3],
+  [255, 972, 0.92, 1],
+  [1192, 1035, 0.57, 3],
+  [1104, 1050, 0.63, 3],
+  [208, 1090, 0.86, 3],
+  [1166, 1118, 0.69, 3],
+  [164, 1179, 0.69, 3],
 ]
 
 // Rand des Spielfelds als Punktliste
@@ -188,14 +194,14 @@ function randpunkte(abstand: number) {
 // Zur Kamera hin (Süden) bleiben sie flach, damit sie das Meer nicht verdecken. [x, y, Größe, Form, Deckkraft]
 const WOLKEN: [number, number, number, number, number][] = []
 for (const [abstand, aussen, groesse, deckkraft] of [
-  [24, 50, 2.4, 1],
-  [20, 28, 1.9, 1],
-  [17, 8, 1.4, 0.95],
+  [26, 70, 2.4, 1],
+  [22, 38, 1.9, 1],
+  [18, 10, 1.4, 0.95],
 ] as const)
   for (const p of randpunkte(abstand)) {
-    const d = aussen + zufall() * 10
+    const d = aussen + zufall() * 14
     const vorne = Math.max(0, p.ny) // zeigt der Rand zur Kamera?
-    if (vorne > 0.45 && aussen > 40) continue
+    if (vorne > 0.45 && aussen > 55) continue
     const g = (groesse + zufall() * 0.5) * (1 - 0.7 * vorne)
     const form = Math.floor(zufall() * 5)
     WOLKEN.push([p.x + p.nx * d, p.y + p.ny * d, g, form, deckkraft])
@@ -204,27 +210,27 @@ WOLKEN.sort((a, b) => a[1] - b[1])
 
 // Punkte knapp innerhalb des Rands: weiter darf die Bildmitte nicht hinaus
 const KAMERA_RAND: [number, number][] = randpunkte(4)
-  .map((p): [number, number] => [p.x - p.nx * 50, p.y - p.ny * 50])
-  .filter(([x, y]) => imFeld(x, y) && imFeld(x, y - 40))
+  .map((p): [number, number] => [p.x - p.nx * 75, p.y - p.ny * 75])
+  .filter(([x, y]) => imFeld(x, y) && imFeld(x, y - 60))
 
 // Nebelschwaden vor der Wolkengrenze: flach am Boden (weiche Flecken) und aufrecht (Dunstschleier),
 // innen locker und blass, zum Rand hin dichter. [x, y, Breite, Deckkraft, treibt?]
 const SCHWADEN: [number, number, number, number, number][] = []
 const SCHLEIER: [number, number, number, number][] = []
-for (const p of randpunkte(34)) {
+for (const p of randpunkte(46)) {
   for (const [tiefe, breite, deck] of [
-    [10, 110, 0.8],
-    [42, 130, 0.42],
-    [76, 150, 0.18],
+    [15, 160, 0.8],
+    [62, 190, 0.42],
+    [112, 220, 0.18],
   ]) {
-    const d = tiefe + zufall() * 24
+    const d = tiefe + zufall() * 36
     const x = p.x - p.nx * d
     const y = p.y - p.ny * d
     if (imFeld(x, y)) SCHWADEN.push([x, y, breite * (0.8 + zufall() * 0.5), deck, zufall() < 0.18 ? 1 : 0])
   }
   const vorne = Math.max(0, p.ny)
   if (vorne < 0.45 && zufall() < 0.8) {
-    const d = 6 + zufall() * 26
+    const d = 9 + zufall() * 38
     SCHLEIER.push([p.x - p.nx * d, p.y - p.ny * d, 1 + zufall() * 0.8, 0.5 + zufall() * 0.3])
   }
 }
@@ -238,9 +244,9 @@ const kreis = (x: number, y: number, r: number) =>
   `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
 const WOLKENDECKE =
   `M-900 -900H${BREITE + 900}V${HOEHE + 900}H-900Z` + 'M' + FELD.map(([x, y]) => `${x} ${y}`).join('L') + 'Z'
-const WOLKENRAND = randpunkte(16)
+const WOLKENRAND = randpunkte(22)
   .map((p) => {
-    const r = 14 + zufall() * 14
+    const r = 19 + zufall() * 19
     return kreis(p.x + p.nx * (r * 0.6), p.y + p.ny * (r * 0.6), r)
   })
   .join('')
@@ -330,7 +336,7 @@ export function Karte() {
   // Übersicht: so weit raus wie erlaubt, rund um den aktuellen Halt
   const uebersicht = useCallback(() => {
     const [x, y] = POS[jeepRef.current]
-    return { x, y: y - 40, s: minZoom() }
+    return { x, y: y - 60, s: minZoom() }
   }, [minZoom])
 
   const zeichne = useCallback(() => {
@@ -339,7 +345,7 @@ export function Karte() {
     const k = kam.current
     k.s = Math.max(minZoom(), Math.min(9, k.s))
     // Die Bildmitte bleibt innerhalb der Wolkengrenze (etwas eingerückt)
-    if (!imFeld(k.x, k.y) || !imFeld(k.x, k.y - 40)) {
+    if (!imFeld(k.x, k.y) || !imFeld(k.x, k.y - 60)) {
       let best = KAMERA_RAND[0]
       for (const p of KAMERA_RAND)
         if ((p[0] - k.x) ** 2 + (p[1] - k.y) ** 2 < (best[0] - k.x) ** 2 + (best[1] - k.y) ** 2) best = p
@@ -556,7 +562,7 @@ export function Karte() {
         laengen[i - 1] + Math.hypot(punkte[i][0] - punkte[i - 1][0], punkte[i][1] - punkte[i - 1][1]),
       )
     const gesamt = laengen[laengen.length - 1]
-    const dauer = Math.min(8000, Math.max(1500, gesamt * 26))
+    const dauer = Math.min(8000, Math.max(1500, gesamt * 18))
     const zoomZiel = STADT.includes(jeepBei) ? 5 : 2.6
     let raf = 0
     const t0 = performance.now()
@@ -660,35 +666,35 @@ export function Karte() {
               </defs>
               <rect x={-600} y={-600} width={BREITE + 1200} height={HOEHE + 1200} fill="var(--k-meer-tief)" />
               {/* Wasser wird zur Küste hin heller, mit zwei gestrichelten Schaumlinien davor */}
-              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={72} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={97} strokeLinejoin="round" />
               <path
                 d={LAND}
                 fill="none"
                 stroke="var(--k-schaum)"
-                strokeWidth={42}
+                strokeWidth={57}
                 strokeLinejoin="round"
                 strokeDasharray="16 10 4 10"
                 opacity={0.55}
               />
-              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={39} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={30} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="url(#kaustik)" strokeWidth={30} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={53} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={40} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="url(#kaustik)" strokeWidth={40} strokeLinejoin="round" />
               <path
                 d={LAND}
                 fill="none"
                 stroke="var(--k-schaum)"
-                strokeWidth={17}
+                strokeWidth={21}
                 strokeLinejoin="round"
                 strokeDasharray="9 6"
                 strokeLinecap="round"
                 opacity={0.85}
               />
-              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={14.4} strokeLinejoin="round" />
+              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={17} strokeLinejoin="round" />
               <path
                 d={LAND}
                 fill="none"
                 stroke="var(--k-flach-hell)"
-                strokeWidth={11}
+                strokeWidth={12.5}
                 strokeLinejoin="round"
               />
               {/* Brandung: schmale weiße Linie direkt am Strand */}
@@ -871,7 +877,7 @@ export function Karte() {
               ))}
               {/* Bodennebel: viele feine Schichten ergeben einen weichen Verlauf zum Wolkenrand */}
               <g fill="none" stroke="var(--k-wolke)" strokeLinejoin="round">
-                {[150, 126, 106, 88, 72, 58, 46, 35, 25, 16, 8].map((w) => (
+                {[225, 189, 159, 132, 108, 87, 69, 52, 37, 24, 12].map((w) => (
                   <path key={w} d={FELDRAND} strokeWidth={w} opacity={0.06} />
                 ))}
               </g>

@@ -23,6 +23,8 @@
   --k-wolke: #ffffff;
   --k-wolke-schatten: #cdeaf6;
   --k-himmel: #8edcf7;
+  --k-strasse: #fff3d1;
+  --k-strasse-rand: #c99a5b;
 }
 
 html,
@@ -264,4 +266,52 @@ body,
   margin: 0;
   font-size: 0.6rem;
   color: rgba(255, 255, 255, 0.75);
+}
+
+/* Jeepney auf der Karte */
+.jeep {
+  z-index: 2;
+  pointer-events: none;
+}
+.jeep-innen {
+  position: absolute;
+  bottom: -4px;
+  left: -26px;
+  width: 52px;
+  transform: scaleX(var(--richtung, 1));
+}
+.jeep-innen .jeepney {
+  width: 52px;
+  height: auto;
+  display: block;
+}
+.jeep.faehrt .jeep-innen .jeepney {
+  animation: jeep-wackeln 0.28s ease-in-out infinite alternate;
+}
+@keyframes jeep-wackeln {
+  from {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  to {
+    transform: translateY(-1.5px) rotate(0.6deg);
+  }
+}
+.prototyp-regler button {
+  margin-top: 6px;
+  font: inherit;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  background: var(--meer);
+  color: #fff;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+/* Steht er am Halt, parkt er rechts neben dem Wahrzeichen */
+.jeep:not(.faehrt) .jeep-innen {
+  left: 10px;
+  bottom: -10px;
+  transition:
+    left 0.4s ease,
+    bottom 0.4s ease;
 }

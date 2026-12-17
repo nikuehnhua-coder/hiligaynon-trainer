@@ -1,8 +1,53 @@
 // Lernpfad als echte Karte: Iloilo, Iloilo Strait und Guimaras in schräger Vogelperspektive.
 // Prototyp – noch ohne Anbindung an den Lernstand (Fortschritt wird hier simuliert).
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Jeepney } from '../src/Jeepney'
 import { Wahrzeichen } from '../src/Landschaft'
 import { BREITE, FELDER, GEBIET, HOEHE, LAND, ORTE, PALMEN, WALD, WELLEN } from './geodaten'
+import { FAEHREN, HALT_KNOTEN, HALT_KORREKTUR, NEBENSTRASSEN, NETZ, STRASSEN } from './strassendaten'
+
+/** Halt-Positionen: Wikipedia-Koordinate, wo nötig an die Straße gerückt */
+const POS: Record<string, [number, number]> = { ...ORTE, ...HALT_KORREKTUR }
+
+/** Kürzester Weg im Straßennetz zwischen zwei Halten → Liste von Punkten */
+function route(von: string, nach: string): [number, number][] {
+  const start = HALT_KNOTEN[von]
+  const ziel = HALT_KNOTEN[nach]
+  const nachbarn = new Map<number, [number, number, number][]>()
+  NETZ.forEach(([a, b, w], i) => {
+    nachbarn.set(a, [...(nachbarn.get(a) ?? []), [b, w, i]])
+    nachbarn.set(b, [...(nachbarn.get(b) ?? []), [a, w, i]])
+  })
+  const dist = new Map([[start, 0]])
+  const vor = new Map<number, [number, number]>()
+  const offen = new Set([start])
+  while (offen.size) {
+    let u = -1
+    for (const k of offen) if (u < 0 || dist.get(k)! < dist.get(u)!) u = k
+    offen.delete(u)
+    if (u === ziel) break
+    for (const [v, w, i] of nachbarn.get(u) ?? []) {
+      const d = dist.get(u)! + w
+      if (d < (dist.get(v) ?? Infinity)) {
+        dist.set(v, d)
+        vor.set(v, [u, i])
+        offen.add(v)
+      }
+    }
+  }
+  const punkte: [number, number][] = []
+  let v = ziel
+  while (v !== start && vor.has(v)) {
+    const [u, i] = vor.get(v)!
+    const [a, , , , p] = NETZ[i]
+    const stueck: [number, number][] = []
+    for (let j = 0; j < p.length; j += 2) stueck.push([p[j], p[j + 1]])
+    if (a !== u) stueck.reverse() // Kante läuft von u nach v
+    punkte.unshift(...(punkte.length ? stueck.slice(0, -1) : stueck))
+    v = u
+  }
+  return punkte.length ? punkte : [POS[von], POS[nach]]
+}
 
 const NEIGUNG = 40 // Grad, um die die Karte nach hinten kippt
 const PERSPEKTIVE = 1100
@@ -115,8 +160,8 @@ export function Karte() {
   // Übersicht: alle Halte im Bild
   const uebersicht = useCallback(() => {
     const el = buehne.current
-    const xs = HALTE.map((h) => ORTE[h.ort][0])
-    const ys = HALTE.map((h) => ORTE[h.ort][1])
+    const xs = HALTE.map((h) => POS[h.ort][0])
+    const ys = HALTE.map((h) => POS[h.ort][1])
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
     const s = el
       ? Math.min(el.clientWidth / (x1 - x0 + 120), el.clientHeight / ((y1 - y0 + 160) * Math.cos(RAD)))
@@ -321,8 +366,68 @@ export function Karte() {
   }, [kartenpunkt, halteFest, zeichne, fliegeZu, uebersicht])
 
   const aktuell = HALTE[Math.min(erreicht, HALTE.length - 1)]
+
+  // Jeepney: steht am aktuellen Halt; ist ein Halt geschafft, fährt er über die Straßen zum nächsten
+  const jeep = useRef<HTMLDivElement>(null)
+  const vorher = useRef(erreicht)
+  useEffect(() => {
+    const el = jeep.current
+    if (!el) return
+    const name = (i: number) => HALTE[Math.min(i, HALTE.length - 1)].ort
+    const setze = (p: [number, number], richtung?: number) => {
+      el.style.left = `calc(${p[0]}px * var(--s))`
+      el.style.top = `calc(${p[1]}px * var(--s))`
+      if (richtung) el.style.setProperty('--richtung', String(richtung))
+    }
+    const alt = name(vorher.current)
+    const neu = name(erreicht)
+    const weiter = erreicht === vorher.current + 1 && alt !== neu
+    vorher.current = erreicht
+    if (!weiter) {
+      setze(POS[neu])
+      return
+    }
+    const punkte = route(alt, neu)
+    const laengen = [0]
+    for (let i = 1; i < punkte.length; i++)
+      laengen.push(
+        laengen[i - 1] + Math.hypot(punkte[i][0] - punkte[i - 1][0], punkte[i][1] - punkte[i - 1][1]),
+      )
+    const gesamt = laengen[laengen.length - 1]
+    const dauer = Math.min(9000, Math.max(1800, gesamt * 28))
+    const zoomZiel = HALTE[Math.min(erreicht, HALTE.length - 1)].linie === 1 ? 5 : 2.6
+    let raf = 0
+    const t0 = performance.now()
+    el.classList.add('faehrt')
+    const schritt = (t: number) => {
+      const f = Math.min(1, (t - t0) / dauer)
+      const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2
+      const l = e * gesamt
+      let i = 1
+      while (i < laengen.length - 1 && laengen[i] < l) i++
+      const a = punkte[i - 1]
+      const b = punkte[i]
+      const u = laengen[i] === laengen[i - 1] ? 0 : (l - laengen[i - 1]) / (laengen[i] - laengen[i - 1])
+      const p: [number, number] = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
+      setze(p, Math.abs(b[0] - a[0]) > 0.2 ? (b[0] < a[0] ? -1 : 1) : undefined)
+      // Kamera fährt weich mit
+      const k = kam.current
+      k.x += (p[0] - k.x) * 0.08
+      k.y += (p[1] - k.y) * 0.08
+      k.s += (zoomZiel - k.s) * 0.04
+      zeichne()
+      if (f < 1) raf = requestAnimationFrame(schritt)
+      else el.classList.remove('faehrt')
+    }
+    cancelAnimationFrame(fahrt.current)
+    raf = requestAnimationFrame(schritt)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.classList.remove('faehrt')
+    }
+  }, [erreicht, zeichne])
   const zumHalt = () => {
-    const [x, y] = ORTE[aktuell.ort]
+    const [x, y] = POS[aktuell.ort]
     fliegeZu({ x, y, s: aktuell.linie === 1 ? 6.5 : 2.4 })
   }
 
@@ -393,6 +498,48 @@ export function Karte() {
                   <circle cx={x + r * 0.1} cy={y - r * 0.4} r={r * 0.4} />
                 </g>
               ))}
+              {/* Straßen (OpenStreetMap) und Fähren */}
+              <path
+                d={FAEHREN}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={1.4}
+                strokeDasharray="3 3"
+                strokeLinecap="round"
+                opacity={0.9}
+              />
+              <path
+                d={NEBENSTRASSEN}
+                fill="none"
+                stroke="var(--k-strasse-rand)"
+                strokeWidth={1.7}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={STRASSEN}
+                fill="none"
+                stroke="var(--k-strasse-rand)"
+                strokeWidth={2.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={NEBENSTRASSEN}
+                fill="none"
+                stroke="var(--k-strasse)"
+                strokeWidth={0.9}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={STRASSEN}
+                fill="none"
+                stroke="var(--k-strasse)"
+                strokeWidth={1.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
               {/* Wolkendecke außerhalb des Spielfelds */}
               <path d={WOLKENDECKE} fill="var(--k-wolke-schatten)" transform="translate(0 6)" />
               <path d={WOLKENDECKE} fill="var(--k-wolke)" />
@@ -436,6 +583,12 @@ export function Karte() {
               </div>
             ))}
 
+            <div className="aufrecht jeep" ref={jeep}>
+              <div className="jeep-innen">
+                <Jeepney />
+              </div>
+            </div>
+
             <div className="aufrecht stadt-sammel" style={ort(...ORTE['Iloilo City'])}>
               <div className="schild-gruppe">
                 <span className="schild erreicht">7</span>
@@ -444,7 +597,7 @@ export function Karte() {
             </div>
 
             {HALTE.map((h, i) => {
-              const [x, y] = ORTE[h.ort]
+              const [x, y] = POS[h.ort]
               const zustand = i < erreicht ? 'erreicht' : i === erreicht ? 'aktuell' : 'gesperrt'
               return (
                 <div
@@ -490,8 +643,12 @@ export function Karte() {
             onChange={(e) => setErreicht(Number(e.target.value))}
           />
         </label>
+        <button onClick={() => setErreicht((n) => Math.min(HALTE.length, n + 1))}>Halt geschafft</button>
       </div>
-      <p className="quelle">Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO</p>
+      <p className="quelle">
+        Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO · Straßen: © OpenStreetMap-Mitwirkende,
+        ODbL
+      </p>
     </div>
   )
 }

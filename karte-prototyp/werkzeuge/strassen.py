@@ -1,0 +1,109 @@
+import json,sys,math,collections,heapq
+d=json.load(open(sys.argv[1]))
+LON0,LAT1=121.85,11.25; C=math.cos(math.radians(10.8)); K=1000
+def P(lon,lat): return ((lon-LON0)*C*K,(LAT1-lat)*K)
+GX0,GY0,GX1,GY1=147,80,953,830
+ORTE={'Lapuz':(718.4,546.1),'La Paz':(715.1,530.0),'City Proper':(702.0,554.8),'Molo':(687.6,550.0),'Arevalo':(649.9,564.2),'Mandurriao':(671.2,533.3),'Jaro':(694.5,526.0),
+'Pavia':(679.4,475.0),'Santa Barbara':(672.3,426.9),'Passi':(766.2,150.0),'Janiuay':(638.5,300.0),'Cabatuan':(618.8,370.0),'Oton':(612.6,556.9),'Tigbauan':(518.3,575.3),'Guimbal':(461.7,580.0),
+'Miag-ao':(378.4,605.8),'San Joaquin':(225.9,650.0),'Jordan':(724.7,654.0),'Nueva Valencia':(677.8,724.0),'Buenavista':(783.9,553.0)}
+RANG={'trunk':0,'primary':1,'secondary':2,'tertiary':3,'faehre':4}
+FAEHREN={'Iloilo - Jordan RORO','Iloilo – Buenavista'}
+ways=[]
+for e in d['elements']:
+  t=e['tags']; k=t.get('highway') or ('faehre' if t.get('route')=='ferry' else None)
+  if k=='faehre' and t.get('name') not in FAEHREN: continue
+  if k is None: continue
+  pts=[P(g['lon'],g['lat']) for g in e['geometry']]
+  if not any(GX0-30<x<GX1+30 and GY0-30<y<GY1+30 for x,y in pts): continue
+  ways.append((k,e['nodes'],pts))
+nutz=collections.Counter(n for k,ns,_ in ways for n in ns)
+# Kanten zwischen Knoten (Kreuzungen/Enden)
+kanten=[]; pos={}
+for k,ns,pts in ways:
+  for n,p in zip(ns,pts): pos[n]=p
+  start=0
+  for i in range(1,len(ns)):
+    if nutz[ns[i]]>1 or i==len(ns)-1:
+      kanten.append((k,ns[start],ns[i],pts[start:i+1])); start=i
+# Fähren an das Straßennetz anbinden (Endpunkte → nächster Straßenknoten)
+strknoten=[n for n in pos if any(True for _ in [0])]
+def naechster(p,klassen):
+  best=None
+  for k,a,b,pts in kanten:
+    if k not in klassen: continue
+    for n in (a,b):
+      dd=math.dist(pos[n],p)
+      if best is None or dd<best[0]: best=(dd,n)
+  return best
+klassen_netz={'trunk','primary','secondary','tertiary'}
+for k,a,b,pts in list(kanten):
+  if k=='faehre':
+    for n in (a,b):
+      dd,m=naechster(pos[n],klassen_netz)
+      if dd<4 and m!=n: kanten.append(('anschluss',n,m,[pos[n],pos[m]]))
+def laenge(pts): return sum(math.dist(pts[i],pts[i+1]) for i in range(len(pts)-1))
+adj=collections.defaultdict(list)
+for i,(k,a,b,pts) in enumerate(kanten):
+  w=laenge(pts)*(1.0 if k!='faehre' else 1.5)*(1.25 if k=='tertiary' else 1)
+  adj[a].append((b,w,i)); adj[b].append((a,w,i))
+# Halte an nächsten Knoten des Hauptnetzes (ohne tertiary) hängen
+halt={}
+for o,p in ORTE.items():
+  dd,n=naechster(p,{'trunk','primary','secondary'})
+  halt[o]=n; print(f'{o:15} {dd:5.1f}',file=sys.stderr)
+# Welche Kanten werden für Fahrten zwischen Halten gebraucht? (kürzeste Wege zwischen aufeinanderfolgenden + allen Paaren)
+def dijkstra(s):
+  dist={s:0}; vor={}; q=[(0,s)]
+  while q:
+    dd,u=heapq.heappop(q)
+    if dd>dist[u]: continue
+    for v,w,i in adj[u]:
+      if dd+w<dist.get(v,1e18): dist[v]=dd+w; vor[v]=(u,i); heapq.heappush(q,(dd+w,v))
+  return dist,vor
+gebraucht=set()
+REIHE=['Lapuz','La Paz','City Proper','Molo','Arevalo','Mandurriao','Jaro','Pavia','Santa Barbara','Passi','Janiuay','Cabatuan','Oton','Tigbauan','Guimbal','Miag-ao','San Joaquin','Jordan','Nueva Valencia','Buenavista']
+for o,o2s in [(REIHE[i],[REIHE[i+1]]) for i in range(len(REIHE)-1)]:
+  dist,vor=dijkstra(halt[o])
+  for o2 in o2s:
+    v=halt[o2]
+    if v not in dist: print('NICHT ERREICHBAR',o,o2,file=sys.stderr); continue
+    while v!=halt[o]: u,i=vor[v]; gebraucht.add(i); v=u
+# Gezeichnet: Hauptstraßen (trunk/primary/secondary) im Gebiet + alle gebrauchten Kanten; tertiary nur wenn gebraucht
+def rdp(pts,eps):
+  if len(pts)<3: return pts
+  a,b=pts[0],pts[-1]; dx,dy=b[0]-a[0],b[1]-a[1]; L=math.hypot(dx,dy) or 1e-9
+  ds=[abs(dy*(p[0]-a[0])-dx*(p[1]-a[1]))/L for p in pts[1:-1]]
+  i=max(range(len(ds)),key=ds.__getitem__)
+  if ds[i]>eps: return rdp(pts[:i+2],eps)[:-1]+rdp(pts[i+1:],eps)
+  return [a,b]
+zeichnen=collections.defaultdict(list)
+behalten=set()
+for i,(k,a,b,pts) in enumerate(kanten):
+  mx=sum(p[0] for p in pts)/len(pts); my=sum(p[1] for p in pts)/len(pts)
+  stadt=625<mx<740 and 495<my<585
+  if i in gebraucht or k=='faehre' or (not stadt and (k in ('trunk','primary') or (k=='secondary' and laenge(pts)>12))):
+    behalten.add(i)
+    s=rdp(pts,0.35)
+    zeichnen['strasse' if k in ('trunk','primary') else ('faehre' if k=='faehre' else ('anschluss' if k=='anschluss' else 'neben'))].append('M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in s))
+# Netz für den Jeepney: nur behaltene Kanten
+knoten={}; netz=[]
+def kid(n):
+  if n not in knoten: knoten[n]=len(knoten)
+  return knoten[n]
+for i in sorted(behalten):
+  k,a,b,pts=kanten[i]
+  s=rdp(pts,0.35)
+  netz.append([kid(a),kid(b),round(laenge(pts)*(1.5 if k=='faehre' else 1),1),1 if k=='faehre' else 0,[round(v,1) for p in s for v in p]])
+print({k:len(v) for k,v in zeichnen.items()}, len(knoten), len(netz), file=sys.stderr)
+open(sys.argv[2],'w').write(f"""// Automatisch erzeugt aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL): Straßen (trunk/primary/secondary,
+// tertiary nur wo als Verbindung gebraucht) und die Fähren Iloilo–Jordan und Iloilo–Buenavista. Gleiche Projektion wie geodaten.ts.
+export const STRASSEN = {json.dumps(''.join(zeichnen['strasse']))}
+export const NEBENSTRASSEN = {json.dumps(''.join(zeichnen['neben']+zeichnen['anschluss']))}
+export const FAEHREN = {json.dumps(''.join(zeichnen['faehre']))}
+/** Straßennetz für den Jeepney: [von, nach, Länge, Fähre?, Punkte x,y,x,y…] */
+export const NETZ: [number, number, number, number, number[]][] = {json.dumps(netz)}
+/** Knoten im Netz, an dem jeder Halt liegt */
+export const HALT_KNOTEN: Record<string, number> = {json.dumps({o:knoten[n] for o,n in halt.items()},ensure_ascii=False)}
+/** Halte, deren Wikipedia-Koordinate deutlich neben der Straße liegt, sitzen an der Straße */
+export const HALT_KORREKTUR: Record<string, [number, number]> = {json.dumps({o:[round(pos[n][0],1),round(pos[n][1],1)] for o,n in halt.items() if math.dist(pos[n],ORTE[o])>3},ensure_ascii=False)}
+""")

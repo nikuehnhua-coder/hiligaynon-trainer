@@ -128,3 +128,6 @@ export const HALT_KORREKTUR: Record<string, [number, number]> = {json.dumps({o:[
 """)
 
 json.dump(linien,open('strassen_linien.json','w'))
+
+# Endgültige Haltepositionen (an die Straße gerückt) für die Platzierung
+json.dump({o:[round(pos[n][0],1),round(pos[n][1],1)] for o,n in halt.items() if math.dist(pos[n],ORTE[o])>3},open('halt_korrektur.json','w'),ensure_ascii=False)

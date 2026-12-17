@@ -1,74 +1,84 @@
 /* Karten-Prototyp: matt, Türkis-Basis, flach mit etwas Tiefe */
 :root {
-  /* Kräftig und fröhlich, angelehnt an Kurzgesagt */
-  --k-meer-tief: #1aa7c7;
-  --k-meer: #2cc3d3;
-  --k-flach: #5adcd6;
-  --k-licht: #9ff0e6;
-  --k-schaum: #f4fffc;
-  --k-flach-hell: #7fe7dd;
-  --k-strand-nass: #e2b874;
-  --k-land-hell: #93d95c;
-  --k-land-dunkel: #6dbf46;
-  --k-feld-rand: #7cb944;
-  --k-feld-reihe: rgba(90, 150, 50, 0.35);
-  --k-stein: #b9b3a1;
-  --k-stein-licht: #dcd7c7;
-  --k-stein-schatten: #8d8676;
-  --k-dach-0: #e0603f;
-  --k-dach-0-schatten: #b8462d;
-  --k-dach-1: #f0a640;
-  --k-dach-1-schatten: #c98128;
-  --k-dach-2: #4fa7c9;
-  --k-dach-2-schatten: #3784a3;
-  --k-dach-3: #e8e2d4;
-  --k-dach-3-schatten: #c4bca8;
-  --k-strand: #f8d98f;
-  --k-fels: #7d4a73;
-  --k-land: #7fcf4f;
-  --k-feld: #a9df5c;
-  --k-feld2: #c6e66a;
-  --k-wald: #3fa44a;
-  --k-wald-schatten: #2f8a43;
-  --k-wald-licht: #6cc95a;
-  --k-huegel: #74c955;
-  --k-huegel-schatten: #4fa64a;
-  --k-berg-licht: #5dbf6a;
-  --k-berg-schatten: #3a9658;
-  --k-berg-grat: #93dc80;
-  --k-berg-furche: #2c7d4d;
-  --k-fern-licht: #5fae9f;
-  --k-fern-schatten: #458f86;
-  --k-fern-grat: #8ccfbd;
-  --k-fern-furche: #377a74;
-  --k-fels-licht: #d6d0b8;
-  --k-fels-schatten: #9f9a86;
-  --k-fels-glanz: #f1ecd9;
-  --k-fels-riss: #7f7a68;
-  --k-stamm: #a8613c;
-  --k-wedel: #3bb54a;
-  --k-wedel-dunkel: #279441;
-  --k-wolke: #f3f9fd;
+  /* Kartenfarben: Verweise auf die feste Palette aus palette.ts (--p-…), die auf .karten-seite gesetzt wird */
+}
+.karten-seite {
+  --mix-licht: color-mix(in srgb, var(--p-wolke) 35%, transparent);
+  --k-meer-tief: var(--p-meer-tief);
+  --k-meer: var(--p-meer);
+  --k-flach: var(--p-flach);
+  --k-flach-hell: color-mix(in srgb, var(--p-flach) 70%, var(--p-wolke));
+  --k-licht: color-mix(in srgb, var(--p-flach) 45%, var(--p-wolke));
+  --k-schaum: var(--p-wolke);
+  --k-fluss: var(--p-fluss);
+  --k-strand: var(--p-sand);
+  --k-strand-nass: color-mix(in srgb, var(--p-sand) 75%, var(--p-erde));
+  --k-fels: color-mix(in srgb, var(--p-erde) 70%, var(--p-wald));
+  --k-land: var(--p-gruen);
+  --k-land-hell: var(--p-gruen-hell);
+  --k-land-dunkel: var(--p-gruen-dunkel);
+  --k-huegel: color-mix(in srgb, var(--p-gruen) 60%, var(--p-gruen-dunkel));
+  --k-huegel-schatten: var(--p-gruen-dunkel);
+  --k-feld: var(--p-gruen-hell);
+  --k-wald: var(--p-gruen-dunkel);
+  --k-wald-schatten: var(--p-wald);
+  --k-wald-licht: var(--p-gruen-hell);
+  --k-berg-licht: var(--p-gruen);
+  --k-berg-schatten: var(--p-gruen-dunkel);
+  --k-berg-grat: var(--p-gruen-hell);
+  --k-berg-furche: var(--p-wald);
+  --k-fern-licht: color-mix(in srgb, var(--p-gruen-dunkel) 75%, var(--p-meer));
+  --k-fern-schatten: color-mix(in srgb, var(--p-wald) 80%, var(--p-meer));
+  --k-fern-grat: color-mix(in srgb, var(--p-gruen) 75%, var(--p-meer));
+  --k-fern-furche: var(--p-wald);
+  --k-fels-licht: var(--p-stein);
+  --k-fels-schatten: var(--p-stein-dunkel);
+  --k-fels-glanz: var(--p-wolke);
+  --k-fels-riss: var(--p-stein-dunkel);
+  --k-stein: var(--p-stein);
+  --k-stein-licht: var(--p-stein);
+  --k-stein-schatten: var(--p-stein-dunkel);
+  --k-stamm: var(--p-erde);
+  --k-wedel: var(--p-gruen);
+  --k-wedel-dunkel: var(--p-gruen-dunkel);
+  --k-wolke: var(--p-wolke);
   --k-wolke-licht: #ffffff;
-  --k-wolke-schatten: #d2e6f3;
-  --k-wolke-tief: #b5d3e8;
-  --k-himmel: #8edcf7;
-  --k-strasse: #e4e1d8;
-  --k-strasse-rand: #b98955;
-  --k-strasse-kante: #c4bfb2;
-  --k-strasse-fuge: #b5b0a2;
-  --k-strasse-bankett: #cdb184;
-  --k-strasse-gras: #4f9e3a;
+  --k-wolke-schatten: color-mix(in srgb, var(--p-wolke) 88%, var(--p-meer));
+  --k-wolke-tief: color-mix(in srgb, var(--p-wolke) 72%, var(--p-meer));
+  --k-himmel: color-mix(in srgb, var(--p-wolke) 55%, var(--p-flach));
+  --k-strasse: var(--p-stein);
+  --k-strasse-rand: var(--p-erde);
+  --k-strasse-kante: color-mix(in srgb, var(--p-stein) 70%, var(--p-stein-dunkel));
+  --k-strasse-fuge: var(--p-stein-dunkel);
+  --k-strasse-bankett: color-mix(in srgb, var(--p-sand) 60%, var(--p-erde));
+  --k-strasse-gras: var(--p-gruen-dunkel);
   --k-strasse-linie: #ffffff;
-  --k-ufer: #b99a5e;
-  /* Reisfelder */
-  --k-damm: #d8bd84;
-  --k-damm-seite: #a98245;
-  --k-reis-wasser: #8fd6d0;
-  --k-reis-glanz: #e8fbff;
-  --k-reis-halm: #4e9a36;
-  --k-reis-gold: #e6d06a;
-  --k-reis-gold-halm: #c79a2a;
+  --k-ufer: var(--p-gruen-dunkel);
+  --k-damm: color-mix(in srgb, var(--p-sand) 55%, var(--p-erde));
+  --k-damm-seite: var(--p-erde);
+  --k-reis-wasser: color-mix(in srgb, var(--p-flach) 75%, var(--p-wolke));
+  --k-reis-glanz: var(--p-wolke);
+  --k-reis-halm: var(--p-gruen-dunkel);
+  --k-reis-gold: var(--p-gelb);
+  --k-reis-gold-halm: color-mix(in srgb, var(--p-gelb) 60%, var(--p-erde));
+  --k-schatten: rgba(16, 58, 46, 0.28);
+  --k-meer-mitte: color-mix(in srgb, var(--p-meer) 55%, var(--p-flach));
+  --k-fluss-licht: color-mix(in srgb, var(--p-fluss) 55%, var(--p-flach));
+  --k-zone-huegel: color-mix(in srgb, var(--p-gruen) 82%, var(--p-gruen-dunkel));
+  --k-zone-berg: color-mix(in srgb, var(--p-gruen) 55%, var(--p-gruen-dunkel));
+  --k-bruecke: var(--p-stein);
+  --k-bruecke-rand: var(--p-stein-dunkel);
+  --k-dach-0: color-mix(in srgb, var(--p-erde) 60%, var(--p-rot));
+  --k-dach-0-schatten: color-mix(in srgb, var(--p-erde) 75%, var(--p-rot));
+  --k-dach-1: var(--p-stein);
+  --k-dach-1-schatten: var(--p-stein-dunkel);
+  --k-dach-2: color-mix(in srgb, var(--p-meer) 55%, var(--p-stein));
+  --k-dach-2-schatten: color-mix(in srgb, var(--p-meer) 75%, var(--p-stein-dunkel));
+  --k-schiff-rumpf: #ffffff;
+  --k-schiff-rumpf-schatten: var(--p-stein-dunkel);
+  --k-schiff-deck: var(--p-stein);
+  --k-schiff-deck-schatten: var(--p-stein-dunkel);
+  --k-schiff-fenster: var(--p-meer-tief);
 }
 
 html,
@@ -170,19 +180,20 @@ body,
   width: calc(14px * var(--s));
   height: calc(4px * var(--s));
   margin: calc(-2px * var(--s)) 0 0 calc(-7px * var(--s));
-  border-top: calc(1.4px * var(--s)) solid rgba(255, 255, 255, 0.9);
+  border-top: calc(1.1px * var(--s)) solid rgba(255, 255, 255, 0.7);
   border-radius: 50% 50% 0 0;
-  animation: welle-blitzen 4s ease-in-out infinite;
+  animation: welle-blitzen 11s ease-in-out infinite;
+  pointer-events: none;
 }
 @keyframes welle-blitzen {
   0%,
   100% {
     opacity: 0;
-    transform: translateX(-3px);
+    transform: translateX(-4px);
   }
   50% {
-    opacity: 1;
-    transform: translateX(3px);
+    opacity: 0.8;
+    transform: translateX(4px);
   }
 }
 
@@ -194,18 +205,92 @@ body,
 .halt {
   cursor: pointer;
 }
-.halt .karten-wahrzeichen {
+.ort-gebaeude {
+  cursor: pointer;
+}
+.ort-gebaeude .karten-wahrzeichen {
   position: absolute;
-  bottom: 14px;
-  left: -46px;
+  bottom: -3px;
+  left: -26px;
+  width: 52px;
   transition: opacity 0.3s;
 }
-.halt .karten-wahrzeichen figcaption {
+.ort-gebaeude .karten-wahrzeichen svg {
+  width: 52px;
+  height: 40px;
+}
+.ort-gebaeude .karten-wahrzeichen figcaption {
   display: none;
 }
-/* Stadtteile liegen dicht beieinander: kleinere Wahrzeichen */
-.halt.linie-1 {
-  transform: rotateX(-40deg) scale(calc(var(--m, 1) * 0.62));
+.ort-gebaeude.gross .karten-wahrzeichen {
+  transform: scale(1.15);
+  transform-origin: 50% 100%;
+}
+/* Freigeschaltete Orte leuchten sanft */
+.ort-gebaeude.offen::after {
+  content: '';
+  position: absolute;
+  left: -40px;
+  bottom: -14px;
+  width: 80px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(246, 196, 69, 0.55), rgba(246, 196, 69, 0));
+  animation: gluehen 3.2s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes gluehen {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.ort-gebaeude.gesperrt .karten-wahrzeichen {
+  filter: saturate(0.55) brightness(1.04);
+}
+.ebene:not(.nah) .ort-gebaeude.linie-1:not(.gross) {
+  display: none;
+}
+
+/* Einheitlicher Schatten aller aufrechten Objekte: Licht von oben links, Schatten nach rechts unten */
+.schattig::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--sw, 20) * -0.32px);
+  bottom: calc(var(--sw, 20) * -0.17px);
+  width: calc(var(--sw, 20) * 1px);
+  height: calc(var(--sw, 20) * 0.34px);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(16, 58, 46, 0.3) 55%, rgba(16, 58, 46, 0));
+  pointer-events: none;
+}
+.busch.schattig::before,
+.palme.schattig::before {
+  left: calc(var(--sw, 20) * -0.32px * var(--g, 1));
+}
+
+/* Fährboot schaukelt langsam auf dem Wasser */
+.boot svg {
+  position: absolute;
+  bottom: -4px;
+  left: -13px;
+  width: 26px;
+  transform: scaleX(var(--richtung, 1));
+  animation: schaukeln 3.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes schaukeln {
+  from {
+    translate: 0 0;
+    rotate: -2deg;
+  }
+  to {
+    translate: 0 -1.5px;
+    rotate: 2deg;
+  }
 }
 
 .schild {
@@ -263,11 +348,39 @@ body,
 }
 .schild-gruppe {
   position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+}
+.schild-gruppe .schild {
+  position: absolute;
   left: -15px;
   bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+}
+.schild-gruppe .ortsname {
+  position: absolute;
+  bottom: 4px;
+}
+.seite-r .ortsname {
+  left: 19px;
+}
+.seite-l .ortsname {
+  right: 19px;
+}
+.seite-o .ortsname {
+  left: 0;
+  bottom: 34px;
+  transform: translateX(-50%);
+}
+.seite-u .ortsname {
+  left: 0;
+  bottom: auto;
+  top: 4px;
+  transform: translateX(-50%);
+}
+.ohne-name .ortsname {
+  visibility: hidden;
 }
 .ortsname {
   white-space: nowrap;
@@ -284,7 +397,7 @@ body,
 .ebene:not(.nah) .stadt-sammel {
   display: block;
 }
-.ebene.fern .halt .karten-wahrzeichen {
+.ebene.fern .ort-gebaeude .karten-wahrzeichen {
   opacity: 0;
 }
 
@@ -308,6 +421,43 @@ body,
   padding: 10px 14px;
   box-shadow: 0 2px 0 rgba(31, 42, 43, 0.2);
   cursor: pointer;
+}
+.steuerung button.zoom {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0;
+}
+.steuerung button {
+  transition:
+    transform 0.12s,
+    opacity 0.2s;
+}
+.steuerung button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.steuerung button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pruef-plakette {
+  position: absolute;
+  left: 8px;
+  bottom: 44px;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #2f7d5b;
+  color: #fff;
+  cursor: pointer;
+  z-index: 4;
+}
+.pruef-plakette.fehler {
+  background: #b5473a;
 }
 .steuerung .haupt-knopf {
   background: var(--meer);
@@ -400,50 +550,6 @@ body,
   font-size: 0.75rem;
 }
 
-/* Nebelschwaden am Boden: weiche Flecken ohne Kanten, manche treiben langsam */
-.schwade {
-  position: absolute;
-  width: calc(var(--b) * 1px * var(--s));
-  height: calc(var(--b) * 0.6px * var(--s));
-  margin: calc(var(--b) * -0.3px * var(--s)) 0 0 calc(var(--b) * -0.5px * var(--s));
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 255, 255, 0.9),
-    rgba(255, 255, 255, 0.45) 45%,
-    rgba(255, 255, 255, 0)
-  );
-  pointer-events: none;
-}
-.schwade.treibt {
-  animation: treiben 24s ease-in-out infinite alternate;
-}
-@keyframes treiben {
-  from {
-    transform: translate(-6%, -3%);
-  }
-  to {
-    transform: translate(6%, 3%);
-  }
-}
-/* Aufrechter Dunstschleier vor der Wolkenwand */
-.schleier {
-  pointer-events: none;
-}
-.schleier::before {
-  content: '';
-  position: absolute;
-  bottom: calc(-14px * var(--g, 1));
-  left: calc(-110px * var(--g, 1));
-  width: calc(220px * var(--g, 1));
-  height: calc(80px * var(--g, 1));
-  background: radial-gradient(
-    closest-side,
-    rgba(255, 255, 255, 0.95),
-    rgba(255, 255, 255, 0.5) 50%,
-    rgba(255, 255, 255, 0)
-  );
-}
-
 /* Büsche: aufrecht wie Palmen und Wahrzeichen */
 .busch {
   pointer-events: none;
@@ -463,7 +569,47 @@ body,
 }
 .busch img {
   position: absolute;
-  bottom: calc(-4px * var(--g, 1));
+  bottom: calc(-6px * var(--g, 1));
   left: calc(-20px * var(--g, 1));
   width: calc(40px * var(--g, 1));
+}
+
+/* Sammelschild der Stadt: Zähler und Name in einer Plakette neben dem Stadt-Gebäude */
+.stadt-sammel .ortsname {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 3px;
+}
+.stadt-sammel .zaehler {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--meer);
+  color: #fff;
+  font-size: 0.7rem;
+}
+.stadt-sammel .schild-gruppe .ortsname {
+  bottom: 9px;
+}
+.stadt-sammel .seite-r .ortsname {
+  left: 34px;
+}
+.stadt-sammel .seite-l .ortsname {
+  right: 34px;
+}
+.stadt-sammel .seite-o .ortsname {
+  bottom: 50px;
+}
+.stadt-sammel .seite-u .ortsname {
+  top: 7px;
+}
+/* Beschriftungen liegen immer vor der Landschaft */
+.halt,
+.stadt-sammel {
+  transform: rotateX(-40deg) scale(var(--m, 1)) translateZ(30px);
+}
+
+/* Häuschen erst beim Hineinzoomen: in der Übersicht bleibt der Hintergrund ruhig */
+.ebene:not(.mittel) .haeuser {
+  display: none;
 }

@@ -4,23 +4,29 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Jeepney } from '../src/Jeepney'
 import { Wahrzeichen } from '../src/Landschaft'
 import {
-  BAEUME,
+  BERGE,
+  BOOTE,
   BREITE,
+  BRUECKEN,
+  BUESCHE,
   FELDER,
-  FLECKEN,
+  GEBAEUDE,
   GEBIET,
   HAEUSER,
   HOEHE,
+  HUETTEN,
   LAND,
+  MUENDUNGEN,
   ORTE,
   PALMEN,
   SPIELFELD,
-  STEINE,
   WALD,
   WELLEN,
 } from './geodaten'
 import { FLUESSE, FLUSSFLAECHEN, KANAELE } from './fluessdaten'
 import { FAEHREN, HALT_KNOTEN, HALT_KORREKTUR, NEBENSTRASSEN, NETZ, STRASSEN } from './strassendaten'
+import { PALETTE, paletteVariablen } from './palette'
+import { pruefeBild, pruefeDaten, type Verstoss } from './pruefung'
 
 /** Halt-Positionen: Wikipedia-Koordinate, wo nötig an die Straße gerückt */
 const POS: Record<string, [number, number]> = { ...ORTE, ...HALT_KORREKTUR }
@@ -65,6 +71,9 @@ function route(von: string, nach: string): [number, number][] {
   return punkte.length ? punkte : [POS[von], POS[nach]]
 }
 
+const MAX_ZOOM = 9
+/** Ab dieser Zoomstufe zeigt die Stadt ihre Stadtteile statt eines Sammelschilds */
+const NAH_ZOOM = 5.5
 const NEIGUNG = 40 // Grad, um die die Karte nach hinten kippt
 const PERSPEKTIVE = 1100
 const RAD = (NEIGUNG * Math.PI) / 180
@@ -125,36 +134,6 @@ const zustandVon = (ort: string, fertig: Set<string>): Zustand =>
       ? 'offen'
       : 'gesperrt'
 
-// Berge: Bergland im Westen (zur Grenze nach Antique, teils schon in den Wolken), Hügel an der
-// Südwestspitze, bei Lambunao und auf Guimaras – Dekoration. [x, y, Größe, Art 0–2 = Berg, 3 = Hügel]
-// Positionen geprüft: die ganze Breite steht auf Land (oder in den Wolken), nichts ragt ins Meer
-const BERGE: [number, number, number, number][] = [
-  [849, 354, 1.38, 2],
-  [900, 450, 0.8, 3],
-  [810, 468, 1.49, 1],
-  [770, 560, 1.1, 2],
-  [705, 645, 1.49, 0],
-  [588, 693, 1.61, 2],
-  [513, 708, 1.3, 0],
-  [438, 717, 1.72, 1],
-  [366, 735, 1.3, 2],
-  [294, 750, 1.84, 0],
-  [660, 750, 0.92, 1],
-  [516, 780, 1.03, 0],
-  [375, 798, 1.15, 1],
-  [195, 804, 1.38, 2],
-  [600, 805, 0.85, 2],
-  [450, 840, 0.9, 0],
-  [265, 870, 1.1, 1],
-  [1161, 960, 0.69, 3],
-  [255, 972, 0.92, 1],
-  [1192, 1035, 0.57, 3],
-  [1104, 1050, 0.63, 3],
-  [208, 1090, 0.86, 3],
-  [1166, 1118, 0.69, 3],
-  [164, 1179, 0.69, 3],
-]
-
 // Rand des Spielfelds als Punktliste
 const FELD: [number, number][] = []
 for (let i = 0; i < SPIELFELD.length; i += 2) FELD.push([SPIELFELD[i], SPIELFELD[i + 1]])
@@ -214,29 +193,6 @@ const KAMERA_RAND: [number, number][] = randpunkte(4)
   .map((p): [number, number] => [p.x - p.nx * 75, p.y - p.ny * 75])
   .filter(([x, y]) => imFeld(x, y) && imFeld(x, y - 60))
 
-// Nebelschwaden vor der Wolkengrenze: flach am Boden (weiche Flecken) und aufrecht (Dunstschleier),
-// innen locker und blass, zum Rand hin dichter. [x, y, Breite, Deckkraft, treibt?]
-const SCHWADEN: [number, number, number, number, number][] = []
-const SCHLEIER: [number, number, number, number][] = []
-for (const p of randpunkte(46)) {
-  for (const [tiefe, breite, deck] of [
-    [15, 160, 0.8],
-    [62, 190, 0.42],
-    [112, 220, 0.18],
-  ]) {
-    const d = tiefe + zufall() * 36
-    const x = p.x - p.nx * d
-    const y = p.y - p.ny * d
-    if (imFeld(x, y)) SCHWADEN.push([x, y, breite * (0.8 + zufall() * 0.5), deck, zufall() < 0.18 ? 1 : 0])
-  }
-  const vorne = Math.max(0, p.ny)
-  if (vorne < 0.45 && zufall() < 0.8) {
-    const d = 9 + zufall() * 38
-    SCHLEIER.push([p.x - p.nx * d, p.y - p.ny * d, 1 + zufall() * 0.8, 0.5 + zufall() * 0.3])
-  }
-}
-SCHLEIER.sort((a, b) => a[1] - b[1])
-
 // Rand des Spielfelds als Pfad – für den Bodennebel, der sich zum Rand hin verdichtet
 const FELDRAND = 'M' + FELD.map(([x, y]) => `${x} ${y}`).join('L') + 'Z'
 
@@ -249,6 +205,13 @@ const WOLKENRAND = randpunkte(22)
   .map((p) => {
     const r = 19 + zufall() * 19
     return kreis(p.x + p.nx * (r * 0.6), p.y + p.ny * (r * 0.6), r)
+  })
+  .join('')
+// Zweite, kleinere Wolkenreihe etwas weiter innen: weicher, geschichteter Übergang statt harter Kante
+const WOLKENSAUM = randpunkte(17)
+  .map((p) => {
+    const r = 9 + zufall() * 9
+    return kreis(p.x - p.nx * (r * 0.1), p.y - p.ny * (r * 0.1), r)
   })
   .join('')
 
@@ -324,6 +287,13 @@ export function Karte() {
   const [unterwegs, setUnterwegs] = useState(false)
   const jeepRef = useRef(jeepBei)
   jeepRef.current = jeepBei
+  // Zoomknöpfe: Grenzen anzeigen, Ziel mehrerer schneller Klicks aufaddieren
+  const [grenze, setGrenze] = useState({ min: false, max: false })
+  const grenzeRef = useRef(grenze)
+  const zoomZiel = useRef<number | null>(null)
+  const beschriften = useRef(0)
+  const beschrifteRef = useRef(() => {})
+  const [verstoesse, setVerstoesse] = useState<Verstoss[] | null>(null)
 
   // Weitester Zoom: deutlich näher als „alles im Bild“ – zum Anschauen muss man etwas wandern
   const minZoom = useCallback(() => {
@@ -344,7 +314,7 @@ export function Karte() {
     const e = ebene.current
     if (!e) return
     const k = kam.current
-    k.s = Math.max(minZoom(), Math.min(9, k.s))
+    k.s = Math.max(minZoom(), Math.min(MAX_ZOOM, k.s))
     // Die Bildmitte bleibt innerhalb der Wolkengrenze (etwas eingerückt)
     if (!imFeld(k.x, k.y) || !imFeld(k.x, k.y - 60)) {
       let best = KAMERA_RAND[0]
@@ -368,9 +338,17 @@ export function Karte() {
         raster.current = Math.min(kam.current.s, 7)
         zeichneRef.current()
       }, 140)
-    e.classList.toggle('nah', k.s > 4)
+    e.classList.toggle('nah', k.s > NAH_ZOOM)
     e.classList.toggle('mittel', k.s > 1.7)
     e.classList.toggle('fern', k.s < 0.75)
+    const g2 = { min: k.s <= minZoom() * 1.01, max: k.s >= MAX_ZOOM * 0.99 }
+    if (g2.min !== grenzeRef.current.min || g2.max !== grenzeRef.current.max) {
+      grenzeRef.current = g2
+      setGrenze(g2)
+    }
+    // Beschriftungen neu verteilen, sobald die Karte zur Ruhe kommt
+    window.clearTimeout(beschriften.current)
+    beschriften.current = window.setTimeout(() => beschrifteRef.current(), 160)
   }, [minZoom])
   zeichneRef.current = zeichne
 
@@ -395,6 +373,8 @@ export function Karte() {
     (ziel: Partial<Kamera>, dauer = 900) => {
       cancelAnimationFrame(fahrt.current)
       const start = { ...kam.current }
+      if (ziel.s) ziel = { ...ziel, s: Math.max(minZoom(), Math.min(MAX_ZOOM, ziel.s)) }
+      zoomZiel.current = ziel.s ?? null
       const t0 = performance.now()
       const schritt = (t: number) => {
         const f = Math.min(1, (t - t0) / dauer)
@@ -406,11 +386,13 @@ export function Karte() {
         if (ziel.y !== undefined) k.y = start.y + (ziel.y - start.y) * e
         zeichne()
         if (f < 1) fahrt.current = requestAnimationFrame(schritt)
+        else zoomZiel.current = null
       }
       fahrt.current = requestAnimationFrame(schritt)
     },
-    [zeichne],
+    [zeichne, minZoom],
   )
+  const zoome = (faktor: number) => fliegeZu({ s: (zoomZiel.current ?? kam.current.s) * faktor }, 380)
 
   // Bedienung: Ziehen, Mausrad/Trackpad, zwei Finger, Doppeltippen
   useEffect(() => {
@@ -519,25 +501,127 @@ export function Karte() {
       zeichne()
     }
 
-    Object.assign(kam.current, uebersicht(), { s: minZoom() * 1.25 })
-    raster.current = kam.current.s
+    let gestartet = false
+    const beobachter = new ResizeObserver(() => {
+      if (!el.clientWidth || !el.clientHeight) return
+      if (!gestartet) {
+        // Start: Übersicht mit dem Jeepney im Bild
+        gestartet = true
+        Object.assign(kam.current, uebersicht())
+        raster.current = kam.current.s
+      }
+      zeichne()
+    })
+    beobachter.observe(el)
     el.addEventListener('pointerdown', runter)
     el.addEventListener('pointermove', bewegt)
     el.addEventListener('pointerup', hoch)
     el.addEventListener('pointercancel', hoch)
     el.addEventListener('wheel', rad, { passive: false })
-    const groesse = () => zeichne()
-    window.addEventListener('resize', groesse)
-    zeichne()
     return () => {
+      beobachter.disconnect()
       el.removeEventListener('pointerdown', runter)
       el.removeEventListener('pointermove', bewegt)
       el.removeEventListener('pointerup', hoch)
       el.removeEventListener('pointercancel', hoch)
       el.removeEventListener('wheel', rad)
-      window.removeEventListener('resize', groesse)
     }
   }, [kartenpunkt, halteFest, zeichne, fliegeZu, uebersicht])
+
+  // Beschriftungen: Name an die erste freie Seite (rechts, links, oben, unten) neben das Schild;
+  // passt keine Seite (anderes Schild, Gebäude, Jeepney, Bedienelemente, Bildrand), bleibt nur das Schild.
+  const beschrifte = useCallback(() => {
+    const e = ebene.current
+    const b = buehne.current
+    if (!e || !b) return
+    // Wahrzeichen einheitlich groß: Zeichnung auf ihren tatsächlichen Inhalt zuschneiden
+    e.querySelectorAll<SVGSVGElement>('.ort-gebaeude svg:not([data-gemessen])').forEach((svg) => {
+      const r = svg.getBBox()
+      if (!r.width) return
+      svg.setAttribute('viewBox', `${r.x - 1} ${r.y - 1} ${r.width + 2} ${r.height + 2}`)
+      svg.setAttribute('preserveAspectRatio', 'xMidYMax meet')
+      svg.dataset.gemessen = '1'
+    })
+    const ansicht = b.getBoundingClientRect()
+    const rand = 6
+    type Box = { l: number; t: number; r: number; b: number }
+    const box = (r: DOMRect): Box => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })
+    const sichtbar = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 ? r : null
+    }
+    // Lesen
+    const gruppen = [...e.querySelectorAll<HTMLElement>('.schild-gruppe')]
+      .map((g) => {
+        const stadt = g.dataset.anker === 'gebaeude'
+        const schild = stadt ? e.querySelector('.ort-gebaeude.gross svg') : g.querySelector('.schild')
+        const name = g.querySelector<HTMLElement>('.ortsname')
+        const sr = schild && sichtbar(schild)
+        const nr = name && sichtbar(name)
+        const halt = g.parentElement!
+        const rang = halt.classList.contains('stadt-sammel')
+          ? 0
+          : halt.classList.contains('offen')
+            ? 1
+            : halt.classList.contains('erreicht')
+              ? 2
+              : 3
+        return sr && nr ? { g, sr, w: nr.width, h: nr.height, f: sr.width / (stadt ? 60 : 30), rang } : null
+      })
+      .filter((x) => x !== null)
+      .sort((a, b2) => a.rang - b2.rang)
+    const hindernisse: Box[] = [
+      ...[...e.querySelectorAll('.ort-gebaeude svg')].map(sichtbar),
+      ...gruppen.map((x) => x.sr),
+      ...[...e.querySelectorAll('.jeep-innen')].map(sichtbar),
+      ...[...document.querySelectorAll('.steuerung button, .prototyp-regler, .quelle, .pruef-plakette')].map(
+        sichtbar,
+      ),
+    ]
+      .filter((r): r is DOMRect => r !== null)
+      .map(box)
+    const frei = (k: Box, ohne: Box) =>
+      k.l >= ansicht.left + rand &&
+      k.r <= ansicht.right - rand &&
+      k.t >= ansicht.top + ansicht.height * 0.15 &&
+      k.b <= ansicht.bottom - rand &&
+      !hindernisse.some((h) => h !== ohne && k.l < h.r - 1 && h.l < k.r - 1 && k.t < h.b - 1 && h.t < k.b - 1)
+    // Rechnen
+    const entscheidung: [HTMLElement, string][] = []
+    for (const { g, sr, w, h, f } of gruppen) {
+      const cx = sr.left + sr.width / 2
+      const cy = sr.top + sr.height / 2
+      const abst = 4 * f
+      const seiten: Record<string, Box> = {
+        r: { l: sr.right + abst, r: sr.right + abst + w, t: cy - h / 2, b: cy + h / 2 },
+        l: { l: sr.left - abst - w, r: sr.left - abst, t: cy - h / 2, b: cy + h / 2 },
+        o: { l: cx - w / 2, r: cx + w / 2, t: sr.top - abst - h, b: sr.top - abst },
+        u: { l: cx - w / 2, r: cx + w / 2, t: sr.bottom + abst, b: sr.bottom + abst + h },
+      }
+      const jetzt = (g.className.match(/seite-(\w)/) ?? [])[1] ?? 'r'
+      const eigen = box(sr)
+      const wahl = [jetzt, 'r', 'l', 'o', 'u'].find((k) => frei(seiten[k], eigen))
+      entscheidung.push([g, wahl ? `seite-${wahl}` : `seite-${jetzt} ohne-name`])
+      if (wahl) hindernisse.push(seiten[wahl])
+    }
+    // Schreiben
+    for (const [g, k] of entscheidung) g.className = `schild-gruppe ${k}`
+    if (import.meta.env.DEV) setVerstoesse([...pruefeDaten(), ...pruefeBild(b)])
+  }, [])
+  beschrifteRef.current = beschrifte
+  useEffect(() => {
+    const t = window.setTimeout(beschrifte, 60)
+    return () => window.clearTimeout(t)
+  }, [fertig, jeepBei, unterwegs, beschrifte])
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const w = window as unknown as { kartenPruefung: () => Verstoss[] }
+    w.kartenPruefung = () => {
+      const liste = [...pruefeDaten(), ...pruefeBild(buehne.current!)]
+      console.table(liste)
+      return liste
+    }
+  }, [])
 
   // Jeepney: steht an einem Halt; wählt man einen anderen offenen Halt, fährt er über die Straßen dorthin
   const jeep = useRef<HTMLDivElement>(null)
@@ -564,7 +648,7 @@ export function Karte() {
       )
     const gesamt = laengen[laengen.length - 1]
     const dauer = Math.min(8000, Math.max(1500, gesamt * 18))
-    const zoomZiel = STADT.includes(jeepBei) ? 5 : 2.6
+    const zoomZiel = STADT.includes(jeepBei) ? 6.5 : 2.6
     let raf = 0
     const t0 = performance.now()
     el.classList.add('faehrt')
@@ -615,7 +699,7 @@ export function Karte() {
   const stadtFertig = STADT.filter((o) => fertig.has(o)).length
 
   return (
-    <div className="karten-seite">
+    <div className="karten-seite" style={paletteVariablen}>
       <div className="buehne" ref={buehne} style={{ perspective: `${PERSPEKTIVE}px` }}>
         <div className="himmel" />
         <div className="ebene" ref={ebene}>
@@ -627,23 +711,14 @@ export function Karte() {
               aria-hidden="true"
             >
               <defs>
-                {/* Lichtnetz im flachen Wasser wie in der Referenz */}
-                <pattern id="kaustik" width="22" height="16" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M0 8 Q5 3 11 6 T22 8 M11 6 Q12 12 8 16 M2 0 Q4 4 0 8 M20 0 Q17 4 22 8"
-                    fill="none"
-                    stroke="var(--k-licht)"
-                    strokeWidth="1.1"
-                    strokeLinecap="round"
-                  />
-                </pattern>
                 <clipPath id="nur-land">
                   <path d={LAND} />
                 </clipPath>
-                <radialGradient id="nebelfleck">
-                  <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
-                  <stop offset="0.45" stopColor="#fff" stopOpacity="0.45" />
-                  <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                {/* Flussmündung: Flusswasser läuft weich ins Meer aus */}
+                <radialGradient id="muendung">
+                  <stop offset="0" stopColor={PALETTE.fluss} stopOpacity="0.85" />
+                  <stop offset="0.55" stopColor={PALETTE.fluss} stopOpacity="0.35" />
+                  <stop offset="1" stopColor={PALETTE.fluss} stopOpacity="0" />
                 </radialGradient>
                 {/* Pflanzreihen auf den Feldern */}
                 <pattern id="reihen" width="1.7" height="1.9" patternUnits="userSpaceOnUse">
@@ -665,58 +740,38 @@ export function Karte() {
                   />
                 </pattern>
               </defs>
+              {/* 1 Meer: tiefes Blau-Türkis, in ruhigen flachen Stufen zur Küste heller, zwei feine Schaumlinien */}
               <rect x={-600} y={-600} width={BREITE + 1200} height={HOEHE + 1200} fill="var(--k-meer-tief)" />
-              {/* Wasser wird zur Küste hin heller, mit zwei gestrichelten Schaumlinien davor */}
-              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={97} strokeLinejoin="round" />
-              <path
-                d={LAND}
-                fill="none"
-                stroke="var(--k-schaum)"
-                strokeWidth={57}
-                strokeLinejoin="round"
-                strokeDasharray="16 10 4 10"
-                opacity={0.55}
-              />
-              <path d={LAND} fill="none" stroke="var(--k-meer)" strokeWidth={53} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={40} strokeLinejoin="round" />
-              <path d={LAND} fill="none" stroke="url(#kaustik)" strokeWidth={40} strokeLinejoin="round" />
-              <path
-                d={LAND}
-                fill="none"
-                stroke="var(--k-schaum)"
-                strokeWidth={21}
-                strokeLinejoin="round"
-                strokeDasharray="9 6"
-                strokeLinecap="round"
-                opacity={0.85}
-              />
-              <path d={LAND} fill="none" stroke="var(--k-flach)" strokeWidth={17} strokeLinejoin="round" />
-              <path
-                d={LAND}
-                fill="none"
-                stroke="var(--k-flach-hell)"
-                strokeWidth={12.5}
-                strokeLinejoin="round"
-              />
-              {/* Brandung: schmale weiße Linie direkt am Strand */}
-              <path d={LAND} fill="none" stroke="var(--k-schaum)" strokeWidth={8.6} strokeLinejoin="round" />
-              {/* Kante: Land als dicke Scholle mit Fels-Rand, davor Strand mit nassem Saum */}
-              <path
-                d={LAND}
-                transform="translate(0 3.5)"
-                fill="var(--k-fels)"
-                stroke="var(--k-fels)"
-                strokeWidth={3}
-                strokeLinejoin="round"
-              />
-              <path
-                d={LAND}
-                fill="none"
-                stroke="var(--k-strand-nass)"
-                strokeWidth={7}
-                strokeLinejoin="round"
-              />
-              <path d={LAND} fill="none" stroke="var(--k-strand)" strokeWidth={5.2} strokeLinejoin="round" />
+              <g fill="none" strokeLinejoin="round">
+                <path d={LAND} stroke="var(--k-meer)" strokeWidth={124} />
+                <path
+                  d={LAND}
+                  stroke="var(--k-schaum)"
+                  strokeWidth={70}
+                  strokeDasharray="22 14"
+                  opacity={0.3}
+                />
+                <path d={LAND} stroke="var(--k-meer-mitte)" strokeWidth={68} />
+                <path d={LAND} stroke="var(--k-flach)" strokeWidth={34} />
+                <path
+                  d={LAND}
+                  stroke="var(--k-schaum)"
+                  strokeWidth={17.2}
+                  strokeDasharray="10 7"
+                  opacity={0.45}
+                />
+                <path d={LAND} stroke="var(--k-flach-hell)" strokeWidth={15.6} />
+                <path d={LAND} stroke="var(--k-schaum)" strokeWidth={8} opacity={0.75} />
+              </g>
+              {MUENDUNGEN.map(([x, y, b], i) => (
+                <circle key={`mu${i}`} cx={x} cy={y} r={b * 3.2} fill="url(#muendung)" />
+              ))}
+              {/* Land: flache Scholle mit Felskante und Strand */}
+              <path d={LAND} transform="translate(0 3.5)" fill="var(--k-fels)" />
+              <g fill="none" strokeLinejoin="round">
+                <path d={LAND} stroke="var(--k-strand-nass)" strokeWidth={7} />
+                <path d={LAND} stroke="var(--k-strand)" strokeWidth={5.2} />
+              </g>
               <path
                 d={LAND}
                 fill="var(--k-land)"
@@ -724,81 +779,51 @@ export function Karte() {
                 strokeWidth={0.9}
                 strokeLinejoin="round"
               />
-              {STEINE.map(([x, y, r], i) => (
-                <g key={`st${i}`}>
-                  <ellipse cx={x + 0.4} cy={y + 0.5} rx={r * 1.3} ry={r} fill="var(--k-stein-schatten)" />
-                  <ellipse cx={x} cy={y} rx={r * 1.2} ry={r * 0.85} fill="var(--k-stein)" />
-                  <ellipse
-                    cx={x - r * 0.3}
-                    cy={y - r * 0.3}
-                    rx={r * 0.5}
-                    ry={r * 0.3}
-                    fill="var(--k-stein-licht)"
-                  />
-                </g>
-              ))}
-              {/* Große, sanfte Farbflecken, damit das Grün lebendig wirkt */}
-              {/* Flüsse (OpenStreetMap): Uferböschung, Wasser, heller Glanz in der Mitte */}
-              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-                <path d={FLUSSFLAECHEN} fill="var(--k-ufer)" stroke="var(--k-ufer)" strokeWidth={2.4} />
-                <path d={FLUESSE} stroke="var(--k-ufer)" strokeWidth={6.4} />
-                <path d={KANAELE} stroke="var(--k-ufer)" strokeWidth={3.4} />
-                <path d={FLUSSFLAECHEN} fill="var(--k-flach)" stroke="var(--k-flach)" strokeWidth={0.8} />
-                <path d={FLUESSE} stroke="var(--k-flach)" strokeWidth={4.6} />
-                <path d={KANAELE} stroke="var(--k-flach)" strokeWidth={2.2} />
-                <path d={FLUESSE} stroke="var(--k-flach-hell)" strokeWidth={1.6} />
-                <path
-                  d={FLUESSE}
-                  stroke="var(--k-reis-glanz)"
-                  strokeWidth={0.5}
-                  strokeDasharray="3 7"
-                  opacity={0.8}
-                />
-              </g>
-              {/* Bergfuß im Boden: sanfte Höhenringe, damit die Berge aus der Ebene wachsen */}
+              {/* 2 Gelände: Hügelzone um die Berge als flache, deckende Stufen */}
               <g clipPath="url(#nur-land)">
                 {BERGE.map(([x, y, g], i) => (
-                  <g key={`bf${i}`}>
-                    <ellipse
-                      cx={x}
-                      cy={y - 6 * g}
-                      rx={62 * g}
-                      ry={24 * g}
-                      fill="var(--k-land-dunkel)"
-                      opacity={0.35}
-                    />
-                    <ellipse
-                      cx={x}
-                      cy={y - 8 * g}
-                      rx={46 * g}
-                      ry={17 * g}
-                      fill="var(--k-huegel)"
-                      opacity={0.45}
-                    />
-                  </g>
+                  <ellipse
+                    key={`hz${i}`}
+                    cx={x + 6 * g}
+                    cy={y - 10 * g}
+                    rx={92 * g}
+                    ry={40 * g}
+                    fill="var(--k-zone-huegel)"
+                  />
+                ))}
+                {BERGE.map(([x, y, g, art], i) => (
+                  <ellipse
+                    key={`bz${i}`}
+                    cx={x + 4 * g}
+                    cy={y - 14 * g}
+                    rx={70 * g}
+                    ry={28 * g}
+                    fill={art === 3 ? 'var(--k-zone-huegel)' : 'var(--k-zone-berg)'}
+                  />
                 ))}
               </g>
-              {FLECKEN.map(([x, y, r], i) => (
-                <ellipse
-                  key={`fl${i}`}
-                  cx={x}
-                  cy={y}
-                  rx={r}
-                  ry={r * 0.7}
-                  fill={i % 2 ? 'var(--k-land-dunkel)' : 'var(--k-land-hell)'}
-                  opacity={0.55}
-                />
-              ))}
+              {/* 3 Flüsse (OpenStreetMap, Verlauf unverändert): grüner Ufersaum, eigenes dunkleres Flussblau, große breiter */}
+              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <g stroke="var(--k-ufer)" clipPath="url(#nur-land)">
+                  <path d={FLUESSE} strokeWidth={11} />
+                  <path d={KANAELE} strokeWidth={5.6} />
+                  <path d={FLUSSFLAECHEN} fill="var(--k-ufer)" strokeWidth={5} />
+                </g>
+                <path d={FLUSSFLAECHEN} fill="var(--k-fluss)" stroke="var(--k-fluss)" strokeWidth={1.2} />
+                <path d={FLUESSE} stroke="var(--k-fluss)" strokeWidth={5.6} />
+                <path d={KANAELE} stroke="var(--k-fluss)" strokeWidth={2.6} />
+                <path d={FLUESSE} stroke="var(--k-fluss-licht)" strokeWidth={1.3} opacity={0.6} />
+              </g>
+              {/* 6 Vegetation am Boden: Reisfelder entlang von Straßen und Flüssen, Wald an den Hängen */}
               {FELDER.map(([x, y, r, w], i) => (
                 <Reisfeld key={`f${i}`} x={x} y={y} r={r} w={w} i={i} />
               ))}
               {WALD.map(([x, y, r], i) => (
                 <g key={`w${i}`}>
-                  <g fill="var(--k-wald-schatten)" transform="translate(1.2 1.6)">
+                  <g fill="var(--k-schatten)" transform="translate(1.4 1.8)">
                     <circle cx={x} cy={y} r={r * 0.6} />
                     <circle cx={x + r * 0.55} cy={y + r * 0.15} r={r * 0.45} />
                     <circle cx={x - r * 0.5} cy={y + r * 0.2} r={r * 0.42} />
-                    <circle cx={x + r * 0.1} cy={y - r * 0.4} r={r * 0.4} />
                   </g>
                   <g fill="var(--k-wald)">
                     <circle cx={x} cy={y} r={r * 0.6} />
@@ -807,45 +832,36 @@ export function Karte() {
                     <circle cx={x + r * 0.1} cy={y - r * 0.4} r={r * 0.4} />
                   </g>
                   <g fill="var(--k-wald-licht)">
-                    <circle cx={x - r * 0.18} cy={y - r * 0.22} r={r * 0.22} />
-                    <circle cx={x + r * 0.42} cy={y - r * 0.02} r={r * 0.15} />
-                    <circle cx={x - r * 0.04} cy={y - r * 0.55} r={r * 0.14} />
+                    <circle cx={x - r * 0.22} cy={y - r * 0.24} r={r * 0.24} />
+                    <circle cx={x - r * 0.04} cy={y - r * 0.58} r={r * 0.14} />
                   </g>
                 </g>
               ))}
-              {/* Häuschen von oben: Dach mit First, Schatten */}
-              {HAEUSER.map(([x, y, f], i) => (
-                <g key={`h${i}`} transform={`rotate(${((i * 37) % 30) - 15} ${x} ${y})`}>
-                  <rect x={x - 2.4} y={y - 1.4} width={5.2} height={3.6} rx={0.5} fill="rgba(30,60,40,.28)" />
-                  <rect
-                    x={x - 2.6}
-                    y={y - 1.8}
-                    width={5.2}
-                    height={3.6}
-                    rx={0.5}
-                    fill={`var(--k-dach-${f})`}
-                  />
-                  <rect
-                    x={x - 2.6}
-                    y={y}
-                    width={5.2}
-                    height={1.8}
-                    rx={0.4}
-                    fill={`var(--k-dach-${f}-schatten)`}
-                  />
-                </g>
-              ))}
-              {/* Straßen (OpenStreetMap) und die Fähre */}
-              <path
-                d={FAEHREN}
-                fill="none"
-                stroke="#fff"
-                strokeWidth={1.6}
-                strokeDasharray="4 3"
-                strokeLinecap="round"
-                opacity={0.95}
-              />
-              {/* Betonstraßen: abgefahrener Grasrand, Schotterbankett, Betonplatten mit Fugen */}
+              {/* Häuschen von oben: Dach mit First, Schatten nach rechts unten */}
+              <g className="haeuser">
+                {HAEUSER.map(([x, y, f], i) => (
+                  <g key={`h${i}`}>
+                    <rect x={x - 2} y={y - 0.9} width={5.2} height={3.6} rx={0.5} fill="var(--k-schatten)" />
+                    <rect
+                      x={x - 2.6}
+                      y={y - 1.8}
+                      width={5.2}
+                      height={3.6}
+                      rx={0.5}
+                      fill={`var(--k-dach-${f})`}
+                    />
+                    <rect
+                      x={x - 2.6}
+                      y={y}
+                      width={5.2}
+                      height={1.8}
+                      rx={0.4}
+                      fill={`var(--k-dach-${f}-schatten)`}
+                    />
+                  </g>
+                ))}
+              </g>
+              {/* 4 Straßen (OpenStreetMap, Verlauf unverändert): Betonplatten mit Fugen, eingebettet */}
               <g fill="none" strokeLinecap="round" strokeLinejoin="round">
                 <g opacity={0.45}>
                   <path d={NEBENSTRASSEN} stroke="var(--k-strasse-gras)" strokeWidth={5.4} />
@@ -872,71 +888,66 @@ export function Karte() {
                   strokeDasharray="0.2 3.8"
                 />
                 <path d={STRASSEN} stroke="var(--k-strasse-fuge)" strokeWidth={0.22} />
-                <path
-                  d={STRASSEN}
-                  stroke="var(--k-strasse-linie)"
-                  strokeWidth={0.4}
-                  strokeDasharray="1.6 2.2"
-                  transform="translate(0 -0.9)"
-                  opacity={0.55}
-                />
               </g>
-              {/* Ruhende Nebelflecken direkt im Boden (kosten beim Bewegen nichts) */}
-              {SCHWADEN.filter((w) => !w[4]).map(([x, y, b, d], i) => (
-                <ellipse
-                  key={`sf${i}`}
-                  cx={x}
-                  cy={y}
-                  rx={b / 2}
-                  ry={b * 0.3}
-                  fill="url(#nebelfleck)"
-                  opacity={d}
-                />
+              {/* Brücken: an jeder Stelle, an der eine Straße Wasser quert */}
+              {BRUECKEN.map(([x, y, a, l, b], i) => (
+                <g key={`br${i}`} transform={`translate(${x} ${y}) rotate(${a})`}>
+                  <rect
+                    x={-l / 2 + 0.7}
+                    y={-b / 2 + 1.1}
+                    width={l}
+                    height={b}
+                    rx={0.7}
+                    fill="var(--k-schatten)"
+                  />
+                  <rect x={-l / 2} y={-b / 2} width={l} height={b} rx={0.7} fill="var(--k-bruecke)" />
+                  <g fill="var(--k-bruecke-rand)">
+                    <rect x={-l / 2} y={-b / 2} width={l} height={1} rx={0.5} />
+                    <rect x={-l / 2} y={b / 2 - 1} width={l} height={1} rx={0.5} />
+                    {[-l / 2, l / 2 - 1.4].map((px) => (
+                      <g key={px}>
+                        <rect x={px} y={-b / 2 - 0.5} width={1.4} height={1.6} rx={0.4} />
+                        <rect x={px} y={b / 2 - 1.1} width={1.4} height={1.6} rx={0.4} />
+                      </g>
+                    ))}
+                  </g>
+                </g>
               ))}
-              {/* Bodennebel: viele feine Schichten ergeben einen weichen Verlauf zum Wolkenrand */}
+              {/* Fähre Iloilo–Guimaras: gepunktete Linie über das Wasser (kein Straßenstil) */}
+              <path
+                d={FAEHREN}
+                fill="none"
+                stroke="var(--k-schaum)"
+                strokeWidth={1.7}
+                strokeDasharray="0.01 3.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity={0.95}
+              />
+              {/* Gesperrte Gebiete: flache, geschichtete Wolkenbänder statt eines deckenden Blocks */}
               <g fill="none" stroke="var(--k-wolke)" strokeLinejoin="round">
-                {[225, 189, 159, 132, 108, 87, 69, 52, 37, 24, 12].map((w) => (
-                  <path key={w} d={FELDRAND} strokeWidth={w} opacity={0.06} />
-                ))}
+                <path d={FELDRAND} strokeWidth={84} opacity={0.16} />
+                <path d={FELDRAND} strokeWidth={46} opacity={0.22} />
               </g>
-              {/* Wolkendecke außerhalb des Spielfelds */}
               <g transform="translate(0 7)" fill="var(--k-wolke-tief)">
                 <path d={WOLKENDECKE} fillRule="evenodd" />
                 <path d={WOLKENRAND} />
               </g>
+              <g transform="translate(0 3)" fill="var(--k-wolke-schatten)">
+                <path d={WOLKENSAUM} />
+              </g>
               <g fill="var(--k-wolke)">
                 <path d={WOLKENDECKE} fillRule="evenodd" />
                 <path d={WOLKENRAND} />
+                <path d={WOLKENSAUM} opacity={0.9} />
               </g>
             </svg>
-
-            {SCHWADEN.filter((w) => w[4]).map(([x, y, b, d], i) => (
-              <div
-                key={`sw${i}`}
-                className="schwade treibt"
-                style={
-                  {
-                    ...ort(x, y),
-                    '--b': b,
-                    opacity: d,
-                    animationDelay: `${-(i * 1.7) % 24}s`,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
-            {SCHLEIER.map(([x, y, g, d], i) => (
-              <div
-                key={`sl${i}`}
-                className="aufrecht schleier"
-                style={{ ...ort(x, y), '--g': g, opacity: d } as React.CSSProperties}
-              />
-            ))}
 
             {WELLEN.map(([x, y], i) => (
               <div
                 key={`we${i}`}
                 className="welle"
-                style={{ ...ort(x, y), animationDelay: `${(i * 0.37) % 4}s` }}
+                style={{ ...ort(x, y), animationDelay: `${-((i * 1.9) % 11)}s` }}
               />
             ))}
 
@@ -950,41 +961,43 @@ export function Karte() {
               </div>
             ))}
 
-            {BAEUME.filter((_, i) => i % 5 !== 4).map(([x, y, r], i) => (
+            {BUESCHE.map(([x, y, g], i) => (
               <div
                 key={`bu${i}`}
-                className="aufrecht busch"
-                style={{ ...ort(x, y), '--g': r / 3.2 } as React.CSSProperties}
+                className="aufrecht busch schattig"
+                style={{ ...ort(x, y), '--g': g, '--sw': 30 * g } as React.CSSProperties}
               >
                 <img src={BUSCHBILDER[(i * 7) % 4]} alt="" draggable={false} />
               </div>
             ))}
 
-            {FELDER.filter((_, i) => i % 4 === 1).map(([x, y, r, w], i) => {
-              const a = (w * Math.PI) / 180
-              const dx = -r * 0.55
-              const dy = -r * 0.32
-              return (
-                <div
-                  key={`hu${i}`}
-                  className="aufrecht huette"
-                  style={ort(
-                    x + dx * Math.cos(a) - dy * Math.sin(a),
-                    y + dx * Math.sin(a) + dy * Math.cos(a),
-                  )}
-                >
-                  <img src={HUETTE} alt="" draggable={false} />
-                </div>
-              )
-            })}
+            {HUETTEN.map(([x, y], i) => (
+              <div
+                key={`hu${i}`}
+                className="aufrecht huette schattig"
+                style={{ ...ort(x, y), '--sw': 16 } as React.CSSProperties}
+              >
+                <img src={HUETTE} alt="" draggable={false} />
+              </div>
+            ))}
 
             {PALMEN.map(([x, y, g], i) => (
               <div
                 key={`p${i}`}
-                className="aufrecht palme"
-                style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
+                className="aufrecht palme schattig"
+                style={{ ...ort(x, y), '--g': g, '--sw': 16 * g } as React.CSSProperties}
               >
                 <Palme spiegeln={i % 2 === 1} />
+              </div>
+            ))}
+
+            {BOOTE.map(([x, y, r], i) => (
+              <div
+                key={`bo${i}`}
+                className="aufrecht boot"
+                style={{ ...ort(x, y), '--richtung': r } as React.CSSProperties}
+              >
+                <Faehre />
               </div>
             ))}
 
@@ -998,18 +1011,36 @@ export function Karte() {
               </div>
             ))}
 
+            {/* 5 Orte: Gebäude auf freier Fläche neben der Straße, einheitliche Größe */}
+            {HALTE.map((h) => {
+              const zustand = zustandVon(h.ort, fertig)
+              return (
+                <div
+                  key={`g-${h.ort}`}
+                  className={`aufrecht ort-gebaeude schattig linie-${h.linie} ${zustand} ${h.ort === START ? 'gross' : ''}`}
+                  style={{ ...ort(...GEBAEUDE[h.ort]), '--sw': 46 } as React.CSSProperties}
+                  onClick={() => waehle(h.ort)}
+                >
+                  <Wahrzeichen ort={h.ort} className="karten-wahrzeichen" />
+                </div>
+              )
+            })}
+
             <div className="aufrecht jeep" ref={jeep}>
               <div className="jeep-innen">
                 <Jeepney />
               </div>
             </div>
 
-            <div className="aufrecht stadt-sammel" style={ort(...ORTE['Iloilo City'])}>
-              <div className="schild-gruppe">
-                <span className={`schild ${stadtFertig ? 'erreicht' : 'offen'}`}>
-                  {stadtFertig}/{STADT.length}
+            {/* 7 Beschriftungen zuletzt: Schild am Halt, Name weicht automatisch auf eine freie Seite aus */}
+            <div className="aufrecht stadt-sammel" style={ort(...GEBAEUDE[START])}>
+              <div className="schild-gruppe seite-r" data-anker="gebaeude">
+                <span className="ortsname">
+                  <b className="zaehler">
+                    {stadtFertig}/{STADT.length}
+                  </b>
+                  Iloilo City
                 </span>
-                <span className="ortsname">Iloilo City</span>
               </div>
             </div>
 
@@ -1023,8 +1054,7 @@ export function Karte() {
                   style={ort(x, y)}
                   onClick={() => waehle(h.ort)}
                 >
-                  <Wahrzeichen ort={h.ort} className="karten-wahrzeichen" />
-                  <div className="schild-gruppe">
+                  <div className="schild-gruppe seite-r">
                     <span key={zustand} className={`schild ${zustand}`}>
                       {zustand === 'erreicht' ? <Haken /> : zustand === 'offen' ? <Los /> : <Schloss />}
                     </span>
@@ -1038,10 +1068,10 @@ export function Karte() {
       </div>
 
       <div className="steuerung">
-        <button onClick={() => fliegeZu({ s: kam.current.s * 1.8 }, 400)} aria-label="Hineinzoomen">
+        <button className="zoom" onClick={() => zoome(2)} disabled={grenze.max} aria-label="Hineinzoomen">
           +
         </button>
-        <button onClick={() => fliegeZu({ s: kam.current.s / 1.8 }, 400)} aria-label="Herauszoomen">
+        <button className="zoom" onClick={() => zoome(0.5)} disabled={grenze.min} aria-label="Herauszoomen">
           −
         </button>
         <button onClick={() => fliegeZu(uebersicht())}>Übersicht</button>
@@ -1077,6 +1107,15 @@ export function Karte() {
           </button>
         </div>
       </div>
+      {verstoesse && (
+        <button
+          className={`pruef-plakette ${verstoesse.length ? 'fehler' : ''}`}
+          onClick={() => console.table(verstoesse)}
+          title="Prüfung der Platzierungsregeln (nur im Entwicklungsmodus); Liste in der Konsole"
+        >
+          Prüfung: {verstoesse.length} {verstoesse.length === 1 ? 'Verstoß' : 'Verstöße'}
+        </button>
+      )}
       <p className="quelle">
         Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO · Straßen und Flüsse: ©
         OpenStreetMap-Mitwirkende, ODbL
@@ -1378,23 +1417,6 @@ function Vorberge({ saat }: { saat: number }) {
   )
 }
 
-/** Grasiger Fuß unten im Bild: in Landfarbe, damit der Berg nahtlos in die Ebene übergeht */
-function Fuss() {
-  return (
-    <g>
-      <path d="M0 150V138C30 132 70 130 120 131C170 130 210 132 240 138V150Z" fill="var(--k-land)" />
-      <path
-        d="M20 140C60 135 90 134 120 134.5C150 134 186 135 222 140"
-        stroke="var(--k-land-dunkel)"
-        strokeWidth="2"
-        fill="none"
-        opacity=".5"
-        strokeLinecap="round"
-      />
-    </g>
-  )
-}
-
 /** Bergmassiv in drei Varianten: runde Kappe, sanfte Kette, Gipfel mit Wolkenkragen und Bach */
 function Berg({ variante }: { variante: number }) {
   const v = variante % 3
@@ -1448,7 +1470,6 @@ function Berg({ variante }: { variante: number }) {
         </>
       )}
       <Vorberge saat={variante + 1} />
-      <Fuss />
     </svg>
   )
 }
@@ -1466,7 +1487,6 @@ function Huegel() {
       <Baeume von={70} bis={170} unten={104} schritt={11} saat={7} />
       <Baeume von={46} bis={196} unten={122} schritt={10} saat={9} />
       <Vorberge saat={5} />
-      <Fuss />
     </svg>
   )
 }
@@ -1475,7 +1495,6 @@ function Huegel() {
 function Palme({ spiegeln }: { spiegeln: boolean }) {
   return (
     <svg viewBox="0 0 60 80" aria-hidden="true" style={spiegeln ? { transform: 'scaleX(-1)' } : undefined}>
-      <ellipse cx="30" cy="77" rx="12" ry="3" fill="#000" opacity=".14" />
       <path d="M28 77 C26 60 30 44 38 30 L41 31 C34 46 31 60 33 77Z" fill="var(--k-stamm)" />
       <path d="M38 30 C30 22 18 22 8 30 C18 26 28 28 36 34Z" fill="var(--k-wedel)" />
       <path d="M38 30 C44 20 56 20 60 28 C52 24 46 28 40 34Z" fill="var(--k-wedel)" />
@@ -1488,7 +1507,7 @@ function Palme({ spiegeln }: { spiegeln: boolean }) {
 }
 
 // Wolken als fertige Bilder: der Browser zeichnet jede Form nur einmal, statt hunderte Kugeln pro Bild
-const WOLKENFARBEN = { wolke: '#f3f9fd', licht: '#ffffff', schatten: '#d2e6f3', tief: '#b5d3e8' }
+const WOLKENFARBEN = { wolke: PALETTE.wolke, licht: '#ffffff', schatten: '#d6e7f0', tief: '#bcd6e4' }
 const WOLKENBILDER = WOLKENFORMEN.map((kugeln) => {
   const f = WOLKENFARBEN
   const k = (dx: number, dy: number, m: number, farbe: string) =>
@@ -1509,10 +1528,10 @@ const WOLKENBILDER = WOLKENFORMEN.map((kugeln) => {
 
 // Büsche als fertige Bilder (Entwurf II: wolkig mit Kontur, Entwurf III: tropisch gemischt)
 const BUSCHBILDER = [
-  `<g transform="translate(50 34)"><ellipse cx="4" cy="20" rx="40" ry="5" fill="#5aa83f"/><path d="M-36 12C-44 -4 -30 -18 -16 -12C-14 -28 10 -30 16 -16C28 -24 44 -12 38 2C46 10 38 22 28 18H-30C-38 20 -40 16 -36 12Z" fill="#2f8a43"/><path d="M-34 8C-40 -6 -28 -16 -16 -10C-14 -24 8 -26 14 -14C26 -20 40 -10 34 2C40 8 34 16 26 14H-28C-34 14 -36 12 -34 8Z" fill="#46b34f"/><path d="M-20 -6C-16 -16 -4 -18 4 -12" fill="none" stroke="#8fe07a" stroke-width="3" stroke-linecap="round"/><path d="M18 -8C24 -12 30 -8 30 -2" fill="none" stroke="#8fe07a" stroke-width="2.5" stroke-linecap="round"/></g>`,
-  `<g transform="translate(50 44)"><ellipse cx="0" cy="11" rx="22" ry="4" fill="#5aa83f"/><path d="M-16 8C-22 -2 -12 -12 -2 -8C2 -16 16 -14 16 -4C22 0 18 10 12 10H-12Z" fill="#2f8a43"/><path d="M-14 6C-18 -2 -10 -9 -2 -6C2 -12 14 -10 14 -2C18 2 14 8 10 8H-10Z" fill="#46b34f"/><path d="M-8 -3C-6 -7 -1 -8 2 -6" fill="none" stroke="#8fe07a" stroke-width="2" stroke-linecap="round"/></g>`,
-  `<g transform="translate(50 44)"><ellipse cx="0" cy="11" rx="30" ry="4" fill="#5aa83f"/><g fill="#2f9e4a"><path d="M0 10C-6 -6 -24 -14 -36 -10C-24 -6 -12 2 0 10Z"/><path d="M0 10C4 -8 20 -18 34 -16C22 -10 10 0 0 10Z"/><path d="M0 10C-2 -10 2 -26 10 -34C8 -20 6 -4 0 10Z"/></g><g fill="#5cc95a"><path d="M0 10C-10 -2 -26 -4 -34 2C-22 0 -10 4 0 10Z"/><path d="M0 10C10 -2 26 -2 34 4C22 2 10 4 0 10Z"/></g><circle cx="-14" cy="6" r="3" fill="#ef6f8f"/><circle cx="16" cy="4" r="3" fill="#f6c343"/><circle cx="4" cy="-4" r="2.5" fill="#ef6f8f"/></g>`,
-  `<g transform="translate(50 46)"><ellipse cx="4" cy="9" rx="20" ry="3.5" fill="#5aa83f"/><circle r="10" fill="#3fa44a"/><circle cx="10" cy="4" r="7" fill="#46b34f"/><path d="M-6 -4C-4 -8 0 -9 3 -8" fill="none" stroke="#8fe07a" stroke-width="2" stroke-linecap="round"/><circle cx="-3" cy="-1" r="2.5" fill="#f6c343"/><circle cx="8" cy="1" r="2" fill="#ef6f8f"/></g>`,
+  `<g transform="translate(50 34)"><path d="M-36 12C-44 -4 -30 -18 -16 -12C-14 -28 10 -30 16 -16C28 -24 44 -12 38 2C46 10 38 22 28 18H-30C-38 20 -40 16 -36 12Z" fill="${PALETTE.wald}"/><path d="M-34 8C-40 -6 -28 -16 -16 -10C-14 -24 8 -26 14 -14C26 -20 40 -10 34 2C40 8 34 16 26 14H-28C-34 14 -36 12 -34 8Z" fill="${PALETTE.gruenDunkel}"/><path d="M-20 -6C-16 -16 -4 -18 4 -12" fill="none" stroke="${PALETTE.gruenHell}" stroke-width="3" stroke-linecap="round"/><path d="M18 -8C24 -12 30 -8 30 -2" fill="none" stroke="${PALETTE.gruenHell}" stroke-width="2.5" stroke-linecap="round"/></g>`,
+  `<g transform="translate(50 44)"><path d="M-16 8C-22 -2 -12 -12 -2 -8C2 -16 16 -14 16 -4C22 0 18 10 12 10H-12Z" fill="${PALETTE.wald}"/><path d="M-14 6C-18 -2 -10 -9 -2 -6C2 -12 14 -10 14 -2C18 2 14 8 10 8H-10Z" fill="${PALETTE.gruenDunkel}"/><path d="M-8 -3C-6 -7 -1 -8 2 -6" fill="none" stroke="${PALETTE.gruenHell}" stroke-width="2" stroke-linecap="round"/></g>`,
+  `<g transform="translate(50 44)"><g fill="${PALETTE.wald}"><path d="M0 10C-6 -6 -24 -14 -36 -10C-24 -6 -12 2 0 10Z"/><path d="M0 10C4 -8 20 -18 34 -16C22 -10 10 0 0 10Z"/><path d="M0 10C-2 -10 2 -26 10 -34C8 -20 6 -4 0 10Z"/></g><g fill="${PALETTE.gruen}"><path d="M0 10C-10 -2 -26 -4 -34 2C-22 0 -10 4 0 10Z"/><path d="M0 10C10 -2 26 -2 34 4C22 2 10 4 0 10Z"/></g></g>`,
+  `<g transform="translate(50 46)"><circle r="10" fill="${PALETTE.gruenDunkel}"/><circle cx="10" cy="4" r="7" fill="${PALETTE.gruen}"/><path d="M-6 -4C-4 -8 0 -9 3 -8" fill="none" stroke="${PALETTE.gruenHell}" stroke-width="2" stroke-linecap="round"/></g>`,
 ].map(
   (inhalt) =>
     'data:image/svg+xml,' +
@@ -1525,8 +1544,29 @@ const BUSCHBILDER = [
 const HUETTE =
   'data:image/svg+xml,' +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="80" height="80"><ellipse cx="20" cy="37" rx="13" ry="2.5" fill="#4e9a36" opacity=".5"/><path d="M11 26V37M29 26V37M20 28V37" stroke="#8a5a32" stroke-width="2"/><path d="M8 30H32" stroke="#8a5a32" stroke-width="1.4"/><rect x="9" y="16" width="22" height="12" fill="#d9a35b"/><path d="M9 20H31M9 24H31" stroke="#c48d48" stroke-width=".8"/><rect x="17" y="19" width="6" height="9" fill="#7a4e2a"/><path d="M4 17L20 4L36 17Z" fill="#c9a04a"/><path d="M20 4L36 17H24Z" fill="#a67f34"/><path d="M8 15L20 5.5" stroke="#e0c070" stroke-width="1" stroke-linecap="round"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="80" height="80"><path d="M11 26V37M29 26V37M20 28V37" stroke="#8a5a32" stroke-width="2"/><path d="M8 30H32" stroke="#8a5a32" stroke-width="1.4"/><rect x="9" y="16" width="22" height="12" fill="#d9a35b"/><path d="M9 20H31M9 24H31" stroke="#c48d48" stroke-width=".8"/><rect x="17" y="19" width="6" height="9" fill="#7a4e2a"/><path d="M4 17L20 4L36 17Z" fill="#c9a04a"/><path d="M20 4L36 17H24Z" fill="#a67f34"/><path d="M8 15L20 5.5" stroke="#e0c070" stroke-width="1" stroke-linecap="round"/></svg>`,
   )
+
+/** Kleine Fähre Iloilo–Guimaras: weißer Rumpf, flaches Deck, sanftes Schaukeln */
+function Faehre() {
+  return (
+    <svg viewBox="0 0 44 26" aria-hidden="true">
+      <path d="M4 17H40L35 24H9Z" fill="var(--k-schiff-rumpf-schatten)" />
+      <path d="M4 17H40L37.5 20.5H6.5Z" fill="var(--k-schiff-rumpf)" />
+      <rect x="11" y="9" width="21" height="8" rx="1.5" fill="var(--k-schiff-deck)" />
+      <rect x="23" y="9" width="9" height="8" rx="1.5" fill="var(--k-schiff-deck-schatten)" />
+      <path
+        d="M13 12.5H29"
+        stroke="var(--k-schiff-fenster)"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeDasharray="2.2 1.6"
+      />
+      <rect x="15" y="4" width="9" height="5" rx="1" fill="var(--k-schiff-rumpf)" />
+      <rect x="20" y="1.5" width="2.6" height="3" fill="var(--k-schiff-deck-schatten)" />
+    </svg>
+  )
+}
 
 /** Bauschige Wolke (fertiges Bild) */
 function Wolke({ form, spiegeln }: { form: number; spiegeln: boolean }) {

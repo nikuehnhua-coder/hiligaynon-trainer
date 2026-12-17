@@ -19,6 +19,7 @@ import {
   WALD,
   WELLEN,
 } from './geodaten'
+import { FLUESSE, FLUSSFLAECHEN, KANAELE } from './fluessdaten'
 import { FAEHREN, HALT_KNOTEN, HALT_KORREKTUR, NEBENSTRASSEN, NETZ, STRASSEN } from './strassendaten'
 
 /** Halt-Positionen: Wikipedia-Koordinate, wo nötig an die Straße gerückt */
@@ -737,6 +738,23 @@ export function Karte() {
                 </g>
               ))}
               {/* Große, sanfte Farbflecken, damit das Grün lebendig wirkt */}
+              {/* Flüsse (OpenStreetMap): Uferböschung, Wasser, heller Glanz in der Mitte */}
+              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <path d={FLUSSFLAECHEN} fill="var(--k-ufer)" stroke="var(--k-ufer)" strokeWidth={2.4} />
+                <path d={FLUESSE} stroke="var(--k-ufer)" strokeWidth={6.4} />
+                <path d={KANAELE} stroke="var(--k-ufer)" strokeWidth={3.4} />
+                <path d={FLUSSFLAECHEN} fill="var(--k-flach)" stroke="var(--k-flach)" strokeWidth={0.8} />
+                <path d={FLUESSE} stroke="var(--k-flach)" strokeWidth={4.6} />
+                <path d={KANAELE} stroke="var(--k-flach)" strokeWidth={2.2} />
+                <path d={FLUESSE} stroke="var(--k-flach-hell)" strokeWidth={1.6} />
+                <path
+                  d={FLUESSE}
+                  stroke="var(--k-reis-glanz)"
+                  strokeWidth={0.5}
+                  strokeDasharray="3 7"
+                  opacity={0.8}
+                />
+              </g>
               {/* Bergfuß im Boden: sanfte Höhenringe, damit die Berge aus der Ebene wachsen */}
               <g clipPath="url(#nur-land)">
                 {BERGE.map(([x, y, g], i) => (
@@ -1060,8 +1078,8 @@ export function Karte() {
         </div>
       </div>
       <p className="quelle">
-        Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO · Straßen: © OpenStreetMap-Mitwirkende,
-        ODbL
+        Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO · Straßen und Flüsse: ©
+        OpenStreetMap-Mitwirkende, ODbL
       </p>
     </div>
   )

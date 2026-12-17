@@ -117,6 +117,10 @@ def seg_abstand(x,y,a,b):
   dx,dy=b[0]-a[0],b[1]-a[1]; L=dx*dx+dy*dy
   t=0 if L==0 else max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/L))
   return math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)
+if os.path.exists('fluesse_linien.json'):
+  for k,pts in json.load(open('fluesse_linien.json')):
+    pts=pts+[pts[0]] if k=='flaeche' else pts
+    for i in range(len(pts)-1): SEG.append((pts[i],pts[i+1]))
 def strasse_frei(x,y,r):
   return all(seg_abstand(x,y,a,b)>r+4.5 for a,b in SEG if min(a[0],b[0])-r-4<x<max(a[0],b[0])+r+4 and min(a[1],b[1])-r-4<y<max(a[1],b[1])+r+4)
 def ganz_land(x,y,r,n=16):

@@ -80,8 +80,8 @@ for _ in range(14000):
     ka=kueste_abstand(x,y)
     if ka<=6 and len(steine)<60 and random.random()<.3 and frei(x,y,12): steine.append([round(x,1),round(y,1),round(random.uniform(1.2,2.6),1)])
     elif ka<=6 and len(palmen)<90 and frei(x,y,14) and math.hypot(x-stadt[0],y-stadt[1])>45: palmen.append([round(x,1),round(y,1),round(random.uniform(.7,1.15),2)])
-    elif ka>=24 and len(wald)<150 and frei(x,y,22): wald.append([round(x,1),round(y,1),round(random.uniform(9,22),1)])
-    elif ka>=12 and len(felder)<90 and frei(x,y,18): felder.append([round(x,1),round(y,1),round(random.uniform(8,16),1),round(random.uniform(-40,40))])
+    elif ka>=24 and len(wald)<200 and frei(x,y,22): wald.append([round(x,1),round(y,1),round(random.uniform(9,22),1)])
+    elif ka>=12 and len(felder)<125 and frei(x,y,18): felder.append([round(x,1),round(y,1),round(random.uniform(8,16),1),round(random.uniform(-40,40))])
   else:
     if len(wellen)<90 and GX0<x<GX1 and GY0<y<GY1+60 and kueste_abstand_w(x,y) if False else None: pass
 # Einzelbäume, große Farbflecken im Grün, kleine Häuser um die Orte
@@ -106,6 +106,29 @@ while len(wellen)<110 and cnt<20000:
   cnt+=1; x=random.uniform(GX0,GX1); y=random.uniform(GY0,GY1)
   if imfeld(x,y,10) and not land(x,y) and all(not land(x+r*math.cos(k),y+r*math.sin(k)) for r in (10,20) for k in (0,1.6,3.1,4.7)):
     wellen.append([round(x,1),round(y,1)])
+# Strenge Prüfung: Deko liegt vollständig an Land und berührt keine Straße
+import os
+SEG=[]
+if os.path.exists('strassen_linien.json'):
+  for k,pts in json.load(open('strassen_linien.json')):
+    if k=='faehre': continue
+    for i in range(len(pts)-1): SEG.append((pts[i],pts[i+1]))
+def seg_abstand(x,y,a,b):
+  dx,dy=b[0]-a[0],b[1]-a[1]; L=dx*dx+dy*dy
+  t=0 if L==0 else max(0,min(1,((x-a[0])*dx+(y-a[1])*dy)/L))
+  return math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)
+def strasse_frei(x,y,r):
+  return all(seg_abstand(x,y,a,b)>r+4.5 for a,b in SEG if min(a[0],b[0])-r-4<x<max(a[0],b[0])+r+4 and min(a[1],b[1])-r-4<y<max(a[1],b[1])+r+4)
+def ganz_land(x,y,r,n=16):
+  return land(x,y) and all(land(x+r*math.cos(k*6.283/n),y+r*math.sin(k*6.283/n)) for k in range(n))
+vorher=(len(wald),len(felder),len(baeume),len(haeuser),len(palmen))
+wald=[w for w in wald if ganz_land(w[0],w[1],w[2]*1.15) and strasse_frei(w[0],w[1],w[2]*1.05)]
+felder=[f for f in felder if ganz_land(f[0],f[1],f[2]*1.1,12) and strasse_frei(f[0],f[1],f[2])]
+baeume=[b for b in baeume if ganz_land(b[0],b[1],b[2]*1.6,8) and strasse_frei(b[0],b[1],b[2])]
+haeuser=[h for h in haeuser if ganz_land(h[0],h[1],4,8) and strasse_frei(h[0],h[1],2)]
+palmen=[p for p in palmen if land(p[0],p[1]) and strasse_frei(p[0],p[1],2)]
+steine=[t for t in steine if strasse_frei(t[0],t[1],t[2])]
+print('vorher',vorher,file=sys.stderr)
 print(len(wald),len(felder),len(palmen),len(wellen),len(baeume),len(flecken),len(steine),len(haeuser),file=sys.stderr)
 open(sys.argv[2],'w').write(f"""// Automatisch erzeugt aus geoBoundaries PHL ADM3 (simplified), CC BY 3.0 IGO
 // Quelle: NAMRIA, PSA, OCHA Philippines via geoboundaries.org. Ortskoordinaten: Wikipedia/Wikidata.

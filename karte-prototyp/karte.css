@@ -53,8 +53,10 @@
   --k-wolke-schatten: #d2e6f3;
   --k-wolke-tief: #b5d3e8;
   --k-himmel: #8edcf7;
-  --k-strasse: #fff3d1;
-  --k-strasse-rand: #c99a5b;
+  --k-strasse: #fbeccb;
+  --k-strasse-rand: #b98955;
+  --k-strasse-schatten: rgba(40, 80, 40, 0.28);
+  --k-strasse-linie: #e2b260;
 }
 
 html,
@@ -190,8 +192,7 @@ body,
   display: none;
 }
 /* Stadtteile liegen dicht beieinander: kleinere Wahrzeichen */
-.halt.linie-1,
-.nebel.linie-1 {
+.halt.linie-1 {
   transform: rotateX(-40deg) scale(calc(var(--m, 1) * 0.62));
 }
 
@@ -229,68 +230,19 @@ body,
   color: #6f8590;
 }
 
-/* Nebel über gesperrten Orten: dichte Wolken, die beim Freischalten auseinanderziehen */
-.nebel {
-  z-index: 1;
+/* Gesperrte Orte: ganz normal sichtbar, nur mit Schloss-Schild; beim Freischalten ploppt das Schild auf */
+.schild.offen {
+  animation:
+    aufploppen 0.5s cubic-bezier(0.3, 1.6, 0.5, 1),
+    halt-puls 1.8s ease-in-out 0.5s infinite;
 }
-.nebel img {
-  position: absolute;
-  pointer-events: auto;
-  cursor: pointer;
-  transition:
-    transform 2.4s cubic-bezier(0.3, 0.7, 0.3, 1),
-    opacity 2s ease,
-    visibility 0s 2.4s;
-}
-.nebel-3 {
-  width: 150px;
-  left: -96px;
-  bottom: 10px;
-}
-.nebel-1 {
-  width: 130px;
-  left: -10px;
-  bottom: 14px;
-}
-.nebel-2 {
-  width: 150px;
-  left: -70px;
-  bottom: -6px;
-}
-.nebel-4 {
-  width: 110px;
-  left: -30px;
-  bottom: -18px;
-}
-.nebel .schild-gruppe {
-  bottom: 4px;
-}
-.nebel.weg img {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.nebel.weg .nebel-1 {
-  transform: translate(-70px, -14px) scale(1.25);
-}
-.nebel.weg .nebel-2 {
-  transform: translate(70px, -10px) scale(1.25);
-}
-.nebel.weg .nebel-3 {
-  transform: translate(-60px, -30px) scale(1.3);
-}
-.nebel.weg .nebel-4 {
-  transform: translate(40px, 20px) scale(1.4, 0.8);
-}
-/* Unter dem Nebel nur das Schild zeigen, das Wahrzeichen bleibt verborgen */
-.halt.gesperrt .karten-wahrzeichen {
-  visibility: hidden;
-}
-.halt.gesperrt .schild-gruppe {
-  visibility: hidden;
-}
-.ebene:not(.nah) .nebel.linie-1 {
-  display: none;
+@keyframes aufploppen {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 /* Weit weg: Stadtteile von Iloilo City zu einem Schild zusammenfassen, nur kleine Schilder */
@@ -320,8 +272,7 @@ body,
 .ebene:not(.nah) .stadt-sammel {
   display: block;
 }
-.ebene.fern .halt .karten-wahrzeichen,
-.ebene.fern .nebel {
+.ebene.fern .halt .karten-wahrzeichen {
   opacity: 0;
 }
 
@@ -435,4 +386,48 @@ body,
   background: rgba(31, 92, 96, 0.12);
   color: var(--meer);
   font-size: 0.75rem;
+}
+
+/* Nebelschwaden am Boden: weiche Flecken ohne Kanten, manche treiben langsam */
+.schwade {
+  position: absolute;
+  width: calc(var(--b) * 1px * var(--s));
+  height: calc(var(--b) * 0.6px * var(--s));
+  margin: calc(var(--b) * -0.3px * var(--s)) 0 0 calc(var(--b) * -0.5px * var(--s));
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0.45) 45%,
+    rgba(255, 255, 255, 0)
+  );
+  pointer-events: none;
+}
+.schwade.treibt {
+  animation: treiben 24s ease-in-out infinite alternate;
+}
+@keyframes treiben {
+  from {
+    transform: translate(-6%, -3%);
+  }
+  to {
+    transform: translate(6%, 3%);
+  }
+}
+/* Aufrechter Dunstschleier vor der Wolkenwand */
+.schleier {
+  pointer-events: none;
+}
+.schleier::before {
+  content: '';
+  position: absolute;
+  bottom: calc(-14px * var(--g, 1));
+  left: calc(-110px * var(--g, 1));
+  width: calc(220px * var(--g, 1));
+  height: calc(80px * var(--g, 1));
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0)
+  );
 }

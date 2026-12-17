@@ -86,6 +86,7 @@ def rdp(pts,eps):
   if ds[i]>eps: return rdp(pts[:i+2],eps)[:-1]+rdp(pts[i+1:],eps)
   return [a,b]
 zeichnen=collections.defaultdict(list)
+linien=[]
 behalten=set()
 for i,(k,a,b,pts) in enumerate(kanten):
   mx=sum(p[0] for p in pts)/len(pts); my=sum(p[1] for p in pts)/len(pts)
@@ -93,6 +94,7 @@ for i,(k,a,b,pts) in enumerate(kanten):
   if i in gebraucht:
     behalten.add(i)
     s=rdp(pts,0.35)
+    linien.append([k,[[round(x,1),round(y,1)] for x,y in s]])
     zeichnen['strasse' if k in ('trunk','primary') else ('faehre' if k=='faehre' else ('anschluss' if k=='anschluss' else 'neben'))].append('M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in s))
 # Netz für den Jeepney: nur behaltene Kanten
 knoten={}; netz=[]
@@ -116,3 +118,5 @@ export const HALT_KNOTEN: Record<string, number> = {json.dumps({o:knoten[n] for 
 /** Halte, deren Wikipedia-Koordinate deutlich neben der Straße liegt, sitzen an der Straße */
 export const HALT_KORREKTUR: Record<string, [number, number]> = {json.dumps({o:[round(pos[n][0],1),round(pos[n][1],1)] for o,n in halt.items() if math.dist(pos[n],ORTE[o])>3},ensure_ascii=False)}
 """)
+
+json.dump(linien,open('strassen_linien.json','w'))

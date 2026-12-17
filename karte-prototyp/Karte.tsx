@@ -126,6 +126,7 @@ const zustandVon = (ort: string, fertig: Set<string>): Zustand =>
 
 // Berge: Bergland im Westen (zur Grenze nach Antique, teils schon in den Wolken), Hügel an der
 // Südwestspitze, bei Lambunao und auf Guimaras – Dekoration. [x, y, Größe, Art 0–2 = Berg, 3 = Hügel]
+// Positionen geprüft: die ganze Breite steht auf Land (oder in den Wolken), nichts ragt ins Meer
 const BERGE: [number, number, number, number][] = [
   [196, 500, 1.6, 0],
   [292, 478, 1.5, 1],
@@ -133,19 +134,18 @@ const BERGE: [number, number, number, number][] = [
   [470, 430, 1.3, 0],
   [540, 312, 1.3, 1],
   [566, 236, 1.2, 2],
-  [130, 556, 1.2, 2],
+  [130, 536, 1.2, 2],
   [250, 532, 1.0, 1],
   [344, 520, 0.9, 0],
   [440, 500, 0.8, 1],
-  [120, 628, 0.9, 1],
-  [124, 712, 0.75, 3],
-  [168, 640, 0.8, 3],
-  [104, 786, 0.6, 3],
+  [170, 648, 0.8, 1],
+  [139, 727, 0.75, 3],
+  [109, 786, 0.6, 3],
   [600, 300, 0.7, 3],
   [774, 640, 0.6, 3],
   [736, 700, 0.55, 3],
-  [812, 760, 0.6, 3],
-  [800, 690, 0.5, 3],
+  [777, 745, 0.6, 3],
+  [795, 690, 0.5, 3],
 ]
 
 // Rand des Spielfelds als Punktliste
@@ -187,19 +187,17 @@ function randpunkte(abstand: number) {
 // Aufrechte Wolken entlang des Rands: innen lockerer, durchscheinender Dunst, nach außen immer dichter.
 // Zur Kamera hin (Süden) bleiben sie flach, damit sie das Meer nicht verdecken. [x, y, Größe, Form, Deckkraft]
 const WOLKEN: [number, number, number, number, number][] = []
-for (const [abstand, aussen, groesse, deckkraft, formen] of [
-  [24, 50, 2.4, 1, 5],
-  [20, 28, 1.9, 1, 5],
-  [17, 8, 1.4, 0.92, 5],
-  [19, -14, 1.15, 0.6, 7],
-  [23, -36, 0.95, 0.32, 7],
+for (const [abstand, aussen, groesse, deckkraft] of [
+  [24, 50, 2.4, 1],
+  [20, 28, 1.9, 1],
+  [17, 8, 1.4, 0.95],
 ] as const)
   for (const p of randpunkte(abstand)) {
     const d = aussen + zufall() * 10
     const vorne = Math.max(0, p.ny) // zeigt der Rand zur Kamera?
     if (vorne > 0.45 && aussen > 40) continue
     const g = (groesse + zufall() * 0.5) * (1 - 0.7 * vorne)
-    const form = formen === 7 ? 5 + Math.floor(zufall() * 2) : Math.floor(zufall() * 5)
+    const form = Math.floor(zufall() * 5)
     WOLKEN.push([p.x + p.nx * d, p.y + p.ny * d, g, form, deckkraft])
   }
 WOLKEN.sort((a, b) => a[1] - b[1])
@@ -208,6 +206,29 @@ WOLKEN.sort((a, b) => a[1] - b[1])
 const KAMERA_RAND: [number, number][] = randpunkte(4)
   .map((p): [number, number] => [p.x - p.nx * 50, p.y - p.ny * 50])
   .filter(([x, y]) => imFeld(x, y) && imFeld(x, y - 40))
+
+// Nebelschwaden vor der Wolkengrenze: flach am Boden (weiche Flecken) und aufrecht (Dunstschleier),
+// innen locker und blass, zum Rand hin dichter. [x, y, Breite, Deckkraft, treibt?]
+const SCHWADEN: [number, number, number, number, number][] = []
+const SCHLEIER: [number, number, number, number][] = []
+for (const p of randpunkte(34)) {
+  for (const [tiefe, breite, deck] of [
+    [10, 110, 0.8],
+    [42, 130, 0.42],
+    [76, 150, 0.18],
+  ]) {
+    const d = tiefe + zufall() * 24
+    const x = p.x - p.nx * d
+    const y = p.y - p.ny * d
+    if (imFeld(x, y)) SCHWADEN.push([x, y, breite * (0.8 + zufall() * 0.5), deck, zufall() < 0.18 ? 1 : 0])
+  }
+  const vorne = Math.max(0, p.ny)
+  if (vorne < 0.45 && zufall() < 0.8) {
+    const d = 6 + zufall() * 26
+    SCHLEIER.push([p.x - p.nx * d, p.y - p.ny * d, 1 + zufall() * 0.8, 0.5 + zufall() * 0.3])
+  }
+}
+SCHLEIER.sort((a, b) => a[1] - b[1])
 
 // Rand des Spielfelds als Pfad – für den Bodennebel, der sich zum Rand hin verdichtet
 const FELDRAND = 'M' + FELD.map(([x, y]) => `${x} ${y}`).join('L') + 'Z'
@@ -776,54 +797,44 @@ export function Karte() {
                   />
                 </g>
               ))}
-              {/* Straßen (OpenStreetMap) und Fähren */}
+              {/* Straßen (OpenStreetMap): Schatten, Randstreifen, Belag, Mittellinie; dazu die Fähre */}
               <path
                 d={FAEHREN}
                 fill="none"
                 stroke="#fff"
-                strokeWidth={1.4}
-                strokeDasharray="3 3"
-                strokeLinecap="round"
-                opacity={0.9}
-              />
-              <path
-                d={NEBENSTRASSEN}
-                fill="none"
-                stroke="var(--k-strasse-rand)"
-                strokeWidth={1.7}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d={STRASSEN}
-                fill="none"
-                stroke="var(--k-strasse-rand)"
-                strokeWidth={2.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d={NEBENSTRASSEN}
-                fill="none"
-                stroke="var(--k-strasse)"
-                strokeWidth={0.9}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d={STRASSEN}
-                fill="none"
-                stroke="var(--k-strasse)"
                 strokeWidth={1.6}
+                strokeDasharray="4 3"
                 strokeLinecap="round"
-                strokeLinejoin="round"
+                opacity={0.95}
               />
-              {/* Bodennebel: verdichtet sich zum Wolkenrand hin */}
+              <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+                <g transform="translate(0.5 1.3)" stroke="var(--k-strasse-schatten)">
+                  <path d={NEBENSTRASSEN} strokeWidth={4} />
+                  <path d={STRASSEN} strokeWidth={5.6} />
+                </g>
+                <path d={NEBENSTRASSEN} stroke="var(--k-strasse-rand)" strokeWidth={4} />
+                <path d={STRASSEN} stroke="var(--k-strasse-rand)" strokeWidth={5.6} />
+                <path d={NEBENSTRASSEN} stroke="var(--k-strasse)" strokeWidth={2.7} />
+                <path d={STRASSEN} stroke="var(--k-strasse)" strokeWidth={4.1} />
+                <path
+                  d={STRASSEN}
+                  stroke="var(--k-strasse-linie)"
+                  strokeWidth={0.55}
+                  strokeDasharray="2.4 2.2"
+                />
+                <path
+                  d={NEBENSTRASSEN}
+                  stroke="var(--k-strasse-linie)"
+                  strokeWidth={0.35}
+                  strokeDasharray="1.2 2.4"
+                  opacity={0.7}
+                />
+              </g>
+              {/* Bodennebel: viele feine Schichten ergeben einen weichen Verlauf zum Wolkenrand */}
               <g fill="none" stroke="var(--k-wolke)" strokeLinejoin="round">
-                <path d={FELDRAND} strokeWidth={170} opacity={0.1} />
-                <path d={FELDRAND} strokeWidth={120} opacity={0.14} />
-                <path d={FELDRAND} strokeWidth={80} opacity={0.2} />
-                <path d={FELDRAND} strokeWidth={44} opacity={0.3} />
+                {[150, 126, 106, 88, 72, 58, 46, 35, 25, 16, 8].map((w) => (
+                  <path key={w} d={FELDRAND} strokeWidth={w} opacity={0.06} />
+                ))}
               </g>
               {/* Wolkendecke außerhalb des Spielfelds */}
               <g transform="translate(0 7)" fill="var(--k-wolke-tief)">
@@ -835,6 +846,28 @@ export function Karte() {
                 <path d={WOLKENRAND} />
               </g>
             </svg>
+
+            {SCHWADEN.map(([x, y, b, d, treibt], i) => (
+              <div
+                key={`sw${i}`}
+                className={`schwade ${treibt ? 'treibt' : ''}`}
+                style={
+                  {
+                    ...ort(x, y),
+                    '--b': b,
+                    opacity: d,
+                    animationDelay: `${-(i * 1.7) % 24}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+            {SCHLEIER.map(([x, y, g, d], i) => (
+              <div
+                key={`sl${i}`}
+                className="aufrecht schleier"
+                style={{ ...ort(x, y), '--g': g, opacity: d } as React.CSSProperties}
+              />
+            ))}
 
             {WELLEN.map(([x, y], i) => (
               <div
@@ -901,38 +934,11 @@ export function Karte() {
                 >
                   <Wahrzeichen ort={h.ort} className="karten-wahrzeichen" />
                   <div className="schild-gruppe">
-                    <span className={`schild ${zustand}`}>
+                    <span key={zustand} className={`schild ${zustand}`}>
                       {zustand === 'erreicht' ? <Haken /> : zustand === 'offen' ? <Los /> : <Schloss />}
                     </span>
                     <span className="ortsname">{h.ort}</span>
                   </div>
-                </div>
-              )
-            })}
-
-            {/* Nebel über gesperrten Halten – zieht weg, sobald ein Nachbar geschafft ist */}
-            {HALTE.map((h) => {
-              const [x, y] = POS[h.ort]
-              const weg = zustandVon(h.ort, fertig) !== 'gesperrt'
-              return (
-                <div
-                  key={`n${h.ort}`}
-                  className={`aufrecht nebel linie-${h.linie} ${weg ? 'weg' : ''}`}
-                  style={ort(x, y + 2)}
-                  onClick={() => waehle(h.ort)}
-                >
-                  <img className="nebel-3" src={WOLKENBILDER[4]} alt="" draggable={false} />
-                  <img className="nebel-1" src={WOLKENBILDER[0]} alt="" draggable={false} />
-                  <img className="nebel-2" src={WOLKENBILDER[2]} alt="" draggable={false} />
-                  <img className="nebel-4" src={WOLKENBILDER[3]} alt="" draggable={false} />
-                  {!weg && (
-                    <div className="schild-gruppe">
-                      <span className="schild gesperrt">
-                        <Schloss />
-                      </span>
-                      <span className="ortsname">{h.ort}</span>
-                    </div>
-                  )}
                 </div>
               )
             })}

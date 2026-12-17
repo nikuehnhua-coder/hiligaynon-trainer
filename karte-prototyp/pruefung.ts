@@ -249,7 +249,7 @@ export function pruefeDaten(): Verstoss[] {
       v.push({ art: 'Berg im Wasser', was: `Berg ${i}`, wo: [x, y] })
     if (fuss.some(([px, py]) => !imFeld(px, py)))
       v.push({ art: 'Berg am Kartenrand', was: `Berg ${i}`, wo: [x, y] })
-    if (naheKueste(x, y, REGELN.berg_kueste * 0.95))
+    if (naheKueste(x, y, REGELN.berg_kueste * (g < 0.75 ? 0.6 : 1) * 0.95))
       v.push({ art: 'Berg zu nah an der Küste', was: `Berg ${i}`, wo: [x, y] })
     const cy = y - REGELN.berg_verdeckt_tiefe * g * 0.5
     if (d.strassenIdx.abstand(x, cy, w) < w * 0.8 - REGELN.strasse_halb - 2)

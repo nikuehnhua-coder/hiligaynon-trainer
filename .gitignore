@@ -12,3 +12,4 @@ dexie-cloud.key
 # Rohaufnahmen zum Schneiden (nicht ins Repo)
 audio-eingang/
 dist-karte
+karte-vergleich

@@ -62,6 +62,7 @@
   --k-reis-gold: var(--p-gelb);
   --k-reis-gold-halm: color-mix(in srgb, var(--p-gelb) 60%, var(--p-erde));
   --k-schatten: rgba(16, 58, 46, 0.28);
+  --k-kuesten-licht: #e9fff6;
   --k-meer-mitte: color-mix(in srgb, var(--p-meer) 55%, var(--p-flach));
   --k-fluss-licht: color-mix(in srgb, var(--p-fluss) 55%, var(--p-flach));
   --k-zone-huegel: color-mix(in srgb, var(--p-gruen) 82%, var(--p-gruen-dunkel));
@@ -112,8 +113,14 @@ body,
 .himmel {
   position: absolute;
   inset: 0 0 auto;
-  height: 30%;
-  background: linear-gradient(var(--k-himmel), rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0));
+  height: 42%;
+  background: linear-gradient(
+    rgba(214, 236, 246, 0.95),
+    rgba(206, 232, 244, 0.66) 22%,
+    rgba(196, 226, 240, 0.32) 50%,
+    rgba(190, 222, 238, 0.1) 78%,
+    rgba(190, 222, 238, 0)
+  );
   z-index: 2;
   pointer-events: none;
 }
@@ -230,12 +237,17 @@ body,
 .ort-gebaeude.offen::after {
   content: '';
   position: absolute;
-  left: -40px;
-  bottom: -14px;
-  width: 80px;
-  height: 46px;
+  left: -56px;
+  bottom: -20px;
+  width: 112px;
+  height: 64px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(246, 196, 69, 0.55), rgba(246, 196, 69, 0));
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 214, 102, 0.7),
+    rgba(246, 196, 69, 0.35) 50%,
+    rgba(246, 196, 69, 0)
+  );
   animation: gluehen 3.2s ease-in-out infinite alternate;
   pointer-events: none;
   z-index: -1;
@@ -261,10 +273,16 @@ body,
   position: absolute;
   left: calc(var(--sw, 20) * -0.32px);
   bottom: calc(var(--sw, 20) * -0.17px);
-  width: calc(var(--sw, 20) * 1px);
-  height: calc(var(--sw, 20) * 0.34px);
+  width: calc(var(--sw, 20) * 1.25px);
+  height: calc(var(--sw, 20) * 0.42px);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(16, 58, 46, 0.3) 55%, rgba(16, 58, 46, 0));
+  background: radial-gradient(
+    closest-side,
+    rgba(16, 58, 46, 0.32),
+    rgba(16, 58, 46, 0.2) 45%,
+    rgba(16, 58, 46, 0.07) 75%,
+    rgba(16, 58, 46, 0)
+  );
   pointer-events: none;
 }
 .busch.schattig::before,
@@ -604,12 +622,37 @@ body,
   top: 7px;
 }
 /* Beschriftungen liegen immer vor der Landschaft */
-.halt,
-.stadt-sammel {
+.halt {
   transform: rotateX(-40deg) scale(var(--m, 1)) translateZ(30px);
 }
 
 /* Häuschen erst beim Hineinzoomen: in der Übersicht bleibt der Hintergrund ruhig */
 .ebene:not(.mittel) .haeuser {
   display: none;
+}
+
+/* Wolkenkränze um die Gipfel: hinterer und vorderer Bogen treiben langsam gegeneinander */
+.kranz {
+  pointer-events: none;
+}
+.kranz img {
+  position: absolute;
+  width: calc(150px * var(--g, 1));
+  left: calc(-75px * var(--g, 1));
+  bottom: calc(44px * var(--g, 1));
+  animation: kranz-treiben 17s ease-in-out infinite alternate;
+  filter: blur(0.6px);
+}
+.kranz.vorne img {
+  animation-direction: alternate-reverse;
+}
+@keyframes kranz-treiben {
+  from {
+    translate: -4% 0;
+    opacity: 0.85;
+  }
+  to {
+    translate: 4% 0;
+    opacity: 1;
+  }
 }

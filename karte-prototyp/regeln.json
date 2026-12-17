@@ -29,7 +29,13 @@
   "busch_r": 6,
   "haus_r": 5,
   "wellen": 40,
-  "berge_max": 26,
+  "berge_max": 30,
   "gebaeude_min_kueste": 4,
-  "gebaeude_min_fluss": 4
+  "gebaeude_min_fluss": 4,
+  "huegel_ab_m": 110,
+  "berg_ab_m": 280,
+  "gipfel_radius": 30,
+  "berg_g_min": 0.6,
+  "berg_g_max": 1.6,
+  "berg_g_pro_m": 1100
 }

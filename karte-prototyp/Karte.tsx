@@ -26,6 +26,8 @@ import {
 import { FLUESSE, FLUSSFLAECHEN, KANAELE } from './fluessdaten'
 import { FAEHREN, HALT_KNOTEN, HALT_KORREKTUR, NEBENSTRASSEN, NETZ, STRASSEN } from './strassendaten'
 import { PALETTE, paletteVariablen } from './palette'
+import reliefA from './relief-a.jpg'
+import reliefB from './relief-b.jpg'
 import { pruefeBild, pruefeDaten, type Verstoss } from './pruefung'
 
 /** Halt-Positionen: Wikipedia-Koordinate, wo nötig an die Straße gerückt */
@@ -72,6 +74,10 @@ function route(von: string, nach: string): [number, number][] {
 }
 
 const MAX_ZOOM = 9
+/** Relief aus SRTM-Höhen in zwei Varianten: a = weiche Höhenstufen, b = flächige Terrassen (?relief=b) */
+const RELIEF = new URLSearchParams(location.search).get('relief') === 'b' ? reliefB : reliefA
+/** Ausschnitt des Reliefbilds in Karteneinheiten (wie in werkzeuge/relief.py) */
+const RELIEF_BOX = { x: -92, y: 30, b: 1625, h: 1465 }
 /** Ab dieser Zoomstufe zeigt die Stadt ihre Stadtteile statt eines Sammelschilds */
 const NAH_ZOOM = 5.5
 const NEIGUNG = 40 // Grad, um die die Karte nach hinten kippt
@@ -508,6 +514,9 @@ export function Karte() {
         // Start: Übersicht mit dem Jeepney im Bild
         gestartet = true
         Object.assign(kam.current, uebersicht())
+        // Nur zum Entwickeln: feste Kamera über ?kamera=x,y,zoom (für Vergleichs-Screenshots)
+        const k = new URLSearchParams(location.search).get('kamera')?.split(',').map(Number)
+        if (import.meta.env.DEV && k?.length === 3) Object.assign(kam.current, { x: k[0], y: k[1], s: k[2] })
         raster.current = kam.current.s
       }
       zeichne()
@@ -761,6 +770,9 @@ export function Karte() {
                   opacity={0.45}
                 />
                 <path d={LAND} stroke="var(--k-flach-hell)" strokeWidth={15.6} />
+                <path d={LAND} stroke="var(--k-kuesten-licht)" strokeWidth={30} opacity={0.14} />
+                <path d={LAND} stroke="var(--k-kuesten-licht)" strokeWidth={21} opacity={0.18} />
+                <path d={LAND} stroke="var(--k-kuesten-licht)" strokeWidth={13} opacity={0.24} />
                 <path d={LAND} stroke="var(--k-schaum)" strokeWidth={8} opacity={0.75} />
               </g>
               {MUENDUNGEN.map(([x, y, b], i) => (
@@ -779,29 +791,16 @@ export function Karte() {
                 strokeWidth={0.9}
                 strokeLinejoin="round"
               />
-              {/* 2 Gelände: Hügelzone um die Berge als flache, deckende Stufen */}
-              <g clipPath="url(#nur-land)">
-                {BERGE.map(([x, y, g], i) => (
-                  <ellipse
-                    key={`hz${i}`}
-                    cx={x + 6 * g}
-                    cy={y - 10 * g}
-                    rx={92 * g}
-                    ry={40 * g}
-                    fill="var(--k-zone-huegel)"
-                  />
-                ))}
-                {BERGE.map(([x, y, g, art], i) => (
-                  <ellipse
-                    key={`bz${i}`}
-                    cx={x + 4 * g}
-                    cy={y - 14 * g}
-                    rx={70 * g}
-                    ry={28 * g}
-                    fill={art === 3 ? 'var(--k-zone-huegel)' : 'var(--k-zone-berg)'}
-                  />
-                ))}
-              </g>
+              {/* 2 Gelände: Relief aus echten Höhen (Licht von oben links), nach Höhe eingefärbt */}
+              <image
+                href={RELIEF}
+                x={RELIEF_BOX.x}
+                y={RELIEF_BOX.y}
+                width={RELIEF_BOX.b}
+                height={RELIEF_BOX.h}
+                preserveAspectRatio="none"
+                clipPath="url(#nur-land)"
+              />
               {/* 3 Flüsse (OpenStreetMap, Verlauf unverändert): grüner Ufersaum, eigenes dunkleres Flussblau, große breiter */}
               <g fill="none" strokeLinecap="round" strokeLinejoin="round">
                 <g stroke="var(--k-ufer)" clipPath="url(#nur-land)">
@@ -961,6 +960,29 @@ export function Karte() {
               </div>
             ))}
 
+            {BERGE.filter((b) => b[3] !== 3).flatMap(([x, y, g], i) =>
+              (['hinten', 'vorne'] as const).map((teil) => (
+                <div
+                  key={`kr${i}${teil}`}
+                  className={`aufrecht kranz ${teil}`}
+                  style={
+                    {
+                      ...ort(x, y + (teil === 'hinten' ? -1.5 : 1.5)),
+                      '--g': g,
+                      animationDelay: `${-i * 2.3}s`,
+                    } as React.CSSProperties
+                  }
+                >
+                  <img
+                    src={KRANZ[teil]}
+                    alt=""
+                    draggable={false}
+                    style={{ animationDelay: `${-i * 2.3}s` }}
+                  />
+                </div>
+              )),
+            )}
+
             {BUESCHE.map(([x, y, g], i) => (
               <div
                 key={`bu${i}`}
@@ -1117,8 +1139,8 @@ export function Karte() {
         </button>
       )}
       <p className="quelle">
-        Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO · Straßen und Flüsse: ©
-        OpenStreetMap-Mitwirkende, ODbL
+        Kartendaten: geoBoundaries (NAMRIA, PSA, OCHA), CC BY 3.0 IGO · Höhen: SRTM (NASA) über AWS Terrain
+        Tiles · Straßen und Flüsse: © OpenStreetMap-Mitwirkende, ODbL
       </p>
     </div>
   )
@@ -1441,16 +1463,6 @@ function Berg({ variante }: { variante: number }) {
         <>
           <Gipfel x={176} oben={56} b={56} f={FERN} wald={false} />
           <Gipfel x={112} oben={22} b={90} f={NAH} unten={138} />
-          {/* Wolkenkragen um den Gipfel */}
-          <g fill="var(--k-wolke-tief)" transform="translate(0 2.5)">
-            <ellipse cx="112" cy="60" rx="40" ry="7" />
-          </g>
-          <g fill="var(--k-wolke)">
-            <ellipse cx="112" cy="60" rx="40" ry="7" />
-            <ellipse cx="90" cy="56" rx="15" ry="7" />
-            <ellipse cx="134" cy="55" rx="13" ry="6.5" />
-            <ellipse cx="112" cy="54" rx="11" ry="6" />
-          </g>
           {/* Bach vom Hang ins Flachland */}
           <path
             d="M124 70C120 84 128 94 122 108C118 118 122 128 128 136"
@@ -1546,6 +1558,37 @@ const HUETTE =
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="80" height="80"><path d="M11 26V37M29 26V37M20 28V37" stroke="#8a5a32" stroke-width="2"/><path d="M8 30H32" stroke="#8a5a32" stroke-width="1.4"/><rect x="9" y="16" width="22" height="12" fill="#d9a35b"/><path d="M9 20H31M9 24H31" stroke="#c48d48" stroke-width=".8"/><rect x="17" y="19" width="6" height="9" fill="#7a4e2a"/><path d="M4 17L20 4L36 17Z" fill="#c9a04a"/><path d="M20 4L36 17H24Z" fill="#a67f34"/><path d="M8 15L20 5.5" stroke="#e0c070" stroke-width="1" stroke-linecap="round"/></svg>`,
   )
+
+// Wolkenkranz um einen Gipfel als zwei fertige Bilder: hinterer und vorderer Bogen einer flachen Ellipse,
+// geschichtet in drei Tönen (Schatten, Wolke, Licht), ohne Konturen
+const KRANZ = (() => {
+  const bogen = (vorne: boolean) => {
+    const kugeln: [number, number, number][] = []
+    for (let k = 0; k <= 12; k++) {
+      const w = Math.PI * (k / 12)
+      const r = 7 + 4 * Math.sin(w) + (k % 3) * 1.2
+      kugeln.push([75 - 60 * Math.cos(w), 26 + (vorne ? 1 : -1) * 11 * Math.sin(w), vorne ? r : r * 0.85])
+    }
+    const kreise = (dx: number, dy: number, m: number, farbe: string, deck = 1) =>
+      kugeln
+        .map(
+          ([x, y, r]) =>
+            `<circle cx="${(x + dx).toFixed(1)}" cy="${(y + dy).toFixed(1)}" r="${(r * m).toFixed(1)}" fill="${farbe}" opacity="${deck}"/>`,
+        )
+        .join('')
+    return (
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 52" width="300" height="104">` +
+          kreise(1.5, 3, 1, '#c3dbe7', 0.7) +
+          kreise(0, 0, 1, '#f1f7fb', 0.82) +
+          kreise(-1.6, -2.2, 0.55, '#ffffff', 0.75) +
+          `</svg>`,
+      )
+    )
+  }
+  return { hinten: bogen(false), vorne: bogen(true) }
+})()
 
 /** Kleine Fähre Iloilo–Guimaras: weißer Rumpf, flaches Deck, sanftes Schaukeln */
 function Faehre() {

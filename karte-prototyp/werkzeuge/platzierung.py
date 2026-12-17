@@ -243,18 +243,32 @@ for k,p in STRL:
 
 # ---- 2 Gelände: Berge im Landesinneren --------------------------------------------------
 # Kandidaten aus dem westlichen Bergland von Panay (Art 0–2) und Hügel (Art 3, u. a. Guimaras)
-KANDIDATEN=json.load(open('berge_kandidaten.json'))
+# Berge und Hügel nur dort, wo das Höhenmodell (SRTM) wirklich Erhebungen zeigt; die höchsten am größten
+HM=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hoehe.json')))
+def hoehe(x,y):
+  i=int((x-HM['x0'])/HM['schritt']); j=int((y-HM['y0'])/HM['schritt'])
+  return HM['h'][j*HM['nx']+i] if 0<=i<HM['nx'] and 0<=j<HM['ny'] else 0
 def guimaras(x,y): return x>1040 and y>880
+gipfel=[]
+nx,ny,st=HM['nx'],HM['ny'],HM['schritt']
+for j in range(2,ny-2):
+  for i in range(2,nx-2):
+    h=HM['h'][j*nx+i]
+    x=HM['x0']+(i+.5)*st; y=HM['y0']+(j+.5)*st
+    if h<R['huegel_ab_m'] or not flag(x,y)&INNEN_: continue
+    r=int(R['gipfel_radius']/st)
+    if all(HM['h'][jj*nx+ii]<=h for jj in range(max(0,j-r),min(ny,j+r+1)) for ii in range(max(0,i-r),min(nx,i+r+1))):
+      gipfel.append((h,x,y))
+gipfel.sort(reverse=True)
 def berg_ok(x,y,g):
   w=R['berg_halbbreite']*g
-  # ganze Grundfläche an Land, weit genug von Küste und Wolkengrenze
   for k in range(-10,11):
     for dy in (-12*g,-4*g,0,4*g):
       px=x+w*k/10*(1-abs(dy)/(30*g)); py=y+dy
       if not (flag(px,py)&LAND_) or not (flag(px,py)&INNEN_): return False
       if not (flag(px,py+R['berg_rand'])&INNEN_) or not (flag(px,py-R['berg_rand'])&INNEN_): return False
-  if meerabstand(x-w,y)<R['berg_kueste']*0.6 or meerabstand(x+w,y)<R['berg_kueste']*0.6 or meerabstand(x,y)<R['berg_kueste']: return False
-  # verdeckter Bereich (Grundfläche und dahinter) frei von Straßen und Orten
+  kueste=R['berg_kueste']*(0.6 if g<0.75 else 1)
+  if meerabstand(x-w,y)<kueste*0.6 or meerabstand(x+w,y)<kueste*0.6 or meerabstand(x,y)<kueste: return False
   for c in kreis_zellen(x,y-R['berg_verdeckt_tiefe']*g*0.5,R['berg_halbbreite']*g*0.8):
     if M[c]&STR_: return False
   for h in HALTE:
@@ -262,38 +276,26 @@ def berg_ok(x,y,g):
     if abs(hx-x)<w+30 and y-R['berg_verdeckt_tiefe']*g-20<hy<y+30: return False
   return True
 BERGE=[]
-for x,y,g,art in KANDIDATEN:
-  if guimaras(x,y): art=3
+for h,px,py in gipfel:
+  if len(BERGE)>=R['berge_max']: break
+  ziel=min(R['berg_g_max'],R['berg_g_min']+(h-R['huegel_ab_m'])/R['berg_g_pro_m'])
+  art=3 if h<R['berg_ab_m'] or guimaras(px,py) else None
   best=None
-  for dx in range(-40,41,8):
-    for dy in range(-40,41,8):
-      gg=g
-      while gg>=0.55 and not berg_ok(x+dx,y+dy,gg): gg-=0.06
-      if gg>=0.55:
-        sc=gg*100-math.hypot(dx,dy)*0.5
-        if best is None or sc>best[0]: best=(sc,x+dx,y+dy,round(gg,2))
+  # Fußpunkt etwas südlich des Gipfels: das aufrechte Bild steigt nach Norden (hinten) an
+  for dx in range(-24,25,6):
+    for dy in range(-12,37,6):
+      gg=ziel
+      x=px+dx; y=py+14*ziel+dy
+      while gg>=R['berg_g_min']*0.85 and not berg_ok(x,y,gg): gg-=0.05
+      if gg>=R['berg_g_min']*0.85:
+        sc=gg*100-math.hypot(dx,dy-0)*0.8
+        if best is None or sc>best[0]: best=(sc,x,y,round(gg,2))
   if best is None: continue
   _,bx,by,bg=best
-  if any(math.hypot(bx-b[0],by-b[1])<R['berg_halbbreite']*(bg+b[2])*0.55 for b in BERGE): continue
-  BERGE.append([bx,by,bg,art])
-  # Grundfläche sperren
+  if any(math.hypot(bx-b[0],(by-b[1])*1.6)<R['berg_halbbreite']*(bg+b[2])*0.6 for b in BERGE): continue
+  BERGE.append([round(bx),round(by),bg,art if art is not None else random.choice((0,1,2)),int(h)])
   markiere_obb(bx,by-6*bg,R['berg_halbbreite']*2*bg*0.9,16*bg,0,BERG_)
-# Bergkette ergänzen: Landesinneres von West-Panay, größte Abstände zum Meer zuerst
-kand=[]
-for yy in range(300,900,12):
-  for xx in range(150,950,12):
-    if flag(xx,yy)&INNEN_ and flag(xx,yy)&LAND_ and not guimaras(xx,yy):
-      d=meerabstand(xx,yy)
-      if d>=R['berg_kueste']: kand.append((d+random.uniform(0,25),xx,yy))
-kand.sort(reverse=True)
-for _,x,y in kand:
-  if len(BERGE)>=R['berge_max']: break
-  gg=1.3
-  while gg>=0.6 and not berg_ok(x,y,gg): gg-=0.07
-  if gg<0.6: continue
-  if any(math.hypot(x-b[0],(y-b[1])*1.6)<R['berg_halbbreite']*(gg+b[2])*0.62 for b in BERGE): continue
-  BERGE.append([x,y,round(gg,2),random.choice((0,1,2))])
-  markiere_obb(x,y-6*gg,R['berg_halbbreite']*2*gg*0.9,16*gg,0,BERG_)
+print('Gipfel',len(gipfel),'gesetzt',len(BERGE),[(b[4],b[2]) for b in BERGE[:8]],file=sys.stderr)
 BERGE.sort(key=lambda b:b[1])
 
 # ---- 4b Brücken: überall, wo eine Straße Wasser quert ------------------------------------
@@ -422,7 +424,7 @@ def stadtnah(x,y): return math.hypot(x-ZENTRUM[0],y-ZENTRUM[1])<R['stadt_radius'
 # ---- 6 Vegetation nach Zonen, in Gruppen -------------------------------------------------
 VERBOTEN=FLUSS_|STR_|BAU_|VEG_|REIS_|BERG_|SCHRIFT_
 def huegelzone(x,y):
-  for bx,by,g,art in BERGE:
+  for bx,by,g,art,_ in BERGE:
     w=R['berg_halbbreite']*g
     if ((x-bx)/(w*1.7))**2+((y-by+8*g)/(w*0.9))**2<1: return True
   return guimaras(x,y) and meerabstand(x,y)>18
@@ -452,7 +454,7 @@ for _ in range(60000):
 
 # Wald an den Berghängen: dichte Gruppen flacher Kronen um den Bergfuß
 WALD=[]
-for bx,by,g,art in BERGE:
+for bx,by,g,art,_ in BERGE:
   w=R['berg_halbbreite']*g
   for _ in range(14 if art<3 else 6):
     seite=random.choice((-1,1))
@@ -581,8 +583,8 @@ export const GEBIET = {{ x0: {GX0:.0f}, y0: {GY0:.0f}, x1: {GX1:.0f}, y1: {GY1:.
 export const SPIELFELD: number[] = {J([round(v,1) for p in FELD for v in p])}
 export const LAND = {J(''.join(teile))}
 export const ORTE: Record<string, [number, number]> = {J(O)}
-/** Berge und Hügel: [x, y, Größe, Art 0–2 = Berg, 3 = Hügel] */
-export const BERGE: [number, number, number, number][] = {J(BERGE)}
+/** Berge und Hügel nach SRTM-Höhen: [x, y, Größe, Art 0–2 = Berg, 3 = Hügel, Gipfelhöhe in m] */
+export const BERGE: [number, number, number, number, number][] = {J(BERGE)}
 /** Gebäude (Wahrzeichen) je Halt: freie Fläche an der Straße */
 export const GEBAEUDE: Record<string, [number, number]> = {J(GEBAEUDE)}
 /** Brücken: [x, y, Winkel, Länge, Breite, über Meer?] */

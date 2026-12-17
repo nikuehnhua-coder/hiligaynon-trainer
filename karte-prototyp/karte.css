@@ -1,0 +1,214 @@
+/* Karten-Prototyp: matt, Türkis-Basis, flach mit etwas Tiefe */
+:root {
+  --k-meer-tief: #2e6e6e;
+  --k-meer: #3d8280;
+  --k-flach: #6ea39b;
+  --k-strand: #eadfbf;
+  --k-land: #c8d1a0;
+  --k-kante: #93a06b;
+  --k-berg: #a9b784;
+  --k-berg-schatten: #8f9e6b;
+  --k-strasse: #efe6cf;
+  --k-strasse-rand: #b9ad8f;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.karten-seite {
+  position: fixed;
+  inset: 0;
+  background: var(--k-meer-tief);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.buehne {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.buehne.zieht {
+  cursor: grabbing;
+}
+
+/* Dunst am Horizont, damit die gekippte Karte nach hinten weich ausläuft */
+.himmel {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 30%;
+  background: linear-gradient(#e9e3d3, rgba(233, 227, 211, 0));
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ebene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.karte {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+}
+
+.boden {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+/* Alles Aufrechte (Berge, Wahrzeichen) steht auf der Karte und schaut zur Kamera */
+.aufrecht {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-40deg) scale(var(--m, 1));
+  transform-origin: 0 0;
+}
+
+.berg svg {
+  position: absolute;
+  bottom: 0;
+  width: calc(120px * var(--g, 1));
+  left: calc(-60px * var(--g, 1));
+  overflow: visible;
+}
+
+.halt {
+  cursor: pointer;
+}
+.halt .karten-wahrzeichen {
+  position: absolute;
+  bottom: 14px;
+  left: -46px;
+  transition: opacity 0.3s;
+}
+.halt .karten-wahrzeichen figcaption {
+  display: none;
+}
+/* Stadtteile liegen dicht beieinander: kleinere Wahrzeichen */
+.halt.linie-1 {
+  transform: rotateX(-40deg) scale(calc(var(--m, 1) * 0.62));
+}
+
+.schild {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--papier);
+  border: 3px solid var(--k-strasse-rand);
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--leise);
+  box-sizing: border-box;
+  box-shadow: 0 2px 0 rgba(31, 42, 43, 0.25);
+}
+.schild.erreicht {
+  background: var(--meer);
+  border-color: var(--meer);
+  color: #fff;
+}
+.schild.aktuell {
+  border-color: #9b2f3a;
+  color: #9b2f3a;
+  animation: halt-puls 1.8s ease-in-out infinite;
+}
+.halt.gesperrt .karten-wahrzeichen {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+
+/* Weit weg: Stadtteile von Iloilo City zu einem Schild zusammenfassen, nur kleine Schilder */
+.stadt-sammel {
+  display: none;
+}
+.schild-gruppe {
+  position: absolute;
+  left: -15px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ortsname {
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: var(--meer);
+}
+.ebene:not(.nah) .halt.linie-1 {
+  display: none;
+}
+.ebene:not(.nah) .stadt-sammel {
+  display: block;
+}
+.ebene.fern .halt .karten-wahrzeichen {
+  opacity: 0;
+}
+
+.steuerung {
+  position: absolute;
+  right: 12px;
+  bottom: 70px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.steuerung button,
+.prototyp-regler {
+  font: inherit;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  background: var(--papier);
+  color: var(--meer);
+  padding: 10px 14px;
+  box-shadow: 0 2px 0 rgba(31, 42, 43, 0.2);
+  cursor: pointer;
+}
+.steuerung .haupt-knopf {
+  background: var(--meer);
+  color: #fff;
+}
+.prototyp-regler {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  font-size: 0.8rem;
+  cursor: default;
+  z-index: 3;
+}
+.prototyp-regler input {
+  display: block;
+  width: 180px;
+}
+.quelle {
+  position: absolute;
+  left: 8px;
+  bottom: 4px;
+  margin: 0;
+  font-size: 0.6rem;
+  color: rgba(255, 255, 255, 0.75);
+}

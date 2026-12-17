@@ -13,15 +13,24 @@
   --k-feld2: #c6e66a;
   --k-wald: #3fa44a;
   --k-wald-schatten: #2f8a43;
-  --k-huegel: #6cc24c;
-  --k-berg: #8a74c9;
-  --k-berg-schatten: #6a56ad;
-  --k-berg-licht: #b4a5e6;
+  --k-wald-licht: #6cc95a;
+  --k-huegel: #74c955;
+  --k-huegel-schatten: #4fa64a;
+  --k-berg-licht: #5dbf6a;
+  --k-berg-schatten: #3a9658;
+  --k-berg-grat: #93dc80;
+  --k-berg-furche: #2c7d4d;
+  --k-fern-licht: #5fae9f;
+  --k-fern-schatten: #458f86;
+  --k-fern-grat: #8ccfbd;
+  --k-fern-furche: #377a74;
   --k-stamm: #a8613c;
   --k-wedel: #3bb54a;
   --k-wedel-dunkel: #279441;
-  --k-wolke: #ffffff;
-  --k-wolke-schatten: #cdeaf6;
+  --k-wolke: #f3f9fd;
+  --k-wolke-licht: #ffffff;
+  --k-wolke-schatten: #d2e6f3;
+  --k-wolke-tief: #b5d3e8;
   --k-himmel: #8edcf7;
   --k-strasse: #fff3d1;
   --k-strasse-rand: #c99a5b;
@@ -99,23 +108,25 @@ body,
 
 .berg svg,
 .palme svg,
-.wolke svg {
+.wolke img {
   position: absolute;
   bottom: 0;
   overflow: visible;
 }
 .berg svg {
-  width: calc(140px * var(--g, 1));
-  left: calc(-70px * var(--g, 1));
+  width: calc(170px * var(--g, 1));
+  left: calc(-85px * var(--g, 1));
+  bottom: calc(-6px * var(--g, 1));
 }
 .palme svg {
   width: calc(26px * var(--g, 1));
   left: calc(-13px * var(--g, 1));
 }
-.wolke svg {
-  width: calc(110px * var(--g, 1));
-  left: calc(-55px * var(--g, 1));
-  bottom: calc(-12px * var(--g, 1));
+.wolke img {
+  pointer-events: none;
+  width: calc(96px * var(--g, 1));
+  left: calc(-48px * var(--g, 1));
+  bottom: calc(-8px * var(--g, 1));
 }
 
 /* Kleine Wellen, die im Wasser aufblitzen (flach auf der Karte) */
@@ -265,7 +276,11 @@ body,
   bottom: 4px;
   margin: 0;
   font-size: 0.6rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(20, 60, 70, 0.8);
+  background: rgba(255, 255, 255, 0.7);
+  padding: 2px 6px;
+  border-radius: 6px;
+  max-width: calc(100% - 16px);
 }
 
 /* Jeepney auf der Karte */

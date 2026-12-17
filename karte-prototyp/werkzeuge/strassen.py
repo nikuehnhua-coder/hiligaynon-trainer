@@ -68,6 +68,14 @@ for o,o2s in [(REIHE[i],[REIHE[i+1]]) for i in range(len(REIHE)-1)]:
     v=halt[o2]
     if v not in dist: print('NICHT ERREICHBAR',o,o2,file=sys.stderr); continue
     while v!=halt[o]: u,i=vor[v]; gebraucht.add(i); v=u
+# Zwei Hauptstraßen laufen sichtbar weiter in die Wolken: Küstenstraße Richtung Osten (nach Banate) und nördlich von Passi
+def weg(von,ziel_p):
+  _,n=naechster(ziel_p,{'trunk','primary'})
+  dist,vor=dijkstra(von); v=n
+  if v not in dist: print('kein Weg',ziel_p,file=sys.stderr); return
+  while v!=von: u,i=vor[v]; gebraucht.add(i); v=u
+weg(halt['Lapuz'],P(122.79,11.0))
+weg(halt['Passi'],P(122.66,11.19))
 # Gezeichnet: Hauptstraßen (trunk/primary/secondary) im Gebiet + alle gebrauchten Kanten; tertiary nur wenn gebraucht
 def rdp(pts,eps):
   if len(pts)<3: return pts
@@ -81,7 +89,7 @@ behalten=set()
 for i,(k,a,b,pts) in enumerate(kanten):
   mx=sum(p[0] for p in pts)/len(pts); my=sum(p[1] for p in pts)/len(pts)
   stadt=625<mx<740 and 495<my<585
-  if i in gebraucht or k=='faehre' or (not stadt and (k in ('trunk','primary') or (k=='secondary' and laenge(pts)>12))):
+  if i in gebraucht:
     behalten.add(i)
     s=rdp(pts,0.35)
     zeichnen['strasse' if k in ('trunk','primary') else ('faehre' if k=='faehre' else ('anschluss' if k=='anschluss' else 'neben'))].append('M'+'L'.join(f'{x:.1f} {y:.1f}' for x,y in s))

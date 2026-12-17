@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Jeepney } from '../src/Jeepney'
 import { Wahrzeichen } from '../src/Landschaft'
-import { BREITE, FELDER, GEBIET, HOEHE, LAND, ORTE, PALMEN, WALD, WELLEN } from './geodaten'
+import { BREITE, FELDER, GEBIET, HOEHE, LAND, ORTE, PALMEN, SPIELFELD, WALD, WELLEN } from './geodaten'
 import { FAEHREN, HALT_KNOTEN, HALT_KORREKTUR, NEBENSTRASSEN, NETZ, STRASSEN } from './strassendaten'
 
 /** Halt-Positionen: Wikipedia-Koordinate, wo nötig an die Straße gerückt */
@@ -77,63 +77,139 @@ const HALTE: { ort: string; linie: number }[] = [
   ].map((ort) => ({ ort, linie: 2 })),
 ]
 
-// Berge im Westen (Grenze zu Antique), Hügel im Inland und auf Guimaras – Dekoration.
-// [x, y, Größe, 0 = Berg / 1 = Hügel]
+// Berge: Bergland im Westen (zur Grenze nach Antique, teils schon in den Wolken), Hügel an der
+// Südwestspitze, bei Lambunao und auf Guimaras – Dekoration. [x, y, Größe, Art 0–2 = Berg, 3 = Hügel]
 const BERGE: [number, number, number, number][] = [
-  [175, 180, 1.4, 0],
-  [240, 135, 1.2, 0],
-  [205, 300, 1.5, 0],
-  [292, 228, 1.1, 0],
-  [172, 420, 1.3, 0],
-  [262, 380, 1.0, 0],
-  [228, 500, 1.1, 0],
-  [335, 125, 1.0, 0],
-  [380, 205, 0.8, 1],
-  [420, 335, 0.7, 1],
-  [352, 452, 0.8, 1],
-  [485, 160, 0.7, 1],
-  [560, 235, 0.6, 1],
-  [765, 640, 0.55, 1],
-  [732, 700, 0.5, 1],
+  [196, 500, 1.6, 0],
+  [292, 478, 1.5, 1],
+  [392, 462, 1.4, 2],
+  [470, 430, 1.3, 0],
+  [540, 312, 1.3, 1],
+  [566, 236, 1.2, 2],
+  [130, 556, 1.2, 2],
+  [250, 532, 1.0, 1],
+  [344, 520, 0.9, 0],
+  [440, 500, 0.8, 1],
+  [88, 640, 0.9, 1],
+  [124, 712, 0.75, 3],
+  [168, 640, 0.8, 3],
+  [104, 786, 0.6, 3],
+  [600, 300, 0.7, 3],
+  [774, 640, 0.6, 3],
+  [736, 700, 0.55, 3],
+  [812, 760, 0.6, 3],
+  [800, 690, 0.5, 3],
 ]
 
-const imGebiet = (x: number, y: number, rand = 0) =>
-  x > GEBIET.x0 + rand && x < GEBIET.x1 - rand && y > GEBIET.y0 + rand
+// Rand des Spielfelds als Punktliste
+const FELD: [number, number][] = []
+for (let i = 0; i < SPIELFELD.length; i += 2) FELD.push([SPIELFELD[i], SPIELFELD[i + 1]])
+const imFeld = (x: number, y: number) => {
+  let drin = false
+  for (let i = 0, j = FELD.length - 1; i < FELD.length; j = i++) {
+    const [xi, yi] = FELD[i]
+    const [xj, yj] = FELD[j]
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) drin = !drin
+  }
+  return drin
+}
 
 // Kleiner fester Zufall, damit die Wolken bei jedem Laden gleich liegen
 let saat = 11
 const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647
 
-// Dichte Wolken an Nord-, West- und Ostgrenze (aufrecht) …
-const WOLKEN: [number, number, number][] = []
-for (let x = GEBIET.x0 - 40; x <= GEBIET.x1 + 40; x += 30 + zufall() * 16) {
-  WOLKEN.push([x, GEBIET.y0 - 30 + zufall() * 10, 2.6 + zufall() * 1.2])
-  WOLKEN.push([x + 15, GEBIET.y0 - 6 + zufall() * 10, 1.9 + zufall() * 0.9])
-  WOLKEN.push([x + 8, GEBIET.y0 + 16 + zufall() * 8, 1.2 + zufall() * 0.6])
-}
-for (let y = GEBIET.y0 + 40; y <= GEBIET.y1 + 40; y += 30 + zufall() * 16) {
-  WOLKEN.push([GEBIET.x0 - 16 + zufall() * 8, y, 1.6 + zufall() * 0.8])
-  WOLKEN.push([GEBIET.x0 + 12 + zufall() * 8, y + 14, 1 + zufall() * 0.5])
-  WOLKEN.push([GEBIET.x1 + 16 - zufall() * 8, y, 1.6 + zufall() * 0.8])
-  WOLKEN.push([GEBIET.x1 - 12 - zufall() * 8, y + 14, 1 + zufall() * 0.5])
-}
-// … und eine flache Wolkendecke dahinter, mit gewelltem Rand
-const WOLKENDECKE = (() => {
-  const { x0, y0, x1, y1 } = GEBIET
-  const teile = [
-    `M-700 -700H${BREITE + 700}V${y0}H-700Z`,
-    `M-700 ${y0 - 5}H${x0}V${HOEHE + 700}H-700Z`,
-    `M${x1} ${y0 - 5}H${BREITE + 700}V${HOEHE + 700}H${x1}Z`,
-  ]
-  const kreis = (x: number, y: number, r: number) =>
-    `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
-  for (let x = x0 - 30; x <= x1 + 30; x += 22) teile.push(kreis(x, y0 + 4 + zufall() * 8, 16 + zufall() * 14))
-  for (let y = y0; y <= y1 + 60; y += 22) {
-    teile.push(kreis(x0 + 4 + zufall() * 8, y, 16 + zufall() * 14))
-    teile.push(kreis(x1 - 4 - zufall() * 8, y, 16 + zufall() * 14))
+/** Gleichmäßig verteilte Punkte auf dem Rand, mit Normale nach außen */
+function randpunkte(abstand: number) {
+  const punkte: { x: number; y: number; nx: number; ny: number }[] = []
+  let rest = 0
+  for (let i = 0; i < FELD.length; i++) {
+    const [ax, ay] = FELD[i]
+    const [bx, by] = FELD[(i + 1) % FELD.length]
+    const l = Math.hypot(bx - ax, by - ay)
+    let nx = (by - ay) / l
+    let ny = -(bx - ax) / l
+    if (imFeld((ax + bx) / 2 + nx * 4, (ay + by) / 2 + ny * 4)) [nx, ny] = [-nx, -ny]
+    for (let t = rest; t < l; t += abstand)
+      punkte.push({ x: ax + ((bx - ax) * t) / l, y: ay + ((by - ay) * t) / l, nx, ny })
+    rest = (rest - l) % abstand
+    if (rest < 0) rest += abstand
   }
-  return teile.join('')
-})()
+  return punkte
+}
+
+// Aufrechte Wolken in drei Reihen entlang des Rands; im Süden (vorne) flacher, damit sie nichts verdecken
+const WOLKEN: [number, number, number, number][] = []
+for (const [abstand, aussen, groesse] of [
+  [26, 46, 2.3],
+  [22, 22, 1.7],
+  [19, 4, 1.15],
+] as const)
+  for (const p of randpunkte(abstand)) {
+    const d = aussen + zufall() * 10
+    const vorne = Math.max(0, p.ny) // zeigt der Rand zur Kamera?
+    if (vorne > 0.45 && aussen > 40) continue // vorne keine hohe Wand, die das Meer verdeckt
+    const g = (groesse + zufall() * 0.6) * (1 - 0.72 * vorne)
+    WOLKEN.push([p.x + p.nx * d, p.y + p.ny * d, g, Math.floor(zufall() * 5)])
+  }
+WOLKEN.sort((a, b) => a[1] - b[1])
+
+// Flache Wolkendecke: alles außerhalb des Spielfelds, mit bauschigem Rand
+const kreis = (x: number, y: number, r: number) =>
+  `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
+const WOLKENDECKE =
+  `M-900 -900H${BREITE + 900}V${HOEHE + 900}H-900Z` + 'M' + FELD.map(([x, y]) => `${x} ${y}`).join('L') + 'Z'
+const WOLKENRAND = randpunkte(16)
+  .map((p) => {
+    const r = 12 + zufall() * 12
+    return kreis(p.x + p.nx * (r * 0.45), p.y + p.ny * (r * 0.45), r)
+  })
+  .join('')
+
+// Wolkenformen: Haufen aus Kugeln [x, y, r] in einem 120×72-Feld, Unterkante bei y = 62
+const WOLKENFORMEN: [number, number, number][][] = [
+  [
+    [22, 50, 14],
+    [42, 38, 20],
+    [66, 32, 24],
+    [90, 42, 18],
+    [104, 52, 11],
+    [56, 52, 14],
+    [78, 52, 13],
+  ],
+  [
+    [18, 52, 11],
+    [36, 42, 16],
+    [58, 40, 18],
+    [80, 46, 15],
+    [98, 52, 10],
+    [48, 54, 10],
+  ],
+  [
+    [20, 48, 15],
+    [44, 30, 22],
+    [70, 24, 22],
+    [92, 36, 18],
+    [106, 50, 11],
+    [60, 50, 16],
+    [32, 54, 9],
+  ],
+  [
+    [26, 50, 13],
+    [48, 36, 19],
+    [72, 40, 17],
+    [92, 50, 12],
+    [60, 54, 10],
+  ],
+  [
+    [16, 54, 9],
+    [34, 44, 15],
+    [56, 34, 21],
+    [80, 30, 19],
+    [100, 42, 14],
+    [110, 54, 8],
+    [66, 54, 12],
+  ],
+]
 
 /** Position auf der Karte, mitwachsend mit dem Zoom */
 const ort = (x: number, y: number) => ({ left: `calc(${x}px * var(--s))`, top: `calc(${y}px * var(--s))` })
@@ -156,34 +232,31 @@ export function Karte() {
   const nachzeichnen = useRef(0)
   const zeichneRef = useRef(() => {})
   const [erreicht, setErreicht] = useState(9) // simulierter Fortschritt
+  const erreichtRef = useRef(erreicht)
+  erreichtRef.current = erreicht
 
-  // Übersicht: alle Halte im Bild
-  const uebersicht = useCallback(() => {
-    const el = buehne.current
-    const xs = HALTE.map((h) => POS[h.ort][0])
-    const ys = HALTE.map((h) => POS[h.ort][1])
-    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
-    const s = el
-      ? Math.min(el.clientWidth / (x1 - x0 + 120), el.clientHeight / ((y1 - y0 + 160) * Math.cos(RAD)))
-      : 0.6
-    return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 30, s }
-  }, [])
-
+  // Weitester Zoom: deutlich näher als „alles im Bild“ – zum Anschauen muss man etwas wandern
   const minZoom = useCallback(() => {
     const el = buehne.current
     const { x0, y0, x1, y1 } = GEBIET
-    return el
-      ? Math.max(0.55, Math.min(el.clientWidth / (x1 - x0), el.clientHeight / ((y1 - y0) * Math.cos(RAD))))
-      : 0.6
+    if (!el) return 1
+    const passt = Math.min(el.clientWidth / (x1 - x0), el.clientHeight / ((y1 - y0) * Math.cos(RAD)))
+    return Math.max(0.95, passt * 1.6)
   }, [])
+
+  // Übersicht: so weit raus wie erlaubt, rund um den aktuellen Halt
+  const uebersicht = useCallback(() => {
+    const [x, y] = POS[HALTE[Math.min(erreichtRef.current, HALTE.length - 1)].ort]
+    return { x, y: y - 40, s: minZoom() }
+  }, [minZoom])
 
   const zeichne = useCallback(() => {
     const e = ebene.current
     if (!e) return
     const k = kam.current
     k.s = Math.max(minZoom(), Math.min(9, k.s))
-    k.x = Math.max(GEBIET.x0 + 40, Math.min(GEBIET.x1 - 40, k.x))
-    k.y = Math.max(GEBIET.y0 + 110, Math.min(GEBIET.y1 - 30, k.y))
+    k.x = Math.max(GEBIET.x0 + 70, Math.min(GEBIET.x1 - 70, k.x))
+    k.y = Math.max(GEBIET.y0 + 150, Math.min(GEBIET.y1 - 150, k.y))
     // Scharf bleibt die Karte, weil sie in Zeichengröße R gerendert wird; während eine Geste
     // oder Kamerafahrt läuft, wird nur per CSS-scale nachgezogen und erst danach neu gezeichnet.
     const R = raster.current
@@ -345,7 +418,7 @@ export function Karte() {
       zeichne()
     }
 
-    Object.assign(kam.current, uebersicht())
+    Object.assign(kam.current, uebersicht(), { s: minZoom() * 1.25 })
     raster.current = kam.current.s
     el.addEventListener('pointerdown', runter)
     el.addEventListener('pointermove', bewegt)
@@ -541,8 +614,14 @@ export function Karte() {
                 strokeLinejoin="round"
               />
               {/* Wolkendecke außerhalb des Spielfelds */}
-              <path d={WOLKENDECKE} fill="var(--k-wolke-schatten)" transform="translate(0 6)" />
-              <path d={WOLKENDECKE} fill="var(--k-wolke)" />
+              <g transform="translate(0 7)" fill="var(--k-wolke-tief)">
+                <path d={WOLKENDECKE} fillRule="evenodd" />
+                <path d={WOLKENRAND} />
+              </g>
+              <g fill="var(--k-wolke)">
+                <path d={WOLKENDECKE} fillRule="evenodd" />
+                <path d={WOLKENRAND} />
+              </g>
             </svg>
 
             {WELLEN.map(([x, y], i) => (
@@ -559,11 +638,11 @@ export function Karte() {
                 className="aufrecht berg"
                 style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
               >
-                {art ? <Huegel /> : <Berg />}
+                {art === 3 ? <Huegel /> : <Berg variante={art} />}
               </div>
             ))}
 
-            {PALMEN.filter(([x, y]) => imGebiet(x, y, 14)).map(([x, y, g], i) => (
+            {PALMEN.map(([x, y, g], i) => (
               <div
                 key={`p${i}`}
                 className="aufrecht palme"
@@ -573,13 +652,13 @@ export function Karte() {
               </div>
             ))}
 
-            {WOLKEN.map(([x, y, g], i) => (
+            {WOLKEN.map(([x, y, g, form], i) => (
               <div
                 key={`c${i}`}
                 className="aufrecht wolke"
                 style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
               >
-                <Wolke variante={i % 3} />
+                <Wolke form={form} spiegeln={i % 2 === 1} />
               </div>
             ))}
 
@@ -653,35 +732,145 @@ export function Karte() {
   )
 }
 
-/** Großer Berg: kräftige, abstrakte Flächen in Violett/Blau mit grünem Fuß */
-function Berg() {
+type Farben = { licht: string; schatten: string; grat: string; furche: string }
+const NAH: Farben = {
+  licht: 'var(--k-berg-licht)',
+  schatten: 'var(--k-berg-schatten)',
+  grat: 'var(--k-berg-grat)',
+  furche: 'var(--k-berg-furche)',
+}
+const FERN: Farben = {
+  licht: 'var(--k-fern-licht)',
+  schatten: 'var(--k-fern-schatten)',
+  grat: 'var(--k-fern-grat)',
+  furche: 'var(--k-fern-furche)',
+}
+
+/** Ein Gipfel aus flachen Facetten: Lichtseite links, Schattenseite rechts, Grate und Rinnen */
+function Gipfel({
+  x,
+  oben,
+  b,
+  f,
+  unten = 122,
+}: {
+  x: number
+  oben: number
+  b: number
+  f: Farben
+  unten?: number
+}) {
+  const h = unten - oben
+  const y = (t: number) => oben + h * t
   return (
-    <svg viewBox="0 0 140 96" aria-hidden="true">
-      <ellipse cx="70" cy="92" rx="64" ry="6" fill="#000" opacity=".12" />
-      <path d="M4 92 C24 70 40 18 70 8 C100 18 116 70 136 92Z" fill="var(--k-berg)" />
-      <path d="M70 8 C100 18 116 70 136 92 L78 92 C86 60 80 30 70 8Z" fill="var(--k-berg-schatten)" />
+    <g>
       <path
-        d="M70 8 C62 16 56 26 52 36 C60 32 64 36 70 30 C74 36 80 32 86 36 C82 24 76 14 70 8Z"
-        fill="var(--k-berg-licht)"
+        d={`M${x - b} ${unten}C${x - b * 0.55} ${y(0.62)} ${x - b * 0.2} ${y(0.12)} ${x} ${oben}C${x + b * 0.2} ${y(0.12)} ${x + b * 0.55} ${y(0.62)} ${x + b} ${unten}Z`}
+        fill={f.licht}
       />
       <path
-        d="M4 92 C14 82 22 74 30 70 C38 76 44 70 52 74 C60 68 66 76 74 72 C84 78 92 70 100 76 C110 72 122 82 136 92Z"
-        fill="var(--k-wald)"
+        d={`M${x} ${oben}C${x + b * 0.2} ${y(0.12)} ${x + b * 0.55} ${y(0.62)} ${x + b} ${unten}L${x + b * 0.16} ${unten}L${x + b * 0.06} ${y(0.62)}L${x + b * 0.12} ${y(0.4)}L${x - b * 0.02} ${y(0.2)}Z`}
+        fill={f.schatten}
       />
-      <path d="M100 76 C110 72 122 82 136 92 L104 92 C106 86 104 80 100 76Z" fill="var(--k-wald-schatten)" />
+      {/* Grate auf der Lichtseite */}
+      <path d={`M${x} ${oben}L${x - b * 0.2} ${y(0.42)}L${x - b * 0.1} ${y(0.3)}Z`} fill={f.grat} />
+      <path
+        d={`M${x - b * 0.3} ${y(0.5)}L${x - b * 0.5} ${y(0.82)}L${x - b * 0.36} ${y(0.72)}Z`}
+        fill={f.grat}
+      />
+      {/* Rinnen auf der Schattenseite */}
+      <path
+        d={`M${x + b * 0.28} ${y(0.3)}L${x + b * 0.4} ${y(0.72)}L${x + b * 0.33} ${y(0.68)}Z`}
+        fill={f.furche}
+      />
+      <path
+        d={`M${x + b * 0.52} ${y(0.55)}L${x + b * 0.7} ${y(0.9)}L${x + b * 0.6} ${y(0.88)}Z`}
+        fill={f.furche}
+      />
+    </g>
+  )
+}
+
+/** Runde Baumkronen als Waldsaum, mit kleinem Glanzpunkt */
+function Baeume({
+  von,
+  bis,
+  unten,
+  schritt = 9,
+  saat = 1,
+}: {
+  von: number
+  bis: number
+  unten: number
+  schritt?: number
+  saat?: number
+}) {
+  const kronen: [number, number, number][] = []
+  for (let x = von, i = 0; x <= bis; x += schritt, i++) {
+    const z = Math.abs(Math.sin((i + 1) * 12.9898 * saat)) // fester Zufall
+    kronen.push([x + z * 3, unten - 3 - z * 5, 5.5 + z * 3.5])
+  }
+  return (
+    <g>
+      {kronen.map(([x, y, r], i) => (
+        <circle key={`s${i}`} cx={x} cy={y} r={r} fill={i % 3 ? 'var(--k-wald)' : 'var(--k-wald-schatten)'} />
+      ))}
+      {kronen.map(([x, y, r], i) => (
+        <circle key={`l${i}`} cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.35} fill="var(--k-wald-licht)" />
+      ))}
+    </g>
+  )
+}
+
+/** Bergmassiv: hinten ein blaugrüner Gipfel im Dunst, vorne grüne Gipfel mit Waldsaum */
+function Berg({ variante }: { variante: number }) {
+  const formen = [
+    {
+      fern: [136, 20, 62],
+      nah: [
+        [78, 6, 74],
+        [166, 64, 38],
+      ],
+    },
+    {
+      fern: [62, 26, 58],
+      nah: [
+        [124, 10, 72],
+        [42, 64, 40],
+      ],
+    },
+    { fern: [150, 34, 52], nah: [[96, 2, 82]] },
+  ][variante % 3]
+  const [fx, fo, fb] = formen.fern
+  return (
+    <svg viewBox="0 0 200 130" aria-hidden="true">
+      <ellipse cx="100" cy="124" rx="96" ry="6" fill="#000" opacity=".12" />
+      <Gipfel x={fx} oben={fo} b={fb} f={FERN} />
+      {variante === 2 && (
+        <g fill="var(--k-wolke)" opacity=".9">
+          <ellipse cx="150" cy="58" rx="26" ry="7" />
+          <ellipse cx="136" cy="54" rx="12" ry="6" />
+        </g>
+      )}
+      {formen.nah.map(([x, o, b], i) => (
+        <Gipfel key={i} x={x} oben={o} b={b} f={NAH} />
+      ))}
+      <Baeume von={6} bis={194} unten={124} saat={variante + 1} />
+      <Baeume von={30} bis={80} unten={104} schritt={11} saat={variante + 3} />
     </svg>
   )
 }
 
-/** Kleiner grüner Hügel */
+/** Hügel: runde Kuppe mit Licht- und Schattenseite, ein paar Bäumen */
 function Huegel() {
   return (
-    <svg viewBox="0 0 140 96" aria-hidden="true">
-      <ellipse cx="70" cy="92" rx="60" ry="5" fill="#000" opacity=".1" />
-      <path d="M10 92 C24 60 50 44 70 44 C92 44 116 60 130 92Z" fill="var(--k-huegel)" />
-      <path d="M70 44 C92 44 116 60 130 92 L84 92 C90 72 84 54 70 44Z" fill="var(--k-wald)" />
-      <circle cx="46" cy="66" r="7" fill="var(--k-wald)" />
-      <circle cx="58" cy="58" r="5" fill="var(--k-wald)" />
+    <svg viewBox="0 0 200 130" aria-hidden="true">
+      <ellipse cx="100" cy="124" rx="86" ry="5" fill="#000" opacity=".1" />
+      <path d="M16 122C34 70 70 52 100 52C130 52 166 70 184 122Z" fill="var(--k-huegel)" />
+      <path d="M100 52C130 52 166 70 184 122L118 122C124 96 118 70 100 52Z" fill="var(--k-huegel-schatten)" />
+      <path d="M46 80C60 64 78 57 96 56C80 62 64 72 52 86Z" fill="var(--k-berg-grat)" />
+      <Baeume von={22} bis={178} unten={124} schritt={10} saat={5} />
+      <Baeume von={70} bis={110} unten={84} schritt={12} saat={7} />
     </svg>
   )
 }
@@ -702,17 +891,34 @@ function Palme({ spiegeln }: { spiegeln: boolean }) {
   )
 }
 
-/** Dicke, weiche Wolke mit flacher Unterseite */
-function Wolke({ variante }: { variante: number }) {
-  const formen = [
-    'M8 60 C2 60 0 50 8 46 C6 34 20 28 28 34 C32 18 54 14 62 28 C70 20 86 24 86 38 C96 36 102 48 96 54 C100 60 96 62 90 62Z',
-    'M6 60 C0 58 2 48 10 48 C10 38 22 34 30 40 C36 26 52 26 56 38 C64 32 74 36 74 46 C82 44 88 52 82 60Z',
-    'M10 60 C2 58 4 46 14 46 C14 30 34 22 46 32 C52 14 78 16 82 32 C94 28 104 42 98 50 C106 54 102 62 94 62Z',
-  ]
+// Wolken als fertige Bilder: der Browser zeichnet jede Form nur einmal, statt hunderte Kugeln pro Bild
+const WOLKENFARBEN = { wolke: '#f3f9fd', licht: '#ffffff', schatten: '#d2e6f3', tief: '#b5d3e8' }
+const WOLKENBILDER = WOLKENFORMEN.map((kugeln) => {
+  const f = WOLKENFARBEN
+  const k = (dx: number, dy: number, m: number, farbe: string) =>
+    kugeln
+      .map(([x, y, r]) => `<circle cx="${x + dx * r}" cy="${y + dy * r}" r="${r * m}" fill="${farbe}"/>`)
+      .join('')
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" width="240" height="144">` +
+    `<ellipse cx="60" cy="63" rx="54" ry="6" fill="${f.tief}"/>` +
+    kugeln
+      .map(([x, y, r]) => `<circle cx="${x + 2}" cy="${y + 4}" r="${r}" fill="${f.schatten}"/>`)
+      .join('') +
+    k(0, 0, 1, f.wolke) +
+    k(-0.2, -0.24, 0.6, f.licht) +
+    `<rect x="6" y="57" width="108" height="7" rx="3.5" fill="${f.schatten}"/></svg>`
+  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+})
+
+/** Bauschige Wolke (fertiges Bild) */
+function Wolke({ form, spiegeln }: { form: number; spiegeln: boolean }) {
   return (
-    <svg viewBox="0 0 104 64" aria-hidden="true">
-      <path d={formen[variante]} fill="var(--k-wolke)" />
-      <path d="M4 54 C30 50 70 50 100 54 L98 62 L6 62Z" fill="var(--k-wolke-schatten)" opacity=".9" />
-    </svg>
+    <img
+      src={WOLKENBILDER[form]}
+      alt=""
+      draggable={false}
+      style={spiegeln ? { transform: 'scaleX(-1)' } : undefined}
+    />
   )
 }

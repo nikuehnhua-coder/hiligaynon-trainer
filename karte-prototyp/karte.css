@@ -431,3 +431,17 @@ body,
     rgba(255, 255, 255, 0)
   );
 }
+
+/* Büsche: aufrecht wie Palmen und Wahrzeichen */
+.busch {
+  pointer-events: none;
+}
+.ebene:not(.mittel) .busch {
+  display: none;
+}
+.busch img {
+  position: absolute;
+  bottom: calc(-4px * var(--g, 1));
+  left: calc(-20px * var(--g, 1));
+  width: calc(40px * var(--g, 1));
+}

@@ -1,8 +1,12 @@
 import json,sys,math,collections,heapq
 d=json.load(open(sys.argv[1]))
+import os
+if len(sys.argv)>3:
+  ids={e['id'] for e in d['elements']}
+  d['elements']+=[e for e in json.load(open(sys.argv[3]))['elements'] if e['id'] not in ids]
 LON0,LAT1=121.85,11.25; C=math.cos(math.radians(10.8)); K=1000
 def P(lon,lat): return ((lon-LON0)*C*K,(LAT1-lat)*K)
-GX0,GY0,GX1,GY1=147,80,953,830
+GX0,GY0,GX1,GY1=-60,20,1020,1000
 ORTE={'Lapuz':(718.4,546.1),'La Paz':(715.1,530.0),'City Proper':(702.0,554.8),'Molo':(687.6,550.0),'Arevalo':(649.9,564.2),'Mandurriao':(671.2,533.3),'Jaro':(694.5,526.0),
 'Pavia':(679.4,475.0),'Santa Barbara':(672.3,426.9),'Passi':(766.2,150.0),'Janiuay':(638.5,300.0),'Cabatuan':(618.8,370.0),'Oton':(612.6,556.9),'Tigbauan':(518.3,575.3),'Guimbal':(461.7,580.0),
 'Miag-ao':(378.4,605.8),'San Joaquin':(225.9,650.0),'Jordan':(724.7,654.0),'Nueva Valencia':(677.8,724.0),'Buenavista':(783.9,553.0)}
@@ -71,12 +75,16 @@ for o,o2s in [(a,[b]) for a,b in PFAD]:
     while v!=halt[o]: u,i=vor[v]; gebraucht.add(i); v=u
 # Zwei Hauptstraßen laufen sichtbar weiter in die Wolken: Küstenstraße Richtung Osten (nach Banate) und nördlich von Passi
 def weg(von,ziel_p):
-  _,n=naechster(ziel_p,{'trunk','primary'})
+  _,n=naechster(ziel_p,{'trunk','primary','secondary','tertiary'} if ziel_p[0]<150 else {'trunk','primary'})
   dist,vor=dijkstra(von); v=n
   if v not in dist: print('kein Weg',ziel_p,file=sys.stderr); return
   while v!=von: u,i=vor[v]; gebraucht.add(i); v=u
 weg(halt['Lapuz'],P(122.79,11.0))
 weg(halt['Passi'],P(122.66,11.19))
+# Küstenstraße im Westen: um die Südwestspitze (Anini-y) und nach Norden Richtung San Jose (Antique)
+_,anini=naechster(P(121.926,10.433),{'trunk','primary','secondary','tertiary'})
+weg(halt['San Joaquin'],P(121.926,10.433))
+weg(anini,P(121.94,10.744))
 # Gezeichnet: Hauptstraßen (trunk/primary/secondary) im Gebiet + alle gebrauchten Kanten; tertiary nur wenn gebraucht
 def rdp(pts,eps):
   if len(pts)<3: return pts

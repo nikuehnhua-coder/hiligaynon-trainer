@@ -362,6 +362,7 @@ export function Karte() {
         zeichneRef.current()
       }, 140)
     e.classList.toggle('nah', k.s > 4)
+    e.classList.toggle('mittel', k.s > 1.7)
     e.classList.toggle('fern', k.s < 0.75)
   }, [minZoom])
   zeichneRef.current = zeichne
@@ -629,6 +630,11 @@ export function Karte() {
                     strokeLinecap="round"
                   />
                 </pattern>
+                <radialGradient id="nebelfleck">
+                  <stop offset="0" stopColor="#fff" stopOpacity="0.9" />
+                  <stop offset="0.45" stopColor="#fff" stopOpacity="0.45" />
+                  <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                </radialGradient>
                 {/* Pflanzreihen auf den Feldern */}
                 <pattern id="reihen" width="3" height="3" patternUnits="userSpaceOnUse">
                   <path d="M0 1.5H3" stroke="var(--k-feld-reihe)" strokeWidth="0.7" />
@@ -768,13 +774,6 @@ export function Karte() {
                   </g>
                 </g>
               ))}
-              {BAEUME.map(([x, y, r], i) => (
-                <g key={`bm${i}`}>
-                  <circle cx={x + r * 0.35} cy={y + r * 0.45} r={r} fill="var(--k-wald-schatten)" />
-                  <circle cx={x} cy={y} r={r} fill={i % 4 ? 'var(--k-wald)' : 'var(--k-huegel)'} />
-                  <circle cx={x - r * 0.3} cy={y - r * 0.32} r={r * 0.38} fill="var(--k-wald-licht)" />
-                </g>
-              ))}
               {/* Häuschen von oben: Dach mit First, Schatten */}
               {HAEUSER.map(([x, y, f], i) => (
                 <g key={`h${i}`} transform={`rotate(${((i * 37) % 30) - 15} ${x} ${y})`}>
@@ -830,6 +829,18 @@ export function Karte() {
                   opacity={0.7}
                 />
               </g>
+              {/* Ruhende Nebelflecken direkt im Boden (kosten beim Bewegen nichts) */}
+              {SCHWADEN.filter((w) => !w[4]).map(([x, y, b, d], i) => (
+                <ellipse
+                  key={`sf${i}`}
+                  cx={x}
+                  cy={y}
+                  rx={b / 2}
+                  ry={b * 0.3}
+                  fill="url(#nebelfleck)"
+                  opacity={d}
+                />
+              ))}
               {/* Bodennebel: viele feine Schichten ergeben einen weichen Verlauf zum Wolkenrand */}
               <g fill="none" stroke="var(--k-wolke)" strokeLinejoin="round">
                 {[150, 126, 106, 88, 72, 58, 46, 35, 25, 16, 8].map((w) => (
@@ -847,10 +858,10 @@ export function Karte() {
               </g>
             </svg>
 
-            {SCHWADEN.map(([x, y, b, d, treibt], i) => (
+            {SCHWADEN.filter((w) => w[4]).map(([x, y, b, d], i) => (
               <div
                 key={`sw${i}`}
-                className={`schwade ${treibt ? 'treibt' : ''}`}
+                className="schwade treibt"
                 style={
                   {
                     ...ort(x, y),
@@ -884,6 +895,16 @@ export function Karte() {
                 style={{ ...ort(x, y), '--g': g } as React.CSSProperties}
               >
                 {art === 3 ? <Huegel /> : <Berg variante={art} />}
+              </div>
+            ))}
+
+            {BAEUME.filter((_, i) => i % 5 !== 4).map(([x, y, r], i) => (
+              <div
+                key={`bu${i}`}
+                className="aufrecht busch"
+                style={{ ...ort(x, y), '--g': r / 3.2 } as React.CSSProperties}
+              >
+                <img src={BUSCHBILDER[(i * 7) % 4]} alt="" draggable={false} />
               </div>
             ))}
 
@@ -1320,6 +1341,20 @@ const WOLKENBILDER = WOLKENFORMEN.map((kugeln) => {
     `<rect x="6" y="57" width="108" height="7" rx="3.5" fill="${f.schatten}"/></svg>`
   return 'data:image/svg+xml,' + encodeURIComponent(svg)
 })
+
+// Büsche als fertige Bilder (Entwurf II: wolkig mit Kontur, Entwurf III: tropisch gemischt)
+const BUSCHBILDER = [
+  `<g transform="translate(50 34)"><ellipse cx="4" cy="20" rx="40" ry="5" fill="#5aa83f"/><path d="M-36 12C-44 -4 -30 -18 -16 -12C-14 -28 10 -30 16 -16C28 -24 44 -12 38 2C46 10 38 22 28 18H-30C-38 20 -40 16 -36 12Z" fill="#2f8a43"/><path d="M-34 8C-40 -6 -28 -16 -16 -10C-14 -24 8 -26 14 -14C26 -20 40 -10 34 2C40 8 34 16 26 14H-28C-34 14 -36 12 -34 8Z" fill="#46b34f"/><path d="M-20 -6C-16 -16 -4 -18 4 -12" fill="none" stroke="#8fe07a" stroke-width="3" stroke-linecap="round"/><path d="M18 -8C24 -12 30 -8 30 -2" fill="none" stroke="#8fe07a" stroke-width="2.5" stroke-linecap="round"/></g>`,
+  `<g transform="translate(50 44)"><ellipse cx="0" cy="11" rx="22" ry="4" fill="#5aa83f"/><path d="M-16 8C-22 -2 -12 -12 -2 -8C2 -16 16 -14 16 -4C22 0 18 10 12 10H-12Z" fill="#2f8a43"/><path d="M-14 6C-18 -2 -10 -9 -2 -6C2 -12 14 -10 14 -2C18 2 14 8 10 8H-10Z" fill="#46b34f"/><path d="M-8 -3C-6 -7 -1 -8 2 -6" fill="none" stroke="#8fe07a" stroke-width="2" stroke-linecap="round"/></g>`,
+  `<g transform="translate(50 44)"><ellipse cx="0" cy="11" rx="30" ry="4" fill="#5aa83f"/><g fill="#2f9e4a"><path d="M0 10C-6 -6 -24 -14 -36 -10C-24 -6 -12 2 0 10Z"/><path d="M0 10C4 -8 20 -18 34 -16C22 -10 10 0 0 10Z"/><path d="M0 10C-2 -10 2 -26 10 -34C8 -20 6 -4 0 10Z"/></g><g fill="#5cc95a"><path d="M0 10C-10 -2 -26 -4 -34 2C-22 0 -10 4 0 10Z"/><path d="M0 10C10 -2 26 -2 34 4C22 2 10 4 0 10Z"/></g><circle cx="-14" cy="6" r="3" fill="#ef6f8f"/><circle cx="16" cy="4" r="3" fill="#f6c343"/><circle cx="4" cy="-4" r="2.5" fill="#ef6f8f"/></g>`,
+  `<g transform="translate(50 46)"><ellipse cx="4" cy="9" rx="20" ry="3.5" fill="#5aa83f"/><circle r="10" fill="#3fa44a"/><circle cx="10" cy="4" r="7" fill="#46b34f"/><path d="M-6 -4C-4 -8 0 -9 3 -8" fill="none" stroke="#8fe07a" stroke-width="2" stroke-linecap="round"/><circle cx="-3" cy="-1" r="2.5" fill="#f6c343"/><circle cx="8" cy="1" r="2" fill="#ef6f8f"/></g>`,
+].map(
+  (inhalt) =>
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" width="200" height="120">${inhalt}</svg>`,
+    ),
+)
 
 /** Bauschige Wolke (fertiges Bild) */
 function Wolke({ form, spiegeln }: { form: number; spiegeln: boolean }) {

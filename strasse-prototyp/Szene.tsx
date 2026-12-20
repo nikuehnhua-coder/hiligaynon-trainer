@@ -31,6 +31,7 @@ import {
   weich,
 } from './figuren'
 import {
+  Bambus,
   Banane,
   Basketball,
   Essensstand,
@@ -39,12 +40,19 @@ import {
   Hund,
   Kapilya,
   Mall,
+  Muelltonne,
+  Hydrant,
+  Reisfeld,
   Sitzbank,
+  Verkehrsschild,
+  type SchildArt,
   TricycleWarte,
   Waesche,
   Zaun,
 } from './gebaeude'
 import {
+  Namensliste,
+  entdoppeln,
   fuelle,
   hinterreihe,
   type Bau,
@@ -65,7 +73,7 @@ const BODEN_MITTE = -114 // hier stehen Wahrzeichen und Deko (erhöht hinter der
 const HORIZONT = -156
 const JEEP_Y = (FAHRBAHN + MAUER) / 2 + 9
 
-const MIN_HOEHE = 380 // so viel muss über dem Wasserstreifen mindestens sichtbar sein
+const MIN_HOEHE = 420 // so viel muss über dem Wasserstreifen mindestens sichtbar sein
 
 // Aufstellung um jeden Halt (relativ zu seinem x)
 const HALT_DX = -146 // Wartehäuschen
@@ -368,7 +376,20 @@ function Hinterhaeuser({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[
     <Ebene welt={welt} faktor={f} name="hinterhaeuser" anmelden={anmelden}>
       <rect x={von} y={HORIZONT} width={bis - von} height={GEHWEG - HORIZONT + 2} fill="#b7dba3" />
       {reihe.map((h, i) =>
-        h.baum ? (
+        h.baum && h.palme ? (
+          <g key={i} fill="#9fcf8c" stroke="#9fcf8c">
+            <path
+              d={`M${h.x} ${REIHE_HINTEN}Q${h.x + 2} ${REIHE_HINTEN - h.baum * 1.5} ${h.x + 4} ${REIHE_HINTEN - h.baum * 3}`}
+              strokeWidth="2"
+              fill="none"
+            />
+            <path
+              d={`M${h.x + 4} ${REIHE_HINTEN - h.baum * 3}q-12 -4 -18 4q9 -7 18 -1q-7 -9 1 -14q2 7 -1 14q10 -8 18 -1q-10 -3 -18 -1z`}
+              strokeWidth="1"
+              strokeLinejoin="round"
+            />
+          </g>
+        ) : h.baum ? (
           <g key={i}>
             <rect
               x={h.x - 1.5}
@@ -405,7 +426,7 @@ function Hinterhaeuser({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[
 /* ---------------- 5. Häuserzeile an der Straße mit Wahrzeichen ---------------- */
 
 // Platz zwischen Wahrzeichen und den Nachbarhäusern
-const PLAZA_RAND: Record<Zone, number> = { stadt: 6, vorort: 18, land: 28 }
+const PLAZA_RAND: Record<Zone, number> = { stadt: 6, vorort: 16, provinz: 26 }
 
 /** Inhalt einer Baulücke: kleiner Platz, Garten, Basketballkorb, Wiese … */
 function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: number }) {
@@ -430,7 +451,7 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
       {inhalt === 'platz' && (
         <g>
           <g transform="translate(0 -6)">
-            <Laubbaum h={Math.min(104, b * 1.3)} b={Math.min(80, b * 0.95)} />
+            <Laubbaum h={Math.min(140, b * 1.7)} b={Math.min(96, b * 1.1)} />
           </g>
           <Sitzbank x={b * 0.18} leute={1 + (saat % 2)} saat={saat} />
           <g transform={`translate(${-b / 2 + 6} 0)`}>
@@ -441,7 +462,7 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
       {inhalt === 'mango' && (
         <g>
           <g transform="translate(0 -8)">
-            <Mangobaum h={Math.min(84, b * 1.2)} />
+            <Mangobaum h={Math.min(124, b * 1.6)} />
           </g>
           {b > 46 && <Zaun b={b - 4} tor={saat % 2 === 0} />}
         </g>
@@ -449,7 +470,7 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
       {inhalt === 'garten' && (
         <g>
           <g transform={`translate(${-b * 0.22} -10)`}>
-            <Banane h={52} />
+            <Banane h={60} />
           </g>
           <g transform={`translate(${b * 0.2} -8)`}>
             <Busch b={30} bluete />
@@ -473,7 +494,7 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
         <g>
           {[-0.28, 0.05, 0.3].map((k, i) => (
             <g key={k} transform={`translate(${b * k} ${-6 - i * 3})`}>
-              <Banane h={44 + ((saat + i) % 3) * 8} />
+              <Banane h={52 + ((saat + i) % 3) * 8} />
             </g>
           ))}
           <g transform="translate(0 0)">
@@ -489,7 +510,7 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
             </g>
           ) : (
             <g transform="translate(0 -8)">
-              <Palme h={96} neig={6} />
+              <Palme h={150} neig={6} />
             </g>
           )}
           <g transform={`translate(${-b * 0.36} 0)`}>
@@ -500,13 +521,36 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
           </g>
         </g>
       )}
+      {inhalt === 'reis' && (
+        <g>
+          <Reisfeld b={b} tiefe={GEHWEG - REIHE_HINTEN + 2} bauer={saat % 2 === 0} reif={saat % 3 === 0} />
+          {b > 90 && saat % 2 === 1 && (
+            <g transform={`translate(${b * 0.2} -10)`}>
+              <Carabao b={42} />
+            </g>
+          )}
+          <g transform={`translate(${-b / 2 + 8} -24)`}>
+            <Palme h={150} neig={-6} />
+          </g>
+        </g>
+      )}
+      {inhalt === 'bambus' && (
+        <g>
+          <g transform="translate(0 -12)">
+            <Bambus h={150 + (saat % 3) * 20} b={Math.min(70, b * 0.8)} saat={saat} />
+          </g>
+          <g transform={`translate(${b * 0.3} 0)`}>
+            <Grasbuesche b={12} />
+          </g>
+        </g>
+      )}
       {inhalt === 'palmen' && (
         <g>
           <g transform={`translate(${-b * 0.2} -10)`}>
-            <Palme h={118} neig={8} />
+            <Palme h={178} neig={8} />
           </g>
           <g transform={`translate(${b * 0.22} -4)`}>
-            <Palme h={92} neig={-7} />
+            <Palme h={146} neig={-7} />
           </g>
         </g>
       )}
@@ -542,23 +586,47 @@ function plazas(welt: Welt, halte: HaltInfo[]) {
   })
 }
 
-function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
-  const { von, bis } = bereich(welt, FAKTOR.mitte)
-  const kanten = plazas(welt, halte)
+/** Die vordere Häuserzeile, von rechts nach links (so liegt jede Seitenwand über dem rechten Nachbarn). */
+function strassenzeile(
+  welt: Welt,
+  halte: HaltInfo[],
+  von: number,
+  bis: number,
+  kanten = plazas(welt, halte),
+) {
   const seite = (h: HaltInfo, s: 'links' | 'rechts'): Seite => ({
     zone: h.szene.zone,
     wuensche: h.szene[s] ?? [],
   })
   const n = halte.length
-  const zeile: Platz[] = [
-    ...fuelle(von, kanten[0].l, null, seite(halte[0], 'links'), 1),
-    ...halte
-      .slice(0, -1)
-      .flatMap((h, i) =>
-        fuelle(kanten[i].r, kanten[i + 1].l, seite(h, 'rechts'), seite(halte[i + 1], 'links'), 10 + i),
-      ),
-    ...fuelle(kanten[n - 1].r, bis, seite(halte[n - 1], 'rechts'), null, 99),
-  ].sort((a, b) => b.x - a.x) // von rechts nach links, damit jede Seitenwand über dem rechten Nachbarn liegt
+  const namen = new Namensliste()
+  const saat = (i: number) => halte[i].szene.saat
+  const zeile: Platz[] = entdoppeln(
+    [
+      ...fuelle(von, kanten[0].l, null, seite(halte[0], 'links'), saat(0) * 3 + 1, namen),
+      ...halte
+        .slice(0, -1)
+        .flatMap((h, i) =>
+          fuelle(
+            kanten[i].r,
+            kanten[i + 1].l,
+            seite(h, 'rechts'),
+            seite(halte[i + 1], 'links'),
+            saat(i) * 5 + saat(i + 1),
+            namen,
+          ),
+        ),
+      ...fuelle(kanten[n - 1].r, bis, seite(halte[n - 1], 'rechts'), null, saat(n - 1) * 3 + 2, namen),
+    ].sort((a, b) => a.x - b.x),
+    saat(0),
+  ).reverse() // von rechts nach links zeichnen, damit jede Seitenwand über dem rechten Nachbarn liegt
+  return zeile
+}
+
+function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
+  const { von, bis } = bereich(welt, FAKTOR.mitte)
+  const kanten = plazas(welt, halte)
+  const zeile = strassenzeile(welt, halte, von, bis, kanten)
   return (
     <Ebene welt={welt} faktor={FAKTOR.mitte} name="mitte" anmelden={anmelden}>
       {kanten.map(
@@ -571,7 +639,7 @@ function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmel
                 y={BODEN_MITTE}
                 width={k.r - k.l}
                 height={GEHWEG - BODEN_MITTE + 1}
-                fill="#e9dfc9"
+                fill={halte[i].szene.zone === 'provinz' ? '#a3d07f' : '#e9dfc9'}
               />
               <path
                 d={Array.from(
@@ -582,16 +650,20 @@ function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmel
                 strokeWidth="0.8"
               />
               <g transform={`translate(${k.x0 + WAHRZEICHEN_DX} ${BODEN_MITTE})`}>{weich(k.w.bild)}</g>
-              <g transform={`translate(0 ${BODEN_MITTE + 16})`}>
-                <g transform={`translate(${(k.l + k.r) / 2} 0)`}>
-                  {weich(<Balustrade b={k.r - k.l - 14} />)}
+              {halte[i].szene.zone !== 'provinz' && (
+                <g>
+                  <g transform={`translate(0 ${BODEN_MITTE + 16})`}>
+                    <g transform={`translate(${(k.l + k.r) / 2} 0)`}>
+                      {weich(<Balustrade b={k.r - k.l - 14} />)}
+                    </g>
+                  </g>
+                  {[k.l + 4, k.r - 4].map((x) => (
+                    <g key={x} transform={`translate(${x} ${GEHWEG - 1})`}>
+                      {weich(<Laterne h={58} />)}
+                    </g>
+                  ))}
                 </g>
-              </g>
-              {[k.l + 4, k.r - 4].map((x) => (
-                <g key={x} transform={`translate(${x} ${GEHWEG - 1})`}>
-                  {weich(<Laterne h={50} />)}
-                </g>
-              ))}
+              )}
             </g>
           ),
       )}
@@ -630,6 +702,14 @@ function Strasse({
     const x0 = xHalt(welt, i) + WAHRZEICHEN_DX
     return [x0 + (w?.links ?? -40) - 30, x0 + (w?.rechts ?? 40) + 30]
   })
+  // Auch vor der Mall keine Masten, damit ihr Name lesbar bleibt
+  for (const p of strassenzeile(
+    welt,
+    halte,
+    bereich(welt, FAKTOR.mitte).von,
+    bereich(welt, FAKTOR.mitte).bis,
+  ))
+    if (p.bau.art === 'mall') frei.push([p.x - p.bau.b / 2 - 10, p.x + p.bau.b / 2 + 10])
   const imWeg = (a: number, b: number) => frei.some(([l, r]) => a < r && b > l)
   const masten: number[] = []
   for (let x = Math.floor(von / 150) * 150 + 40; x < bis; x += 150) {
@@ -637,7 +717,7 @@ function Strasse({
     const m = nahe === undefined ? x : nahe - 64
     if (!imWeg(m - 16, m + 16)) masten.push(m)
   }
-  const mastH = 128
+  const mastH = 150
   const leitungen = masten.slice(1).flatMap((x, i) => {
     const a = masten[i]
     if (x - a > 320 || imWeg(a, x)) return []
@@ -758,9 +838,11 @@ function Strasse({
       ))}
 
       {/* Anfang der Linie */}
-      <g transform={`translate(${start} ${GEHWEG + 4})`}>
-        {weich(<Haltestelle ort="Start" zustand="fertig" start />)}
-      </g>
+      {halte[0].nummer === 1 && (
+        <g transform={`translate(${start} ${GEHWEG + 4})`}>
+          {weich(<Haltestelle ort="Start" zustand="fertig" start />)}
+        </g>
+      )}
 
       {halte.map((h, i) => (
         <g key={h.einheit.id}>
@@ -789,8 +871,173 @@ function Strasse({
 
 /* ---------------- 7. Strand und Meer ---------------- */
 
-function Strand({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
+/** Abschnitte der vorderen Ebene: an Küstenhalten Strand und Meer, sonst Straßenrand. */
+function abschnitte(welt: Welt, halte: HaltInfo[], f: number, von: number, bis: number) {
+  const laeufe: { von: number; bis: number; kueste: boolean; halt: HaltInfo; x0: number }[] = []
+  halte.forEach((h, i) => {
+    const a = i === 0 ? von : (xHalt(welt, i) - welt.abstand / 2) * f
+    const e = i === halte.length - 1 ? bis : (xHalt(welt, i) + welt.abstand / 2) * f
+    laeufe.push({ von: a, bis: e, kueste: h.szene.kueste, halt: h, x0: xHalt(welt, i) * f })
+  })
+  return laeufe
+}
+
+/** Straßenrand vorn, wo kein Meer ist: Rinne, Bürgersteig, Grasstreifen, Mäuerchen oder Zaun, Schilder. */
+function Strassenrand({
+  von,
+  bis,
+  unten,
+  halt,
+  x0,
+}: {
+  von: number
+  bis: number
+  unten: number
+  halt: HaltInfo
+  x0: number
+}) {
+  const provinz = halt.szene.zone === 'provinz'
+  const saat = halt.szene.saat
+  const fugen = []
+  for (let x = Math.floor(von / 26) * 26; x < bis; x += 26) fugen.push(x)
+  const gitter = []
+  for (let x = Math.floor(von / 90) * 90 + 30; x < bis; x += 90) gitter.push(x)
+  const halme = []
+  for (let i = Math.floor(von / 17); i * 17 < bis; i++)
+    halme.push({ x: i * 17 + zufall(i * 1.3 + saat) * 10, y: 8 + zufall(i * 2.9) * 12, l: 6 + zufall(i) * 8 })
+  const art = provinz ? 'bambus' : saat % 3 === 0 ? 'zaun' : 'mauer'
+  const wandY = 24
+  const pfosten = []
+  for (let x = Math.floor(von / 34) * 34; x < bis; x += 34) pfosten.push(x)
+  const schilder: SchildArt[] =
+    halt.ort === 'Eskwelahan'
+      ? ['schule', 'fussgaenger']
+      : halt.szene.zone === 'stadt'
+        ? (['laden', 'parken', 'fussgaenger'] as SchildArt[]).filter((_, k) => k !== saat % 3)
+        : halt.szene.zone === 'vorort'
+          ? ['langsam', 'fussgaenger']
+          : ['langsam']
+  return (
+    <g>
+      {provinz ? (
+        <g>
+          {/* Graben mit Gras und ein Bankett aus Erde */}
+          <rect x={von} y={SAND} width={bis - von} height="6" fill="#8fbf6a" />
+          <rect x={von} y={SAND + 5} width={bis - von} height="18" fill="#dcc79f" />
+          <path d={`M${von} ${SAND + 5}H${bis}`} stroke="#c9b285" strokeWidth="1.4" />
+        </g>
+      ) : (
+        <g>
+          {/* Abflussrinne mit Gittern */}
+          <rect x={von} y={SAND} width={bis - von} height="5" fill="#aaa497" />
+          <rect x={von} y={SAND + 1.6} width={bis - von} height="2" fill="#6c685f" />
+          {gitter.map((x) => (
+            <g key={x}>
+              <rect x={x} y={SAND + 0.6} width="12" height="4" rx="0.6" fill="#57544c" />
+              <path
+                d={`M${x + 2.4} ${SAND + 1}v3.2M${x + 4.8} ${SAND + 1}v3.2M${x + 7.2} ${SAND + 1}v3.2M${x + 9.6} ${SAND + 1}v3.2`}
+                stroke="#8f8b80"
+                strokeWidth="0.6"
+              />
+            </g>
+          ))}
+          {/* Bürgersteig */}
+          <rect x={von} y={SAND + 5} width={bis - von} height="18" fill="#e8dfcb" />
+          <rect x={von} y={SAND + 5} width={bis - von} height="1.6" fill="#f4eddd" />
+          {fugen.map((x) => (
+            <path key={x} d={`M${x} ${SAND + 6.6}l-3 16`} stroke="#d6ccb5" strokeWidth="0.9" />
+          ))}
+          <rect x={von} y={SAND + 22} width={bis - von} height="3" fill="#cfc4ad" />
+        </g>
+      )}
+      {/* Grasstreifen */}
+      <rect x={von} y={SAND + 24} width={bis - von} height={unten - SAND} fill="#a3d07f" />
+      {halme.map((h, i) => (
+        <path
+          key={i}
+          d={`M${h.x} ${h.y}q${h.l / 2} -3 ${h.l} -1`}
+          stroke={i % 3 ? '#8cc06a' : '#b9de92'}
+          strokeWidth="2"
+          strokeLinecap="round"
+          fill="none"
+        />
+      ))}
+      {/* Mäuerchen, Maschendraht- oder Bambuszaun */}
+      {art === 'mauer' && (
+        <g>
+          <rect x={von} y={wandY - 12} width={bis - von} height="12" fill="#efe6d4" />
+          <rect x={von} y={wandY - 14} width={bis - von} height="3" fill="#d8ccb2" />
+          {pfosten.map((x) => (
+            <rect
+              key={x}
+              x={x - 2}
+              y={wandY - 16}
+              width="4"
+              height="16"
+              fill={halt.szene.zone === 'stadt' ? '#cfe5dc' : '#f1dfa6'}
+            />
+          ))}
+        </g>
+      )}
+      {art === 'zaun' && (
+        <g>
+          <rect x={von} y={wandY - 4} width={bis - von} height="4" fill="#d8ccb2" />
+          <path
+            d={Array.from(
+              { length: Math.ceil((bis - von) / 5) },
+              (_, k) => `M${von + k * 5} ${wandY - 4}l5 -10M${von + k * 5 + 5} ${wandY - 4}l-5 -10`,
+            ).join('')}
+            stroke="#9aa39f"
+            strokeWidth="0.6"
+          />
+          {pfosten.map((x) => (
+            <rect key={x} x={x - 1} y={wandY - 16} width="2" height="16" fill="#8f978f" />
+          ))}
+          <path d={`M${von} ${wandY - 14}H${bis}`} stroke="#8f978f" strokeWidth="1" />
+        </g>
+      )}
+      {art === 'bambus' && (
+        <g>
+          {pfosten.map((x) => (
+            <rect key={x} x={x - 1.4} y={wandY - 16} width="2.8" height="16" fill="#b99a5e" />
+          ))}
+          <path
+            d={`M${von} ${wandY - 12}H${bis}M${von} ${wandY - 6}H${bis}`}
+            stroke="#c9ad6e"
+            strokeWidth="2"
+          />
+          {halme
+            .filter((_, k) => k % 2 === 0)
+            .map((h, i) => (
+              <g key={i} transform={`translate(${h.x} ${wandY + 2})`}>
+                <Grasbuesche b={12} f="#86b85a" s="#6a9e47" />
+              </g>
+            ))}
+        </g>
+      )}
+      {/* Schilder, Hydrant, Mülltonne: links und rechts vom geparkten Jeepney */}
+      {schilder.slice(0, 2).map((a, k) => (
+        <g key={a} transform={`translate(${x0 + (k === 0 ? -150 : 168)} ${SAND + 20})`}>
+          {weich(<Verkehrsschild art={a} />)}
+        </g>
+      ))}
+      {!provinz && (
+        <g>
+          <g transform={`translate(${x0 - 108} ${SAND + 20})`}>{weich(<Hydrant />)}</g>
+          <g transform={`translate(${x0 + 140} ${SAND + 20})`}>{weich(<Muelltonne />)}</g>
+        </g>
+      )}
+    </g>
+  )
+}
+
+function Strand({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
   const { von, bis } = bereich(welt, FAKTOR.strand)
+  const laeufe = abschnitte(welt, halte, FAKTOR.strand, von, bis)
+  const grenzen = laeufe
+    .slice(1)
+    .filter((l, i) => l.kueste !== laeufe[i].kueste)
+    .map((l) => l.von)
   const kleinkram = []
   for (let i = Math.floor(von / 19); i * 19 < bis; i++) {
     const z = zufall(i * 1.7)
@@ -841,90 +1088,111 @@ function Strand({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
           <stop offset="0.25" stopColor="#f1d9a0" />
           <stop offset="1" stopColor="#e8c785" />
         </linearGradient>
+        <clipPath id="clip-kueste">
+          {laeufe
+            .filter((l) => l.kueste)
+            .map((l, i) => (
+              <rect key={i} x={l.von} y={SAND - 2} width={l.bis - l.von} height={welt.unten - SAND + 30} />
+            ))}
+        </clipPath>
       </defs>
-      <rect x={von} y={SAND} width={bis - von} height={-SAND + 1} fill="url(#sand)" />
-      <rect x={von} y="-5" width={bis - von} height="6" fill="#d9b677" />
-      {gras.map((g, i) => (
-        <g key={i} transform={`translate(${g.x} ${SAND + 4})`}>
-          {weich(<Grasbuesche b={g.b} f="#86b85a" s="#6a9e47" />)}
+      {laeufe
+        .filter((l) => !l.kueste)
+        .map((l, i) => (
+          <Strassenrand key={i} von={l.von} bis={l.bis} unten={welt.unten + 10} halt={l.halt} x0={l.x0} />
+        ))}
+      <g clipPath="url(#clip-kueste)">
+        <rect x={von} y={SAND} width={bis - von} height={-SAND + 1} fill="url(#sand)" />
+        <rect x={von} y="-5" width={bis - von} height="6" fill="#d9b677" />
+        {gras.map((g, i) => (
+          <g key={i} transform={`translate(${g.x} ${SAND + 4})`}>
+            {weich(<Grasbuesche b={g.b} f="#86b85a" s="#6a9e47" />)}
+          </g>
+        ))}
+        {kleinkram.map((s, i) =>
+          s.art === 0 ? (
+            <g key={i} transform={`translate(${s.x} ${s.y + 3})`}>
+              {weich(<Fels b={11} />)}
+            </g>
+          ) : s.art === 1 ? (
+            <g key={i}>
+              <path d={`M${s.x - 3} ${s.y + 1.5}a3 3 0 0 1 6 0z`} fill="#f6e6d6" />
+              <path
+                d={`M${s.x} ${s.y + 1.5}v-2.6M${s.x - 1.6} ${s.y + 1.5}l-0.8-2M${s.x + 1.6} ${s.y + 1.5}l0.8-2`}
+                stroke="#dcbca8"
+                strokeWidth="0.6"
+              />
+            </g>
+          ) : s.art === 2 ? (
+            <path
+              key={i}
+              d={`M${s.x} ${s.y - 3}l1 2.4 2.6.2-2 1.7.7 2.6-2.3-1.4-2.3 1.4.7-2.6-2-1.7 2.6-.2z`}
+              fill="#e79a6c"
+            />
+          ) : s.art === 3 ? (
+            <path
+              key={i}
+              d={`M${s.x - 7} ${s.y}q7 -3 14 0`}
+              stroke="#b08a63"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              fill="none"
+            />
+          ) : (
+            <ellipse key={i} cx={s.x} cy={s.y} rx="2.2" ry="1.3" fill="#cfb38a" />
+          ),
+        )}
+        <rect x={von} y="0" width={bis - von} height={welt.unten + 10} fill="url(#meer)" />
+        {/* helle Streifen im flachen Wasser */}
+        {kaemme
+          .filter((_, i) => i % 3 === 0)
+          .map((k, i) => (
+            <path
+              key={`s${i}`}
+              d={`M${k.x - 20} ${k.y + 4}h${k.b * 2.2}`}
+              stroke="#7fd6cb"
+              strokeWidth="3"
+              strokeLinecap="round"
+              opacity="0.45"
+            />
+          ))}
+        <path
+          d={`M${schaum[0]} 4${schaum.map(() => `q4 -5 8 0q4 4 8 0`).join('')}V-1H${schaum[0]}z`}
+          fill="#f2faf4"
+        />
+        {kaemme.map((k, i) => (
+          <path
+            key={i}
+            d={`M${k.x} ${k.y}q${k.b * 0.12} ${-3 - k.y / 60} ${k.b * 0.26} 0h${k.b * 0.74}`}
+            stroke="#e6f6f1"
+            strokeWidth={1.6 + k.y / 70}
+            fill="none"
+            strokeLinecap="round"
+            opacity={0.85 - k.y / 600}
+          />
+        ))}
+        {felsenFrei
+          .filter((f) => f.y < welt.unten - 4)
+          .map((f, i) => (
+            <g key={i} transform={`translate(${f.x} ${f.y})`}>
+              {weich(<Fels b={f.b} gischt />)}
+            </g>
+          ))}
+        {boote
+          .filter(() => welt.unten > 36)
+          .map((b, i) => (
+            <g key={i} transform={`translate(${b.x} ${Math.min(30, welt.unten - 8)})`} className="bangka">
+              {weich(<Bangka b={64} />)}
+            </g>
+          ))}
+      </g>
+      {/* Übergang: Ufermauer, wo Küste und Straßenrand aneinanderstoßen */}
+      {grenzen.map((x) => (
+        <g key={x}>
+          <rect x={x - 4} y={SAND - 1} width="8" height={welt.unten - SAND + 20} fill="#d8ccb2" />
+          <rect x={x - 4} y={SAND - 1} width="3" height={welt.unten - SAND + 20} fill="#e8dfcb" />
         </g>
       ))}
-      {kleinkram.map((s, i) =>
-        s.art === 0 ? (
-          <g key={i} transform={`translate(${s.x} ${s.y + 3})`}>
-            {weich(<Fels b={11} />)}
-          </g>
-        ) : s.art === 1 ? (
-          <g key={i}>
-            <path d={`M${s.x - 3} ${s.y + 1.5}a3 3 0 0 1 6 0z`} fill="#f6e6d6" />
-            <path
-              d={`M${s.x} ${s.y + 1.5}v-2.6M${s.x - 1.6} ${s.y + 1.5}l-0.8-2M${s.x + 1.6} ${s.y + 1.5}l0.8-2`}
-              stroke="#dcbca8"
-              strokeWidth="0.6"
-            />
-          </g>
-        ) : s.art === 2 ? (
-          <path
-            key={i}
-            d={`M${s.x} ${s.y - 3}l1 2.4 2.6.2-2 1.7.7 2.6-2.3-1.4-2.3 1.4.7-2.6-2-1.7 2.6-.2z`}
-            fill="#e79a6c"
-          />
-        ) : s.art === 3 ? (
-          <path
-            key={i}
-            d={`M${s.x - 7} ${s.y}q7 -3 14 0`}
-            stroke="#b08a63"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            fill="none"
-          />
-        ) : (
-          <ellipse key={i} cx={s.x} cy={s.y} rx="2.2" ry="1.3" fill="#cfb38a" />
-        ),
-      )}
-      <rect x={von} y="0" width={bis - von} height={welt.unten + 10} fill="url(#meer)" />
-      {/* helle Streifen im flachen Wasser */}
-      {kaemme
-        .filter((_, i) => i % 3 === 0)
-        .map((k, i) => (
-          <path
-            key={`s${i}`}
-            d={`M${k.x - 20} ${k.y + 4}h${k.b * 2.2}`}
-            stroke="#7fd6cb"
-            strokeWidth="3"
-            strokeLinecap="round"
-            opacity="0.45"
-          />
-        ))}
-      <path
-        d={`M${schaum[0]} 4${schaum.map(() => `q4 -5 8 0q4 4 8 0`).join('')}V-1H${schaum[0]}z`}
-        fill="#f2faf4"
-      />
-      {kaemme.map((k, i) => (
-        <path
-          key={i}
-          d={`M${k.x} ${k.y}q${k.b * 0.12} ${-3 - k.y / 60} ${k.b * 0.26} 0h${k.b * 0.74}`}
-          stroke="#e6f6f1"
-          strokeWidth={1.6 + k.y / 70}
-          fill="none"
-          strokeLinecap="round"
-          opacity={0.85 - k.y / 600}
-        />
-      ))}
-      {felsenFrei
-        .filter((f) => f.y < welt.unten - 4)
-        .map((f, i) => (
-          <g key={i} transform={`translate(${f.x} ${f.y})`}>
-            {weich(<Fels b={f.b} gischt />)}
-          </g>
-        ))}
-      {boote
-        .filter(() => welt.unten > 36)
-        .map((b, i) => (
-          <g key={i} transform={`translate(${b.x} ${Math.min(30, welt.unten - 8)})`} className="bangka">
-            {weich(<Bangka b={64} />)}
-          </g>
-        ))}
     </Ebene>
   )
 }
@@ -1121,7 +1389,7 @@ export function Szene({
           <Hinterhaeuser welt={welt} halte={halte} anmelden={anmelden} />
           <Mitte welt={welt} halte={halte} anmelden={anmelden} />
           <Strasse welt={welt} halte={halte} anmelden={anmelden} jeepRef={jeepRef} />
-          <Strand welt={welt} anmelden={anmelden} />
+          <Strand welt={welt} halte={halte} anmelden={anmelden} />
           <Vordergrund welt={welt} halte={halte} anmelden={anmelden} />
         </>
       )}

@@ -4,9 +4,10 @@
 // passend zur Zone aufgefüllt.
 import { mische, type Dachform, type Erdgeschoss, type HausPlan, type Ware } from './gebaeude'
 
-export type Zone = 'stadt' | 'vorort' | 'land'
+export type Zone = 'stadt' | 'vorort' | 'provinz'
 
-export type LueckenInhalt = 'mango' | 'platz' | 'garten' | 'korb' | 'wiese' | 'palmen' | 'gasse' | 'banane'
+export type LueckenInhalt =
+  'mango' | 'platz' | 'garten' | 'korb' | 'wiese' | 'palmen' | 'gasse' | 'banane' | 'reis' | 'bambus'
 
 export type Bau =
   | { art: 'haus'; plan: HausPlan }
@@ -27,6 +28,7 @@ export type Wunsch =
   | { art: 'haus'; unten: Erdgeschoss; name?: string; stock?: number; ware?: Ware; b?: number }
   | { art: 'holzhaus'; teal?: boolean }
   | { art: 'kapilya' }
+  | { art: 'nipa' }
   | { art: 'mall'; name: string }
   | { art: 'luecke'; inhalt: LueckenInhalt; b?: number }
 
@@ -64,6 +66,7 @@ export const WANDFARBEN = [
   '#e7d3b0',
   '#f4c9a8',
 ]
+export const BAMBUS = ['#dcc596', '#cfb27c', '#e3d2a8']
 export const DACHFARBEN = ['#a5573c', '#2f7f80', '#7d8f99', '#9b2f3a', '#5f8a6a', '#b57a4a']
 
 // Erfundene, typisch klingende Namen (keine echten Marken)
@@ -76,6 +79,7 @@ const NAMEN: Partial<Record<Erdgeschoss, string[]>> = {
     "Dodong's Store",
     "Baby's Sari-Sari",
   ],
+  blumen: ["Rosa's Flower Shop", 'Lirio Flowers & Wreaths', 'Villa Flower Shop'],
   carinderia: ['Tita Belen Eatery', "Inday's Carinderia", 'Nanay Puring Eatery', "Lolo Ben's Eatery"],
   panaderia: ['Panaderia Sta. Rita', 'Golden Crust Bakery', 'Pan de Sal Bakery'],
   botika: ['Botika San Roque', 'Farmacia Sta. Cruz'],
@@ -161,23 +165,25 @@ const REGELN: Record<Zone, ZonenRegel> = {
       ['wiese', 1],
     ],
   },
-  land: {
+  provinz: {
     unten: [
-      ['wohnen', 3],
+      ['wohnen', 4],
       ['sarisari', 1],
     ],
     stock: [[1, 1]],
     dach: [
-      ['wellblech', 0.7],
-      ['giebel', 0.3],
+      ['giebel', 0.55],
+      ['wellblech', 0.45],
     ],
-    luecke: 0.65,
+    luecke: 0.62,
     holzhaus: 0,
     inhalte: [
-      ['palmen', 2],
+      ['reis', 3],
+      ['bambus', 2],
+      ['palmen', 1.6],
       ['wiese', 1.4],
-      ['banane', 1.4],
-      ['mango', 1],
+      ['banane', 1],
+      ['mango', 0.8],
     ],
   },
 }
@@ -193,7 +199,7 @@ const MINDESTBREITE: Partial<Record<Erdgeschoss, number>> = {
 }
 
 /** Merkt sich, welche Namen schon vergeben sind, damit sie sich nicht direkt wiederholen. */
-class Namensliste {
+export class Namensliste {
   private zaehler = new Map<string, number>()
   naechster<T>(art: string, liste: T[], start: number): T {
     const n = this.zaehler.get(art) ?? Math.floor(start * liste.length)
@@ -222,11 +228,14 @@ function hausPlan(
   if (unten === 'laden' && !vorgabe?.name) [name, ware] = namen.naechster('laden', LAEDEN, r())
   else if (!name && NAMEN[unten]) name = namen.naechster(unten, NAMEN[unten]!, r())
   const dach = stock >= 3 && r() < 0.6 ? 'flach' : waehle(r, regel.dach)
+  const einfach = zone === 'provinz' && r() < 0.6 // Bambuswände und Nipa-Dach
   return {
     b,
     stock,
-    farbe: WANDFARBEN[Math.floor(r() * WANDFARBEN.length)],
-    dachFarbe: DACHFARBEN[Math.floor(r() * DACHFARBEN.length)],
+    farbe: einfach
+      ? BAMBUS[Math.floor(r() * BAMBUS.length)]
+      : WANDFARBEN[Math.floor(r() * WANDFARBEN.length)],
+    dachFarbe: einfach ? '#b99a5e' : DACHFARBEN[Math.floor(r() * DACHFARBEN.length)],
     dach,
     unten,
     name,
@@ -274,6 +283,8 @@ function ausWunsch(w: Wunsch, r: Wuerfel, zone: Zone, namen: Namensliste, vergeb
       }
     case 'kapilya':
       return { art: 'kapilya', b: 56 }
+    case 'nipa':
+      return { art: 'nipa', b: 56 + r() * 8 }
     case 'mall':
       return { art: 'mall', b: 210, name: w.name }
     case 'luecke':
@@ -290,8 +301,19 @@ function zufaelligerBau(
 ): Bau {
   const regel = REGELN[zone]
   if (!nachLuecke && r() < regel.luecke)
-    return { art: 'luecke', b: 44 + r() * 46, inhalt: waehle(r, regel.inhalte), saat: Math.floor(r() * 1000) }
-  if (zone === 'land' && r() < 0.5) return { art: 'nipa', b: 50 + r() * 10 }
+    return {
+      art: 'luecke',
+      b: zone === 'provinz' ? 60 + r() * 70 : 44 + r() * 46,
+      inhalt: waehle(r, regel.inhalte),
+      saat: Math.floor(r() * 1000),
+    }
+  if (zone === 'provinz') {
+    if (r() < 0.08 && !vergeben.has('kapilya' as Erdgeschoss)) {
+      vergeben.add('kapilya' as Erdgeschoss)
+      return { art: 'kapilya', b: 56 }
+    }
+    if (r() < 0.5) return { art: 'nipa', b: 52 + r() * 12 }
+  }
   if (r() < regel.holzhaus) return ausWunsch({ art: 'holzhaus', teal: r() < 0.5 }, r, zone, namen, vergeben)
   return { art: 'haus', plan: hausPlan(r, zone, namen, vergeben) }
 }
@@ -312,9 +334,9 @@ export function fuelle(
   links: Seite | null,
   rechts: Seite | null,
   saat: number,
+  namen = new Namensliste(),
 ): Platz[] {
   const r = folge(saat)
-  const namen = new Namensliste()
   const vergeben = new Set<Erdgeschoss>()
   const plaetze: Platz[] = []
   let a = von
@@ -358,6 +380,71 @@ export function fuelle(
   return plaetze
 }
 
+/**
+ * Sorgt dafür, dass sich benachbarte Gebäude nie wiederholen: gleiche Farbe, gleicher Laden oder
+ * gleiche Form direkt nebeneinander werden abgewandelt. Erwartet die Zeile von links nach rechts.
+ */
+export function entdoppeln(zeile: Platz[], saat: number) {
+  const r = folge(saat + 0.5)
+  const andere = (liste: string[], meiden: (string | undefined)[]) => {
+    const frei = liste.filter((f) => !meiden.includes(f))
+    return frei[Math.floor(r() * frei.length)] ?? liste[0]
+  }
+  for (let i = 1; i < zeile.length; i++) {
+    const a = zeile[i - 1].bau
+    const b = zeile[i].bau
+    const danach = zeile[i + 1]?.bau
+    const farbeDanach = danach?.art === 'haus' ? danach.plan.farbe : undefined
+    if (a.art === 'haus' && b.art === 'haus') {
+      const p = b.plan
+      const liste = BAMBUS.includes(p.farbe) ? BAMBUS : WANDFARBEN
+      if (p.farbe === a.plan.farbe || p.farbe === farbeDanach)
+        p.farbe = andere(liste, [a.plan.farbe, farbeDanach])
+      if (p.dachFarbe === a.plan.dachFarbe && p.dachFarbe !== '#b99a5e')
+        p.dachFarbe = andere(DACHFARBEN, [a.plan.dachFarbe])
+      if (p.unten === a.plan.unten) {
+        // gleicher Typ direkt nebeneinander: Form und Höhe deutlich anders machen
+        if (p.unten !== 'wohnen' && p.unten !== 'garage') p.unten = p.unten === 'laden' ? 'wohnen' : 'laden'
+        if (p.stock === a.plan.stock && p.unten === a.plan.unten) p.stock = p.stock > 1 ? p.stock - 1 : 2
+        if (p.dach === a.plan.dach)
+          p.dach = p.dach === 'flach' ? 'walm' : p.dach === 'giebel' ? 'wellblech' : 'giebel'
+        if (p.unten === 'laden' && !p.name) p.name = 'Mabuhay Hardware'
+      }
+      if (p.name && p.name === a.plan.name) p.name = ''
+    } else if (a.art === b.art && a.art !== 'luecke' && a.art !== 'haus') {
+      // zwei gleiche Sonderbauten nebeneinander: den zweiten zum einfachen Haus machen
+      const breiteB = breite(b)
+      zeile[i] = {
+        x: zeile[i].x,
+        bau: {
+          art: 'haus',
+          plan: {
+            b: breiteB,
+            stock: 1,
+            farbe: andere(WANDFARBEN, []),
+            dachFarbe: andere(DACHFARBEN, []),
+            dach: 'wellblech',
+            unten: 'sarisari',
+            name: 'Inday Store',
+            ware: 'allerlei',
+            klima: false,
+            waesche: false,
+            ventilator: false,
+            tank: false,
+            korb: false,
+            saat: Math.floor(r() * 1000),
+          },
+        },
+      }
+    } else if (a.art === 'luecke' && b.art === 'luecke' && a.inhalt === b.inhalt) {
+      const alle: LueckenInhalt[] = ['mango', 'banane', 'wiese', 'palmen']
+      b.inhalt =
+        alle.find((x) => x !== a.inhalt && (danach?.art !== 'luecke' || danach.inhalt !== x)) ?? 'mango'
+    }
+  }
+  return zeile
+}
+
 /* ---------------- zweite, blasse Reihe ---------------- */
 
 export interface HinterBau {
@@ -368,6 +455,7 @@ export interface HinterBau {
   dach: string
   form: 'flach' | 'schraeg' | 'giebel'
   baum?: number
+  palme?: boolean
 }
 
 const DUNST = '#dcebe2'
@@ -383,10 +471,19 @@ export function hinterreihe(
   let x = von
   while (x < bis) {
     const zone = zoneBei(x)
-    const baumAnteil = zone === 'stadt' ? 0.12 : zone === 'vorort' ? 0.45 : 0.75
+    const baumAnteil = zone === 'stadt' ? 0.12 : zone === 'vorort' ? 0.45 : 0.8
     if (r() < baumAnteil) {
       const g = 12 + r() * 9
-      reihe.push({ x: x + g, b: g * 2, h: 0, f: '', dach: '', form: 'flach', baum: g })
+      reihe.push({
+        x: x + g,
+        b: g * 2,
+        h: 0,
+        f: '',
+        dach: '',
+        form: 'flach',
+        baum: g,
+        palme: zone !== 'stadt' && r() < 0.4,
+      })
       x += g * 1.6
       continue
     }

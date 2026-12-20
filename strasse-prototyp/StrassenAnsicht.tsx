@@ -5,12 +5,22 @@ import { Szene } from './Szene'
 import { halteMitSzene, type HaltInfo } from './szenen'
 import { WAHRZEICHEN } from './wahrzeichen'
 
-const STUFE = 1
-const IM_PROTOTYP = 3 // Jaro, Molo und die erste Eskwelahan sind gebaut
+// Welcher Halt gezeigt wird, steht im Link: ?halt=Arevalo (Standard: Jaro)
+function zielAusLink() {
+  const name = new URLSearchParams(location.search).get('halt') ?? 'Jaro'
+  for (const stufe of [1, 2, 3, 4, 5]) {
+    const index = halteMitSzene(stufe).findIndex((h) => h.ort.toLowerCase() === name.toLowerCase())
+    if (index >= 0) return { stufe, index }
+  }
+  return { stufe: 1, index: 0 }
+}
+const ZIEL = zielAusLink()
+const STUFE = ZIEL.stufe
+const TESTHALTE = ['Jaro', 'Arevalo', 'Mambusao']
 
 export function StrassenAnsicht() {
   // position: wo der Jeepney steht bzw. hinfährt; angekommen: ob er dort schon steht
-  const [position, setPosition] = useState(0)
+  const [position, setPosition] = useState(ZIEL.index)
   const [angekommen, setAngekommen] = useState(true)
   const [neustart, setNeustart] = useState(0) // Zurücksetzen springt ohne Fahrt
 
@@ -19,11 +29,14 @@ export function StrassenAnsicht() {
     // Unterwegs ist der Zielhalt noch zu, er öffnet sich bei der Ankunft
     return alle.map((h, i): HaltInfo => (i === position && !angekommen ? { ...h, zustand: 'gesperrt' } : h))
   }, [position, angekommen])
+  // Gezeichnet wird nur ein Ausschnitt der Linie rund um den gewählten Halt
+  const anfang = Math.max(0, ZIEL.index - 1)
+  const ende = Math.min(halte.length, ZIEL.index + 4)
   const halt = halte[position]
   const naechster = halte[position + 1]
 
   const weiter = () => {
-    if (!angekommen || position + 1 >= IM_PROTOTYP) return
+    if (!angekommen || position + 1 >= ende - 1) return
     setAngekommen(false)
     setPosition(position + 1)
   }
@@ -33,8 +46,8 @@ export function StrassenAnsicht() {
       <div className="buehne">
         <Szene
           key={neustart}
-          halte={halte.slice(0, IM_PROTOTYP + 1)}
-          position={position}
+          halte={halte.slice(anfang, ende)}
+          position={position - anfang}
           onAngekommen={() => setAngekommen(true)}
           untenFrei={14}
         />
@@ -57,21 +70,26 @@ export function StrassenAnsicht() {
         </section>
       )}
       <div className="test-knoepfe">
-        {position + 1 < IM_PROTOTYP && (
+        {position + 1 < ende - 1 && (
           <button onClick={weiter} disabled={!angekommen}>
             Test: Halt geschafft, weiterfahren
           </button>
         )}
-        {position > 0 && angekommen && (
+        {position > ZIEL.index && angekommen && (
           <button
             onClick={() => {
-              setPosition(0)
+              setPosition(ZIEL.index)
               setNeustart((n) => n + 1)
             }}
           >
-            Test: zurück nach {halte[0].ort}
+            Test: zurück nach {halte[ZIEL.index].ort}
           </button>
         )}
+        {TESTHALTE.filter((o) => o !== halte[ZIEL.index].ort).map((o) => (
+          <a key={o} className="test-link" href={`?halt=${encodeURIComponent(o)}`}>
+            Zu {o}
+          </a>
+        ))}
       </div>
       <TabLeiste />
     </div>

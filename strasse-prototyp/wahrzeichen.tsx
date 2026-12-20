@@ -1,8 +1,8 @@
 // Wahrzeichen der Orte für die Seitenansicht. Jedes steht mit seinem Fußpunkt (Mitte) auf y = 0.
 // Neue Orte kommen hier als weiterer Eintrag dazu; die Szene muss dafür nicht umgebaut werden.
 import type { ReactNode } from 'react'
-import { Schule } from './gebaeude'
-import { Block, Bogen, F, Kreuz, Schatten, Streifen } from './figuren'
+import { Bambus, Schule } from './gebaeude'
+import { Block, Bogen, Carabao, F, Kreuz, NipaHuette, Person, Schatten, Streifen } from './figuren'
 
 export interface WahrzeichenBild {
   name: string
@@ -224,8 +224,120 @@ function MoloKirche() {
   )
 }
 
+/** Blumenstand: Tisch mit Eimern voller Schnittblumen und Kränzen, Plane darüber. */
+function Blumenstand({ x, saat }: { x: number; saat: number }) {
+  const farben = [F.rose, '#e8d35c', '#f6f1e4', '#d9534f', '#b57ac9', '#f0a35e']
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <path d="M-20 -34v34M20 -34v34" stroke={F.holzS} strokeWidth="1.6" />
+      <path d="M-24 -32l4 -8h40l4 8z" fill={saat % 2 ? F.teal : F.rose} />
+      <path d="M-24 -32h48" stroke="#f6f1e4" strokeWidth="1" />
+      <rect x="-18" y="-14" width="36" height="3" fill={F.holz} />
+      {Array.from({ length: 5 }, (_, i) => (
+        <g key={i}>
+          {[0, 1, 2].map((k) => (
+            <circle
+              key={k}
+              cx={-15 + i * 7.4 + (k - 1) * 2.4}
+              cy={-18 - (k % 2) * 2}
+              r="2.2"
+              fill={farben[(i + k + saat) % 6]}
+            />
+          ))}
+          <path d={`M${-17.6 + i * 7.4} -14l0.8 -2h4.4l0.8 2z`} fill="#5b9fc7" />
+        </g>
+      ))}
+      <circle cx="-10" cy="-26" r="4.4" fill="none" stroke={F.blatt} strokeWidth="2" />
+      <circle cx="10" cy="-26" r="4.4" fill="none" stroke={F.blatt} strokeWidth="2" />
+      <circle cx="-10" cy="-30.4" r="1.4" fill={farben[saat % 6]} />
+      <circle cx="10" cy="-30.4" r="1.4" fill={farben[(saat + 3) % 6]} />
+      <path d="M-16 -11v11M16 -11v11" stroke={F.holzS} strokeWidth="1.4" />
+    </g>
+  )
+}
+
+/** Arevalo: Pfarrkirche mit Glockenturm über dem Portal (frei gestaltet), davor Blumenstände. */
+function ArevaloKirche() {
+  const b = 116
+  const h = 104
+  return (
+    <g>
+      <Schatten b={b * 1.6} d={0.08} />
+      {/* Kirchenschiff dahinter */}
+      <path d={`M${-b / 2 + 4} ${-h + 10}L0 ${-h - 30}L${b / 2 + 14} ${-h + 12}z`} fill={F.dachS} />
+      <Block x={-b / 2} y={-h} b={b} h={h} t={8} f={F.wand} s={F.wandS} />
+      <path d={`M${-b / 2 - 3} ${-h + 1}L0 ${-h - 26}L${b / 2 + 3} ${-h + 1}z`} fill={F.wand} />
+      <path
+        d={`M${-b / 2 - 3} ${-h + 1}L0 ${-h - 26}L${b / 2 + 3} ${-h + 1}`}
+        stroke={F.wandS}
+        strokeWidth="3"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      <Streifen x={-b / 2} y={-h + 2} b={b} d={1} />
+      {/* Pilaster und Fenster */}
+      {[-b / 2 + 4, -b / 6, b / 6 - 6, b / 2 - 10].map((x) => (
+        <rect key={x} x={x} y={-h + 8} width="6" height={h - 8} fill="#f3ead6" />
+      ))}
+      <Bogen x={-b / 2 + 16} y={-h + 26} b={14} h={34} />
+      <Bogen x={b / 2 - 30} y={-h + 26} b={14} h={34} />
+      <Bogen x={-b / 2 + 16} y={-34} b={14} h={22} />
+      <Bogen x={b / 2 - 30} y={-34} b={14} h={22} />
+      {/* Glockenturm über dem Portal */}
+      <Block x={-17} y={-h - 82} b={34} h={82} t={6} f={F.wand} s={F.wandS} />
+      <rect x="-19" y={-h - 30} width="38" height="4" fill={F.wandS} />
+      <rect x="-19" y={-h - 82} width="38" height="4" fill={F.wandS} />
+      <Bogen x={-9} y={-h - 72} b={18} h={30} f={F.trim} />
+      <path d={`M-4 ${-h - 52}a4 4 0 0 1 8 0v3h-8z`} fill={F.gelb} />
+      <path d={`M-20 ${-h - 82}L0 ${-h - 112}L20 ${-h - 82}z`} fill={F.teal} />
+      <path d={`M0 ${-h - 112}L20 ${-h - 82}h-8z`} fill={F.tealS} />
+      <Kreuz x={0} y={-h - 111} />
+      <circle cx="0" cy={-h - 12} r="9" fill={F.trim} />
+      <circle cx="0" cy={-h - 12} r="7" fill={F.glas} />
+      {/* Portal mit Stufen */}
+      <Bogen x={-16} y={-54} b={32} h={54} f={F.trim} />
+      <Bogen x={-12} y={-50} b={24} h={50} f={F.holzS} />
+      <path d="M0 -38v38" stroke={F.holz} strokeWidth="1" />
+      <rect x="-26" y="-4" width="52" height="4" fill={F.steinS} />
+      <Blumenstand x={-b / 2 - 30} saat={1} />
+      <Blumenstand x={b / 2 + 34} saat={2} />
+      <Person x={-b / 2 - 8} f={F.gelb} hose={F.trim} />
+      <Person x={b / 2 + 12} f={F.blau} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Mambusao: großes Bahay Kubo auf Pfählen vor einem Bambushain, daneben ein Carabao. */
+function Bambushain() {
+  return (
+    <g>
+      <g transform="translate(-70 -2)">
+        <Bambus h={200} b={64} saat={1} />
+      </g>
+      <g transform="translate(76 -2)">
+        <Bambus h={222} b={70} saat={4} />
+      </g>
+      <g transform="translate(-4 -4)">
+        <Bambus h={176} b={56} saat={7} />
+      </g>
+      <g transform="translate(0 0) scale(1.35)">
+        <NipaHuette b={84} />
+      </g>
+      <g transform="translate(-92 0)">
+        <Carabao b={46} />
+      </g>
+      <Person x={64} f={F.gelb} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Vergrößert ein Wahrzeichen, damit es neben den Häusern klar das größte Gebäude ist. */
+const gross = (bild: ReactNode, k: number) => <g transform={`scale(${k})`}>{bild}</g>
+
 export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
-  Jaro: { name: 'Jaro Cathedral', links: -68, rechts: 140, bild: <JaroKathedrale /> },
-  Molo: { name: 'Molo Church', links: -72, rechts: 76, bild: <MoloKirche /> },
-  Eskwelahan: { name: 'Schule', links: -96, rechts: 140, bild: <Schule b={180} /> },
+  Jaro: { name: 'Jaro Cathedral', links: -68 * 1.2, rechts: 140 * 1.2, bild: gross(<JaroKathedrale />, 1.2) },
+  Molo: { name: 'Molo Church', links: -72 * 1.2, rechts: 76 * 1.2, bild: gross(<MoloKirche />, 1.2) },
+  Eskwelahan: { name: 'Schule', links: -96 * 1.1, rechts: 140 * 1.1, bild: gross(<Schule b={180} />, 1.1) },
+  Arevalo: { name: 'Blumen von Arevalo', links: -110, rechts: 116, bild: <ArevaloKirche /> },
+  Mambusao: { name: 'Bambushain', links: -120, rechts: 128, bild: <Bambushain /> },
 }

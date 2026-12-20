@@ -827,9 +827,10 @@ export function Person({
   hose: string
   sitzt?: boolean
 }) {
-  const y = sitzt ? -11 : 0
+  // Menschen sind etwa 23 Einheiten groß: kleiner als Türen (≈ 29), passend zu Tricycle und Häusern
+  const y = sitzt ? -9 : 0
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y}) scale(0.8)`}>
       {sitzt ? (
         <path d="M-3 -8h7v3h4v5h-3v-3h-8z" fill={hose} />
       ) : (

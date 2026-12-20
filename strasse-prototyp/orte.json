@@ -1,0 +1,117 @@
+{
+  "_hinweis": "Zone und Küste je Halt nach der echten Geografie. kueste = der Halt (Ortsmitte bzw. Wahrzeichen) liegt direkt am Meer. 'unsicher' erklärt Grenzfälle. saat = fester Zufallswert für die Bebauung.",
+  "Jaro": { "zone": "stadt", "kueste": false, "saat": 11 },
+  "Molo": {
+    "zone": "stadt",
+    "kueste": false,
+    "saat": 23,
+    "unsicher": "Der Bezirk reicht im Süden ans Meer, die Plaza mit der Kirche liegt aber landeinwärts."
+  },
+  "La Paz": {
+    "zone": "stadt",
+    "kueste": false,
+    "saat": 37,
+    "unsicher": "Grenzt an den Iloilo River; seit Lapuz abgetrennt ist, ohne eigene Meeresküste."
+  },
+  "Mandurriao": { "zone": "stadt", "kueste": false, "saat": 41 },
+  "Arevalo": { "zone": "vorort", "kueste": true, "saat": 53 },
+  "Lapuz": { "zone": "stadt", "kueste": true, "saat": 67 },
+  "City Proper": {
+    "zone": "stadt",
+    "kueste": true,
+    "saat": 71,
+    "unsicher": "Fort San Pedro und Muelle Loney liegen am Wasser, die Calle Real ein paar Straßen landeinwärts."
+  },
+
+  "Pavia": { "zone": "vorort", "kueste": false, "saat": 101 },
+  "Santa Barbara": { "zone": "vorort", "kueste": false, "saat": 103 },
+  "Cabatuan": { "zone": "vorort", "kueste": false, "saat": 107 },
+  "Janiuay": { "zone": "vorort", "kueste": false, "saat": 109 },
+  "Passi": { "zone": "vorort", "kueste": false, "saat": 113 },
+  "Oton": { "zone": "vorort", "kueste": true, "saat": 127 },
+  "Tigbauan": { "zone": "vorort", "kueste": true, "saat": 131 },
+  "Guimbal": { "zone": "vorort", "kueste": true, "saat": 137 },
+  "Miag-ao": {
+    "zone": "vorort",
+    "kueste": true,
+    "saat": 139,
+    "unsicher": "Die Kirche steht etwas erhöht im Ort, die Küste ist aber nur wenige Straßen entfernt."
+  },
+  "San Joaquin": { "zone": "provinz", "kueste": true, "saat": 149 },
+  "Jordan": { "zone": "vorort", "kueste": true, "saat": 151 },
+  "Buenavista": { "zone": "provinz", "kueste": true, "saat": 157 },
+  "Nueva Valencia": { "zone": "provinz", "kueste": true, "saat": 163 },
+
+  "Bacolod": {
+    "zone": "stadt",
+    "kueste": true,
+    "saat": 201,
+    "unsicher": "Küstenstadt, die Plaza im Zentrum liegt aber etwa einen Kilometer vom Wasser entfernt."
+  },
+  "Talisay": {
+    "zone": "vorort",
+    "kueste": false,
+    "saat": 203,
+    "unsicher": "Die Stadt liegt am Meer, das Wahrzeichen The Ruins aber landeinwärts zwischen Zuckerrohrfeldern."
+  },
+  "Silay": {
+    "zone": "vorort",
+    "kueste": false,
+    "saat": 207,
+    "unsicher": "Küstenstadt, die Ahnenhäuser stehen aber im Zentrum etwas landeinwärts."
+  },
+  "Victorias": {
+    "zone": "vorort",
+    "kueste": false,
+    "saat": 211,
+    "unsicher": "Die Stadt hat Küste, die Zuckermühle liegt nicht direkt am Wasser."
+  },
+  "Cadiz": { "zone": "vorort", "kueste": true, "saat": 223 },
+  "Sagay": { "zone": "vorort", "kueste": true, "saat": 227 },
+  "Bago": {
+    "zone": "vorort",
+    "kueste": false,
+    "saat": 229,
+    "unsicher": "Die Stadt grenzt im Westen ans Meer, die Flussbrücke und das Zentrum liegen landeinwärts."
+  },
+  "La Carlota": { "zone": "vorort", "kueste": false, "saat": 233 },
+  "Himamaylan": {
+    "zone": "vorort",
+    "kueste": true,
+    "saat": 239,
+    "unsicher": "Wahrzeichen sind die Mangroven an der Küste; das Zentrum selbst liegt etwas landeinwärts."
+  },
+  "Kabankalan": { "zone": "vorort", "kueste": false, "saat": 241 },
+  "Sipalay": { "zone": "provinz", "kueste": true, "saat": 251 },
+  "San Carlos": { "zone": "vorort", "kueste": true, "saat": 257 },
+  "Escalante": { "zone": "vorort", "kueste": true, "saat": 263 },
+
+  "Roxas City": { "zone": "stadt", "kueste": true, "saat": 301 },
+  "Panay": {
+    "zone": "vorort",
+    "kueste": false,
+    "saat": 307,
+    "unsicher": "Die Gemeinde hat Küstendörfer, die Kirche mit der großen Glocke steht aber im Ortskern am Fluss."
+  },
+  "Pontevedra": {
+    "zone": "vorort",
+    "kueste": true,
+    "saat": 311,
+    "unsicher": "Liegt an der Bucht von Pilar, wie nah der Ortskern am Wasser ist, weiß ich nicht genau."
+  },
+  "Pilar": { "zone": "provinz", "kueste": true, "saat": 313 },
+  "Mambusao": { "zone": "provinz", "kueste": false, "saat": 317 },
+  "Sigma": { "zone": "provinz", "kueste": false, "saat": 331 },
+  "Dao": { "zone": "provinz", "kueste": false, "saat": 337 },
+  "Dumarao": { "zone": "provinz", "kueste": false, "saat": 347 },
+  "Tapaz": { "zone": "provinz", "kueste": false, "saat": 349 },
+
+  "Koronadal": { "zone": "stadt", "kueste": false, "saat": 401 },
+  "General Santos": { "zone": "stadt", "kueste": true, "saat": 409 },
+  "Tacurong": { "zone": "vorort", "kueste": false, "saat": 419 },
+  "Isulan": { "zone": "vorort", "kueste": false, "saat": 421 },
+  "Polomolok": { "zone": "vorort", "kueste": false, "saat": 431 },
+  "Tupi": { "zone": "provinz", "kueste": false, "saat": 433 },
+  "Banga": { "zone": "provinz", "kueste": false, "saat": 439 },
+  "Surallah": { "zone": "provinz", "kueste": false, "saat": 443 }
+}

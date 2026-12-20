@@ -21,8 +21,8 @@ export function mische(a: string, b: string, t: number) {
 const seite = (f: string) => mische(f, '#4a3b30', 0.2)
 const hell = (f: string) => mische(f, '#ffffff', 0.35)
 
-export const EG = 34 // Höhe Erdgeschoss
-export const OG = 28 // Höhe Obergeschoss
+export const EG = 38 // Höhe Erdgeschoss (Tür ≈ 1,3 × Mensch)
+export const OG = 31 // Höhe Obergeschoss
 
 /* ---------------- Kleinteile ---------------- */
 
@@ -261,7 +261,16 @@ export function Sitzbank({ x, leute = 1, saat = 0 }: { x: number; leute?: number
 /* ---------------- Erdgeschosse ---------------- */
 
 export type Erdgeschoss =
-  'wohnen' | 'laden' | 'sarisari' | 'carinderia' | 'panaderia' | 'botika' | 'pfandhaus' | 'bank' | 'garage'
+  | 'wohnen'
+  | 'laden'
+  | 'sarisari'
+  | 'carinderia'
+  | 'panaderia'
+  | 'botika'
+  | 'pfandhaus'
+  | 'bank'
+  | 'garage'
+  | 'blumen'
 
 export type Ware = 'allerlei' | 'wasser' | 'reifen' | 'kleider' | 'handy'
 
@@ -586,12 +595,81 @@ function WohnenEG({ x, b, f, saat, rahmen }: EgProps) {
   const art: FensterArt = saat % 2 ? 'gitter' : 'jalousie'
   return (
     <g>
-      <rect x={x + b * 0.62} y={-24} width="11" height="24" fill={saat % 3 ? F.holz : F.teal} />
-      <rect x={x + b * 0.62 - 2} y={-26.5} width="15" height="2.6" fill={seite(f)} />
+      <rect x={x + b * 0.62} y={-29} width="12" height="29" fill={saat % 3 ? F.holz : F.teal} />
+      <rect x={x + b * 0.62 - 2} y={-31.5} width="16" height="2.6" fill={seite(f)} />
       <circle cx={x + b * 0.62 + 8.6} cy={-12} r="0.9" fill={F.gelb} />
       <Fenster x={x + 6} y={-24} b={Math.min(18, b * 0.4)} h={12} art={art} rahmen={rahmen} />
       <Topf x={x + 5} />
       {b > 50 && <Topf x={x + 12} h={6} />}
+    </g>
+  )
+}
+
+/** Blumenladen (Arevalo ist für seine Blumen bekannt): Eimer mit Schnittblumen, Kränze, Girlanden. */
+function BlumenEG({ x, b, f, name, saat }: EgProps) {
+  const farben = [F.rose, '#e8d35c', '#f6f1e4', '#d9534f', '#b57ac9', '#f0a35e']
+  return (
+    <g>
+      <Schild
+        x={x + 3}
+        y={-EG + 1.5}
+        b={b - 6}
+        h={9}
+        text={name}
+        grund="#f6f1e4"
+        schrift={F.blattD}
+        rand={F.blatt}
+      />
+      <rect x={x + 3} y={-EG + 13} width={b - 6} height={EG - 13} fill="#3b3631" />
+      {/* Girlande unter dem Schild */}
+      <path
+        d={`M${x + 3} ${-EG + 13}q${(b - 6) / 4} 5 ${(b - 6) / 2} 0q${(b - 6) / 4} 5 ${(b - 6) / 2} 0`}
+        stroke={F.blatt}
+        strokeWidth="2.4"
+        fill="none"
+      />
+      {Array.from({ length: Math.floor((b - 6) / 6) }, (_, i) => (
+        <circle
+          key={i}
+          cx={x + 6 + i * 6}
+          cy={-EG + 15 + Math.abs(Math.sin(i * 1.3)) * 2}
+          r="1.4"
+          fill={farben[(i + saat) % farben.length]}
+        />
+      ))}
+      {/* Kränze an der Wand */}
+      {[0.3, 0.7].map((k, i) => (
+        <g key={k}>
+          <circle cx={x + b * k} cy={-EG + 24} r="5.4" fill="none" stroke={F.blatt} strokeWidth="2.6" />
+          {[0, 60, 120, 180, 240, 300].map((w) => (
+            <circle
+              key={w}
+              cx={x + b * k + Math.cos((w * Math.PI) / 180) * 5.4}
+              cy={-EG + 24 + Math.sin((w * Math.PI) / 180) * 5.4}
+              r="1.3"
+              fill={farben[(i * 2 + w / 60 + saat) % farben.length]}
+            />
+          ))}
+        </g>
+      ))}
+      {/* Eimer mit Schnittblumen auf dem Gehweg */}
+      {Array.from({ length: Math.max(3, Math.floor(b / 11)) }, (_, i) => {
+        const ex = x + 5 + i * ((b - 10) / Math.max(3, Math.floor(b / 11)))
+        return (
+          <g key={i}>
+            <path
+              d={`M${ex + 1.6} -10q-1 -4 -2 -7M${ex + 4} -10v-8M${ex + 6.4} -10q1 -4 2 -7`}
+              stroke={F.blatt}
+              strokeWidth="0.9"
+            />
+            <circle cx={ex - 0.4} cy={-17.4} r="2" fill={farben[(i + saat) % farben.length]} />
+            <circle cx={ex + 4} cy={-18.6} r="2.2" fill={farben[(i + saat + 2) % farben.length]} />
+            <circle cx={ex + 8.4} cy={-17.4} r="2" fill={farben[(i + saat + 4) % farben.length]} />
+            <path d={`M${ex} -10h8l-1 10h-6z`} fill={i % 2 ? '#5b9fc7' : '#c9c3b5'} />
+          </g>
+        )
+      })}
+      <Person x={x + b - 8} f={f === '#f6f1e4' ? F.teal : F.rose} hose={F.trim} />
     </g>
   )
 }
@@ -623,6 +701,7 @@ const ERDGESCHOSS: Record<Erdgeschoss, (p: EgProps) => React.ReactElement> = {
   pfandhaus: PfandhausEG,
   bank: BankEG,
   garage: GarageEG,
+  blumen: BlumenEG,
 }
 
 /* ---------------- Haus ---------------- */
@@ -838,7 +917,7 @@ export function Kapilya({ b = 56 }: { b?: number }) {
 /** Große Mall mit erfundenem Namen. */
 export function Mall({ b = 280, name = 'Mabuhay Mall' }: { b?: number; name?: string }) {
   const x = -b / 2
-  const h = 104
+  const h = 134
   const mitte = 76
   const fins = []
   for (let xx = x + 8; xx < x + (b - mitte) / 2 - 6; xx += 10) fins.push(xx)
@@ -1094,6 +1173,219 @@ export function HinterHaus({
       {form === 'giebel' && (
         <path d={`M${x - 3} ${-h + 1}L${x + b / 2} ${-h - b * 0.28}L${x + b + 3} ${-h + 1}z`} fill={dach} />
       )}
+    </g>
+  )
+}
+
+/* ---------------- Provinz ---------------- */
+
+/** Bambushorst: schlanke, nach außen überhängende Halme mit Knoten und Büscheln schmaler Blätter. */
+export function Bambus({ h = 150, b = 50, saat = 0 }: { h?: number; b?: number; saat?: number }) {
+  const halme = Math.max(5, Math.round(b / 7))
+  const blattFarben = ['#7fae58', '#94c06a', '#6f9e4c', '#a9cf7c']
+  const blatt = (x: number, y: number, w: number, l: number, f: string, k: string) => (
+    <path
+      key={k}
+      d={`M0 0q${l * 0.45} ${-l * 0.14} ${l} ${l * 0.12}q${-l * 0.55} ${l * 0.06} ${-l} ${-l * 0.12}z`}
+      transform={`translate(${x} ${y}) rotate(${w})`}
+      fill={f}
+    />
+  )
+  const teile = Array.from({ length: halme }, (_, i) => {
+    const t = i / (halme - 1)
+    const x0 = -b * 0.18 + t * b * 0.36
+    const neig = (t - 0.5) * b * 1.3 + Math.sin(i * 2.3 + saat) * 5
+    const hh = h * (0.72 + 0.28 * Math.abs(Math.sin(i * 1.7 + saat)))
+    // Punkt auf dem Halm (quadratische Kurve)
+    const p = (k: number) => {
+      const cx = x0 + neig * 0.15
+      const cy = -hh * 0.62
+      const ex = x0 + neig
+      const ey = -hh
+      return {
+        x: (1 - k) * (1 - k) * x0 + 2 * (1 - k) * k * cx + k * k * ex,
+        y: 2 * (1 - k) * k * cy + k * k * ey,
+      }
+    }
+    const f = i % 3 === 0 ? '#8aa94e' : i % 3 === 1 ? '#a3bd5f' : '#7a9a45'
+    const richtung = neig >= 0 ? 1 : -1
+    const bueschel = [0.34, 0.44, 0.54, 0.63, 0.72, 0.8, 0.87, 0.94, 1].map((k, n) => {
+      const q = p(k)
+      const anzahl = 4 + ((n + i) % 3)
+      return Array.from({ length: anzahl }, (_, m) => {
+        const w = richtung > 0 ? 18 + m * 24 - n * 2 : 162 - m * 24 + n * 2
+        return blatt(
+          q.x,
+          q.y,
+          w,
+          15 + ((m + n + i) % 3) * 4,
+          blattFarben[(m + n + i + saat) % 4],
+          `${n}-${m}`,
+        )
+      })
+    })
+    return { x0, neig, hh, f, p, bueschel }
+  })
+  return (
+    <g>
+      {teile.map((t, i) => (
+        <g key={i}>
+          <path
+            d={`M${t.x0} 0Q${t.x0 + t.neig * 0.15} ${-t.hh * 0.62} ${t.x0 + t.neig} ${-t.hh}`}
+            stroke={t.f}
+            strokeWidth="2.4"
+            fill="none"
+            strokeLinecap="round"
+          />
+          {[0.12, 0.24, 0.36, 0.48].map((k) => {
+            const q = t.p(k)
+            return <rect key={k} x={q.x - 1.6} y={q.y - 0.5} width="3.2" height="1" fill="#6c8a3c" />
+          })}
+        </g>
+      ))}
+      {teile.map((t, i) => (
+        <g key={`b${i}`}>{t.bueschel}</g>
+      ))}
+    </g>
+  )
+}
+
+/** Reisfeld mit Dämmen, Setzlingen in Reihen und Wasserglanz; optional ein Bauer mit Salakot. */
+export function Reisfeld({
+  b,
+  tiefe = 28,
+  bauer = true,
+  reif = false,
+}: {
+  b: number
+  tiefe?: number
+  bauer?: boolean
+  reif?: boolean
+}) {
+  const grund = reif ? '#d9c36a' : '#8fc45f'
+  const reihen = 5
+  return (
+    <g>
+      <rect x={-b / 2} y={-tiefe} width={b} height={tiefe} fill={reif ? '#e2cf7c' : '#a9cf7c'} />
+      {/* Wasserglanz zwischen den Reihen */}
+      {Array.from({ length: reihen }, (_, i) => (
+        <rect
+          key={`w${i}`}
+          x={-b / 2 + 2}
+          y={-tiefe + 3 + i * (tiefe / reihen)}
+          width={b - 4}
+          height="1.4"
+          fill="#cfe8e0"
+          opacity="0.7"
+        />
+      ))}
+      {Array.from({ length: reihen }, (_, i) =>
+        Array.from({ length: Math.floor(b / 5) }, (_, k) => (
+          <path
+            key={`${i}-${k}`}
+            d={`M${-b / 2 + 3 + k * 5 + (i % 2) * 2} ${-tiefe + 4.6 + i * (tiefe / reihen)}l-1 -3.4M${-b / 2 + 3 + k * 5 + (i % 2) * 2} ${-tiefe + 4.6 + i * (tiefe / reihen)}l1 -3.6`}
+            stroke={grund}
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+        )),
+      )}
+      {/* Damm (Pilapil) */}
+      <path d={`M${-b / 2} ${-tiefe * 0.45}h${b}`} stroke="#b9a273" strokeWidth="1.6" opacity="0.8" />
+      {bauer && (
+        <g transform={`translate(${b * 0.15} ${-tiefe * 0.55})`}>
+          <path d="M-2.4 0l0.6 -7h3.6l0.8 7z" fill="#3b5b8c" />
+          <path d="M-3 -7c-1 -4 1 -8 5 -9l2 4c-2 1 -3 3 -3 5z" fill="#c97a8a" />
+          <circle cx="4.6" cy="-13.4" r="2.6" fill="#a36a46" />
+          <path d="M0 -14.6l4.6 -4 4.6 4z" fill="#d9bf7c" />
+          <path d="M6 -10l3 6" stroke="#a36a46" strokeWidth="1" />
+        </g>
+      )}
+    </g>
+  )
+}
+
+/* ---------------- Straßenrand (Halte ohne Küste) ---------------- */
+
+export type SchildArt = 'langsam' | 'parken' | 'laden' | 'fussgaenger' | 'schule'
+
+/** Verkehrsschild auf einer Stange, im Stil philippinischer Straßenschilder (ohne Marken). */
+export function Verkehrsschild({ art }: { art: SchildArt }) {
+  const h = 50
+  return (
+    <g>
+      <rect x="-1" y={-h} width="2" height={h} fill={F.chromS} />
+      {art === 'langsam' && (
+        <g transform={`translate(0 ${-h})`}>
+          <path d="M0 -11l11 11-11 11-11-11z" fill={F.gelb} />
+          <path d="M0 -9l9 9-9 9-9-9z" fill="none" stroke={F.trim} strokeWidth="0.8" />
+          <text y="1.6" fontSize="4.4" textAnchor="middle" className="laden-schrift" fill={F.trim}>
+            SLOW
+          </text>
+        </g>
+      )}
+      {art === 'parken' && (
+        <g transform={`translate(0 ${-h - 2})`}>
+          <circle r="9" fill="#c9443f" />
+          <circle r="7" fill="#3b5b8c" />
+          <path d="M-5 -5l10 10" stroke="#c9443f" strokeWidth="2" />
+        </g>
+      )}
+      {art === 'laden' && (
+        <g transform={`translate(0 ${-h - 6})`}>
+          <rect
+            x="-14"
+            y="-7"
+            width="28"
+            height="16"
+            rx="1.4"
+            fill="#f6f1e4"
+            stroke="#3b5b8c"
+            strokeWidth="1.2"
+          />
+          <text y="-1" fontSize="4" textAnchor="middle" className="laden-schrift" fill="#3b5b8c">
+            LOADING &amp;
+          </text>
+          <text y="4.6" fontSize="4" textAnchor="middle" className="laden-schrift" fill="#3b5b8c">
+            UNLOADING
+          </text>
+        </g>
+      )}
+      {art === 'fussgaenger' && (
+        <g transform={`translate(0 ${-h - 2})`}>
+          <rect x="-9" y="-9" width="18" height="18" rx="1.6" fill="#3b5b8c" />
+          <path d="M-7 7l7 -13 7 13z" fill="#f6f1e4" />
+          <circle cx="0" cy="-1" r="1.4" fill={F.trim} />
+          <path d="M0 0.4v3.6l-1.6 2.4M0 4l1.6 2.4" stroke={F.trim} strokeWidth="0.9" fill="none" />
+        </g>
+      )}
+      {art === 'schule' && (
+        <g transform={`translate(0 ${-h})`}>
+          <path d="M0 -12l10 6v12h-20v-12z" fill={F.gelb} />
+          <text y="2" fontSize="3.8" textAnchor="middle" className="laden-schrift" fill={F.trim}>
+            SCHOOL
+          </text>
+        </g>
+      )}
+    </g>
+  )
+}
+
+export function Hydrant() {
+  return (
+    <g>
+      <rect x="-3" y="-11" width="6" height="11" rx="1.4" fill="#d9534f" />
+      <rect x="-4.4" y="-12.6" width="8.8" height="2.4" rx="1" fill={F.gelb} />
+      <rect x="-5.4" y="-8" width="10.8" height="2.4" rx="1" fill="#b8423e" />
+    </g>
+  )
+}
+
+export function Muelltonne() {
+  return (
+    <g>
+      <path d="M-5 -13h10l-1 13h-8z" fill="#4f8a6a" />
+      <rect x="-6" y="-14.6" width="12" height="2.4" rx="1" fill="#3f6f55" />
     </g>
   )
 }

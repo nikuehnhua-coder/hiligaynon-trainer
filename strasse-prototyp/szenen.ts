@@ -6,22 +6,37 @@ import { halteDerLinie, linieVon, ortVon } from '../src/route'
 import { einheitTitel } from '../src/sprache'
 
 import type { Wunsch, Zone } from './strassenzug'
+import orteDaten from './orte.json'
 
-export interface OrtSzene {
-  /** Bestimmt die Bebauung: Stadt dicht und mehrstöckig, Vorort gemischt mit Gärten, Land fast nur Natur. */
+/** Zone, Küste und fester Zufallswert pro Ort (nach der echten Geografie, siehe orte.json). */
+interface OrtDaten {
   zone: Zone
-  /** Gebäude, die neben dem Wahrzeichen stehen sollen, vom Wahrzeichen aus nach außen. */
+  kueste: boolean
+  saat: number
+  unsicher?: string
+}
+const ORT_DATEN = orteDaten as unknown as Record<string, OrtDaten>
+
+/** Gebäude-Wünsche und Straßenleben je Ort; Zone und Küste kommen aus orte.json. */
+interface OrtWuensche {
   links?: Wunsch[]
   rechts?: Wunsch[]
-  /** Leben auf dem Gehweg und über der Straße. */
   tricycles?: boolean
   imbiss?: boolean
   fiesta?: boolean
 }
 
-const ORTE: Record<string, OrtSzene> = {
+export interface OrtSzene extends OrtWuensche {
+  /** Bestimmt die Bebauung: Stadt dicht und mehrstöckig, Vorort gemischt mit Gärten, Provinz fast nur Natur. */
+  zone: Zone
+  /** Liegt am Meer: unten Strand und Wasser, sonst Straßenrand. */
+  kueste: boolean
+  /** Fester Zufallswert: jeder Halt sieht anders aus, aber jedes Mal gleich. */
+  saat: number
+}
+
+const ORTE: Record<string, OrtWuensche> = {
   Jaro: {
-    zone: 'stadt',
     links: [
       { art: 'haus', unten: 'botika', stock: 2, b: 50 },
       { art: 'mall', name: 'Mabuhay Mall' },
@@ -32,7 +47,6 @@ const ORTE: Record<string, OrtSzene> = {
     fiesta: true,
   },
   Molo: {
-    zone: 'stadt',
     links: [
       { art: 'haus', unten: 'carinderia', name: 'Pancit Molo House', stock: 2, b: 56 },
       { art: 'haus', unten: 'sarisari', stock: 2 },
@@ -45,7 +59,6 @@ const ORTE: Record<string, OrtSzene> = {
     fiesta: true,
   },
   Eskwelahan: {
-    zone: 'vorort',
     links: [
       { art: 'haus', unten: 'sarisari', stock: 1 },
       { art: 'luecke', inhalt: 'korb', b: 58 },
@@ -53,9 +66,31 @@ const ORTE: Record<string, OrtSzene> = {
     rechts: [{ art: 'luecke', inhalt: 'mango', b: 52 }, { art: 'kapilya' }],
     tricycles: true,
   },
+  Arevalo: {
+    links: [{ art: 'haus', unten: 'blumen', stock: 2 }],
+    rechts: [
+      { art: 'haus', unten: 'blumen', stock: 1 },
+      { art: 'haus', unten: 'carinderia', stock: 2 },
+    ],
+    tricycles: true,
+    imbiss: true,
+  },
+  Mambusao: {
+    links: [
+      { art: 'haus', unten: 'sarisari', stock: 1 },
+      { art: 'luecke', inhalt: 'reis', b: 120 },
+    ],
+    rechts: [{ art: 'luecke', inhalt: 'reis', b: 100 }, { art: 'nipa' }],
+    tricycles: true,
+  },
 }
 
-const STANDARD: OrtSzene = { zone: 'stadt' }
+/** Fester Zufallswert aus einem Namen, falls der Ort nicht in orte.json steht. */
+function hash(text: string) {
+  let h = 7
+  for (const z of text) h = (h * 31 + z.charCodeAt(0)) % 100003
+  return h
+}
 
 export interface HaltInfo {
   einheit: Einheit
@@ -77,8 +112,15 @@ export interface HaltInfo {
  *  Fortschritt: alle Halte vor `aktuell` gelten als geschafft, alle danach als gesperrt. */
 export function halteMitSzene(stufe: number, aktuell = 0): HaltInfo[] {
   const halte = halteDerLinie(stufe)
+  // Eskwelahan-Halte liegen zwischen zwei Orten und übernehmen Zone und Küste vom Ort davor
+  let vorher: OrtDaten = { zone: 'vorort', kueste: false, saat: 0 }
   return halte.map((e, i) => {
     const ort = ortVon(e)
+    const daten = e.grammatik
+      ? vorher
+      : (ORT_DATEN[ort] ?? { zone: 'vorort', kueste: false, saat: hash(ort) })
+    if (!e.grammatik) vorher = daten
+    const wuensche = ORTE[ort] ?? {}
     return {
       einheit: e,
       ort,
@@ -90,7 +132,12 @@ export function halteMitSzene(stufe: number, aktuell = 0): HaltInfo[] {
       vonInsgesamt: halte.length,
       linie: linieVon(stufe).name,
       zustand: i < aktuell ? 'fertig' : i === aktuell ? 'aktuell' : 'gesperrt',
-      szene: ORTE[ort] ?? STANDARD,
+      szene: {
+        ...wuensche,
+        zone: daten.zone,
+        kueste: daten.kueste,
+        saat: e.grammatik ? daten.saat * 7 + i : daten.saat,
+      },
       grammatik: !!e.grammatik,
     }
   })

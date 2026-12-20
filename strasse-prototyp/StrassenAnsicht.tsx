@@ -6,7 +6,7 @@ import { halteMitSzene, type HaltInfo } from './szenen'
 import { WAHRZEICHEN } from './wahrzeichen'
 
 const STUFE = 1
-const IM_PROTOTYP = 2 // Jaro und Molo sind gebaut
+const IM_PROTOTYP = 3 // Jaro, Molo und die erste Eskwelahan sind gebaut
 
 export function StrassenAnsicht() {
   // position: wo der Jeepney steht bzw. hinfährt; angekommen: ob er dort schon steht
@@ -59,7 +59,7 @@ export function StrassenAnsicht() {
       <div className="test-knoepfe">
         {position + 1 < IM_PROTOTYP && (
           <button onClick={weiter} disabled={!angekommen}>
-            Test: Lektion geschafft, weiterfahren
+            Test: Halt geschafft, weiterfahren
           </button>
         )}
         {position > 0 && angekommen && (
@@ -102,10 +102,12 @@ function Info({ halt, naechster }: { halt: HaltInfo; naechster?: HaltInfo }) {
         {halt.ort} <span>– {halt.thema}</span>
       </h1>
       <p className="halt-leise">
-        {halt.woerter} Wörter{w ? ` · Wahrzeichen: ${w.name}` : ''}
+        {halt.grammatik
+          ? 'Grammatik-Halt · kurze Erklärung mit Übungen'
+          : `${halt.woerter} Wörter${w ? ` · Wahrzeichen: ${w.name}` : ''}`}
       </p>
-      <Fortschritt halt={halt} />
-      <button className="haupt">Lektion starten</button>
+      {!halt.grammatik && <Fortschritt halt={halt} />}
+      <button className="haupt">{halt.grammatik ? 'Erklärung lesen' : 'Lektion starten'}</button>
       {naechster && (
         <p className="halt-danach">
           <span className="schloss" aria-hidden="true" />

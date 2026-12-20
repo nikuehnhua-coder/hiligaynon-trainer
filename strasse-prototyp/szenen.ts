@@ -5,48 +5,57 @@ import type { Einheit } from '../src/lernpfad'
 import { halteDerLinie, linieVon, ortVon } from '../src/route'
 import { einheitTitel } from '../src/sprache'
 
-export type DekoArt =
-  | 'palme'
-  | 'palme-klein'
-  | 'mango'
-  | 'busch'
-  | 'busch-bluete'
-  | 'sarisari'
-  | 'nipa'
-  | 'carabao'
-  | 'bahay'
-  | 'bahay-teal'
-  | 'laubbaum'
-  | 'carinderia'
+import type { Wunsch, Zone } from './strassenzug'
 
-export interface SzenenDeko {
-  /** Deko im mittleren Hintergrund, vom Wahrzeichen aus nach außen. */
-  links: DekoArt[]
-  rechts: DekoArt[]
-  /** Plaza vor dem Wahrzeichen (Balustrade und Laternen). */
-  plaza?: boolean
-  /** Fahrzeug am Straßenrand (z. B. ein wartendes Tricycle). */
-  strassenrand?: 'tricycle'
+export interface OrtSzene {
+  /** Bestimmt die Bebauung: Stadt dicht und mehrstöckig, Vorort gemischt mit Gärten, Land fast nur Natur. */
+  zone: Zone
+  /** Gebäude, die neben dem Wahrzeichen stehen sollen, vom Wahrzeichen aus nach außen. */
+  links?: Wunsch[]
+  rechts?: Wunsch[]
+  /** Leben auf dem Gehweg und über der Straße. */
+  tricycles?: boolean
+  imbiss?: boolean
+  fiesta?: boolean
 }
 
-const DEKO: Record<string, SzenenDeko> = {
+const ORTE: Record<string, OrtSzene> = {
   Jaro: {
-    links: ['palme', 'bahay', 'mango', 'palme-klein', 'laubbaum', 'bahay-teal', 'palme'],
-    rechts: ['laubbaum', 'palme', 'sarisari', 'mango', 'nipa', 'carabao', 'palme-klein'],
-    plaza: true,
-    strassenrand: 'tricycle',
+    zone: 'stadt',
+    links: [
+      { art: 'haus', unten: 'botika', stock: 2, b: 50 },
+      { art: 'mall', name: 'Mabuhay Mall' },
+    ],
+    rechts: [{ art: 'holzhaus' }, { art: 'haus', unten: 'panaderia', stock: 2 }],
+    tricycles: true,
+    imbiss: true,
+    fiesta: true,
   },
   Molo: {
-    links: ['carinderia', 'palme', 'bahay-teal', 'mango', 'palme-klein', 'laubbaum'],
-    rechts: ['laubbaum', 'bahay', 'palme', 'sarisari', 'mango', 'palme-klein'],
-    plaza: true,
+    zone: 'stadt',
+    links: [
+      { art: 'haus', unten: 'carinderia', name: 'Pancit Molo House', stock: 2, b: 56 },
+      { art: 'haus', unten: 'sarisari', stock: 2 },
+    ],
+    rechts: [
+      { art: 'holzhaus', teal: true },
+      { art: 'haus', unten: 'pfandhaus', stock: 3 },
+    ],
+    imbiss: true,
+    fiesta: true,
+  },
+  Eskwelahan: {
+    zone: 'vorort',
+    links: [
+      { art: 'haus', unten: 'sarisari', stock: 1 },
+      { art: 'luecke', inhalt: 'korb', b: 58 },
+    ],
+    rechts: [{ art: 'luecke', inhalt: 'mango', b: 52 }, { art: 'kapilya' }],
+    tricycles: true,
   },
 }
 
-const STANDARD: SzenenDeko = {
-  links: ['palme', 'nipa', 'mango', 'palme-klein'],
-  rechts: ['mango', 'palme', 'sarisari', 'laubbaum'],
-}
+const STANDARD: OrtSzene = { zone: 'stadt' }
 
 export interface HaltInfo {
   einheit: Einheit
@@ -59,7 +68,9 @@ export interface HaltInfo {
   vonInsgesamt: number
   linie: string
   zustand: 'aktuell' | 'fertig' | 'gesperrt'
-  deko: SzenenDeko
+  szene: OrtSzene
+  /** Grammatik-Halt (Eskwelahan): Erklärung statt Lektionen. */
+  grammatik: boolean
 }
 
 /** Alle Halte einer Linie mit allem, was die Szene braucht. Im Prototyp gibt es keinen gespeicherten
@@ -72,14 +83,15 @@ export function halteMitSzene(stufe: number, aktuell = 0): HaltInfo[] {
       einheit: e,
       ort,
       thema: einheitTitel(e),
-      lektionen: e.lektionen.length,
-      geschafft: i < aktuell ? e.lektionen.length : 0,
+      lektionen: e.grammatik ? 1 : e.lektionen.length,
+      geschafft: i < aktuell ? (e.grammatik ? 1 : e.lektionen.length) : 0,
       woerter: e.lektionen.reduce((n, l) => n + l.woerter.length, 0),
       nummer: i + 1,
       vonInsgesamt: halte.length,
       linie: linieVon(stufe).name,
       zustand: i < aktuell ? 'fertig' : i === aktuell ? 'aktuell' : 'gesperrt',
-      deko: DEKO[ort] ?? STANDARD,
+      szene: ORTE[ort] ?? STANDARD,
+      grammatik: !!e.grammatik,
     }
   })
 }

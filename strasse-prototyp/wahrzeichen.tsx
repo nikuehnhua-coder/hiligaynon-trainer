@@ -1,6 +1,7 @@
 // Wahrzeichen der Orte für die Seitenansicht. Jedes steht mit seinem Fußpunkt (Mitte) auf y = 0.
 // Neue Orte kommen hier als weiterer Eintrag dazu; die Szene muss dafür nicht umgebaut werden.
 import type { ReactNode } from 'react'
+import { Schule } from './gebaeude'
 import { Block, Bogen, F, Kreuz, Schatten, Streifen } from './figuren'
 
 export interface WahrzeichenBild {
@@ -226,4 +227,5 @@ function MoloKirche() {
 export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
   Jaro: { name: 'Jaro Cathedral', links: -68, rechts: 140, bild: <JaroKathedrale /> },
   Molo: { name: 'Molo Church', links: -72, rechts: 76, bild: <MoloKirche /> },
+  Eskwelahan: { name: 'Schule', links: -96, rechts: 140, bild: <Schule b={180} /> },
 }

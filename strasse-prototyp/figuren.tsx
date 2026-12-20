@@ -725,7 +725,21 @@ export function Haltestelle({
   const schrift = grau ? '#a39b8c' : F.trim
   // Schildbreite grob nach Textlänge (Anzeigeschrift: ~9 px pro Zeichen im Ortsnamen, ~5.4 im Thema)
   const themaText = thema ? `${thema}${stand ? ` · ${stand}` : ''}` : ''
-  const sb = Math.max(80, ort.length * 9.6 + 24, themaText.length * 5.4 + 20)
+  // Lange Themen auf zwei Zeilen umbrechen, damit das Schild nicht zu breit wird
+  let zeilen = themaText ? [themaText] : []
+  if (thema && themaText.length > 21) {
+    const worte = thema.split(' ')
+    let besser = 1
+    for (let k = 1; k < worte.length; k++)
+      if (
+        Math.abs(worte.slice(0, k).join(' ').length - thema.length / 2) <
+        Math.abs(worte.slice(0, besser).join(' ').length - thema.length / 2)
+      )
+        besser = k
+    zeilen = [worte.slice(0, besser).join(' '), worte.slice(besser).join(' ') + (stand ? ` · ${stand}` : '')]
+  }
+  const extra = zeilen.length > 1 ? 11 : 0
+  const sb = Math.max(80, ort.length * 9.6 + 24, ...zeilen.map((z) => z.length * 5.4 + 20))
   return (
     <g>
       <Schatten b={64} d={0.1} />
@@ -754,19 +768,29 @@ export function Haltestelle({
       )}
       {/* Schild auf Stange */}
       <rect x="-1.6" y="-96" width="3.2" height="42" fill={pfosten} />
-      <rect x={-sb / 2} y="-120" width={sb} height={thema ? 46 : 34} rx="9" fill={rand} />
-      <rect x={-sb / 2 + 3} y="-117" width={sb - 6} height={thema ? 40 : 28} rx="7" fill={schild} />
-      <text x="0" y={thema ? -99 : -97} textAnchor="middle" className="schild-ort" fill={schrift}>
+      <rect x={-sb / 2} y={-120 - extra} width={sb} height={(thema ? 46 : 34) + extra} rx="9" fill={rand} />
+      <rect
+        x={-sb / 2 + 3}
+        y={-117 - extra}
+        width={sb - 6}
+        height={(thema ? 40 : 28) + extra}
+        rx="7"
+        fill={schild}
+      />
+      <text x="0" y={(thema ? -99 : -97) - extra} textAnchor="middle" className="schild-ort" fill={schrift}>
         {ort}
       </text>
       {thema && (
-        <text x="0" y="-86" textAnchor="middle" className="schild-thema" fill={grau ? schrift : F.dach}>
-          {thema}
-          {stand ? ` · ${stand}` : ''}
+        <text textAnchor="middle" className="schild-thema" fill={grau ? schrift : F.dach}>
+          {zeilen.map((z, k) => (
+            <tspan key={k} x="0" y={-86 - extra + k * 11}>
+              {z}
+            </tspan>
+          ))}
         </text>
       )}
       {zustand === 'fertig' && !start && (
-        <g transform={`translate(${sb / 2 - 9} -121)`}>
+        <g transform={`translate(${sb / 2 - 9} ${-121 - extra})`}>
           <circle r="9" fill={F.teal} />
           <path
             d="M-4 0.2l2.8 2.8 5.2-5.6"
@@ -779,7 +803,7 @@ export function Haltestelle({
         </g>
       )}
       {grau && !start && (
-        <g transform={`translate(${sb / 2 - 11} -121)`}>
+        <g transform={`translate(${sb / 2 - 11} ${-121 - extra})`}>
           <circle r="8" fill="#d8d0c1" />
           <rect x="-3.6" y="-1.6" width="7.2" height="5.6" rx="1.2" fill="#a39b8c" />
           <path d="M-2.2 -1.6v-1.6a2.2 2.2 0 0 1 4.4 0v1.6" stroke="#a39b8c" strokeWidth="1.4" fill="none" />
@@ -832,6 +856,15 @@ export function Strommast({ h = 128 }: { h?: number }) {
       ))}
       <rect x="4" y={-h + 26} width="10" height="12" rx="2" fill="#9ba39e" />
       <rect x="-1" y={-h + 30} width="5" height="2" fill="#8f877a" />
+      {/* Kabelgewirr: aufgerollte Reste, Verteilerkästen, herabhängende Hausanschlüsse */}
+      <g fill="none" stroke="#3f4441" strokeWidth="0.8" opacity="0.85">
+        <ellipse cx="-6" cy={-h + 22} rx="6" ry="3.4" />
+        <ellipse cx="-5" cy={-h + 23} rx="4.6" ry="2.6" />
+        <ellipse cx="-7" cy={-h + 21.4} rx="5.2" ry="3" />
+        <path d={`M-13 ${-h + 12}q-2 14 -12 26M13 ${-h + 12}q4 16 16 22M-2 ${-h + 40}q-1 10 -6 14`} />
+      </g>
+      <rect x="-9" y={-h + 44} width="7" height="9" rx="1" fill="#7f8a86" />
+      <rect x="-8" y={-h + 54} width="5" height="6" rx="1" fill="#a9b1ad" />
     </g>
   )
 }

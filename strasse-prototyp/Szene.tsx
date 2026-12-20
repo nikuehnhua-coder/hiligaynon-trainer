@@ -1,6 +1,7 @@
 // Die Strecke als Seitenansicht: eine durchgehende Welt, in der alle Halte nebeneinander stehen.
-// Sieben Ebenen (von hinten nach vorn) mit eigenem Parallax-Faktor: Himmel, Berge, Hinterland,
-// Mitte (Wahrzeichen), Straße (Jeepney, Haltestellen), Strand, Vordergrund. Die Kamera wandert
+// Acht Ebenen (von hinten nach vorn) mit eigenem Parallax-Faktor: Himmel, Berge, Hinterland,
+// zweite Häuserreihe, Häuserzeile mit Wahrzeichen, Straße (Jeepney, Haltestellen, Gehweg), Strand,
+// Vordergrund. Die Bebauung ergibt sich aus dem Zonentyp jedes Halts (strassenzug.ts). Die Kamera wandert
 // beim Fahren nach rechts; jede Ebene verschiebt sich dabei mit ihrem Faktor.
 //
 // Koordinaten in Szenen-Einheiten: Halt i steht bei x = i · abstand, y = 0 ist die Wasserkante,
@@ -12,7 +13,6 @@ import {
   BahayNaBato,
   Busch,
   Carabao,
-  Carinderia,
   F,
   Fels,
   Grasbuesche,
@@ -23,22 +23,44 @@ import {
   Mangobaum,
   NipaHuette,
   Palme,
-  SariSari,
+  Person,
   Silhouette,
   Strommast,
   Tricycle,
   Wolke,
   weich,
 } from './figuren'
+import {
+  Banane,
+  Basketball,
+  Essensstand,
+  Haus,
+  HinterHaus,
+  Hund,
+  Kapilya,
+  Mall,
+  Sitzbank,
+  TricycleWarte,
+  Waesche,
+  Zaun,
+} from './gebaeude'
+import {
+  fuelle,
+  hinterreihe,
+  type Bau,
+  type LueckenInhalt,
+  type Platz,
+  type Seite,
+  type Zone,
+} from './strassenzug'
 import { WAHRZEICHEN } from './wahrzeichen'
-import type { DekoArt, HaltInfo } from './szenen'
+import type { HaltInfo } from './szenen'
 
 // Höhenlinien der Szene
 const SAND = -22 // Strand von hier bis zur Wasserkante
 const MAUER = -28 // Oberkante der Ufermauer
 const FAHRBAHN = -64 // hintere Kante der Fahrbahn
 const GEHWEG = -72 // hintere Kante des Gehwegs
-const BODEN_NAH = -80 // Büsche gleich hinter dem Gehweg
 const BODEN_MITTE = -114 // hier stehen Wahrzeichen und Deko (erhöht hinter der Straße)
 const HORIZONT = -156
 const JEEP_Y = (FAHRBAHN + MAUER) / 2 + 9
@@ -46,11 +68,20 @@ const JEEP_Y = (FAHRBAHN + MAUER) / 2 + 9
 const MIN_HOEHE = 380 // so viel muss über dem Wasserstreifen mindestens sichtbar sein
 
 // Aufstellung um jeden Halt (relativ zu seinem x)
-const HALT_DX = -110 // Wartehäuschen
+const HALT_DX = -146 // Wartehäuschen
 const JEEP_DX = 30 // Parkplatz des Jeepneys
 const WAHRZEICHEN_DX = -4
 
-const FAKTOR = { himmel: 0.06, berge: 0.22, hinterland: 0.5, mitte: 1, strasse: 1, strand: 1.15, vorn: 1.4 }
+const FAKTOR = {
+  himmel: 0.06,
+  berge: 0.22,
+  hinterland: 0.5,
+  hinterhaeuser: 0.78,
+  mitte: 1,
+  strasse: 1,
+  strand: 1.15,
+  vorn: 1.4,
+}
 
 /** Gleichmäßig verteilte Zufallszahl 0…1, immer gleich für die gleiche Eingabe. */
 function zufall(n: number) {
@@ -320,159 +351,260 @@ function Hinterland({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
   )
 }
 
-/* ---------------- 4. Mitte: Wiese, Wahrzeichen, Deko ---------------- */
+/* ---------------- 4. Zweite Häuserreihe: kleiner und blasser, für Tiefe ---------------- */
 
-const DEKO_BREITE: Record<DekoArt, number> = {
-  palme: 44,
-  'palme-klein': 34,
-  mango: 72,
-  busch: 40,
-  'busch-bluete': 44,
-  sarisari: 78,
-  nipa: 66,
-  carabao: 58,
-  bahay: 84,
-  'bahay-teal': 74,
-  laubbaum: 86,
-  carinderia: 76,
+const REIHE_HINTEN = -100
+
+function zoneBei(welt: Welt, halte: HaltInfo[], x: number): Zone {
+  const i = Math.max(0, Math.min(halte.length - 1, Math.round(x / welt.abstand)))
+  return halte[i].szene.zone
 }
 
-function DekoFigur({ art }: { art: DekoArt }) {
-  switch (art) {
-    case 'palme':
-      return <Palme h={122} neig={8} />
-    case 'palme-klein':
-      return <Palme h={92} neig={-6} />
-    case 'mango':
-      return <Mangobaum h={80} />
-    case 'busch':
-      return <Busch b={40} />
-    case 'busch-bluete':
-      return <Busch b={44} bluete />
-    case 'sarisari':
-      return <SariSari b={62} />
+function Hinterhaeuser({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
+  const f = FAKTOR.hinterhaeuser
+  const { von, bis } = bereich(welt, f)
+  const reihe = hinterreihe(von, bis, (x) => zoneBei(welt, halte, x / f), 17)
+  return (
+    <Ebene welt={welt} faktor={f} name="hinterhaeuser" anmelden={anmelden}>
+      <rect x={von} y={HORIZONT} width={bis - von} height={GEHWEG - HORIZONT + 2} fill="#b7dba3" />
+      {reihe.map((h, i) =>
+        h.baum ? (
+          <g key={i}>
+            <rect
+              x={h.x - 1.5}
+              y={REIHE_HINTEN - h.baum * 0.5}
+              width="3"
+              height={h.baum * 0.5}
+              fill="#bcae96"
+            />
+            <circle cx={h.x} cy={REIHE_HINTEN - h.baum * 1.1} r={h.baum} fill="#a0d18f" />
+            <circle
+              cx={h.x - h.baum * 0.35}
+              cy={REIHE_HINTEN - h.baum * 1.4}
+              r={h.baum * 0.5}
+              fill="#b6dea5"
+            />
+          </g>
+        ) : (
+          <g key={i} transform={`translate(${h.x} ${REIHE_HINTEN}) scale(0.9)`}>
+            {weich(<HinterHaus b={h.b} h={h.h} f={h.f} dach={h.dach} form={h.form} />)}
+          </g>
+        ),
+      )}
+      <rect
+        x={von}
+        y={REIHE_HINTEN - 1}
+        width={bis - von}
+        height={GEHWEG - REIHE_HINTEN + 3}
+        fill="#a3cf8e"
+      />
+    </Ebene>
+  )
+}
+
+/* ---------------- 5. Häuserzeile an der Straße mit Wahrzeichen ---------------- */
+
+// Platz zwischen Wahrzeichen und den Nachbarhäusern
+const PLAZA_RAND: Record<Zone, number> = { stadt: 6, vorort: 18, land: 28 }
+
+/** Inhalt einer Baulücke: kleiner Platz, Garten, Basketballkorb, Wiese … */
+function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: number }) {
+  const gepflastert = inhalt === 'platz' || inhalt === 'gasse'
+  const boden = gepflastert ? '#e3d8c2' : inhalt === 'korb' ? '#dcc8a0' : '#9fd07f'
+  return (
+    <g>
+      <rect
+        x={-b / 2}
+        y={REIHE_HINTEN - GEHWEG - 2}
+        width={b}
+        height={GEHWEG - REIHE_HINTEN + 2}
+        fill={boden}
+      />
+      {inhalt === 'gasse' && (
+        <g>
+          <rect x={-b / 2 + 1} y="-46" width={b - 2} height="46" fill="#b3a68f" />
+          <rect x={-b / 2 + 1} y="-46" width={b - 2} height="6" fill="#9c8f78" />
+          {b > 12 && <Waesche x={-b / 2 + 2} y={-36} b={b - 4} saat={saat} />}
+        </g>
+      )}
+      {inhalt === 'platz' && (
+        <g>
+          <g transform="translate(0 -6)">
+            <Laubbaum h={Math.min(104, b * 1.3)} b={Math.min(80, b * 0.95)} />
+          </g>
+          <Sitzbank x={b * 0.18} leute={1 + (saat % 2)} saat={saat} />
+          <g transform={`translate(${-b / 2 + 6} 0)`}>
+            <Laterne h={44} />
+          </g>
+        </g>
+      )}
+      {inhalt === 'mango' && (
+        <g>
+          <g transform="translate(0 -8)">
+            <Mangobaum h={Math.min(84, b * 1.2)} />
+          </g>
+          {b > 46 && <Zaun b={b - 4} tor={saat % 2 === 0} />}
+        </g>
+      )}
+      {inhalt === 'garten' && (
+        <g>
+          <g transform={`translate(${-b * 0.22} -10)`}>
+            <Banane h={52} />
+          </g>
+          <g transform={`translate(${b * 0.2} -8)`}>
+            <Busch b={30} bluete />
+          </g>
+          <path d={`M${-b / 2 + 4} -12v-24M${b / 2 - 4} -12v-24`} stroke={F.holzS} strokeWidth="1.4" />
+          <Waesche x={-b / 2 + 4} y={-34} b={b - 8} saat={saat} />
+          <Zaun b={b - 2} f={saat % 2 ? '#e9dfc9' : '#d9e8dc'} tor={b > 50} />
+        </g>
+      )}
+      {inhalt === 'korb' && (
+        <g>
+          <g transform={`translate(${-b * 0.3} -2)`}>
+            <Basketball />
+          </g>
+          <Person x={b * 0.05} f={F.gelb} hose={F.trim} />
+          <Person x={b * 0.25} f={F.rose} hose={F.blauS} />
+          <circle cx={b * 0.12} cy="-34" r="2.4" fill="#d9752f" />
+        </g>
+      )}
+      {inhalt === 'banane' && (
+        <g>
+          {[-0.28, 0.05, 0.3].map((k, i) => (
+            <g key={k} transform={`translate(${b * k} ${-6 - i * 3})`}>
+              <Banane h={44 + ((saat + i) % 3) * 8} />
+            </g>
+          ))}
+          <g transform="translate(0 0)">
+            <Busch b={26} />
+          </g>
+        </g>
+      )}
+      {inhalt === 'wiese' && (
+        <g>
+          {b > 64 ? (
+            <g transform="translate(0 -6)">
+              <Carabao b={44} />
+            </g>
+          ) : (
+            <g transform="translate(0 -8)">
+              <Palme h={96} neig={6} />
+            </g>
+          )}
+          <g transform={`translate(${-b * 0.36} 0)`}>
+            <Grasbuesche b={12} />
+          </g>
+          <g transform={`translate(${b * 0.36} 0)`}>
+            <Grasbuesche b={10} />
+          </g>
+        </g>
+      )}
+      {inhalt === 'palmen' && (
+        <g>
+          <g transform={`translate(${-b * 0.2} -10)`}>
+            <Palme h={118} neig={8} />
+          </g>
+          <g transform={`translate(${b * 0.22} -4)`}>
+            <Palme h={92} neig={-7} />
+          </g>
+        </g>
+      )}
+    </g>
+  )
+}
+
+function BauFigur({ bau }: { bau: Bau }) {
+  switch (bau.art) {
+    case 'haus':
+      return <Haus plan={bau.plan} />
+    case 'holzhaus':
+      return <BahayNaBato b={bau.b} dach={bau.dach} holz={bau.holz} />
+    case 'kapilya':
+      return <Kapilya b={bau.b} />
+    case 'mall':
+      return <Mall b={bau.b} name={bau.name} />
     case 'nipa':
-      return <NipaHuette b={54} />
-    case 'carabao':
-      return <Carabao b={52} />
-    case 'bahay':
-      return <BahayNaBato b={70} />
-    case 'bahay-teal':
-      return <BahayNaBato b={60} dach={F.teal} holz="#9a6a45" />
-    case 'laubbaum':
-      return <Laubbaum h={112} b={86} />
-    case 'carinderia':
-      return <Carinderia b={64} />
+      return <NipaHuette b={bau.b * 0.85} />
+    case 'luecke':
+      return <Luecke b={bau.b} inhalt={bau.inhalt} saat={bau.saat} />
   }
 }
 
-/** Reiht die Deko vom Wahrzeichen aus nach außen auf, höchstens bis zur Grenze des Halts. */
-function reihe(arten: DekoArt[], start: number, richtung: 1 | -1, grenze: number) {
-  let x = start
-  const stellen = []
-  for (const [i, art] of arten.entries()) {
-    const b = DEKO_BREITE[art]
-    const mitte = x + richtung * (b / 2 + 4)
-    if ((mitte + richtung * b * 0.3 - grenze) * richtung > 0) break
-    stellen.push({ art, x: mitte, hinten: i % 2 === 1 })
-    x = mitte + richtung * (b / 2 + 4)
-  }
-  return stellen
+/** Wo die Häuserzeile für das Wahrzeichen jedes Halts unterbrochen wird. */
+function plazas(welt: Welt, halte: HaltInfo[]) {
+  return halte.map((h, i) => {
+    const x0 = xHalt(welt, i)
+    const w = WAHRZEICHEN[h.ort]
+    if (!w) return { l: x0, r: x0, x0, w }
+    const rand = PLAZA_RAND[h.szene.zone]
+    return { l: x0 + WAHRZEICHEN_DX + w.links - rand, r: x0 + WAHRZEICHEN_DX + w.rechts + rand, x0, w }
+  })
 }
 
 function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
   const { von, bis } = bereich(welt, FAKTOR.mitte)
-  // Grasstriche wie Pinselstriche
-  const striche = []
-  for (let i = Math.floor(von / 23); i * 23 < bis; i++) {
-    const z = zufall(i * 2.1)
-    striche.push({
-      x: i * 23 + z * 15,
-      y: HORIZONT + 10 + zufall(i * 0.7) * (GEHWEG - HORIZONT - 16),
-      l: 8 + z * 14,
-      hell: zufall(i * 4.4) < 0.4,
-    })
-  }
-  // Büsche und Blumen gleich hinter dem Gehweg, nicht hinter den Wartehäuschen
-  const sheds = halte.map((_, i) => xHalt(welt, i) + HALT_DX)
-  const nah = []
-  for (let i = Math.floor(von / 38); i * 38 < bis; i++) {
-    const x = i * 38 + zufall(i * 6.1) * 18
-    if (sheds.some((s) => Math.abs(s - x) < 44)) continue
-    const z = zufall(i * 3.3)
-    nah.push({ x, art: z < 0.35 ? 'bluete' : z < 0.7 ? 'busch' : 'gras', b: 26 + zufall(i) * 20 })
-  }
+  const kanten = plazas(welt, halte)
+  const seite = (h: HaltInfo, s: 'links' | 'rechts'): Seite => ({
+    zone: h.szene.zone,
+    wuensche: h.szene[s] ?? [],
+  })
+  const n = halte.length
+  const zeile: Platz[] = [
+    ...fuelle(von, kanten[0].l, null, seite(halte[0], 'links'), 1),
+    ...halte
+      .slice(0, -1)
+      .flatMap((h, i) =>
+        fuelle(kanten[i].r, kanten[i + 1].l, seite(h, 'rechts'), seite(halte[i + 1], 'links'), 10 + i),
+      ),
+    ...fuelle(kanten[n - 1].r, bis, seite(halte[n - 1], 'rechts'), null, 99),
+  ].sort((a, b) => b.x - a.x) // von rechts nach links, damit jede Seitenwand über dem rechten Nachbarn liegt
   return (
     <Ebene welt={welt} faktor={FAKTOR.mitte} name="mitte" anmelden={anmelden}>
-      <defs>
-        <linearGradient id="wiese" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#8fca69" />
-          <stop offset="1" stopColor="#7cbc57" />
-        </linearGradient>
-      </defs>
-      <rect x={von} y={HORIZONT} width={bis - von} height={GEHWEG - HORIZONT + 2} fill="url(#wiese)" />
-      <path d={`M${von} ${HORIZONT + 1}H${bis}`} stroke="#a7d77d" strokeWidth="3" />
-      {striche.map((s, i) => (
-        <path
-          key={i}
-          d={`M${s.x} ${s.y}q${s.l / 2} -3 ${s.l} -1`}
-          stroke={s.hell ? '#a9da7e' : '#69a94a'}
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          fill="none"
-        />
-      ))}
-      {halte.map((h, i) => {
-        const x0 = xHalt(welt, i)
-        const w = WAHRZEICHEN[h.ort]
-        const lx = x0 + WAHRZEICHEN_DX + (w?.links ?? -40)
-        const rx = x0 + WAHRZEICHEN_DX + (w?.rechts ?? 40)
-        const deko = [
-          ...reihe(h.deko.links, lx - 4, -1, x0 - welt.abstand / 2),
-          ...reihe(h.deko.rechts, rx + 4, 1, x0 + welt.abstand / 2),
-        ]
-        return (
-          <g key={h.einheit.id}>
-            {deko
-              .filter((d) => d.hinten)
-              .map((d, j) => (
-                <g key={`h${j}`} transform={`translate(${d.x} ${BODEN_MITTE - 12}) scale(0.86)`}>
-                  {weich(<DekoFigur art={d.art} />)}
-                </g>
-              ))}
-            {w && <g transform={`translate(${x0 + WAHRZEICHEN_DX} ${BODEN_MITTE})`}>{weich(w.bild)}</g>}
-            {h.deko.plaza && w && (
+      {kanten.map(
+        (k, i) =>
+          k.w && (
+            <g key={i}>
+              {/* Plaza vor dem Wahrzeichen */}
+              <rect
+                x={k.l}
+                y={BODEN_MITTE}
+                width={k.r - k.l}
+                height={GEHWEG - BODEN_MITTE + 1}
+                fill="#e9dfc9"
+              />
+              <path
+                d={Array.from(
+                  { length: Math.floor((k.r - k.l) / 16) },
+                  (_, j) => `M${k.l + 8 + j * 16} ${BODEN_MITTE + 2}l-4 ${GEHWEG - BODEN_MITTE - 2}`,
+                ).join('')}
+                stroke="#dcd0b6"
+                strokeWidth="0.8"
+              />
+              <g transform={`translate(${k.x0 + WAHRZEICHEN_DX} ${BODEN_MITTE})`}>{weich(k.w.bild)}</g>
               <g transform={`translate(0 ${BODEN_MITTE + 16})`}>
-                <g transform={`translate(${(lx + rx) / 2} 0)`}>{weich(<Balustrade b={rx - lx + 20} />)}</g>
-                {[lx - 4, rx + 4].map((x) => (
-                  <g key={x} transform={`translate(${x} 0)`}>
-                    {weich(<Laterne />)}
-                  </g>
-                ))}
+                <g transform={`translate(${(k.l + k.r) / 2} 0)`}>
+                  {weich(<Balustrade b={k.r - k.l - 14} />)}
+                </g>
               </g>
-            )}
-            {deko
-              .filter((d) => !d.hinten)
-              .map((d, j) => (
-                <g key={`v${j}`} transform={`translate(${d.x} ${BODEN_MITTE})`}>
-                  {weich(<DekoFigur art={d.art} />)}
+              {[k.l + 4, k.r - 4].map((x) => (
+                <g key={x} transform={`translate(${x} ${GEHWEG - 1})`}>
+                  {weich(<Laterne h={50} />)}
                 </g>
               ))}
-          </g>
-        )
-      })}
-      {nah.map((n, i) => (
-        <g key={i} transform={`translate(${n.x} ${BODEN_NAH})`}>
-          {weich(
-            n.art === 'gras' ? <Grasbuesche b={n.b * 0.6} /> : <Busch b={n.b} bluete={n.art === 'bluete'} />,
-          )}
+            </g>
+          ),
+      )}
+      {zeile.map((p, i) => (
+        <g key={i} transform={`translate(${p.x} ${GEHWEG})`}>
+          {weich(<BauFigur bau={p.bau} />)}
         </g>
       ))}
     </Ebene>
   )
 }
 
-/* ---------------- 5. Straße mit Jeepney, Haltestellen und Strommasten ---------------- */
+/* ---------------- 6. Straße mit Jeepney, Haltestellen und Strommasten ---------------- */
 
 function Strasse({
   welt,
@@ -517,6 +649,47 @@ function Strasse({
     })
   })
   const start = xHalt(welt, 0) - (welt.breite / 2 + 12)
+
+  // Fiesta-Wimpel zwischen zwei Masten, wenn der nächste Halt feiert
+  const naechster = (x: number) =>
+    halte[Math.max(0, Math.min(halte.length - 1, Math.round(x / welt.abstand)))]
+  const wimpel = masten.slice(1).flatMap((x, i) => {
+    const a = masten[i]
+    if (x - a > 320 || imWeg(a, x) || !naechster((a + x) / 2).szene.fiesta) return []
+    const y = GEHWEG - 92
+    const n = Math.floor((x - a) / 8)
+    const punkt = (t: number) => ({ x: a + (x - a) * t, y: y + 4 * 16 * t * (1 - t) })
+    return [
+      {
+        schnur: `M${a} ${y}Q${(a + x) / 2} ${y + 32} ${x} ${y}`,
+        fahnen: Array.from({ length: n }, (_, k) => {
+          const p = punkt((k + 0.5) / n)
+          return { ...p, f: WIMPEL[(k + i) % WIMPEL.length] }
+        }),
+      },
+    ]
+  })
+
+  // Leben auf dem Gehweg zwischen dem geparkten Jeepney und dem nächsten Wartehäuschen
+  const gehweg: { x: number; art: 'hund' | 'hund-liegt' | 'imbiss' | 'tricycles' | 'bank' }[] = []
+  halte.forEach((h, i) => {
+    const anfang = xHalt(welt, i) + JEEP_DX + 100
+    const ende = i + 1 < halte.length ? xHalt(welt, i + 1) + HALT_DX - 40 : bis
+    const wunsch: [(typeof gehweg)[number]['art'], number][] = [
+      ['hund', 26],
+      ...(h.szene.imbiss ? [['imbiss', 40] as [(typeof gehweg)[number]['art'], number]] : []),
+      ...(h.szene.tricycles ? [['tricycles', 64] as [(typeof gehweg)[number]['art'], number]] : []),
+      ['bank', 28],
+      ['hund-liegt', 26],
+    ]
+    let x = anfang
+    for (const [art, b] of wunsch) {
+      if (x + b > ende) continue
+      gehweg.push({ x: x + b / 2, art })
+      x += b + 14
+    }
+  })
+
   return (
     <Ebene welt={welt} faktor={FAKTOR.strasse} name="strasse" anmelden={anmelden}>
       {/* Gehweg mit Bordstein */}
@@ -552,6 +725,38 @@ function Strasse({
         <path key={i} d={d} stroke="#4a4f4c" strokeWidth="0.9" fill="none" opacity="0.7" />
       ))}
 
+      {wimpel.map((w, i) => (
+        <g key={i}>
+          <path d={w.schnur} stroke="#6f6a60" strokeWidth="0.6" fill="none" />
+          {w.fahnen.map((p, k) => (
+            <path key={k} d={`M${p.x - 3} ${p.y}h6l-3 6z`} fill={p.f} />
+          ))}
+        </g>
+      ))}
+
+      {gehweg.map((g, i) => (
+        <g key={i} transform={`translate(${g.x} ${GEHWEG + 5})`}>
+          {weich(
+            g.art === 'hund' ? (
+              <Hund f={i % 2 ? '#c9a072' : '#8a6a52'} />
+            ) : g.art === 'hund-liegt' ? (
+              <Hund liegt f="#e2cfa8" />
+            ) : g.art === 'imbiss' ? (
+              <Essensstand />
+            ) : g.art === 'bank' ? (
+              <Sitzbank x={0} leute={2} saat={i} />
+            ) : (
+              <g>
+                <TricycleWarte />
+                <g transform="translate(26 11)">
+                  <Tricycle b={46} />
+                </g>
+              </g>
+            ),
+          )}
+        </g>
+      ))}
+
       {/* Anfang der Linie */}
       <g transform={`translate(${start} ${GEHWEG + 4})`}>
         {weich(<Haltestelle ort="Start" zustand="fertig" start />)}
@@ -573,11 +778,6 @@ function Strasse({
               />,
             )}
           </g>
-          {h.deko.strassenrand === 'tricycle' && (
-            <g transform={`translate(${xHalt(welt, i) + HALT_DX - 150} ${FAHRBAHN + 16})`}>
-              {weich(<Tricycle b={50} />)}
-            </g>
-          )}
         </g>
       ))}
       <g ref={jeepRef} className="jeep">
@@ -587,7 +787,7 @@ function Strasse({
   )
 }
 
-/* ---------------- 6. Strand und Meer ---------------- */
+/* ---------------- 7. Strand und Meer ---------------- */
 
 function Strand({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
   const { von, bis } = bereich(welt, FAKTOR.strand)
@@ -729,7 +929,7 @@ function Strand({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
   )
 }
 
-/* ---------------- 7. Vordergrund: dunkle Pflanzen an den Bildrändern ---------------- */
+/* ---------------- 8. Vordergrund: dunkle Pflanzen an den Bildrändern ---------------- */
 
 function Vordergrund({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
   const f = FAKTOR.vorn
@@ -752,6 +952,8 @@ function Vordergrund({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[];
 }
 
 /* ---------------- Fahrt ---------------- */
+
+const WIMPEL = [F.gelb, F.dach, F.teal, '#f6f1e4', F.blau, F.rose]
 
 const sanft = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
@@ -789,7 +991,7 @@ export function Szene({
     const unten = (untenFrei + 34) / s
     const breite = mass.b / s
     // Abstand so, dass der nächste Halt am rechten Rand gerade angeschnitten ist
-    const abstand = Math.max(320, breite / 2 + 122)
+    const abstand = Math.max(340, breite / 2 - HALT_DX + 12)
     welt = {
       breite,
       unten,
@@ -916,6 +1118,7 @@ export function Szene({
           <Himmel welt={welt} anmelden={anmelden} />
           <Berge welt={welt} anmelden={anmelden} />
           <Hinterland welt={welt} anmelden={anmelden} />
+          <Hinterhaeuser welt={welt} halte={halte} anmelden={anmelden} />
           <Mitte welt={welt} halte={halte} anmelden={anmelden} />
           <Strasse welt={welt} halte={halte} anmelden={anmelden} jeepRef={jeepRef} />
           <Strand welt={welt} anmelden={anmelden} />

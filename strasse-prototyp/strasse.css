@@ -325,3 +325,10 @@
     animation: none;
   }
 }
+
+/* Schriften auf Ladenschildern (Größe kommt aus der Zeichnung) */
+.laden-schrift {
+  font-family: var(--anzeige);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}

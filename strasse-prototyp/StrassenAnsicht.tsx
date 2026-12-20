@@ -1,46 +1,82 @@
-// Prototyp: Lernpfad als Seitenansicht. Zwei Varianten, wie die Szene ins Hochformat passt:
-// A = Szene als Bühne oben, Lektionsinfos darunter; B = Szene über den ganzen Bildschirm, Infos als Overlay.
-import { useEffect, useRef, useState } from 'react'
+// Prototyp: Lernpfad als Seitenansicht. Oben die Szene als Bühne, darunter die Lektionsinfos.
+// Zum Ausprobieren der Fahrt gibt es Test-Knöpfe, die eine geschaffte Lektion vortäuschen.
+import { useMemo, useState } from 'react'
 import { Szene } from './Szene'
 import { halteMitSzene, type HaltInfo } from './szenen'
 import { WAHRZEICHEN } from './wahrzeichen'
 
-const param = new URLSearchParams(location.search)
-const anfang = param.get('variante') === 'b' ? 'b' : 'a'
-const ohneSchalter = param.has('sauber')
+const STUFE = 1
+const IM_PROTOTYP = 2 // Jaro und Molo sind gebaut
 
 export function StrassenAnsicht() {
-  const [variante, setVariante] = useState<'a' | 'b'>(anfang)
-  const halte = halteMitSzene(1)
-  const i = 0 // erstmal nur Jaro
-  const halt = halte[i]
-  const nachbarn = { vorher: halte[i - 1], nachher: halte[i + 1] }
+  // position: wo der Jeepney steht bzw. hinfährt; angekommen: ob er dort schon steht
+  const [position, setPosition] = useState(0)
+  const [angekommen, setAngekommen] = useState(true)
+  const [neustart, setNeustart] = useState(0) // Zurücksetzen springt ohne Fahrt
 
-  const wechsle = (v: 'a' | 'b') => {
-    setVariante(v)
-    const u = new URL(location.href)
-    u.searchParams.set('variante', v)
-    history.replaceState(null, '', u)
+  const halte = useMemo(() => {
+    const alle = halteMitSzene(STUFE, position)
+    // Unterwegs ist der Zielhalt noch zu, er öffnet sich bei der Ankunft
+    return alle.map((h, i): HaltInfo => (i === position && !angekommen ? { ...h, zustand: 'gesperrt' } : h))
+  }, [position, angekommen])
+  const halt = halte[position]
+  const naechster = halte[position + 1]
+
+  const weiter = () => {
+    if (!angekommen || position + 1 >= IM_PROTOTYP) return
+    setAngekommen(false)
+    setPosition(position + 1)
   }
 
   return (
-    <div className={`strassen-seite variante-${variante}`}>
-      {variante === 'a' ? <VarianteA halt={halt} {...nachbarn} /> : <VarianteB halt={halt} {...nachbarn} />}
-      {!ohneSchalter && (
-        <div className="varianten-schalter" role="group" aria-label="Variante">
-          {(['a', 'b'] as const).map((v) => (
-            <button key={v} className={variante === v ? 'aktiv' : ''} onClick={() => wechsle(v)}>
-              {v.toUpperCase()}
-            </button>
-          ))}
-        </div>
+    <div className="strassen-seite">
+      <div className="buehne">
+        <Szene
+          key={neustart}
+          halte={halte.slice(0, IM_PROTOTYP + 1)}
+          position={position}
+          onAngekommen={() => setAngekommen(true)}
+          untenFrei={14}
+        />
+      </div>
+      {angekommen ? (
+        <Info key={position} halt={halt} naechster={naechster} />
+      ) : (
+        <section className="halt-info unterwegs" key="unterwegs">
+          <p className="halt-kicker">
+            Linie {STUFE} · {halt.linie}
+          </p>
+          <h1 className="halt-titel">
+            Weiter nach {halt.ort}
+            <span className="punkte" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </h1>
+        </section>
       )}
+      <div className="test-knoepfe">
+        {position + 1 < IM_PROTOTYP && (
+          <button onClick={weiter} disabled={!angekommen}>
+            Test: Lektion geschafft, weiterfahren
+          </button>
+        )}
+        {position > 0 && angekommen && (
+          <button
+            onClick={() => {
+              setPosition(0)
+              setNeustart((n) => n + 1)
+            }}
+          >
+            Test: zurück nach {halte[0].ort}
+          </button>
+        )}
+      </div>
       <TabLeiste />
     </div>
   )
 }
-
-type Props = { halt: HaltInfo; vorher?: HaltInfo; nachher?: HaltInfo }
 
 function Fortschritt({ halt }: { halt: HaltInfo }) {
   return (
@@ -55,104 +91,64 @@ function Fortschritt({ halt }: { halt: HaltInfo }) {
   )
 }
 
-/** A: Szene als großer Bereich oben, darunter die Lektionsinfos. */
-function VarianteA({ halt, vorher, nachher }: Props) {
+function Info({ halt, naechster }: { halt: HaltInfo; naechster?: HaltInfo }) {
   const w = WAHRZEICHEN[halt.ort]
   return (
-    <>
-      <div className="buehne">
-        <Szene halt={halt} vorher={vorher} nachher={nachher} untenFrei={14} />
-      </div>
-      <section className="halt-info">
-        <p className="halt-kicker">
-          Linie 1 · {halt.linie} · Halt {halt.nummer} von {halt.vonInsgesamt}
+    <section className="halt-info">
+      <p className="halt-kicker">
+        Linie {STUFE} · {halt.linie} · Halt {halt.nummer} von {halt.vonInsgesamt}
+      </p>
+      <h1 className="halt-titel">
+        {halt.ort} <span>– {halt.thema}</span>
+      </h1>
+      <p className="halt-leise">
+        {halt.woerter} Wörter{w ? ` · Wahrzeichen: ${w.name}` : ''}
+      </p>
+      <Fortschritt halt={halt} />
+      <button className="haupt">Lektion starten</button>
+      {naechster && (
+        <p className="halt-danach">
+          <span className="schloss" aria-hidden="true" />
+          <span>
+            Danach: <strong>{naechster.ort}</strong> · {naechster.thema}
+          </span>
         </p>
-        <h1 className="halt-titel">
-          {halt.ort} <span>– {halt.thema}</span>
-        </h1>
-        <p className="halt-leise">
-          {halt.woerter} Wörter{w ? ` · Wahrzeichen: ${w.name}` : ''}
-        </p>
-        <Fortschritt halt={halt} />
-        <button className="haupt">Lektion starten</button>
-        {nachher && (
-          <p className="halt-danach">
-            <span className="schloss" aria-hidden="true" />
-            <span>
-              Danach: <strong>{nachher.ort}</strong> · {nachher.thema}
-            </span>
-          </p>
-        )}
-      </section>
-    </>
-  )
-}
-
-/** B: Szene über den ganzen Bildschirm, Ortsname im Himmel, Infos und Knopf als Karte über dem Meer. */
-function VarianteB({ halt, vorher, nachher }: Props) {
-  const karte = useRef<HTMLElement>(null)
-  const [frei, setFrei] = useState(260)
-  useEffect(() => {
-    const el = karte.current!
-    const ro = new ResizeObserver(() => setFrei(el.offsetHeight + 84))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  return (
-    <>
-      <div className="vollbild">
-        <Szene halt={halt} vorher={vorher} nachher={nachher} untenFrei={frei} obenFrei={130} />
-      </div>
-      <header className="himmel-titel">
-        <p className="halt-kicker">
-          Linie 1 · {halt.linie} · Halt {halt.nummer} von {halt.vonInsgesamt}
-        </p>
-        <h1>{halt.ort}</h1>
-      </header>
-      <section className="overlay-karte" ref={karte}>
-        <div className="overlay-zeile">
-          <div>
-            <p className="overlay-thema">{halt.thema}</p>
-            <p className="halt-leise">{halt.woerter} Wörter</p>
-          </div>
-        </div>
-        <Fortschritt halt={halt} />
-        <button className="haupt">Lektion starten</button>
-      </section>
-    </>
+      )}
+    </section>
   )
 }
 
 /** Attrappe der Tab-Leiste der App, damit die Proportionen stimmen. */
 function TabLeiste() {
+  const knoepfe: [string, React.ReactNode][] = [
+    [
+      'Lernen',
+      <g key="l">
+        <path d="M5 20c0-4 3-5 7-6s7-2 7-6" fill="none" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="5" cy="20" r="2.4" />
+        <circle cx="12" cy="13.6" r="2.4" />
+        <circle cx="19" cy="5" r="2.4" />
+      </g>,
+    ],
+    [
+      'Wörterbuch',
+      <path
+        key="w"
+        d="M12 6.5C10.2 5 7.6 4.4 3.5 4.5v13.2c4 0 6.6.6 8.5 2 1.9-1.4 4.5-2 8.5-2V4.5c-4.1-.1-6.7.5-8.5 2Z"
+      />,
+    ],
+    [
+      'Profil',
+      <g key="p">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6Z" />
+      </g>,
+    ],
+  ]
   return (
     <nav className="tabs">
       <div className="tabs-innen">
-        {[
-          [
-            'Lernen',
-            <g key="l">
-              <path d="M5 20c0-4 3-5 7-6s7-2 7-6" fill="none" strokeWidth="2.2" strokeLinecap="round" />
-              <circle cx="5" cy="20" r="2.4" />
-              <circle cx="12" cy="13.6" r="2.4" />
-              <circle cx="19" cy="5" r="2.4" />
-            </g>,
-          ],
-          [
-            'Wörterbuch',
-            <path
-              key="w"
-              d="M12 6.5C10.2 5 7.6 4.4 3.5 4.5v13.2c4 0 6.6.6 8.5 2 1.9-1.4 4.5-2 8.5-2V4.5c-4.1-.1-6.7.5-8.5 2Z"
-            />,
-          ],
-          [
-            'Profil',
-            <g key="p">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6Z" />
-            </g>,
-          ],
-        ].map(([text, bild], i) => (
+        {knoepfe.map(([text, bild], i) => (
           <button key={i} className={`tab ${i === 0 ? 'aktiv tab-aktiv-attrappe' : ''}`}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {bild}

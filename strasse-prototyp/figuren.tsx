@@ -530,138 +530,167 @@ export function JeepneySeite({ route }: { route: string }) {
   return (
     <g>
       <ellipse cx="2" cy="1" rx="96" ry="4" fill="#0b3d40" opacity="0.16" />
+      {/* Auspuffwölkchen (nur während der Fahrt sichtbar) */}
+      <g className="jeep-rauch" transform={`translate(${L - 6} -14)`}>
+        {[0, 1, 2].map((i) => (
+          <circle key={i} className={`wolke-${i}`} r="4" fill="#e9e4da" />
+        ))}
+      </g>
+      <g className="jeep-koerper">
+        <rect x={L - 9} y="-17" width="8" height="3" rx="1.4" fill={F.chromS} />
 
-      {/* Gepäck auf dem Dach (hinter dem Gitter) */}
-      <rect x={L + 12} y={dachU - 20} width="26" height="13" rx="5" fill={F.sand} />
-      <path d={`M${L + 18} ${dachU - 19}v11M${L + 30} ${dachU - 19}v11`} stroke={F.sandS} strokeWidth="1.2" />
-      <rect x={L + 44} y={dachU - 18} width="22" height="11" rx="1.5" fill={F.terra} />
-      <path d={`M${L + 44} ${dachU - 13}h22`} stroke={F.terraS} strokeWidth="1.2" />
-      <rect x={L + 72} y={dachU - 15} width="34" height="8" rx="4" fill={F.gelb} />
-      {[0, 1, 2, 3].map((i) => (
-        <path key={i} d={`M${L + 79 + i * 7} ${dachU - 15}v8`} stroke={F.dach} strokeWidth="1.4" />
-      ))}
-
-      {/* Dachgepäckträger */}
-      <path
-        d={`M${L + 6} ${dachU - 12}H${L + 120}`}
-        stroke={F.chromS}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      {[6, 34, 62, 90, 118].map((d) => (
+        {/* Gepäck auf dem Dach (hinter dem Gitter) */}
+        <rect x={L + 12} y={dachU - 20} width="26" height="13" rx="5" fill={F.sand} />
         <path
-          key={d}
-          d={`M${L + d} ${dachU - 3}v-9`}
+          d={`M${L + 18} ${dachU - 19}v11M${L + 30} ${dachU - 19}v11`}
+          stroke={F.sandS}
+          strokeWidth="1.2"
+        />
+        <rect x={L + 44} y={dachU - 18} width="22" height="11" rx="1.5" fill={F.terra} />
+        <path d={`M${L + 44} ${dachU - 13}h22`} stroke={F.terraS} strokeWidth="1.2" />
+        <rect x={L + 72} y={dachU - 15} width="34" height="8" rx="4" fill={F.gelb} />
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${L + 79 + i * 7} ${dachU - 15}v8`} stroke={F.dach} strokeWidth="1.4" />
+        ))}
+
+        {/* Dachgepäckträger */}
+        <path
+          d={`M${L + 6} ${dachU - 12}H${L + 120}`}
           stroke={F.chromS}
-          strokeWidth="2"
+          strokeWidth="2.2"
           strokeLinecap="round"
         />
-      ))}
+        {[6, 34, 62, 90, 118].map((d) => (
+          <path
+            key={d}
+            d={`M${L + d} ${dachU - 3}v-9`}
+            stroke={F.chromS}
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        ))}
 
-      {/* Aufbau (Fahrgastraum) */}
-      <path d={`M${L} -22V${dachU + 2}H${vorn - 18}V-22z`} fill={F.teal} />
-      {/* Dach mit Schirm vorne */}
-      <path d={`M${L - 3} ${dachU + 4}V${dachU - 3}H${vorn - 8}c6 0 10 2 12 7H${L - 3}z`} fill={F.wand} />
-      <rect x={L - 3} y={dachU + 1} width={vorn - 8 - L + 15} height="2" fill={F.dach} />
-      {[-82, -64, -46, -28, -10, 8, 26, 44, 58].map((x) => (
-        <circle key={x} cx={x} cy={dachU + 6.5} r="1.4" fill={F.gelb} />
-      ))}
+        {/* Aufbau (Fahrgastraum) */}
+        <path d={`M${L} -22V${dachU + 2}H${vorn - 18}V-22z`} fill={F.teal} />
+        {/* Dach mit Schirm vorne */}
+        <path d={`M${L - 3} ${dachU + 4}V${dachU - 3}H${vorn - 8}c6 0 10 2 12 7H${L - 3}z`} fill={F.wand} />
+        <rect x={L - 3} y={dachU + 1} width={vorn - 8 - L + 15} height="2" fill={F.dach} />
+        {[-82, -64, -46, -28, -10, 8, 26, 44, 58].map((x) => (
+          <circle key={x} cx={x} cy={dachU + 6.5} r="1.4" fill={F.gelb} />
+        ))}
 
-      {/* Fensterband mit offenen Fenstern; Planen eingerollt darüber */}
-      <rect x={L + 16} y={dachU + 9} width={vorn - 18 - L - 20} height="4.5" rx="2" fill={F.blau} />
-      {Array.from({ length: 9 }, (_, i) => (
-        <path key={i} d={`M${L + 19 + i * 13} ${dachU + 9}v4.5`} stroke={F.blauS} strokeWidth="1" />
-      ))}
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <rect key={i} x={L + 17 + i * 21} y={dachU + 15} width="17" height="16" rx="2" fill={F.trim} />
-      ))}
-      {/* Fahrgäste als Schatten im Inneren */}
-      {[
-        [L + 25, 0],
-        [L + 67, 1],
-        [L + 109, 0],
-      ].map(([x, n]) => (
+        {/* Fensterband mit offenen Fenstern; Planen eingerollt darüber */}
+        <rect x={L + 16} y={dachU + 9} width={vorn - 18 - L - 20} height="4.5" rx="2" fill={F.blau} />
+        {Array.from({ length: 9 }, (_, i) => (
+          <path key={i} d={`M${L + 19 + i * 13} ${dachU + 9}v4.5`} stroke={F.blauS} strokeWidth="1" />
+        ))}
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <rect key={i} x={L + 17 + i * 21} y={dachU + 15} width="17" height="16" rx="2" fill={F.trim} />
+        ))}
+        {/* Fahrgäste als Schatten im Inneren */}
+        {[
+          [L + 25, 0],
+          [L + 67, 1],
+          [L + 109, 0],
+        ].map(([x, n]) => (
+          <path
+            key={x}
+            d={`M${x - 5} ${dachU + 31}v-5a5 5 0 0 1 10 0v5zM${x} ${dachU + 20}m-3.4 0a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0`}
+            fill={n ? '#1e5558' : '#174a4d'}
+          />
+        ))}
+
+        {/* offener Heckeinstieg */}
+        <rect x={L + 1} y={dachU + 8} width="14" height={-22 - dachU - 8} rx="2.5" fill={F.trim} />
+        <rect x={L + 3} y={dachU + 30} width="10" height="3.4" rx="1.2" fill={F.rose} />
+        <rect x={L + 3} y={dachU + 33.4} width="10" height="6" fill="#174a4d" />
+        <path d={`M${L + 14} ${dachU + 12}V-28`} stroke={F.chrom} strokeWidth="2" strokeLinecap="round" />
+        <path d={`M${L + 14} ${dachU + 12}V-28`} stroke={F.chromL} strokeWidth="0.7" strokeLinecap="round" />
+        <rect x={L - 8} y="-24" width="16" height="4" rx="1.6" fill={F.chrom} />
+        <rect x={L - 8} y="-24" width="16" height="1.4" rx="0.7" fill={F.chromL} />
+
+        {/* bemalte Flanke */}
+        <rect x={L} y={dachU + 32} width={vorn - 18 - L} height="3" fill={F.gelb} />
+        <rect x={L} y={dachU + 36} width={vorn - 18 - L} height="1.6" fill={F.dach} />
+        {/* Rauten am Fahrerhaus */}
+        {[0, 1, 2].map((i) => (
+          <path
+            key={i}
+            d={`M${vorn - 14 + i * 6} ${dachU + 45}l3 -3.4 3 3.4 -3 3.4z`}
+            fill={[F.rose, F.gelb, F.wand][i]}
+          />
+        ))}
+        <rect x={-40} y={dachU + 39} width="80" height="12" rx="3" fill={F.wand} />
+        <text x={0} y={dachU + 48.2} textAnchor="middle" className="jeep-schrift" fill={F.dach}>
+          {route}
+        </text>
+        {/* Chromleiste unten */}
+        <rect x={L} y="-25" width={R - L - 4} height="3" fill={F.chrom} />
+        <rect x={L} y="-25" width={R - L - 4} height="1" fill={F.chromL} />
+
+        {/* Fahrerhaus */}
+        <path d={`M${vorn - 18} -22V${dachU + 4}H${vorn + 2}V-22z`} fill={F.teal} />
+        <path d={`M${vorn - 14} ${dachU + 9}H${vorn - 2}V${dachU + 28}H${vorn - 14}z`} fill={F.glas} />
+        <path d={`M${vorn - 12} ${dachU + 11}l5 0-6 9z`} fill="#f3fbfb" opacity="0.7" />
+        <rect x={vorn - 18} y={dachU + 32} width="20" height="3" fill={F.gelb} />
+        <rect x={vorn - 18} y={dachU + 36} width="20" height="1.6" fill={F.dach} />
+        {/* Spiegel */}
         <path
-          key={x}
-          d={`M${x - 5} ${dachU + 31}v-5a5 5 0 0 1 10 0v5zM${x} ${dachU + 20}m-3.4 0a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0-6.8 0`}
-          fill={n ? '#1e5558' : '#174a4d'}
+          d={`M${vorn + 1} ${dachU + 20}l6-5`}
+          stroke={F.chromS}
+          strokeWidth="1.4"
+          strokeLinecap="round"
         />
-      ))}
+        <ellipse cx={vorn + 8} cy={dachU + 13} rx="2.2" ry="3.6" fill={F.chrom} />
 
-      {/* offener Heckeinstieg */}
-      <rect x={L + 1} y={dachU + 8} width="14" height={-22 - dachU - 8} rx="2.5" fill={F.trim} />
-      <rect x={L + 3} y={dachU + 30} width="10" height="3.4" rx="1.2" fill={F.rose} />
-      <rect x={L + 3} y={dachU + 33.4} width="10" height="6" fill="#174a4d" />
-      <path d={`M${L + 14} ${dachU + 12}V-28`} stroke={F.chrom} strokeWidth="2" strokeLinecap="round" />
-      <path d={`M${L + 14} ${dachU + 12}V-28`} stroke={F.chromL} strokeWidth="0.7" strokeLinecap="round" />
-      <rect x={L - 8} y="-24" width="16" height="4" rx="1.6" fill={F.chrom} />
-      <rect x={L - 8} y="-24" width="16" height="1.4" rx="0.7" fill={F.chromL} />
-
-      {/* bemalte Flanke */}
-      <rect x={L} y={dachU + 32} width={vorn - 18 - L} height="3" fill={F.gelb} />
-      <rect x={L} y={dachU + 36} width={vorn - 18 - L} height="1.6" fill={F.dach} />
-      {/* Rauten am Fahrerhaus */}
-      {[0, 1, 2].map((i) => (
+        {/* Motorhaube mit Chrompferden */}
+        <path d={`M${vorn + 2} -22V-46H${R - 8}c4 0 6 2 6 6V-22z`} fill={F.teal} />
+        <path d={`M${vorn + 2} -46H${R - 8}c4 0 6 2 6 6`} stroke={F.chrom} strokeWidth="2.2" fill="none" />
         <path
-          key={i}
-          d={`M${vorn - 14 + i * 6} ${dachU + 45}l3 -3.4 3 3.4 -3 3.4z`}
-          fill={[F.rose, F.gelb, F.wand][i]}
+          d={`M${vorn + 6} -40h24M${vorn + 6} -36h24M${vorn + 6} -32h24`}
+          stroke={F.tealS}
+          strokeWidth="1.2"
         />
-      ))}
-      <rect x={-40} y={dachU + 39} width="80" height="12" rx="3" fill={F.wand} />
-      <text x={0} y={dachU + 48.2} textAnchor="middle" className="jeep-schrift" fill={F.dach}>
-        {route}
-      </text>
-      {/* Chromleiste unten */}
-      <rect x={L} y="-25" width={R - L - 4} height="3" fill={F.chrom} />
-      <rect x={L} y="-25" width={R - L - 4} height="1" fill={F.chromL} />
-
-      {/* Fahrerhaus */}
-      <path d={`M${vorn - 18} -22V${dachU + 4}H${vorn + 2}V-22z`} fill={F.teal} />
-      <path d={`M${vorn - 14} ${dachU + 9}H${vorn - 2}V${dachU + 28}H${vorn - 14}z`} fill={F.glas} />
-      <path d={`M${vorn - 12} ${dachU + 11}l5 0-6 9z`} fill="#f3fbfb" opacity="0.7" />
-      <rect x={vorn - 18} y={dachU + 32} width="20" height="3" fill={F.gelb} />
-      <rect x={vorn - 18} y={dachU + 36} width="20" height="1.6" fill={F.dach} />
-      {/* Spiegel */}
-      <path d={`M${vorn + 1} ${dachU + 20}l6-5`} stroke={F.chromS} strokeWidth="1.4" strokeLinecap="round" />
-      <ellipse cx={vorn + 8} cy={dachU + 13} rx="2.2" ry="3.6" fill={F.chrom} />
-
-      {/* Motorhaube mit Chrompferden */}
-      <path d={`M${vorn + 2} -22V-46H${R - 8}c4 0 6 2 6 6V-22z`} fill={F.teal} />
-      <path d={`M${vorn + 2} -46H${R - 8}c4 0 6 2 6 6`} stroke={F.chrom} strokeWidth="2.2" fill="none" />
-      <path
-        d={`M${vorn + 6} -40h24M${vorn + 6} -36h24M${vorn + 6} -32h24`}
-        stroke={F.tealS}
-        strokeWidth="1.2"
-      />
-      <Pferd x={vorn + 8} y={-47} />
-      <Pferd x={vorn + 20} y={-47} />
-      {/* Scheinwerfer und Kühlergrill */}
-      <rect x={R - 4} y="-44" width="5" height="22" rx="1.5" fill={F.chrom} />
-      <circle cx={R - 6} cy="-37" r="4.4" fill={F.chrom} />
-      <circle cx={R - 6} cy="-37" r="2.8" fill="#f4e3b0" />
-      {/* Kotflügel */}
-      <path d={`M${vorn - 17} -20c0-11 7-16 17-16s17 5 17 16z`} fill={F.tealS} />
-      <path d={`M${hinten - 17} -20c0-11 7-16 17-16s17 5 17 16z`} fill={F.tealS} />
-      {/* Stoßstange */}
-      <rect x={R - 10} y="-22" width="14" height="5" rx="2" fill={F.chrom} />
-      <rect x={R - 10} y="-22" width="14" height="1.6" rx="0.8" fill={F.chromL} />
-      {/* Schmutzfänger */}
-      <rect x={hinten - 22} y="-20" width="4" height="13" rx="1" fill={F.dach} />
-
-      {/* Räder */}
+        <Pferd x={vorn + 8} y={-47} />
+        <Pferd x={vorn + 20} y={-47} />
+        {/* Scheinwerfer und Kühlergrill */}
+        <rect x={R - 4} y="-44" width="5" height="22" rx="1.5" fill={F.chrom} />
+        <circle cx={R - 6} cy="-37" r="4.4" fill={F.chrom} />
+        <circle cx={R - 6} cy="-37" r="2.8" fill="#f4e3b0" />
+        {/* Kotflügel */}
+        <path d={`M${vorn - 17} -20c0-11 7-16 17-16s17 5 17 16z`} fill={F.tealS} />
+        <path d={`M${hinten - 17} -20c0-11 7-16 17-16s17 5 17 16z`} fill={F.tealS} />
+        {/* Stoßstange */}
+        <rect x={R - 10} y="-22" width="14" height="5" rx="2" fill={F.chrom} />
+        <rect x={R - 10} y="-22" width="14" height="1.6" rx="0.8" fill={F.chromL} />
+        {/* Schmutzfänger */}
+        <rect x={hinten - 22} y="-20" width="4" height="13" rx="1" fill={F.dach} />
+      </g>
+      {/* Räder: die Felge dreht sich während der Fahrt (data-cx/-cy = Drehpunkt) */}
       {[hinten, vorn].map((cx) => (
         <g key={cx}>
           <circle cx={cx} cy={-rad} r={rad} fill={F.reifen} />
-          <circle cx={cx} cy={-rad} r={rad * 0.52} fill={F.chrom} />
-          <circle cx={cx} cy={-rad} r={rad * 0.22} fill={F.chromS} />
-          <path
-            d={`M${cx - rad * 0.35} ${-rad - rad * 0.25}a${rad * 0.45} ${rad * 0.45} 0 0 1 ${rad * 0.5} -${rad * 0.15}`}
-            stroke={F.chromL}
-            strokeWidth="1.2"
-            fill="none"
-            strokeLinecap="round"
-          />
+          <circle cx={cx} cy={-rad} r={rad - 2.2} fill="#323d3c" />
+          <g className="jeep-rad" data-cx={cx} data-cy={-rad}>
+            <circle cx={cx} cy={-rad} r={rad * 0.56} fill={F.chrom} />
+            {[0, 72, 144, 216, 288].map((w) => (
+              <circle
+                key={w}
+                cx={cx + Math.cos((w * Math.PI) / 180) * rad * 0.34}
+                cy={-rad + Math.sin((w * Math.PI) / 180) * rad * 0.34}
+                r="1.1"
+                fill={F.chromS}
+              />
+            ))}
+            <circle cx={cx} cy={-rad} r={rad * 0.18} fill={F.chromS} />
+            <path
+              d={`M${cx - rad * 0.4} ${-rad - rad * 0.18}a${rad * 0.45} ${rad * 0.45} 0 0 1 ${rad * 0.38} -${rad * 0.26}`}
+              stroke={F.chromL}
+              strokeWidth="1.3"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </g>
         </g>
       ))}
     </g>
@@ -677,12 +706,15 @@ export function Haltestelle({
   stand,
   zustand,
   start = false,
+  leute = false,
 }: {
   ort: string
   thema?: string
   stand?: string
   zustand: 'aktuell' | 'fertig' | 'gesperrt'
   start?: boolean
+  /** Wartende Fahrgäste unter dem Dach (nur am aktuellen Halt). */
+  leute?: boolean
 }) {
   const grau = zustand === 'gesperrt'
   const dachF = grau ? '#c9c2b4' : F.teal
@@ -691,6 +723,9 @@ export function Haltestelle({
   const schild = grau ? '#ece6da' : F.wand
   const rand = grau ? '#cfc6b4' : F.dach
   const schrift = grau ? '#a39b8c' : F.trim
+  // Schildbreite grob nach Textlänge (Anzeigeschrift: ~9 px pro Zeichen im Ortsnamen, ~5.4 im Thema)
+  const themaText = thema ? `${thema}${stand ? ` · ${stand}` : ''}` : ''
+  const sb = Math.max(80, ort.length * 9.6 + 24, themaText.length * 5.4 + 20)
   return (
     <g>
       <Schatten b={64} d={0.1} />
@@ -711,10 +746,16 @@ export function Haltestelle({
       <path d="M-32 -46h64l-4-8h-56z" fill={dachF} />
       <path d="M-32 -46h64v3h-64z" fill={dachS} />
       {!grau && <Streifen x={-32} y={-45.4} b={64} d={0.7} />}
+      {leute && (
+        <g>
+          <Person x={-10} f={F.rose} hose={F.blauS} />
+          <Person x={8} f={F.gelb} hose={F.trim} sitzt />
+        </g>
+      )}
       {/* Schild auf Stange */}
       <rect x="-1.6" y="-96" width="3.2" height="42" fill={pfosten} />
-      <rect x="-40" y="-120" width="80" height={thema ? 46 : 34} rx="9" fill={rand} />
-      <rect x="-37" y="-117" width="74" height={thema ? 40 : 28} rx="7" fill={schild} />
+      <rect x={-sb / 2} y="-120" width={sb} height={thema ? 46 : 34} rx="9" fill={rand} />
+      <rect x={-sb / 2 + 3} y="-117" width={sb - 6} height={thema ? 40 : 28} rx="7" fill={schild} />
       <text x="0" y={thema ? -99 : -97} textAnchor="middle" className="schild-ort" fill={schrift}>
         {ort}
       </text>
@@ -724,13 +765,361 @@ export function Haltestelle({
           {stand ? ` · ${stand}` : ''}
         </text>
       )}
+      {zustand === 'fertig' && !start && (
+        <g transform={`translate(${sb / 2 - 9} -121)`}>
+          <circle r="9" fill={F.teal} />
+          <path
+            d="M-4 0.2l2.8 2.8 5.2-5.6"
+            stroke="#fff"
+            strokeWidth="2.2"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
       {grau && !start && (
-        <g transform="translate(29 -121)">
+        <g transform={`translate(${sb / 2 - 11} -121)`}>
           <circle r="8" fill="#d8d0c1" />
           <rect x="-3.6" y="-1.6" width="7.2" height="5.6" rx="1.2" fill="#a39b8c" />
           <path d="M-2.2 -1.6v-1.6a2.2 2.2 0 0 1 4.4 0v1.6" stroke="#a39b8c" strokeWidth="1.4" fill="none" />
         </g>
       )}
+    </g>
+  )
+}
+
+/* ---------------- Leute ---------------- */
+
+/** Kleine Figur im Stil der Szene: runder Kopf, Hemd, Hose. */
+export function Person({
+  x = 0,
+  f,
+  hose,
+  sitzt = false,
+}: {
+  x?: number
+  f: string
+  hose: string
+  sitzt?: boolean
+}) {
+  const y = sitzt ? -11 : 0
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {sitzt ? (
+        <path d="M-3 -8h7v3h4v5h-3v-3h-8z" fill={hose} />
+      ) : (
+        <path d="M-3.2 -12h6.4l-0.6 12h-2l-0.6-8-0.6 8h-2z" fill={hose} />
+      )}
+      <path d="M-4.2 -12c0-6 1.6-9 4.2-9s4.2 3 4.2 9z" fill={f} />
+      <circle cx="0" cy="-24.4" r="3.6" fill="#a36a46" />
+      <path d="M-3.7 -25c0-3 1.6-4.2 3.7-4.2s3.8 1.4 3.6 4c-1.4-1.2-4-1.6-7.3 0.2z" fill="#2a2320" />
+    </g>
+  )
+}
+
+/* ---------------- Straßenrand ---------------- */
+
+/** Strommast aus Beton mit Querträger und Isolatoren; die Leitungen zieht die Szene dazwischen. */
+export function Strommast({ h = 128 }: { h?: number }) {
+  return (
+    <g>
+      <rect x="-2.6" y={-h} width="5.2" height={h} fill="#bdb6a8" />
+      <rect x="-2.6" y={-h} width="1.8" height={h} fill="#d6d0c4" />
+      <rect x="-15" y={-h + 8} width="30" height="3.4" rx="1" fill="#8f877a" />
+      {[-12, -4, 4, 12].map((x) => (
+        <rect key={x} x={x - 1.2} y={-h + 4} width="2.4" height="4.4" rx="1" fill="#e8e3d8" />
+      ))}
+      <rect x="4" y={-h + 26} width="10" height="12" rx="2" fill="#9ba39e" />
+      <rect x="-1" y={-h + 30} width="5" height="2" fill="#8f877a" />
+    </g>
+  )
+}
+
+/** Bahay na Bato: Erdgeschoss aus Stein, Obergeschoss aus Holz mit Capiz-Schiebefenstern. */
+export function BahayNaBato({
+  b = 70,
+  dach = F.dach,
+  holz = F.holz,
+}: {
+  b?: number
+  dach?: string
+  holz?: string
+}) {
+  const x = -b / 2
+  const unten = b * 0.36
+  const oben = b * 0.34
+  const fenster = Math.max(3, Math.round(b / 16))
+  const fb = (b - 10) / fenster
+  return (
+    <g>
+      <Schatten b={b * 1.1} d={0.08} />
+      <Block x={x} y={-unten} b={b} h={unten} t={7} f={F.stein} s={F.steinS} />
+      {[0.2, 0.5, 0.8].map((k) => (
+        <Bogen
+          key={k}
+          x={x + b * k - 5}
+          y={-unten + 6}
+          b={10}
+          h={unten - 6}
+          f={k === 0.5 ? F.holzS : '#5c4a3a'}
+        />
+      ))}
+      <Block x={x - 4} y={-unten - oben} b={b + 8} h={oben} t={7} f={holz} s={F.holzS} />
+      <rect x={x - 4} y={-unten - 3} width={b + 8} height="3" fill={F.holzS} />
+      {Array.from({ length: fenster }, (_, i) => (
+        <g key={i}>
+          <rect
+            x={x + 1 + i * fb + 1.5}
+            y={-unten - oben + 4}
+            width={fb - 3}
+            height={oben - 10}
+            fill="#f3ead2"
+          />
+          <path
+            d={`M${x + 1 + i * fb + 1.5 + (fb - 3) / 2} ${-unten - oben + 4}v${oben - 10}M${x + 1 + i * fb + 1.5} ${-unten - oben + 4 + (oben - 10) / 2}h${fb - 3}`}
+            stroke={F.holzS}
+            strokeWidth="0.9"
+          />
+          <rect x={x + 1 + i * fb + 1.5} y={-unten - 9} width={fb - 3} height="4" fill="#5c4a3a" />
+        </g>
+      ))}
+      {/* Walmdach mit weitem Überstand */}
+      <path
+        d={`M${x - 10} ${-unten - oben + 1}L${x + 8} ${-unten - oben - b * 0.26}H${x + b - 8}L${x + b + 10} ${-unten - oben + 1}z`}
+        fill={dach}
+      />
+      <path
+        d={`M${x + b - 8} ${-unten - oben - b * 0.26}L${x + b + 10} ${-unten - oben + 1}h-14z`}
+        fill="#000"
+        opacity="0.14"
+      />
+      <path d={`M${x - 8} ${-unten - oben - 1}H${x + b + 8}`} stroke="#fff" strokeWidth="1" opacity="0.25" />
+    </g>
+  )
+}
+
+/** Garküche (Carinderia) mit dampfendem Topf und Vordach. */
+export function Carinderia({ b = 64 }: { b?: number }) {
+  const x = -b / 2
+  const h = b * 0.5
+  return (
+    <g>
+      <Schatten b={b * 1.1} d={0.08} />
+      <Block x={x} y={-h} b={b} h={h} t={6} f="#f1e4c4" s="#d9c59c" />
+      <path d={`M${x - 6} ${-h + 2}L${x} ${-h - 10}H${x + b}L${x + b + 6} ${-h + 2}z`} fill={F.terra} />
+      {Array.from({ length: 5 }, (_, i) => (
+        <path
+          key={i}
+          d={`M${x - 6 + ((b + 12) / 5) * i} ${-h + 2}h${(b + 12) / 10}l1 -12h${-(b + 12) / 10}z`}
+          fill="#f3e9d6"
+          opacity="0.85"
+        />
+      ))}
+      <rect x={x + 4} y={-h + 8} width={b - 8} height={h * 0.32} fill={F.trim} />
+      <rect x={x + 2} y={-h * 0.42} width={b - 4} height="4" fill={F.holz} />
+      {/* großer Topf mit Dampf */}
+      <rect x={x + 8} y={-h * 0.42 - 12} width="18" height="12" rx="2.5" fill={F.chromS} />
+      <rect x={x + 6} y={-h * 0.42 - 13} width="22" height="3" rx="1.4" fill={F.chrom} />
+      <g className="dampf" stroke="#f6f1e6" strokeWidth="1.8" fill="none" strokeLinecap="round">
+        <path d={`M${x + 12} ${-h * 0.42 - 15}q-3-4 0-8q3-4 0-8`} />
+        <path d={`M${x + 18} ${-h * 0.42 - 15}q-3-4 0-8q3-4 0-8`} />
+        <path d={`M${x + 24} ${-h * 0.42 - 15}q-3-4 0-8q3-4 0-8`} />
+      </g>
+      {/* Schalen */}
+      {[34, 42, 50].map((d) => (
+        <path key={d} d={`M${x + d} ${-h * 0.42}a4 3 0 0 0 8 0z`} fill={F.wand} />
+      ))}
+      <rect x={x + b * 0.78} y={-h * 0.42} width="3" height={h * 0.42} fill={F.holzS} />
+      <rect x={x + 4} y={-h * 0.42} width="3" height={h * 0.42} fill={F.holzS} />
+    </g>
+  )
+}
+
+/** Auslegerboot (Bangka) mit Bambusauslegern. */
+export function Bangka({ b = 70 }: { b?: number }) {
+  const k = b / 70
+  return (
+    <g transform={`scale(${k})`}>
+      <ellipse cx="0" cy="1" rx="40" ry="2.6" fill="#0b3d40" opacity="0.12" />
+      <path d="M-46 -12h92" stroke="#8a6a48" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M-20 -12l-6 10M20 -12l6 10" stroke="#8a6a48" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M-38 -10C-30 -1 30 -1 38 -10L34 -12H-34z" fill={F.blau} />
+      <path d="M-38 -10C-30 -1 30 -1 38 -10L36 -8C24 -4 -24 -4 -36 -8z" fill={F.blauS} />
+      <path d="M-35 -11.5H35" stroke={F.wand} strokeWidth="2" />
+      <path d="M-33 -9.4H33" stroke={F.dach} strokeWidth="1" />
+      <path d="M-38 -10l-6 -6M38 -10l6 -6" stroke={F.blau} strokeWidth="3" strokeLinecap="round" />
+    </g>
+  )
+}
+
+/** Fels im Wasser oder am Strand, Licht von oben links, optional mit Gischt. */
+export function Fels({ b = 26, gischt = false }: { b?: number; gischt?: boolean }) {
+  const h = b * 0.5
+  return (
+    <g>
+      <path
+        d={`M${-b / 2} 0L${-b * 0.3} ${-h * 0.8}L${-b * 0.05} ${-h}L${b * 0.32} ${-h * 0.7}L${b / 2} 0z`}
+        fill="#9c8670"
+      />
+      <path
+        d={`M${-b / 2} 0L${-b * 0.3} ${-h * 0.8}L${-b * 0.05} ${-h}L${b * 0.05} ${-h * 0.4}L${-b * 0.12} 0z`}
+        fill="#bba48a"
+      />
+      <path d={`M${b * 0.32} ${-h * 0.7}L${b / 2} 0H${b * 0.2}z`} fill="#85715e" />
+      {gischt && (
+        <g fill="none" stroke="#f4fbf6" strokeLinecap="round">
+          <path
+            d={`M${-b * 0.75} 1.5q${b * 0.25} -4 ${b * 0.5} 0q${b * 0.25} 3 ${b * 0.5} 0q${b * 0.25} -3 ${b * 0.5} 0`}
+            strokeWidth="2.4"
+          />
+          <path d={`M${b * 0.5} 4q${b * 0.2} 2 ${b * 0.42} 0`} strokeWidth="1.6" />
+          <path d={`M${-b * 0.62} 5q${b * 0.2} 2 ${b * 0.4} 0`} strokeWidth="1.4" />
+        </g>
+      )}
+    </g>
+  )
+}
+
+/** Grasbüschel am Strand oder an der Mauer. */
+export function Grasbuesche({
+  b = 14,
+  f = '#6aa947',
+  s = '#4f8d3a',
+}: {
+  b?: number
+  f?: string
+  s?: string
+}) {
+  return (
+    <g>
+      <path
+        d={`M${-b / 2} 0q${b * 0.1} ${-b * 0.6} ${-b * 0.2} ${-b * 0.9}q${b * 0.4} ${b * 0.3} ${b * 0.45} ${b * 0.7}q${b * 0.1} ${-b * 0.8} ${b * 0.25} ${-b * 1.1}q${b * 0.1} ${b * 0.6} ${b * 0.05} ${b * 1.05}q${b * 0.25} ${-b * 0.5} ${b * 0.55} ${-b * 0.7}q${-b * 0.1} ${b * 0.4} ${-b * 0.25} ${b * 0.85}z`}
+        fill={f}
+      />
+      <path
+        d={`M${-b * 0.05} 0q${b * 0.05} ${-b * 0.6} ${b * 0.25} ${-b * 0.95}q0 ${b * 0.5} ${b * 0.05} ${b * 0.95}z`}
+        fill={s}
+      />
+    </g>
+  )
+}
+
+/** Dunkle Pflanzen-Silhouette für den Vordergrund (wie in den Referenzen). */
+export function Silhouette({
+  b = 120,
+  spiegel = false,
+  f = '#18463a',
+  h = '#215a49',
+}: {
+  b?: number
+  spiegel?: boolean
+  f?: string
+  h?: string
+}) {
+  const blatt = (x: number, w: number, l: number, farbe: string) => (
+    <path
+      key={`${x}-${w}`}
+      transform={`translate(${x} 0) rotate(${w})`}
+      d={`M0 0C${l * 0.18} ${-l * 0.3} ${l * 0.14} ${-l * 0.75} 0 ${-l}C${-l * 0.14} ${-l * 0.75} ${-l * 0.18} ${-l * 0.3} 0 0z`}
+      fill={farbe}
+    />
+  )
+  return (
+    <g transform={spiegel ? 'scale(-1 1)' : undefined}>
+      {blatt(b * 0.05, -38, b * 0.55, h)}
+      {blatt(b * 0.18, -12, b * 0.75, f)}
+      {blatt(b * 0.3, 14, b * 0.6, h)}
+      {blatt(b * 0.42, -26, b * 0.5, f)}
+      {blatt(b * 0.55, 30, b * 0.45, f)}
+      {blatt(b * 0.12, 40, b * 0.4, f)}
+      <path d={`M${-b * 0.2} 2C${-b * 0.1} ${-b * 0.22} ${b * 0.5} ${-b * 0.26} ${b * 0.75} 2z`} fill={f} />
+      {/* Strandgras dazwischen */}
+      {[0.6, 0.66, 0.72, 0.8].map((k, i) => (
+        <path
+          key={k}
+          d={`M${b * k} 2q${b * 0.02} ${-b * (0.3 + i * 0.06)} ${b * (0.08 + i * 0.03)} ${-b * (0.42 + i * 0.05)}q${-b * 0.02} ${b * 0.25} ${-b * 0.05} ${b * 0.42}z`}
+          fill={h}
+        />
+      ))}
+    </g>
+  )
+}
+
+/** Laubbaum mit dreistufiger Krone (Licht von oben links), z. B. Akazie auf der Plaza. */
+export function Laubbaum({ h = 110, b = 90 }: { h?: number; b?: number }) {
+  const kr = h * 0.42
+  return (
+    <g>
+      <Schatten b={b * 0.8} d={0.1} />
+      <path
+        d={`M-4 0C-3 ${-h * 0.3} -5 ${-h * 0.45} -12 ${-h * 0.6}M4 0C3 ${-h * 0.3} 6 ${-h * 0.5} 14 ${-h * 0.62}M0 ${-h * 0.3}V${-h * 0.66}`}
+        stroke={F.holz}
+        strokeWidth="6"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d={`M2 0C2 ${-h * 0.3} 4 ${-h * 0.45} 13 ${-h * 0.6}`}
+        stroke={F.holzS}
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {[
+        [-b * 0.32, -h + kr * 0.85, kr * 0.62, F.blattS],
+        [b * 0.3, -h + kr * 0.9, kr * 0.6, F.blattS],
+        [0, -h + kr * 0.65, kr * 0.8, F.blatt],
+        [-b * 0.18, -h + kr * 0.45, kr * 0.5, F.blattH],
+        [b * 0.16, -h + kr * 0.6, kr * 0.5, F.blatt],
+        [-b * 0.26, -h + kr * 0.55, kr * 0.3, '#93c47c'],
+      ].map(([x, y, r, f], i) => (
+        <ellipse
+          key={i}
+          cx={x as number}
+          cy={y as number}
+          rx={(r as number) * 1.25}
+          ry={r as number}
+          fill={f as string}
+        />
+      ))}
+      <path
+        d={`M${-b * 0.45} ${-h + kr * 1.1}C${-b * 0.2} ${-h + kr * 1.35} ${b * 0.25} ${-h + kr * 1.35} ${b * 0.5} ${-h + kr * 1.05}`}
+        stroke={F.blattD}
+        strokeWidth="3"
+        fill="none"
+        strokeLinecap="round"
+        opacity="0.5"
+      />
+    </g>
+  )
+}
+
+/** Straßenlaterne im alten Plaza-Stil. */
+export function Laterne({ h = 54 }: { h?: number }) {
+  return (
+    <g>
+      <rect x="-1.6" y={-h} width="3.2" height={h} fill={F.trim} />
+      <rect x="-4" y="-4" width="8" height="4" rx="1" fill={F.trim} />
+      <path d={`M-5 ${-h - 2}h10l-2 -9h-6z`} fill="#f6e7b8" />
+      <path d={`M-6 ${-h - 11}h12l-6 -5z`} fill={F.trim} />
+      <rect x="-6" y={-h - 2} width="12" height="2.4" fill={F.trim} />
+    </g>
+  )
+}
+
+/** Niedrige weiße Plaza-Balustrade. */
+export function Balustrade({ b = 80 }: { b?: number }) {
+  return (
+    <g>
+      <rect x={-b / 2} y="-12" width={b} height="3" fill={F.wand} />
+      <rect x={-b / 2} y="-2" width={b} height="2" fill={F.wandS} />
+      {Array.from({ length: Math.floor(b / 6) }, (_, i) => (
+        <rect key={i} x={-b / 2 + 2 + i * 6} y="-9" width="2.6" height="7" rx="1.2" fill="#efe6d2" />
+      ))}
+      {[-b / 2, b / 2].map((x) => (
+        <rect key={x} x={x - 3} y="-15" width="6" height="15" fill={F.wand} />
+      ))}
     </g>
   )
 }

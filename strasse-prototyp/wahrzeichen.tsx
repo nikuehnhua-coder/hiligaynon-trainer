@@ -121,6 +121,109 @@ function JaroKathedrale() {
   )
 }
 
+/** Gotischer Spitzbogen (Fenster, Portal). */
+const Spitzbogen = ({
+  x,
+  y,
+  b,
+  h,
+  f = F.glas,
+}: {
+  x: number
+  y: number
+  b: number
+  h: number
+  f?: string
+}) => (
+  <path
+    d={`M${x} ${y + h}V${y + b * 0.7}Q${x} ${y} ${x + b / 2} ${y - b * 0.15}Q${x + b} ${y} ${x + b} ${y + b * 0.7}V${y + h}z`}
+    fill={f}
+  />
+)
+
+/** Molo: gotische Kirche St. Anne mit zwei spitzen Türmen. */
+function MoloKirche() {
+  const sh = 84 // Höhe des Mittelschiffs bis zur Traufe
+  const turmB = 30
+  const turmH = 122
+  const turm = (tx: number, rechts: boolean) => (
+    <g>
+      <Block x={tx - turmB / 2} y={-turmH} b={turmB} h={turmH} t={rechts ? 6 : 0} f={F.wand} s={F.wandS} />
+      {/* Strebepfeiler und Gesimse */}
+      <rect x={tx - turmB / 2 - 2} y={-turmH} width="4" height={turmH} fill="#f2ead8" />
+      {[-44, -84].map((y) => (
+        <rect key={y} x={tx - turmB / 2 - 3} y={y} width={turmB + 6} height="3.4" fill={F.wandS} />
+      ))}
+      <Spitzbogen x={tx - 5} y={-turmH + 14} b={10} h={24} f={F.trim} />
+      <Spitzbogen x={tx - 4} y={-76} b={8} h={22} />
+      <Spitzbogen x={tx - 4} y={-36} b={8} h={20} />
+      {/* Fialen an den Ecken */}
+      {[tx - turmB / 2, tx + turmB / 2].map((x) => (
+        <path key={x} d={`M${x - 3} ${-turmH}l3 -12 3 12z`} fill={F.wandS} />
+      ))}
+      {/* Spitzhelm */}
+      <path
+        d={`M${tx - turmB / 2 + 1} ${-turmH}L${tx} ${-turmH - 64}L${tx + turmB / 2 - 1} ${-turmH}z`}
+        fill={F.dach}
+      />
+      <path d={`M${tx} ${-turmH - 64}L${tx + turmB / 2 - 1} ${-turmH}H${tx + 3}z`} fill={F.dachS} />
+      <path d={`M${tx - turmB / 2 + 1} ${-turmH}H${tx + turmB / 2 - 1}`} stroke={F.gelb} strokeWidth="2" />
+      <Kreuz x={tx} y={-turmH - 63} g={0.9} />
+    </g>
+  )
+  return (
+    <g>
+      <Schatten b={200} x={6} d={0.08} />
+      {/* Dach des Langhauses */}
+      <path d={`M-36 ${-sh}L4 ${-sh - 40}L52 ${-sh + 2}z`} fill={F.dachS} />
+      <Block x={-40} y={-sh} b={80} h={sh} t={0} f={F.wand} s={F.wandS} />
+      {/* Ziergiebel mit Krabben */}
+      <path d={`M-42 ${-sh}L0 ${-sh - 44}L42 ${-sh}z`} fill={F.wand} />
+      <path
+        d={`M-42 ${-sh}L0 ${-sh - 44}L42 ${-sh}`}
+        stroke={F.wandS}
+        strokeWidth="3"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      {[0.25, 0.5, 0.75].map((k) => (
+        <g key={k}>
+          <circle cx={-42 + 42 * k} cy={-sh - 44 * k - 3} r="2.4" fill={F.wandS} />
+          <circle cx={42 - 42 * k} cy={-sh - 44 * k - 3} r="2.4" fill={F.wandS} />
+        </g>
+      ))}
+      <Streifen x={-42} y={-sh} b={84} d={1.1} />
+      {/* Rosette */}
+      <circle cx="0" cy={-sh - 16} r="10" fill={F.trim} />
+      <circle cx="0" cy={-sh - 16} r="8" fill={F.glas} />
+      {[0, 45, 90, 135].map((w) => (
+        <path
+          key={w}
+          d={`M-8 ${-sh - 16}h16`}
+          stroke={F.trim}
+          strokeWidth="0.9"
+          transform={`rotate(${w} 0 ${-sh - 16})`}
+        />
+      ))}
+      <Kreuz x={0} y={-sh - 44} />
+      {/* Fassade: Lanzettfenster und Spitzbogenportal */}
+      <Spitzbogen x={-30} y={-sh + 14} b={10} h={30} />
+      <Spitzbogen x={20} y={-sh + 14} b={10} h={30} />
+      <Spitzbogen x={-8} y={-sh + 10} b={16} h={22} />
+      <rect x="-40" y={-sh + 50} width="80" height="3" fill={F.wandS} />
+      <Spitzbogen x={-14} y={-42} b={28} h={42} f={F.trim} />
+      <Spitzbogen x={-10} y={-38} b={20} h={38} f="#174a4d" />
+      <path d="M0 -30v30" stroke={F.trim} strokeWidth="1.2" />
+      <Spitzbogen x={-33} y={-30} b={9} h={20} />
+      <Spitzbogen x={24} y={-30} b={9} h={20} />
+      <rect x="-24" y="-3" width="48" height="3" fill={F.steinS} />
+      {turm(-55, false)}
+      {turm(55, true)}
+    </g>
+  )
+}
+
 export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
   Jaro: { name: 'Jaro Cathedral', links: -68, rechts: 140, bild: <JaroKathedrale /> },
+  Molo: { name: 'Molo Church', links: -72, rechts: 76, bild: <MoloKirche /> },
 }

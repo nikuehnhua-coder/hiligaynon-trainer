@@ -1,32 +1,25 @@
 // Häuser und Läden einer philippinischen Straße in Seitenansicht, als Baukasten: ein Haus entsteht
 // aus Erdgeschoss (Laden oder Wohnung), Obergeschossen (Fenster, Klimaanlage, Wäsche) und Dach.
 // Ursprung = Mitte des Fußpunkts, y nach oben negativ. Alle Namen auf Schildern sind erfunden.
+import { licht, mische, P, schatten } from './farben'
 import { Block, Bogen, F, Kreuz, Person, Schatten, Streifen } from './figuren'
 
-/** Mischt zwei Farben (#rrggbb), t = 0 → a, t = 1 → b. */
-export function mische(a: string, b: string, t: number) {
-  const teile = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
-  const A = teile(a)
-  const B = teile(b)
-  return (
-    '#' +
-    A.map((v, i) =>
-      Math.round(v + (B[i] - v) * t)
-        .toString(16)
-        .padStart(2, '0'),
-    ).join('')
-  )
-}
-
-const seite = (f: string) => mische(f, '#4a3b30', 0.2)
-const hell = (f: string) => mische(f, '#ffffff', 0.35)
+export { mische }
+// Licht kommt von oben rechts (Sonne): Kanten unten und links im Schatten, Flächen nach rechts/oben hell
+const seite = schatten
+const hell = licht
 
 export const EG = 38 // Höhe Erdgeschoss (Tür ≈ 1,3 × Mensch)
 export const OG = 31 // Höhe Obergeschoss
 
 /* ---------------- Kleinteile ---------------- */
 
-/** Schrift, die sich der verfügbaren Breite anpasst. */
+// Kleinere Schrift ist auf dem iPhone nicht mehr lesbar: dann lieber ein Symbol oder gar nichts
+const MIN_SCHRIFT = 6
+
+const schriftGroesse = (b: number, text: string, g: number) => Math.min(g, (b - 4) / (text.length * 0.58))
+
+/** Schrift, die sich der verfügbaren Breite anpasst; zu kleine Schrift wird weggelassen. */
 function Schrift({
   x,
   y,
@@ -44,7 +37,8 @@ function Schrift({
   g?: number
   schraeg?: number
 }) {
-  const groesse = Math.min(g, (b - 4) / (text.length * 0.58))
+  const groesse = schriftGroesse(b, text, g)
+  if (groesse < MIN_SCHRIFT - 0.6) return null
   return (
     <text
       x={x}
@@ -60,7 +54,83 @@ function Schrift({
   )
 }
 
-/** Ladenschild: Brett mit Rand und Schrift. */
+export type SymbolArt =
+  | 'flasche'
+  | 'brot'
+  | 'kreuz'
+  | 'schale'
+  | 'ring'
+  | 'muenze'
+  | 'blume'
+  | 'tropfen'
+  | 'reifen'
+  | 'hemd'
+  | 'handy'
+  | 'tasche'
+
+/** Einfaches Ladensymbol in einem Kasten von g × g, Mitte bei (x, y). */
+export function LadenSymbol({ art, x, y, g, f }: { art: SymbolArt; x: number; y: number; g: number; f: string }) {
+  const k = g / 10
+  const formen: Record<SymbolArt, React.ReactElement> = {
+    flasche: <path d="M-1.4 -5h2.8v2.2l1.6 1.8v6h-6v-6l1.6-1.8z" fill={f} />,
+    brot: (
+      <g>
+        <path d="M-5 2.5c0-4 2.4-6 5-6s5 2 5 6z" fill={f} />
+        <path d="M-2.4 -2l1.2 3M0.4 -2.6l1.2 3M3 -1.6l0.8 2.6" stroke="#fff" strokeWidth="0.8" />
+      </g>
+    ),
+    kreuz: <path d="M-1.6 -5h3.2v3.4h3.4v3.2h-3.4v3.4h-3.2v-3.4h-3.4v-3.2h3.4z" fill={f} />,
+    schale: (
+      <g>
+        <path d="M-5 -0.6h10c0 3.4-2.2 5-5 5s-5-1.6-5-5z" fill={f} />
+        <path d="M-1.6 -2.4q-1-1.4 0-2.8M1.6 -2.4q1-1.4 0-2.8" stroke={f} strokeWidth="0.9" fill="none" />
+      </g>
+    ),
+    ring: (
+      <g>
+        <circle cy="1.4" r="3.4" fill="none" stroke={f} strokeWidth="1.4" />
+        <path d="M-1.6 -2.2l1.6-2.6 1.6 2.6z" fill={f} />
+      </g>
+    ),
+    muenze: (
+      <g>
+        <circle r="4.6" fill={f} />
+        <circle r="3" fill="none" stroke="#fff" strokeWidth="0.8" />
+      </g>
+    ),
+    blume: (
+      <g fill={f}>
+        {[0, 72, 144, 216, 288].map((w) => (
+          <circle key={w} cx={Math.cos((w * Math.PI) / 180) * 2.6} cy={Math.sin((w * Math.PI) / 180) * 2.6} r="1.9" />
+        ))}
+        <circle r="1.3" fill="#fff" />
+      </g>
+    ),
+    tropfen: <path d="M0 -5c2 3 3.6 4.6 3.6 6.4a3.6 3.6 0 0 1 -7.2 0c0-1.8 1.6-3.4 3.6-6.4z" fill={f} />,
+    reifen: (
+      <g>
+        <circle r="4.6" fill={f} />
+        <circle r="2" fill="#fff" />
+      </g>
+    ),
+    hemd: <path d="M-2 -4.6l-3.4 2 1.4 2.4 1.2-0.6v5.6h5.6v-5.6l1.2 0.6 1.4-2.4-3.4-2q-1 1.2-2 1.2t-2-1.2z" fill={f} />,
+    handy: (
+      <g>
+        <rect x="-2.6" y="-4.8" width="5.2" height="9.6" rx="1" fill={f} />
+        <rect x="-1.8" y="-3.6" width="3.6" height="6" fill="#fff" />
+      </g>
+    ),
+    tasche: (
+      <g>
+        <path d="M-4 -1.6h8l-0.8 6h-6.4z" fill={f} />
+        <path d="M-2 -1.6v-1.4a2 2 0 0 1 4 0v1.4" stroke={f} strokeWidth="0.9" fill="none" />
+      </g>
+    ),
+  }
+  return <g transform={`translate(${x} ${y}) scale(${k})`}>{formen[art]}</g>
+}
+
+/** Ladenschild: Brett mit Rand und Schrift. Ist der Name zu lang zum Lesen, steht ein Symbol darauf. */
 export function Schild({
   x,
   y,
@@ -71,6 +141,7 @@ export function Schild({
   schrift = F.trim,
   rand,
   schraeg = 0,
+  symbol,
 }: {
   x: number
   y: number
@@ -81,12 +152,18 @@ export function Schild({
   schrift?: string
   rand?: string
   schraeg?: number
+  symbol?: SymbolArt
 }) {
+  const lesbar = text && schriftGroesse(b - 2, text, h * 0.62) >= MIN_SCHRIFT - 0.6
   return (
     <g transform={schraeg ? `rotate(${schraeg} ${x + b / 2} ${y + h / 2})` : undefined}>
       <rect x={x} y={y} width={b} height={h} rx="1.4" fill={rand ?? seite(grund)} />
       <rect x={x + 1} y={y + 1} width={b - 2} height={h - 2} rx="1" fill={grund} />
-      <Schrift x={x + b / 2} y={y + h / 2} b={b - 2} text={text} f={schrift} g={h * 0.62} />
+      {lesbar ? (
+        <Schrift x={x + b / 2} y={y + h / 2} b={b - 2} text={text} f={schrift} g={h * 0.62} />
+      ) : (
+        symbol && <LadenSymbol art={symbol} x={x + b / 2} y={y + h / 2} g={h * 0.78} f={schrift} />
+      )}
     </g>
   )
 }
@@ -311,6 +388,14 @@ function Waren({ x, y, b, h, saat }: { x: number; y: number; b: number; h: numbe
   )
 }
 
+const WARE_SYMBOL: Record<Ware, SymbolArt> = {
+  wasser: 'tropfen',
+  reifen: 'reifen',
+  kleider: 'hemd',
+  handy: 'handy',
+  allerlei: 'tasche',
+}
+
 function Laden({ x, b, f, name, ware, saat, rahmen }: EgProps) {
   const ob = b * 0.66
   const tor = 8
@@ -322,6 +407,7 @@ function Laden({ x, b, f, name, ware, saat, rahmen }: EgProps) {
         b={b - 6}
         h={9}
         text={name}
+        symbol={WARE_SYMBOL[ware]}
         grund={hell(f)}
         schrift={F.trim}
         rand={rahmen}
@@ -378,6 +464,7 @@ function SariSariEG({ x, b, f, name, saat, rahmen }: EgProps) {
         b={b - 6}
         h={10}
         text={name}
+        symbol="flasche"
         grund="#f6f1e4"
         schrift={F.dach}
         rand="#c9443f"
@@ -444,6 +531,7 @@ function CarinderiaEG({ x, b, f, name, saat }: EgProps) {
         b={b - 8}
         h={9}
         text={name}
+        symbol="schale"
         grund={F.gelb}
         schrift={F.trim}
         rand={F.gelbS}
@@ -480,6 +568,7 @@ function PanaderiaEG({ x, b, f, name, rahmen }: EgProps) {
         b={b - 6}
         h={9}
         text={name}
+        symbol="brot"
         grund="#f4e3b5"
         schrift={F.terraS}
         rand={F.terra}
@@ -549,6 +638,7 @@ function PfandhausEG({ x, b, name }: EgProps) {
         b={b - 6}
         h={9.5}
         text={name}
+        symbol="ring"
         grund={F.gelb}
         schrift={F.dach}
         rand={F.gelbS}
@@ -616,6 +706,7 @@ function BlumenEG({ x, b, f, name, saat }: EgProps) {
         b={b - 6}
         h={9}
         text={name}
+        symbol="blume"
         grund="#f6f1e4"
         schrift={F.blattD}
         rand={F.blatt}
@@ -737,7 +828,7 @@ export function Haus({ plan }: { plan: HausPlan }) {
   return (
     <g>
       <Schatten b={b * 1.05} d={0.08} />
-      <Block x={x} y={-H} b={b} h={H} t={5} f={f} s={seite(f)} />
+      <Block x={x} y={-H} b={b} h={H} t={5} f={f} />
       {/* Obergeschosse */}
       {Array.from({ length: stock - 1 }, (_, k) => {
         const oben = -EG - (k + 1) * OG
@@ -822,7 +913,7 @@ function Dach({
     return (
       <g>
         <rect x={x - 1} y={y - 5} width={b + 2} height="5" fill={hell(wand)} />
-        <path d={`M${x + b + 1} ${y - 5}l5 -2.5v5l-5 2.5z`} fill={seite(wand)} />
+        <path d={`M${x + b + 1} ${y - 5}l5 -2.5v5l-5 2.5z`} fill={licht(hell(wand))} />
         {/* herausstehende Bewehrung: typisch für Häuser, die irgendwann aufgestockt werden */}
         {saat % 2 === 0 && (
           <path
@@ -870,11 +961,12 @@ function Dach({
     return (
       <g>
         <path d={`M${x - 4} ${y + 1}L${x + b / 2} ${y - h}L${x + b + 4} ${y + 1}z`} fill={f} />
+        <path d={`M${x - 4} ${y + 1}L${x + b / 2} ${y - h}L${x + b / 2 - 3} ${y - h + 3}L${x - 1} ${y + 1}z`} fill={seite(f)} />
         <path d={`M${x + 1} ${y}L${x + b / 2} ${y - h + 4}L${x + b - 1} ${y}z`} fill={hell(wand)} />
         <circle cx={x + b / 2} cy={y - h * 0.35} r="2.6" fill={F.trim} />
         <path
           d={`M${x + b / 2} ${y - h}L${x + b + 4} ${y + 1}h4L${x + b / 2 + 3} ${y - h - 1}z`}
-          fill={seite(f)}
+          fill={licht(f)}
         />
       </g>
     )
@@ -884,8 +976,9 @@ function Dach({
   return (
     <g>
       <path d={`M${x - 6} ${y + 1}L${x + 8} ${y - h}H${x + b - 6}L${x + b + 8} ${y + 1}z`} fill={f} />
-      <path d={`M${x + b - 6} ${y - h}L${x + b + 8} ${y + 1}h-12z`} fill="#000" opacity="0.13" />
-      <path d={`M${x - 4} ${y - 1}H${x + b + 6}`} stroke="#fff" strokeWidth="0.8" opacity="0.25" />
+      <path d={`M${x - 6} ${y + 1}L${x + 8} ${y - h}h3L${x + 1} ${y + 1}z`} fill={seite(f)} />
+      <path d={`M${x + b - 6} ${y - h}L${x + b + 8} ${y + 1}h-12z`} fill={licht(f)} />
+      <rect x={x - 6} y={y} width={b + 14} height="1.6" fill={seite(f)} />
     </g>
   )
 }
@@ -899,7 +992,7 @@ export function Kapilya({ b = 56 }: { b?: number }) {
   return (
     <g>
       <Schatten b={b * 1.1} d={0.08} />
-      <Block x={x} y={-h} b={b} h={h} t={6} f={F.wand} s={F.wandS} />
+      <Block x={x} y={-h} b={b} h={h} t={6} f={F.wand} />
       <path d={`M${x - 3} ${-h + 1}L${x + b / 2} ${-h - 20}L${x + b + 3} ${-h + 1}z`} fill={F.teal} />
       {/* Glockengiebel */}
       <path d={`M${x + b / 2 - 9} ${-h - 14}v-14q9 -8 18 0v14z`} fill={F.wand} />
@@ -925,7 +1018,7 @@ export function Mall({ b = 280, name = 'Mabuhay Mall' }: { b?: number; name?: st
   return (
     <g>
       <Schatten b={b * 1.04} d={0.08} />
-      <Block x={x} y={-h} b={b} h={h} t={8} f="#efe7d6" s="#d5c9b0" />
+      <Block x={x} y={-h} b={b} h={h} t={8} f={P.creme.grund} />
       <rect x={x} y={-h} width={b} height="20" fill={F.teal} />
       <Schrift x={x + b / 2} y={-h + 10} b={b * 0.6} text={name.toUpperCase()} f="#f6f1e4" g={12} />
       <circle cx={x + b / 2 - b * 0.33} cy={-h + 10} r="6" fill={F.gelb} />
@@ -979,7 +1072,7 @@ export function Schule({ b = 180, name = 'Central School' }: { b?: number; name?
   return (
     <g>
       <Schatten b={b * 1.1} d={0.08} />
-      <Block x={x} y={-h} b={b} h={h} t={7} f="#f4ecd8" s="#d9ccb0" />
+      <Block x={x} y={-h} b={b} h={h} t={7} f={P.creme.grund} />
       {[0, 1].map((s) => (
         <g key={s}>
           {Array.from({ length: zimmer }, (_, i) => (
@@ -1158,15 +1251,15 @@ export function HinterHaus({
   form: 'flach' | 'schraeg' | 'giebel'
 }) {
   const x = -b / 2
+  // Fast eine Silhouette: nur hohe Häuser bekommen schmale, blasse Fensterbänder
   const fenster = []
-  for (let yy = -h + 6; yy < -6; yy += 14)
-    for (let xx = x + 5; xx < x + b - 8; xx += 11) fenster.push([xx, yy])
-  const glas = mische(f, '#9fbfbb', 0.45)
+  if (h > 56) for (let yy = -h + 8; yy < -10; yy += 16) fenster.push(yy)
+  const glas = mische(f, '#a9d3d3', 0.3)
   return (
     <g>
       <rect x={x} y={-h} width={b} height={h} fill={f} />
-      {fenster.map(([xx, yy], i) => (
-        <rect key={i} x={xx} y={yy} width="6" height="7" fill={glas} />
+      {fenster.map((yy, i) => (
+        <rect key={i} x={x + 4} y={yy} width={b - 8} height="4" fill={glas} />
       ))}
       {form === 'flach' && <rect x={x - 1} y={-h - 3} width={b + 2} height="3" fill={dach} />}
       {form === 'schraeg' && <path d={`M${x - 3} ${-h + 1}L${x} ${-h - 6}H${x + b + 3}l2 7z`} fill={dach} />}
@@ -1182,7 +1275,7 @@ export function HinterHaus({
 /** Bambushorst: schlanke, nach außen überhängende Halme mit Knoten und Büscheln schmaler Blätter. */
 export function Bambus({ h = 150, b = 50, saat = 0 }: { h?: number; b?: number; saat?: number }) {
   const halme = Math.max(5, Math.round(b / 7))
-  const blattFarben = ['#7fae58', '#94c06a', '#6f9e4c', '#a9cf7c']
+  const blattFarben = ['#58a848', '#7ebd5b', '#3f8f3a', '#93cc66']
   const blatt = (x: number, y: number, w: number, l: number, f: string, k: string) => (
     <path
       key={k}
@@ -1207,7 +1300,7 @@ export function Bambus({ h = 150, b = 50, saat = 0 }: { h?: number; b?: number; 
         y: 2 * (1 - k) * k * cy + k * k * ey,
       }
     }
-    const f = i % 3 === 0 ? '#8aa94e' : i % 3 === 1 ? '#a3bd5f' : '#7a9a45'
+    const f = i % 3 === 0 ? '#9cb83c' : i % 3 === 1 ? '#b5cc4c' : '#7f9c2e'
     const richtung = neig >= 0 ? 1 : -1
     const bueschel = [0.34, 0.44, 0.54, 0.63, 0.72, 0.8, 0.87, 0.94, 1].map((k, n) => {
       const q = p(k)
@@ -1239,7 +1332,7 @@ export function Bambus({ h = 150, b = 50, saat = 0 }: { h?: number; b?: number; 
           />
           {[0.12, 0.24, 0.36, 0.48].map((k) => {
             const q = t.p(k)
-            return <rect key={k} x={q.x - 1.6} y={q.y - 0.5} width="3.2" height="1" fill="#6c8a3c" />
+            return <rect key={k} x={q.x - 1.6} y={q.y - 0.5} width="3.2" height="1" fill="#5e7f26" />
           })}
         </g>
       ))}
@@ -1319,9 +1412,9 @@ export function Verkehrsschild({ art }: { art: SchildArt }) {
         <g transform={`translate(0 ${-h})`}>
           <path d="M0 -11l11 11-11 11-11-11z" fill={F.gelb} />
           <path d="M0 -9l9 9-9 9-9-9z" fill="none" stroke={F.trim} strokeWidth="0.8" />
-          <text y="1.6" fontSize="4.4" textAnchor="middle" className="laden-schrift" fill={F.trim}>
-            SLOW
-          </text>
+          {/* Ausrufezeichen statt winziger Schrift */}
+          <rect x="-1.1" y="-6" width="2.2" height="7.4" rx="1" fill={F.trim} />
+          <circle cy="4" r="1.3" fill={F.trim} />
         </g>
       )}
       {art === 'parken' && (
@@ -1334,21 +1427,20 @@ export function Verkehrsschild({ art }: { art: SchildArt }) {
       {art === 'laden' && (
         <g transform={`translate(0 ${-h - 6})`}>
           <rect
-            x="-14"
-            y="-7"
-            width="28"
-            height="16"
+            x="-13"
+            y="-8"
+            width="26"
+            height="17"
             rx="1.4"
             fill="#f6f1e4"
-            stroke="#3b5b8c"
+            stroke={F.blau}
             strokeWidth="1.2"
           />
-          <text y="-1" fontSize="4" textAnchor="middle" className="laden-schrift" fill="#3b5b8c">
-            LOADING &amp;
-          </text>
-          <text y="4.6" fontSize="4" textAnchor="middle" className="laden-schrift" fill="#3b5b8c">
-            UNLOADING
-          </text>
+          {/* Lieferwagen statt winziger Schrift (Be- und Entladezone) */}
+          <rect x="-9" y="-3.4" width="11" height="7" rx="0.8" fill={F.blau} />
+          <path d="M2.6 -1h3.4l2.4 2.6v2.6h-5.8z" fill={F.blau} />
+          <circle cx="-5.6" cy="4.6" r="1.8" fill={F.trim} />
+          <circle cx="5" cy="4.6" r="1.8" fill={F.trim} />
         </g>
       )}
       {art === 'fussgaenger' && (
@@ -1362,9 +1454,10 @@ export function Verkehrsschild({ art }: { art: SchildArt }) {
       {art === 'schule' && (
         <g transform={`translate(0 ${-h})`}>
           <path d="M0 -12l10 6v12h-20v-12z" fill={F.gelb} />
-          <text y="2" fontSize="3.8" textAnchor="middle" className="laden-schrift" fill={F.trim}>
-            SCHOOL
-          </text>
+          {/* zwei Schulkinder statt winziger Schrift */}
+          <circle cx="-3" cy="-4.4" r="1.6" fill={F.trim} />
+          <circle cx="3.2" cy="-3.6" r="1.4" fill={F.trim} />
+          <path d="M-4.8 4l0.6-6.4h2.4l0.6 6.4zM1.6 4l0.6-5.4h2.2l0.6 5.4z" fill={F.trim} />
         </g>
       )}
     </g>

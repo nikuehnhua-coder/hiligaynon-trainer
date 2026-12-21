@@ -52,7 +52,10 @@ import {
 } from './gebaeude'
 import {
   Namensliste,
+  detailsVerteilen,
   entdoppeln,
+  faerben,
+  NIPA,
   fuelle,
   hinterreihe,
   zoneZwischen,
@@ -63,6 +66,7 @@ import {
   type Zone,
 } from './strassenzug'
 import { WAHRZEICHEN } from './wahrzeichen'
+import { P } from './farben'
 import type { HaltInfo } from './szenen'
 
 // Höhenlinien der Szene
@@ -79,6 +83,7 @@ const MIN_HOEHE = 420 // so viel muss über dem Wasserstreifen mindestens sichtb
 // Aufstellung um jeden Halt (relativ zu seinem x)
 const HALT_DX = -146 // Wartehäuschen
 const JEEP_DX = 30 // Parkplatz des Jeepneys
+const JEEP_GROESSE = 0.85 // bewusst groß (Hauptfigur), aber nicht übermächtig
 const WAHRZEICHEN_DX = -4
 
 const FAKTOR = {
@@ -162,10 +167,10 @@ function Himmel({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
     <Ebene welt={welt} faktor={FAKTOR.himmel} name="himmel" anmelden={anmelden}>
       <defs>
         <linearGradient id="himmel" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#86cbd8" />
-          <stop offset="0.5" stopColor="#bfe5e4" />
-          <stop offset="0.85" stopColor="#e9f0da" />
-          <stop offset="1" stopColor="#f6eccd" />
+          <stop offset="0" stopColor="#5dbde2" />
+          <stop offset="0.5" stopColor="#9ad9ea" />
+          <stop offset="0.85" stopColor="#cdeee6" />
+          <stop offset="1" stopColor="#eef2d6" />
         </linearGradient>
         <radialGradient id="sonne">
           <stop offset="0" stopColor="#fffaea" />
@@ -207,7 +212,7 @@ function Himmel({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
 
 /* ---------------- 2. Berge ---------------- */
 
-/** Bergkette aus einzelnen runden Gipfeln; jede Flanke links heller (Licht von oben links). */
+/** Bergkette aus einzelnen runden Gipfeln; die rechte Flanke liegt in der Sonne (oben rechts). */
 function Kette({
   von,
   bis,
@@ -251,7 +256,8 @@ function Kette({
               d={`M${l} ${basis + 2}C${l + g.b * 0.25} ${basis - g.h * 0.55} ${g.x - g.b * 0.14} ${top} ${g.x} ${top}C${g.x + g.b * 0.16} ${top} ${r - g.b * 0.25} ${basis - g.h * 0.5} ${r} ${basis + 2}z`}
               fill={farbe}
             />
-            {/* helle Flanke */}
+            {/* helle Flanke rechts, Schattenrinne links: gespiegelt um die Gipfelmitte */}
+            <g transform={`translate(${2 * g.x} 0) scale(-1 1)`}>
             <path
               d={`M${g.x - 2} ${top + 1}C${g.x - g.b * 0.12} ${top + 2} ${l + g.b * 0.2} ${basis - g.h * 0.45} ${l + g.b * 0.12} ${basis - g.h * 0.12}C${l + g.b * 0.28} ${basis - g.h * 0.3} ${g.x - g.b * 0.12} ${basis - g.h * 0.45} ${g.x - g.b * 0.02} ${basis - g.h * 0.62}z`}
               fill={hell}
@@ -261,6 +267,7 @@ function Kette({
               d={`M${g.x + g.b * 0.06} ${top + g.h * 0.12}C${g.x + g.b * 0.14} ${basis - g.h * 0.55} ${g.x + g.b * 0.1} ${basis - g.h * 0.3} ${g.x + g.b * 0.2} ${basis}H${g.x + g.b * 0.3}C${g.x + g.b * 0.22} ${basis - g.h * 0.4} ${g.x + g.b * 0.2} ${basis - g.h * 0.6} ${g.x + g.b * 0.06} ${top + g.h * 0.12}z`}
               fill={dunkel}
             />
+            </g>
           </g>
         )
       })}
@@ -279,9 +286,9 @@ function Berge({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
         hoehe={120}
         abstand={170}
         saat={1}
-        farbe="#a8d9cf"
-        hell="#c6e8dd"
-        dunkel="#97cdc3"
+        farbe="#b2e4e2"
+        hell="#c9eeea"
+        dunkel="#9fd8da"
       />
       <Kette
         von={von}
@@ -290,12 +297,12 @@ function Berge({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
         hoehe={78}
         abstand={120}
         saat={7}
-        farbe="#88c7ae"
-        hell="#a5d8bf"
-        dunkel="#76b8a0"
+        farbe="#9ad9c8"
+        hell="#b4e5d6"
+        dunkel="#86ccbf"
       />
       {/* Dunst am Fuß der Berge */}
-      <rect x={von} y={HORIZONT - 22} width={bis - von} height="30" fill="#e3f0dc" opacity="0.55" />
+      <rect x={von} y={HORIZONT - 22} width={bis - von} height="30" fill="#e0f4ec" opacity="0.7" />
     </Ebene>
   )
 }
@@ -323,14 +330,14 @@ function Hinterland({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
   const palmen = []
   for (let i = Math.floor(von / 31); i * 31 < bis; i++)
     if (zufall(i * 1.9) < 0.45) palmen.push({ x: i * 31 + zufall(i * 4) * 20, h: 34 + zufall(i * 3) * 22 })
-  const dachFarben = ['#c9877a', '#b9a07c', '#8fb3ad', '#c6a06e']
+  const dachFarben = ['#e6b8a8', '#dcc79f', '#acd6d2', '#e2c49c']
   return (
     <Ebene welt={welt} faktor={FAKTOR.hinterland} name="hinterland" anmelden={anmelden}>
       {kronen.map((k, i) => (
-        <circle key={i} cx={k.x} cy={k.y} r={k.r} fill={i % 3 ? '#7fbf7c' : '#8cc98a'} />
+        <circle key={i} cx={k.x} cy={k.y} r={k.r} fill={i % 3 ? '#9cd6ac' : '#a9dcb6'} />
       ))}
       {palmen.map((p, i) => (
-        <g key={i} transform={`translate(${p.x} ${HORIZONT})`} fill="#76b574" stroke="#76b574">
+        <g key={i} transform={`translate(${p.x} ${HORIZONT})`} fill="#92d0a3" stroke="#92d0a3">
           <path d={`M0 0Q2 ${-p.h / 2} 3 ${-p.h}`} strokeWidth="2" fill="none" />
           <path
             d={`M3 ${-p.h}q-10 -4 -16 3q8 -6 16 -1q-6 -8 1 -12q2 6 -1 12q9 -7 16 -1q-9 -3 -16 -1z`}
@@ -341,9 +348,9 @@ function Hinterland({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
       ))}
       {haeuser.map((h, i) => (
         <g key={i} transform={`translate(${h.x} ${HORIZONT + 2})`}>
-          <rect x={-h.b / 2} y={-h.h} width={h.b} height={h.h} fill="#eef0dc" />
-          <rect x={-h.b / 2 + 4} y={-h.h + 4} width="4" height="4" fill="#b8cfc4" />
-          <rect x={h.b / 2 - 8} y={-h.h + 4} width="4" height="4" fill="#b8cfc4" />
+          <rect x={-h.b / 2} y={-h.h} width={h.b} height={h.h} fill="#f0f8f0" />
+          <rect x={-h.b / 2 + 4} y={-h.h + 4} width="4" height="4" fill="#c4e2de" />
+          <rect x={h.b / 2 - 8} y={-h.h + 4} width="4" height="4" fill="#c4e2de" />
           <path
             d={`M${-h.b / 2 - 3} ${-h.h + 1}L${-h.b / 2 + 5} ${-h.h - 8}H${h.b / 2 - 5}L${h.b / 2 + 3} ${-h.h + 1}z`}
             fill={dachFarben[h.f]}
@@ -354,7 +361,7 @@ function Hinterland({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
       {kronen
         .filter((_, i) => i % 2 === 0)
         .map((k, i) => (
-          <circle key={i} cx={k.x + 7} cy={HORIZONT + 6} r={k.r * 0.7} fill="#6bb06a" />
+          <circle key={i} cx={k.x + 7} cy={HORIZONT + 6} r={k.r * 0.7} fill="#8ccb9b" />
         ))}
     </Ebene>
   )
@@ -379,10 +386,10 @@ function Hinterhaeuser({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[
   const reihe = hinterreihe(von, bis, (x, w) => zoneBei(welt, halte, x / f, w), 17)
   return (
     <Ebene welt={welt} faktor={f} name="hinterhaeuser" anmelden={anmelden}>
-      <rect x={von} y={HORIZONT} width={bis - von} height={GEHWEG - HORIZONT + 2} fill="#b7dba3" />
+      <rect x={von} y={HORIZONT} width={bis - von} height={GEHWEG - HORIZONT + 2} fill="#b4e2b9" />
       {reihe.map((h, i) =>
         h.baum && h.palme ? (
-          <g key={i} fill="#9fcf8c" stroke="#9fcf8c">
+          <g key={i} fill="#a6dcb0" stroke="#a6dcb0">
             <path
               d={`M${h.x} ${REIHE_HINTEN}Q${h.x + 2} ${REIHE_HINTEN - h.baum * 1.5} ${h.x + 4} ${REIHE_HINTEN - h.baum * 3}`}
               strokeWidth="2"
@@ -401,14 +408,14 @@ function Hinterhaeuser({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[
               y={REIHE_HINTEN - h.baum * 0.5}
               width="3"
               height={h.baum * 0.5}
-              fill="#bcae96"
+              fill="#c6c3ad"
             />
-            <circle cx={h.x} cy={REIHE_HINTEN - h.baum * 1.1} r={h.baum} fill="#a0d18f" />
+            <circle cx={h.x} cy={REIHE_HINTEN - h.baum * 1.1} r={h.baum} fill="#a8dcb2" />
             <circle
               cx={h.x - h.baum * 0.35}
               cy={REIHE_HINTEN - h.baum * 1.4}
               r={h.baum * 0.5}
-              fill="#b6dea5"
+              fill="#c1e8c7"
             />
           </g>
         ) : (
@@ -422,7 +429,7 @@ function Hinterhaeuser({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[
         y={REIHE_HINTEN - 1}
         width={bis - von}
         height={GEHWEG - REIHE_HINTEN + 3}
-        fill="#a3cf8e"
+        fill="#80c47a"
       />
     </Ebene>
   )
@@ -606,7 +613,7 @@ function strassenzeile(
   const n = halte.length
   const namen = new Namensliste()
   const saat = (i: number) => halte[i].szene.saat
-  const zeile: Platz[] = entdoppeln(
+  const zeile: Platz[] = (
     [
       ...fuelle(von, kanten[0].l, null, seite(halte[0], 'links'), saat(0) * 3 + 1, namen),
       ...halte
@@ -622,9 +629,16 @@ function strassenzeile(
           ),
         ),
       ...fuelle(kanten[n - 1].r, bis, seite(halte[n - 1], 'rechts'), null, saat(n - 1) * 3 + 2, namen),
-    ].sort((a, b) => a.x - b.x),
+    ] as Platz[]
+  ).sort((a, b) => a.x - b.x)
+  faerben(zeile, saat(0))
+  detailsVerteilen(
+    zeile,
+    halte.map((_, i) => xHalt(welt, i) + WAHRZEICHEN_DX),
     saat(0),
-  ).reverse() // von rechts nach links zeichnen, damit jede Seitenwand über dem rechten Nachbarn liegt
+  )
+  entdoppeln(zeile, saat(0))
+  zeile.reverse() // von rechts nach links zeichnen, damit jede Seitenwand über dem rechten Nachbarn liegt
   return zeile
 }
 
@@ -644,7 +658,7 @@ function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmel
                 y={BODEN_MITTE}
                 width={k.r - k.l}
                 height={GEHWEG - BODEN_MITTE + 1}
-                fill={halte[i].szene.zone === 'provinz' ? '#a3d07f' : '#e9dfc9'}
+                fill={halte[i].szene.zone === 'provinz' ? '#7cc062' : '#e8dcc0'}
               />
               <path
                 d={Array.from(
@@ -717,7 +731,8 @@ function Strasse({
     if (p.bau.art === 'mall') frei.push([p.x - p.bau.b / 2 - 10, p.x + p.bau.b / 2 + 10])
   const imWeg = (a: number, b: number) => frei.some(([l, r]) => a < r && b > l)
   const masten: number[] = []
-  for (let x = Math.floor(von / 150) * 150 + 40; x < bis; x += 150) {
+  // Weniger Masten, damit über der Straße nicht überall Kabel hängen
+  for (let x = Math.floor(von / 230) * 230 + 40; x < bis; x += 230) {
     const nahe = sheds.find((s) => Math.abs(s - x) < 60)
     const m = nahe === undefined ? x : nahe - 64
     if (!imWeg(m - 16, m + 16)) masten.push(m)
@@ -726,23 +741,35 @@ function Strasse({
   const leitungen = masten.slice(1).flatMap((x, i) => {
     const a = masten[i]
     if (x - a > 320 || imWeg(a, x)) return []
-    return [0, 1, 2].map((k) => {
-      const y = GEHWEG + 2 - mastH + 6 + k * 2
-      const ax = a - 12 + k * 8
-      const bx = x - 12 + k * 8
-      return `M${ax} ${y}Q${(ax + bx) / 2} ${y + 22 + k * 3} ${bx} ${y}`
+    // zwei klar geführte Leitungen pro Spannweite
+    return [0, 1].map((k) => {
+      const y = GEHWEG + 2 - mastH + 6
+      const ax = a - 12 + k * 24
+      const bx = x - 12 + k * 24
+      return `M${ax} ${y}Q${(ax + bx) / 2} ${y + 20 + k * 4} ${bx} ${y}`
     })
   })
   const start = xHalt(welt, 0) - (welt.breite / 2 + 12)
 
-  // Fiesta-Wimpel zwischen zwei Masten, wenn der nächste Halt feiert
-  const naechster = (x: number) =>
-    halte[Math.max(0, Math.min(halte.length - 1, Math.round(x / welt.abstand)))]
-  const wimpel = masten.slice(1).flatMap((x, i) => {
-    const a = masten[i]
-    if (x - a > 320 || imWeg(a, x) || !naechster((a + x) / 2).szene.fiesta) return []
+  // Nur eine Wimpelkette pro feiernden Halt: über der freien Spannweite, die ihm am nächsten liegt
+  const spannen = masten
+    .slice(1)
+    .map((x, i) => ({ a: masten[i], x, i }))
+    .filter(({ a, x }) => x - a <= 320 && !imWeg(a, x))
+  const mitWimpel = new Set(
+    halte.flatMap((h, j) => {
+      if (!h.szene.fiesta || !spannen.length) return []
+      const ziel = xHalt(welt, j)
+      const best = spannen.reduce((m, sp) =>
+        Math.abs((sp.a + sp.x) / 2 - ziel) < Math.abs((m.a + m.x) / 2 - ziel) ? sp : m,
+      )
+      return Math.abs((best.a + best.x) / 2 - ziel) < welt.abstand * 0.6 ? [best.i] : []
+    }),
+  )
+  const wimpel = spannen.flatMap(({ a, x, i }) => {
+    if (!mitWimpel.has(i)) return []
     const y = GEHWEG - 92
-    const n = Math.floor((x - a) / 8)
+    const n = Math.floor((x - a) / 12)
     const punkt = (t: number) => ({ x: a + (x - a) * t, y: y + 4 * 16 * t * (1 - t) })
     return [
       {
@@ -778,17 +805,17 @@ function Strasse({
   return (
     <Ebene welt={welt} faktor={FAKTOR.strasse} name="strasse" anmelden={anmelden}>
       {/* Gehweg mit Bordstein */}
-      <rect x={von} y={GEHWEG} width={bis - von} height={FAHRBAHN - GEHWEG} fill="#e8dfcb" />
-      <rect x={von} y={GEHWEG} width={bis - von} height="2" fill="#f4eddd" />
-      <rect x={von} y={FAHRBAHN - 2.4} width={bis - von} height="3" fill="#c7bba2" />
+      <rect x={von} y={GEHWEG} width={bis - von} height={FAHRBAHN - GEHWEG} fill="#e3d8c0" />
+      <rect x={von} y={GEHWEG} width={bis - von} height="2" fill="#efe7d3" />
+      <rect x={von} y={FAHRBAHN - 2.4} width={bis - von} height="3" fill="#b4a588" />
       {/* Fahrbahn aus Betonplatten */}
-      <rect x={von} y={FAHRBAHN} width={bis - von} height={MAUER - FAHRBAHN} fill="#d6cfc0" />
-      <rect x={von} y={FAHRBAHN} width={bis - von} height="6" fill="#cbc3b2" />
+      <rect x={von} y={FAHRBAHN} width={bis - von} height={MAUER - FAHRBAHN} fill="#b3b4ac" />
+      <rect x={von} y={FAHRBAHN} width={bis - von} height="6" fill="#a5a69e" />
       {fugen.map((x) => (
         <path
           key={x}
           d={`M${x} ${FAHRBAHN + 1}l-3 ${MAUER - FAHRBAHN - 1}`}
-          stroke="#c2b9a6"
+          stroke="#a2a39b"
           strokeWidth="1.2"
         />
       ))}
@@ -796,9 +823,9 @@ function Strasse({
         <rect key={x} x={x} y={(FAHRBAHN + MAUER) / 2 - 1} width="15" height="2.6" rx="1.3" fill="#f6f1e6" />
       ))}
       {/* Ufermauer zum Strand */}
-      <rect x={von} y={MAUER} width={bis - von} height="9" fill="#e2d6bf" />
-      <rect x={von} y={MAUER} width={bis - von} height="2" fill="#efe6d4" />
-      <rect x={von} y={MAUER + 6} width={bis - von} height="3" fill="#c3b598" />
+      <rect x={von} y={MAUER} width={bis - von} height="9" fill="#ddd0b3" />
+      <rect x={von} y={MAUER} width={bis - von} height="2" fill="#ece3cf" />
+      <rect x={von} y={MAUER + 6} width={bis - von} height="3" fill="#b8a685" />
 
       {/* Strommasten mit durchhängenden Leitungen */}
       {masten.map((x) => (
@@ -807,7 +834,7 @@ function Strasse({
         </g>
       ))}
       {leitungen.map((d, i) => (
-        <path key={i} d={d} stroke="#4a4f4c" strokeWidth="0.9" fill="none" opacity="0.7" />
+        <path key={i} d={d} stroke="#33474a" strokeWidth="0.9" fill="none" opacity="0.75" />
       ))}
 
       {wimpel.map((w, i) => (
@@ -927,41 +954,41 @@ function Strassenrand({
       {provinz ? (
         <g>
           {/* Graben mit Gras und ein Bankett aus Erde */}
-          <rect x={von} y={SAND} width={bis - von} height="6" fill="#8fbf6a" />
-          <rect x={von} y={SAND + 5} width={bis - von} height="18" fill="#dcc79f" />
-          <path d={`M${von} ${SAND + 5}H${bis}`} stroke="#c9b285" strokeWidth="1.4" />
+          <rect x={von} y={SAND} width={bis - von} height="6" fill="#5fae55" />
+          <rect x={von} y={SAND + 5} width={bis - von} height="18" fill="#d9b77e" />
+          <path d={`M${von} ${SAND + 5}H${bis}`} stroke="#c09658" strokeWidth="1.4" />
         </g>
       ) : (
         <g>
           {/* Abflussrinne mit Gittern */}
-          <rect x={von} y={SAND} width={bis - von} height="5" fill="#aaa497" />
-          <rect x={von} y={SAND + 1.6} width={bis - von} height="2" fill="#6c685f" />
+          <rect x={von} y={SAND} width={bis - von} height="5" fill="#9aa19c" />
+          <rect x={von} y={SAND + 1.6} width={bis - von} height="2" fill="#5b6764" />
           {gitter.map((x) => (
             <g key={x}>
-              <rect x={x} y={SAND + 0.6} width="12" height="4" rx="0.6" fill="#57544c" />
+              <rect x={x} y={SAND + 0.6} width="12" height="4" rx="0.6" fill="#4b5755" />
               <path
                 d={`M${x + 2.4} ${SAND + 1}v3.2M${x + 4.8} ${SAND + 1}v3.2M${x + 7.2} ${SAND + 1}v3.2M${x + 9.6} ${SAND + 1}v3.2`}
-                stroke="#8f8b80"
+                stroke="#86918d"
                 strokeWidth="0.6"
               />
             </g>
           ))}
           {/* Bürgersteig */}
-          <rect x={von} y={SAND + 5} width={bis - von} height="18" fill="#e8dfcb" />
-          <rect x={von} y={SAND + 5} width={bis - von} height="1.6" fill="#f4eddd" />
+          <rect x={von} y={SAND + 5} width={bis - von} height="18" fill="#e3d8c0" />
+          <rect x={von} y={SAND + 5} width={bis - von} height="1.6" fill="#efe7d3" />
           {fugen.map((x) => (
-            <path key={x} d={`M${x} ${SAND + 6.6}l-3 16`} stroke="#d6ccb5" strokeWidth="0.9" />
+            <path key={x} d={`M${x} ${SAND + 6.6}l-3 16`} stroke="#d2c4a6" strokeWidth="0.9" />
           ))}
-          <rect x={von} y={SAND + 22} width={bis - von} height="3" fill="#cfc4ad" />
+          <rect x={von} y={SAND + 22} width={bis - von} height="3" fill="#b9aa8b" />
         </g>
       )}
       {/* Grasstreifen */}
-      <rect x={von} y={SAND + 24} width={bis - von} height={unten - SAND} fill="#a3d07f" />
+      <rect x={von} y={SAND + 24} width={bis - von} height={unten - SAND} fill="#4f9e48" />
       {halme.map((h, i) => (
         <path
           key={i}
           d={`M${h.x} ${h.y}q${h.l / 2} -3 ${h.l} -1`}
-          stroke={i % 3 ? '#8cc06a' : '#b9de92'}
+          stroke={i % 3 ? '#3f8a3d' : '#6cb85a'}
           strokeWidth="2"
           strokeLinecap="round"
           fill="none"
@@ -970,8 +997,9 @@ function Strassenrand({
       {/* Mäuerchen, Maschendraht- oder Bambuszaun */}
       {art === 'mauer' && (
         <g>
-          <rect x={von} y={wandY - 12} width={bis - von} height="12" fill="#efe6d4" />
-          <rect x={von} y={wandY - 14} width={bis - von} height="3" fill="#d8ccb2" />
+          <rect x={von} y={wandY - 12} width={bis - von} height="12" fill={P.creme.grund} />
+          <rect x={von} y={wandY - 3} width={bis - von} height="3" fill={P.creme.schatten} />
+          <rect x={von} y={wandY - 14} width={bis - von} height="3" fill={P.terra.grund} />
           {pfosten.map((x) => (
             <rect
               key={x}
@@ -979,32 +1007,32 @@ function Strassenrand({
               y={wandY - 16}
               width="4"
               height="16"
-              fill={halt.szene.zone === 'stadt' ? '#cfe5dc' : '#f1dfa6'}
+              fill={halt.szene.zone === 'stadt' ? P.petrol.grund : P.ocker.grund}
             />
           ))}
         </g>
       )}
       {art === 'zaun' && (
         <g>
-          <rect x={von} y={wandY - 4} width={bis - von} height="4" fill="#d8ccb2" />
+          <rect x={von} y={wandY - 4} width={bis - von} height="4" fill={P.creme.schatten} />
           <path
             d={Array.from(
               { length: Math.ceil((bis - von) / 5) },
               (_, k) => `M${von + k * 5} ${wandY - 4}l5 -10M${von + k * 5 + 5} ${wandY - 4}l-5 -10`,
             ).join('')}
-            stroke="#9aa39f"
+            stroke="#7f9590"
             strokeWidth="0.6"
           />
           {pfosten.map((x) => (
-            <rect key={x} x={x - 1} y={wandY - 16} width="2" height="16" fill="#8f978f" />
+            <rect key={x} x={x - 1} y={wandY - 16} width="2" height="16" fill="#5f7a76" />
           ))}
-          <path d={`M${von} ${wandY - 14}H${bis}`} stroke="#8f978f" strokeWidth="1" />
+          <path d={`M${von} ${wandY - 14}H${bis}`} stroke="#5f7a76" strokeWidth="1" />
         </g>
       )}
       {art === 'bambus' && (
         <g>
           {pfosten.map((x) => (
-            <rect key={x} x={x - 1.4} y={wandY - 16} width="2.8" height="16" fill="#b99a5e" />
+            <rect key={x} x={x - 1.4} y={wandY - 16} width="2.8" height="16" fill={NIPA} />
           ))}
           <path
             d={`M${von} ${wandY - 12}H${bis}M${von} ${wandY - 6}H${bis}`}
@@ -1015,7 +1043,7 @@ function Strassenrand({
             .filter((_, k) => k % 2 === 0)
             .map((h, i) => (
               <g key={i} transform={`translate(${h.x} ${wandY + 2})`}>
-                <Grasbuesche b={12} f="#86b85a" s="#6a9e47" />
+                <Grasbuesche b={12} f="#5fae55" s="#3f8f43" />
               </g>
             ))}
         </g>
@@ -1084,14 +1112,14 @@ function Strand({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anme
     <Ebene welt={welt} faktor={FAKTOR.strand} name="strand" anmelden={anmelden}>
       <defs>
         <linearGradient id="meer" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#57c4bb" />
-          <stop offset="0.3" stopColor="#36a8a8" />
-          <stop offset="1" stopColor="#1f8090" />
+          <stop offset="0" stopColor="#45c3c0" />
+          <stop offset="0.3" stopColor="#21a3ab" />
+          <stop offset="1" stopColor="#137590" />
         </linearGradient>
         <linearGradient id="sand" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#d9c08f" />
-          <stop offset="0.25" stopColor="#f1d9a0" />
-          <stop offset="1" stopColor="#e8c785" />
+          <stop offset="0" stopColor="#dcb978" />
+          <stop offset="0.25" stopColor="#f3d692" />
+          <stop offset="1" stopColor="#e9c272" />
         </linearGradient>
         <clipPath id="clip-kueste">
           {laeufe
@@ -1111,7 +1139,7 @@ function Strand({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anme
         <rect x={von} y="-5" width={bis - von} height="6" fill="#d9b677" />
         {gras.map((g, i) => (
           <g key={i} transform={`translate(${g.x} ${SAND + 4})`}>
-            {weich(<Grasbuesche b={g.b} f="#86b85a" s="#6a9e47" />)}
+            {weich(<Grasbuesche b={g.b} f="#5fae55" s="#3f8f43" />)}
           </g>
         ))}
         {kleinkram.map((s, i) =>
@@ -1228,7 +1256,14 @@ function Vordergrund({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[];
 
 const WIMPEL = [F.gelb, F.dach, F.teal, '#f6f1e4', F.blau, F.rose]
 
-const sanft = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+// Weiches Anfahren und Bremsen: Tempo und Beschleunigung starten und enden bei null, ohne Sprung
+const sanft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
+const sanftTempo = (t: number) => 30 * t * t * (1 - t) * (1 - t) // höchstens 1,875
+const sanftBeschl = (t: number) => 60 * t * (1 - t) * (1 - 2 * t) // höchstens ±5,77
+const stufe = (a: number, b: number, x: number) => {
+  const u = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return u * u * (3 - 2 * u)
+}
 
 /* ---------------- die ganze Szene ---------------- */
 
@@ -1298,14 +1333,14 @@ export function Szene({
     }
     const g = jeepRef.current
     if (g) {
-      z.winkel += ((jeep - z.jeep) / 13) * (180 / Math.PI)
-      g.setAttribute('transform', `translate(${jeep} ${JEEP_Y})`)
+      z.winkel += ((jeep - z.jeep) / (13 * JEEP_GROESSE)) * (180 / Math.PI)
+      g.setAttribute('transform', `translate(${jeep} ${JEEP_Y}) scale(${JEEP_GROESSE})`)
       g.querySelectorAll<SVGGElement>('.jeep-rad').forEach((r) =>
         r.setAttribute('transform', `rotate(${z.winkel} ${r.dataset.cx} ${r.dataset.cy})`),
       )
       g.querySelector('.jeep-koerper')?.setAttribute(
         'transform',
-        `translate(0 ${huepf}) rotate(${neigung} -54 -13)`,
+        `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`,
       )
     }
     z.kamera = kamera
@@ -1338,41 +1373,43 @@ export function Szene({
     }
     const k0 = xHalt(w, vonHalt)
     const k1 = xHalt(w, position)
-    const anlassen = 450
+    const anlassen = 450 // Motor springt an, bevor er losrollt
     const dauer = 2600 + Math.abs(k1 - k0) * 1.2
+    const ausrollen = 320 // nach der Ankunft schwingt die Karosserie sanft aus
     const t0 = performance.now()
     const g = jeepRef.current
     g?.classList.add('faehrt')
     z.faehrt = true
-    let vorher = 0
-    let tempoVorher = 0
+    let angekommen = false
     let id = 0
+    // Tuckern: ein gleichmäßiges, kleines Auf und Ab des Aufbaus (Räder bleiben am Boden).
+    // Die Stärke ändert sich nur langsam, deshalb gibt es keine Sprünge.
+    const tuckern = (t: number, staerke: number) =>
+      -staerke * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 170))
     const schritt = (jetzt: number) => {
       const t = jetzt - t0
-      if (t < anlassen) {
-        // Motor springt an: kurzes Rütteln
-        zeichne(k0, k0 + JEEP_DX, 0, Math.sin(t / 18) * 0.6)
-        id = requestAnimationFrame(schritt)
-        return
+      const ende = anlassen + dauer
+      const p = Math.min(1, Math.max(0, (t - anlassen) / dauer))
+      const pJeep = Math.min(1, p * 1.07)
+      const jeep = k0 + JEEP_DX + (k1 - k0) * sanft(pJeep)
+      const kamera = k0 + (k1 - k0) * sanft(Math.max(0, (p - 0.06) / 0.94))
+      const tempo = pJeep < 1 ? sanftTempo(pJeep) / 1.875 : 0
+      // Motor läuft: leicht beim Anlassen, etwas mehr im Rollen, klingt nach der Ankunft aus
+      const motor = stufe(0, 120, t) * (1 - stufe(ende, ende + ausrollen, t))
+      const anspringen = Math.sin(Math.PI * Math.min(1, t / anlassen)) * 0.35
+      const staerke = motor * (0.28 + 0.22 * tempo) + anspringen
+      // Neigung folgt der Beschleunigung: beim Anfahren hebt sich die Nase, beim Bremsen taucht sie ab
+      const neigung = pJeep < 1 ? -sanftBeschl(pJeep) * 0.14 : 0
+      zeichne(kamera, jeep, neigung, tuckern(t, staerke))
+      if (t >= ende && !angekommen) {
+        angekommen = true
+        onAngekommen?.()
       }
-      const p = Math.min(1, (t - anlassen) / dauer)
-      const jeepP = sanft(Math.min(1, p * 1.07))
-      const kamP = sanft(Math.max(0, (p - 0.06) / 0.94))
-      const jeep = k0 + JEEP_DX + (k1 - k0) * jeepP
-      const kamera = k0 + (k1 - k0) * kamP
-      const tempo = jeepP - vorher
-      const beschl = tempo - tempoVorher
-      vorher = jeepP
-      tempoVorher = tempo
-      const neigung = Math.max(-2, Math.min(2, -beschl * 9000))
-      const huepf = -Math.abs(Math.sin(jeep / 11)) * Math.min(1.4, tempo * 400)
-      zeichne(kamera, jeep, neigung, huepf)
-      if (p < 1) id = requestAnimationFrame(schritt)
+      if (t < ende + ausrollen) id = requestAnimationFrame(schritt)
       else {
         g?.classList.remove('faehrt')
         z.faehrt = false
         zeichne(k1, k1 + JEEP_DX)
-        onAngekommen?.()
       }
     }
     id = requestAnimationFrame(schritt)

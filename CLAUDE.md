@@ -94,7 +94,18 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Kabelsalat an Masten, Hunde, Essensstand, Leute auf Bänken.
 - **Keine echten Marken oder Logos** (keine echte Mall, keine Fast-Food-Kette); erfundene, typisch klingende Namen.
 - Stil nach seinen Referenzbildern: flach, Kurzgesagt-artig, hohe Detaildichte und viele Objekte, weiche
-  Formen, matte App-Farben. Wahrzeichen dürfen frei gestaltet sein (ihm sagen, wenn kein echtes Vorbild).
+  Formen. Wahrzeichen dürfen frei gestaltet sein (ihm sagen, wenn kein echtes Vorbild).
+- **Farben (Runde 5): satt statt pastell**, Ausnahme von „matt“ wie bei der Karte. Feste Palette in
+  `farben.ts` (8 Familien je licht/grund/schatten, Schatten dunkler und gesättigter, nie grau); keine neuen
+  Einzelfarben, sondern Palette nutzen. Wände bewusst im Wechsel warm/kühl/ruhig (`faerben`), Rot nur als
+  Akzent. Zweite, gedecktere Palette per `?palette=b` (er wählt noch).
+- **Licht von oben rechts** (Sonne): rechte Seitenflächen und Flanken hell, links Schattenkante.
+- **Helligkeitsebenen**: Himmel/Berge hell und kühl, hintere Reihe dunstige Silhouette, vordere Zeile am
+  sattesten, Straße ruhig, Vordergrund dunkler. Prüfen mit Graustufen-Screenshot.
+- **Aufgeräumt**: Detailhierarchie (`detailsVerteilen`: nah am Halt reich, zum Rand ruhig, nie alle Extras
+  an einer Fassade); Schrift unter ~6 Einheiten wird zum Symbol; wenige Masten, zwei Leitungen, eine
+  Wimpelkette pro Fiesta-Halt; Haltestellenschild nie vor Wahrzeichen oder Mall.
+- Jeepney `JEEP_GROESSE = 0.85`; Tuckern dezent und gleichmäßig (zeitbasiert, keine Sprünge).
 - Wahrzeichen in `wahrzeichen.tsx` (bisher Jaro, Molo, Eskwelahan/Schule, Arevalo, Mambusao). Neue Orte kommen
   als Daten dazu (Eintrag in `orte.json`, Bild in `wahrzeichen.tsx`, optional Wünsche in `szenen.ts`).
 

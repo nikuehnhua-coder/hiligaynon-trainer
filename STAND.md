@@ -12,7 +12,12 @@ Letzter Commit: `b43fd90` (Runde 4). Gebaut:
 - Nachbargebäude wiederholen sich nie
 - Halt per Link wählbar (`?halt=Ortsname`)
 
-Wartet auf Nikolas' Rückmeldung zu Runde 4 (Standbilder Jaro, Arevalo, Mambusao). Offen bzw. angekündigt:
+Runde 5 (2026-12-21): Farbe und Klarheit. Feste Palette, Licht von rechts, Helligkeitsebenen, aufgeräumt
+(Symbole statt Mini-Schrift, weniger Kabel/Wimpel, Detailhierarchie), Jeepney 15 % kleiner und ruhiges
+Tuckern. Vorher/Nachher in `strasse-vergleich/runde5-*` (Übersicht: `runde5.html`).
+**Wartet auf seine Wahl: Palette A (satt) oder B (gedeckter, `?palette=b`).** Danach die andere entfernen.
+
+Offen bzw. angekündigt:
 - **Seine Rückmeldung zur Küsten-Einordnung**. Unsichere Fälle:
   - Linie 1: Molo, La Paz, City Proper
   - Linie 2: Miag-ao

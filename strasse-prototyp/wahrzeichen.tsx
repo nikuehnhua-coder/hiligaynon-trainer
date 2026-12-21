@@ -25,7 +25,7 @@ function JaroKathedrale() {
     const oben = y - g.h
     const teil = (
       <g key={i}>
-        <Block x={tx - g.b / 2} y={oben} b={g.b} h={g.h} t={5} f={F.ziegel} s={F.ziegelS} />
+        <Block x={tx - g.b / 2} y={oben} b={g.b} h={g.h} t={5} f={F.ziegel} />
         {/* Gesims */}
         <rect x={tx - g.b / 2 - 3} y={oben - 3} width={g.b + 6} height="4" fill={F.ziegelD} />
         {/* Ziegelfugen */}
@@ -72,7 +72,7 @@ function JaroKathedrale() {
 
       {/* Dach des Kirchenschiffs hinter der Fassade */}
       <path d={`M${k0 + 8} ${-kh}L${mitte + 10} ${-kh - 44}L${k0 + kb + 18} ${-kh + 2}z`} fill={F.dachS} />
-      <Block x={k0} y={-kh} b={kb} h={kh} t={12} f={F.wand} s={F.wandS} />
+      <Block x={k0} y={-kh} b={kb} h={kh} t={12} f={F.wand} />
       {/* Giebel */}
       <path d={`M${k0 - 4} ${-kh}L${mitte} ${-kh - 46}L${k0 + kb + 4} ${-kh}z`} fill={F.dach} />
       <path d={`M${k0 + 6} ${-kh - 2}L${mitte} ${-kh - 38}L${k0 + kb - 6} ${-kh - 2}z`} fill={F.wand} />
@@ -149,7 +149,7 @@ function MoloKirche() {
   const turmH = 122
   const turm = (tx: number, rechts: boolean) => (
     <g>
-      <Block x={tx - turmB / 2} y={-turmH} b={turmB} h={turmH} t={rechts ? 6 : 0} f={F.wand} s={F.wandS} />
+      <Block x={tx - turmB / 2} y={-turmH} b={turmB} h={turmH} t={rechts ? 6 : 0} f={F.wand} />
       {/* Strebepfeiler und Gesimse */}
       <rect x={tx - turmB / 2 - 2} y={-turmH} width="4" height={turmH} fill="#f2ead8" />
       {[-44, -84].map((y) => (
@@ -177,7 +177,7 @@ function MoloKirche() {
       <Schatten b={200} x={6} d={0.08} />
       {/* Dach des Langhauses */}
       <path d={`M-36 ${-sh}L4 ${-sh - 40}L52 ${-sh + 2}z`} fill={F.dachS} />
-      <Block x={-40} y={-sh} b={80} h={sh} t={0} f={F.wand} s={F.wandS} />
+      <Block x={-40} y={-sh} b={80} h={sh} t={0} f={F.wand} />
       {/* Ziergiebel mit Krabben */}
       <path d={`M-42 ${-sh}L0 ${-sh - 44}L42 ${-sh}z`} fill={F.wand} />
       <path
@@ -265,7 +265,7 @@ function ArevaloKirche() {
       <Schatten b={b * 1.6} d={0.08} />
       {/* Kirchenschiff dahinter */}
       <path d={`M${-b / 2 + 4} ${-h + 10}L0 ${-h - 30}L${b / 2 + 14} ${-h + 12}z`} fill={F.dachS} />
-      <Block x={-b / 2} y={-h} b={b} h={h} t={8} f={F.wand} s={F.wandS} />
+      <Block x={-b / 2} y={-h} b={b} h={h} t={8} f={F.wand} />
       <path d={`M${-b / 2 - 3} ${-h + 1}L0 ${-h - 26}L${b / 2 + 3} ${-h + 1}z`} fill={F.wand} />
       <path
         d={`M${-b / 2 - 3} ${-h + 1}L0 ${-h - 26}L${b / 2 + 3} ${-h + 1}`}
@@ -284,7 +284,7 @@ function ArevaloKirche() {
       <Bogen x={-b / 2 + 16} y={-34} b={14} h={22} />
       <Bogen x={b / 2 - 30} y={-34} b={14} h={22} />
       {/* Glockenturm über dem Portal */}
-      <Block x={-17} y={-h - 82} b={34} h={82} t={6} f={F.wand} s={F.wandS} />
+      <Block x={-17} y={-h - 82} b={34} h={82} t={6} f={F.wand} />
       <rect x="-19" y={-h - 30} width="38" height="4" fill={F.wandS} />
       <rect x="-19" y={-h - 82} width="38" height="4" fill={F.wandS} />
       <Bogen x={-9} y={-h - 72} b={18} h={30} f={F.trim} />

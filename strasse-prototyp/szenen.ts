@@ -39,6 +39,8 @@ const ORTE: Record<string, OrtWuensche> = {
   Jaro: {
     links: [
       { art: 'haus', unten: 'botika', stock: 2, b: 50 },
+      // niedriges Haus unter dem Haltestellenschild, damit es die Mall nicht verdeckt
+      { art: 'haus', unten: 'wohnen', stock: 1, b: 66 },
       { art: 'mall', name: 'Mabuhay Mall' },
     ],
     rechts: [{ art: 'holzhaus' }, { art: 'haus', unten: 'panaderia', stock: 2 }],

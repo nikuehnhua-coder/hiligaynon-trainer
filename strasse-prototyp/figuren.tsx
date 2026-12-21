@@ -1,43 +1,46 @@
 // Figuren der Straßen-Szene in Seitenansicht. Stil wie die Symbole im Lernpfad (src/Landschaft.tsx):
 // flache Flächen, weiche Ecken, mintfarbene Fenster, dunkle Zierleisten, gelb-weinrote Streifen.
 // Koordinaten: Ursprung = Mitte des Fußpunkts, y nach oben negativ, 1 Einheit ≈ 1 px auf dem iPhone.
+import { licht, N, P, schatten, tief } from './farben'
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 
+// Grundfarben der Figuren, aus der festen Palette (farben.ts)
+const WAND = '#faf1dc'
 export const F = {
-  wand: '#fbf6ea',
-  wandS: '#e7dcc5',
-  stein: '#ecdfc4',
-  steinS: '#d2c09c',
-  ziegel: '#d9b48c',
-  ziegelS: '#bf9670',
-  ziegelD: '#a87d58',
-  dach: '#9b2f3a',
-  dachS: '#7f2833',
-  teal: '#1b7a7f',
-  tealS: '#15676b',
-  trim: '#0b3d40',
-  glas: '#d7eeee',
-  gelb: '#dfae3d',
-  gelbS: '#b98d2a',
-  blau: '#3b5b8c',
-  blauS: '#2b4468',
-  terra: '#b8653a',
-  terraS: '#8f4b2a',
-  rose: '#c97a8a',
-  gras: '#cbd9a9',
-  grasS: '#a2b47f',
-  blatt: '#5f8a5e',
-  blattS: '#44694a',
-  blattH: '#79a274',
-  blattD: '#36573c',
-  holz: '#8a5a3b',
-  holzS: '#6f4a33',
+  wand: WAND,
+  wandS: schatten(WAND),
+  stein: P.creme.grund,
+  steinS: P.creme.schatten,
+  ziegel: P.terra.licht,
+  ziegelS: P.terra.grund,
+  ziegelD: P.terra.schatten,
+  dach: P.rot.grund,
+  dachS: P.rot.schatten,
+  teal: P.petrol.grund,
+  tealS: P.petrol.schatten,
+  trim: N.dunkel,
+  glas: N.glas,
+  gelb: P.ocker.grund,
+  gelbS: P.ocker.schatten,
+  blau: P.blau.grund,
+  blauS: P.blau.schatten,
+  terra: P.terra.grund,
+  terraS: P.terra.schatten,
+  rose: P.rot.licht,
+  gras: P.gruen.licht,
+  grasS: P.gruen.grund,
+  blatt: P.gruen.grund,
+  blattS: P.gruen.schatten,
+  blattH: P.gruen.licht,
+  blattD: tief(P.gruen.grund),
+  holz: P.holz.grund,
+  holzS: P.holz.schatten,
   chrom: '#d8dedb',
   chromS: '#a9b4b0',
   chromL: '#f7faf8',
   reifen: '#26302f',
-  sand: '#efe2c4',
-  sandS: '#d3bf94',
+  sand: P.creme.grund,
+  sandS: P.creme.schatten,
 }
 
 const FORMEN = new Set(['path', 'rect', 'circle', 'ellipse', 'polygon'])
@@ -73,6 +76,8 @@ export function weich(knoten: ReactNode): ReactNode {
 /* ---------------- Bausteine ---------------- */
 
 /** Fläche mit schmaler, schattiger Seitenfläche rechts (wie die Symbole im Lernpfad). */
+/** Quader in 2.5D: Vorderseite im Grundton, rechte Seitenfläche zur Sonne hin heller,
+ *  links eine schmale Schattenkante, damit sich Nachbarn klar trennen. */
 export function Block({
   x,
   y,
@@ -80,7 +85,6 @@ export function Block({
   h,
   t = 6,
   f,
-  s,
 }: {
   x: number
   y: number
@@ -88,12 +92,12 @@ export function Block({
   h: number
   t?: number
   f: string
-  s: string
 }) {
   return (
     <g>
-      {t > 0 && <path d={`M${x + b} ${y}l${t} ${-t * 0.5}v${h}l${-t} ${t * 0.5}z`} fill={s} />}
+      {t > 0 && <path d={`M${x + b} ${y}l${t} ${-t * 0.5}v${h}l${-t} ${t * 0.5}z`} fill={licht(f)} />}
       <rect x={x} y={y} width={b} height={h} fill={f} />
+      <rect x={x} y={y} width={Math.min(2.2, b * 0.06)} height={h} fill={schatten(f)} />
     </g>
   )
 }
@@ -224,14 +228,14 @@ export function Palme({ h = 120, neig = 10 }: { h?: number; neig?: number }) {
 export function Mangobaum({ h = 90 }: { h?: number }) {
   const k = h / 44
   return (
-    <g transform={`scale(${k}) translate(-32 -44)`}>
+    <g transform={`scale(${-k} ${k}) translate(-32 -44)`}>
       <ellipse cx="32" cy="44" rx="15" ry="1.6" fill="#0b3d40" opacity="0.1" />
       <path d="M30 44C30.6 38 30.6 33 29.6 28H34.4C33.4 33 33.4 38 34 44Z" fill={F.holz} />
       <path d="M32.4 44C32.8 38 32.8 33 32.4 28H34.4C33.4 33 33.4 38 34 44Z" fill={F.holzS} />
       <path d="M31 32l-6-5.4M33 30.6l6-5" stroke={F.holz} strokeWidth="2.2" strokeLinecap="round" />
       <circle cx="20.5" cy="22" r="9.5" fill={F.blattS} />
-      <circle cx="43.5" cy="22" r="9.5" fill="#3f6444" />
-      <circle cx="36" cy="25.6" r="8.6" fill="#3f6444" />
+      <circle cx="43.5" cy="22" r="9.5" fill={F.blattD} />
+      <circle cx="36" cy="25.6" r="8.6" fill={F.blattD} />
       <circle cx="31" cy="14.6" r="11" fill={F.blatt} />
       <circle cx="24" cy="25" r="7.6" fill={F.blatt} />
       <circle cx="27" cy="10.6" r="5.4" fill={F.blattH} />
@@ -283,7 +287,7 @@ export function Busch({ b = 40, bluete = false }: { b?: number; bluete?: boolean
         fill={F.blatt}
       />
       <path
-        d={`M${-b * 0.3} ${-h * 0.45}C${-b * 0.25} ${-h * 0.75} ${-b * 0.1} ${-h * 0.85} ${b * 0.02} ${-h * 0.8}`}
+        d={`M${b * 0.3} ${-h * 0.45}C${b * 0.25} ${-h * 0.75} ${b * 0.1} ${-h * 0.85} ${-b * 0.02} ${-h * 0.8}`}
         stroke={F.blattH}
         strokeWidth={b * 0.05}
         fill="none"
@@ -313,7 +317,7 @@ export function SariSari({ b = 62 }: { b?: number }) {
   return (
     <g>
       <Schatten b={b * 1.15} d={0.08} />
-      <Block x={x} y={-h} b={b} h={h} t={7} f={F.wand} s={F.wandS} />
+      <Block x={x} y={-h} b={b} h={h} t={7} f={F.wand} />
       {/* flaches Dach */}
       <rect x={x - 3} y={-h - 5} width={b + 10} height="5" fill={F.terraS} />
       {/* Vordach */}
@@ -371,7 +375,7 @@ export function NipaHuette({ b = 56 }: { b?: number }) {
         <rect key={sx} x={sx} y={fl} width="3" height={stelze} rx="1" fill={F.holz} />
       ))}
       <rect x={x - 2} y={fl - 3} width={b + 4} height="3.4" fill={F.holz} />
-      <Block x={x} y={y} b={b} h={h - 3} t={6} f={wand} s={wandS} />
+      <Block x={x} y={y} b={b} h={h - 3} t={6} f={wand} />
       {Array.from({ length: Math.floor(b / 4.5) }, (_, i) => (
         <path key={i} d={`M${x + 3 + i * 4.5} ${y + 1}v${h - 5}`} stroke="#c9a96f" strokeWidth="0.8" />
       ))}
@@ -847,25 +851,21 @@ export function Person({
 
 /** Strommast aus Beton mit Querträger und Isolatoren; die Leitungen zieht die Szene dazwischen. */
 export function Strommast({ h = 128 }: { h?: number }) {
+  // Licht von rechts: helle Kante rechts. Nur ein aufgerollter Kabelrest und ein Hausanschluss.
   return (
     <g>
-      <rect x="-2.6" y={-h} width="5.2" height={h} fill="#bdb6a8" />
-      <rect x="-2.6" y={-h} width="1.8" height={h} fill="#d6d0c4" />
-      <rect x="-15" y={-h + 8} width="30" height="3.4" rx="1" fill="#8f877a" />
-      {[-12, -4, 4, 12].map((x) => (
-        <rect key={x} x={x - 1.2} y={-h + 4} width="2.4" height="4.4" rx="1" fill="#e8e3d8" />
+      <rect x="-2.6" y={-h} width="5.2" height={h} fill="#b5b4aa" />
+      <rect x="0.8" y={-h} width="1.8" height={h} fill="#d3d3ca" />
+      <rect x="-15" y={-h + 8} width="30" height="3.4" rx="1" fill="#7c7f78" />
+      {[-12, 12].map((x) => (
+        <rect key={x} x={x - 1.2} y={-h + 4} width="2.4" height="4.4" rx="1" fill="#e8e6dc" />
       ))}
-      <rect x="4" y={-h + 26} width="10" height="12" rx="2" fill="#9ba39e" />
-      <rect x="-1" y={-h + 30} width="5" height="2" fill="#8f877a" />
-      {/* Kabelgewirr: aufgerollte Reste, Verteilerkästen, herabhängende Hausanschlüsse */}
-      <g fill="none" stroke="#3f4441" strokeWidth="0.8" opacity="0.85">
-        <ellipse cx="-6" cy={-h + 22} rx="6" ry="3.4" />
-        <ellipse cx="-5" cy={-h + 23} rx="4.6" ry="2.6" />
-        <ellipse cx="-7" cy={-h + 21.4} rx="5.2" ry="3" />
-        <path d={`M-13 ${-h + 12}q-2 14 -12 26M13 ${-h + 12}q4 16 16 22M-2 ${-h + 40}q-1 10 -6 14`} />
+      <rect x="4" y={-h + 26} width="10" height="12" rx="2" fill="#8e9a97" />
+      <rect x="11" y={-h + 26} width="3" height="12" rx="1" fill="#a9b4b0" />
+      <g fill="none" stroke="#33474a" strokeWidth="0.8" opacity="0.8">
+        <ellipse cx="-6" cy={-h + 22} rx="5" ry="2.8" />
+        <path d={`M13 ${-h + 12}q4 16 16 22`} />
       </g>
-      <rect x="-9" y={-h + 44} width="7" height="9" rx="1" fill="#7f8a86" />
-      <rect x="-8" y={-h + 54} width="5" height="6" rx="1" fill="#a9b1ad" />
     </g>
   )
 }
@@ -888,7 +888,7 @@ export function BahayNaBato({
   return (
     <g>
       <Schatten b={b * 1.1} d={0.08} />
-      <Block x={x} y={-unten} b={b} h={unten} t={7} f={F.stein} s={F.steinS} />
+      <Block x={x} y={-unten} b={b} h={unten} t={7} f={F.stein} />
       {[0.2, 0.5, 0.8].map((k) => (
         <Bogen
           key={k}
@@ -899,7 +899,7 @@ export function BahayNaBato({
           f={k === 0.5 ? F.holzS : '#5c4a3a'}
         />
       ))}
-      <Block x={x - 4} y={-unten - oben} b={b + 8} h={oben} t={7} f={holz} s={F.holzS} />
+      <Block x={x - 4} y={-unten - oben} b={b + 8} h={oben} t={7} f={holz} />
       <rect x={x - 4} y={-unten - 3} width={b + 8} height="3" fill={F.holzS} />
       {Array.from({ length: fenster }, (_, i) => (
         <g key={i}>
@@ -940,7 +940,7 @@ export function Carinderia({ b = 64 }: { b?: number }) {
   return (
     <g>
       <Schatten b={b * 1.1} d={0.08} />
-      <Block x={x} y={-h} b={b} h={h} t={6} f="#f1e4c4" s="#d9c59c" />
+      <Block x={x} y={-h} b={b} h={h} t={6} f={P.ocker.licht} />
       <path d={`M${x - 6} ${-h + 2}L${x} ${-h - 10}H${x + b}L${x + b + 6} ${-h + 2}z`} fill={F.terra} />
       {Array.from({ length: 5 }, (_, i) => (
         <path
@@ -1104,9 +1104,9 @@ export function Laubbaum({ h = 110, b = 90 }: { h?: number; b?: number }) {
         [-b * 0.32, -h + kr * 0.85, kr * 0.62, F.blattS],
         [b * 0.3, -h + kr * 0.9, kr * 0.6, F.blattS],
         [0, -h + kr * 0.65, kr * 0.8, F.blatt],
-        [-b * 0.18, -h + kr * 0.45, kr * 0.5, F.blattH],
-        [b * 0.16, -h + kr * 0.6, kr * 0.5, F.blatt],
-        [-b * 0.26, -h + kr * 0.55, kr * 0.3, '#93c47c'],
+        [b * 0.18, -h + kr * 0.45, kr * 0.5, F.blattH],
+        [-b * 0.16, -h + kr * 0.6, kr * 0.5, F.blatt],
+        [b * 0.26, -h + kr * 0.55, kr * 0.3, licht(F.blattH)],
       ].map(([x, y, r, f], i) => (
         <ellipse
           key={i}

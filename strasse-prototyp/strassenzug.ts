@@ -2,7 +2,8 @@
 // vorhersagbar zufällig (gleiche Eingabe → gleiche Straße), damit sich beim Neuladen nichts ändert.
 // Wünsche pro Ort (z. B. eine Mall neben dem Wahrzeichen) werden zuerst gesetzt, der Rest wird
 // passend zur Zone aufgefüllt.
-import { mische, type Dachform, type Erdgeschoss, type HausPlan, type Ware } from './gebaeude'
+import { mische, P, ton } from './farben'
+import { type Dachform, type Erdgeschoss, type HausPlan, type Ware } from './gebaeude'
 
 export type Zone = 'stadt' | 'vorort' | 'provinz'
 
@@ -73,20 +74,56 @@ function waehle<T>(r: Wuerfel, gewichte: [T, number][]): T {
   return gewichte[gewichte.length - 1][0]
 }
 
-export const WANDFARBEN = [
-  '#f3ead6',
-  '#cfe5dc',
-  '#f1dfa6',
-  '#eebfa6',
-  '#c9dde6',
-  '#ddd0e2',
-  '#a9d4cc',
-  '#f6f1e4',
-  '#e7d3b0',
-  '#f4c9a8',
-]
-export const BAMBUS = ['#dcc596', '#cfb27c', '#e3d2a8']
-export const DACHFARBEN = ['#a5573c', '#2f7f80', '#7d8f99', '#9b2f3a', '#5f8a6a', '#b57a4a']
+// Wandfarben aus der festen Palette, nach Temperatur sortiert. Ruhige helle Wände wechseln sich
+// mit warmen und kühlen ab (siehe faerben); Rot nur selten als Akzent.
+const RUHIG = [P.creme.grund, mische(P.creme.grund, P.ocker.licht, 0.4)]
+const WARM = [P.ocker.grund, P.terra.licht, P.terra.grund]
+const KUEHL = [P.petrol.licht, P.blau.licht, P.gruen.licht, P.petrol.grund]
+const AKZENT = [P.rot.licht]
+export const WANDFARBEN = [...RUHIG, ...WARM, ...KUEHL, ...AKZENT]
+export const BAMBUS = [ton(P.ocker.licht, -0.04, 0.75), ton(P.ocker.grund, -0.02, 0.7), ton(P.ocker.licht, 0.02, 0.6)]
+export const NIPA = ton(P.holz.licht, 0.06, 0.9)
+// Dächer: kühle Dächer auf warmen Wänden und umgekehrt
+const DACH_AUF_WARM = [P.petrol.schatten, P.blau.grund, P.gruen.schatten, P.rot.grund]
+const DACH_AUF_KUEHL = [P.rot.grund, P.terra.schatten, P.holz.grund]
+export const DACHFARBEN = [...new Set([...DACH_AUF_WARM, ...DACH_AUF_KUEHL])]
+
+type Temperatur = 'ruhig' | 'warm' | 'kuehl' | 'akzent'
+const temperatur = (f: string): Temperatur =>
+  RUHIG.includes(f) ? 'ruhig' : WARM.includes(f) ? 'warm' : KUEHL.includes(f) ? 'kuehl' : 'akzent'
+
+/**
+ * Färbt die Häuser einer Zeile bewusst statt zufällig: auf eine warme Wand folgt eine kühle oder eine
+ * ruhige helle, nie zweimal dieselbe Temperatur nebeneinander; Rot höchstens selten als Akzent.
+ */
+export function faerben(zeile: Platz[], saat: number) {
+  const r = folge(saat + 0.25)
+  let vorher: Temperatur = 'ruhig'
+  let seitAkzent = 0
+  for (const p of zeile) {
+    if (p.bau.art !== 'haus') {
+      if (p.bau.art !== 'luecke') vorher = 'ruhig'
+      continue
+    }
+    const plan = p.bau.plan
+    if (BAMBUS.includes(plan.farbe)) continue
+    const moeglich: [Temperatur, number][] =
+      vorher === 'warm'
+        ? [['kuehl', 5], ['ruhig', 5]]
+        : vorher === 'kuehl'
+          ? [['warm', 6], ['ruhig', 4]]
+          : [['warm', 5.5], ['kuehl', 4.5]]
+    let t = waehle(r, moeglich)
+    if (t === 'warm' && seitAkzent > 8 && r() < 0.18) t = 'akzent'
+    seitAkzent = t === 'akzent' ? 0 : seitAkzent + 1
+    const liste = t === 'ruhig' ? RUHIG : t === 'warm' ? WARM : t === 'kuehl' ? KUEHL : AKZENT
+    plan.farbe = liste[Math.floor(r() * liste.length)]
+    const daecher = t === 'kuehl' || t === 'akzent' ? DACH_AUF_KUEHL : DACH_AUF_WARM
+    plan.dachFarbe = daecher[Math.floor(r() * daecher.length)]
+    vorher = t
+  }
+  return zeile
+}
 
 // Erfundene, typisch klingende Namen (keine echten Marken)
 const NAMEN: Partial<Record<Erdgeschoss, string[]>> = {
@@ -254,7 +291,7 @@ function hausPlan(
     farbe: einfach
       ? BAMBUS[Math.floor(r() * BAMBUS.length)]
       : WANDFARBEN[Math.floor(r() * WANDFARBEN.length)],
-    dachFarbe: einfach ? '#b99a5e' : DACHFARBEN[Math.floor(r() * DACHFARBEN.length)],
+    dachFarbe: einfach ? NIPA : DACHFARBEN[Math.floor(r() * DACHFARBEN.length)],
     dach,
     unten,
     name,
@@ -404,6 +441,38 @@ export function fuelle(
 }
 
 /**
+ * Detailhierarchie: rund um die Halte (Wahrzeichen, Haltestelle, Jeepney) reich verzierte Häuser,
+ * zu den Rändern hin ruhigere. Auch nahe am Halt folgt auf ein reiches Haus meist ein ruhiges, und
+ * kein Haus trägt Schild, Klimaanlage, Ventilator und Wäsche zugleich.
+ */
+export function detailsVerteilen(zeile: Platz[], halte: number[], saat: number) {
+  const r = folge(saat + 0.75)
+  let vorherReich = false
+  for (const p of zeile) {
+    if (p.bau.art !== 'haus') continue
+    const plan = p.bau.plan
+    const d = Math.min(...halte.map((h) => Math.abs(h - p.x)))
+    const stufe = d < 240 ? 2 : d < 420 ? 1 : 0
+    const reich =
+      stufe === 2 ? !vorherReich || r() < 0.35 : stufe === 1 ? !vorherReich && r() < 0.5 : !vorherReich && r() < 0.15
+    if (!reich) {
+      plan.klima = false
+      plan.waesche = false
+      plan.ventilator = false
+      plan.tank = false
+      plan.korb = false
+    } else {
+      // höchstens zwei Extras; ein Laden mit Schild nur eins
+      const extras = (['klima', 'waesche', 'ventilator'] as const).filter((k) => plan[k])
+      const erlaubt = plan.name ? 1 : 2
+      for (const k of extras.slice(erlaubt)) plan[k] = false
+    }
+    vorherReich = reich
+  }
+  return zeile
+}
+
+/**
  * Sorgt dafür, dass sich benachbarte Gebäude nie wiederholen: gleiche Farbe, gleicher Laden oder
  * gleiche Form direkt nebeneinander werden abgewandelt. Erwartet die Zeile von links nach rechts.
  */
@@ -420,10 +489,16 @@ export function entdoppeln(zeile: Platz[], saat: number) {
     const farbeDanach = danach?.art === 'haus' ? danach.plan.farbe : undefined
     if (a.art === 'haus' && b.art === 'haus') {
       const p = b.plan
-      const liste = BAMBUS.includes(p.farbe) ? BAMBUS : WANDFARBEN
+      const liste = BAMBUS.includes(p.farbe)
+        ? BAMBUS
+        : temperatur(p.farbe) === 'ruhig'
+          ? RUHIG
+          : temperatur(p.farbe) === 'warm'
+            ? WARM
+            : KUEHL
       if (p.farbe === a.plan.farbe || p.farbe === farbeDanach)
         p.farbe = andere(liste, [a.plan.farbe, farbeDanach])
-      if (p.dachFarbe === a.plan.dachFarbe && p.dachFarbe !== '#b99a5e')
+      if (p.dachFarbe === a.plan.dachFarbe && p.dachFarbe !== NIPA)
         p.dachFarbe = andere(DACHFARBEN, [a.plan.dachFarbe])
       if (p.unten === a.plan.unten) {
         // gleicher Typ direkt nebeneinander: Form und Höhe deutlich anders machen
@@ -444,7 +519,7 @@ export function entdoppeln(zeile: Platz[], saat: number) {
           plan: {
             b: breiteB,
             stock: 1,
-            farbe: andere(WANDFARBEN, []),
+            farbe: andere(RUHIG, []),
             dachFarbe: andere(DACHFARBEN, []),
             dach: 'wellblech',
             unten: 'sarisari',
@@ -481,7 +556,8 @@ export interface HinterBau {
   palme?: boolean
 }
 
-const DUNST = '#dcebe2'
+// Dunst der hinteren Reihe: hell und kühl, damit sie sich klar von der vorderen Zeile trennt
+const DUNST = '#e2f5f0'
 
 export function hinterreihe(
   von: number,
@@ -518,8 +594,8 @@ export function hinterreihe(
       x: x + b / 2,
       b,
       h,
-      f: mische(WANDFARBEN[Math.floor(r() * WANDFARBEN.length)], DUNST, 0.5),
-      dach: mische(DACHFARBEN[Math.floor(r() * DACHFARBEN.length)], DUNST, 0.5),
+      f: mische(WANDFARBEN[Math.floor(r() * WANDFARBEN.length)], DUNST, 0.7),
+      dach: mische(DACHFARBEN[Math.floor(r() * DACHFARBEN.length)], DUNST, 0.62),
       form,
     })
     x += b + (zone === 'stadt' ? 1 : 3 + r() * 8)

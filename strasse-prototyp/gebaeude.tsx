@@ -20,7 +20,7 @@ const MIN_SCHRIFT = 6
 const schriftGroesse = (b: number, text: string, g: number) => Math.min(g, (b - 4) / (text.length * 0.58))
 
 /** Schrift, die sich der verfügbaren Breite anpasst; zu kleine Schrift wird weggelassen. */
-function Schrift({
+export function Schrift({
   x,
   y,
   b,

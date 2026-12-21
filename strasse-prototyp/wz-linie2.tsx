@@ -1,0 +1,591 @@
+// Wahrzeichen der Linie 2 (Panay & Guimaras). Motive wie im alten Lernpfad (src/Landschaft.tsx).
+// Kirchen frei nach der Form der echten Vorbilder, nicht exakt.
+import { licht, mische, P, schatten } from './farben'
+import { Bangka, Block, Bogen, Carabao, F, Kreuz, Mangobaum, Palme, Person, Schatten, Streifen } from './figuren'
+import { Reisfeld } from './gebaeude'
+import { Fassade, Gesims, Glockenturm, nachRechts, Spitzbogen, Wasser } from './wz-teile'
+
+const SANDSTEIN = mische(P.ocker.licht, P.creme.grund, 0.35)
+const KORALLE = mische(P.creme.grund, P.ocker.grund, 0.3)
+const ALTSTEIN = mische(P.creme.schatten, P.ocker.grund, 0.2)
+
+/** Bauer mit Salakot (Hut). */
+function Bauer({ x, f, gebueckt = false }: { x: number; f: string; gebueckt?: boolean }) {
+  return (
+    <g transform={`translate(${x} 0) ${gebueckt ? 'rotate(18 0 -6)' : ''}`}>
+      <Person f={f} hose={F.trim} />
+      <path d="M-7 -21.4l7-5 7 5z" fill={P.ocker.licht} />
+    </g>
+  )
+}
+
+/** Pavia: Reisfelder mit großem Speicher auf Stelzen, Bauern beim Pflanzen. */
+function Reisfelder() {
+  return (
+    <g>
+      <g transform="translate(40 0)">
+        <Reisfeld b={260} tiefe={34} bauer={false} />
+      </g>
+      {/* Reisspeicher auf Pfählen */}
+      <g transform="translate(70 -30)">
+        <Schatten b={110} d={0.08} />
+        {[-40, -14, 14, 40].map((px) => (
+          <rect key={px} x={px - 2.4} y="-34" width="4.8" height="34" fill={F.holzS} />
+        ))}
+        <path d="M-44 -34h88" stroke={F.holzS} strokeWidth="4" />
+        <Block x={-44} y={-84} b={88} h={50} t={7} f={P.holz.licht} />
+        {Array.from({ length: 10 }, (_, i) => (
+          <path key={i} d={`M${-40 + i * 9} -84v50`} stroke={F.holz} strokeWidth="1.2" />
+        ))}
+        <rect x="-12" y="-70" width="24" height="36" fill={F.holzS} />
+        <path d="M-56 -82L0 -128L56 -82z" fill={mische(P.ocker.grund, P.holz.licht, 0.4)} />
+        <path d="M0 -128L56 -82h-14z" fill={licht(mische(P.ocker.grund, P.holz.licht, 0.4))} />
+        {Array.from({ length: 6 }, (_, i) => (
+          <path key={i} d={`M${-46 + i * 6} ${-90 - i * 6.4}h${92 - i * 12}`} stroke={schatten(P.ocker.grund)} strokeWidth="1" opacity="0.6" />
+        ))}
+        <path d="M-12 0l8-34M12 0l-6-34" stroke={F.holz} strokeWidth="2" />
+        {[-3, 3.4, 9.8, 16.2, 22.6].map((y, i) => (
+          <path key={i} d={`M${-10 + i * 1.6} ${-y - 2}h${18 - i * 2.4}`} stroke={F.holz} strokeWidth="1.6" />
+        ))}
+        {/* Reissäcke */}
+        {[-34, -24, 26].map((px, i) => (
+          <path key={px} d={`M${px - 5} 0v-10q5-4 10 0v10z`} fill={i === 2 ? '#e8dcc0' : '#f2ead8'} />
+        ))}
+      </g>
+      <g transform="translate(-40 -10)">
+        <Palme h={120} neig={-6} />
+      </g>
+      <g transform="translate(160 -8)">
+        <Palme h={96} neig={8} />
+      </g>
+      <Bauer x={-14} f={F.rose} gebueckt />
+      <Bauer x={140} f={F.blau} gebueckt />
+      <Bauer x={4} f={F.gelb} />
+    </g>
+  )
+}
+
+/** Santa Barbara: Steinkirche mit seitlichem Glockenturm, daneben der Golfplatz mit Fahne. */
+function SantaBarbara() {
+  return (
+    <g>
+      <Schatten b={260} x={20} d={0.08} />
+      <path d="M-10 -96L36 -136L100 -94z" fill={F.dachS} />
+      <g transform="translate(16 0)">
+        <Fassade b={120} h={96} f={SANDSTEIN} />
+      </g>
+      <Glockenturm x={110} b={34} geschosse={[70, 40, 30]} f={SANDSTEIN} helm="pyramide" />
+      {/* Golfplatz */}
+      <path d="M130 -6q30-14 70 0z" fill={P.gruen.licht} />
+      <path d="M176 -12v-34" stroke={F.trim} strokeWidth="1.4" />
+      <path d="M176 -46l14 5-14 5z" fill={F.dach} />
+      <ellipse cx="176" cy="-11" rx="3" ry="1" fill={F.trim} />
+      <Person x={150} f={F.wand} hose={F.blauS} />
+      <Person x={-34} f={F.rose} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Flaches Flechttablett (bilao) mit Bananenblatt-Päckchen (Tinu-om). */
+function Bilao({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <ellipse cx={x} cy={y} rx="14" ry="3.4" fill={P.ocker.licht} />
+      <ellipse cx={x} cy={y - 0.6} rx="11" ry="2.2" fill={P.ocker.grund} />
+      {[-6, 0, 6].map((dx) => (
+        <path key={dx} d={`M${x + dx - 3.4} ${y - 1}q3.4-6 6.8 0z`} fill={P.gruen.grund} />
+      ))}
+    </g>
+  )
+}
+
+/** Cabatuan: Backsteinkirche mit zwei Türmen; davor ein Stand mit Tinu-om auf Bilao-Tabletts. */
+function Cabatuan() {
+  const ziegel = P.terra.licht
+  return (
+    <g>
+      <Schatten b={250} x={30} d={0.08} />
+      <path d="M-20 -104L40 -150L110 -100z" fill={F.dachS} />
+      <g transform="translate(40 0)">
+        <Fassade b={124} h={104} f={ziegel} giebel="stufen" stufen={1} />
+      </g>
+      <Glockenturm x={-36} b={32} geschosse={[96, 36, 28]} f={ziegel} helm="kuppel" />
+      <Glockenturm x={116} b={32} geschosse={[96, 36, 28]} f={ziegel} helm="kuppel" />
+      {/* Tinu-om-Stand */}
+      <g transform="translate(168 0)">
+        <path d="M-22 -40v40M22 -40v40" stroke={F.holzS} strokeWidth="1.8" />
+        <path d="M-27 -38l5-8h44l5 8z" fill={F.teal} />
+        <rect x="-22" y="-16" width="44" height="16" fill={F.holz} />
+        <rect x="-22" y="-16" width="44" height="3" fill={licht(F.holz)} />
+        <Bilao x={-9} y={-17} />
+        <Bilao x={11} y={-17} />
+        <Person x={0} f={F.gelb} hose={F.trim} />
+      </g>
+    </g>
+  )
+}
+
+/** Janiuay: Friedhofstor mit breiter Treppe, Spitzbögen und Zinnen; dahinter die Kapelle. */
+function Janiuay() {
+  const s = ALTSTEIN
+  return (
+    <g>
+      <Schatten b={260} x={30} d={0.08} />
+      {/* Kapelle dahinter */}
+      <g transform="translate(40 -40)">
+        <Block x={-30} y={-70} b={60} h={70} t={6} f={mische(s, '#e2f5f0', 0.25)} />
+        <path d="M-34 -70L0 -100L34 -70z" fill={mische(s, '#e2f5f0', 0.25)} />
+        <Spitzbogen x={-6} y={-60} b={12} h={24} f={F.trim} />
+        <Kreuz x={0} y={-100} />
+      </g>
+      {/* Mauer mit Zinnen */}
+      {[-90, 106].map((mx) => (
+        <g key={mx}>
+          <Block x={mx} y={-60} b={64} h={60} t={5} f={s} />
+          {Array.from({ length: 5 }, (_, i) => (
+            <rect key={i} x={mx + 2 + i * 13} y="-70" width="8" height="10" fill={s} />
+          ))}
+          <Spitzbogen x={mx + 24} y={-46} b={16} h={30} f={schatten(s)} />
+        </g>
+      ))}
+      {/* Tor */}
+      <Block x={-26} y={-112} b={132} h={112} t={8} f={s} />
+      {Array.from({ length: 9 }, (_, i) => (
+        <rect key={i} x={-24 + i * 14.6} y="-124" width="9" height="12" fill={s} />
+      ))}
+      <Gesims x={-30} y={-114} b={140} f={s} d={3} />
+      <Spitzbogen x={14} y={-92} b={52} h={92} f={F.trim} />
+      <Spitzbogen x={20} y={-86} b={40} h={86} f="#2f5558" />
+      <Spitzbogen x={-14} y={-80} b={20} h={44} f={F.trim} />
+      <Spitzbogen x={80} y={-80} b={20} h={44} f={F.trim} />
+      <Kreuz x={40} y={-124} g={1.3} />
+      {/* Treppe */}
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={-6 - i * 8 + 18} y={-4 - i * 4 + 4} width={92 + i * 16 - 36} height="4" fill={i % 2 ? F.steinS : F.stein} />
+      ))}
+      {/* Kerzen */}
+      {[-4, 4, 76, 84].map((cx) => (
+        <g key={cx}>
+          <rect x={cx - 1.2} y="-8" width="2.4" height="6" fill="#f6f1e4" />
+          <circle cx={cx} cy="-9.4" r="1.4" fill={P.ocker.licht} />
+        </g>
+      ))}
+      <Person x={150} f={F.wand} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Passi: Zuckerrohr-Ernte: hohes Rohr, beladener Lastwagen und Carabao-Karren. */
+function Zuckerrohr({ x, b, h }: { x: number; b: number; h: number }) {
+  return (
+    <g>
+      {Array.from({ length: Math.floor(b / 7) }, (_, i) => {
+        const px = x + i * 7
+        const hh = h - ((i * 37) % 17)
+        return (
+          <g key={i}>
+            <path d={`M${px} 0V${-hh}`} stroke={i % 2 ? '#9cb83c' : '#7f9c2e'} strokeWidth="3" />
+            <path d={`M${px} ${-hh + 6}q12 -6 18 4M${px} ${-hh + 16}q-12 -6 -16 4M${px} ${-hh}q6 -12 14 -12`} stroke={i % 3 ? P.gruen.grund : P.gruen.licht} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+          </g>
+        )
+      })}
+    </g>
+  )
+}
+
+function Passi() {
+  const lkw = P.blau.grund
+  return (
+    <g>
+      <Zuckerrohr x={-90} b={150} h={110} />
+      <Zuckerrohr x={130} b={60} h={96} />
+      {/* Lastwagen voller Zuckerrohr */}
+      <g transform="translate(70 0)">
+        <Schatten b={120} d={0.1} />
+        <path d="M-58 -22v-58h86v58z" fill={F.holz} />
+        {Array.from({ length: 12 }, (_, i) => (
+          <path key={i} d={`M-62 ${-82 - (i % 3) * 5}h${96 + (i % 2) * 6}`} stroke={i % 2 ? '#b5cc4c' : '#9cb83c'} strokeWidth="5" strokeLinecap="round" transform={`translate(0 ${i * 2})`} />
+        ))}
+        {[-48, -24, 0, 24].map((px) => (
+          <path key={px} d={`M${px} -80v58`} stroke={F.holzS} strokeWidth="2" />
+        ))}
+        <path d="M28 -22v-42h22l14 18v24z" fill={lkw} />
+        <path d="M50 -64l14 18h-14z" fill={F.glas} />
+        <rect x="28" y="-48" width="36" height="3" fill={licht(lkw)} />
+        <rect x="-60" y="-24" width="126" height="6" fill={F.trim} />
+        {[-40, -20, 46].map((cx) => (
+          <g key={cx}>
+            <circle cx={cx} cy="-10" r="10" fill={F.reifen} />
+            <circle cx={cx} cy="-10" r="4" fill={F.chrom} />
+          </g>
+        ))}
+      </g>
+      {/* Carabao-Karren */}
+      <g transform="translate(-50 0)">
+        <Carabao b={44} />
+        <g transform="translate(-50 0)">
+          <rect x="-22" y="-30" width="40" height="14" fill={F.holz} />
+          {[0, 1, 2].map((i) => (
+            <path key={i} d={`M-24 ${-33 - i * 4}h44`} stroke="#9cb83c" strokeWidth="4" strokeLinecap="round" />
+          ))}
+          <circle cx="-2" cy="-12" r="11" fill="none" stroke={F.holzS} strokeWidth="3" />
+          <path d="M18 -22h22" stroke={F.holzS} strokeWidth="2" />
+        </g>
+      </g>
+      <Bauer x={-10} f={F.rose} />
+      <Bauer x={150} f={F.gelb} />
+    </g>
+  )
+}
+
+/** Oton: kleines Museum mit Säulen; im Giebel und auf dem Banner die Goldmaske von Oton (frei gestaltet). */
+function Maske({ x, y, g }: { x: number; y: number; g: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${g})`}>
+      <path d="M-8 -10q8-4 16 0v8q0 10-8 12q-8-2-8-12z" fill={P.ocker.licht} />
+      <path d="M0 -12q8 2 8 2v8q0 10-8 12z" fill={P.ocker.grund} />
+      <path d="M-5.6 -4.4h3.6M2 -4.4h3.6M-3 5h6" stroke={schatten(P.ocker.grund)} strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M0 -2v4" stroke={schatten(P.ocker.grund)} strokeWidth="1.2" />
+    </g>
+  )
+}
+
+function Oton() {
+  const w = P.creme.grund
+  return (
+    <g>
+      <Schatten b={250} x={30} d={0.08} />
+      <Block x={-40} y={-100} b={170} h={100} t={9} f={w} />
+      {/* Giebel */}
+      <path d="M-46 -100L45 -140L136 -100z" fill={w} />
+      <path d="M-46 -100L45 -140L136 -100" fill="none" stroke={schatten(w)} strokeWidth="2.6" />
+      <Maske x={45} y={-116} g={1.2} />
+      <Gesims x={-46} y={-102} b={182} f={w} d={4} />
+      {/* Säulen */}
+      {[-30, -2, 26, 64, 92, 120].map((px) => (
+        <g key={px}>
+          <rect x={px - 5} y="-90" width="10" height="84" fill={licht(w)} />
+          <rect x={px - 5} y="-90" width="2" height="84" fill={schatten(w)} />
+          <rect x={px - 7} y="-92" width="14" height="4" fill={schatten(w)} />
+        </g>
+      ))}
+      <rect x="-40" y="-90" width="170" height="84" fill={schatten(w)} opacity="0.25" />
+      <Bogen x={33} y={-64} b={24} h={58} f={F.trim} />
+      {/* Banner */}
+      <rect x="4" y="-86" width="20" height="44" fill={F.dach} />
+      <Maske x={14} y={-66} g={0.7} />
+      <rect x="66" y="-86" width="20" height="44" fill={F.teal} />
+      <path d="M70 -74h12M70 -66h12M70 -58h12" stroke="#f6f1e4" strokeWidth="1.6" />
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x={-50 + i * 4} y={-6 + i * 2} width={190 - i * 8} height="2" fill={F.steinS} />
+      ))}
+      <Person x={-60} f={F.blau} hose={F.trim} />
+      <Person x={150} f={F.rose} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Fischfalle aus Bambus (wie im alten Lernpfad). */
+function Fischfalle({ x }: { x: number }) {
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <path d="M-14 -4c0-12 6-18 14-18s14 6 14 18z" fill="none" stroke={P.ocker.grund} strokeWidth="2" />
+      {[-8, -2, 4, 10].map((dx) => (
+        <path key={dx} d={`M${dx} -4v${-14 + Math.abs(dx) * 0.6}`} stroke={P.ocker.grund} strokeWidth="1.4" />
+      ))}
+      <path d="M-14 -4h28" stroke={schatten(P.ocker.grund)} strokeWidth="2" />
+    </g>
+  )
+}
+
+/** Tigbauan: Kirche mit reich verzierter, geschwungener Fassade; davor Fischfallen. */
+function Tigbauan() {
+  const f = KORALLE
+  return (
+    <g>
+      <Schatten b={240} x={30} d={0.08} />
+      <path d="M-20 -100L30 -140L100 -96z" fill={F.dachS} />
+      <g transform="translate(30 0)">
+        <Fassade b={130} h={100} f={f} giebel="geschwungen" stufen={1} />
+        {/* Ornamente */}
+        {[-44, 44].map((dx) => (
+          <g key={dx}>
+            <circle cx={dx} cy={-112} r="6" fill={licht(f)} />
+            <circle cx={dx} cy={-112} r="3" fill={schatten(f)} />
+          </g>
+        ))}
+        {[-20, 20].map((dx) => (
+          <path key={dx} d={`M${dx - 6} -78q6-8 12 0q-6 6-12 0z`} fill={schatten(f)} />
+        ))}
+        {/* gedrehte Doppelsäulen neben dem Portal */}
+        {[-24, -18, 14, 20].map((dx) => (
+          <g key={dx}>
+            <rect x={dx} y="-50" width="4" height="46" fill={licht(f)} />
+            {[0, 1, 2, 3, 4, 5].map((k) => (
+              <path key={k} d={`M${dx} ${-46 + k * 7.4}l4 -3`} stroke={schatten(f)} strokeWidth="1" />
+            ))}
+          </g>
+        ))}
+        {[-56, 46].map((dx) => (
+          <path key={dx} d={`M${dx} -104q5 -10 10 0`} stroke={schatten(f)} strokeWidth="2" fill="none" />
+        ))}
+      </g>
+      <Glockenturm x={128} b={30} geschosse={[82, 34, 26]} f={f} helm="kuppel" dach={F.teal} />
+      <Fischfalle x={-58} />
+      <Fischfalle x={-30} />
+      <Person x={168} f={F.blau} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Guimbal: Sandsteinkirche mit Wachturm; am Rand eine Bangka und eine Palme. */
+function Guimbal() {
+  const f = mische(P.ocker.licht, P.ocker.grund, 0.4)
+  return (
+    <g>
+      <Schatten b={240} x={30} d={0.08} />
+      <path d="M-10 -94L36 -130L100 -90z" fill={F.dachS} />
+      <g transform="translate(30 0)">
+        <Fassade b={116} h={94} f={f} giebel="stufen" />
+      </g>
+      <Glockenturm x={-52} b={38} geschosse={[70, 44, 36]} f={f} helm="zinnen" />
+      <g transform="translate(140 -2)">
+        <Bangka b={76} />
+      </g>
+      <g transform="translate(192 -2)">
+        <Palme h={104} neig={10} />
+      </g>
+      <Person x={108} f={F.gelb} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Miag-ao: Festungskirche mit zwei ungleichen Türmen und der Kokospalme als Relief im Giebel. */
+function MiagAo() {
+  const f = mische(P.ocker.licht, P.creme.grund, 0.2)
+  const s = schatten(f)
+  const fb = 140
+  const fh = 102
+  return (
+    <g>
+      <Schatten b={290} x={40} d={0.08} />
+      {/* Fassade */}
+      <g transform="translate(40 0)">
+        <Block x={-fb / 2} y={-fh} b={fb} h={fh} t={10} f={f} />
+        <path d={`M${-fb / 2 - 3} ${-fh}L0 ${-fh - 52}L${fb / 2 + 3} ${-fh}z`} fill={f} />
+        <path d={`M${-fb / 2 - 3} ${-fh}L0 ${-fh - 52}L${fb / 2 + 3} ${-fh}`} fill="none" stroke={s} strokeWidth="2.6" />
+        {/* Kokospalme als Relief */}
+        <path d={`M-2 ${-fh - 4}q-3 -18 2 -36`} stroke={s} strokeWidth="3" fill="none" />
+        {[-60, -20, 20, 60, 100, 140].map((w) => (
+          <path key={w} d="M0 0q8 -2 14 6" stroke={s} strokeWidth="2.4" fill="none" transform={`translate(0 ${-fh - 40}) rotate(${w})`} />
+        ))}
+        <circle cx="-14" cy={-fh - 12} r="3" fill={s} />
+        <circle cx="14" cy={-fh - 12} r="3" fill={s} />
+        <Kreuz x={0} y={-fh - 52} />
+        <Streifen x={-fb / 2} y={-fh + 1} b={fb} d={1.1} />
+        {/* Strebepfeiler */}
+        {[-fb / 2 - 8, fb / 2 - 2].map((px) => (
+          <path key={px} d={`M${px} 0v${-fh * 0.7}l10 -10v${fh * 0.7 + 10}z`} fill={s} />
+        ))}
+        {[-fb / 2 + 10, fb / 2 - 22].map((px) => (
+          <rect key={px} x={px} y={-fh + 10} width="12" height={fh - 10} fill={licht(f)} />
+        ))}
+        <Bogen x={-46} y={-fh + 22} b={12} h={26} />
+        <Bogen x={34} y={-fh + 22} b={12} h={26} />
+        {/* Reliefs neben dem Portal */}
+        {[-30, 22].map((px) => (
+          <g key={px}>
+            <rect x={px} y="-56" width="8" height="18" fill={s} opacity="0.5" />
+            <circle cx={px + 4} cy="-60" r="3" fill={s} opacity="0.5" />
+          </g>
+        ))}
+        <Bogen x={-15} y={-56} b={30} h={56} f={F.trim} />
+        <Bogen x={-11} y={-52} b={22} h={52} f={F.holzS} />
+        <rect x="-26" y="-4" width="52" height="4" fill={F.steinS} />
+      </g>
+      {/* Türme: links höher, rechts niedriger */}
+      <Glockenturm x={-52} b={44} geschosse={[110, 40, 32]} f={f} helm="zinnen" />
+      <Glockenturm x={132} b={40} geschosse={[110, 38]} f={f} helm="zinnen" />
+      <Person x={-6} f={F.rose} hose={F.trim} />
+      <Person x={176} f={F.blau} hose={F.trim} />
+    </g>
+  )
+}
+
+/** San Joaquin: Campo Santo, die barocke Friedhofskapelle oben an einer breiten Treppe. */
+function SanJoaquin() {
+  const f = KORALLE
+  return (
+    <g>
+      <Schatten b={250} x={40} d={0.08} />
+      {/* Treppe */}
+      {Array.from({ length: 6 }, (_, i) => (
+        <g key={i}>
+          <rect x={-60 + i * 10} y={-8 - i * 8} width={200 - i * 20} height="8" fill={i % 2 ? F.stein : licht(F.stein)} />
+          <rect x={-60 + i * 10} y={-1 - i * 8} width={200 - i * 20} height="1.6" fill={F.steinS} />
+        </g>
+      ))}
+      {/* Mauer mit Pfeilern und Urnen */}
+      {[-60, 140].map((px) => (
+        <g key={px}>
+          <rect x={px - 5} y="-30" width="10" height="30" fill={f} />
+          <circle cx={px} cy="-34" r="5" fill={schatten(f)} />
+        </g>
+      ))}
+      {/* Kapelle */}
+      <g transform="translate(40 -48)">
+        <Block x={-40} y={-82} b={80} h={82} t={7} f={f} />
+        <path d="M-42 -82c6 0 10-10 16-12c4-14 14-22 26-22s22 8 26 22c6 2 10 12 16 12z" fill={f} />
+        <path d="M-42 -82c6 0 10-10 16-12c4-14 14-22 26-22s22 8 26 22c6 2 10 12 16 12" fill="none" stroke={schatten(f)} strokeWidth="2.4" />
+        <circle cx="0" cy="-98" r="7" fill={F.glas} stroke={F.trim} strokeWidth="1.6" />
+        <Kreuz x={0} y={-116} />
+        {[-36, 28].map((px) => (
+          <rect key={px} x={px} y="-76" width="8" height="76" fill={licht(f)} />
+        ))}
+        <Gesims x={-42} y={-84} b={84} f={f} d={3} />
+        <Bogen x={-14} y={-50} b={28} h={50} f={F.trim} />
+        <path d="M-10 -36h20M0 -46v46" stroke={schatten(f)} strokeWidth="1.6" />
+        <Bogen x={-30} y={-64} b={10} h={18} />
+        <Bogen x={20} y={-64} b={10} h={18} />
+      </g>
+      {/* Gräber */}
+      {[-38, 118].map((px) => (
+        <g key={px}>
+          <rect x={px - 7} y="-64" width="14" height="10" fill="#f6f1e4" />
+          <Kreuz x={px} y={-64} g={0.6} />
+        </g>
+      ))}
+      <Person x={-80} f={F.gelb} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Jordan (Guimaras): Mango-Plantage und Verkaufsstand mit Kisten voller Mangos. */
+function Jordan() {
+  return (
+    <g>
+      <g transform="translate(-20 0)">
+        <Mangobaum h={150} />
+      </g>
+      <g transform="translate(150 0)">
+        <Mangobaum h={128} />
+      </g>
+      <g transform="translate(70 0)">
+        <Mangobaum h={172} />
+      </g>
+      {/* Stand */}
+      <g transform="translate(60 0)">
+        <Schatten b={110} d={0.08} />
+        <path d="M-44 -54v54M44 -54v54" stroke={F.holzS} strokeWidth="2.4" />
+        <path d="M-52 -50l8-14h88l8 14z" fill={F.gelb} />
+        <path d="M-52 -50h104" stroke={F.dach} strokeWidth="3" />
+        <rect x="-40" y="-26" width="80" height="26" fill={F.holz} />
+        <rect x="-40" y="-26" width="80" height="3" fill={licht(F.holz)} />
+        {Array.from({ length: 4 }, (_, i) => (
+          <g key={i}>
+            <rect x={-38 + i * 19.4} y="-38" width="16" height="12" fill={P.holz.licht} />
+            {[0, 1, 2].map((k) => (
+              <ellipse key={k} cx={-34 + i * 19.4 + k * 4.4} cy={-39 - (k % 2) * 2} rx="3" ry="2.4" fill={k % 2 ? P.ocker.licht : P.ocker.grund} />
+            ))}
+          </g>
+        ))}
+        {/* Mango-Schild */}
+        <rect x="-18" y="-80" width="36" height="22" rx="3" fill="#f6f1e4" />
+        <ellipse cx="0" cy="-69" rx="10" ry="7" fill={P.ocker.grund} transform="rotate(-20 0 -69)" />
+        <path d="M4 -76q6-4 8 0" stroke={P.gruen.grund} strokeWidth="2.4" fill="none" />
+        <Person x={0} f={F.rose} hose={F.trim} />
+      </g>
+      <Person x={-60} f={F.blau} hose={F.trim} />
+    </g>
+  )
+}
+
+/** Buenavista: Roca Encantada, ein Sommerhaus auf einem Felsen im Meer. */
+function RocaEncantada() {
+  const fels = '#a68f73'
+  return (
+    <g>
+      <Wasser x={-60} y={-26} b={250} h={26} />
+      <path d="M-20 -6c4-40 10-70 34-86c20-12 70-14 92 2c22 18 24 56 28 84z" fill={fels} />
+      <path d="M66 -96c20 6 30 30 38 90h-24c-2-40-6-70-14-90z" fill={licht(fels)} />
+      <path d="M-20 -6c4-40 10-70 34-86l6 4c-14 20-20 50-22 82z" fill={schatten(fels)} />
+      {/* Grün auf dem Felsen */}
+      {[0, 24, 96, 118].map((px, i) => (
+        <circle key={px} cx={px} cy={-80 - (i % 2) * 6} r={9 + (i % 2) * 3} fill={P.gruen.grund} />
+      ))}
+      {/* Haus oben */}
+      <g transform="translate(60 -96)">
+        <Block x={-34} y={-38} b={68} h={38} t={6} f="#f6f1e4" />
+        <rect x="-38" y="-20" width="76" height="3" fill={F.trim} />
+        {[-26, -8, 10].map((px) => (
+          <rect key={px} x={px} y="-34" width="12" height="12" fill={F.glas} />
+        ))}
+        <path d="M-40 -38L0 -62L40 -38z" fill={F.dach} />
+        <path d="M0 -62L40 -38h-10z" fill={licht(F.dach)} />
+      </g>
+      {/* Treppe am Fels */}
+      <path d="M100 -8l-6-12 8-10-4-14 8-12" stroke="#f6f1e4" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <g transform="translate(-40 -20)">
+        <Palme h={70} neig={-8} />
+      </g>
+      <g transform="translate(160 -14)">
+        <Bangka b={50} />
+      </g>
+    </g>
+  )
+}
+
+/** Nueva Valencia: Ruine des Guisi-Leuchtturms mit den Mauerresten des Wärterhauses. */
+function GuisiLeuchtturm() {
+  const s = ALTSTEIN
+  return (
+    <g>
+      <Schatten b={240} x={40} d={0.08} />
+      {/* Hügel */}
+      <path d="M-40 0q30-40 90-44q80 0 110 44z" fill={P.gruen.licht} />
+      {/* Mauerreste */}
+      <g transform="translate(-6 -16)">
+        <path d="M-30 0v-40h20v8h14v-14h18v46z" fill={s} />
+        <Bogen x={-24} y={-30} b={10} h={20} f={schatten(s)} />
+        <Bogen x={6} y={-34} b={10} h={24} f={schatten(s)} />
+      </g>
+      {/* Turm */}
+      <g transform="translate(90 -36)">
+        <path d="M-18 0l4-140h28l4 140z" fill={s} />
+        <path d="M6 -140h8l4 140h-12z" fill={licht(s)} />
+        <path d="M-18 0l4-140h3l-2 140z" fill={schatten(s)} />
+        {[-110, -76, -40].map((y) => (
+          <Bogen key={y} x={-4} y={y} b={8} h={14} f={F.trim} />
+        ))}
+        <rect x="-20" y="-146" width="40" height="6" fill={schatten(s)} />
+        {/* abgebrochene Laterne */}
+        <path d="M-14 -146v-14h6v6h8v-10h6v18z" fill={F.trim} />
+        {/* Ranken */}
+        <path d="M-12 -20q8-30 -2-60" stroke={P.gruen.grund} strokeWidth="3" fill="none" />
+        <circle cx="-10" cy="-50" r="4" fill={P.gruen.grund} />
+        <circle cx="-4" cy="-28" r="3" fill={P.gruen.licht} />
+      </g>
+      <g transform="translate(176 -2)">
+        <Palme h={88} neig={10} />
+      </g>
+      <Person x={30} f={F.gelb} hose={F.trim} />
+    </g>
+  )
+}
+
+export const WAHRZEICHEN_LINIE2 = {
+  Pavia: { name: 'Reisfelder', links: -100, rechts: 190, bild: <Reisfelder /> },
+  'Santa Barbara': { name: 'Kirche & Golfplatz', links: -60, rechts: 200, bild: <SantaBarbara /> },
+  Cabatuan: { name: 'Tinu-om', links: -60, rechts: 196, bild: <Cabatuan /> },
+  Janiuay: { name: 'Alter Friedhof', links: -100, rechts: 176, bild: <Janiuay /> },
+  Passi: { name: 'Zuckerrohr', links: -112, rechts: 190, bild: <Passi /> },
+  Oton: { name: 'Goldmaske von Oton', links: -70, rechts: 160, bild: <Oton /> },
+  Tigbauan: { name: 'Fischerei', links: -76, rechts: 180, bild: <Tigbauan /> },
+  Guimbal: { name: 'Strand & Bangka', links: -80, rechts: 214, bild: nachRechts(<Guimbal />, 10) },
+  'Miag-ao': { name: 'Miag-ao Church', links: -80, rechts: 186, bild: nachRechts(<MiagAo />, 4) },
+  'San Joaquin': { name: 'Campo Santo', links: -90, rechts: 150, bild: <SanJoaquin /> },
+  Jordan: { name: 'Guimaras-Mangos', links: -80, rechts: 186, bild: <Jordan /> },
+  Buenavista: { name: 'Roca Encantada', links: -64, rechts: 192, bild: <RocaEncantada /> },
+  'Nueva Valencia': { name: 'Guisi-Leuchtturm', links: -44, rechts: 196, bild: <GuisiLeuchtturm /> },
+}
+

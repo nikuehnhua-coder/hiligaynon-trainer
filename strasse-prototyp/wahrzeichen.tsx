@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react'
 import { Bambus, Schule } from './gebaeude'
 import { Block, Bogen, Carabao, F, Kreuz, NipaHuette, Person, Schatten, Streifen } from './figuren'
+import { WAHRZEICHEN_LINIE1 } from './wz-linie1'
+import { WAHRZEICHEN_LINIE2 } from './wz-linie2'
 
 export interface WahrzeichenBild {
   name: string
@@ -340,4 +342,6 @@ export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
   Eskwelahan: { name: 'Schule', links: -96 * 1.1, rechts: 140 * 1.1, bild: gross(<Schule b={180} />, 1.1) },
   Arevalo: { name: 'Blumen von Arevalo', links: -110, rechts: 116, bild: <ArevaloKirche /> },
   Mambusao: { name: 'Bambushain', links: -120, rechts: 128, bild: <Bambushain /> },
+  ...WAHRZEICHEN_LINIE1,
+  ...WAHRZEICHEN_LINIE2,
 }

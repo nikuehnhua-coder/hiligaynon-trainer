@@ -23,7 +23,7 @@ import { wortDatei, wortNachId } from './vokabeln'
 import { motor } from './klang'
 
 // wieder: Halt mit Stempel, der durch neu dazugekommene Wörter wieder offen ist
-type Zustand = 'fertig' | 'wieder' | 'aktuell' | 'gesperrt'
+export type Zustand = 'fertig' | 'wieder' | 'aktuell' | 'gesperrt'
 
 // Geometrie der Strecke (in px, die Strecke ist immer STRECKE breit)
 const STRECKE = 340
@@ -33,7 +33,7 @@ const xVon = (i: number) => (i % 2 === 0 ? 96 : STRECKE - 96)
 const yVon = (i: number) => OBEN + i * ABSTAND
 
 /** Dateien, deren Wörter bestehende Themen erweitert haben (siehe Stempel-Nachtrag). */
-const NACHTRAG = new Set([
+export const NACHTRAG = new Set([
   'stufe2-3-monate',
   'stufe2-4-zusatzlisten',
   'stufe3-4-zusatzlisten',
@@ -542,7 +542,7 @@ function Fortschrittsring({ teile, fertig }: { teile: number; fertig: number }) 
   )
 }
 
-function Ring({ anteil }: { anteil: number }) {
+export function Ring({ anteil }: { anteil: number }) {
   const r = 15
   const umfang = 2 * Math.PI * r
   return (
@@ -566,7 +566,7 @@ function Ring({ anteil }: { anteil: number }) {
   )
 }
 
-function HaltBlatt({
+export function HaltBlatt({
   einheit,
   sperre,
   onZurSperre,
@@ -675,7 +675,7 @@ function HaltBlatt({
   )
 }
 
-function GrammatikBlatt({
+export function GrammatikBlatt({
   einheit,
   grammatik,
   zustand,

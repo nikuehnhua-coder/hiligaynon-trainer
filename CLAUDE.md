@@ -61,13 +61,16 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   nie wegfallen. Tippen ist tolerant (Akzente, e/i, o/u). Falsche Antworten kommen am Ende noch einmal.
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
-- Der aktuelle Pfad ist eine vertikale Jeepney-Route mit Wahrzeichen und Themen-Icons (`Pfad.tsx`,
-  `Landschaft.tsx`, `ThemenIcons.tsx`).
+- **Lernen-Tab = Straßen-Ansicht** (live seit 2026-12-22, `Strassenpfad.tsx`, Szene in `src/strasse/`):
+  oben die Szene der gewählten Linie (nur 5 Halte gleichzeitig gezeichnet, sonst zu zäh), darunter
+  Linienauswahl, Infos zum Halt (Blättern ‹ ›, Schilder antippbar), Wiederholen-Karte, Statusleiste,
+  Einstufungstest. „Lektion starten“ öffnet das bisherige Halt-Blatt mit den Abfrage-Schaltern.
+  Nach einer geschafften Lektion fährt der Jeepney zum nächsten Halt. Der alte senkrechte Pfad (`Pfad.tsx`,
+  `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
 
-## Prototypen (nicht live, getrennt von `src/`)
-- **Straßen-Ansicht** `strasse-prototyp/` (aktuell in Arbeit): Lernpfad als 2D-Seitenansicht wie bei Super
-  Mario. Aufruf: http://localhost:5173/strasse-prototyp/?halt=Jaro (jeder Ortsname geht). Lektionen, Lernlogik
-  und den bestehenden Pfad dabei nicht anfassen; erst nach seiner Freigabe in die App übernehmen.
+## Prototypen (nicht live)
+- **Straßen-Ansicht** `strasse-prototyp/`: nur noch Testseite und Testversion ohne Datenbank; die Bilder liegen
+  in `src/strasse/` (gemeinsam mit der App). Aufruf: http://localhost:5173/strasse-prototyp/?halt=Jaro.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von

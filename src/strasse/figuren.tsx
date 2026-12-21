@@ -367,7 +367,6 @@ export function NipaHuette({ b = 56 }: { b?: number }) {
   const y = fl - h
   const r = h * 1.1
   const wand = '#dcbf86'
-  const wandS = '#c2a067'
   return (
     <g>
       <Schatten b={b * 1.2} d={0.08} />

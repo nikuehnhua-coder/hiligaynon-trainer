@@ -2,7 +2,12 @@
 
 Stand: 2026-12-21. Regeln und Aufbau stehen in `CLAUDE.md`.
 
-## Straßen-Ansicht (`strasse-prototyp/`): aktuell in Arbeit
+## Straßen-Ansicht: seit 2026-12-22 live als Lernen-Tab
+Er wollte sie „richtig in der App und anwendungsbereit“. Eingebaut in `src/Strassenpfad.tsx` + `src/strasse/`,
+mit echtem Fortschritt, Lektionen, Grammatik-Halten, Einstufungstest, Wiederholen und Fahrt nach jeder
+geschafften Lektion. Noch auf seinem iPhone prüfen lassen (Flüssigkeit, Offline).
+
+### Verlauf
 Letzter Commit: `b43fd90` (Runde 4). Gebaut:
 - durchgehende Welt mit Parallax
 - Fahrt zum nächsten Halt mit Motorruckeln, drehenden Rädern und Abgas
@@ -19,7 +24,7 @@ Er hat Palette B (gedeckt satt) gewählt; sie ist jetzt die einzige. Testversion
 Mambusao als privater Claude-Link: https://claude.ai/artifact/BaRTRKgUru639GAvZ188UL
 (bauen mit `ZIEL=<ordner> npx vite build --config strasse-prototyp/testversion/vite.config.ts`; ohne
 Datenbank und Abgleich). 2026-12-21: alle 36 fehlenden Wahrzeichen der Linien 1–4 gebaut (nach den alten
-Motiven), Testversion mit Halt-Auswahl für alle Orte aktualisiert. **Wartet auf sein Feedback.**
+Motiven), Testversion mit Halt-Auswahl für alle Orte aktualisiert.
 
 Offen bzw. angekündigt:
 - **Seine Rückmeldung zur Küsten-Einordnung**. Unsichere Fälle:

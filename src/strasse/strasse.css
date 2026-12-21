@@ -13,6 +13,7 @@
 }
 
 .szene .ebene {
+  pointer-events: none;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -356,4 +357,141 @@
   background: none;
   border: none;
   padding: 4px 2px;
+}
+
+/* Haltestellenschilder lassen sich antippen */
+.szene .halt-schild.klickbar {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ---------- In der App: Lernen-Tab als Straßen-Ansicht ---------- */
+.strassen-pfad {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Bühne über die volle Breite, bis unter die Statusleiste des iPhones */
+.strassen-pfad .buehne {
+  margin: calc(-1 * (env(safe-area-inset-top) + 16px)) calc(50% - 50vw) 0;
+  height: calc(env(safe-area-inset-top) + clamp(330px, 50dvh, 600px));
+}
+
+.strassen-pfad .halt-info {
+  display: flex;
+  align-items: stretch;
+  max-width: none;
+  padding: 0 2px;
+}
+
+.halt-kopfzeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.halt-blaettern {
+  display: flex;
+  gap: 6px;
+}
+
+.halt-blaettern button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--linie);
+  background: var(--papier);
+  color: var(--meer);
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 0 0 3px;
+}
+
+.halt-blaettern button:disabled {
+  opacity: 0.35;
+}
+
+.halt-danach.als-knopf {
+  border: none;
+  width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  color: var(--meer);
+  font-weight: 700;
+}
+
+.linien-wahl {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: -4px calc(50% - 50vw) 0;
+  padding: 2px max(16px, calc(50vw - 254px)) 4px;
+  scrollbar-width: none;
+}
+
+.linien-wahl::-webkit-scrollbar {
+  display: none;
+}
+
+.linien-chip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--linie);
+  background: var(--papier);
+  color: var(--text);
+  text-align: left;
+}
+
+.linien-chip .linien-nummer {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.linien-chip-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.linien-chip-text strong {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.linien-chip-text small {
+  font-size: 0.72rem;
+  color: var(--leise);
+}
+
+.linien-chip.aktiv {
+  border-color: var(--meer);
+  box-shadow: inset 0 0 0 1px var(--meer);
+}
+
+.linien-chip.aktiv .linien-nummer {
+  background: var(--meer);
+}
+
+.pfad-unten {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.pfad-unten .statusleiste {
+  margin-top: 0;
+}
+
+.strassen-pfad .halt-info > * {
+  align-self: stretch;
 }

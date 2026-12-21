@@ -2,9 +2,9 @@
 // Zum Ausprobieren der Fahrt gibt es Test-Knöpfe, die eine geschaffte Lektion vortäuschen.
 import { useMemo, useState } from 'react'
 import { linieVon } from '../src/route'
-import { Szene } from './Szene'
-import { halteMitSzene, type HaltInfo } from './szenen'
-import { WAHRZEICHEN } from './wahrzeichen'
+import { Szene } from '../src/strasse/Szene'
+import { halteMitSzene, type HaltInfo } from '../src/strasse/szenen'
+import { WAHRZEICHEN } from '../src/strasse/wahrzeichen'
 
 interface Ziel {
   stufe: number

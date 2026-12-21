@@ -728,11 +728,13 @@ function Strasse({
   halte,
   anmelden,
   jeepRef,
+  onHalt,
 }: {
   welt: Welt
   halte: HaltInfo[]
   anmelden: Anmelden
   jeepRef: React.RefObject<SVGGElement | null>
+  onHalt?: (i: number) => void
 }) {
   const { von, bis } = bereich(welt, FAKTOR.strasse)
   const striche = []
@@ -906,7 +908,8 @@ function Strasse({
         <g key={h.einheit.id}>
           <g
             transform={`translate(${xHalt(welt, i) + HALT_DX} ${GEHWEG + 4})`}
-            className={`halt-schild ${h.zustand}`}
+            className={`halt-schild ${h.zustand} ${onHalt ? 'klickbar' : ''}`}
+            onClick={onHalt ? () => onHalt(i) : undefined}
           >
             {weich(
               <Haltestelle
@@ -1299,11 +1302,17 @@ export function Szene({
   onAngekommen,
   untenFrei = 0,
   massstab = 400,
+  blick,
+  onHalt,
 }: {
   halte: HaltInfo[]
   /** Halt, an dem der Jeepney stehen soll. Ändert sich der Wert um eins, fährt er hin. */
   position: number
   onAngekommen?: () => void
+  /** Halt, auf den die Kamera schaut (ohne dass der Jeepney fährt). Standard: der Halt des Jeepneys. */
+  blick?: number
+  /** Antippen eines Haltestellenschilds. */
+  onHalt?: (i: number) => void
   /** Bildpunkte unten, die von Bedienelementen verdeckt werden: dort ist nur Meer. */
   untenFrei?: number
   /** So viele Einheiten soll die Szene auf einem schmalen Bildschirm breit sein. */
@@ -1340,7 +1349,7 @@ export function Szene({
   const ebenen = useRef(new Map<SVGSVGElement, number>())
   const jeepRef = useRef<SVGGElement>(null)
   const abendRef = useRef<SVGRectElement>(null)
-  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, faehrt: false })
+  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, faehrt: false, blick: blick ?? position })
   const anmelden: Anmelden = (el, faktor) => {
     if (el) ebenen.current.set(el, faktor)
   }
@@ -1390,9 +1399,35 @@ export function Szene({
     if (!welt || zustand.current.faehrt) return
     const x = xHalt(welt, zustand.current.halt)
     zustand.current.jeep = x + JEEP_DX
-    zeichne(x, x + JEEP_DX)
+    zeichne(xHalt(welt, zustand.current.blick), x + JEEP_DX)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mass?.b, mass?.h, untenFrei])
+
+  // Kamera schwenkt zu einem anderen Halt, der Jeepney bleibt stehen
+  useEffect(() => {
+    const ziel = blick ?? position
+    const z = zustand.current
+    if (!welt || z.faehrt || ziel === z.blick) return
+    z.blick = ziel
+    const w = welt
+    const k0 = z.kamera
+    const k1 = xHalt(w, ziel)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      zeichne(k1, z.jeep)
+      return
+    }
+    const dauer = Math.min(900, 380 + Math.abs(k1 - k0) * 0.35)
+    const t0 = performance.now()
+    let id = 0
+    const schritt = (jetzt: number) => {
+      const p = Math.min(1, (jetzt - t0) / dauer)
+      zeichne(k0 + (k1 - k0) * sanft(p), zustand.current.jeep)
+      if (p < 1) id = requestAnimationFrame(schritt)
+    }
+    id = requestAnimationFrame(schritt)
+    return () => cancelAnimationFrame(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blick, mass])
 
   // Fahrt zum neuen Halt
   useEffect(() => {
@@ -1402,6 +1437,7 @@ export function Szene({
     const w = welt
     const vonHalt = z.halt
     z.halt = position
+    z.blick = position
     const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches
     if (ruhig || Math.abs(position - vonHalt) !== 1) {
       const x = xHalt(w, position)
@@ -1468,7 +1504,7 @@ export function Szene({
           <Hinterland welt={welt} anmelden={anmelden} />
           <Hinterhaeuser welt={welt} halte={halte} anmelden={anmelden} />
           <Mitte welt={welt} halte={halte} anmelden={anmelden} />
-          <Strasse welt={welt} halte={halte} anmelden={anmelden} jeepRef={jeepRef} />
+          <Strasse welt={welt} halte={halte} anmelden={anmelden} jeepRef={jeepRef} onHalt={onHalt} />
           <Strand welt={welt} halte={halte} anmelden={anmelden} />
           <Vordergrund welt={welt} halte={halte} anmelden={anmelden} />
         </>

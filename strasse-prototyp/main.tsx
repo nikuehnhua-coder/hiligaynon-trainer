@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import '../src/styles.css'
-import './strasse.css'
+import '../src/strasse/strasse.css'
 import { StrassenAnsicht } from './StrassenAnsicht'
 
 createRoot(document.getElementById('root')!).render(

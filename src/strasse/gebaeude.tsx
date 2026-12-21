@@ -448,7 +448,7 @@ function Laden({ x, b, f, name, ware, saat, rahmen }: EgProps) {
   )
 }
 
-function SariSariEG({ x, b, f, name, saat, rahmen }: EgProps) {
+function SariSariEG({ x, b, name, saat, rahmen }: EgProps) {
   const fb = b * 0.64
   const fx = x + 4
   const fy = -EG + 13

@@ -1,9 +1,9 @@
 // Was an jedem Halt um das Wahrzeichen herum steht. Die Haltestellen selbst (Ort, Thema, Fortschritt)
 // kommen aus dem bestehenden Lernpfad; hier steht nur, was gezeichnet wird. Orte ohne Eintrag
 // bekommen eine ruhige Standard-Deko, damit neue Halte ohne Umbau funktionieren.
-import type { Einheit } from '../src/lernpfad'
-import { halteDerLinie, linieVon, ortVon } from '../src/route'
-import { einheitTitel } from '../src/sprache'
+import type { Einheit } from '../lernpfad'
+import { halteDerLinie, linieVon, ortVon } from '../route'
+import { einheitTitel } from '../sprache'
 
 import type { Wunsch, Zone } from './strassenzug'
 import orteDaten from './orte.json'
@@ -110,9 +110,19 @@ export interface HaltInfo {
   grammatik: boolean
 }
 
-/** Alle Halte einer Linie mit allem, was die Szene braucht. Im Prototyp gibt es keinen gespeicherten
- *  Fortschritt: alle Halte vor `aktuell` gelten als geschafft, alle danach als gesperrt. */
-export function halteMitSzene(stufe: number, aktuell = 0): HaltInfo[] {
+/** Fortschritt eines Halts, wie ihn die App aus den gelernten Wörtern berechnet. */
+export interface HaltStand {
+  zustand: HaltInfo['zustand']
+  geschafft: number
+}
+
+/** Alle Halte einer Linie mit allem, was die Szene braucht. Ohne `stand` (Prototyp) gelten alle Halte
+ *  vor `aktuell` als geschafft, alle danach als gesperrt. */
+export function halteMitSzene(
+  stufe: number,
+  aktuell = 0,
+  stand?: (e: Einheit, i: number) => HaltStand,
+): HaltInfo[] {
   const halte = halteDerLinie(stufe)
   // Eskwelahan-Halte liegen zwischen zwei Orten und übernehmen Zone und Küste vom Ort davor
   let vorher: OrtDaten = { zone: 'vorort', kueste: false, saat: 0 }
@@ -123,17 +133,18 @@ export function halteMitSzene(stufe: number, aktuell = 0): HaltInfo[] {
       : (ORT_DATEN[ort] ?? { zone: 'vorort', kueste: false, saat: hash(ort) })
     if (!e.grammatik) vorher = daten
     const wuensche = ORTE[ort] ?? {}
+    const st = stand?.(e, i)
     return {
       einheit: e,
       ort,
       thema: einheitTitel(e),
       lektionen: e.grammatik ? 1 : e.lektionen.length,
-      geschafft: i < aktuell ? (e.grammatik ? 1 : e.lektionen.length) : 0,
+      geschafft: st ? st.geschafft : i < aktuell ? (e.grammatik ? 1 : e.lektionen.length) : 0,
       woerter: e.lektionen.reduce((n, l) => n + l.woerter.length, 0),
       nummer: i + 1,
       vonInsgesamt: halte.length,
       linie: linieVon(stufe).name,
-      zustand: i < aktuell ? 'fertig' : i === aktuell ? 'aktuell' : 'gesperrt',
+      zustand: st ? st.zustand : i < aktuell ? 'fertig' : i === aktuell ? 'aktuell' : 'gesperrt',
       szene: {
         ...wuensche,
         zone: daten.zone,

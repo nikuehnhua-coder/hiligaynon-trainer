@@ -1,6 +1,6 @@
 import { Schieber } from './Schalter'
 import { useEffect, useState } from 'react'
-import Pfad from './Pfad'
+import Strassenpfad from './Strassenpfad'
 import Lektion from './Lektion'
 import Lernsitzung from './Lernsitzung'
 import Einstufung from './Einstufung'
@@ -56,7 +56,7 @@ export default function App() {
   return (
     <div className="app mit-tabs" key={sprache}>
       {tab === 'pfad' && (
-        <Pfad
+        <Strassenpfad
           onLektion={(lektion) => setVollbild({ art: 'lektion', lektion })}
           onWiederholen={() => setVollbild({ art: 'wiederholen' })}
           onEinstufung={(stufe) => setVollbild({ art: 'einstufung', stufe })}

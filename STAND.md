@@ -1,0 +1,51 @@
+# Stand und nächste Schritte
+
+Stand: 2026-12-21. Regeln und Aufbau stehen in `CLAUDE.md`.
+
+## Straßen-Ansicht (`strasse-prototyp/`): aktuell in Arbeit
+Letzter Commit: `b43fd90` (Runde 4). Gebaut:
+- durchgehende Welt mit Parallax
+- Fahrt zum nächsten Halt mit Motorruckeln, drehenden Rädern und Abgas
+- Halte Jaro, Molo, Eskwelahan (Schule), Arevalo (Küste), Mambusao (Provinz-Test)
+- Zonen Stadt/Vorort/Provinz und Küste nach `orte.json`
+- Größenverhältnisse abgestimmt
+- Nachbargebäude wiederholen sich nie
+- Halt per Link wählbar (`?halt=Ortsname`)
+
+Wartet auf Nikolas' Rückmeldung zu Runde 4 (Standbilder Jaro, Arevalo, Mambusao). Offen bzw. angekündigt:
+- **Seine Rückmeldung zur Küsten-Einordnung**. Unsichere Fälle:
+  - Linie 1: Molo, La Paz, City Proper
+  - Linie 2: Miag-ao
+  - Linie 3: Bacolod, Talisay, Silay, Victorias, Bago, Himamaylan
+  - Linie 4: Panay, Pontevedra
+- **Animationen kommen später** (er hat das so gesagt): z. B. Leben auf der Straße, Wellen, Fahrt zwischen
+  weiter entfernten Halten.
+- **Fließender Übergang zwischen zwei Halten** verschiedener Zonen (Stadt wird zum Rand hin lockerer). Bisher
+  wechselt die Zone in der Mitte zwischen zwei Halten.
+- Wahrzeichen für alle übrigen Orte (bisher nur 5). Arevalo-Kirche und Mambusao-Bambushain sind frei gestaltet.
+- Mambusao ist nur ein Provinz-Test. Sobald Linie 2 gebaut wird, liefern San Joaquin, Buenavista und
+  Nueva Valencia echte Provinz-Halte.
+- Leistung beobachten: Ein Bild hat rund 10.000 SVG-Elemente. Vor dem Einbau in die App und vor mehr
+  Animation vereinfachen (z. B. Ebenen außerhalb des Bildes nicht zeichnen).
+- Danach: Übernahme in die App statt des vertikalen Pfads, nur mit seiner Freigabe.
+
+## Karte (`karte-prototyp/`): auf Eis seit 2026-12-18
+Letzter Stand: Commit `7ef7833`, Relief-Varianten A/B aus SRTM. Er hat keine Variante gewählt.
+Nur wieder aufnehmen, wenn er danach fragt.
+
+## Aufgeschoben (nur auf seinen Wunsch starten, jeweils erst Entwürfe zeigen)
+- **Startanimation beim Öffnen der App.** Drei Entwürfe hat er abgelehnt: Jeepney fährt ein,
+  Sonnenaufgang über der Bucht, Straße zeichnet sich in die Karte. Bei Bedarf neue Ideen vorschlagen,
+  am besten im Stil der Straßen-Ansicht.
+- **Lese-Station:** Texte und Dialoge aus *Hiligaynon Lessons*.
+- **Eigene Wörter hinzufügen:** z. B. unterwegs Gehörtes.
+- **Review-Modus für Muttersprachler:** per Link öffnen, Wort für Wort ✓ / ✗ / „wir sagen eher: ___“, Audio
+  aufnehmen, Ergebnis als Datei exportieren und wieder importieren.
+- **Testmodus „Hören“:** sobald mehr Audio existiert. Bisher gibt es etwa 50 Aufnahmen.
+- **Affix-Übersicht:** mag-, nag-, ga-, ma-, -on, -an, i- … mit Beispielen.
+
+## Inhalte
+- Stufe 5 (Linie 5, Soccsksargen) hat noch keine Wörter.
+- Grammatik: 20 Halte (g1–g20), verteilt auf Linie 1–3 und einer auf Linie 4. Weitere Halte entstehen aus *Hiligaynon Lessons*
+  (Verben und Fokus: mag-/nag-/ga-, -on/gin-, -an, i-, maka-, Imperativ), sofern noch nicht abgedeckt.
+- Pfad weiter ausbauen, soweit die Quellen reichen. Nichts erfinden.

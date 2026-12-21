@@ -1,57 +1,108 @@
 # Projekt: Hiligaynon-Vokabeltrainer
 
-## Worum es geht
-Eine persönliche Lern-App für Hiligaynon (Ilonggo), die ich (Nikolas) über die nächsten Monate nutzen will. Ich habe ein Jahr in Iloilo gelebt und möchte die Sprache wieder auffrischen und ausbauen. Ziel: das Hiligaynon lernen, das heute im Alltag in Iloilo/Bacolod wirklich gesprochen wird, nicht die Sprache aus alten Wörterbüchern.
-
-Nebenbei will ich ausprobieren, wie ein Projekt mit Claude Code abläuft. Ich muss den Code dahinter nicht verstehen.
+Persönliche Lern-App für Hiligaynon (Ilonggo), wie es heute im Alltag in Iloilo/Bacolod gesprochen wird.
+Nutzer: Nikolas (hat ein Jahr in Iloilo gelebt). Er will nebenbei ausprobieren, wie ein Projekt mit Claude Code
+läuft, und muss den Code nicht verstehen. Offene Aufgaben und nächste Schritte stehen in `STAND.md`.
 
 ## Arbeitsweise
-- Technische Entscheidungen (Architektur, Libraries, Struktur, Fehlerbehebung) triffst du komplett selbst. Frag mich nur, wenn es ohne meine Antwort wirklich nicht weitergeht (z. B. ein Account, ein Passwort, eine Datei, die nur ich habe).
-- Frag mich bei inhaltlichen Fragen und Vorlieben: welche Wörter rein sollen, Stufen und Themen, wie sich das Lernen und Testen anfühlen soll, Aussehen der App.
-- Keine technischen Erklärungen, außer ich frage danach. Am Ende einer Aufgabe reicht eine kurze Zusammenfassung, was jetzt funktioniert und wie ich es ausprobiere.
-- Nach jedem funktionierenden Zwischenstand einen Git-Commit machen.
-
-## Technik (so geplant, dass es lange hält)
-- Vite + React + TypeScript
-- PWA: auf dem iPhone-Homescreen installierbar, funktioniert offline
-- Lernfortschritt lokal im Browser in IndexedDB (über Dexie.js)
-- Wiederholungs-Algorithmus: FSRS (Library `ts-fsrs`), nicht selbst erfinden
-- Hosting: GitHub Pages (kostenlos)
-- Export/Import des Lernfortschritts als JSON-Datei (Backup, Gerätewechsel)
-- Vokabeldaten getrennt vom Code in `data/` (JSON). Neue Wörter hinzufügen darf nie Codeänderungen erfordern.
-
-## Datenmodell (pro Eintrag)
-```
-id, hil (Hiligaynon), en, de, wortart, wurzel, affixe,
-beispiel_hil, beispiel_en,
-thema (z. B. Essen, Markt, Familie, Zahlen, Gefühle, Wege, Zeit),
-stufe (1–5),
-nutzung: "alltag" | "formell" | "veraltet" | "ersetzt",
-stattdessen (falls "ersetzt": was Leute tatsächlich sagen, z. B. englisches Lehnwort),
-quellen [], vertrauen: "hoch" | "mittel" | "niedrig",
-muttersprachler_geprueft: true/false, audio (Dateipfad, optional), notizen
-```
-
-## Stufen
-1. Überleben (~150): Begrüßung, Zahlen, Essen bestellen, Markt, Wege
-2. Alltag (~350): Familie, Zeit, Wetter, Gefühle, häufige Verben mit Affixen
-3. Gespräche (~500+): Smalltalk, Arbeit, Pläne, Meinungen
-4.–5. Fortgeschritten: seltener, aber noch lebendiger Wortschatz
+- Technische Entscheidungen (Architektur, Libraries, Fehlerbehebung) triffst du selbst. Frag nur, wenn es ohne
+  ihn nicht weitergeht (Account, Passwort, Datei, die nur er hat).
+- Frag ihn bei Inhalten und Vorlieben: Wörter, Stufen, Themen, wie sich Lernen anfühlt, Aussehen.
+- Neue Funktionen oder Designs: erst Vorschläge/Entwürfe zeigen (bei zwei klar verschiedenen Wegen beide),
+  er wählt, dann bauen. Nicht direkt einbauen.
+- Keine technischen Erklärungen, außer er fragt. Am Ende kurz auf Deutsch: was jetzt geht, wie man es ausprobiert.
+- Nach jedem funktionierenden Zwischenstand committen (siehe Technik). Auf `main` pushen = live veröffentlichen.
+- Sichtbare Änderungen selbst im Browser prüfen (iPhone 390×844 zuerst, dann Desktop 1280×800), Screenshots
+  ansehen und korrigieren, bevor du sie ihm zeigst.
+- `karte-prototyp/`, `karte-vergleich/` und `strasse-vergleich/` nur lesen, wenn er ausdrücklich danach fragt.
 
 ## Wichtigste Regel: Datenqualität
-Hiligaynon hat wenig Trainingsdaten. Dein eigenes Wissen darüber ist unzuverlässig (Verwechslungsgefahr mit Cebuano und Tagalog).
-- Erfinde keine Wörter, Übersetzungen oder Beispielsätze aus dem Gedächtnis, ohne sie mit `vertrauen: "niedrig"` zu markieren.
-- Hauptquellen: Motus, *Hiligaynon Dictionary* (1971, Open Access) und Wiktionary. Kaufmann (1934) nur zum Gegenprüfen, niemals bohol.ph automatisch abgrasen.
-- Viele Wörter aus Wörterbüchern von 1934/1971 sind heute "deep" bzw. veraltet; im Alltag wird oft Englisch (oder Spanisch) mit Hiligaynon-Affixen benutzt (z. B. "mag-text", "ga-commute"). Das muss im Feld `nutzung`/`stattdessen` stehen.
-- Bevorzuge, was in modernen Texten vorkommt (Nachrichten, Social Media, Wiktionary ohne "archaic"-Markierung). Unsichere Fälle markieren, nicht entscheiden.
-- Die endgültige Prüfung macht ein Muttersprachler über den Review-Modus der App (siehe unten).
+Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalog).
+- Keine Wörter, Übersetzungen oder Sätze aus dem Gedächtnis erfinden; wenn doch nötig: `vertrauen: "niedrig"`.
+- Quellen: Motus *Hiligaynon Dictionary* (1971) und *Hiligaynon Lessons* (1971), beide Open Access
+  (CC BY-NC-SA 4.0), sowie Wiktionary. Kaufmann (1934) nur zum Gegenprüfen. bohol.ph nie automatisch abgrasen.
+  Details: `data/QUELLEN.md`.
+- Wörterbuchwörter von 1934/1971 sind oft veraltet; im Alltag oft Englisch/Spanisch mit Affixen ("mag-text").
+  Das gehört in `nutzung`/`stattdessen`. Unsichere Fälle markieren, nicht entscheiden.
+- Endgültige Prüfung macht später ein Muttersprachler (Review-Modus, noch nicht gebaut).
+- Auch Schilder/Texte in Illustrationen: keine erfundenen Hiligaynon-Wörter; englisch/spanisch klingende Namen.
 
-## Funktionen (Ziel-Umfang)
-- Lernmodus mit FSRS: Karte zeigen → aufdecken → bewerten (nochmal/schwer/gut/leicht), beide Richtungen
-- Filter nach Stufe und Thema; Einstellung "nur Alltagswörter" (blendet veraltete aus)
-- Testmodus: Multiple Choice, Eintippen (tolerant bei Akzenten), Hören (sobald Audio existiert), Einstufungstest pro Stufe mit Ergebnis
-- Statistik: gelernte Wörter, Streak, Vorhersage fälliger Karten
-- Eigene Wörter in der App hinzufügen (z. B. etwas, das ich unterwegs gehört habe)
-- Review-Modus für Muttersprachler: über einen Link öffnen, Wort für Wort ✓ / ✗ / "wir sagen eher: ___" / Audio aufnehmen; Ergebnis als Datei exportieren, die ich wieder importiere
-- Affix-Übersicht (mag-, nag-, ga-, ma-, -on, -an, i- …) mit Beispielen
-- Audio-Wiedergabe, sobald Aufnahmen vorhanden sind (Browser-TTS gibt es für Hiligaynon nicht)
+## Technik
+- Vite + React 19 + TypeScript, PWA (offline, iPhone-Homescreen), Dexie (IndexedDB) + Dexie Cloud zum
+  Abgleich zwischen Geräten (Anmeldung per E-Mail), FSRS über `ts-fsrs`.
+- Hosting: GitHub Pages, Repo `nikuehnhua-coder/hiligaynon-trainer`, Deployment per GitHub Action bei Push auf
+  `main`. Live: https://nikuehnhua-coder.github.io/hiligaynon-trainer/
+- `gh` liegt unter `~/.local/bin/gh` (nicht im PATH).
+- Commits immer mit `git -c user.email=356904167+nikuehnhua-coder@users.noreply.github.com commit …`
+  (seine Gmail-Adresse nie in Commits oder externe Anfragen).
+- `dexie-cloud.json` / `dexie-cloud.key` sind geheim und gitignored: nie committen, nie ausgeben.
+  In geteilten Builds außerhalb der App (Artefakte) darf die Dexie-Cloud-URL nicht landen.
+- Dev-Server: `.claude/launch.json`, Name `app`, Port 5173. Build: `npm run build` (prüft vorher die Daten
+  mit `npm run check-data`).
+- Neue Dateien herunterladen (auch Geodaten) nur nach seinem OK mit Name, Quelle und Größe.
+- Der Browser-Bereich der Desktop-App kann keine Service Worker: Offline/PWA nur auf seinem iPhone prüfbar.
+
+## Aufbau der App (live)
+- Tabs: **Lernen** (Pfad), **Wörterbuch**, **Profil** (Statistik, Punkte/Tagesziel/Serie, Abgleich,
+  Sicherung als JSON-Export/-Import, Sprache Deutsch/Englisch).
+- **Vokabeldaten** in `data/*.json` (ca. 1170 Wörter, Stufen 1–4), automatisch geladen, nach Dateiname sortiert.
+  Neue Wörter dürfen nie Codeänderungen erfordern. Felder pro Eintrag:
+  `id, hil, en, de, wortart, wurzel, affixe, beispiel_hil, beispiel_en, thema, stufe (1–5),
+  nutzung ("alltag"|"formell"|"veraltet"|"ersetzt"), stattdessen, quellen[], vertrauen ("hoch"|"mittel"|"niedrig"),
+  muttersprachler_geprueft, audio (Pfad, optional), notizen`.
+- **Lernpfad** (`src/lernpfad.ts`): wird aus den Daten gebaut. Stufe → Thema → Einheit (= ein Halt) mit bis zu
+  4 Lektionen à höchstens 14 Wörtern; Themen wechseln sich ab.
+- **Linien/Route** (`src/route.ts`): jede Stufe ist eine Jeepney-Linie, jeder Halt trägt einen echten Ortsnamen.
+  1 Iloilo City, 2 Panay & Guimaras, 3 Negros Occidental (Fähre), 4 Capiz, 5 Soccsksargen (Flug).
+- **Grammatik-Halte** („Eskwelahan“, `data/grammatik/g*.json`, 20 Stück): Pflichthalte, der Jeepney kommt erst
+  nach Abschluss weiter. `nach_halt` = hinter dem n-ten Vokabelhalt der Linie. Erklärkarten kurz, aber nicht
+  künstlich verknappt; alle Beispiel- und Übungssätze aus *Hiligaynon Lessons* (Schreibweise modernisiert).
+- **Lektionen**: Abfrage-Art Aufdecken / Auswahl / Tippen und Richtung sind umschaltbar. Diese Schalter dürfen
+  nie wegfallen. Tippen ist tolerant (Akzente, e/i, o/u). Falsche Antworten kommen am Ende noch einmal.
+- **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
+- **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
+- Der aktuelle Pfad ist eine vertikale Jeepney-Route mit Wahrzeichen und Themen-Icons (`Pfad.tsx`,
+  `Landschaft.tsx`, `ThemenIcons.tsx`).
+
+## Prototypen (nicht live, getrennt von `src/`)
+- **Straßen-Ansicht** `strasse-prototyp/` (aktuell in Arbeit): Lernpfad als 2D-Seitenansicht wie bei Super
+  Mario. Aufruf: http://localhost:5173/strasse-prototyp/?halt=Jaro (jeder Ortsname geht). Lektionen, Lernlogik
+  und den bestehenden Pfad dabei nicht anfassen; erst nach seiner Freigabe in die App übernehmen.
+- **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
+  Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
+  Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von
+  „matt“).
+
+## Straßen-Ansicht: Entscheidungen
+- Layout Variante A: Szene oben als Bühne, Lektionsinfo darunter. Gerader Übergang zum Infobereich, keine Welle.
+- Ebenen mit Parallax: Himmel → Berge → Hinterland → blasse zweite Häuserreihe → vordere Häuserzeile mit
+  Wahrzeichen → Straße mit Jeepney, Haltestellen, Strommasten → unterer Rand → dunkle Pflanzen vorn.
+- Nachbarhalte an den Bildrändern angeschnitten; gesperrte grau. Startschild nur am Linienanfang.
+- **Jeepney bewusst so groß**: Hauptfigur, steht im Mittelpunkt. Alles andere untereinander stimmig (Haus <
+  Kirche/Mall; Menschen, Tricycles, Bäume, Masten, Schilder passend). Das **Wahrzeichen ist klar das größte
+  und wichtigste Gebäude** der Szene.
+- **Küste nur an echten Küstenorten** (Strand, Meer, Bangka). Sonst unten Straßenrand: Rinne, Bürgersteig,
+  Bordstein, Gras, Zaun/Mäuerchen, Verkehrsschilder. Zone, Küste und fester Zufallswert pro Ort stehen in
+  `strasse-prototyp/orte.json` (nach echter Geografie; unsichere Fälle haben ein Feld `unsicher`).
+- Zonen: **Stadt** dicht, mehrstöckig; **Vorort** 1–2 Stockwerke, Gärten, Lücken; **Provinz** viele Lücken,
+  Nipa-/Bahay-Kubo-Hütten, Bambus, Reisfelder, Carabao, kleine Kapelle, vereinzelt Sari-Sari-Stores.
+- Bebauung aus einem Baukasten (`gebaeude.tsx`, `strassenzug.ts`): pro Halt aus Zone + Küste + Wahrzeichen +
+  festem Zufallswert. Jeder Halt sieht anders aus, aber jedes Mal gleich. **Benachbarte Gebäude wiederholen
+  sich nie.** Wünsche pro Ort (bestimmte Läden neben dem Wahrzeichen) in `szenen.ts`.
+- Typische Gebäude und Details: Sari-Sari, Carinderia, Panaderia, Botika, Pfandhaus, Bank, Shophouses,
+  Bahay na Bato, Schule, Kapelle, Mall; Tricycles mit Wartehäuschen, Basketballkorb, Wäsche, Fiesta-Wimpel,
+  Kabelsalat an Masten, Hunde, Essensstand, Leute auf Bänken.
+- **Keine echten Marken oder Logos** (keine echte Mall, keine Fast-Food-Kette); erfundene, typisch klingende Namen.
+- Stil nach seinen Referenzbildern: flach, Kurzgesagt-artig, hohe Detaildichte und viele Objekte, weiche
+  Formen, matte App-Farben. Wahrzeichen dürfen frei gestaltet sein (ihm sagen, wenn kein echtes Vorbild).
+- Wahrzeichen in `wahrzeichen.tsx` (bisher Jaro, Molo, Eskwelahan/Schule, Arevalo, Mambusao). Neue Orte kommen
+  als Daten dazu (Eintrag in `orte.json`, Bild in `wahrzeichen.tsx`, optional Wünsche in `szenen.ts`).
+
+## Design-Vorlieben (gelten für die ganze App)
+- Eigenes Design, kein Duolingo-Klon; lieber größere Lektionen (~14 Wörter) als viele winzige.
+- Grundfarbe dunkles Türkis (#0f5257 / #1b7a7f). Akzente matt: Weinrot #9b2f3a, Blau #3b5b8c, Ocker #dfae3d.
+  Keine grellen Flaggenfarben, keine gemusterten Hintergründe, keine bunten Streifen auf UI-Leisten.
+- Lebendigkeit durch Illustrationen und sanfte Animationen im Stil des Jeepneys (flach, matt, mintfarbene
+  Fenster, dunkle Zierleisten, gelb-weinrote Streifen, leichte 2.5D-Tiefe), nicht durch bunte UI.
+- Keine Emojis in der Oberfläche; eigene Symbole.
+- „Bewegung reduzieren“ des Systems wird überall beachtet.

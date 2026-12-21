@@ -453,7 +453,7 @@ export function detailsVerteilen(zeile: Platz[], halte: number[], saat: number) 
     const plan = p.bau.plan
     const d = Math.min(...halte.map((h) => Math.abs(h - p.x)))
     const stufe = d < 240 ? 2 : d < 420 ? 1 : 0
-    const reich =
+    const reich: boolean =
       stufe === 2 ? !vorherReich || r() < 0.35 : stufe === 1 ? !vorherReich && r() < 0.5 : !vorherReich && r() < 0.15
     if (!reich) {
       plan.klima = false

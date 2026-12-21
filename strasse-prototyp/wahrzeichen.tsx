@@ -6,6 +6,7 @@ import { Block, Bogen, Carabao, F, Kreuz, NipaHuette, Person, Schatten, Streifen
 import { WAHRZEICHEN_LINIE1 } from './wz-linie1'
 import { WAHRZEICHEN_LINIE2 } from './wz-linie2'
 import { WAHRZEICHEN_LINIE3 } from './wz-linie3'
+import { WAHRZEICHEN_LINIE4 } from './wz-linie4'
 
 export interface WahrzeichenBild {
   name: string
@@ -346,4 +347,5 @@ export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
   ...WAHRZEICHEN_LINIE1,
   ...WAHRZEICHEN_LINIE2,
   ...WAHRZEICHEN_LINIE3,
+  ...WAHRZEICHEN_LINIE4,
 }

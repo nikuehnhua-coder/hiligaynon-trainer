@@ -20,7 +20,7 @@ const seitenkopf: Plugin = {
   transformIndexHtml: (html) =>
     html.replace(
       /<title>.*<\/title>/,
-      '<title>Straßen-Ansicht Testversion</title>\n    <meta name="claude:search" content="Testversion eines Lernpfads als flache Seitenansicht: ein Jeepney fährt eine Straße mit Häusern, Läden und einem Wahrzeichen entlang. Man kann zwischen drei Halten wechseln und die Fahrt zum nächsten Halt auslösen. Illustration im flachen Stil mit satten, gedeckten Farben." />',
+      '<title>Straßen-Ansicht Testversion</title>\n    <meta name="claude:search" content="Testversion eines Lernpfads als flache Seitenansicht: ein Jeepney fährt eine Straße mit Häusern, Läden und einem Wahrzeichen entlang. Man wählt einen der Halte auf vier Linien und löst die Fahrt zum nächsten Halt aus. Illustration im flachen Stil mit satten, gedeckten Farben." />',
     ),
 }
 

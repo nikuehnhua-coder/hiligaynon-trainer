@@ -1,6 +1,7 @@
 // Prototyp: Lernpfad als Seitenansicht. Oben die Szene als Bühne, darunter die Lektionsinfos.
 // Zum Ausprobieren der Fahrt gibt es Test-Knöpfe, die eine geschaffte Lektion vortäuschen.
 import { useMemo, useState } from 'react'
+import { linieVon } from '../src/route'
 import { Szene } from './Szene'
 import { halteMitSzene, type HaltInfo } from './szenen'
 import { WAHRZEICHEN } from './wahrzeichen'
@@ -19,7 +20,14 @@ function zielFuer(name: string): Ziel {
   }
   return { stufe: 1, index: 0, ort: 'Jaro' }
 }
-const TESTHALTE = ['Jaro', 'Arevalo', 'Mambusao']
+/** Alle Orte mit Halt, nach Linien, für die Auswahl unten. */
+const AUSWAHL = [1, 2, 3, 4, 5]
+  .map((stufe) => ({
+    stufe,
+    name: linieVon(stufe).name,
+    orte: [...new Set(halteMitSzene(stufe).map((h) => h.ort))].filter((o) => o !== 'Eskwelahan'),
+  }))
+  .filter((l) => l.orte.length > 0)
 
 /** Welcher Halt gezeigt wird, steht im Link (?halt=Arevalo) oder wird unten per Knopf gewechselt. */
 export function StrassenAnsicht() {
@@ -103,11 +111,21 @@ function Strecke({ ziel: ZIEL, wechseln }: { ziel: Ziel; wechseln: (ort: string)
             Test: zurück nach {halte[ZIEL.index].ort}
           </button>
         )}
-        {TESTHALTE.filter((o) => o !== ZIEL.ort).map((o) => (
-          <button key={o} className="test-link" onClick={() => wechseln(o)}>
-            Zu {o}
-          </button>
-        ))}
+        <label className="test-auswahl">
+          <span>Halt:</span>
+          <select value={ZIEL.ort} onChange={(e) => wechseln(e.target.value)}>
+            {AUSWAHL.map((l) => (
+              <optgroup key={l.stufe} label={`Linie ${l.stufe} · ${l.name}`}>
+                {l.orte.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+            <option value="Eskwelahan">Eskwelahan (Schule)</option>
+          </select>
+        </label>
       </div>
       <TabLeiste />
     </div>

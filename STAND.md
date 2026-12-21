@@ -18,7 +18,8 @@ Tuckern. Vorher/Nachher in `strasse-vergleich/runde5-*` (Übersicht: `runde5.htm
 Er hat Palette B (gedeckt satt) gewählt; sie ist jetzt die einzige. Testversion mit Jaro, Arevalo,
 Mambusao als privater Claude-Link: https://claude.ai/artifact/BaRTRKgUru639GAvZ188UL
 (bauen mit `ZIEL=<ordner> npx vite build --config strasse-prototyp/testversion/vite.config.ts`; ohne
-Datenbank und Abgleich). **Wartet auf sein Feedback zur Testversion.**
+Datenbank und Abgleich). 2026-12-21: alle 36 fehlenden Wahrzeichen der Linien 1–4 gebaut (nach den alten
+Motiven), Testversion mit Halt-Auswahl für alle Orte aktualisiert. **Wartet auf sein Feedback.**
 
 Offen bzw. angekündigt:
 - **Seine Rückmeldung zur Küsten-Einordnung**. Unsichere Fälle:

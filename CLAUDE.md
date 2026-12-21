@@ -108,8 +108,11 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   an einer Fassade); Schrift unter ~6 Einheiten wird zum Symbol; wenige Masten, zwei Leitungen, eine
   Wimpelkette pro Fiesta-Halt; Haltestellenschild nie vor Wahrzeichen oder Mall.
 - Jeepney `JEEP_GROESSE = 0.85`; Tuckern dezent und gleichmäßig (zeitbasiert, keine Sprünge).
-- Wahrzeichen in `wahrzeichen.tsx` (bisher Jaro, Molo, Eskwelahan/Schule, Arevalo, Mambusao). Neue Orte kommen
-  als Daten dazu (Eintrag in `orte.json`, Bild in `wahrzeichen.tsx`, optional Wünsche in `szenen.ts`).
+- Wahrzeichen: alle Orte der Linien 1–4 haben eins (2026-12-21). Register in `wahrzeichen.tsx`, Bilder in
+  `wz-linie1.tsx` … `wz-linie4.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Wasser, Container) in `wz-teile.tsx`.
+  Motive nach den alten Wahrzeichen im Lernpfad (`src/Landschaft.tsx`). Hohe Teile rechts von x ≈ -100, damit
+  das Haltestellenschild nichts verdeckt. Sipalay hat Abendhimmel (`ABENDHALTE` in `Szene.tsx`).
+  Neuer Ort: Eintrag in `orte.json`, Bild in einer `wz-linie*.tsx`, optional Wünsche in `szenen.ts`.
 
 ## Design-Vorlieben (gelten für die ganze App)
 - Eigenes Design, kein Duolingo-Klon; lieber größere Lektionen (~14 Wörter) als viele winzige.

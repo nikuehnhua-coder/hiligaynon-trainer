@@ -337,3 +337,23 @@
 .test-knoepfe .test-link {
   text-decoration: none;
 }
+
+.test-auswahl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px dashed #c9bfa9;
+  border-radius: 10px;
+  padding: 3px 4px 3px 10px;
+  font-size: 0.8rem;
+  color: var(--leise);
+}
+
+.test-auswahl select {
+  font: inherit;
+  font-size: 16px; /* verhindert das Hineinzoomen auf dem iPhone */
+  color: var(--text, #173f45);
+  background: none;
+  border: none;
+  padding: 4px 2px;
+}

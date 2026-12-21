@@ -20,8 +20,9 @@ Wartet auf Nikolas' Rückmeldung zu Runde 4 (Standbilder Jaro, Arevalo, Mambusao
   - Linie 4: Panay, Pontevedra
 - **Animationen kommen später** (er hat das so gesagt): z. B. Leben auf der Straße, Wellen, Fahrt zwischen
   weiter entfernten Halten.
-- **Fließender Übergang zwischen zwei Halten** verschiedener Zonen (Stadt wird zum Rand hin lockerer). Bisher
-  wechselt die Zone in der Mitte zwischen zwei Halten.
+- ~~Fließender Übergang zwischen zwei Halten~~: erledigt 2026-12-21 (`zoneZwischen` in `strassenzug.ts`).
+  Häuserzeile und hintere Reihe mischen die Zonen jetzt allmählich. Der vordere Straßenrand (Bürgersteig
+  bzw. Graben) wechselt noch in der Mitte. Wartet auf seine Rückmeldung.
 - Wahrzeichen für alle übrigen Orte (bisher nur 5). Arevalo-Kirche und Mambusao-Bambushain sind frei gestaltet.
 - Mambusao ist nur ein Provinz-Test. Sobald Linie 2 gebaut wird, liefern San Joaquin, Buenavista und
   Nueva Valencia echte Provinz-Halte.

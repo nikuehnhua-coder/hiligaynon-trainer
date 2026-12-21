@@ -55,6 +55,7 @@ import {
   entdoppeln,
   fuelle,
   hinterreihe,
+  zoneZwischen,
   type Bau,
   type LueckenInhalt,
   type Platz,
@@ -363,15 +364,19 @@ function Hinterland({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
 
 const REIHE_HINTEN = -100
 
-function zoneBei(welt: Welt, halte: HaltInfo[], x: number): Zone {
-  const i = Math.max(0, Math.min(halte.length - 1, Math.round(x / welt.abstand)))
-  return halte[i].szene.zone
+/** Zone an einer Stelle der Strecke; zwischen zwei Halten fließend (w = Würfelwurf zum Mischen). */
+function zoneBei(welt: Welt, halte: HaltInfo[], x: number, w: number): Zone {
+  const p = x / welt.abstand
+  if (p <= 0) return halte[0].szene.zone
+  if (p >= halte.length - 1) return halte[halte.length - 1].szene.zone
+  const i = Math.floor(p)
+  return zoneZwischen(halte[i].szene.zone, halte[i + 1].szene.zone, p - i, w)
 }
 
 function Hinterhaeuser({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
   const f = FAKTOR.hinterhaeuser
   const { von, bis } = bereich(welt, f)
-  const reihe = hinterreihe(von, bis, (x) => zoneBei(welt, halte, x / f), 17)
+  const reihe = hinterreihe(von, bis, (x, w) => zoneBei(welt, halte, x / f, w), 17)
   return (
     <Ebene welt={welt} faktor={f} name="hinterhaeuser" anmelden={anmelden}>
       <rect x={von} y={HORIZONT} width={bis - von} height={GEHWEG - HORIZONT + 2} fill="#b7dba3" />

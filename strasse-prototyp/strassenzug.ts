@@ -37,6 +37,25 @@ function zufall(n: number) {
   return x - Math.floor(x)
 }
 
+/* ---------------- fließender Übergang zwischen zwei Zonen ---------------- */
+
+const DICHTE: Record<Zone, number> = { stadt: 0, vorort: 1, provinz: 2 }
+const NACH_DICHTE: Zone[] = ['stadt', 'vorort', 'provinz']
+
+/**
+ * Zone an der Stelle t zwischen zwei Halten (0 = linker Halt, 1 = rechter Halt). Nahe am Halt gilt
+ * dessen Zone, dazwischen gleitet die Bebauungsdichte (Stadt → Vorort → Provinz) langsam hinüber.
+ * w ist ein Würfelwurf (0–1): Am Übergang mischen sich die Zonen, statt an einer Linie umzuspringen.
+ */
+export function zoneZwischen(links: Zone, rechts: Zone, t: number, w: number): Zone {
+  if (links === rechts) return links
+  const u = Math.min(1, Math.max(0, (t - 0.12) / 0.76))
+  const s = u * u * (3 - 2 * u)
+  const d = DICHTE[links] + (DICHTE[rechts] - DICHTE[links]) * s
+  const unten = Math.floor(d)
+  return NACH_DICHTE[Math.min(2, w < d - unten ? unten + 1 : unten)]
+}
+
 function folge(saat: number) {
   let i = 0
   return () => zufall(saat * 977.3 + i++ * 7.31)
@@ -364,11 +383,15 @@ export function fuelle(
       }
     }
   }
-  const mitte = (von + bis) / 2
   let nachLuecke = false
   while (e - a > 0.5) {
     const rest = e - a
-    const zone = (a + 30 < mitte ? (links ?? rechts) : (rechts ?? links))?.zone ?? 'stadt'
+    // Zone an der Mitte des nächsten Hauses (ungefähr 30 weiter), zwischen zwei Halten fließend
+    const t = (a + 30 - von) / Math.max(1, bis - von)
+    const zone =
+      links && rechts
+        ? zoneZwischen(links.zone, rechts.zone, t, r())
+        : ((links ?? rechts)?.zone ?? 'stadt')
     let bau: Bau | null = rest < 30 ? null : zufaelligerBau(r, zone, namen, vergeben, nachLuecke)
     if (!bau) bau = { art: 'luecke', b: rest, inhalt: 'gasse', saat: Math.floor(r() * 1000) }
     else if (breite(bau) > rest || rest - breite(bau) < 30)
@@ -463,14 +486,14 @@ const DUNST = '#dcebe2'
 export function hinterreihe(
   von: number,
   bis: number,
-  zoneBei: (x: number) => Zone,
+  zoneBei: (x: number, w: number) => Zone,
   saat: number,
 ): HinterBau[] {
   const r = folge(saat)
   const reihe: HinterBau[] = []
   let x = von
   while (x < bis) {
-    const zone = zoneBei(x)
+    const zone = zoneBei(x, r())
     const baumAnteil = zone === 'stadt' ? 0.12 : zone === 'vorort' ? 0.45 : 0.8
     if (r() < baumAnteil) {
       const g = 12 + r() * 9

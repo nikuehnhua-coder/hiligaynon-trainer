@@ -151,7 +151,18 @@ function Ebene({
 
 /* ---------------- 1. Himmel ---------------- */
 
-function Himmel({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
+/** Halte mit Abendhimmel: dort färbt sich der Himmel warm, je näher die Kamera kommt. */
+const ABENDHALTE = new Set(['Sipalay'])
+
+function Himmel({
+  welt,
+  anmelden,
+  abendRef,
+}: {
+  welt: Welt
+  anmelden: Anmelden
+  abendRef: React.RefObject<SVGRectElement | null>
+}) {
   const { von, bis } = bereich(welt, FAKTOR.himmel)
   const wolken = []
   for (let r = 0; r < 4; r++) {
@@ -177,6 +188,12 @@ function Himmel({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
           <stop offset="0.25" stopColor="#fff2c8" stopOpacity="0.95" />
           <stop offset="1" stopColor="#fff2c8" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="abendrot" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#7d86b8" />
+          <stop offset="0.45" stopColor="#d99a8c" />
+          <stop offset="0.8" stopColor="#f2b77e" />
+          <stop offset="1" stopColor="#f8d49c" />
+        </linearGradient>
       </defs>
       <rect
         x={von}
@@ -198,6 +215,15 @@ function Himmel({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
         strokeWidth="14"
         opacity="0.45"
         strokeLinecap="round"
+      />
+      <rect
+        ref={abendRef}
+        x={von}
+        y={welt.oben - 10}
+        width={bis - von}
+        height={HORIZONT - welt.oben + 80}
+        fill="url(#abendrot)"
+        opacity="0"
       />
       {wolken
         .sort((a, b) => b.r - a.r)
@@ -1313,6 +1339,7 @@ export function Szene({
   // Kamera und Jeepney werden direkt am SVG gesetzt (kein Neuzeichnen pro Bild)
   const ebenen = useRef(new Map<SVGSVGElement, number>())
   const jeepRef = useRef<SVGGElement>(null)
+  const abendRef = useRef<SVGRectElement>(null)
   const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, faehrt: false })
   const anmelden: Anmelden = (el, faktor) => {
     if (el) ebenen.current.set(el, faktor)
@@ -1330,6 +1357,17 @@ export function Szene({
         'viewBox',
         `${kamera * f - welt.breite / 2} ${welt.oben} ${welt.breite} ${welt.unten - welt.oben}`,
       )
+    }
+    // Abendhimmel: weich ein- und ausblenden, je näher die Kamera einem Abendhalt ist
+    const abend = abendRef.current
+    if (abend) {
+      let a = 0
+      halte.forEach((h, i) => {
+        if (!ABENDHALTE.has(h.ort)) return
+        const u = Math.max(0, 1 - Math.abs(kamera - xHalt(welt, i)) / (welt.abstand * 0.75))
+        a = Math.max(a, u * u * (3 - 2 * u))
+      })
+      abend.setAttribute('opacity', (a * 0.8).toFixed(3))
     }
     const g = jeepRef.current
     if (g) {
@@ -1425,7 +1463,7 @@ export function Szene({
     <div className="szene" ref={ref}>
       {welt && (
         <>
-          <Himmel welt={welt} anmelden={anmelden} />
+          <Himmel welt={welt} anmelden={anmelden} abendRef={abendRef} />
           <Berge welt={welt} anmelden={anmelden} />
           <Hinterland welt={welt} anmelden={anmelden} />
           <Hinterhaeuser welt={welt} halte={halte} anmelden={anmelden} />

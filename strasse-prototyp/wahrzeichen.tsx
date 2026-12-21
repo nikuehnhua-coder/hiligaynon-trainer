@@ -5,6 +5,7 @@ import { Bambus, Schule } from './gebaeude'
 import { Block, Bogen, Carabao, F, Kreuz, NipaHuette, Person, Schatten, Streifen } from './figuren'
 import { WAHRZEICHEN_LINIE1 } from './wz-linie1'
 import { WAHRZEICHEN_LINIE2 } from './wz-linie2'
+import { WAHRZEICHEN_LINIE3 } from './wz-linie3'
 
 export interface WahrzeichenBild {
   name: string
@@ -344,4 +345,5 @@ export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
   Mambusao: { name: 'Bambushain', links: -120, rechts: 128, bild: <Bambushain /> },
   ...WAHRZEICHEN_LINIE1,
   ...WAHRZEICHEN_LINIE2,
+  ...WAHRZEICHEN_LINIE3,
 }

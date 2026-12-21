@@ -5,20 +5,38 @@ import { Szene } from './Szene'
 import { halteMitSzene, type HaltInfo } from './szenen'
 import { WAHRZEICHEN } from './wahrzeichen'
 
-// Welcher Halt gezeigt wird, steht im Link: ?halt=Arevalo (Standard: Jaro)
-function zielAusLink() {
-  const name = new URLSearchParams(location.search).get('halt') ?? 'Jaro'
+interface Ziel {
+  stufe: number
+  index: number
+  ort: string
+}
+
+/** Sucht einen Halt nach Ortsnamen auf allen Linien. */
+function zielFuer(name: string): Ziel {
   for (const stufe of [1, 2, 3, 4, 5]) {
     const index = halteMitSzene(stufe).findIndex((h) => h.ort.toLowerCase() === name.toLowerCase())
-    if (index >= 0) return { stufe, index }
+    if (index >= 0) return { stufe, index, ort: halteMitSzene(stufe)[index].ort }
   }
-  return { stufe: 1, index: 0 }
+  return { stufe: 1, index: 0, ort: 'Jaro' }
 }
-const ZIEL = zielAusLink()
-const STUFE = ZIEL.stufe
 const TESTHALTE = ['Jaro', 'Arevalo', 'Mambusao']
 
+/** Welcher Halt gezeigt wird, steht im Link (?halt=Arevalo) oder wird unten per Knopf gewechselt. */
 export function StrassenAnsicht() {
+  const [ziel, setZiel] = useState(() => zielFuer(new URLSearchParams(location.search).get('halt') ?? 'Jaro'))
+  const wechseln = (ort: string) => {
+    setZiel(zielFuer(ort))
+    try {
+      history.replaceState(null, '', `?halt=${encodeURIComponent(ort)}`)
+    } catch {
+      // in eingebetteten Seiten nicht erlaubt; der Wechsel klappt trotzdem
+    }
+  }
+  return <Strecke key={ziel.ort} ziel={ziel} wechseln={wechseln} />
+}
+
+function Strecke({ ziel: ZIEL, wechseln }: { ziel: Ziel; wechseln: (ort: string) => void }) {
+  const STUFE = ZIEL.stufe
   // position: wo der Jeepney steht bzw. hinfährt; angekommen: ob er dort schon steht
   const [position, setPosition] = useState(ZIEL.index)
   const [angekommen, setAngekommen] = useState(true)
@@ -53,7 +71,7 @@ export function StrassenAnsicht() {
         />
       </div>
       {angekommen ? (
-        <Info key={position} halt={halt} naechster={naechster} />
+        <Info key={position} halt={halt} naechster={naechster} stufe={STUFE} />
       ) : (
         <section className="halt-info unterwegs" key="unterwegs">
           <p className="halt-kicker">
@@ -85,10 +103,10 @@ export function StrassenAnsicht() {
             Test: zurück nach {halte[ZIEL.index].ort}
           </button>
         )}
-        {TESTHALTE.filter((o) => o !== halte[ZIEL.index].ort).map((o) => (
-          <a key={o} className="test-link" href={`?halt=${encodeURIComponent(o)}`}>
+        {TESTHALTE.filter((o) => o !== ZIEL.ort).map((o) => (
+          <button key={o} className="test-link" onClick={() => wechseln(o)}>
             Zu {o}
-          </a>
+          </button>
         ))}
       </div>
       <TabLeiste />
@@ -109,12 +127,12 @@ function Fortschritt({ halt }: { halt: HaltInfo }) {
   )
 }
 
-function Info({ halt, naechster }: { halt: HaltInfo; naechster?: HaltInfo }) {
+function Info({ halt, naechster, stufe }: { halt: HaltInfo; naechster?: HaltInfo; stufe: number }) {
   const w = WAHRZEICHEN[halt.ort]
   return (
     <section className="halt-info">
       <p className="halt-kicker">
-        Linie {STUFE} · {halt.linie} · Halt {halt.nummer} von {halt.vonInsgesamt}
+        Linie {stufe} · {halt.linie} · Halt {halt.nummer} von {halt.vonInsgesamt}
       </p>
       <h1 className="halt-titel">
         {halt.ort} <span>– {halt.thema}</span>

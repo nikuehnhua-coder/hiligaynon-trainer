@@ -455,8 +455,8 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
       />
       {inhalt === 'gasse' && (
         <g>
-          <rect x={-b / 2 + 1} y="-46" width={b - 2} height="46" fill="#b3a68f" />
-          <rect x={-b / 2 + 1} y="-46" width={b - 2} height="6" fill="#9c8f78" />
+          <rect x={-b / 2 + 1} y="-46" width={Math.max(0, b - 2)} height="46" fill="#b3a68f" />
+          <rect x={-b / 2 + 1} y="-46" width={Math.max(0, b - 2)} height="6" fill="#9c8f78" />
           {b > 12 && <Waesche x={-b / 2 + 2} y={-36} b={b - 4} saat={saat} />}
         </g>
       )}

@@ -15,7 +15,10 @@ Letzter Commit: `b43fd90` (Runde 4). Gebaut:
 Runde 5 (2026-12-21): Farbe und Klarheit. Feste Palette, Licht von rechts, Helligkeitsebenen, aufgeräumt
 (Symbole statt Mini-Schrift, weniger Kabel/Wimpel, Detailhierarchie), Jeepney 15 % kleiner und ruhiges
 Tuckern. Vorher/Nachher in `strasse-vergleich/runde5-*` (Übersicht: `runde5.html`).
-**Wartet auf seine Wahl: Palette A (satt) oder B (gedeckter, `?palette=b`).** Danach die andere entfernen.
+Er hat Palette B (gedeckt satt) gewählt; sie ist jetzt die einzige. Testversion mit Jaro, Arevalo,
+Mambusao als privater Claude-Link: https://claude.ai/artifact/BaRTRKgUru639GAvZ188UL
+(bauen mit `ZIEL=<ordner> npx vite build --config strasse-prototyp/testversion/vite.config.ts`; ohne
+Datenbank und Abgleich). **Wartet auf sein Feedback zur Testversion.**
 
 Offen bzw. angekündigt:
 - **Seine Rückmeldung zur Küsten-Einordnung**. Unsichere Fälle:

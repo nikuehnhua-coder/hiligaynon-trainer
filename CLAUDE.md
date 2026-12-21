@@ -98,7 +98,9 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Farben (Runde 5): satt statt pastell**, Ausnahme von „matt“ wie bei der Karte. Feste Palette in
   `farben.ts` (8 Familien je licht/grund/schatten, Schatten dunkler und gesättigter, nie grau); keine neuen
   Einzelfarben, sondern Palette nutzen. Wände bewusst im Wechsel warm/kühl/ruhig (`faerben`), Rot nur als
-  Akzent. Zweite, gedecktere Palette per `?palette=b` (er wählt noch).
+  Akzent. Er hat die gedeckt-satte Variante gewählt (näher an den App-Farben).
+- Testversion zum Ausprobieren: `strasse-prototyp/testversion/` baut die Ansicht ohne Datenbank und
+  Abgleich (Sync-Adresse darf nicht hinein; nach dem Bauen prüfen). Halt-Wechsel geht ohne Neuladen.
 - **Licht von oben rechts** (Sonne): rechte Seitenflächen und Flanken hell, links Schattenkante.
 - **Helligkeitsebenen**: Himmel/Berge hell und kühl, hintere Reihe dunstige Silhouette, vordere Zeile am
   sattesten, Straße ruhig, Vordergrund dunkler. Prüfen mit Graustufen-Screenshot.

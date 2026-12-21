@@ -2,8 +2,6 @@
 // licht (Seite zur Sonne, oben rechts), grund (Fläche) und schatten (abgewandte Seite, Unterkanten).
 // Schatten sind dunklere, gesättigtere Varianten desselben Tons, nie grau. Gerechnet wird in OKLCH,
 // damit die Stufen bei allen Familien gleich stark wirken.
-//
-// Zwei Richtungen zum Vergleichen: ?palette=b im Link schaltet auf die zweite Palette.
 
 type Lab = [number, number, number]
 
@@ -98,28 +96,18 @@ export interface Familie {
 
 const familie = (grund: string): Familie => ({ licht: licht(grund), grund, schatten: schatten(grund) })
 
-const VARIANTE =
-  typeof location !== 'undefined' && new URLSearchParams(location.search).get('palette') === 'b'
-    ? 'b'
-    : 'a'
-
-// A: satt und sonnig (nah an den Referenzbildern).
-// B: gedeckter und etwas dunkler, näher an den matten App-Farben (Türkis, Weinrot, Ocker, Blau).
-const GRUND_A = {
-  terra: '#d2643c',
-  ocker: '#e8a93a',
-  rot: '#c4404c',
-  petrol: '#1f8e8b',
-  blau: '#3f72b4',
-  gruen: '#58a848',
-  creme: '#f4e2b8',
-  holz: '#9c6239',
+// Grundtöne: gedeckt satt, nah an den matten App-Farben (Türkis, Weinrot, Ocker, Blau).
+// Er hat diese Richtung (früher „Palette B“) am 2026-12-21 gewählt.
+const GRUND = {
+  terra: '#ad644a',
+  ocker: '#c89f5e',
+  rot: '#9e484c',
+  petrol: '#3d7a78',
+  blau: '#436490',
+  gruen: '#5f9255',
+  creme: '#ecdfc2',
+  holz: '#805a40',
 }
-const GRUND = VARIANTE === 'a'
-  ? GRUND_A
-  : (Object.fromEntries(
-      Object.entries(GRUND_A).map(([k, f]) => [k, k === 'creme' ? ton(f, -0.01, 0.7) : ton(f, -0.05, 0.68)]),
-    ) as typeof GRUND_A)
 
 export const P = {
   terra: familie(GRUND.terra),

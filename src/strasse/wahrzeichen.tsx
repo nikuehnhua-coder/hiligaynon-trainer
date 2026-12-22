@@ -7,6 +7,7 @@ import { WAHRZEICHEN_LINIE1 } from './wz-linie1'
 import { WAHRZEICHEN_LINIE2 } from './wz-linie2'
 import { WAHRZEICHEN_LINIE3 } from './wz-linie3'
 import { WAHRZEICHEN_LINIE4 } from './wz-linie4'
+import { WAHRZEICHEN_LINIE5 } from './wz-linie5'
 import type { PatinaBereich } from './abnutzung'
 import { Nische, Pilaster, SpitzNische, Ziegel } from './wz-teile'
 import { licht, tief } from './farben'
@@ -407,4 +408,5 @@ export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
   ...WAHRZEICHEN_LINIE2,
   ...WAHRZEICHEN_LINIE3,
   ...WAHRZEICHEN_LINIE4,
+  ...WAHRZEICHEN_LINIE5,
 }

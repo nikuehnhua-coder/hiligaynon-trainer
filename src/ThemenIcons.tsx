@@ -462,6 +462,31 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M18 34v-6a2 2 0 0 1 4 0v6z" fill={F.trim} />
     </>
   ),
+  Musik: (
+    <>
+      {/* Gitarre, schräg gestellt */}
+      <g transform="rotate(38 20 20)">
+        <rect x="18" y="1" width="4" height="17" rx="0.8" fill={F.trim} />
+        <path d="M16.6 -2.4h6.8l-0.8 5h-5.2z" fill={F.holzS} />
+        <path d="M15.4 -1h1.6M15.4 1h1.6M23 -1h1.6M23 1h1.6" stroke={F.gelb} strokeWidth="1.2" />
+        <path
+          d="M20 14c4.4 0 6.4 2 6.4 5 0 2.2-1.2 2.8-1.2 4.4 0 1.8 3.4 3 3.4 7 0 4.4-3.6 6.6-8.6 6.6s-8.6-2.2-8.6-6.6c0-4 3.4-5.2 3.4-7 0-1.6-1.2-2.2-1.2-4.4 0-3 2-5 6.4-5z"
+          fill={F.ocker}
+        />
+        <path
+          d="M20 14c4.4 0 6.4 2 6.4 5 0 2.2-1.2 2.8-1.2 4.4 0 1.8 3.4 3 3.4 7 0 4.4-3.6 6.6-8.6 6.6 4-1.4 5-3.6 5-6.6 0-3.4-2.4-4.6-2.4-7 0-2 1-2.6 1-4.6 0-2.4-1-4-3.6-4.8z"
+          fill={F.ockerS}
+        />
+        <circle cx="20" cy="23.6" r="3.2" fill={F.trim} />
+        <rect x="16" y="30.4" width="8" height="1.8" rx="0.6" fill={F.dach} />
+        <path d="M19 2v29M21 2v29" stroke={F.wand} strokeWidth="0.6" />
+      </g>
+      {/* Noten */}
+      <path d="M6 14V6.5l6-1.4v7.4" stroke={F.teal} strokeWidth="1.6" fill="none" />
+      <circle cx="4.6" cy="14.2" r="2" fill={F.teal} />
+      <circle cx="10.6" cy="12.8" r="2" fill={F.teal} />
+    </>
+  ),
   Kultur: (
     <>
       {/* Parol – Sternlaterne */}

@@ -14,7 +14,7 @@ import {
   NetzBoje,
   Segelbangka,
 } from './boote'
-import { licht, mische, P, schatten } from './farben'
+import { licht, mische, P, schatten, tief } from './farben'
 import { Block, F, Fels, Grasbuesche, NipaHuette, Palme, Person, weich } from './figuren'
 import type { HaltInfo } from './szenen'
 import { Mangrove } from './wz-linie3'
@@ -23,6 +23,7 @@ const SAND = -22 // Oberkante des vorderen Streifens (wie in Szene.tsx)
 const KANTE = -7 // Oberkante der Kaimauer
 const WASSER = 8 // Wasserlinie am Kai
 const GISCHT = '#d9f1ec'
+const tiefesGruen = tief(P.gruen.grund)
 
 function zufall(n: number) {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
@@ -66,6 +67,21 @@ const schiff = (x: number, y: number, bild: ReactNode): Motiv => ({
 const ORTE: Record<string, Vorne> = {
   Lapuz: { tiefe: 54, motive: [schiff(6, 66, <Frachter />)] },
   'San Carlos': { tiefe: 54, motive: [schiff(6, 66, <Faehrschiff />)] },
+  Dumangas: { tiefe: 54, motive: [schiff(6, 66, <Faehrschiff />)] },
+  Concepcion: {
+    tiefe: 56,
+    motive: [
+      { x: 74, y: 62, bild: <Kegelinsel /> },
+      { x: -92, y: 54, bild: <Bangka farben={BANGKA_FARBEN[2]} plane fischer={false} /> },
+    ],
+  },
+  Carles: {
+    tiefe: 50,
+    motive: [
+      { x: 96, y: 54, bild: <Kalkinseln /> },
+      { x: -72, y: 50, bild: <Bangka farben={BANGKA_FARBEN[0]} plane fischer={false} /> },
+    ],
+  },
   Cadiz: {
     tiefe: 36,
     motive: [
@@ -254,6 +270,65 @@ function RocaEncantada() {
         fill="none"
         strokeLinecap="round"
       />
+    </g>
+  )
+}
+
+/** Concepcion: steile, grüne Kegelinsel vor der Küste (nach Pan de Azucar), mit kleinem Strand. */
+function Kegelinsel() {
+  const g = P.gruen.grund
+  return (
+    <g>
+      <ellipse cx="0" cy="3" rx="104" ry="8" fill="#0f5c70" opacity="0.32" />
+      <path d="M-92 2C-70 -8 -52 -20 -36 -44C-24 -64 -14 -88 2 -92C16 -88 22 -62 36 -44C52 -24 74 -10 94 2z" fill={g} />
+      <path d="M2 -92C16 -88 22 -62 36 -44C52 -24 74 -10 94 2H40C36 -30 20 -62 2 -92z" fill={P.gruen.licht} />
+      <path d="M2 -92C-14 -88 -24 -64 -36 -44C-52 -20 -70 -8 -92 2H-54C-34 -20 -14 -52 2 -92z" fill={schatten(g)} />
+      <path d="M-6 -70l8 12 -4 14M14 -62l4 14M-20 -40l8 10M34 -30l8 10" stroke={tiefesGruen} strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M-4 -80l6 10 5 -12 -5 -10z" fill="#b8a184" />
+      <path d="M-14 3C0 -8 60 -9 100 2C70 7 10 8 -14 3z" fill="#f3d692" />
+      <g transform="translate(34 -2)">
+        <NipaHuette b={26} />
+      </g>
+      <g transform="translate(62 -2)">
+        <Palme h={34} neig={5} />
+      </g>
+      <g transform="translate(8 -1)">
+        <Palme h={30} neig={-5} />
+      </g>
+      <path d="M-96 5q7 -4 14 0t14 0t14 0M-30 6q7 -4 14 0t14 0M60 6q7 -4 14 0t14 0" stroke={GISCHT} strokeWidth="2" fill="none" strokeLinecap="round" />
+    </g>
+  )
+}
+
+/** Carles: Kalkfelsen der Gigantes-Inseln, unten vom Wasser ausgewaschen, dazwischen ein Streifen Sand. */
+function Kalkinseln() {
+  const f = '#cdbf9f'
+  const fels = (x: number, k: number) => (
+    <g transform={`translate(${x} 0) scale(${k})`}>
+      <path d="M-34 -10L-30 -34L-14 -52L8 -56L28 -38L36 -12L26 -6L22 3H-22L-26 -6z" fill={f} />
+      <path d="M8 -56L28 -38L36 -12L26 -6L22 3H8L16 -24z" fill={licht(f)} />
+      <path d="M-34 -10L-30 -34L-14 -52L-16 -26L-22 3L-26 -6z" fill={schatten(f)} />
+      <path d="M-34 -10L-26 -6L-22 3H22L26 -6L36 -12L30 -3L24 4H-24L-30 -2z" fill={schatten(schatten(f))} opacity="0.8" />
+      <path d="M-4 -46l4 16 -6 10M14 -36l-2 14" stroke={schatten(f)} strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      {[-24, -8, 10, 24].map((dx, i) => (
+        <g key={dx}>
+          <circle cx={dx} cy={[-38, -53, -55, -41][i]} r={[8, 9, 9, 8][i]} fill={P.gruen.grund} />
+          <circle cx={dx + 3} cy={[-40, -55, -58, -43][i]} r="5" fill={P.gruen.licht} />
+        </g>
+      ))}
+    </g>
+  )
+  return (
+    <g>
+      <ellipse cx="8" cy="4" rx="116" ry="8" fill="#0f5c70" opacity="0.3" />
+      <path d="M-84 5C-50 -5 60 -6 110 3C70 9 -50 10 -84 5z" fill="#7fd6cb" opacity="0.7" />
+      <path d="M-30 4C-10 -5 40 -6 66 1C40 6 -6 7 -30 4z" fill="#f3d692" />
+      {fels(-44, 1.15)}
+      {fels(72, 0.86)}
+      <g transform="translate(14 0)">
+        <Person f={P.rot.licht} hose={P.ocker.licht} />
+      </g>
+      <path d="M-92 6q7 -4 14 0t14 0t14 0M40 7q7 -4 14 0t14 0t14 0" stroke={GISCHT} strokeWidth="2" fill="none" strokeLinecap="round" />
     </g>
   )
 }

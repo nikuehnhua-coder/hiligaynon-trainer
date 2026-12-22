@@ -23,6 +23,7 @@ import { motor } from './klang'
 import { Szene } from './strasse/Szene'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { WAHRZEICHEN } from './strasse/wahrzeichen'
+import Fahrplan, { useBreit } from './Fahrplan'
 import './strasse/strasse.css'
 
 const FENSTER = 5
@@ -31,11 +32,16 @@ export default function Strassenpfad({
   onLektion,
   onEinstufung,
   onGrammatik,
+  onWiederholen,
+  faellig,
 }: {
   onLektion: (l: Lektion) => void
   onEinstufung: (stufe: number) => void
   onGrammatik: (g: Grammatik) => void
+  onWiederholen: () => void
+  faellig: number
 }) {
+  const breit = useBreit()
   const daten = useLiveQuery(async () => {
     const karten = await db.karten.toArray()
     const gelernt = new Set(karten.map((k) => k.wortId))
@@ -228,95 +234,115 @@ export default function Strassenpfad({
         )}
       </div>
 
-      <nav className="linien-wahl" ref={linienRef} aria-label={tx('Linien', 'Routes')}>
-        {stufen.map((s) => {
-          const h = halteDerLinie(s)
-          const fertigAnteil = h.filter(erledigt).length
-          return (
-            <button
-              key={s}
-              className={`linien-chip ${s === stufe ? 'aktiv' : ''}`}
-              onClick={() => linieWechseln(s)}
-              aria-pressed={s === stufe}
-            >
-              <span className="linien-nummer">{s}</span>
-              <span className="linien-chip-text">
-                <strong>{linieVon(s).name}</strong>
-                <small>
-                  {fertigAnteil}/{h.length}
-                </small>
-              </span>
-            </button>
-          )
-        })}
-      </nav>
+      {breit ? (
+        <Fahrplan
+          linien={stufen.map((s) => {
+            const h = halteDerLinie(s)
+            return { stufe: s, fertig: h.filter(erledigt).length, halte: h.length }
+          })}
+          stufe={stufe}
+          halte={halte}
+          wahl={iWahl}
+          jeep={index(jeepId) >= 0 ? jeepBei : null}
+          zustand={zustand(einheit)}
+          unterwegsNach={fahrtHier ? halte[index(fahrtHier.nach)].ort : undefined}
+          stand={stand}
+          woerter={gelernt.size}
+          faellig={faellig}
+          onLinie={linieWechseln}
+          onHalt={haltWaehlen}
+          onOeffnen={() => setOffen(einheit)}
+          onEinstufung={einheiten.every(erledigt) ? undefined : () => onEinstufung(stufe)}
+          onWiederholen={onWiederholen}
+        />
+      ) : (
+        <>
+          <nav className="linien-wahl" ref={linienRef} aria-label={tx('Linien', 'Routes')}>
+            {stufen.map((s) => {
+              const h = halteDerLinie(s)
+              const fertigAnteil = h.filter(erledigt).length
+              return (
+                <button
+                  key={s}
+                  className={`linien-chip ${s === stufe ? 'aktiv' : ''}`}
+                  onClick={() => linieWechseln(s)}
+                  aria-pressed={s === stufe}
+                >
+                  <span className="linien-nummer">{s}</span>
+                  <span className="linien-chip-text">
+                    <strong>{linieVon(s).name}</strong>
+                    <small>
+                      {fertigAnteil}/{h.length}
+                    </small>
+                  </span>
+                </button>
+              )
+            })}
+          </nav>
 
-      <div className="pfad-raster">
-        {fahrtHier ? (
-          <section className="halt-info unterwegs" key="unterwegs">
-            <p className="halt-kicker">
-              {tx('Linie', 'Route')} {stufe} · {linie.name}
-            </p>
-            <h1 className="halt-titel">
-              {tx('Weiter nach', 'On to')} {halte[index(fahrtHier.nach)].ort}
-              <span className="punkte" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-            </h1>
-          </section>
-        ) : (
-          <HaltInfoBereich
-            key={`${stufe}-${iWahl}`}
-            halt={halt}
-            einheit={einheit}
-            zustand={zustand(einheit)}
-            stufe={stufe}
-            naechster={halte[iWahl + 1]}
-            zurueck={iWahl > 0 ? () => haltWaehlen(iWahl - 1) : undefined}
-            vor={iWahl < halte.length - 1 ? () => haltWaehlen(iWahl + 1) : undefined}
-            zumJeepney={iWahl !== jeepBei ? () => haltWaehlen(jeepBei) : undefined}
-            onOeffnen={() => setOffen(einheit)}
-          />
-        )}
+          <div className="pfad-raster">
+            {fahrtHier ? (
+              <section className="halt-info unterwegs" key="unterwegs">
+                <p className="halt-kicker">
+                  {tx('Linie', 'Route')} {stufe} · {linie.name}
+                </p>
+                <h1 className="halt-titel">
+                  {tx('Weiter nach', 'On to')} {halte[index(fahrtHier.nach)].ort}
+                  <span className="punkte" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </h1>
+              </section>
+            ) : (
+              <HaltInfoBereich
+                key={`${stufe}-${iWahl}`}
+                halt={halt}
+                einheit={einheit}
+                zustand={zustand(einheit)}
+                stufe={stufe}
+                naechster={halte[iWahl + 1]}
+                zurueck={iWahl > 0 ? () => haltWaehlen(iWahl - 1) : undefined}
+                vor={iWahl < halte.length - 1 ? () => haltWaehlen(iWahl + 1) : undefined}
+                zumJeepney={iWahl !== jeepBei ? () => haltWaehlen(jeepBei) : undefined}
+                onOeffnen={() => setOffen(einheit)}
+              />
+            )}
 
-        <div className="pfad-unten">
-          <section className="statusleiste">
-            <div className={`status ${stand.heuteAktiv ? 'an' : ''}`}>
-              <span className="status-wert serie">
-                <Flamme /> {stand.serie}
-              </span>
-              <span className="status-text">
-                {stand.serie === 1 ? tx('Tag Serie', 'day streak') : tx('Tage Serie', 'day streak')}
-              </span>
+            <div className="pfad-unten">
+              <section className="statusleiste">
+                <div className={`status ${stand.heuteAktiv ? 'an' : ''}`}>
+                  <span className="status-wert serie">
+                    <Flamme /> {stand.serie}
+                  </span>
+                  <span className="status-text">
+                    {stand.serie === 1 ? tx('Tag Serie', 'day streak') : tx('Tage Serie', 'day streak')}
+                  </span>
+                </div>
+                <div className="status">
+                  <Ring anteil={zielAnteil} />
+                  <span className="status-text">
+                    {Math.min(stand.xpHeute, stand.tagesziel)}/{stand.tagesziel} {tx('XP heute', 'XP today')}
+                  </span>
+                </div>
+                <div className="status">
+                  <span className="status-wert woerter">
+                    <Buch /> {gelernt.size}
+                  </span>
+                  <span className="status-text">{tx('Wörter', 'words')}</span>
+                </div>
+              </section>
+
+              {!einheiten.every(erledigt) && (
+                <button className="einstufung-knopf" onClick={() => onEinstufung(stufe)}>
+                  {tx('Schon bekannt? Einstufungstest', 'Know these already? Placement test')}
+                </button>
+              )}
             </div>
-            <div className="status">
-              <Ring anteil={zielAnteil} />
-              <span className="status-text">
-                {Math.min(stand.xpHeute, stand.tagesziel)}/{stand.tagesziel} {tx('XP heute', 'XP today')}
-              </span>
-            </div>
-            <div className="status">
-              <span className="status-wert woerter">
-                <Buch /> {gelernt.size}
-              </span>
-              <span className="status-text">{tx('Wörter', 'words')}</span>
-            </div>
-          </section>
-
-          <NaechsteHalte
-            halte={halte.slice(iWahl + 1, iWahl + 5)}
-            onWahl={(i) => haltWaehlen(iWahl + 1 + i)}
-          />
-
-          {!einheiten.every(erledigt) && (
-            <button className="einstufung-knopf" onClick={() => onEinstufung(stufe)}>
-              {tx('Schon bekannt? Einstufungstest', 'Know these already? Placement test')}
-            </button>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
 
       {offen?.grammatik && (
         <GrammatikBlatt
@@ -348,33 +374,6 @@ export default function Strassenpfad({
         />
       )}
     </main>
-  )
-}
-
-/** Nur am Desktop: die nächsten Halte der Linie als kurze Liste. */
-function NaechsteHalte({ halte, onWahl }: { halte: HaltInfo[]; onWahl: (i: number) => void }) {
-  if (!halte.length) return null
-  return (
-    <section className="naechste-halte">
-      <h2>{tx('Als Nächstes auf der Linie', 'Next on this route')}</h2>
-      <ol>
-        {halte.map((h, i) => (
-          <li key={h.einheit.id}>
-            <button className={h.zustand} onClick={() => onWahl(i)}>
-              <span className="nh-punkt" aria-hidden="true" />
-              <span className="nh-text">
-                <strong>{h.ort}</strong>
-                <small>
-                  {h.grammatik ? `${tx('Grammatik', 'Grammar')}: ` : ''}
-                  {h.thema}
-                </small>
-              </span>
-              <span className="nh-stand">{h.grammatik ? '' : `${h.geschafft}/${h.lektionen}`}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-    </section>
   )
 }
 
@@ -479,7 +478,7 @@ function HaltInfoBereich({
       {!naechster && !zumJeepney && (
         <p className="halt-danach">
           <span>
-            {stufe < 5
+            {stufe < Math.max(...pfad.map((e) => e.stufe))
               ? tx(
                   'Endstation dieser Linie – weiter geht es auf der nächsten.',
                   'End of this route – carry on with the next one.',

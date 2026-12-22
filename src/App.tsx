@@ -78,6 +78,8 @@ export default function App() {
           onLektion={(lektion) => setVollbild({ art: 'lektion', lektion })}
           onEinstufung={(stufe) => setVollbild({ art: 'einstufung', stufe })}
           onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik })}
+          onWiederholen={() => setVollbild({ art: 'lernen', set: null })}
+          faellig={faellig}
         />
       )}
       {tab === 'vokabeln' && (

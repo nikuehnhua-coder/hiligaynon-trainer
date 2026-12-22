@@ -18,8 +18,8 @@ await laufen('neu', 4181, ['iphone', 'd1280', 'd1920'], async ({ seite, bild, pr
   pruefe((await seite.textContent('.halt-titel')).includes('Molo'), 'Jeepney steht nicht in Molo')
   await seite.waitForTimeout(600)
   await bild('5-molo')
-  for (const n of [2, 3, 4]) {
-    await seite.click(`.linien-chip:nth-child(${n})`)
+  for (const n of [2, 3, 4, 5]) {
+    await seite.click(`.linien-chip:nth-child(${n}), .fp-linie:nth-child(${n})`)
     await seite.waitForTimeout(700)
     await bild(`6-linie${n}`)
   }

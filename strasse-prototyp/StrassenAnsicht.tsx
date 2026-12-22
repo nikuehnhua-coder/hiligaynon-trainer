@@ -14,14 +14,14 @@ interface Ziel {
 
 /** Sucht einen Halt nach Ortsnamen auf allen Linien. */
 function zielFuer(name: string): Ziel {
-  for (const stufe of [1, 2, 3, 4, 5]) {
+  for (const stufe of [1, 2, 3, 4, 5, 6]) {
     const index = halteMitSzene(stufe).findIndex((h) => h.ort.toLowerCase() === name.toLowerCase())
     if (index >= 0) return { stufe, index, ort: halteMitSzene(stufe)[index].ort }
   }
   return { stufe: 1, index: 0, ort: 'Jaro' }
 }
 /** Alle Orte mit Halt, nach Linien, für die Auswahl unten. */
-const AUSWAHL = [1, 2, 3, 4, 5]
+const AUSWAHL = [1, 2, 3, 4, 5, 6]
   .map((stufe) => ({
     stufe,
     name: linieVon(stufe).name,

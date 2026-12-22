@@ -3,11 +3,11 @@
 Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Nächster konkreter Schritt
-1. **Veröffentlichen** (Push auf `main`) nur mit seinem OK. Live ist bisher nur die Qualitätskontrolle (`a375a89`).
-2. Danach auf seinem iPhone prüfen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
+1. Alles bis `8f84c42` ist seit 2026-12-22 **live** (mit seinem OK). Weitere Pushes auf `main` nur mit neuem OK.
+2. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
 3. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
 
-## Fertig, lokal committet, noch nicht live
+## Fertig und live (2026-12-22)
 - **Neue Lektionen** mit drei Phasen, 8–10 Wörter, 1528 Sätze (482 aus den Lehrbüchern, 1046 selbst gebaut, „niedrig“).
 - **Tab Vokabeln** mit Sets und vier Übungsarten.
 - **Prüfmodus** für Muttersprachler samt Einarbeitung der Ergebnisse.

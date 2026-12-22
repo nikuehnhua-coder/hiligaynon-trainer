@@ -1,7 +1,6 @@
 // Wahrzeichen im neuen Stil: Jaro Cathedral mit freistehendem Glockenturm, Pfarrkirche von Arevalo mit Blumenständen,
 // Hafen von Lapuz. Fußpunkt y = 0, Mitte x = 0. Bauformen nach echten Merkmalen (Treppen zur Candelaria, Ziegelturm
 // in drei Geschossen), im Einzelnen frei gestaltet.
-import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import {
   Balken, Baluster, BLECH, bogenfeld, EISEN, Fahnen, Fl, GlasSchatten, HOLZ, INNEN, INNEN_W, Laibung, LAMPE, Li, re, reihe, SCHEIN, Spiegel,
@@ -691,13 +690,3 @@ export function LapuzHafen({ alt = true }: { alt?: boolean }) {
   )
 }
 
-export interface WahrzeichenNeu {
-  links: number
-  rechts: number
-  bild: ReactNode
-}
-export const WAHRZEICHEN_NEU: Record<string, WahrzeichenNeu> = {
-  Jaro: { links: -86, rechts: 168, bild: <JaroCathedral /> },
-  Arevalo: { links: -114, rechts: 126, bild: <ArevaloKirche /> },
-  Lapuz: { links: -160, rechts: 180, bild: <LapuzHafen /> },
-}

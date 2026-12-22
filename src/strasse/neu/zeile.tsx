@@ -16,7 +16,9 @@ import { CREME, KrBaluster, KrBlech, KrSchrift, KrTerrasse, KrVolute, KrWalm, Og
 import { EgBaeckerei, EgBlumen, EgBotika, EgEisenwaren, EgGarkueche, EgHandy, EgKleider, EgTor, EgWohnen, EgZu } from './laeden'
 import { Kaufhaus } from './kaufhaus'
 import { Anbau, Arkade, Blechbruecke, Brandwand, Eckfassade, Gasse, MauerMitTor, Naht, Vordach, type ArkadenFeld } from './verbindungen'
+import { Wiese } from './land'
 import { Banane, Baum, Busch, graeser, LAUB, Palme } from './natur'
+import { STUECKE, type Stueck, type StueckArt, type StueckName } from './stuecke'
 
 const EG = { eisenwaren: EgEisenwaren, botika: EgBotika, baeckerei: EgBaeckerei, garkueche: EgGarkueche, handy: EgHandy, kleider: EgKleider, blumen: EgBlumen, wohnen: EgWohnen, zu: EgZu, tor: EgTor }
 const OG = { balkone: OgBalkone, loggia: OgLoggia, erker: OgErker, band: OgBand, wohnen: OgWohnen, bogen: OgBogen }
@@ -24,7 +26,7 @@ const KR = { volute: KrVolute, baluster: KrBaluster, blech: KrBlech, terrasse: K
 /** So hoch ragt die Brüstung über die Wand: zählt für die Brandwand */
 const KRONE: Record<keyof typeof KR, number> = { volute: 10, baluster: 11, blech: 3, terrasse: 10, schrift: 15, walm: 3 }
 
-const WAENDE = {
+export const WAENDE = {
   creme: ton(P.creme.grund, 0, 0.9),
   sand: mische(P.creme.grund, P.ocker.licht, 0.55),
   gelb: ton(P.ocker.licht, 0.03, 0.95),
@@ -59,6 +61,7 @@ export type Teil =
   | HausPlan
   | { art: 'fest'; bild: 'artdeco' | 'beton' | 'bato' | 'kaufhaus'; b: number; h: number }
   | { art: 'gasse' | 'mauer' | 'anbau' | 'bruecke' | 'garten'; b: number; saat: number; name?: string }
+  | { art: 'land'; stueck: StueckName; b: number; saat: number }
   | { art: 'block'; verbund: 'arkade' | 'beton' | 'blech'; haeuser: HausPlan[]; bogen?: boolean; laeden?: ArkadenFeld['laden'][]; saat: number }
 
 /** Ein gesetztes Teil: x = Mitte */
@@ -68,6 +71,8 @@ export interface Gesetzt {
 }
 
 export const breiteVon = (t: Teil): number => (t.art === 'block' ? t.haeuser.reduce((n, h) => n + h.b, 0) : t.b)
+/** Ländliches Stück; ohne Breite in üblicher Größe */
+export const land = (stueck: StueckName, saat = 1, b: number = STUECKE[stueck].b): Teil => ({ art: 'land', stueck, b, saat })
 const wandhoehe = (h: HausPlan) => 40 + h.og.length * 34 + KRONE[h.kr]
 export const haus = (b: number, eg: HausPlan['eg'], og: HausPlan['og'], kr: HausPlan['kr'], w: WandName, a: HausPlan['a'], saat: number, rest: Partial<HausPlan> = {}): HausPlan => ({ art: 'haus', b, eg, og, kr, w, a, saat, ...rest })
 
@@ -164,7 +169,7 @@ function kanten(zeile: Gesetzt[]): Kante[] {
     const k = { l: x - b / 2, r: x + b / 2 }
     if (teil.art === 'haus') return [{ ...k, h: wandhoehe(teil), w: stufen(WAENDE[teil.w]), saat: teil.saat, haus: true }]
     if (teil.art === 'fest') return [{ ...k, h: teil.h, w: CREME, saat: Math.round(x), haus: teil.h > 0 }]
-    const h = { gasse: -1, mauer: 0, garten: 0, anbau: 38, bruecke: 50 }[teil.art]
+    const h = { gasse: -1, mauer: 0, garten: 0, anbau: 38, bruecke: 50, land: 0 }[teil.art]
     return [{ ...k, h, w: CREME, saat: teil.saat, haus: false }]
   })
 }
@@ -234,7 +239,8 @@ export function Zeile({ zeile, alt = true, ecken = {} }: { zeile: Gesetzt[]; alt
     const a = k[seite === 'links' ? 0 : k.length - 1]
     return <Eckfassade x={seite === 'links' ? a.l : a.r} seite={seite} h={40 + h.og.length * 34 + (h.kr === 'walm' || h.kr === 'blech' ? 0 : 8)} b={20} w={a.w} a={stufen(AKZENTE[h.a])} stock={h.og.length} saat={h.saat} alt={alt} />
   }
-  const luecke = (t: Teil) => t.art === 'gasse' || t.art === 'mauer' || t.art === 'garten'
+  const boden = (t: Teil) => t.art === 'land' && STUECKE[t.stueck].art !== 'haus' && STUECKE[t.stueck].art !== 'gross'
+  const luecke = (t: Teil) => t.art === 'gasse' || t.art === 'mauer' || t.art === 'garten' || boden(t)
   const zeichne = ({ x, teil: t }: Gesetzt, i: number) => {
     const nachbar = (v: -1 | 1) => {
       const j = k.findIndex((q) => q.l <= x && q.r >= x)
@@ -251,6 +257,7 @@ export function Zeile({ zeile, alt = true, ecken = {} }: { zeile: Gesetzt[]; alt
           : t.art === 'mauer' ? <MauerMitTor b={t.b} saat={t.saat} alt={alt} w={stufen(WAENDE[(['creme', 'sand', 'mint'] as const)[t.saat % 3]])} tor={stufen([P.petrol.grund, P.rot.grund, P.blau.grund][t.saat % 3])} />
           : t.art === 'anbau' ? <Anbau b={t.b} saat={t.saat} alt={alt} name={t.name} a={stufen([P.rot.grund, P.blau.grund, P.petrol.grund][t.saat % 3])} />
           : t.art === 'bruecke' ? <Blechbruecke b={t.b} saat={t.saat} alt={alt} />
+          : t.art === 'land' ? (STUECKE[t.stueck] as Stueck).bild(t.b, t.saat)
           : <Garten b={t.b} saat={t.saat} />}
       </g>
     )
@@ -259,9 +266,11 @@ export function Zeile({ zeile, alt = true, ecken = {} }: { zeile: Gesetzt[]; alt
     <g>
       {ecke('links')}
       {ecke('rechts')}
+      {/* Wiese unter frei stehenden Häusern, damit der Boden durchläuft */}
+      {zeile.map((g, i) => g.teil.art === 'land' && !boden(g.teil) && <Wiese key={i} x0={g.x - g.teil.b / 2 - 1} x1={g.x + g.teil.b / 2 + 1} h={31} saat={g.teil.saat + i} />)}
       <Waende k={k} alt={alt} />
       {zeile.map((g, i) => luecke(g.teil) && zeichne(g, i))}
-      {zeile.map((g, i) => (g.teil.art === 'haus' || g.teil.art === 'block' || g.teil.art === 'fest') && zeichne(g, i))}
+      {zeile.map((g, i) => (g.teil.art === 'haus' || g.teil.art === 'block' || g.teil.art === 'fest' || (g.teil.art === 'land' && !boden(g.teil))) && zeichne(g, i))}
       {/* Nähte nur zwischen zwei Hauswänden */}
       {k.map((a, i) => {
         const b = k[i + 1]
@@ -352,8 +361,54 @@ function zufallsHaus(b: number, saat: number, zone: Zone, laeden: Set<string>, d
 
 const alsHaus = (t?: Teil, ende: 'erstes' | 'letztes' = 'erstes') => (t?.art === 'haus' ? t : t?.art === 'block' ? t.haeuser[ende === 'erstes' ? 0 : t.haeuser.length - 1] : undefined)
 
+/* ---------------- Landstücke nach Region ---------------- */
+
+export type Region = 'panay' | 'guimaras' | 'negros' | 'capiz' | 'nord'
+type Vorrat = Record<StueckArt, StueckName[]>
+const VORRAT: Record<Region, Vorrat> = {
+  panay: {
+    haus: ['kuboA', 'holzB', 'kuboC', 'sari', 'kuboE', 'rohbau', 'kuboB', 'holzA', 'kuboF', 'holzC', 'kuboD', 'holzD'],
+    gross: ['kapelleB', 'muehle', 'halle', 'hall', 'gesund'],
+    feld: ['reisPflanzer', 'reisGruen', 'weide', 'reisReif', 'kanal', 'reisJung', 'gemuese', 'ziegen'],
+    baum: ['bambus', 'palmen', 'mango', 'bananen', 'runde'],
+    hof: ['waesche', 'plane', 'pumpe', 'haehne', 'stand', 'payag', 'hofhund'],
+  },
+  guimaras: {
+    haus: ['kuboD', 'holzC', 'kuboE', 'sari', 'kuboB', 'holzA', 'kuboF', 'rohbau'],
+    gross: ['kapelleR', 'gesund', 'hall', 'halle'],
+    feld: ['ziegen', 'gemuese', 'weide'],
+    baum: ['plantage', 'mango', 'palmen', 'runde', 'bananen'],
+    hof: ['mangostand', 'waesche', 'pumpe', 'hofhund', 'payag', 'haehne'],
+  },
+  negros: {
+    haus: ['holzB', 'kuboC', 'holzD', 'sari', 'kuboA', 'rohbau', 'holzC', 'kuboE'],
+    gross: ['hacienda', 'kapelleG', 'halle', 'hall', 'gesund'],
+    feld: ['rohr', 'weide', 'rohrErnte', 'reisGruen', 'ziegen'],
+    baum: ['mango', 'palmen', 'bananen', 'runde', 'bambus'],
+    hof: ['haehne', 'stand', 'waesche', 'pumpe', 'hofhund', 'payag'],
+  },
+  capiz: {
+    haus: ['fischerC', 'holzA', 'kuboF', 'sari', 'kuboB', 'holzC', 'kuboA', 'rohbau', 'holzD'],
+    gross: ['kapelleB', 'hall', 'halle', 'gesund', 'muehle'],
+    feld: ['teichHuette', 'reisJung', 'teich', 'reisReif', 'kanal', 'weide', 'reisPflanzer'],
+    baum: ['palmen', 'bambus', 'bananen', 'runde', 'mango'],
+    hof: ['netze', 'waesche', 'haehne', 'plane', 'pumpe', 'stand'],
+  },
+  nord: {
+    haus: ['holzD', 'kuboB', 'rohbau', 'kuboF', 'sari', 'holzA', 'kuboD', 'holzB', 'kuboC'],
+    gross: ['halle', 'kapelleG', 'gesund', 'hall', 'muehle'],
+    feld: ['reisReif', 'weide', 'reisJung', 'gemuese', 'reisPflanzer', 'kanal', 'ziegen'],
+    baum: ['palmen', 'runde', 'mango', 'bambus', 'bananen'],
+    hof: ['plane', 'hofhund', 'haehne', 'waesche', 'payag', 'pumpe'],
+  },
+}
+const AN_DER_KUESTE: Partial<Vorrat> = { haus: ['fischerA', 'fischerB', 'fischerC'], hof: ['fischgestell', 'netze', 'bootsbock'], baum: ['palmen'] }
+/** Reihenfolge der Arten: auf dem Land wechseln Häuser mit Feldern, im Vorort überwiegen Häuser */
+const FOLGE_LAND: StueckArt[] = ['haus', 'feld', 'baum', 'haus', 'hof', 'haus', 'feld', 'gross', 'baum', 'hof']
+const FOLGE_VORORT: (StueckArt | 'reihe')[] = ['reihe', 'baum', 'haus', 'reihe', 'hof', 'haus', 'reihe', 'gross']
+
 /** Füllt [von, bis] lückenlos: Wünsche von beiden Seiten, in der Mitte passende Häuser und ein Verbindungsstück. */
-export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number): Gesetzt[] {
+export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number, region: Region = 'panay', kueste = false): Gesetzt[] {
   const L: Teil[] = []
   const R: Teil[] = []
   let rest = bis - von
@@ -378,8 +433,31 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
   const laeden = new Set([...L, ...R].flatMap((t) => (t.art === 'haus' ? [t.eg] : t.art === 'block' ? t.haeuser.map((h) => h.eg) : [])).filter((e) => e !== 'wohnen' && e !== 'tor') as string[])
   const fuge = (b: number, z0: Zone): Teil => ({ art: b < 19 ? 'gasse' : b < 34 && z0 !== 'provinz' ? 'anbau' : z0 === 'stadt' ? 'mauer' : b < 60 ? (q % 2 ? 'mauer' : 'garten') : 'garten', b, saat: ++q })
   let x = von + L.reduce((n, t) => n + breiteVon(t), 0)
+  const vorhanden = new Set<string>([...L, ...R].flatMap((t) => (t.art === 'land' ? [t.stueck] : [])))
+  let nr = Math.floor(zufall(saat * 2.7) * 10)
+  const vorrat = (a: StueckArt): StueckName[] => { const l = VORRAT[region][a]; const k = kueste ? (AN_DER_KUESTE[a] ?? []) : []; const d = saat % l.length; return [...(k.length ? [...k.slice(saat % k.length), ...k.slice(0, saat % k.length)] : []), ...l.slice(d), ...l.slice(0, d)] }
+  /** nächstes ländliches Stück; dehnbare Stücke füllen einen kleinen Rest gleich mit auf */
+  const landstueck = (art: StueckArt): Teil | undefined => {
+    for (const a of [art, ...(['baum', 'hof', 'haus', 'feld'] as StueckArt[]).filter((q0) => q0 !== art)]) {
+      for (const n of vorrat(a)) {
+        const s0: Stueck = STUECKE[n]
+        if (vorhanden.has(n) || s0.b > rest + 0.01) continue
+        const uebrig = rest - s0.b
+        const dehnen = s0.max ? s0.max - s0.b : 4
+        if (uebrig > 0.5 && uebrig < 50 && uebrig > dehnen) continue
+        vorhanden.add(n)
+        return land(n, ++q, uebrig <= Math.max(dehnen, 4) ? rest : s0.b + (s0.max ? Math.min(dehnen, uebrig - 50) * zufall(q * 1.9) * 0.6 : 0))
+      }
+    }
+  }
   while (rest > 0.5) {
     const z0 = zone(x)
+    if (z0 !== 'stadt' && rest >= 46) {
+      const art = z0 === 'provinz' ? FOLGE_LAND[nr++ % 10] : FOLGE_VORORT[nr++ % 8]
+      const t = art === 'reihe' ? undefined : landstueck(art)
+      if (t) { mitte.push(t); rest -= breiteVon(t); x += breiteVon(t); continue }
+      if (z0 === 'provinz') { const b = Math.min(rest, 70); mitte.push(rest - b < 30 ? { art: 'garten', b: rest, saat: ++q } : { art: 'garten', b, saat: ++q }); rest -= rest - b < 30 ? rest : b; x += b; continue }
+    }
     if (rest < 54) {
       // sehr schmale Reste schlägt das Nachbarhaus zu
       const n = [L[L.length - 1], mitte[mitte.length - 1], R[R.length - 1]].reverse().find((t) => t?.art === 'haus') as HausPlan | undefined
@@ -391,7 +469,7 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
       break
     }
     const letzt = mitte[mitte.length - 1] ?? L[L.length - 1]
-    const luecke = z0 === 'stadt' ? 0.16 : z0 === 'vorort' ? 0.5 : 0.75
+    const luecke = z0 === 'stadt' ? 0.16 : 0
     if (letzt && (letzt.art === 'haus' || letzt.art === 'block' || letzt.art === 'fest') && rest > 110 && zufall(++q * 1.3) < luecke) {
       const b = z0 === 'stadt' ? [13, 24, 30, 40][Math.floor(zufall(q * 2.1) * 4)] : 36 + zufall(q * 2.1) * 34
       const t = fuge(b, z0)
@@ -414,68 +492,6 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
     a += b
     return { x: a - b / 2, teil }
   })
-}
-
-/* ---------------- Wünsche der Orte (vom Wahrzeichen aus nach außen) ---------------- */
-
-export const ORTE: Record<string, { links: Teil[]; rechts: Teil[] }> = {
-  Jaro: {
-    links: [
-      haus(58, 'botika', ['bogen'], 'baluster', 'mint', 'gruen', 12, { name: 'Botika San Roque' }),
-      { art: 'gasse', b: 14, saat: 3 },
-      { art: 'block', verbund: 'arkade', saat: 4, laeden: ['kaffee', 'stoff', 'uhren', 'durchgang', 'stoff', 'zu'], haeuser: [
-        haus(62, 'zu', ['balkone'], 'volute', 'gelb', 'ocker', 22, { text: '1928' }),
-        haus(74, 'zu', ['loggia', 'bogen'], 'baluster', 'rose', 'petrol', 31),
-        haus(54, 'zu', ['erker'], 'walm', 'creme', 'rot', 17),
-      ] },
-      KAUFHAUS,
-      haus(66, 'garkueche', ['wohnen', 'wohnen'], 'terrasse', 'blau', 'rot', 41, { name: 'Tita Belen Eatery' }),
-    ],
-    rechts: [
-      { art: 'block', verbund: 'beton', saat: 6, haeuser: [
-        haus(60, 'baeckerei', ['band'], 'schrift', 'sand', 'rot', 8, { name: 'Panaderia Rita', text: 'Rialto' }),
-        haus(52, 'handy', ['wohnen', 'band'], 'terrasse', 'petrol', 'ocker', 15, { name: 'Star Load' }),
-      ] },
-      { art: 'anbau', b: 25, saat: 6 },
-      ARTDECO,
-      { art: 'mauer', b: 44, saat: 9 },
-      BATO,
-    ],
-  },
-  Arevalo: {
-    links: [
-      { art: 'block', verbund: 'blech', saat: 3, haeuser: [
-        haus(56, 'blumen', [], 'walm', 'gelb', 'petrol', 7, { name: "Rosa's" }),
-        haus(60, 'blumen', ['erker'], 'blech', 'mint', 'rot', 21, { name: 'Lirio Flowers' }),
-      ] },
-      { art: 'mauer', b: 46, saat: 5 },
-      BATO,
-      { art: 'garten', b: 58, saat: 4 },
-    ],
-    rechts: [
-      haus(62, 'garkueche', ['loggia'], 'walm', 'creme', 'rot', 14, { name: 'Nanay Puring' }),
-      { art: 'bruecke', b: 44, saat: 8 },
-      BETON,
-      { art: 'garten', b: 62, saat: 7 },
-      haus(66, 'wohnen', ['wohnen'], 'blech', 'gruen', 'holz', 26),
-    ],
-  },
-  Lapuz: {
-    links: [
-      haus(64, 'eisenwaren', ['band'], 'terrasse', 'terra', 'blau', 10, { name: 'Mabuhay Hardware' }),
-      { art: 'anbau', b: 26, saat: 5 },
-      haus(70, 'zu', ['balkone', 'balkone'], 'volute', 'mint', 'petrol', 25, { name: 'Lucky Star', text: '1934' }),
-      haus(58, 'garkueche', ['wohnen'], 'blech', 'gelb', 'gruen', 19, { name: "Lolo Ben's" }),
-      { art: 'gasse', b: 13, saat: 6 },
-    ],
-    rechts: [
-      haus(60, 'kleider', ['wohnen', 'wohnen'], 'terrasse', 'blau', 'terra', 33, { name: 'Ukay-Ukay' }),
-      haus(56, 'tor', ['loggia'], 'blech', 'sand', 'rot', 28),
-      { art: 'anbau', b: 24, saat: 4 },
-      BETON,
-      ARTDECO,
-    ],
-  },
 }
 
 export { N, ROST }

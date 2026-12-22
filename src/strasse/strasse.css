@@ -873,6 +873,7 @@
   overflow: hidden;
 }
 
+/* Eine Ebene ist ein leerer Anker, der beim Fahren verschoben wird; darin liegen einzelne Abschnitte (.neu-zelle) */
 .neu-ebene {
   position: absolute;
   top: 0;
@@ -881,4 +882,153 @@
   max-width: none;
   pointer-events: none;
   will-change: transform;
+}
+
+.neu-zelle {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.neu-bild {
+  filter: var(--bild);
+}
+
+.neu-lichter {
+  mix-blend-mode: screen;
+}
+
+.neu-himmel {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.neu-hauch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.neu-szene-schild .halt-schild.klickbar {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Kleine Lebendigkeit: nur am aktuellen Halt und nur, wenn das Gerät Bewegung erlaubt */
+.neu-leben {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neu-lebt .weht {
+    animation: neu-weht 2.8s steps(4) infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+
+  .neu-lebt .weht-fahne {
+    animation: neu-fahne 2.4s steps(4) infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+  }
+
+  .neu-leben.quer {
+    animation: neu-quer var(--dauer) linear var(--warten) infinite;
+  }
+
+  .neu-leben .schritt-a,
+  .neu-leben .schritt-b {
+    animation: neu-schritt 0.72s steps(1) infinite;
+  }
+
+  .neu-leben .schritt-b {
+    animation-delay: -0.36s;
+  }
+
+  .neu-leben .fluegel {
+    animation: neu-fluegel 0.9s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 60%;
+  }
+
+  .neu-leben .welle {
+    animation: neu-welle 4.8s ease-in-out infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neu-leben {
+    display: none;
+  }
+}
+
+@keyframes neu-weht {
+  from { transform: skewX(-5deg); }
+  to { transform: skewX(6deg) scaleY(0.97); }
+}
+
+@keyframes neu-fahne {
+  from { transform: skewY(-3deg); }
+  to { transform: skewY(4deg) scaleX(0.94); }
+}
+
+@keyframes neu-quer {
+  from { transform: translate3d(var(--ab), 0, 0); }
+  to { transform: translate3d(var(--an), 0, 0); }
+}
+
+@keyframes neu-schritt {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes neu-fluegel {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.35); }
+}
+
+@keyframes neu-welle {
+  from { transform: translate3d(-5px, 0, 0); opacity: 0.2; }
+  to { transform: translate3d(6px, 1px, 0); opacity: 0.85; }
+}
+
+/* Kurzer Ladebildschirm: Jeepney-Umriss rollt über eine Linie, weicht weich der Szene */
+.neu-laden {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#8fd0e2, #ecefd6 70%, #cfd9b8);
+  transition: opacity 0.45s ease;
+  z-index: 2;
+}
+
+.neu-laden.weg {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.neu-laden svg {
+  width: min(46%, 190px);
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neu-laden .wippt {
+    animation: neu-wippen 0.5s ease-in-out infinite alternate;
+  }
+
+  .neu-laden .strich {
+    animation: neu-strich 0.7s linear infinite;
+  }
+}
+
+@keyframes neu-wippen {
+  to { transform: translateY(-1.6px); }
+}
+
+@keyframes neu-strich {
+  to { stroke-dashoffset: -36; }
 }

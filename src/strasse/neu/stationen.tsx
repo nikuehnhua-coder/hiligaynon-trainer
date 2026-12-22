@@ -1,0 +1,76 @@
+// Was jede Station ausmacht: Wahrzeichen, Platz davor, Nachbarn links und rechts, Ufer, Vordergrund, Fernblick.
+// Die Orte selbst (Reihenfolge, Zone, Küste) kommen aus dem Lernpfad und `orte.json`; hier steht nur das Bild.
+// Neuer Ort: Eintrag in einer der Listen `ort1.tsx` … `ort5.tsx`. Fehlt er, erscheint eine schlichte Kapelle.
+import type { ReactNode } from 'react'
+import type { HaltInfo } from '../szenen'
+import type { Zone } from '../strassenzug'
+import type { Horizont } from './hintergrund'
+import { fluss, kai, strand, type Motiv } from './motive'
+import { ORTE_1 } from './ort1'
+import { ORTE_2 } from './ort2'
+import { ORTE_3 } from './ort3'
+import { ORTE_4 } from './ort4'
+import { ORTE_5 } from './ort5'
+import { Kapelle } from './provinz'
+import { SCHULEN } from './schulen'
+import type { Platzart } from './strasse'
+import type { Ufer } from './ufer'
+import type { Vorn } from './vordergrund'
+import type { Region, Teil } from './zeile'
+
+/** Bild einer Station; alles außer `wz` ist freiwillig */
+export interface Ortsbild {
+  /** Wahrzeichen: Ausdehnung links/rechts der Mitte, Fußlinie y = 0 */
+  wz: { links: number; rechts: number; bild: ReactNode }
+  platz?: Platzart
+  /** Nachbarn vom Wahrzeichen aus nach außen */
+  links?: Teil[]
+  rechts?: Teil[]
+  /** so weit senkt sich die Kamera, damit vorn mehr Wasser zu sehen ist */
+  tiefe?: number
+  motiv?: Motiv
+  vorn?: Vorn[]
+  horizont?: Horizont
+  /** 0 = Stadt, 1 = Provinz; sonst nach Zone */
+  prov?: number
+  zebra?: boolean
+  wimpel?: boolean
+}
+export interface Station extends Ortsbild {
+  key: string
+  ort: string
+  zone: Zone
+  ufer: Ufer
+  saat: number
+  prov: number
+  region: Region
+  platz: Platzart
+}
+
+const REGION: Region[] = ['panay', 'panay', 'negros', 'capiz', 'nord']
+const GUIMARAS = ['Jordan', 'Buenavista', 'Nueva Valencia']
+const ORTE: Record<string, Ortsbild> = { ...ORTE_1, ...ORTE_2, ...ORTE_3, ...ORTE_4, ...ORTE_5 }
+const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }
+
+export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
+  let [schule, davor] = [0, '']
+  return halte.map((h, i) => {
+    if (!h.grammatik) davor = h.ort
+    const { zone, ufer, saat } = h.szene
+    const b = (h.grammatik ? SCHULEN[`${stufe}.${++schule}`] : ORTE[h.ort]) ?? LEER
+    const auto: Motiv | undefined = ufer === 'strand' ? strand(saat + i) : ufer === 'kai' ? kai(saat + i) : ufer === 'fluss' ? fluss(saat + i) : undefined
+    return {
+      ...b,
+      key: `${stufe}/${i}`,
+      ort: h.ort,
+      zone,
+      ufer,
+      saat: saat + i,
+      prov: b.prov ?? (zone === 'stadt' ? 0 : zone === 'vorort' ? 0.22 : 1),
+      region: GUIMARAS.includes(davor) ? 'guimaras' : (REGION[stufe - 1] ?? 'panay'),
+      platz: b.platz ?? (zone === 'provinz' ? 'wiese' : ufer === 'kai' ? 'hafen' : 'garten'),
+      tiefe: b.tiefe ?? (ufer === 'kai' ? 34 : ufer ? 20 : 0),
+      motiv: b.motiv ?? auto,
+    }
+  })
+}

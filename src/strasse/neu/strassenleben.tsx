@@ -1,0 +1,126 @@
+// Alles auf Gehweg und Straßenrand zwischen den Wahrzeichen: Masten, Bäume, Laternen, Leute, Fahrzeuge.
+// Masten und Bäume stehen vor den Häusern, nie in Lücken. Auf dem Land weniger Kabel, dafür Tiere und Räder.
+import type { ReactNode } from 'react'
+import { N, P } from '../farben'
+import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { Carabao, Huhn, Ziege } from './dorfleben'
+import type { Abschnitt } from './SzeneNeu'
+import { Baum, Hund, Mensch } from './natur'
+import type { Station } from './stationen'
+import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Tricycle, Wimpel, Zebra } from './strasse'
+import { breiteVon } from './zeile'
+
+/** Holzmast auf dem Land: schief, ein Querholz, eine Leitung */
+const Holzmast = ({ saat }: { saat: number }) => (
+  <g transform={`rotate(${z((zufall(saat) - 0.5) * 3)})`}>
+    <Fl d="M-1.8 0l0.5 -136h2.6l0.5 136z" f={HOLZ.schatten} />
+    <Fl d="M0.4 0v-136h0.9l0.5 136z" f={HOLZ.licht} />
+    <Fl d={re(-11, -130, 22, 2.2)} f={HOLZ.schatten} />
+    <Fl d={re(-11, -130, 22, 0.8)} f={HOLZ.kante} />
+    <Fl d={re(-9.6, -133.4, 2, 3.4) + re(7.6, -133.4, 2, 3.4)} f={N.glasS} />
+    <Li d="M-8 -128.6L-1 -121M8 -128.6L1 -121" f={HOLZ.schatten} b={0.9} />
+  </g>
+)
+/** Motorrad mit überdachtem Beiwagen (nur Rad und Fahrer) oder ohne */
+const Motorrad = ({ f = P.rot.grund }: { f?: string }) => {
+  const s = stufen(f)
+  return (
+    <g>
+      <Fl d="M-18 1h38l-5 2h-33z" f="#2c3a3a" o={0.25} />
+      {[-12, 12].map((x) => <g key={x}><circle cx={x} cy="-5.4" r="5.6" fill={N.dunkel} /><circle cx={x} cy="-5.4" r="2.8" fill={N.asphaltL} /></g>)}
+      <Fl d="M-14 -11l8 -2h8l5 -5l4 1l2 7l-7 3h-12z" f={s.grund} />
+      <Fl d="M-14 -11l8 -2l1 6l-3 1z" f={s.schatten} />
+      <Fl d="M-15 -14.6h15q1 2 -1 2.6h-13z" f={N.dunkel} />
+      <Li d="M7 -17l-2 -5l-4 -1M10 -16l2 10" f={EISEN.licht} b={1.4} rund />
+      <Fl d="M9 -18.4h3.6v3H9z" f={P.ocker.licht} />
+    </g>
+  )
+}
+/** Handkarren mit Kokosnüssen, Bündel, Kind mit Reifen … */
+const Kokoskarren = () => (
+  <g>
+    <Fl d="M-18 1h40l-5 2h-35z" f="#2c3a3a" o={0.25} />
+    <Fl d={reihe(9, (i) => { const [x, y] = [-10 + (i % 5) * 5 + (i > 4 ? 2.5 : 0), -15 - (i > 4 ? 4 : 0)]; return `M${x - 2.8} ${y}a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0z` }).join('')} f={P.gruen.grund} />
+    <Fl d={reihe(9, (i) => { const [x, y] = [-9.4 + (i % 5) * 5 + (i > 4 ? 2.5 : 0), -16 - (i > 4 ? 4 : 0)]; return `M${x - 1.2} ${y}a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0z` }).join('')} f={P.gruen.licht} />
+    <Fl d="M-15 -14h30v5h-30z" f={HOLZ.licht} /><Fl d="M-15 -14h30v1h-30zM-15 -10h30v1.2h-30z" f={HOLZ.schatten} />
+    <Li d="M14 -12l11 -5" f={HOLZ.schatten} b={1.5} />
+    <circle cx="0" cy="-5" r="5.4" fill={HOLZ.dunkel} /><circle cx="0" cy="-5" r="3.8" fill={HOLZ.licht} /><circle cx="0" cy="-5" r="1.4" fill={HOLZ.dunkel} />
+  </g>
+)
+
+type Ding = (k: number) => ReactNode
+const fahrbar = new Set(['tri', 'motor', 'carabao', 'kokos'])
+const DINGE: Record<string, Ding> = {
+  tri: (k) => <Tricycle saat={k} f={[P.blau.grund, P.gruen.schatten, P.terra.grund, P.petrol.grund, P.rot.grund][k % 5]} />,
+  frau: (k) => <Mensch hemd={[P.ocker.licht, P.rot.licht, P.petrol.licht][k % 3]} hose={P.blau.schatten} pose="geht" haar="lang" last="tasche" saat={k} />,
+  karren: (k) => <Karren f={[P.rot.grund, P.petrol.grund, P.blau.grund][k % 3]} />,
+  hundmann: (k) => <g><Hund liegt={k % 2 === 0} f={[P.ocker.grund, P.creme.schatten, P.holz.grund][k % 3]} /><g transform="translate(24 0)"><Mensch hemd={[P.petrol.licht, P.blau.licht, P.terra.licht][k % 3]} hose={P.holz.schatten} haar="kappe" saat={k} spiegel={k % 2 === 0} /></g></g>,
+  rad: (k) => <Fahrrad f={[P.rot.grund, P.blau.grund, P.gruen.grund][k % 3]} />,
+  schirm: (k) => <Mensch hemd={[P.rot.licht, P.blau.licht][k % 2]} hose={P.petrol.schatten} haar="zopf" last="schirm" pose="geht" saat={k} spiegel={k % 2 === 1} />,
+  bank: (k) => <g><Bank />{k % 2 === 0 && <Mensch x={4} y={2} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" saat={k} />}</g>,
+  tonne: (k) => <Tonne f={[P.gruen.grund, P.blau.grund][k % 2]} />,
+  kinder: (k) => <g><Mensch x={-8} g={0.72} hemd={P.rot.licht} hose={P.blau.schatten} pose="winkt" saat={k} /><Mensch x={8} g={0.66} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="geht" saat={k + 1} spiegel /><circle cx="0" cy="-2.4" r="2.4" fill={N.weiss} /></g>,
+  motor: (k) => <g><Motorrad f={[P.rot.grund, P.blau.grund, P.gruen.schatten][k % 3]} /></g>,
+  huehner: (k) => <g><Huhn f={k % 2 ? N.weiss : P.terra.grund} /><g transform="translate(20 2)"><Huhn hahn f={P.ocker.grund} spiegel /></g></g>,
+  ziege: (k) => <Ziege spiegel={k % 2 === 0} />,
+  carabao: (k) => <Carabao reiter={k % 2 === 0} spiegel={k % 3 === 0} />,
+  bauer: (k) => <g><Mensch hemd={P.ocker.licht} hose={P.holz.schatten} haar="hut" last="korb" pose="geht" saat={k} /><Li d="M5 -20l-4 20" f={BAMBUS.licht} b={1} /></g>,
+  kokos: () => <Kokoskarren />,
+}
+const STADT = ['tri', 'frau', 'karren', 'hundmann', 'rad', 'schirm', 'bank', 'tonne', 'kinder']
+const VORORT = ['frau', 'tri', 'huehner', 'rad', 'karren', 'kinder', 'motor', 'hundmann', 'schirm', 'kokos']
+const LAND = ['bauer', 'huehner', 'motor', 'ziege', 'kinder', 'carabao', 'frau', 'rad', 'kokos', 'tri']
+
+export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, schildDx }: { von: number; bis: number; stationen: Station[]; abschnitte: Abschnitt[]; abstand: number; p: (x: number) => number; schildDx: number }) {
+  const F = GEHWEG + 6
+  const schild = stationen.map((_, i) => i * abstand + schildDx)
+  const frei = (x: number, d: number) => schild.every((s) => Math.abs(s - x) > d + 40)
+  const sichtbar = (x: number, r = 90) => x > von - r && x < bis + r
+  return (
+    <g>
+      {stationen.map((o, i) => o.zebra !== false && o.prov < 0.5 && sichtbar(i * abstand + 128) && <Zebra key={i} x={i * abstand + 128} />)}
+      {abschnitte.map((t, k) => {
+        if (t.bis < von - 40 || t.von > bis + 40) return null
+        const l = t.bis - t.von
+        const stadt = (x: number) => p(x) < 0.5
+        const n = Math.max(1, Math.round(l / (stadt((t.von + t.bis) / 2) ? 230 : 300)))
+        // Masten stehen vor der Naht zwischen zwei Häusern, damit sie keine Schilder und Eingänge verdecken
+        const naehte = t.zeile.flatMap((g) => { const b = breiteVon(g.teil); return [g.x - b / 2, g.x + b / 2] }).filter((x) => x > t.von + 20 && x < t.bis - 20 && frei(x, 12))
+        const masten = naehte.length ? [...new Set(Array.from({ length: n }, (_, i) => t.von + (l * (i + 0.5)) / n).map((q) => naehte.reduce((a, b) => (Math.abs(b - q) < Math.abs(a - q) ? b : a), naehte[0])))] : []
+        // Straßenbäume vor Mauern und niedrigen Teilen
+        const baeume = t.zeile.filter((g) => (g.teil.art === 'mauer' || g.teil.art === 'bruecke') && stadt(g.x) && frei(g.x, 30) && masten.every((m) => Math.abs(m - g.x) > 26)).slice(0, 3)
+        const stellen = [0.13, 0.31, 0.46, 0.64, 0.83].map((q, i) => t.von + l * (q + (zufall(k * 3 + i) - 0.5) * 0.06)).filter((x) => x > t.von + 24 && x < t.bis - 24 && frei(x, 24) && masten.every((m) => Math.abs(m - x) > 24) && baeume.every((b) => Math.abs(b.x - x) > 24))
+        const saat = k * 7 + (stationen[Math.min(k, stationen.length - 1)].saat % 10)
+        return (
+          <g key={k}>
+            {baeume.map((g, i) => sichtbar(g.x) && <g key={i} transform={`translate(${g.x} ${F})`}><Baum h={104} b={70} saat={i * 3 + k + 2} scheibe frucht={(i + k) % 2 ? P.ocker.licht : undefined} /></g>)}
+            {masten.map((x, i) => sichtbar(x) && <g key={i} transform={`translate(${x} ${stadt(x) ? FAHRBAHN - 0.6 : GEHWEG + 3})`}>{stadt(x) ? <Mast saat={i + k} trafo={(i + k) % 2 === 0} /> : <Holzmast saat={i + k * 3} />}</g>)}
+            {masten.slice(1).map((x, i) => (stadt(x) && stadt(masten[i]) ? <Leitung key={i} x0={masten[i]} x1={x} y={FAHRBAHN - 0.6} h={150} /> : <Li key={i} d={`M${z(masten[i])} ${GEHWEG - 130}Q${z((x + masten[i]) / 2)} ${GEHWEG - 112} ${z(x)} ${GEHWEG - 130}`} f={EISEN.grund} b={0.6} />))}
+            {(stationen[k]?.wimpel || stationen[k - 1]?.wimpel) && masten.length > 1 && <Wimpel x0={masten[0]} x1={masten[1]} y={-168} tief={13} />}
+            {stellen.map((x, i) => {
+              const liste = p(x) > 0.6 ? LAND : p(x) > 0.1 ? VORORT : STADT
+              const name = liste[(saat + i * 3) % liste.length]
+              return sichtbar(x) && <g key={i} transform={`translate(${z(x)} ${fahrbar.has(name) ? FAHRBAHN + (stadt(x) ? 9 : 5) : F + 1})`}>{DINGE[name](saat + i)}</g>
+            })}
+          </g>
+        )
+      })}
+      {stationen.map((o, i) => {
+        const x = i * abstand
+        if (!sichtbar(x, 260)) return null
+        const s = o.saat
+        const land = o.prov > 0.5
+        const rechts = Math.min(116, o.wz.rechts - 8)
+        return (
+          <g key={i}>
+            {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
+            {!land && o.wz.links + 26 < -96 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
+            {!land && o.zebra !== false && s % 3 !== 1 && <g transform={`translate(${x + rechts} ${F})`}><Bank /></g>}
+            <Mensch x={x + rechts - 12} y={F + 2} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht][s % 4]} hose={P.petrol.schatten} haar={(['zopf', 'hut', 'lang'] as const)[s % 3]} last={(['schirm', 'korb', 'tasche'] as const)[(s + i) % 3]} saat={s} pose="geht" />
+            <Mensch x={x + rechts + 16} y={F + 2} hemd={[P.blau.licht, P.petrol.licht, P.terra.licht][s % 3]} hose={P.holz.schatten} haar={(['hut', 'kurz', 'kappe'] as const)[(s + i) % 3]} saat={s + 1} spiegel />
+          </g>
+        )
+      })}
+    </g>
+  )
+}

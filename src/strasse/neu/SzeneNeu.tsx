@@ -1,19 +1,26 @@
-// Testversion der Straßen-Ansicht im neuen Stil (Aufbau wie ../Szene.tsx). Jede Ebene ist ein fertiges Bild in ganzer
-// Länge und wird beim Fahren nur verschoben, nicht neu gezeichnet; Jeepney und Rauch haben eigene kleine Ebenen.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+// Straßen-Ansicht im neuen Stil. Jede Ebene besteht aus einzelnen Abschnitten (Zellen), die auf einem gemeinsamen Anker
+// liegen; beim Fahren wird nur der Anker verschoben. Gezeichnet sind immer nur die Zellen rund um den aktuellen Halt,
+// die der nächsten Station werden nach der Ankunft in Ruhe vorgeladen. Alles in den Zellen folgt festen Rastern über die
+// ganze Strecke (raster.ts), deshalb passen die Stücke nahtlos aneinander, egal welche gerade geladen sind.
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
-import { P } from '../farben'
+import { FERNFENSTER, Berge, Hinterhaeuser, Hinterland, HORIZONT, Randpflanze, Wolken, type Fernblick } from './hintergrund'
+import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
-import { Berge, Hinterhaeuser, Hinterland, Himmel, Randpflanze } from './hintergrund'
+import { Himmel, Laden } from './himmel'
 import { Jeepney } from './jeepney'
-import { Baum, Hund, Mensch } from './natur'
-import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Haltestelle, Karren, Laterne, Leitung, MAUER, Mast, Strassenband, Tricycle, Vorplatz, Wimpel, Zebra } from './strasse'
-import { Uferlauf, type Uferhalt } from './ufer'
-import { WAHRZEICHEN_NEU } from './wahrzeichen'
-import { breiteVon, fuelleZeile, ORTE, Zeile, type Gesetzt } from './zeile'
+import { Leben } from './leben'
+import { glatt } from './raster'
+import { stationenDer, type Station } from './stationen'
+import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
+import { Strassenleben } from './strassenleben'
+import { lichtUm, stundeJetzt } from './tageszeit'
+import { Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
+import { fuelleZeile, Zeile, type Gesetzt } from './zeile'
 
 const FAKTOR = { himmel: 0.06, berge: 0.22, hinterland: 0.5, hinterhaeuser: 0.78, mitte: 1, strand: 1.15, vorn: 1.4 }
+type EbenenName = keyof typeof FAKTOR
 const RAND_OBEN_PX = 360
 const RAND_SEITE_PX = 160
 const MIN_HOEHE = 420
@@ -23,9 +30,15 @@ const JEEP_Y = (FAHRBAHN + MAUER) / 2 + 9
 const JEEP_GROESSE = 0.85
 const BODEN = -112
 const WZ_DX = -4
-const TIEFE: Record<string, number> = { Arevalo: 20, Lapuz: 54 }
-const PLATZ: Record<string, 'plaza' | 'garten' | 'hafen'> = { Jaro: 'plaza', Arevalo: 'garten', Lapuz: 'hafen' }
 
+/* ---------------- Welt: alles, was sich aus Größe und Stationen ergibt ---------------- */
+
+export interface Abschnitt {
+  von: number
+  bis: number
+  zeile: Gesetzt[]
+  ecken: { links?: boolean; rechts?: boolean }
+}
 interface Welt {
   s: number // Pixel je Einheit
   breite: number
@@ -34,122 +47,240 @@ interface Welt {
   unten: number
   abstand: number
   hoehePx: number
+  /** halbe Breite, die um die Kamera herum gebraucht wird */
+  rand: number
+  stationen: Station[]
+  abschnitte: Abschnitt[]
+  /** 0 = Stadt, 1 = Provinz, in Koordinaten der mittleren Ebene */
+  p: (x: number) => number
+  zone: (x: number) => Zone
+  ufer: Uferhalt[]
+  kueste: Verlauf
 }
-const xHalt = (w: Welt, i: number) => i * w.abstand
+const xHalt = (w: { abstand: number }, i: number) => i * w.abstand
 
-type Anmelden = (el: SVGSVGElement | null, faktor: number, von: number) => void
-
-/** Eine Ebene in ganzer Länge; `zeichne` verschiebt sie per CSS */
-function Ebene({ welt, faktor, n, anmelden, name, children }: { welt: Welt; faktor: number; n: number; anmelden: Anmelden; name: string; children: (von: number, bis: number) => ReactNode }) {
-  const rand = welt.breite / 2 + RAND_SEITE_PX / welt.s + 40
-  const von = Math.floor(-rand)
-  const bis = Math.ceil((n - 1) * welt.abstand * faktor + rand)
-  const yo = welt.oben - RAND_OBEN_PX / welt.s
-  const h = welt.unten + 6 - yo
-  return (
-    <svg ref={(el) => anmelden(el, faktor, von)} className={`neu-ebene neu-${name}`} width={(bis - von) * welt.s} height={h * welt.s} viewBox={`${von} ${yo} ${bis - von} ${h}`} aria-hidden="true">
-      {children(von, bis)}
-    </svg>
-  )
+function baueWelt(mass: { b: number; h: number }, massstab: number, untenFrei: number, stationen: Station[]): Welt {
+  const s = Math.min(Math.max(mass.b / massstab, 0.8), 1.7, (mass.h - untenFrei) / MIN_HOEHE)
+  const sicht = (untenFrei + 34) / s
+  const breite = mass.b / s
+  const abstand = Math.max(700, breite / 2 + 330)
+  const n = stationen.length
+  const nr = (x: number) => Math.max(0, Math.min(n - 1, Math.round(x / abstand)))
+  const p = (x: number) => {
+    const u = x / abstand
+    const i = Math.max(0, Math.min(n - 1, Math.floor(u)))
+    const j = Math.min(n - 1, i + 1)
+    const t = glatt((u - i - 0.5) / (150 / abstand) + 0.5)
+    return stationen[i].prov + (stationen[j].prov - stationen[i].prov) * (u < 0 ? 0 : t)
+  }
+  const zone = (x: number) => stationen[nr(x)].zone
+  const rand = breite / 2 + RAND_SEITE_PX / s + 12
+  // Häuserzeilen zwischen den Plätzen der Wahrzeichen
+  const platz = stationen.map((o, i) => [i * abstand + WZ_DX + o.wz.links - 10, i * abstand + WZ_DX + o.wz.rechts + 10])
+  const abschnitte = Array.from({ length: n + 1 }, (_, i): Abschnitt => {
+    const [l, r] = [stationen[i - 1], stationen[i]]
+    const luft = (q: Station) => (q.zone === 'provinz' ? 4 : 20)
+    const von = l ? platz[i - 1][1] + luft(l) : -rand
+    const bis = r ? platz[i][0] - luft(r) : (n - 1) * abstand + rand
+    const naechste = r ?? l
+    return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand')), ecken: { links: !!l, rechts: !!r } }
+  })
+  const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
+  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, motiv: o.motiv }))
+  return { s, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 
-/* ---------------- Bebauung und Straße ---------------- */
+/* ---------------- Zellen ---------------- */
 
-interface Abschnitt {
+const LEUCHTET = new Map([[INNEN_W, 1], [SCHEIN, 1], [LAMPE, 1], [INNEN, 0.42], [INNEN_L, 0.34], [FERNFENSTER, 0.5]])
+/** Sucht in einem gezeichneten Abschnitt Fenster und Lampen und legt nachts warmes Licht darüber */
+function lichterAus(svg: SVGSVGElement, saat: number): string {
+  const wurzel = svg.querySelector<SVGGElement>(':scope > g')
+  const m0 = wurzel?.getCTM()?.inverse()
+  if (!wurzel || !m0) return ''
+  let [aus, n] = ['', 0]
+  for (const el of wurzel.querySelectorAll<SVGGraphicsElement>('path[fill],circle[fill],ellipse[fill]')) {
+    const f = el.getAttribute('fill')!
+    const anteil = LEUCHTET.get(f)
+    if (!anteil || el.hasAttribute('opacity') || el.closest('[data-dunkel]')) continue
+    if (zufall(saat + n++ * 1.37) > anteil) continue
+    const q = el.getCTM()
+    if (!q) continue
+    const t = m0.multiply(q)
+    const m = `matrix(${[t.a, t.b, t.c, t.d, t.e, t.f].map((v) => Math.round(v * 1000) / 1000).join(' ')})`
+    const farbe = f === LAMPE ? '#ffd98a' : f === INNEN || f === INNEN_L ? '#a8671f' : f === FERNFENSTER ? '#b98a4a' : '#d08a34'
+    const kopie = el.cloneNode(false) as SVGElement
+    kopie.setAttribute('fill', farbe)
+    kopie.setAttribute('transform', m)
+    kopie.removeAttribute('class')
+    aus += kopie.outerHTML
+    if (f === LAMPE) {
+      const b = el.getBBox()
+      const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2]
+      if (b.width < 14) aus += `<circle cx="${(t.a * cx + t.c * cy + t.e).toFixed(1)}" cy="${(t.b * cx + t.d * cy + t.f).toFixed(1)}" r="30" fill="url(#neu-schein)"/>`
+    }
+  }
+  return aus
+}
+
+interface ZelleProps {
+  welt: Welt
   von: number
   bis: number
-  zeile: Gesetzt[]
-  ecken: { links?: boolean; rechts?: boolean }
+  /** oberer und unterer Rand in Einheiten */
+  yo: number
+  yu: number
+  nacht?: boolean
+  klasse?: string
+  children: ReactNode
 }
-/** Häuserzeilen zwischen den Plätzen der Wahrzeichen */
-function abschnitte(welt: Welt, orte: string[], zone: (x: number) => Zone): Abschnitt[] {
-  const rand = welt.breite / 2 + RAND_SEITE_PX / welt.s + 40
-  const platz = orte.map((o, i) => { const w = WAHRZEICHEN_NEU[o]; const x = xHalt(welt, i) + WZ_DX; return [x + w.links - 10, x + w.rechts + 10] })
-  const enden: [number, number, string | null, string | null][] = [[-rand, platz[0][0], null, orte[0]], ...orte.slice(1).map((o, i): [number, number, string, string] => [platz[i][1], platz[i + 1][0], orte[i], o]), [platz[orte.length - 1][1], xHalt(welt, orte.length - 1) + rand, orte[orte.length - 1], null]]
-  return enden.map(([a, b, l, r], i) => {
-    const [von, bis] = [a + (l ? 20 : 0), b - (r ? 20 : 0)]
-    return { von, bis, zeile: fuelleZeile(von, bis, l ? ORTE[l].rechts : [], r ? ORTE[r].links : [], zone, 7 + i * 13), ecken: { links: !!l, rechts: !!r } }
-  })
+/** Ein Abschnitt einer Ebene als eigenes Bild; ein Hauch Überlappung verhindert Haarlinien */
+function Zelle({ welt, von, bis, yo, yu, nacht, klasse = '', children }: ZelleProps) {
+  const [b, h] = [bis - von + 1.2 / welt.s, yu - yo]
+  const ref = useRef<SVGSVGElement>(null)
+  const licht = useRef<SVGSVGElement>(null)
+  useLayoutEffect(() => {
+    if (nacht && ref.current && licht.current && !licht.current.dataset.fertig) {
+      licht.current.innerHTML = lichterAus(ref.current, Math.round(von))
+      licht.current.dataset.fertig = '1'
+    }
+  }, [nacht, von])
+  const lage = { left: von * welt.s, top: (yo - welt.oben) * welt.s + RAND_OBEN_PX, width: b * welt.s, height: h * welt.s }
+  return (
+    <>
+      <svg ref={ref} className={`neu-zelle neu-bild ${klasse}`} style={lage} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true"><g>{children}</g></svg>
+      {nacht && <svg ref={licht} className="neu-zelle neu-lichter" style={{ ...lage, opacity: 'var(--lampen)' }} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true" />}
+    </>
+  )
 }
 
-function Mitte({ welt, orte, teile }: { welt: Welt; orte: string[]; teile: Abschnitt[] }) {
+const ZELLE = 340 // Breite der Zellen in den hinteren Ebenen
+type HintenName = 'himmel' | 'berge' | 'hinterland' | 'hinterhaeuser'
+const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: Welt; name: HintenName; i: number; nacht: boolean }) {
+  const f = FAKTOR[name]
+  const [von, bis] = [i * ZELLE, (i + 1) * ZELLE]
+  const zone = (x: number) => welt.zone(x / f)
+  const fern = welt.stationen.flatMap((o, k): Fernblick[] => (o.horizont ? [{ x: k * welt.abstand * f + (o.horizont === 'kanlaon' ? 62 : 40), art: o.horizont }] : []))
+  const oben = Math.min(welt.oben - RAND_OBEN_PX / welt.s, name === 'himmel' ? -700 : -420)
   return (
-    <g>
-      {orte.map((o, i) => {
-        const w = WAHRZEICHEN_NEU[o]
-        const x = xHalt(welt, i) + WZ_DX
+    <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'}>
+      {name === 'himmel' ? <Wolken von={von} bis={bis} />
+        : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} />
+        : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
+        : <Hinterhaeuser von={von} bis={bis} zone={zone} />}
+    </Zelle>
+  )
+})
+
+const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
+  const o = welt.stationen[i]
+  const x = xHalt(welt, i) + WZ_DX
+  return (
+    <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht}>
+      <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.platz} />
+      <g transform={`translate(${x} ${BODEN + 2})`}>{o.wz.bild}</g>
+    </Zelle>
+  )
+})
+const ZeilenZelle = memo(function ZeilenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
+  const t = welt.abschnitte[i]
+  return (
+    <Zelle welt={welt} von={t.von - 40} bis={t.bis + 40} yo={-290} yu={FAHRBAHN + 2} nacht={nacht}>
+      <g transform={`translate(0 ${GEHWEG})`}><Zeile zeile={t.zeile} ecken={t.ecken} /></g>
+    </Zelle>
+  )
+})
+const StrassenZelle = memo(function StrassenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
+  const [von, bis] = [xHalt(welt, i) - welt.abstand / 2, xHalt(welt, i) + welt.abstand / 2]
+  return (
+    <Zelle welt={welt} von={von} bis={bis} yo={-250} yu={MAUER + 12} nacht={nacht}>
+      <Strassenband von={von - 2} bis={bis + 3} p={welt.p} />
+      <Strassenleben von={von} bis={bis} stationen={welt.stationen} abschnitte={welt.abschnitte} abstand={welt.abstand} p={welt.p} schildDx={HALT_DX} />
+    </Zelle>
+  )
+})
+const UferZelle = memo(function UferZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
+  const a = (welt.abstand * FAKTOR.strand) / 2
+  const [von, bis] = [i * a - a / 2, i * a + a / 2]
+  return (
+    <Zelle welt={welt} von={von} bis={bis} yo={-130} yu={welt.unten + 4} nacht={nacht}>
+      <Uferlauf halte={welt.ufer} v={welt.kueste} von={von - 2} bis={bis + 3} unten={welt.unten} />
+    </Zelle>
+  )
+})
+const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }) {
+  const o = welt.stationen[i]
+  return (
+    <>
+      {[-1, 1].map((v) => {
+        const x = xHalt(welt, i) * FAKTOR.vorn + v * (welt.breite / 2 + 4)
+        if (o.ufer === 'kai' || (v > 0 && welt.stationen[i + 1]?.ufer === 'kai')) return null
         return (
-          <g key={o}>
-            <Vorplatz x0={x + w.links - 34} x1={x + w.rechts + 34} oben={BODEN} art={PLATZ[o]} />
-            <g transform={`translate(${x} ${BODEN + 2})`}>{w.bild}</g>
-          </g>
+          <Zelle key={v} welt={welt} von={x - 110} bis={x + 110} yo={welt.sicht - 110} yu={welt.sicht + 8}>
+            <g transform={`translate(${x} ${welt.sicht + 5})`}><Randpflanze b={80} saat={o.saat * 7 + v} spiegel={v > 0} /></g>
+          </Zelle>
         )
       })}
-      {teile.map((t, i) => (
-        <g key={i} transform={`translate(0 ${GEHWEG})`}><Zeile zeile={t.zeile} ecken={t.ecken} /></g>
+    </>
+  )
+})
+
+/* ---------------- Ebenen ---------------- */
+
+type Anmelden = (name: string, faktor: number) => (el: HTMLElement | null) => void
+const von_bis = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i)
+
+/** `fenster` = Kamerabereich in Halten, dessen Abschnitte gezeichnet sind */
+const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht }: { welt: Welt; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean }) {
+  const n = welt.stationen.length
+  const bereich = (f: number): [number, number] => [fenster[0] * welt.abstand * f - welt.rand, fenster[1] * welt.abstand * f + welt.rand]
+  const ebene = (name: EbenenName, kinder: ReactNode) => <div key={name} ref={anmelden(name, FAKTOR[name])} className={`neu-ebene neu-e-${name}`}>{kinder}</div>
+  const [a, b] = bereich(1)
+  if (teil === 'vorn') {
+    const [sa, sb] = bereich(FAKTOR.strand)
+    const z = (welt.abstand * FAKTOR.strand) / 2
+    return (
+      <>
+        {ebene('strand', von_bis(Math.round(sa / z), Math.round(sb / z)).map((i) => <UferZelle key={i} welt={welt} i={i} nacht={nacht} />))}
+        {ebene('vorn', von_bis(Math.max(0, Math.floor(fenster[0]) - 1), Math.min(n - 1, Math.ceil(fenster[1]) + 1)).map((i) => <RandZelle key={i} welt={welt} i={i} />))}
+      </>
+    )
+  }
+  const hinten = (name: HintenName) => { const [x0, x1] = bereich(FAKTOR[name]); return ebene(name, von_bis(Math.floor(x0 / ZELLE), Math.floor(x1 / ZELLE)).map((i) => <HinterZelle key={i} welt={welt} name={name} i={i} nacht={nacht} />)) }
+  const platz = welt.stationen.map((o, i) => [xHalt(welt, i) + o.wz.links - 84, xHalt(welt, i) + o.wz.rechts + 76, i]).filter(([l, r]) => r > a && l < b)
+  const zeilen = welt.abschnitte.map((t, i) => [t.von - 40, t.bis + 40, i]).filter(([l, r]) => r > a && l < b)
+  return (
+    <>
+      {hinten('himmel')}
+      {hinten('berge')}
+      {hinten('hinterland')}
+      {hinten('hinterhaeuser')}
+      {ebene('mitte', (
+        <>
+          {platz.map(([, , i]) => <PlatzZelle key={`p${i}`} welt={welt} i={i} nacht={nacht} />)}
+          {zeilen.map(([, , i]) => <ZeilenZelle key={`z${i}`} welt={welt} i={i} nacht={nacht} />)}
+          {von_bis(Math.round(a / welt.abstand), Math.round(b / welt.abstand)).map((i) => <StrassenZelle key={`s${i}`} welt={welt} i={i} nacht={nacht} />)}
+        </>
       ))}
-    </g>
+    </>
   )
-}
+})
 
-/** Alles auf dem Gehweg. Masten und Bäume stehen vor den Häusern, nie in Lücken. */
-function Strasse({ von, bis, welt, orte, teile }: { von: number; bis: number; welt: Welt; orte: string[]; teile: Abschnitt[] }) {
-  const F = GEHWEG + 6
-  const schild = orte.map((_, i) => xHalt(welt, i) + HALT_DX)
-  const frei = (x: number, d: number) => schild.every((s) => Math.abs(s - x) > d + 38)
+const Schilder = memo(function Schilder({ welt, halte, fenster, anmelden, onHalt }: { welt: Welt; halte: HaltInfo[]; fenster: [number, number]; anmelden: Anmelden; onHalt?: (i: number) => void }) {
   return (
-    <g>
-      <Strassenband von={von} bis={bis} />
-      {orte.map((o, i) => o !== 'Lapuz' && <Zebra key={o} x={xHalt(welt, i) + 128} />)}
-      {teile.map((t, k) => {
-        const l = t.bis - t.von
-        const n = Math.max(1, Math.round(l / 230))
-        // Masten stehen vor der Naht zwischen zwei Häusern, damit sie keine Schilder und Eingänge verdecken
-        const naehte = t.zeile.flatMap((g) => { const b = breiteVon(g.teil); return [g.x - b / 2, g.x + b / 2] }).filter((x) => x > t.von + 20 && x < t.bis - 20 && frei(x, 12))
-        const masten = [...new Set(Array.from({ length: n }, (_, i) => t.von + (l * (i + 0.5)) / n).map((z) => naehte.reduce((a, b) => (Math.abs(b - z) < Math.abs(a - z) ? b : a), naehte[0])))].filter((x) => x !== undefined)
-        // Straßenbäume vor Mauern und niedrigen Teilen
-        const baeume = t.zeile.filter((g) => (g.teil.art === 'mauer' || g.teil.art === 'bruecke') && frei(g.x, 30) && masten.every((m) => Math.abs(m - g.x) > 26)).slice(0, 3)
-        const dinge = [0.13, 0.31, 0.46, 0.64, 0.83].map((q) => t.von + l * q).filter((x) => x > t.von + 24 && x < t.bis - 24 && frei(x, 22) && masten.every((m) => Math.abs(m - x) > 24) && baeume.every((b) => Math.abs(b.x - x) > 22))
-        return (
-          <g key={k}>
-            {baeume.map((g, i) => (
-              <g key={i} transform={`translate(${g.x} ${F})`}><Baum h={104} b={70} saat={i * 3 + k + 2} scheibe frucht={(i + k) % 2 ? P.ocker.licht : undefined} /></g>
-            ))}
-            {masten.map((x, i) => (
-              <g key={i} transform={`translate(${x} ${FAHRBAHN - 0.6})`}><Mast saat={i + k} trafo={(i + k) % 2 === 0} /></g>
-            ))}
-            {masten.slice(1).map((x, i) => <Leitung key={i} x0={masten[i]} x1={x} y={FAHRBAHN - 0.6} h={150} />)}
-            {k === 1 && masten.length > 1 && <Wimpel x0={masten[0]} x1={masten[1]} y={-168} tief={13} />}
-            {dinge.map((x, i) => (
-              <g key={i} transform={`translate(${x} ${(i + k * 2) % 5 === 0 ? FAHRBAHN + 9 : F + 1})`}>
-                {[
-                  <Tricycle key="t" saat={k} f={[P.blau.grund, P.gruen.schatten, P.terra.grund, P.petrol.grund][k % 4]} />,
-                  <Mensch key="m" hemd={P.ocker.licht} hose={P.blau.schatten} pose="geht" haar="lang" last="tasche" saat={1} />,
-                  <Karren key="k" f={[P.rot.grund, P.petrol.grund][k % 2]} />,
-                  <g key="h"><Hund liegt={k % 2 === 0} /><g transform="translate(24 0)"><Mensch hemd={P.petrol.licht} hose={P.holz.schatten} haar="kappe" saat={2} spiegel /></g></g>,
-                  <g key="f"><Fahrrad f={[P.rot.grund, P.blau.grund][k % 2]} /></g>,
-                ][(i + k * 2) % 5]}
-              </g>
-            ))}
+    <div ref={anmelden('schilder', 1)} className="neu-ebene neu-szene-schild">
+      {halte.map((h, i) => i >= fenster[0] - 1 && i <= fenster[1] + 1 && (
+        <Zelle key={i} welt={welt} von={xHalt(welt, i) + HALT_DX - 74} bis={xHalt(welt, i) + HALT_DX + 90} yo={GEHWEG - 150} yu={GEHWEG + 16} klasse="neu-schild">
+          <g transform={`translate(${xHalt(welt, i) + HALT_DX} ${GEHWEG + 5})`}>
+            <g className={`halt-schild ${h.zustand} ${onHalt ? 'klickbar' : ''}`} onClick={onHalt ? () => onHalt(i) : undefined}>
+              <Haltestelle ort={h.ort} thema={h.zustand === 'gesperrt' ? undefined : h.thema} stand={`${h.geschafft}/${h.lektionen}`} zustand={h.zustand} leute={h.zustand === 'aktuell'} start={i === 0} />
+            </g>
           </g>
-        )
-      })}
-      {orte.map((o, i) => {
-        const x = xHalt(welt, i)
-        const w = WAHRZEICHEN_NEU[o]
-        return (
-          <g key={o}>
-            {o !== 'Lapuz' && <g transform={`translate(${x + w.rechts + 2} ${F})`}><Laterne /></g>}
-            <g transform={`translate(${x + w.links + 26} ${F})`}><Laterne /></g>
-            {o !== 'Lapuz' && <g transform={`translate(${x + 116} ${F})`}><Bank /></g>}
-            <Mensch x={x + 104} y={F + 2} hemd={P.rot.licht} hose={P.petrol.schatten} haar="zopf" last={i === 1 ? 'korb' : 'schirm'} saat={i} pose="geht" />
-            <Mensch x={x + 132} y={F + 2} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" saat={i + 1} spiegel />
-          </g>
-        )
-      })}
-    </g>
+        </Zelle>
+      ))}
+    </div>
   )
-}
+})
 
 /* ---------------- Fahrt ---------------- */
 
@@ -169,50 +300,28 @@ function fahrprofil(p: number): [number, number, number] {
 const RAD_VORN = 58
 const RAD_HINTEN = -54
 
-/** Unbewegte Teile: werden nur bei Größenänderung neu aufgebaut */
-const Kulisse = memo(function Kulisse({ welt, orte, zonen, ufer, anmelden, teil }: { welt: Welt; orte: string[]; zonen: Zone[]; ufer: Uferhalt['ufer'][]; anmelden: Anmelden; teil: 'hinten' | 'vorn' }) {
-  const n = orte.length
-  const zone = (f: number) => (x: number) => zonen[Math.max(0, Math.min(n - 1, Math.round(x / f / welt.abstand)))]
-  const ebene = (name: keyof typeof FAKTOR, kinder: (von: number, bis: number) => ReactNode) => <Ebene welt={welt} faktor={FAKTOR[name]} n={n} anmelden={anmelden} name={name}>{kinder}</Ebene>
-  if (teil === 'vorn')
-    return (
-      <>
-        {ebene('strand', (von, bis) => <Uferlauf halte={orte.map((ort, i) => ({ ort, x: xHalt(welt, i) * FAKTOR.strand, ufer: ufer[i] }))} von={von} bis={bis} unten={welt.unten + 6} />)}
-        {ebene('vorn', () => orte.map((o, i) => ufer[i] !== 'kai' && [-1, 1].filter((v) => v < 0 || ufer[i + 1] !== 'kai').map((v) => (
-          <g key={o + v} transform={`translate(${xHalt(welt, i) * FAKTOR.vorn + v * (welt.breite / 2 + 4)} ${welt.sicht + 5})`}><Randpflanze b={80} saat={i * 7 + v} spiegel={v > 0} /></g>
-        ))))}
-      </>
-    )
-  const teile = abschnitte(welt, orte, zone(1))
-  return (
-    <>
-      {ebene('himmel', (von, bis) => <Himmel von={von} bis={bis} oben={welt.oben} breite={welt.breite} />)}
-      {ebene('berge', (von, bis) => <Berge von={von} bis={bis} />)}
-      {ebene('hinterland', (von, bis) => <Hinterland von={von} bis={bis} zone={zone(FAKTOR.hinterland)} />)}
-      {ebene('hinterhaeuser', (von, bis) => <Hinterhaeuser von={von} bis={bis} zone={zone(FAKTOR.hinterhaeuser)} />)}
-      {ebene('mitte', (von, bis) => (
-        <>
-          <Mitte welt={welt} orte={orte} teile={teile} />
-          <Strasse von={von} bis={bis} welt={welt} orte={orte} teile={teile} />
-        </>
-      ))}
-    </>
-  )
-})
+export interface SzeneNeuProps {
+  halte: HaltInfo[]
+  /** Nummer der Linie (1–5): bestimmt Region und Wahrzeichen */
+  linie: number
+  position: number
+  onAngekommen?: () => void
+  untenFrei?: number
+  massstab?: number
+  onHalt?: (i: number) => void
+  /** Kamera fest an diese Stelle (0 = erster Halt, 0.5 = dazwischen): nur für Standbilder */
+  still?: number
+  /** Uhrzeit in Stunden; ohne Angabe gilt die Uhr des Geräts */
+  zeit?: number
+}
 
-const Schilder = memo(function Schilder({ welt, halte, anmelden, onHalt }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden; onHalt?: (i: number) => void }) {
-  return (
-    <Ebene welt={welt} faktor={1} n={halte.length} anmelden={anmelden} name="schilder">
-      {() => halte.map((h, i) => (
-        <g key={h.ort} transform={`translate(${xHalt(welt, i) + HALT_DX} ${GEHWEG + 5})`} className={`halt-schild ${h.zustand} ${onHalt ? 'klickbar' : ''}`} onClick={onHalt ? () => onHalt(i) : undefined}>
-          <Haltestelle ort={h.ort} thema={h.zustand === 'gesperrt' ? undefined : h.thema} stand={`${h.geschafft}/${h.lektionen}`} zustand={h.zustand} leute={h.zustand === 'aktuell'} />
-        </g>
-      ))}
-    </Ebene>
-  )
-})
+const leerlauf = (f: () => void) => {
+  if (typeof requestIdleCallback === 'function') { const id = requestIdleCallback(f, { timeout: 1200 }); return () => cancelIdleCallback(id) }
+  const id = setTimeout(f, 250)
+  return () => clearTimeout(id)
+}
 
-export function SzeneNeu({ halte, position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still }: { halte: HaltInfo[]; position: number; onAngekommen?: () => void; untenFrei?: number; massstab?: number; onHalt?: (i: number) => void; /** Kamera fest an diese Stelle (0 = erster Halt, 0.5 = dazwischen): nur für Standbilder */ still?: number }) {
+export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, zeit }: SzeneNeuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [mass, setMass] = useState<{ b: number; h: number } | null>(null)
   useLayoutEffect(() => {
@@ -221,22 +330,44 @@ export function SzeneNeu({ halte, position, onAngekommen, untenFrei = 0, masssta
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
+  // Tageszeit: einmal pro Minute nachsehen genügt
+  const [uhr, setUhr] = useState(stundeJetzt)
+  useEffect(() => {
+    if (zeit !== undefined) return
+    const id = setInterval(() => setUhr(stundeJetzt()), 60_000)
+    return () => clearInterval(id)
+  }, [zeit])
+  const licht = useMemo(() => lichtUm(zeit ?? uhr), [zeit, uhr])
+  const nacht = licht.lampen > 0.05
 
-  const schluessel = halte.map((h) => h.ort).join('|')
-  const { orte, zonen, ufer } = useMemo(() => ({ orte: halte.map((h) => h.ort), zonen: halte.map((h) => h.szene.zone), ufer: halte.map((h) => h.szene.ufer as Uferhalt['ufer']) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [schluessel])
-  const welt = useMemo<Welt | null>(() => {
-    if (!mass || !mass.b) return null
-    const s = Math.min(Math.max(mass.b / massstab, 0.8), 1.7, (mass.h - untenFrei) / MIN_HOEHE)
-    const sicht = (untenFrei + 34) / s
-    const breite = mass.b / s
-    // Genug Platz zwischen den Wahrzeichen für zusammenhängende Häuserreihen
-    return { s, breite, sicht, unten: sicht + Math.max(...orte.map((o) => TIEFE[o] ?? 0)), oben: sicht - mass.h / s, abstand: Math.max(700, breite / 2 + 330), hoehePx: mass.h }
-  }, [mass, massstab, untenFrei, orte])
+  const schluessel = `${linie}|${halte.map((h) => h.ort).join('|')}`
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stationen = useMemo(() => stationenDer(linie, halte), [schluessel])
+  const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, stationen) : null), [mass, massstab, untenFrei, stationen])
 
-  const ebenen = useRef(new Map<SVGSVGElement, [number, number]>())
-  const anmelden = useMemo<Anmelden>(() => (el, f, von) => { if (el) ebenen.current.set(el, [f, von]) }, [])
+  // Welche Abschnitte gezeichnet sind: sofort der aktuelle Halt, im Leerlauf dazu der nächste, beim Fahren beide
+  const ort = still ?? position
+  const [fenster, setFenster] = useState<[number, number]>([ort, ort])
+  const [bereit, setBereit] = useState(false)
+  const [faehrt, setFaehrt] = useState(false)
+  if (ort < fenster[0] || ort > fenster[1]) {
+    // direkt daneben: altes Fenster behalten; weiter weg: neu anfangen
+    const nah = ort >= fenster[0] - 1 && ort <= fenster[1] + 1
+    setFenster(nah ? [Math.min(ort, fenster[0]), Math.max(ort, fenster[1])] : [ort, ort])
+  }
+  const da = !!welt
+  useEffect(() => {
+    if (!da) return
+    let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => setBereit(true)) })
+    return () => cancelAnimationFrame(id)
+  }, [da])
+  useEffect(() => {
+    if (!bereit || faehrt || still !== undefined) return
+    return leerlauf(() => setFenster([position, Math.min(stationen.length - 1, position + 1)]))
+  }, [bereit, faehrt, position, still, stationen])
+
+  const ebenen = useRef(new Map<string, [HTMLElement, number]>())
+  const anmelden = useCallback<Anmelden>((name, f) => (el) => { if (el) ebenen.current.set(name, [el, f]) }, [])
   const jeepEbene = useRef<SVGSVGElement>(null)
   const rauchKamera = useRef<SVGGElement>(null)
   const rauchRef = useRef<SVGGElement>(null)
@@ -249,14 +380,12 @@ export function SzeneNeu({ halte, position, onAngekommen, untenFrei = 0, masssta
     if (!welt) return
     const { s, breite } = welt
     const q = zustand.current
-    const u = Math.min(orte.length - 1, Math.max(0, kamera / welt.abstand))
-    const [i0, i1] = [Math.floor(u), Math.min(orte.length - 1, Math.floor(u) + 1)]
-    const t = (i: number) => TIEFE[orte[i]] ?? 0
+    const letzter = stationen.length - 1
+    const u = Math.min(letzter, Math.max(0, kamera / welt.abstand))
+    const [i0, i1] = [Math.floor(u), Math.min(letzter, Math.floor(u) + 1)]
+    const t = (i: number) => stationen[i].tiefe ?? 0
     const senkung = t(i0) + (t(i1) - t(i0)) * sanft(u - i0)
-    for (const [el, [f, von]] of ebenen.current) {
-      if (!el.isConnected) { ebenen.current.delete(el); continue }
-      el.style.transform = `translate3d(${(von - kamera * f + breite / 2) * s + RAND_SEITE_PX}px, ${f === FAKTOR.vorn ? 0 : -senkung * s}px, 0)`
-    }
+    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${(breite / 2 - kamera * f) * s + RAND_SEITE_PX}px, ${name === 'vorn' ? 0 : -senkung * s}px, 0)`
     const j = jeepEbene.current
     if (j) {
       const x = (jeep - kamera + breite / 2) * s + RAND_SEITE_PX
@@ -301,6 +430,7 @@ export function SzeneNeu({ halte, position, onAngekommen, untenFrei = 0, masssta
     const rauch = abgas.current!
     g?.classList.add('faehrt')
     q.faehrt = true
+    setFaehrt(true)
     let [angekommen, id, zuletzt, ausstoss, vornAlt, hintenAlt, t0] = [false, 0, 0, 0, NaN, NaN, 0]
     const stoesse: { t: number; vorn: boolean }[] = []
     const buckel = (x: number) => Math.floor((x - 37) / 150)
@@ -343,6 +473,7 @@ export function SzeneNeu({ halte, position, onAngekommen, untenFrei = 0, masssta
         g?.classList.remove('faehrt')
         q.faehrt = false
         zeichne(k1, k1 + JEEP_DX)
+        setFaehrt(false)
       }
     }
     id = requestAnimationFrame(schritt)
@@ -350,26 +481,52 @@ export function SzeneNeu({ halte, position, onAngekommen, untenFrei = 0, masssta
       cancelAnimationFrame(id)
       g?.classList.remove('faehrt')
       q.faehrt = false
+      setFaehrt(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [position, welt])
 
   const js = welt ? JEEP_GROESSE * welt.s : 1
+  const st = stationen[Math.round(ort)]
+  const stil = {
+    '--bild': licht.bild.every((v, i) => Math.abs(v - [1, 1, 0][i]) < 0.02) ? 'none' : `brightness(${licht.bild[0].toFixed(2)}) saturate(${licht.bild[1].toFixed(2)}) sepia(${licht.bild[2].toFixed(2)})`,
+    '--lampen': licht.lampen.toFixed(2),
+    '--wolke-1': licht.wolken[0],
+    '--wolke-2': licht.wolken[1],
+    '--wolke-3': licht.wolken[2],
+  } as CSSProperties
+  // Schilder und Jeepney bleiben auch nachts gut lesbar
+  const hell = `brightness(${(1 - (1 - licht.bild[0]) * 0.4).toFixed(2)})`
   return (
-    <div className="szene szene-neu" ref={ref}>
+    <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
-        <div className="neu-rahmen" style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
-          <Kulisse welt={welt} orte={orte} zonen={zonen} ufer={ufer} anmelden={anmelden} teil="hinten" />
-          <Schilder welt={welt} halte={halte} anmelden={anmelden} onHalt={onHalt} />
+        <div className={`neu-rahmen ${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
+          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient></defs></svg>
+          <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" nacht={nacht} />
+          <div ref={anmelden('leben', 1)} className="neu-ebene" style={{ filter: hell }}>
+            {!faehrt && still === undefined && bereit && <Leben key={position} x={xHalt(welt, position)} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} nacht={licht.lampen > 0.7} />}
+          </div>
+          <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
+          <div style={{ filter: hell }}><Schilder welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
           <svg className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
             <g ref={rauchKamera}><AbgasWolken ref={rauchRef} /></g>
           </svg>
-          <svg ref={jeepEbene} className="neu-ebene jeep" width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">
+          <svg ref={jeepEbene} className="neu-ebene jeep" style={{ filter: hell }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">
             <Jeepney route={(halte[0]?.linie ?? '').toUpperCase()} />
+            {licht.lampen > 0.3 && <g opacity={licht.lampen}><path d="M104 -40L176 -58V4L104 -26z" fill="url(#neu-kegel)" /><circle cx="103" cy="-33" r="15" fill="url(#neu-schein)" /></g>}
+            <defs><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs>
           </svg>
-          <Kulisse welt={welt} orte={orte} zonen={zonen} ufer={ufer} anmelden={anmelden} teil="vorn" />
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" nacht={nacht} />
+          {st.ufer && (
+            <div ref={anmelden('wellen', FAKTOR.strand)} className="neu-ebene">
+              {!faehrt && still === undefined && bereit && <Leben.Wellen x={xHalt(welt, position) * FAKTOR.strand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} />}
+            </div>
+          )}
+          <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />
         </div>
       )}
+      <Laden weg={bereit} />
     </div>
   )
 }

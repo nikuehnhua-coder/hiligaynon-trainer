@@ -1,39 +1,52 @@
-// Testversion: Jaro → Arevalo → Lapuz im neuen Stil. ?halt=0|1|2, ?still=1.5 (Kamera dazwischen, nur Ansicht)
+// Testversion: alle Linien im neuen Stil. ?linie=1–5, ?halt=0 …, ?still=1.5 (Kamera dazwischen), ?zeit=21, ?nur=1 (ohne Bedienung)
 import { useMemo, useState } from 'react'
 import { halteMitSzene, type HaltInfo } from '../../src/strasse/szenen'
 import { SzeneNeu } from '../../src/strasse/neu/SzeneNeu'
+import { ZEITEN } from '../../src/strasse/neu/tageszeit'
 
-const ORTE = ['Jaro', 'Arevalo', 'Lapuz']
+const p = new URLSearchParams(location.search)
+const zahl = (k: string) => (p.has(k) ? Number(p.get(k)) : undefined)
+const TAGESZEITEN: [string, number | undefined][] = [['Jetzt', undefined], ['Morgen', ZEITEN.morgen], ['Mittag', ZEITEN.mittag], ['Nachmittag', ZEITEN.nachmittag], ['Abend', ZEITEN.abend], ['Nacht', ZEITEN.nacht]]
 
 export function Testseite() {
-  const p = new URLSearchParams(location.search)
-  const still = p.has('still') ? Number(p.get('still')) : undefined
-  const [position, setPosition] = useState(Number(p.get('halt') ?? 0))
+  const still = zahl('still')
+  const [linie, setLinie] = useState(zahl('linie') ?? 1)
+  const [position, setPosition] = useState(zahl('halt') ?? 0)
+  const [zeit, setZeit] = useState(zahl('zeit'))
   const [da, setDa] = useState(true)
-  const halte = useMemo(() => {
-    const alle = halteMitSzene(1)
-    return ORTE.map((o, i): HaltInfo => ({
-      ...alle.find((h) => h.ort === o)!,
-      geschafft: 0,
-      zustand: i < position ? 'fertig' : i === position && da ? 'aktuell' : 'gesperrt',
-    }))
-  }, [position, da])
-  const h = halte[position]
+  const alle = useMemo(() => halteMitSzene(linie), [linie])
+  const halte = useMemo(() => alle.map((h, i): HaltInfo => ({ ...h, geschafft: i < position ? h.lektionen : 0, zustand: i < position ? 'fertig' : i === position && da ? 'aktuell' : 'gesperrt' })), [alle, position, da])
+  const h = halte[Math.min(position, halte.length - 1)]
   const fahren = (ziel: number) => {
+    if (ziel < 0 || ziel >= halte.length || ziel === position) return
     setDa(false)
     setPosition(ziel)
   }
+  const linieWaehlen = (n: number) => {
+    setDa(true)
+    setLinie(n)
+    setPosition(0)
+  }
+  const szene = <SzeneNeu key={linie} linie={linie} halte={halte} position={position} onAngekommen={() => setDa(true)} untenFrei={14} still={still} zeit={zeit} onHalt={(i) => da && fahren(i)} />
+  if (p.has('nur')) return <div style={{ position: 'fixed', inset: 0 }}>{szene}</div>
   return (
     <div className="strassen-seite">
-      <div className="buehne">
-        <SzeneNeu halte={halte} position={position} onAngekommen={() => setDa(true)} untenFrei={14} still={still} />
-      </div>
+      <div className="buehne">{szene}</div>
       <section className="halt-info">
-        <p className="halt-kicker">Testversion · neuer Stil</p>
+        <p className="halt-kicker">Testversion · Linie {linie}, {h.linie} · Halt {position + 1} von {halte.length}</p>
         <h1 className="halt-titel">{da ? <>{h.ort} <span>– {h.thema}</span></> : `Weiter nach ${h.ort} …`}</h1>
         <div className="test-knoepfe">
-          {position < 2 && <button onClick={() => fahren(position + 1)} disabled={!da}>Weiterfahren nach {ORTE[position + 1]}</button>}
-          {position > 0 && <button onClick={() => fahren(0)} disabled={!da}>Zurück nach Jaro</button>}
+          <button onClick={() => fahren(position - 1)} disabled={!da || position === 0}>Zurück</button>
+          <button onClick={() => fahren(position + 1)} disabled={!da || position >= halte.length - 1}>Weiterfahren</button>
+          <select aria-label="Station" value={position} disabled={!da} onChange={(e) => fahren(Number(e.target.value))}>
+            {halte.map((q, i) => <option key={i} value={i}>{i + 1}. {q.ort}</option>)}
+          </select>
+          <select aria-label="Linie" value={linie} onChange={(e) => linieWaehlen(Number(e.target.value))}>
+            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Linie {n}</option>)}
+          </select>
+          <select aria-label="Tageszeit" value={TAGESZEITEN.findIndex(([, t]) => t === zeit)} onChange={(e) => setZeit(TAGESZEITEN[Number(e.target.value)]?.[1])}>
+            {TAGESZEITEN.map(([n], i) => <option key={n} value={i}>{n}</option>)}
+          </select>
         </div>
       </section>
     </div>

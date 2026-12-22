@@ -1,7 +1,8 @@
 // Straße im neuen Stil: Gehweg, Bordstein, Fahrbahn und alles, was darauf steht. Höhen wie in Szene.tsx.
 import { mische, N, P, ton } from '../farben'
 import { BETON, BLECH, EISEN, Fahnen, Fl, fleck, GlasSchatten, HOLZ, INNEN, LAMPE, Li, re, reihe, Spiegel, STEIN, Steine, stufen, Text, Wurf, z, zufall } from '../bauten/teile'
-import { Busch, graeser, LAUB, Mensch } from './natur'
+import { Busch, graeser, GRAS, LAUB, Mensch } from './natur'
+import { raster, zug } from './raster'
 
 export const SAND = -22
 export const MAUER = -28
@@ -15,80 +16,132 @@ const T = stufen(P.petrol.grund)
 const O = stufen(P.ocker.grund)
 const CREME = stufen(ton(P.creme.grund, 0.02, 0.8))
 const SCHATTEN = '#2c3a3a'
+const ERDE = stufen(mische(P.ocker.schatten, P.holz.licht, 0.5))
+const ZEMENT = stufen(mische(BETON.licht, N.asphaltL, 0.34))
+export { ERDE }
 
-/** Stellen mit festem Zufall, im Mittel alle `schritt` Einheiten */
-const stellen = (von: number, bis: number, schritt: number, saat: number, dichte = 1) => {
-  const l: { x: number; r: number; i: number }[] = []
-  for (let i = Math.floor(von / schritt); i * schritt < bis; i++) if (zufall(i * 3.1 + saat) < dichte) l.push({ x: i * schritt + zufall(i * 5.7 + saat) * schritt * 0.7, r: zufall(i * 9.3 + saat), i })
-  return l
-}
+/** Straßenquerschnitt je Stelle: 0 = Stadt (Asphalt, Gehweg), 1 = Provinz (schmale Betonbahn, Erde und Gras) */
+export type Laendlich = (x: number) => number
+const OBEN = (p: number) => FAHRBAHN + 2 + p * 4.4
+const UNTEN = (p: number) => MAUER - p * 5
 
-export function Strassenband({ von, bis }: { von: number; bis: number }) {
+export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Laendlich }) {
   const b = bis - von
   const y0 = FAHRBAHN + 2
   const mitte = (y0 + MAUER) / 2
+  const stellen = (schritt: number, saat: number, dichte = 1) => raster(von, bis, schritt, saat, dichte)
+  const stadt = (x: number) => p(x) < 0.5
+  const gehweg = (x: number) => p(x) < 0.3
   const riss = (x: number, y: number, s: number) => {
     let d = `M${z(x)} ${z(y)}`
     for (let k = 1; k < 6; k++) d += `L${z(x + k * 6)} ${z(y + (zufall(s + k * 3) - 0.5) * 5)}`
     return d + `M${z(x + 12)} ${z(y)}l4 ${z(4 + zufall(s) * 2)}l5 1`
   }
+  // Bereiche mit Asphalt bzw. Beton: Wechsel an einer geraden Baufuge
+  const teile: { a: number; e: number; s: boolean }[] = []
+  for (let x = von; x < bis; x += 4) {
+    const s = stadt(x)
+    const t = teile[teile.length - 1]
+    if (t && t.s === s) t.e = Math.min(bis, x + 4)
+    else teile.push({ a: x, e: Math.min(bis, x + 4), s })
+  }
+  const flaeche = (o: (x: number) => number, u: (x: number) => number, a = von, e = bis) => zug(a, e, o, 8, 'M') + `L${e} ${z(u(e))}` + zug(e, a, u, 8).replace(/^L/, 'L') + 'z'
+  const allesStadt = teile.length === 1 && teile[0].s && p(von) < 0.02 && p(bis) < 0.02
+  const land = stellen(12, 90).filter((s) => p(s.x) > 0.12)
   return (
     <g>
-      {/* Gehweg: Platten, zum Bordstein hin heller */}
-      <Fl d={re(von, GEHWEG, b, FAHRBAHN - GEHWEG)} f={PFLASTER.grund} />
-      <Fl d={re(von, GEHWEG, b, 1.6)} f={PFLASTER.schatten} />
-      <Fl d={stellen(von, bis, 13, 2).map((s) => { const x = s.i * 13; return `M${x} ${GEHWEG}l-3 ${FAHRBAHN - GEHWEG}h0.7l3 ${GEHWEG - FAHRBAHN}z` }).join('') + re(von, GEHWEG + 4, b, 0.5)} f={PFLASTER.schatten} />
-      <Fl d={stellen(von, bis, 26, 7, 0.55).map((s) => { const x = s.i * 26; return `M${x - 1.6} ${GEHWEG + 4.4}h12.4l-1.4 3.4h-12.4z` }).join('')} f={PFLASTER.licht} />
-      <Fl d={stellen(von, bis, 39, 17, 0.5).map((s) => { const x = s.i * 39; return `M${x} ${GEHWEG + 1.6}h12.4l-0.8 2.4h-12.4z` }).join('')} f={mische(PFLASTER.schatten, PFLASTER.grund, 0.4)} />
-      {/* Bordstein */}
-      <Fl d={re(von, FAHRBAHN - 0.6, b, 1.4)} f={CREME.kante} />
-      <Fl d={re(von, FAHRBAHN + 0.8, b, 3)} f={BETON.schatten} />
-      <Fl d={stellen(von, bis, 26, 1).map((s) => re(s.i * 26, FAHRBAHN + 0.8, 13, 3)).join('')} f={BETON.grund} />
-      <Fl d={stellen(von, bis, 13, 1).map((s) => re(s.i * 13, FAHRBAHN - 0.6, 0.6, 4.4)).join('')} f={BETON.tief} />
-
-      {/* Fahrbahn: Rinne dunkel, zwei hell gefahrene Spuren */}
-      <Fl d={re(von, y0 + 1.8, b, MAUER - y0 - 1.6)} f={ASPHALT.grund} />
-      <Fl d={re(von, y0 + 1.8, b, 2.6)} f={ASPHALT.tief} />
-      <Fl d={re(von, y0 + 4.4, b, 1.4)} f={ASPHALT.schatten} />
-      <Fl d={re(von, y0 + 9, b, 3.2) + re(von, mitte + 6, b, 3.4) + re(von, MAUER - 5, b, 2.6)} f={mische(ASPHALT.licht, ASPHALT.grund, 0.55)} />
-      <Fl d={re(von, MAUER - 1.6, b, 1.6)} f={ASPHALT.schatten} />
-      {/* Körnung */}
-      <Fl d={stellen(von, bis, 7, 41, 0.8).map((s) => re(s.x, y0 + 6 + zufall(s.i * 2.3) * 24, 1.1 + s.r, 0.6)).join('')} f={ASPHALT.licht} />
-      <Fl d={stellen(von, bis, 9, 43, 0.8).map((s) => re(s.x, y0 + 6 + zufall(s.i * 4.3) * 24, 1 + s.r * 1.4, 0.6)).join('')} f={ASPHALT.schatten} />
-      {/* Flicken: mit Teernaht */}
-      {stellen(von, bis, 190, 5, 0.75).map((s) => {
-        const [x, y, w] = [s.x, y0 + 7 + s.r * 9, 26 + s.r * 20]
-        return (
-          <g key={s.i}>
-            <Fl d={`M${z(x)} ${z(y)}h${z(w)}l-3 9h${z(-w)}z`} f={ASPHALT.tief} o={0.7} />
-            <Fl d={`M${z(x + 0.6)} ${z(y + 0.8)}h${z(w - 1.4)}l-2.6 7.4h${z(-w + 1.4)}z`} f={mische(ASPHALT.schatten, ASPHALT.grund, 0.35)} />
+      {!allesStadt && (
+        <>
+          {/* Randstreifen aus Erde und Gras, oben und unten */}
+          <Fl d={re(von, GEHWEG - 1, b, MAUER - GEHWEG + 9)} f={GRAS.grund} />
+          <Fl d={flaeche((x) => OBEN(p(x)) - 4.6 - Math.sin(x * 0.07) * 1.1 - Math.sin(x * 0.19) * 0.6, (x) => UNTEN(p(x)) + 4 + Math.sin(x * 0.06) * 1.2 + Math.sin(x * 0.17) * 0.7)} f={ERDE.grund} />
+          <Fl d={flaeche((x) => OBEN(p(x)) - 2, (x) => OBEN(p(x)) + 1)} f={ERDE.schatten} />
+          <Fl d={land.map((s) => `M${z(s.x)} ${z(OBEN(p(s.x)) - 3.6 + s.r * 2)}h${z(1.4 + s.r * 2)}v0.9h${z(-1.4 - s.r * 2)}z`).join('')} f={ERDE.licht} />
+          <Fl d={land.map((s) => (s.r < 0.6 ? graeser(s.x0, s.x0 + 11, OBEN(p(s.x)) - 4.2, 5.4, s.i, 0.7) : '')).join('')} f={GRAS.schatten} />
+          <Fl d={land.map((s) => (s.r > 0.35 ? graeser(s.x0 + 3, s.x0 + 13, OBEN(p(s.x)) - 5.4, 5, s.i + 7, 0.6) : '')).join('')} f={GRAS.licht} />
+        </>
+      )}
+      {/* Gehweg: Platten, zum Bordstein hin heller; läuft zum Dorf hin aus */}
+      {stellen(13, 2).filter((s) => gehweg(s.x0 + 6)).length > 0 && (
+        <>
+          <Fl d={stellen(13, 2).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, GEHWEG, 13.2, FAHRBAHN - GEHWEG) : '')).join('')} f={PFLASTER.grund} />
+          <Fl d={stellen(13, 2).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, GEHWEG, 13.2, 1.6) + `M${s.x0} ${GEHWEG}l-3 ${FAHRBAHN - GEHWEG}h0.7l3 ${GEHWEG - FAHRBAHN}z` + re(s.x0, GEHWEG + 4, 13.2, 0.5) : '')).join('')} f={PFLASTER.schatten} />
+          <Fl d={stellen(26, 7, 0.55).map((s) => (gehweg(s.x0 + 6) ? `M${s.x0 - 1.6} ${GEHWEG + 4.4}h12.4l-1.4 3.4h-12.4z` : '')).join('')} f={PFLASTER.licht} />
+          <Fl d={stellen(39, 17, 0.5).map((s) => (gehweg(s.x0 + 6) ? `M${s.x0} ${GEHWEG + 1.6}h12.4l-0.8 2.4h-12.4z` : '')).join('')} f={mische(PFLASTER.schatten, PFLASTER.grund, 0.4)} />
+          {/* Bordstein */}
+          <Fl d={stellen(13, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN - 0.6, 13.2, 1.4) : '')).join('')} f={CREME.kante} />
+          <Fl d={stellen(13, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN + 0.8, 13.2, 3) : '')).join('')} f={BETON.schatten} />
+          <Fl d={stellen(26, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN + 0.8, 13, 3) : '')).join('')} f={BETON.grund} />
+          <Fl d={stellen(13, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN - 0.6, 0.6, 4.4) : '')).join('')} f={BETON.tief} />
+        </>
+      )}
+      {teile.map(({ a, e, s }) => {
+        const l = e - a
+        const drin = (x: number, r = 0) => x >= a && x + r <= e
+        return s ? (
+          <g key={a}>
+            {/* Asphalt: Rinne dunkel, zwei hell gefahrene Spuren */}
+            <Fl d={flaeche((x) => OBEN(p(x)) + (gehweg(x) ? 1.8 : 0), (x) => UNTEN(p(x)) + 0.2, a, e)} f={ASPHALT.grund} />
+            <Fl d={flaeche((x) => OBEN(p(x)) + 1.8, (x) => OBEN(p(x)) + 4.4, a, e)} f={ASPHALT.tief} />
+            <Fl d={flaeche((x) => OBEN(p(x)) + 4.4, (x) => OBEN(p(x)) + 5.8, a, e) + flaeche((x) => UNTEN(p(x)) - 1.6, (x) => UNTEN(p(x)), a, e)} f={ASPHALT.schatten} />
+            <Fl d={re(a, y0 + 9, l, 3.2) + re(a, mitte + 6, l, 3.4) + flaeche((x) => UNTEN(p(x)) - 5, (x) => UNTEN(p(x)) - 2.4, a, e)} f={mische(ASPHALT.licht, ASPHALT.grund, 0.55)} />
+            <Fl d={stellen(7, 41, 0.8).filter((q) => drin(q.x)).map((q) => re(q.x, y0 + 7 + zufall(q.i * 2.3) * 20, 1.1 + q.r, 0.6)).join('')} f={ASPHALT.licht} />
+            <Fl d={stellen(9, 43, 0.8).filter((q) => drin(q.x)).map((q) => re(q.x, y0 + 7 + zufall(q.i * 4.3) * 20, 1 + q.r * 1.4, 0.6)).join('')} f={ASPHALT.schatten} />
+            {raster(von, bis, 190, 5, 0.75, 60).filter((q) => drin(q.x - 4, 56)).map((q) => {
+              const [x, y, w] = [q.x, y0 + 7 + q.r * 9, 26 + q.r * 20]
+              return (
+                <g key={q.i}>
+                  <Fl d={`M${z(x)} ${z(y)}h${z(w)}l-3 9h${z(-w)}z`} f={ASPHALT.tief} o={0.7} />
+                  <Fl d={`M${z(x + 0.6)} ${z(y + 0.8)}h${z(w - 1.4)}l-2.6 7.4h${z(-w + 1.4)}z`} f={mische(ASPHALT.schatten, ASPHALT.grund, 0.35)} />
+                </g>
+              )
+            })}
+            <Li d={raster(von, bis, 124, 8, 0.7, 40).filter((q) => drin(q.x, 34)).map((q) => riss(q.x, y0 + 9 + q.r * 14, q.i)).join('')} f={ASPHALT.tief} b={0.7} />
+            {/* Mittellinie: abgefahrene Farbe */}
+            <Fl d={raster(von, bis, 40, 3).filter((q) => drin(q.x0, 22)).map((q) => `M${q.x0} ${z(mitte - 1)}h22l-0.8 2.2h-22z`).join('')} f={ton(P.ocker.licht, 0.03, 0.75)} />
+            <Fl d={raster(von, bis, 40, 3).filter((q) => drin(q.x0, 22)).map((q) => re(q.x0 + 3 + q.r * 9, mitte - 1, 1.6 + q.r * 2, 2.2) + re(q.x0 + 15 + q.r * 4, mitte + 0.4, 3, 0.8)).join('')} f={ASPHALT.grund} />
+            {/* Gullydeckel und Rinneneinlauf */}
+            {raster(von, bis, 330, 12, 1, 110).filter((q) => drin(q.x - 10, 116) && gehweg(q.x) && gehweg(q.x + 90)).map((q) => (
+              <g key={q.i}>
+                <ellipse cx={z(q.x)} cy={y0 + 24} rx="8.4" ry="2.7" fill={ASPHALT.tief} />
+                <ellipse cx={z(q.x)} cy={y0 + 23.5} rx="7.4" ry="2.2" fill={EISEN.licht} />
+                <Fl d={reihe(5, (i) => re(q.x - 5 + i * 2.2, y0 + 22.2, 1, 2.6)).join('')} f={EISEN.schatten} />
+                <Fl d={re(q.x + 86, FAHRBAHN + 1.4, 15, 3.4)} f={EISEN.dunkel} />
+                <Fl d={reihe(5, (i) => re(q.x + 87.4 + i * 2.8, FAHRBAHN + 1.4, 1.2, 3.4)).join('')} f={BLECH.schatten} />
+              </g>
+            ))}
+            {/* Pfützen spiegeln den Himmel */}
+            {raster(von, bis, 410, 21, 0.7, 40).filter((q) => drin(q.x - 14, 28)).map((q) => (
+              <g key={q.i}>
+                <path d={fleck(q.x, y0 + 7.4, 26, 3.6, q.i + 3, 13)} fill={ASPHALT.tief} />
+                <path d={fleck(q.x + 0.8, y0 + 7.8, 23.6, 2.6, q.i + 3, 13)} fill={mische(N.glas, ASPHALT.grund, 0.3)} />
+              </g>
+            ))}
+          </g>
+        ) : (
+          <g key={a}>
+            {/* Betonbahn auf dem Land: Platten mit Fugen, Kanten ausgebrochen, Gras in den Ritzen */}
+            <Fl d={flaeche((x) => OBEN(p(x)) + 1.4, (x) => UNTEN(p(x)) + 1.8, a, e)} f={ERDE.tief} />
+            <Fl d={flaeche((x) => OBEN(p(x)) + Math.max(0, Math.sin(x * 0.43) + Math.sin(x * 0.17) - 1.1) * 1.6, (x) => UNTEN(p(x)) - Math.max(0, Math.sin(x * 0.37 + 2) + Math.sin(x * 0.13) - 1.1) * 1.8, a, e)} f={ZEMENT.grund} />
+            <Fl d={flaeche((x) => OBEN(p(x)) + 7, (x) => OBEN(p(x)) + 10.6, a, e) + flaeche((x) => UNTEN(p(x)) - 9, (x) => UNTEN(p(x)) - 5, a, e)} f={mische(ZEMENT.licht, ZEMENT.grund, 0.4)} />
+            <Fl d={raster(von, bis, 54, 0, 1, 60).filter((q) => zufall(q.i * 4.7) < 0.3 && drin(q.x0, 50)).map((q) => `M${q.x0} ${z(OBEN(1) + 1.4)}h53l-4 21h-53z`).join('')} f={mische(ZEMENT.schatten, ZEMENT.grund, 0.62)} />
+            <Fl d={stellen(8, 44, 0.8).filter((q) => drin(q.x)).map((q) => re(q.x, OBEN(1) + 3 + zufall(q.i * 2.3) * 18, 1 + q.r, 0.6)).join('')} f={ZEMENT.schatten} />
+            <Fl d={stellen(11, 47, 0.8).filter((q) => drin(q.x)).map((q) => re(q.x, OBEN(1) + 3 + zufall(q.i * 3.3) * 18, 1 + q.r, 0.6)).join('')} f={ZEMENT.kante} />
+            {/* Fugen: Teer, teils mit Gras */}
+            <Fl d={raster(von, bis, 54, 0, 1, 10).filter((q) => drin(q.x0 - 4, 5)).map((q) => `M${q.x0} ${z(OBEN(1) + 0.6)}h1.1l-4.2 23.2h-1.1z`).join('') + re(a, mitte + 0.4, l, 0.6)} f={ZEMENT.tief} />
+            <Li d={raster(von, bis, 86, 8, 0.85, 40).filter((q) => drin(q.x, 34)).map((q) => riss(q.x, OBEN(1) + 5 + q.r * 12, q.i)).join('')} f={ZEMENT.tief} b={0.75} />
+            <Li d={raster(von, bis, 86, 8, 0.85, 40).filter((q) => drin(q.x, 34)).map((q) => riss(q.x, OBEN(1) + 5.7 + q.r * 12, q.i)).join('')} f={ZEMENT.kante} b={0.35} />
+            {/* ausgebesserte Ecke */}
+            <Fl d={raster(von, bis, 216, 6, 0.8, 40).filter((q) => drin(q.x - 14, 28)).map((q) => fleck(q.x, OBEN(1) + 8 + q.r * 9, 24, 7, q.i, 11)).join('')} f={ASPHALT.licht} />
+            <Fl d={raster(von, bis, 54, 0, 1, 10).filter((q) => drin(q.x0 - 6, 10) && zufall(q.i * 1.9) < 0.6).map((q) => graeser(q.x0 - 2, q.x0 + 2, OBEN(1) + 4, 3.4, q.i, 1.4) + graeser(q.x0 - 5.6, q.x0 - 2, UNTEN(1) - 1, 3.2, q.i + 3, 1.4)).join('')} f={GRAS.schatten} />
+            <Fl d={land.filter((q) => drin(q.x) && q.r < 0.45).map((q) => graeser(q.x0, q.x0 + 9, UNTEN(p(q.x)) + 3.4, 5, q.i + 21, 0.7)).join('')} f={GRAS.schatten} />
+            <Fl d={land.filter((q) => drin(q.x) && q.r > 0.5).map((q) => graeser(q.x0, q.x0 + 9, UNTEN(p(q.x)) + 3.8, 4.4, q.i + 33, 0.6)).join('')} f={GRAS.licht} />
           </g>
         )
       })}
-      <Li d={stellen(von, bis, 124, 8, 0.7).map((s) => riss(s.x, y0 + 9 + s.r * 16, s.i)).join('')} f={ASPHALT.tief} b={0.7} />
-      {/* Mittellinie: abgefahrene Farbe */}
-      <Fl d={stellen(von, bis, 40, 3).map((s) => { const x = s.i * 40; return `M${x} ${z(mitte - 1)}h22l-0.8 2.2h-22z` }).join('')} f={ton(P.ocker.licht, 0.03, 0.75)} />
-      <Fl d={stellen(von, bis, 40, 3).map((s) => re(s.i * 40 + 3 + s.r * 9, mitte - 1, 1.6 + s.r * 2, 2.2) + re(s.i * 40 + 15 + s.r * 4, mitte + 0.4, 3, 0.8)).join('')} f={ASPHALT.grund} />
-      {/* Gullydeckel und Rinneneinlauf */}
-      {stellen(von, bis, 330, 12).map((s) => (
-        <g key={s.i}>
-          <ellipse cx={z(s.x)} cy={y0 + 24} rx="8.4" ry="2.7" fill={ASPHALT.tief} />
-          <ellipse cx={z(s.x)} cy={y0 + 23.5} rx="7.4" ry="2.2" fill={EISEN.licht} />
-          <Fl d={reihe(5, (i) => re(s.x - 5 + i * 2.2, y0 + 22.2, 1, 2.6)).join('')} f={EISEN.schatten} />
-          <Fl d={re(s.x + 86, FAHRBAHN + 1.4, 15, 3.4)} f={EISEN.dunkel} />
-          <Fl d={reihe(5, (i) => re(s.x + 87.4 + i * 2.8, FAHRBAHN + 1.4, 1.2, 3.4)).join('')} f={BLECH.schatten} />
-        </g>
-      ))}
-      {/* Pfützen spiegeln den Himmel */}
-      {stellen(von, bis, 410, 21, 0.7).map((s) => (
-        <g key={s.i}>
-          <path d={fleck(s.x, y0 + 7.4, 26, 3.6, s.i + 3, 13)} fill={ASPHALT.tief} />
-          <path d={fleck(s.x + 0.8, y0 + 7.8, 23.6, 2.6, s.i + 3, 13)} fill={mische(N.glas, ASPHALT.grund, 0.3)} />
-        </g>
-      ))}
       {/* Laub und Gras am Bordstein */}
-      <Fl d={stellen(von, bis, 47, 31, 0.5).map((s) => graeser(s.x, s.x + 6, FAHRBAHN + 4.4, 4, s.i, 1)).join('')} f={LAUB.grund} />
-      <Fl d={stellen(von, bis, 21, 33, 0.35).map((s) => `M${z(s.x)} ${y0 + 4}l2 -1l1.6 0.8l-1.8 0.8z`).join('')} f={P.ocker.licht} />
+      <Fl d={raster(von, bis, 47, 31, 0.5).filter((s) => gehweg(s.x)).map((s) => graeser(s.x, s.x + 6, FAHRBAHN + 4.4, 4, s.i, 1)).join('')} f={LAUB.grund} />
+      <Fl d={raster(von, bis, 21, 33, 0.35).filter((s) => stadt(s.x)).map((s) => `M${z(s.x)} ${y0 + 4 + p(s.x) * 4}l2 -1l1.6 0.8l-1.8 0.8z`).join('')} f={P.ocker.licht} />
     </g>
   )
 }
@@ -439,7 +492,32 @@ export function Verkehrsschild({ art }: { art: 'park' | 'tempo' | 'kinder' }) {
 
 /* ---------------- Vorplatz der Wahrzeichen ---------------- */
 
-export function Vorplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: 'plaza' | 'garten' | 'hafen' }) {
+export type Platzart = 'plaza' | 'garten' | 'hafen' | 'wiese' | 'erde' | 'sand'
+
+/** Dorfplatz: Gras, festgetretene Erde oder Sand mit Trampelpfad zur Mitte, Rand unregelmäßig */
+function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: 'wiese' | 'erde' | 'sand' }) {
+  const S = art === 'wiese' ? GRAS : art === 'erde' ? ERDE : stufen(mische(P.ocker.licht, P.creme.grund, 0.42))
+  const W = art === 'sand' ? stufen(mische(S.grund, S.schatten, 0.3)) : ERDE
+  const [b, u, m] = [x1 - x0, GEHWEG + 0.6, (x0 + x1) / 2]
+  const h = u - oben
+  const saat = Math.round(x0)
+  return (
+    <g>
+      <Fl d={re(x0, oben, b, h)} f={S.grund} />
+      <Fl d={re(x0, oben, b, 2)} f={S.schatten} />
+      <Fl d={reihe(Math.ceil(b / 70), (i) => `M${z(x0 + i * 70)} ${z(oben + 9 + zufall(saat + i) * 14)}q30 -5 66 0v3.4q-34 -4 -66 0z`).join('')} f={S.licht} />
+      {art !== 'erde' && <Fl d={`M${z(m - 15)} ${oben + 2}h30q4 16 34 ${z(h - 2)}h-98q30 -14 34 ${z(-h + 2)}z`} f={W.grund} />}
+      {art !== 'erde' && <Fl d={`M${z(m - 11)} ${oben + 4}h20q2 14 20 ${z(h - 8)}q-26 -6 -46 1q8 -10 6 ${z(-h + 7)}z`} f={W.licht} />}
+      <Fl d={reihe(Math.floor(b / 15), (i) => re(x0 + i * 15 + zufall(saat + i) * 10, oben + 6 + zufall(saat + i * 3) * (h - 10), 1.6 + zufall(i) * 1.4, 0.9)).join('')} f={W.schatten} />
+      <Fl d={reihe(Math.floor(b / 26), (i) => { const x = x0 + i * 26 + zufall(saat + i * 2) * 14; return Math.abs(x - m) < 34 ? '' : graeser(x, x + 13, oben + 8 + zufall(saat + i * 5) * (h - 9), 5, i, 0.6) }).join('')} f={art === 'wiese' ? GRAS.schatten : LAUB.grund} />
+      <Fl d={reihe(Math.floor(b / 26), (i) => { const x = x0 + i * 26 + zufall(saat + i * 2) * 14; return Math.abs(x - m) < 34 ? '' : graeser(x + 3, x + 12, oben + 8.4 + zufall(saat + i * 5) * (h - 9), 4, i + 5, 0.5) }).join('')} f={art === 'wiese' ? GRAS.kante : LAUB.licht} />
+      {art === 'wiese' && <Fl d={reihe(Math.floor(b / 9), (i) => { const [x, y] = [x0 + i * 9 + zufall(saat + i) * 8, oben + 5 + zufall(saat + i * 7) * (h - 8)]; return zufall(i * 3 + saat) < 0.5 ? `M${z(x)} ${z(y)}a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z` : '' }).join('')} f={N.weiss} />}
+    </g>
+  )
+}
+
+export function Vorplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: Platzart }) {
+  if (art === 'wiese' || art === 'erde' || art === 'sand') return <Dorfplatz x0={x0} x1={x1} oben={oben} art={art} />
   const b = x1 - x0
   const [u, h] = [GEHWEG, GEHWEG - oben]
   const m = (x0 + x1) / 2

@@ -1,12 +1,15 @@
-// Unterer Rand der Szene: Wasser, Strand, Kaimauer, Straßenrand und die Übergänge dazwischen.
-// Grundregel: Es gibt nur EINE Wasserfläche mit gleicher Wasserlinie (y ≈ 6) über alle Halte. Darauf liegen die Ufer als
-// Formen, die ineinander übergehen: Jede Grenze bekommt ein Übergangsstück (Felsen, Rampe, Mangroven, Wellenbrecher).
+// Unterer Rand der Szene: Wasser, Strand, Fluss, Kaimauer, Straßenrand und die Übergänge dazwischen.
+// Grundregel: Es gibt nur EINE Wasserfläche. Wo das Land endet, sagt eine einzige Linie `kante(x)` über die ganze Strecke;
+// wie sandig, grasig oder städtisch es dort ist, sagen weitere Kurven. Weil sich alle nur allmählich ändern, gehen Gras,
+// Dünen, Sand und Wasser von selbst ineinander über. Nur der Kai ist ein festes Bauwerk mit Steinschüttung davor.
 import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BETON, BLECH, EISEN, Fahnen, Fl, fleck, HOLZ, LAMPE, Li, re, reihe, STEIN, Steine, stufen, z, zufall } from '../bauten/teile'
-import { Bangka, Boje, Frachter, Hafenkran, Kutter, MEER } from './boote'
-import { Banane, Busch, graeser, GRAS, Krone, LAUB, LAUB_KUEHL, Mensch } from './natur'
-import { Hydrant, MAUER, SAND, Tonne, Verkehrsschild, Bank } from './strasse'
+import { Boje, MEER } from './boote'
+import { Busch, graeser, GRAS, Krone, LAUB, LAUB_KUEHL } from './natur'
+import { glatt, raster, zug } from './raster'
+import { ERDE, MAUER, SAND } from './strasse'
+import { Vordergrund, type Vorn } from './vordergrund'
 
 export type Ufer = 'strand' | 'kai' | 'fluss' | null
 export interface Uferhalt {
@@ -14,13 +17,17 @@ export interface Uferhalt {
   /** Mitte in dieser Ebene */
   x: number
   ufer: Ufer
+  /** 0 = Stadt, 1 = Provinz */
+  prov: number
+  saat: number
+  vorn?: Vorn[]
+  motiv?: (x: number) => ReactNode
 }
 const LINIE = 6
 const SANDF = stufen(mische(P.ocker.licht, P.creme.grund, 0.42))
 const NASS = mische(P.ocker.grund, P.holz.licht, 0.35)
 const O = stufen(P.ocker.grund)
 const FELS = stufen(mische(P.creme.schatten, N.asphalt, 0.5))
-const weich = (t: number) => t * t * (3 - 2 * t)
 
 /* ---------------- Wasser ---------------- */
 
@@ -30,13 +37,14 @@ export function Wasser({ von, bis, unten, ruhig }: { von: number; bis: number; u
   const F = [mische(MEER.licht, N.glas, 0.3), MEER.licht, mische(MEER.licht, MEER.grund, 0.55), MEER.grund, mische(MEER.grund, MEER.schatten, 0.5), MEER.schatten]
   const t = [0, 0.13, 0.27, 0.44, 0.63, 0.82, 1]
   // Tiefenbänder mit welliger Kante statt Verlauf
-  const band = (y: number, saat: number) => `M${von} ${z(y)}` + reihe(Math.ceil(b / 60), (i) => `q15 ${z(-2 - zufall(saat + i) * 2)} 30 0t30 0`).join('') + `V${unten + 4}H${von}z`
+  const i0 = Math.floor(von / 60)
+  const band = (y: number, saat: number) => `M${i0 * 60} ${z(y)}` + reihe(Math.ceil(b / 60) + 2, (i) => `q15 ${z(-2 - zufall(saat + i + i0) * 2)} 30 0t30 0`).join('') + `V${unten + 4}H${i0 * 60}z`
   const l: { x: number; y: number; w: number; k: number }[] = []
   for (let r = 0; r < 9; r++) {
     const y = 13 + r * 9 + r * r * 0.5
     if (y > unten) break
     const s = 58 + r * 13
-    for (let i = Math.floor(von / s); i * s < bis; i++) {
+    for (let i = Math.floor(von / s) - 1; i * s < bis; i++) {
       const q = zufall(i * 3.3 + r * 7.7)
       if (q < 0.72) l.push({ x: i * s + zufall(i + r * 5) * s * 0.6, y: y + (zufall(i * 1.7 + r) - 0.5) * 5, w: 12 + r * 2.4 + q * 16, k: Math.floor(q * 30) % 3 })
     }
@@ -46,7 +54,7 @@ export function Wasser({ von, bis, unten, ruhig }: { von: number; bis: number; u
   return (
     <g>
       <Fl d={re(von, -8, b, h)} f={F[0]} />
-      {F.slice(1).map((f, i) => <Fl key={i} d={band(2 + t[i + 1] * unten * 0.86, i * 17)} f={f} />)}
+      {F.slice(1).map((f, i) => <Fl key={i} d={band(2 + t[i + 1] * Math.max(unten, 60) * 0.86, i * 17)} f={f} />)}
       {/* Wellenkämme: helle Sichel oben, dunkler Bauch darunter */}
       <Fl d={see.map(({ x, y, w }) => `M${z(x)} ${z(y + 1.6)}q${z(w * 0.5)} 3.4 ${z(w)} 0q${z(-w * 0.5)} 1.4 ${z(-w)} 0z`).join('')} f={MEER.tief} o={0.4} />
       <Fl d={see.filter((w) => w.k < 2).map(({ x, y, w }) => `M${z(x)} ${z(y)}q${z(w * 0.16)} -2.6 ${z(w * 0.34)} -1.2q${z(w * 0.3)} 2 ${z(w * 0.66)} 1.2q${z(-w * 0.4)} 1.8 ${z(-w * 0.68)} 0.4q${z(-w * 0.16)} -0.8 ${z(-w * 0.32)} -0.4z`).join('')} f={N.weiss} />
@@ -95,40 +103,194 @@ export function Mangrove({ g = 1, saat = 1 }: { g?: number; saat?: number }) {
   )
 }
 
-/* ---------------- Strand ---------------- */
+/* ---------------- Verlauf der Küste ---------------- */
 
-/** Vorderkante des Sandes; am rechten und linken Ende läuft er bis hinter die Uferbefestigung zurück */
-function Strand({ x0, x1, links, rechts }: { x0: number; x1: number; links: boolean; rechts: boolean }) {
-  const vorn = (x: number, d = 0) => {
-    let y = LINIE - 1 + Math.sin(x * 0.031) * 1.8 + Math.sin(x * 0.083) * 0.8 + d
-    if (rechts) y -= weich(Math.min(1, Math.max(0, (x - (x1 - 190)) / 170))) * 21
-    if (links) y -= weich(Math.min(1, Math.max(0, (x0 + 120 - x) / 120))) * 12
-    return y
+export interface Verlauf {
+  /** y der Landkante; darunter ist Wasser */
+  kante: (x: number) => number
+  /** 0–1: wie sandig, wie flussartig, wie viel Straßenrand mit Möbeln */
+  sand: (x: number) => number
+  fluss: (x: number) => number
+  rand: (x: number) => number
+  prov: (x: number) => number
+  /** Grenzen zwischen den Halten */
+  g: number[]
+  art: (i: number) => Ufer
+}
+/** halbe Breite eines Übergangs: bewusst lang, damit nichts plötzlich beginnt */
+const WEITE = 185
+export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
+  const g = halte.slice(1).map((h, i) => (h.x + halte[i].x) / 2)
+  const nr = (x: number) => { const i = g.findIndex((q) => x < q); return i < 0 ? halte.length - 1 : i }
+  const art = (i: number): Ufer => halte[Math.max(0, Math.min(halte.length - 1, i))].ufer
+  // Mischt den Wert der beiden Halte an der nächsten Grenze; von/bis = Lage des Wechsels relativ zur Grenze
+  const misch = (x: number, f: (h: Uferhalt) => number, lage: (a: Uferhalt, b: Uferhalt) => [number, number]) => {
+    const i = nr(x)
+    let v = f(halte[i])
+    for (const k of [i - 1, i]) {
+      if (k < 0 || k >= g.length) continue
+      const [a, b] = [halte[k], halte[k + 1]]
+      const [va, vb] = [f(a), f(b)]
+      if (va === vb) continue
+      const [p, q] = lage(a, b)
+      const w = va + (vb - va) * glatt((x - g[k] - p) / (q - p))
+      if ((k === i && x > g[k] + p) || (k === i - 1 && x < g[k] + q)) v = w
+    }
+    return v
   }
-  const n = Math.ceil((x1 - x0) / 12)
-  const kante = (d: number) => reihe(n + 1, (i) => `L${z(x0 + ((x1 - x0) * i) / n)} ${z(vorn(x0 + ((x1 - x0) * i) / n, d))}`).join('')
-  const flaeche = (d: number) => `M${x0} ${SAND - 1}${kante(d)}L${x1} ${SAND - 1}z`
-  const streu = (schritt: number, saat: number, dichte: number) => reihe(Math.floor((x1 - x0) / schritt), (i) => ({ x: x0 + (i + zufall(i + saat) * 0.8) * schritt, r: zufall(i * 3 + saat), i })).filter((s) => zufall(s.i * 7 + saat) < dichte && vorn(s.x) > -4)
-  const n2 = Math.ceil((x1 - x0) / 17)
+  const hoehe = (h: Uferhalt) => (h.ufer === null ? unten + 18 : h.ufer === 'strand' ? LINIE - 1 : h.ufer === 'fluss' ? 13 : -16)
+  const zumKai = (a: Uferhalt, b: Uferhalt): [number, number] => (b.ufer === 'kai' ? [-250, -58] : a.ufer === 'kai' ? [58, 250] : [-WEITE, WEITE])
+  const kante = (x: number) => {
+    const y = misch(x, hoehe, zumKai)
+    const ruhe = y > unten + 10 ? 0 : 1
+    return y + ruhe * (Math.sin(x * 0.031) * 1.8 + Math.sin(x * 0.083) * 0.8)
+  }
+  return {
+    g,
+    art,
+    kante,
+    // Der Sand reicht weiter ins Gras hinein als das Wasser: erst sandige Stellen, dann Dünen, dann Strand
+    sand: (x) => misch(x, (h) => (h.ufer === 'strand' ? 1 : 0), (a, b) => (a.ufer === 'strand' ? (b.ufer === 'kai' ? [-20, 40] : [-WEITE * 0.7, WEITE * 1.05]) : a.ufer === 'kai' ? [-40, 20] : [-WEITE * 1.05, WEITE * 0.7])),
+    fluss: (x) => misch(x, (h) => (h.ufer === 'fluss' ? 1 : 0), () => [-WEITE * 1.2, WEITE * 1.2]),
+    rand: (x) => misch(x, (h) => (h.ufer === null || (h.ufer === 'fluss' && h.prov < 0.3) ? 1 : 0), (_, b) => { const nachher = b.ufer === null || (b.ufer === 'fluss' && b.prov < 0.3); return nachher ? [40, WEITE] : [-WEITE, -40] }),
+    prov: (x) => misch(x, (h) => h.prov, () => [-90, 90]),
+  }
+}
+
+/* ---------------- Land: Gras, Dünen, Sand ---------------- */
+
+const SCHLAMM = stufen(mische(P.holz.grund, P.ocker.schatten, 0.45))
+const kreisweg = (x: number, y: number, r: number) => `M${z(x - r)} ${z(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`
+
+function Land({ v, von, bis, unten }: { v: Verlauf; von: number; bis: number; unten: number }) {
+  const u = unten + 8
+  const kante = (x: number) => Math.min(u, v.kante(x))
+  const O0 = SAND - 1
+  const linie = (d: number) => `M${von} ${O0}` + zug(von, bis, (x) => Math.max(O0, kante(x) + d), 7) + `L${bis} ${O0}z`
+  const nass = zug(von, bis, (x) => kante(x), 14, 'M') // nur zum Prüfen, ob überhaupt Wasser zu sehen ist
+  const wasser = raster(von, bis, 20).some((s) => v.kante(s.x0) < unten + 4)
+  const sandig = (x: number) => v.sand(x)
+  const mitSand = raster(von, bis, 20).some((s) => sandig(s.x0) > 0.01)
+  const mitGras = raster(von, bis, 20).some((s) => sandig(s.x0) < 0.99)
+  // Der Sandkeil beginnt schmal an der Wasserlinie und wächst nach oben, bis er alles Gras verdrängt hat
+  const rauh = (x: number) => Math.sin(x * 0.11) * 0.06 + Math.sin(x * 0.043 + 1) * 0.09 + Math.sin(x * 0.29) * 0.025
+  const sandOben = (x: number, d = 0) => {
+    const q = sandig(x)
+    if (q <= 0) return kante(x) + 3
+    const t = q >= 1 ? 1 : Math.min(1, Math.max(0, glatt(q) * 1.1 - 0.05 + rauh(x) * (1 - Math.abs(2 * q - 1))))
+    return kante(x) + 3 + (O0 - kante(x) - 3) * t + d * (t < 1 ? 1 : 0)
+  }
+  const keil = (d: number, dk = 0) => zug(von, bis, (x) => Math.min(kante(x) + dk, sandOben(x, d)), 6, 'M') + zug(bis, von, (x) => kante(x) + dk, 6) + 'z'
+  const imSand = (x: number) => sandig(x) > 0.96
+  const id = `land-${Math.round(von)}`
+  const st = (schritt: number, saat: number, dichte = 1, rand = schritt) => raster(von, bis, schritt, saat, dichte, rand)
+  // Dünen sitzen dort, wo der Sand das Gras gerade ablöst
+  const duenen = st(34, 61, 0.85, 50).filter((s) => sandig(s.x) > 0.34 && sandig(s.x) < 0.985 && kante(s.x) > -4)
   return (
     <g>
-      {/* auslaufende Welle */}
-      <path d={flaeche(6.4)} fill={mische(MEER.licht, N.glas, 0.55)} />
-      <path d={`M${x0} ${SAND}` + reihe(n2, (i) => { const [a, b] = [x0 + ((x1 - x0) * i) / n2, x0 + ((x1 - x0) * (i + 1)) / n2]; return `${i ? '' : `L${z(a)} ${z(vorn(a, 3))}`}Q${z((a + b) / 2)} ${z(vorn((a + b) / 2, 5.4 + zufall(i) * 1.8))} ${z(b)} ${z(vorn(b, 3))}` }).join('') + `L${x1} ${SAND}z`} fill={N.weiss} />
-      <path d={flaeche(2)} fill={NASS} />
-      <path d={flaeche(-1.6)} fill={SANDF.schatten} />
-      <path d={flaeche(-4)} fill={SANDF.grund} />
-      <Fl d={reihe(Math.floor((x1 - x0) / 34), (i) => { const x = x0 + i * 34 + zufall(i) * 16; return `M${z(x)} ${z(SAND + 6 + zufall(i * 2) * 6)}q9 -2.6 18 0q-9 1 -18 0z` }).join('')} f={SANDF.licht} />
-      <Fl d={re(x0, SAND - 1, x1 - x0, 2.2)} f={SANDF.schatten} />
-      <Fl d={streu(9, 3, 0.8).map((s) => `M${z(s.x)} ${z(SAND + 4 + s.r * 13)}h1.3v0.8h-1.3z`).join('')} f={SANDF.schatten} />
-      {/* Muscheln, Seesterne, Treibholz, Fußspuren, Strandwinde */}
-      <Fl d={streu(64, 5, 0.7).map((s) => `M${z(s.x)} ${z(SAND + 12 + s.r * 6)}a2.6 2.4 0 0 1 5.2 0z`).join('')} f={N.weiss} />
-      <Fl d={streu(143, 9, 0.8).map((s) => { const [a, b] = [s.x, SAND + 11 + s.r * 6]; return reihe(10, (i) => { const w = -1.57 + (i * Math.PI) / 5; const q = i % 2 ? 1.4 : 3.2; return `${i ? 'L' : 'M'}${z(a + Math.cos(w) * q)} ${z(b + Math.sin(w) * q * 0.8)}` }).join('') + 'z' }).join('')} f={P.terra.licht} />
-      <Fl d={streu(310, 14, 0.8).map((s) => `M${z(s.x)} ${z(SAND + 14)}q12 -4 26 -1.4l5 -3l-1 3.6l3 1.4q-18 1 -33 1.6z`).join('')} f={HOLZ.licht} />
-      <Fl d={streu(310, 14, 0.8).map((s) => `M${z(s.x)} ${z(SAND + 14)}q18 0.6 33 -1l0 0.8q-18 1.4 -33 1.4z`).join('')} f={HOLZ.schatten} />
-      <Fl d={streu(118, 23, 0.6).map((s) => reihe(5, (i) => `M${z(s.x + i * 5)} ${z(SAND + 15 - (i % 2) * 2.4)}h2.2v1h-2.2z`).join('')).join('')} f={SANDF.tief} o={0.6} />
-      <Fl d={streu(74, 31, 0.6).map((s) => graeser(s.x, s.x + 15, SAND + 3.4, 8, s.i, 0.9)).join('')} f={LAUB.grund} />
-      <Fl d={streu(74, 31, 0.6).map((s) => graeser(s.x + 2, s.x + 14, SAND + 3.8, 6, s.i + 4, 0.5)).join('')} f={LAUB.licht} />
+      {wasser && nass && (
+        <>
+          {/* auslaufende Welle, Schaum, nasser Saum */}
+          <Fl d={linie(6.4)} f={mische(MEER.licht, N.glas, 0.55)} />
+          <Fl d={`M${von} ${O0}` + st(17, 0).map((s) => { const [a, b] = [s.x0, s.x0 + 17]; return `L${z(a)} ${z(Math.max(O0, kante(a) + 3))}Q${z(a + 8.5)} ${z(Math.max(O0, kante(a + 8.5) + (4 + zufall(s.i) * 1.8) * (1 - v.fluss(a) * 0.55)))} ${z(b)} ${z(Math.max(O0, kante(b) + 3))}` }).join('') + `L${bis + 17} ${O0}z`} f={N.weiss} />
+          <Fl d={linie(2.2)} f={SCHLAMM.schatten} />
+          <Fl d={linie(0.4)} f={SCHLAMM.grund} />
+        </>
+      )}
+      {mitGras && (
+        <>
+          <clipPath id={id}><path d={linie(wasser ? -1.8 : 0)} /></clipPath>
+          <g clipPath={`url(#${id})`}>
+            <Fl d={re(von, O0, bis - von, u - O0 + 4)} f={GRAS.grund} />
+            <Fl d={st(80, 0).map(({ x0, i }) => `M${x0} ${z(12 + zufall(i) * 6)}q40 -7 80 0v5q-40 -7 -80 0zM${x0 - 30} ${z(34 + zufall(i + 3) * 6)}q40 -8 84 0v6q-40 -7 -84 0z`).join('')} f={GRAS.licht} />
+            <Fl d={st(90, 0).map(({ x0 }) => `M${x0} 56q22 -7 45 -2t45 2V${u + 4}h-90z`).join('')} f={GRAS.schatten} />
+            <Fl d={st(40, 0).map(({ x0, i }) => graeser(x0, x0 + 40, 10, 6, i, 0.16) + graeser(x0, x0 + 40, 26, 7, i + 5, 0.18) + graeser(x0, x0 + 40, 44, 8, i + 9, 0.2)).join('')} f={GRAS.schatten} />
+            <Fl d={st(40, 0).map(({ x0, i }) => graeser(x0, x0 + 40, 18, 6, i + 13, 0.14) + graeser(x0, x0 + 40, 36, 7, i + 15, 0.14)).join('')} f={GRAS.kante} />
+            <Fl d={st(8, 0, 0.5).map(({ x, i }) => kreisweg(x, 6 + zufall(i * 3) * 44, 1.1)).join('')} f={P.ocker.licht} />
+            <Fl d={st(11, 9, 0.4).map(({ x, i }) => kreisweg(x, 8 + zufall(i * 4) * 42, 1)).join('')} f={N.weiss} />
+            {/* erste sandige Stellen im Gras */}
+            <Fl d={st(26, 71, 1, 40).filter((s) => sandig(s.x) > 0.02 && sandig(s.x) < 0.6).map((s) => { const g0 = 10 + sandig(s.x) * 60 * (0.5 + s.r * 0.5); return fleck(s.x, SAND + 12 + zufall(s.i * 5) * 34, g0, g0 * 0.2, s.i, 12) }).join('')} f={SANDF.schatten} />
+            <Fl d={st(26, 71, 1, 40).filter((s) => sandig(s.x) > 0.02 && sandig(s.x) < 0.6).map((s) => { const g0 = 10 + sandig(s.x) * 60 * (0.5 + s.r * 0.5); return fleck(s.x + 0.8, SAND + 11.4 + zufall(s.i * 5) * 34, g0 * 0.86, g0 * 0.15, s.i, 12) }).join('')} f={SANDF.grund} />
+          </g>
+          {/* Schilf und Gras hängen über die Uferkante */}
+          {wasser && (
+            <>
+              <Fl d={st(9, 81, 0.8).filter((s) => sandig(s.x) < 0.5 && v.kante(s.x) > -12 && v.kante(s.x) < unten).map((s) => graeser(s.x, s.x + 8, kante(s.x) + 1.4, 7 + v.fluss(s.x) * 3, s.i, 0.7)).join('')} f={LAUB.schatten} />
+              <Fl d={st(9, 85, 0.6).filter((s) => sandig(s.x) < 0.5 && v.kante(s.x) > -12 && v.kante(s.x) < unten).map((s) => graeser(s.x, s.x + 7, kante(s.x) + 2, 6, s.i, 0.6)).join('')} f={GRAS.licht} />
+            </>
+          )}
+        </>
+      )}
+      {mitSand && (
+        <>
+          <Fl d={keil(-1.4, 2)} f={NASS} />
+          <Fl d={keil(0, -1.6)} f={SANDF.schatten} />
+          <Fl d={keil(1.6, -4)} f={SANDF.grund} />
+          <Fl d={st(34, 0).filter((s) => sandig(s.x) > 0.85 && kante(s.x) > -2).map((s) => `M${z(s.x)} ${z(SAND + 6 + s.r * 6)}q9 -2.6 18 0q-9 1 -18 0z`).join('')} f={SANDF.licht} />
+          <Fl d={st(9, 3, 0.8).filter((s) => imSand(s.x) && kante(s.x) > -4).map((s) => re(s.x, SAND + 4 + s.r * 13, 1.3, 0.8)).join('')} f={SANDF.schatten} />
+          <Fl d={st(64, 5, 0.7).filter((s) => imSand(s.x) && kante(s.x) > -2).map((s) => `M${z(s.x)} ${z(SAND + 12 + s.r * 6)}a2.6 2.4 0 0 1 5.2 0z`).join('')} f={N.weiss} />
+          <Fl d={st(143, 9, 0.8).filter((s) => imSand(s.x) && kante(s.x) > -2).map((s) => { const [a, b] = [s.x, SAND + 11 + s.r * 6]; return reihe(10, (i) => { const w = -1.57 + (i * Math.PI) / 5; const q = i % 2 ? 1.4 : 3.2; return `${i ? 'L' : 'M'}${z(a + Math.cos(w) * q)} ${z(b + Math.sin(w) * q * 0.8)}` }).join('') + 'z' }).join('')} f={P.terra.licht} />
+          <Fl d={st(310, 14, 0.8, 60).filter((s) => imSand(s.x) && kante(s.x + 30) > -2).map((s) => `M${z(s.x)} ${z(SAND + 14)}q12 -4 26 -1.4l5 -3l-1 3.6l3 1.4q-18 1 -33 1.6z`).join('')} f={HOLZ.licht} />
+          <Fl d={st(310, 14, 0.8, 60).filter((s) => imSand(s.x) && kante(s.x + 30) > -2).map((s) => `M${z(s.x)} ${z(SAND + 14)}q18 0.6 33 -1l0 0.8q-18 1.4 -33 1.4z`).join('')} f={HOLZ.schatten} />
+          <Fl d={st(118, 23, 0.6).filter((s) => imSand(s.x) && kante(s.x) > -2).map((s) => reihe(5, (i) => re(s.x + i * 5, SAND + 15 - (i % 2) * 2.4, 2.2, 1)).join('')).join('')} f={SANDF.tief} o={0.6} />
+          <Fl d={st(74, 31, 0.6).filter((s) => imSand(s.x)).map((s) => graeser(s.x, s.x + 15, SAND + 3.4, 8, s.i, 0.9)).join('')} f={LAUB.grund} />
+          <Fl d={st(74, 31, 0.6).filter((s) => imSand(s.x)).map((s) => graeser(s.x + 2, s.x + 14, SAND + 3.8, 6, s.i + 4, 0.5)).join('')} f={LAUB.licht} />
+          {/* Dünen: flache Rücken mit Schattenseite links und Strandgras auf dem Kamm */}
+          {duenen.map((s) => {
+            const [w, h] = [34 + s.r * 26, 5 + zufall(s.i * 3) * 4.5]
+            const y = Math.min(kante(s.x) - 5, sandOben(s.x) + 7 + zufall(s.i * 9) * 9)
+            return (
+              <g key={s.i} transform={`translate(${z(s.x)} ${z(y)})`}>
+                <Fl d={`M${z(-w / 2)} 1.6Q${z(-w * 0.26)} ${z(-h * 0.7)} ${z(w * 0.04)} ${z(-h)}Q${z(w * 0.3)} ${z(-h * 0.6)} ${z(w / 2)} 1.6Q0 3.4 ${z(-w / 2)} 1.6z`} f={SANDF.licht} />
+                <Fl d={`M${z(-w / 2)} 1.6Q${z(-w * 0.26)} ${z(-h * 0.7)} ${z(w * 0.04)} ${z(-h)}Q${z(-w * 0.1)} ${z(-h * 0.2)} ${z(w * 0.06)} 2.4Q${z(-w * 0.2)} 2.8 ${z(-w / 2)} 1.6z`} f={SANDF.schatten} />
+                <Fl d={graeser(-w * 0.2, w * 0.24, -h * 0.72, 10, s.i, 0.8)} f={LAUB.schatten} />
+                <Fl d={graeser(-w * 0.12, w * 0.28, -h * 0.6, 8.5, s.i + 5, 0.7)} f={mische(LAUB.licht, P.ocker.licht, 0.4)} />
+              </g>
+            )
+          })}
+        </>
+      )}
+    </g>
+  )
+}
+
+/** Bordstein und Gehweg in der Stadt, Erde und Gras auf dem Land; läuft zum Strand hin aus */
+function Saum({ v, von, bis }: { v: Verlauf; von: number; bis: number }) {
+  const S = stufen(ton(P.creme.schatten, 0.05, 0.62))
+  const E = ERDE
+  const st = (schritt: number, saat: number, dichte = 1) => raster(von, bis, schritt, saat, dichte)
+  const stadt = (x: number) => v.prov(x) < 0.5
+  const weg = (x: number) => (stadt(x) ? v.rand(x) : 0)
+  // Unterkante des Gehwegs: verjüngt sich am Ende zu einer Spitze am Bordstein
+  const wegU = (x: number) => MAUER + 3.2 + 15 * Math.min(1, weg(x) * 1.25)
+  const platten = st(17, 0).filter((s) => weg(s.x0 + 8) > 0.04)
+  return (
+    <g>
+      <Fl d={st(22, 0).filter((s) => stadt(s.x0)).map((s) => re(s.x0, MAUER, 22.1, 8)).join('')} f={BETON.grund} />
+      {platten.length > 0 && (
+        <>
+          <Fl d={platten.map((s) => `M${s.x0} ${MAUER + 2}h17.1V${z(wegU(s.x0 + 17))}L${s.x0} ${z(wegU(s.x0))}z`).join('')} f={S.grund} />
+          <Fl d={platten.filter((s) => weg(s.x0) > 0.5).map((s) => `M${s.x0} ${MAUER + 3.2}h0.7l-5 15h-0.7z` + re(s.x0, MAUER + 10.4, 17.1, 0.6)).join('')} f={S.schatten} />
+          <Fl d={platten.filter((s) => weg(s.x0) > 0.8 && zufall(s.i * 2.9) < 0.3).map((s) => `M${s.x0 + 0.4} ${MAUER + 3.2}h16.4l-2.2 7.2h-16.4z`).join('')} f={S.licht} />
+          <Fl d={platten.map((s) => `M${s.x0} ${z(wegU(s.x0))}L${s.x0 + 17.1} ${z(wegU(s.x0 + 17))}v1.2L${s.x0} ${z(wegU(s.x0) + 1.2)}z`).join('')} f={S.kante} />
+          <Fl d={platten.map((s) => `M${s.x0} ${z(wegU(s.x0) + 1.2)}L${s.x0 + 17.1} ${z(wegU(s.x0 + 17) + 1.2)}v1.4L${s.x0} ${z(wegU(s.x0) + 2.6)}z`).join('')} f={S.tief} />
+        </>
+      )}
+      <Fl d={st(22, 0).filter((s) => stadt(s.x0)).map((s) => re(s.x0, MAUER, 22.1, 1.6)).join('')} f={BETON.kante} />
+      <Fl d={st(22, 0).filter((s) => stadt(s.x0)).map((s) => re(s.x0, MAUER + 1.6, 22.1, 1.2) + re(s.x0, MAUER, 0.7, 6)).join('')} f={BETON.schatten} />
+      {/* Land: kein Bordstein, sondern ausgefranster Erdrand mit Gras und Steinchen */}
+      {raster(von, bis, 40).some((s) => !stadt(s.x0)) && (
+        <>
+          <Fl d={st(22, 0).filter((s) => !stadt(s.x0)).map((s) => `M${s.x0} ${MAUER + 0.4}q5.5 ${z(-1.6 - zufall(s.i) * 1.4)} 11 -0.4t11.1 0.4v9q-5.5 ${z(1.6 + zufall(s.i * 3) * 2)} -11 0.6t-11.1 -0.6z`).join('')} f={E.grund} />
+          <Fl d={st(22, 4, 0.8).filter((s) => !stadt(s.x0)).map((s) => `M${z(s.x)} ${z(MAUER + 4)}q5 -1.4 11 0q-5 1.6 -11 0z`).join('')} f={E.licht} />
+          <Fl d={st(6, 8, 0.6).filter((s) => !stadt(s.x)).map((s) => re(s.x, MAUER + 2 + s.r * 5, 1.2 + s.r, 0.8)).join('')} f={E.schatten} />
+          <Fl d={st(13, 12).filter((s) => !stadt(s.x0)).map((s) => graeser(s.x0, s.x0 + 13, MAUER + 9.6, 6.4, s.i, 0.7)).join('')} f={GRAS.schatten} />
+          <Fl d={st(13, 16, 0.8).filter((s) => !stadt(s.x0)).map((s) => graeser(s.x0, s.x0 + 12, MAUER + 10.4, 5.4, s.i + 3, 0.6)).join('')} f={GRAS.licht} />
+          <Fl d={st(37, 18, 0.5).filter((s) => !stadt(s.x0)).map((s) => graeser(s.x0, s.x0 + 9, MAUER + 1.4, 4, s.i, 0.8)).join('')} f={GRAS.schatten} />
+        </>
+      )}
+      {/* Flugsand auf dem Randstreifen, wo der Strand beginnt */}
+      <Fl d={st(31, 41, 0.75).filter((s) => v.sand(s.x) > 0.4 && v.kante(s.x) > -10).map((s) => fleck(s.x, MAUER + 7.6, 26 + s.r * 14, 4.6, s.i, 12)).join('')} f={SANDF.grund} />
     </g>
   )
 }
@@ -145,160 +307,80 @@ const Poller = ({ x, y }: { x: number; y: number }) => (
   </g>
 )
 
-function Kai({ x0, x1, anfang, ende }: { x0: number; x1: number; anfang: boolean; ende: boolean }) {
-  const b = x1 - x0
+/** Kaimauer von x0 bis x1; gezeichnet wird nur, was in [von, bis] liegt */
+function Kai({ x0, x1, von, bis, links, rechts }: { x0: number; x1: number; von: number; bis: number; links: boolean; rechts: boolean }) {
+  const [a, e] = [Math.max(x0, von), Math.min(x1, bis)]
+  if (e <= a) return null
+  const b = e - a
   const oben = -7
   const S = stufen(ton(BETON.grund, 0.03))
+  /** Rasterstellen, die mit Abstand `r` ganz auf dem Kai liegen */
+  const st = (schritt: number, saat = 0, dichte = 1, r = 6) => raster(von, bis, schritt, saat, dichte, 40).filter((s) => s.x0 > x0 + r && s.x0 < x1 - r)
   return (
     <g>
       {/* Spiegelung der Mauer im Wasser */}
-      <Fl d={re(x0 - (anfang ? 5 : 0), LINIE, b + (anfang ? 5 : 0), 9)} f={MEER.tief} o={0.62} />
-      <Fl d={reihe(Math.floor(b / 26), (i) => re(x0 + i * 26 + zufall(i) * 8, LINIE + 9, 15, 1.4)).join('')} f={MEER.tief} o={0.5} />
-      {/* Stirnwand am Anfang bzw. Ende */}
-      {anfang && <Fl d={`M${x0} ${oben}v${LINIE - oben}h-7V${SAND + 4}L${x0} ${oben}z`} f={S.dunkel} />}
-      <Fl d={re(x0, oben, b, LINIE - oben)} f={S.tief} />
-      <Fl d={re(x0, oben, b, 2.6)} f={S.grund} />
-      <Fl d={re(x0, oben + 2.6, b, 1)} f={S.dunkel} />
-      <Fl d={re(x0, LINIE - 3.4, b, 3.4)} f={mische(S.dunkel, P.gruen.schatten, 0.5)} />
-      <Fl d={reihe(Math.floor(b / 9), (i) => re(x0 + i * 9 + zufall(i) * 5, LINIE - 4.6 - zufall(i * 3) * 1.6, 4, 2)).join('')} f={mische(S.dunkel, P.gruen.schatten, 0.5)} />
-      <Fl d={reihe(Math.floor(b / 46), (i) => re(x0 + 23 + i * 46, oben + 3, 0.8, 9)).join('')} f={S.dunkel} />
-      <Fahnen l={reihe(Math.floor(b / 70), (i): [number, number, number, number] => [x0 + 30 + i * 70 + zufall(i) * 20, oben + 3, 5, 7])} auf={S.dunkel} o={0.5} />
+      <Fl d={re(a, LINIE, b, 9)} f={MEER.tief} o={0.62} />
+      <Fl d={st(26, 3, 1, 20).map((s) => re(s.x, LINIE + 9, 15, 1.4)).join('')} f={MEER.tief} o={0.5} />
+      <Fl d={re(a, oben, b, LINIE - oben)} f={S.tief} />
+      <Fl d={re(a, oben, b, 2.6)} f={S.grund} />
+      <Fl d={re(a, oben + 2.6, b, 1)} f={S.dunkel} />
+      <Fl d={re(a, LINIE - 3.4, b, 3.4)} f={mische(S.dunkel, P.gruen.schatten, 0.5)} />
+      <Fl d={st(9).map((s) => re(s.x, LINIE - 4.6 - s.r * 1.6, 4, 2)).join('')} f={mische(S.dunkel, P.gruen.schatten, 0.5)} />
+      <Fl d={st(46).map((s) => re(s.x0 - 3, oben + 3, 0.8, 9)).join('')} f={S.dunkel} />
+      <Fahnen l={st(70, 4, 1, 20).map((s): [number, number, number, number] => [s.x, oben + 3, 5, 7])} auf={S.dunkel} o={0.5} />
       {/* Betonfläche */}
-      <Fl d={re(x0, SAND - 1, b, oben - SAND + 1)} f={S.licht} />
-      <Fl d={re(x0, SAND - 1, b, 2.2)} f={S.schatten} />
-      <Fl d={reihe(Math.floor(b / 46), (i) => `M${x0 + 26 + i * 46} ${SAND}h0.8l-3.4 ${oben - SAND}h-0.8z`).join('')} f={S.schatten} />
-      <Fl d={reihe(Math.ceil(b / 92), (i) => { const w = Math.min(43, x1 - x0 - i * 92 - 26); return w > 4 ? `M${x0 + 27 + i * 92} ${SAND + 1.4}h${z(w)}l-3 ${oben - SAND - 2}h${z(-w)}z` : '' }).join('')} f={mische(S.licht, S.grund, 0.45)} />
-      <Fl d={reihe(Math.floor(b / 14), (i) => re(x0 + i * 14 + 2, oben - 3.4, 7, 1.8)).join('')} f={O.licht} />
-      <Fl d={re(x0, oben - 0.4, b, 1.2)} f={S.kante} />
+      <Fl d={re(a, SAND - 1, b, oben - SAND + 1)} f={S.licht} />
+      <Fl d={re(a, SAND - 1, b, 2.2)} f={S.schatten} />
+      <Fl d={st(46).filter((s) => s.i % 2 === 0 && s.x0 + 46 < x1).map((s) => `M${s.x0 + 1} ${SAND + 1.4}h43l-3 ${oben - SAND - 2}h-43z`).join('')} f={mische(S.licht, S.grund, 0.45)} />
+      <Fl d={st(46).map((s) => `M${s.x0} ${SAND}h0.8l-3.4 ${oben - SAND}h-0.8z`).join('')} f={S.schatten} />
+      <Fl d={st(14).map((s) => re(s.x0 + 2, oben - 3.4, 7, 1.8)).join('')} f={O.licht} />
+      <Fl d={re(a, oben - 0.4, b, 1.2)} f={S.kante} />
+      {links && x0 > von - 10 && <Fl d={`M${x0} ${SAND - 1}h2.4v${LINIE - SAND + 1}h-2.4z`} f={S.dunkel} />}
+      {rechts && x1 < bis + 10 && <Fl d={`M${x1 - 2.4} ${SAND - 1}h2.4v${LINIE - SAND + 1}h-2.4z`} f={S.kante} />}
       {/* Fender, Leitern */}
-      {reihe(Math.floor((b - 20) / 62), (i) => {
-        const x = x0 + 34 + i * 62
-        return (
-          <g key={i}>
-            <Li d={`M${x} ${oben + 1}v5`} f={EISEN.grund} b={0.8} />
-            <circle cx={x - 1.2} cy={oben + 9} r="4.8" fill={S.dunkel} opacity="0.6" />
-            <circle cx={x} cy={oben + 8} r="4.6" fill={EISEN.dunkel} />
-            <circle cx={x} cy={oben + 8} r="2" fill={S.tief} />
-            <path d={`M${x + 0.6} ${oben + 3.6}a4.6 4.6 0 0 1 3.8 3.4l-1 0.3a3.6 3.6 0 0 0 -2.9 -2.7z`} fill={EISEN.kante} />
-          </g>
-        )
-      })}
-      {reihe(Math.floor(b / 250), (i) => (
-        <g key={i} transform={`translate(${x0 + 66 + i * 250} ${oben})`}>
+      {st(62, 0, 1, 20).map((s) => (
+        <g key={s.i}>
+          <Li d={`M${s.x0} ${oben + 1}v5`} f={EISEN.grund} b={0.8} />
+          <circle cx={s.x0 - 1.2} cy={oben + 9} r="4.8" fill={S.dunkel} opacity="0.6" />
+          <circle cx={s.x0} cy={oben + 8} r="4.6" fill={EISEN.dunkel} />
+          <circle cx={s.x0} cy={oben + 8} r="2" fill={S.tief} />
+          <path d={`M${s.x0 + 0.6} ${oben + 3.6}a4.6 4.6 0 0 1 3.8 3.4l-1 0.3a3.6 3.6 0 0 0 -2.9 -2.7z`} fill={EISEN.kante} />
+        </g>
+      ))}
+      {st(250, 0, 1, 50).map((s) => (
+        <g key={s.i} transform={`translate(${s.x0 + 32} ${oben})`}>
           <Li d="M-3 -4v17M3 -4v17M-3 0h6M-3 3.4h6M-3 6.8h6M-3 10.2h6" f={O.schatten} b={1.2} />
           <Li d="M3.4 -4v17" f={O.kante} b={0.6} />
         </g>
       ))}
-      {reihe(Math.floor((b - 10) / 88), (i) => <Poller key={i} x={x0 + 18 + i * 88} y={oben - 3} />)}
+      {st(88, 0, 1, 12).map((s) => <Poller key={s.i} x={s.x0} y={oben - 3} />)}
       {/* Fracht und Tau */}
-      {reihe(Math.floor((b - 60) / 176), (i) => {
-        const x = x0 + 62 + i * 176
-        return (
-          <g key={i} transform={`translate(${x} ${oben - 4})`}>
-            <Fl d="M-13 1h29l-5 2h-29z" f="#2c3a3a" o={0.22} />
-            <Fl d={re(-10, -10, 13, 10) + re(4, -7, 10, 7)} f={HOLZ.licht} />
-            <Fl d={re(-10, -10, 3, 10) + re(4, -7, 2.4, 7) + re(-10, -5.4, 13, 0.8) + re(4, -3.8, 10, 0.7)} f={HOLZ.schatten} />
-            <Fl d={re(-10, -10, 13, 1.2) + re(4, -7, 10, 1)} f={HOLZ.kante} />
-            <Li d="M21 -1.6a5 2 0 1 0 10 0a5 2 0 1 0 -10 0M22 -2.8a4 1.6 0 1 0 8 0a4 1.6 0 1 0 -8 0" f={O.licht} b={1.1} />
-          </g>
-        )
-      })}
-      {ende && <Fl d={re(x1 - 2, SAND, 2, LINIE - SAND)} f={S.dunkel} />}
-    </g>
-  )
-}
-
-/* ---------------- Straßenrand ohne Meer ---------------- */
-
-/** Gehweg, Grünstreifen, niedrige Steinmauer mit Pflanzen; rechts/links als Landzunge auslaufend, wenn Wasser folgt */
-function Strassenrand({ x0, x1, unten, links, rechts, mitte }: { x0: number; x1: number; unten: number; links: boolean; rechts: boolean; mitte: number }) {
-  const S = stufen(ton(P.creme.schatten, 0.05, 0.62))
-  const u = unten + 6
-  const b = x1 - x0
-  // Böschung zum Wasser: geschwungen, unten weiter zurückgesetzt
-  const re1 = rechts ? `L${x1} ${SAND + 6}q-6 9 -24 14q-20 5 -30 18q-12 ${z((u - 16) * 0.4)} -46 ${z(u - 16)}` : `L${x1} ${u}`
-  const li1 = links ? `L${x0 + 100} ${u}q-34 ${z(-(u - 16) * 0.6)} -46 ${z(-(u - 16))}q-10 -13 -30 -18q-18 -5 -24 -14z` : `L${x0} ${u}z`
-  const land = `M${x0} ${MAUER}H${x1}${re1}${li1}`
-  const id = `rand-${Math.round(x0)}`
-  const [a, e] = [x0 + (links ? 60 : 0), x1 - (rechts ? 74 : 0)]
-  const w = e - a
-  return (
-    <g>
-      {[0, 1].map((i) => (i ? links : rechts) && (
-        <g key={i} fill="none" strokeLinecap="round">
-          <path d={`M${i ? `${x0 + 100} ${u}` : `${x1} ${SAND + 6}`}${i ? li1.slice(li1.indexOf('q')).replace('z', '') : re1.slice(re1.indexOf('q'))}`} transform="translate(0 4)" stroke={N.weiss} strokeWidth="9" />
-          <path d={`M${i ? `${x0 + 100} ${u}` : `${x1} ${SAND + 6}`}${i ? li1.slice(li1.indexOf('q')).replace('z', '') : re1.slice(re1.indexOf('q'))}`} stroke={NASS} strokeWidth="6" />
+      {st(176, 0, 1, 50).map((s) => (
+        <g key={s.i} transform={`translate(${s.x0 + 44} ${oben - 4})`}>
+          <Fl d="M-13 1h29l-5 2h-29z" f="#2c3a3a" o={0.22} />
+          {s.i % 2 ? (
+            <>
+              <Fl d={re(-10, -10, 13, 10) + re(4, -7, 10, 7)} f={HOLZ.licht} />
+              <Fl d={re(-10, -10, 3, 10) + re(4, -7, 2.4, 7) + re(-10, -5.4, 13, 0.8) + re(4, -3.8, 10, 0.7)} f={HOLZ.schatten} />
+              <Fl d={re(-10, -10, 13, 1.2) + re(4, -7, 10, 1)} f={HOLZ.kante} />
+            </>
+          ) : (
+            <>
+              <Fl d="M-9 0v-10q0 -1.6 4.6 -1.6t4.6 1.6V0zM3 0v-8q0 -1.4 4 -1.4t4 1.4V0z" f={P.blau.grund} />
+              <Fl d="M-9 0v-10q0 -1.2 2.4 -1.5V0zM3 0v-8q0 -1 2.2 -1.3V0zM-9 -7.6h9.2v0.8H-9zM-9 -4h9.2v0.8H-9zM3 -5h8v0.8H3z" f={P.blau.schatten} />
+            </>
+          )}
+          <Li d="M21 -1.6a5 2 0 1 0 10 0a5 2 0 1 0 -10 0M22 -2.8a4 1.6 0 1 0 8 0a4 1.6 0 1 0 -8 0" f={O.licht} b={1.1} />
         </g>
       ))}
-      <clipPath id={id}><path d={land} /></clipPath>
-      <g clipPath={`url(#${id})`}>
-        <Fl d={re(x0, MAUER, b, u - MAUER)} f={GRAS.grund} />
-        <Fl d={reihe(Math.ceil(b / 80), (i) => `M${x0 + i * 80} ${z(12 + zufall(i) * 6)}q40 -7 80 0v5q-40 -7 -80 0zM${x0 + i * 80 - 30} ${z(34 + zufall(i + 3) * 6)}q40 -8 84 0v6q-40 -7 -84 0z`).join('')} f={GRAS.licht} />
-        <Fl d={`M${x0} 56` + reihe(Math.ceil(b / 90), () => 'q22 -7 45 -2t45 2').join('') + `V${u}H${x0}z`} f={GRAS.schatten} />
-        <Fl d={graeser(x0, x1, 10, 6, 3, 0.16) + graeser(x0, x1, 26, 7, 5, 0.18) + graeser(x0, x1, 44, 8, 9, 0.2)} f={GRAS.schatten} />
-        <Fl d={graeser(x0, x1, 18, 6, 13, 0.14) + graeser(x0, x1, 36, 7, 15, 0.14)} f={GRAS.kante} />
-        <Fl d={reihe(Math.floor(b / 8), (i) => { const [x, y] = [x0 + i * 8 + zufall(i) * 7, 6 + zufall(i * 3) * 44]; return zufall(i * 5) < 0.5 ? `M${z(x)} ${z(y)}a1.1 1.1 0 1 0 2.2 0a1.1 1.1 0 1 0 -2.2 0z` : '' }).join('')} f={P.ocker.licht} />
-        <Fl d={reihe(Math.floor(b / 11), (i) => { const [x, y] = [x0 + i * 11 + zufall(i + 9) * 7, 8 + zufall(i * 4) * 42]; return zufall(i * 6) < 0.4 ? `M${z(x)} ${z(y)}a1 1 0 1 0 2 0a1 1 0 1 0 -2 0z` : '' }).join('')} f={N.weiss} />
-      </g>
-      {/* Gehweg und Bordstein */}
-      <Fl d={re(x0, MAUER, b, 2)} f={BETON.kante} />
-      <Fl d={re(x0, MAUER + 2, b, 1.2)} f={BETON.schatten} />
-      <Fl d={re(x0, MAUER + 3.2, b, 15)} f={S.grund} />
-      <Fl d={re(x0, MAUER + 10.4, b, 0.6) + reihe(Math.ceil(b / 17), (i) => `M${x0 + i * 17} ${MAUER + 3.2}h0.7l-5 15h-0.7z`).join('')} f={S.schatten} />
-      <Fl d={reihe(Math.ceil(b / 17), (i) => (zufall(i * 2.9) < 0.3 ? `M${x0 + i * 17 + 0.4} ${MAUER + 3.2}h16.4l-2.2 7.2h-16.4z` : '')).join('')} f={S.licht} />
-      <Fl d={re(x0, MAUER + 18.2, b, 1.2)} f={S.kante} />
-      <Fl d={re(x0, MAUER + 19.4, b, 1.6)} f={S.tief} />
-      {/* Hecke und Mäuerchen */}
-      {reihe(Math.floor(w / 118), (i) => {
-        const x = a + 14 + i * 118 + zufall(i + 2) * 20
-        // Abwechslung: Mäuerchen mit Hecke, Bank unter freiem Himmel, Blumenbeet
-        if (i % 4 === 1) return (
-          <g key={i} transform={`translate(${x + 40} 0)`}>
-            <g transform="translate(0 14)"><Bank b={34} /></g>
-            <g transform="translate(-34 13)"><Busch b={24} h={15} saat={i + 30} bluete={P.ocker.licht} /></g>
-            <g transform="translate(38 14)"><Busch b={28} h={17} saat={i + 31} s={LAUB_KUEHL} /></g>
-          </g>
-        )
-        if (i % 4 === 3) return (
-          <g key={i} transform={`translate(${x + 44} 11)`}>
-            <ellipse cx="0" cy="2" rx="46" ry="6.4" fill={P.holz.schatten} />
-            <ellipse cx="1" cy="1.2" rx="43" ry="5" fill={P.holz.grund} />
-            {[-30, -10, 12, 32].map((d, k) => <g key={d} transform={`translate(${d} ${3 - (k % 2) * 2})`}><Busch b={22} h={12} saat={i * 5 + k} bluete={[P.rot.licht, N.weiss, P.ocker.licht, P.blau.licht][k]} /></g>)}
-          </g>
-        )
-        return (
-          <g key={i}>
-            <g transform={`translate(${x + 24} 6)`}><Busch b={46} h={15} saat={i + 4} bluete={[P.rot.licht, N.weiss, P.ocker.licht][i % 3]} /></g>
-            <g transform={`translate(${x + 62} 7)`}><Busch b={40} h={13} saat={i + 9} s={LAUB_KUEHL} /></g>
-            <Fl d={re(x, 5, 92, 9)} f={STEIN.schatten} />
-            <Steine felder={[[x + 0.4, 5.6, 91, 8]]} saat={i + 21} s={STEIN} bs={8} hs={3} dichte={0.85} fuge={0.5} />
-            <Fl d={re(x - 2, 3, 96, 2.8)} f={STEIN.licht} />
-            <Fl d={re(x - 2, 3, 96, 0.9)} f={STEIN.kante} />
-            <Fl d={graeser(x - 2, x + 94, 15, 6, i, 0.5)} f={GRAS.tief} />
-          </g>
-        )
-      })}
-      <g transform={`translate(${mitte - 160} -8)`}><Verkehrsschild art="kinder" /></g>
-      <g transform={`translate(${mitte + 132} -9)`}><Tonne /></g>
-      <g transform={`translate(${mitte + 178} -9)`}><Bank /></g>
-      <g transform={`translate(${mitte - 118} -9)`}><Hydrant /></g>
-      {rechts && (
-        <g>
-          <g transform={`translate(${x1 - 92} 26)`}><Banane h={42} saat={4} /></g>
-          <g transform={`translate(${x1 - 14} ${SAND + 13})`}><Busch b={34} h={14} saat={3} /></g>
-          <Fl d={graeser(x1 - 34, x1 + 22, SAND + 15, 9, 4, 0.7)} f={LAUB.grund} />
-          <Steinwurf saat={5} steine={[[x1 - 84, 44, 9], [x1 - 70, 33, 8], [x1 - 54, 21, 10], [x1 - 38, 15, 8], [x1 - 20, 7, 9], [x1 - 5, 0, 7], [x1 - 60, 32, 6], [x1 - 28, 14, 6], [x1 - 100, 66, 11], [x1 - 88, 56, 7]]} />
-        </g>
-      )}
-      {links && <Steinwurf saat={8} steine={[[x0 + 84, 44, 9], [x0 + 70, 33, 8], [x0 + 54, 21, 10], [x0 + 38, 15, 8], [x0 + 20, 7, 9], [x0 + 5, 0, 7]]} />}
     </g>
   )
 }
 
-/* ---------------- Übergang Strand → Kai ---------------- */
+/* ---------------- Übergang zum Kai ---------------- */
 
 /** g = Grenze. Sand wird schmal, dann Steinschüttung, Bootsrampe, Stirnseite des Kais; davor ein Wellenbrecher mit Leuchtfeuer. */
-function StrandZuKai({ g }: { g: number }) {
+function ZumKai({ g, gras }: { g: number; gras?: boolean }) {
   const S = stufen(ton(BETON.grund, 0.02))
   const schuettung = reihe(26, (i): [number, number, number] => {
     const r = Math.floor(i / 9)
@@ -313,7 +395,8 @@ function StrandZuKai({ g }: { g: number }) {
       <Fl d={re(g - 106, SAND - 1.6, 180, 2.8)} f={STEIN.kante} />
       <Fl d={re(g - 106, SAND + 1.2, 180, 1)} f={STEIN.tief} />
       <Steinwurf steine={schuettung} saat={3} gischt />
-      <Fl d={graeser(g - 100, g - 40, SAND + 4, 7, 5, 0.4)} f={LAUB.grund} />
+      <Fl d={graeser(g - 110, g - 36, SAND + 4, 7, 5, gras ? 0.9 : 0.4)} f={LAUB.grund} />
+      {gras && <><g transform={`translate(${g - 112} ${SAND + 9})`}><Busch b={34} h={14} saat={4} /></g><g transform={`translate(${g - 84} ${SAND + 5})`}><Busch b={20} h={10} saat={7} s={LAUB_KUEHL} /></g></>}
       {/* Bootsrampe */}
       <Fl d={`M${g + 22} ${SAND - 1}h46l-10 34h-46z`} f={S.grund} />
       <Fl d={`M${g + 22} ${SAND - 1}h5l-10 34h-5z`} f={S.kante} />
@@ -333,14 +416,14 @@ function StrandZuKai({ g }: { g: number }) {
 }
 
 /** Liegt weiter vorn als Strand und Kai, deshalb eigene Zeichnung zum Schluss */
-function Wellenbrecher({ g }: { g: number }) {
+function Wellenbrecher({ g, leuchte = true }: { g: number; leuchte?: boolean }) {
   return (
     <g>
       <g transform={`translate(${g - 128} 17)`}><Mangrove saat={2} g={0.92} /></g>
       <g transform={`translate(${g - 92} 24)`}><Mangrove saat={6} g={0.74} /></g>
-      <Steinwurf saat={11} gischt steine={[...reihe(11, (i): [number, number, number] => [g - 34 + i * 12, 45 + zufall(i) * 3, 8.6 + zufall(i * 2) * 2.4]), ...reihe(9, (i): [number, number, number] => [g - 26 + i * 12.6, 38 + zufall(i + 5) * 2.4, 7 + zufall(i * 4) * 2])]} />
+      {leuchte && <Steinwurf saat={11} gischt steine={[...reihe(11, (i): [number, number, number] => [g - 34 + i * 12, 45 + zufall(i) * 3, 8.6 + zufall(i * 2) * 2.4]), ...reihe(9, (i): [number, number, number] => [g - 26 + i * 12.6, 38 + zufall(i + 5) * 2.4, 7 + zufall(i * 4) * 2])]} />}
       {/* Leuchtfeuer */}
-      <g transform={`translate(${g - 20} 35)`}>
+      {leuchte && <g transform={`translate(${g - 20} 35)`}>
         <Fl d={re(-6, -3, 12, 5)} f={BETON.licht} />
         <Fl d="M-4 -3l1 -22h6l1 22z" f={N.weiss} />
         <Fl d="M-3.7 -10l0.3 -7h6.8l0.3 7z" f={P.rot.grund} />
@@ -348,17 +431,15 @@ function Wellenbrecher({ g }: { g: number }) {
         <Fl d={re(-4.4, -27, 8.8, 2)} f={EISEN.grund} />
         <Fl d={re(-2.4, -32, 4.8, 5)} f={LAMPE} />
         <Fl d="M-3.8 -32h7.6l-3.8 -3.6z" f={P.rot.schatten} />
-      </g>
-      {[[44, 30, 1], [58, 33, -1]].map(([d, y, v]) => (
+      </g>}
+      {leuchte && [[44, 30, 1], [58, 33, -1]].map(([d, y, v]) => (
         <g key={d} transform={`translate(${g + d} ${y}) scale(${v} 1)`}>
           <path d="M-5 -4q2 -3 6 -2.6q1 -2.4 3 -1.8l1.8 1l-1.8 0.6q0 4 -4 4.4q-4 0.2 -7.4 -0.6z" fill={N.weiss} />
           <path d="M-7.4 -3q4 -2.4 8 -1.4q-2 2.4 -8 1.4z" fill={BLECH.schatten} />
           <Li d="M0 -2.6v2.8M1.6 -2.8v2.8" f={O.grund} b={0.6} />
         </g>
       ))}
-      {/* Boote und Bojen über die Grenze hinweg */}
-      <g transform={`translate(${g + 116} 27) scale(0.86)`}><Kutter /></g>
-      <g transform={`translate(${g + 6} 72)`}><Bangka f={P.blau.grund} dach leute={1} /></g>
+      {/* Bojen über die Grenze hinweg */}
       {[[-168, 52, P.rot.grund], [-92, 58, P.ocker.grund], [104, 57, P.rot.grund], [172, 50, P.gruen.schatten]].map(([d, y, f]) => (
         <g key={d} transform={`translate(${g + (d as number)} ${y})`}><Boje f={f as string} g={0.9} /></g>
       ))}
@@ -366,55 +447,38 @@ function Wellenbrecher({ g }: { g: number }) {
   )
 }
 
-/* ---------------- Motive je Ort ---------------- */
-
-const MOTIVE: Record<string, (x: number) => ReactNode> = {
-  Arevalo: (x) => (
-    <>
-      {/* Netze zum Trocknen, Kinder im Sand */}
-      <g transform={`translate(${x - 118} -7)`}>
-        <Li d="M-20 0v-17M20 0v-17M0 0v-15" f={HOLZ.grund} b={1.6} />
-        <path d="M-21 -16q10 5 21 1q11 5 21 -1q-1 9 -5 12q-8 -3 -16 1q-9 -4 -17 -1z" fill={P.petrol.licht} opacity="0.75" />
-        <Li d="M-20 -13q10 5 20 1q10 5 20 -1M-19 -9q10 4 19 1q10 4 18 -1M-15 -15l4 11M-7 -13l1 9M7 -13l-1 10M14 -14l-4 11" f={P.petrol.schatten} b={0.4} />
-        <Fl d={reihe(5, (i) => re(-17 + i * 8, -16.4 + (i % 2) * 2, 2.6, 2.6)).join('')} f={P.ocker.licht} />
-      </g>
-      <Mensch x={x - 72} y={-2} hemd={P.rot.licht} hose={P.blau.schatten} g={0.82} pose="geht" saat={1} />
-      <Mensch x={x + 74} y={-4} hemd={P.petrol.licht} hose={P.ocker.schatten} g={0.78} pose="winkt" saat={2} haar="lang" />
-      <g transform={`translate(${x - 22} 37)`}><Bangka f={P.rot.grund} leute={2} name="ANGELINE" /></g>
-      <g transform={`translate(${x + 146} 25) scale(0.84)`}><Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={0} /></g>
-    </>
-  ),
-  Lapuz: (x) => (
-    <>
-      <g transform={`translate(${x + 212} -11)`}><Hafenkran /></g>
-      <Li d={`M${x - 140} 38Q${x - 146} 12 ${x - 158} -14M${x + 132} 24Q${x + 136} 4 ${x + 106} -14`} f={O.licht} b={1.3} />
-      <Mensch x={x + 62} y={-9} hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={0} />
-      <g transform={`translate(${x + 4} 66)`}><Frachter /></g>
-    </>
-  ),
-}
-
 /* ---------------- alles zusammen ---------------- */
 
-export function Uferlauf({ halte, von, bis, unten }: { halte: Uferhalt[]; von: number; bis: number; unten: number }) {
-  const g = halte.slice(1).map((h, i) => (h.x + halte[i].x) / 2)
-  const art = (i: number): Ufer => halte[Math.max(0, Math.min(halte.length - 1, i))].ufer
-  const teil = halte.map((h, i) => ({ h, x0: i ? g[i - 1] : von, x1: i < g.length ? g[i] : bis }))
+export function Uferlauf({ halte, v, von, bis, unten }: { halte: Uferhalt[]; v: Verlauf; von: number; bis: number; unten: number }) {
+  const { g, art } = v
   // Lage im Hafen (ruhiges Wasser) ab dem Kai
-  const ruhig = (x: number) => { const i = g.findIndex((q) => x < q); return art(i < 0 ? halte.length - 1 : i) === 'kai' }
+  const ruhig = (x: number) => { const i = g.findIndex((q) => x < q); const a = art(i < 0 ? halte.length - 1 : i); return a === 'kai' || a === 'fluss' }
+  const kais: { x0: number; x1: number; l: boolean; r: boolean }[] = []
+  halte.forEach((h, i) => {
+    if (h.ufer !== 'kai') return
+    const [l, r] = [i > 0 && art(i - 1) !== 'kai', i < g.length && art(i + 1) !== 'kai']
+    kais.push({ x0: i ? g[i - 1] + (l ? 74 : 0) : von - 50, x1: i < g.length ? g[i] - (r ? 74 : 0) : bis + 50, l, r })
+  })
+  const nah = (x: number, r: number) => x > von - r && x < bis + r
+  const wasser = raster(von, bis, 20).some((s) => v.kante(s.x0) < unten + 4)
+  // An jeder Grenze Land/Kai ein Bauwerk; für Kai → Land gespiegelt
+  const grenzen = g.flatMap((x, i) => {
+    const [a, b] = [art(i), art(i + 1)]
+    if ((a === 'kai') === (b === 'kai') || !nah(x, 260)) return []
+    const land = a === 'kai' ? b : a
+    return [{ x, i, land, spiegel: a === 'kai' }]
+  })
+  const wrap = (x: number, spiegel: boolean, kind: ReactNode) => (spiegel ? <g transform={`translate(${2 * x} 0) scale(-1 1)`}>{kind}</g> : kind)
   return (
     <g>
-      <Wasser von={von} bis={bis} unten={unten} ruhig={ruhig} />
-      {/* Bordstein und schmaler Randstreifen zwischen Fahrbahn und Ufer, über alle Uferarten durchgehend */}
-      <Fl d={re(von, MAUER, bis - von, 8)} f={BETON.grund} />
-      <Fl d={re(von, MAUER, bis - von, 1.6)} f={BETON.kante} />
-      <Fl d={re(von, MAUER + 1.6, bis - von, 1.2) + reihe(Math.floor((bis - von) / 22), (i) => re(von + i * 22, MAUER, 0.7, 6)).join('')} f={BETON.schatten} />
-      {teil.map((t, i) => t.h.ufer === 'strand' && <Strand key={i} x0={i && art(i - 1) === null ? t.x0 - 60 : t.x0} x1={i < g.length && art(i + 1) === 'kai' ? t.x1 - 20 : t.x1} links={i > 0 && art(i - 1) !== 'strand'} rechts={i < g.length && art(i + 1) === 'kai'} />)}
-      {teil.map((t, i) => t.h.ufer === null && <Strassenrand key={i} x0={t.x0} x1={t.x1} unten={unten} mitte={t.h.x} links={i > 0 && art(i - 1) !== null} rechts={i < g.length && art(i + 1) !== null} />)}
-      {g.map((x, i) => art(i) === 'strand' && art(i + 1) === 'kai' && <StrandZuKai key={i} g={x} />)}
-      {teil.map((t, i) => t.h.ufer === 'kai' && <Kai key={i} x0={i ? t.x0 + 74 : t.x0} x1={t.x1} anfang={i > 0 && art(i - 1) !== 'kai'} ende={false} />)}
-      {teil.map((t, i) => <g key={i}>{MOTIVE[t.h.ort]?.(t.h.x)}</g>)}
-      {g.map((x, i) => art(i) === 'strand' && art(i + 1) === 'kai' && <Wellenbrecher key={i} g={x} />)}
+      {wasser && <Wasser von={von} bis={bis} unten={unten} ruhig={ruhig} />}
+      <Land v={v} von={von} bis={bis} unten={unten} />
+      <Saum v={v} von={von} bis={bis} />
+      <Vordergrund halte={halte} v={v} von={von} bis={bis} />
+      {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <ZumKai g={q.x} gras={q.land !== 'strand'} />)}</g>)}
+      {kais.map((k, i) => <Kai key={i} x0={k.x0} x1={k.x1} von={von} bis={bis} links={k.l} rechts={k.r} />)}
+      {halte.map((h, i) => nah(h.x, 300) && h.motiv && <g key={i}>{h.motiv(h.x)}</g>)}
+      {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <Wellenbrecher g={q.x} leuchte={q.i % 2 === 0 || q.land === 'strand'} />)}</g>)}
     </g>
   )
 }

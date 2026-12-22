@@ -1,7 +1,7 @@
 // Gemeinsame Teile für die Wahrzeichen aller Linien: Kirchenfassaden, Wasser, Container, Dampf.
 // Koordinaten wie überall: Ursprung = Mitte des Fußpunkts, y nach oben negativ. Licht von oben rechts.
 import type { ReactNode } from 'react'
-import { licht, P, schatten } from './farben'
+import { licht, mische, P, schatten, tief, ton } from './farben'
 import { Block, Bogen, F, Kreuz, Streifen } from './figuren'
 
 /** Gotischer Spitzbogen (Fenster, Portal). */
@@ -100,8 +100,14 @@ export function Glockenturm({
   const spitze =
     helm === 'kuppel' ? (
       <g>
-        <path d={`M${x - bo / 2 + 2} ${y}c0-${bo * 0.5} ${bo * 0.2}-${bo * 0.72} ${bo / 2 - 2}-${bo * 0.72}s${bo / 2 - 2} ${bo * 0.22} ${bo / 2 - 2} ${bo * 0.72}z`} fill={dach} />
-        <path d={`M${x + 2} ${y - bo * 0.7}c${bo * 0.25} ${bo * 0.05} ${bo / 2 - 4} ${bo * 0.3} ${bo / 2 - 4} ${bo * 0.7}h-5c0-${bo * 0.36}-${bo * 0.12}-${bo * 0.58}-${bo * 0.36 - 2}-${bo * 0.7}z`} fill={licht(dach)} />
+        <path
+          d={`M${x - bo / 2 + 2} ${y}c0-${bo * 0.5} ${bo * 0.2}-${bo * 0.72} ${bo / 2 - 2}-${bo * 0.72}s${bo / 2 - 2} ${bo * 0.22} ${bo / 2 - 2} ${bo * 0.72}z`}
+          fill={dach}
+        />
+        <path
+          d={`M${x + 2} ${y - bo * 0.7}c${bo * 0.25} ${bo * 0.05} ${bo / 2 - 4} ${bo * 0.3} ${bo / 2 - 4} ${bo * 0.7}h-5c0-${bo * 0.36}-${bo * 0.12}-${bo * 0.58}-${bo * 0.36 - 2}-${bo * 0.7}z`}
+          fill={licht(dach)}
+        />
         <Kreuz x={x} y={y - bo * 0.72} />
       </g>
     ) : helm === 'spitz' ? (
@@ -225,6 +231,153 @@ export const Hallendach = ({ x, y, b, h, f }: { x: number; y: number; b: number;
     <rect x={x - 6} y={y - 1} width={b + 12} height="3" fill={schatten(f)} />
   </g>
 )
+
+/** Fester Zufallswert 0–1 aus einer Zahl. */
+export const zufall = (n: number) => {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return v - Math.floor(v)
+}
+
+/** Ziegelmauerwerk: angedeutete Lagen und einzelne Steine in leicht anderen Rottönen. Dicht an den
+ *  Kanten (Eckverband) und am Sockel, auf großen Flächen nur vereinzelt, damit es ruhig bleibt. */
+export function Ziegel({
+  x,
+  y,
+  b,
+  h,
+  f,
+  saat = 0,
+  dichte = 1,
+  sockel = 3,
+}: {
+  x: number
+  y: number
+  b: number
+  h: number
+  f: string
+  saat?: number
+  dichte?: number
+  /** so viele Lagen von unten gelten als Sockel (dichter) */
+  sockel?: number
+}) {
+  const lage = 4.2
+  const stein = 8.4
+  const toene = [
+    ton(f, 0.04, 1, -3),
+    ton(f, -0.045, 1.06, 4),
+    mische(f, P.rot.grund, 0.3),
+    ton(f, 0.075, 0.9, -5),
+  ]
+  const fuge = ton(f, -0.1, 1.05, 3)
+  const reihen = Math.floor(h / lage)
+  const teile: ReactNode[] = []
+  for (let r = 0; r < reihen; r++) {
+    const yy = y + h - (r + 1) * lage
+    const unten = r < sockel
+    // Lagerfuge: am Sockel und an den Kanten durchgehend, auf der Fläche nur jede dritte Lage, blass
+    if (unten || r % 3 === 0)
+      teile.push(
+        <rect
+          key={`f${r}`}
+          x={x}
+          y={yy + lage - 0.6}
+          width={b}
+          height="0.6"
+          fill={fuge}
+          opacity={unten ? 0.55 : 0.22}
+        />,
+      )
+    else
+      for (const kx of [x, x + b - 9])
+        teile.push(
+          <rect
+            key={`k${r}${kx}`}
+            x={kx}
+            y={yy + lage - 0.6}
+            width="9"
+            height="0.6"
+            fill={fuge}
+            opacity="0.45"
+          />,
+        )
+    const versatz = r % 2 ? stein / 2 : 0
+    for (let c = 0; c * stein - versatz < b; c++) {
+      const x1 = Math.max(x, x + c * stein - versatz)
+      const x2 = Math.min(x + b, x + (c + 1) * stein - versatz - 0.7)
+      if (x2 - x1 < 1.5) continue
+      const kante = Math.min(x1 - x, x + b - x2) < 7
+      const p = ((kante ? 0.62 : 0.06) + (unten ? 0.5 : 0)) * dichte
+      const z = zufall(saat * 101 + r * 31.7 + c * 7.3)
+      if (z >= p) continue
+      teile.push(
+        <rect
+          key={`s${r}-${c}`}
+          x={x1}
+          y={yy + 0.3}
+          width={x2 - x1}
+          height={lage - 0.9}
+          fill={toene[Math.floor(zufall(z * 977 + c) * toene.length)]}
+        />,
+      )
+    }
+  }
+  return <g>{teile}</g>
+}
+
+/** Rundbogige Nische (Fenster, Tor) mit Tiefe: Licht von oben rechts fällt auf die linke Laibung,
+ *  rechte Laibung und Bogenunterseite liegen im Schatten. */
+export function Nische({
+  x,
+  y,
+  b,
+  h,
+  wand,
+  innen = F.glas,
+  rahmen,
+}: {
+  x: number
+  y: number
+  b: number
+  h: number
+  wand: string
+  innen?: string
+  /** helle Steinfassung um die Öffnung */
+  rahmen?: string
+}) {
+  const t = Math.max(1.6, b * 0.14)
+  return (
+    <g>
+      {rahmen && <Bogen x={x - 2.4} y={y - 2.4} b={b + 4.8} h={h + 2.4} f={rahmen} />}
+      <Bogen x={x} y={y} b={b} h={h} f={tief(wand)} />
+      <Bogen x={x + t} y={y + t * 0.8} b={b - t * 1.6} h={h - t * 0.8} f={innen} />
+      {/* lichte linke Laibung */}
+      <path
+        d={`M${x} ${y + h}V${y + b / 2}a${b / 2} ${b / 2} 0 0 1 ${b * 0.2} ${-b * 0.4}L${x + t} ${y + b / 2 + t * 0.4}V${y + h}z`}
+        fill={licht(wand)}
+      />
+      {/* Schatten der Bogenunterseite auf der Öffnung */}
+      <path
+        d={`M${x + t} ${y + b / 2 + t * 0.6}a${b / 2 - t} ${b / 2 - t} 0 0 1 ${b - t * 1.6} 0v${t * 0.9}a${b / 2 - t} ${b / 2 - t} 0 0 0 ${-(b - t * 1.6)} 0z`}
+        fill="#000"
+        opacity="0.18"
+      />
+    </g>
+  )
+}
+
+/** Vorspringender Pilaster mit Basis und Kapitell: rechte Kante im Licht, linke im Schatten. */
+export function Pilaster({ x, y, b, h, f }: { x: number; y: number; b: number; h: number; f: string }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={b} height={h} fill={f} />
+      <rect x={x + b - 1.4} y={y} width="1.4" height={h} fill={licht(f)} />
+      <rect x={x} y={y} width="1.2" height={h} fill={schatten(f)} />
+      <rect x={x - 1.2} y={y} width={b + 2.4} height="2.6" fill={licht(f)} />
+      <rect x={x - 1.2} y={y + 2.6} width={b + 2.4} height="1" fill={tief(f)} />
+      <rect x={x - 1.2} y={y + h - 3} width={b + 2.4} height="3" fill={schatten(f)} />
+    </g>
+  )
+}
 
 /** Verschiebt ein Wahrzeichen nach rechts, damit links das Haltestellenschild Platz hat. */
 export const nachRechts = (bild: ReactNode, dx: number) => <g transform={`translate(${dx} 0)`}>{bild}</g>

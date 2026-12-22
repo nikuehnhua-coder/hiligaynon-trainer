@@ -1,9 +1,32 @@
 // Wahrzeichen der Linie 2 (Panay & Guimaras). Motive wie im alten Lernpfad (src/Landschaft.tsx).
 // Kirchen frei nach der Form der echten Vorbilder, nicht exakt.
-import { licht, mische, P, schatten } from './farben'
-import { Bangka, Block, Bogen, Carabao, F, Kreuz, Mangobaum, Palme, Person, Schatten, Streifen } from './figuren'
+import { licht, mische, P, schatten, tief, ton } from './farben'
+import {
+  Bangka,
+  Block,
+  Bogen,
+  Carabao,
+  F,
+  Kreuz,
+  Mangobaum,
+  Palme,
+  Person,
+  Schatten,
+  Streifen,
+} from './figuren'
 import { Reisfeld } from './gebaeude'
-import { Fassade, Gesims, Glockenturm, nachRechts, Spitzbogen, Wasser } from './wz-teile'
+import {
+  Fassade,
+  Gesims,
+  Glockenturm,
+  nachRechts,
+  Nische,
+  Pilaster,
+  Rosette,
+  Spitzbogen,
+  Wasser,
+  Ziegel,
+} from './wz-teile'
 
 const SANDSTEIN = mische(P.ocker.licht, P.creme.grund, 0.35)
 const KORALLE = mische(P.creme.grund, P.ocker.grund, 0.3)
@@ -41,7 +64,13 @@ function Reisfelder() {
         <path d="M-56 -82L0 -128L56 -82z" fill={mische(P.ocker.grund, P.holz.licht, 0.4)} />
         <path d="M0 -128L56 -82h-14z" fill={licht(mische(P.ocker.grund, P.holz.licht, 0.4))} />
         {Array.from({ length: 6 }, (_, i) => (
-          <path key={i} d={`M${-46 + i * 6} ${-90 - i * 6.4}h${92 - i * 12}`} stroke={schatten(P.ocker.grund)} strokeWidth="1" opacity="0.6" />
+          <path
+            key={i}
+            d={`M${-46 + i * 6} ${-90 - i * 6.4}h${92 - i * 12}`}
+            stroke={schatten(P.ocker.grund)}
+            strokeWidth="1"
+            opacity="0.6"
+          />
         ))}
         <path d="M-12 0l8-34M12 0l-6-34" stroke={F.holz} strokeWidth="2" />
         {[-3, 3.4, 9.8, 16.2, 22.6].map((y, i) => (
@@ -99,20 +128,147 @@ function Bilao({ x, y }: { x: number; y: number }) {
   )
 }
 
-/** Cabatuan: Backsteinkirche mit zwei Türmen; davor ein Stand mit Tinu-om auf Bilao-Tabletts. */
-function Cabatuan() {
-  const ziegel = P.terra.licht
+/** Turm der Cabatuan-Kirche: klar abgestufte Ziegelgeschosse mit Gesimsen, Nischen und Kuppel. */
+function ZiegelTurm({ x, f, saat }: { x: number; f: string; saat: number }) {
+  const geschosse = [
+    { b: 36, h: 112 },
+    { b: 29, h: 34 },
+    { b: 23, h: 28 },
+  ]
+  let y = 0
+  const teile = geschosse.map((g, i) => {
+    const oben = y - g.h
+    const x0 = x - g.b / 2
+    const t = (
+      <g key={i}>
+        <Block x={x0} y={oben} b={g.b} h={g.h} t={i === 0 ? 6 : 4} f={f} />
+        <Ziegel
+          x={x0}
+          y={oben}
+          b={g.b}
+          h={g.h}
+          f={f}
+          saat={saat + i * 13}
+          dichte={0.7}
+          sockel={i === 0 ? 3 : 0}
+        />
+        {i === 0 ? (
+          <>
+            <Nische x={x - 6} y={oben + 22} b={12} h={24} wand={f} />
+            <Nische x={x - 5} y={oben + 62} b={10} h={20} wand={f} />
+            <Gesims x={x0 - 2} y={oben + 54} b={g.b + 4} f={f} d={2.6} />
+          </>
+        ) : (
+          <>
+            <Nische
+              x={x - g.b * 0.24}
+              y={oben + g.h * 0.18}
+              b={g.b * 0.48}
+              h={g.h * 0.66}
+              wand={f}
+              innen={F.trim}
+            />
+            {i === 1 && <path d={`M${x - 4} ${oben + g.h * 0.52}a4 4 0 0 1 8 0v3h-8z`} fill={F.gelb} />}
+          </>
+        )}
+        {/* Gesims mit Licht oben und Schattenfuge darunter, etwas breiter als das Geschoss */}
+        <rect x={x0 - 3} y={oben - 3} width={g.b + 6} height="3" fill={licht(f)} />
+        <rect x={x0 - 3} y={oben} width={g.b + 6} height="1.4" fill={tief(f)} />
+      </g>
+    )
+    y = oben - 3
+    return t
+  })
+  const bo = geschosse[2].b
+  const dach = F.dach
   return (
     <g>
-      <Schatten b={250} x={30} d={0.08} />
-      <path d="M-20 -104L40 -150L110 -100z" fill={F.dachS} />
-      <g transform="translate(40 0)">
-        <Fassade b={124} h={104} f={ziegel} giebel="stufen" stufen={1} />
+      {teile}
+      <path
+        d={`M${x - bo / 2 + 1} ${y}c0 ${-bo * 0.5} ${bo * 0.2} ${-bo * 0.72} ${bo / 2 - 1} ${-bo * 0.72}s${bo / 2 - 1} ${bo * 0.22} ${bo / 2 - 1} ${bo * 0.72}z`}
+        fill={dach}
+      />
+      <path
+        d={`M${x + 2} ${y - bo * 0.7}c${bo * 0.25} ${bo * 0.05} ${bo / 2 - 4} ${bo * 0.3} ${bo / 2 - 4} ${bo * 0.7}h-5c0 ${-bo * 0.36} ${-bo * 0.12} ${-bo * 0.58} ${-bo * 0.36 + 2} ${-bo * 0.7}z`}
+        fill={licht(dach)}
+      />
+      <Kreuz x={x} y={y - bo * 0.72} />
+    </g>
+  )
+}
+
+/** Cabatuan: das „Monument aus Ziegeln“ – breite Backsteinfassade mit Pilastern, drei Portalen und zwei
+ *  abgestuften Türmen; davor ein Stand mit Tinu-om auf Bilao-Tabletts. */
+function Cabatuan() {
+  const z = P.terra.licht
+  const sockel = ton(z, -0.05, 1.05, 3)
+  const x0 = -30
+  const b = 140
+  const h = 100
+  const giebel = `M${x0 - 3} ${-h - 3}L40 ${-h - 40}L${x0 + b + 3} ${-h - 3}z`
+  return (
+    <g>
+      <Schatten b={290} x={44} d={0.08} />
+      <path d="M-20 -104L40 -154L112 -100z" fill={F.dachS} />
+      {/* Hauptfassade */}
+      <Block x={x0} y={-h} b={b} h={h} t={10} f={z} />
+      <Ziegel x={x0} y={-h} b={b} h={h} f={z} saat={3} />
+      {/* Giebel mit Ziegeln an den Kanten */}
+      <defs>
+        <clipPath id="cabatuan-giebel">
+          <path d={giebel} />
+        </clipPath>
+      </defs>
+      <path d={giebel} fill={z} />
+      <g clipPath="url(#cabatuan-giebel)">
+        <Ziegel x={x0 - 3} y={-h - 40} b={b + 6} h={37} f={z} saat={9} dichte={0.8} sockel={0} />
       </g>
-      <Glockenturm x={-36} b={32} geschosse={[96, 36, 28]} f={ziegel} helm="kuppel" />
-      <Glockenturm x={116} b={32} geschosse={[96, 36, 28]} f={ziegel} helm="kuppel" />
+      <path
+        d={`M${x0 - 6} ${-h - 2}L40 ${-h - 43}L${x0 + b + 6} ${-h - 2}`}
+        fill="none"
+        stroke={licht(z)}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M${x0 - 3} ${-h}L40 ${-h - 39}L${x0 + b + 3} ${-h}`}
+        fill="none"
+        stroke={tief(z)}
+        strokeWidth="1.2"
+      />
+      <Rosette x={40} y={-h - 16} r={7} />
+      <Kreuz x={40} y={-h - 43} />
+      {/* Hauptgesims und Geschossgesims */}
+      <rect x={x0 - 4} y={-h - 3} width={b + 8} height="3.4" fill={licht(z)} />
+      <rect x={x0 - 4} y={-h + 0.4} width={b + 8} height="1.6" fill={tief(z)} />
+      <rect x={x0 - 3} y={-56} width={b + 6} height="3" fill={licht(z)} />
+      <rect x={x0 - 3} y={-53} width={b + 6} height="1.4" fill={tief(z)} />
+      {/* Pilaster: an den Ecken und paarweise um das Mittelfeld */}
+      {[x0 + 1, 0, 7, 66, 73, x0 + b - 8].map((px) => (
+        <g key={px}>
+          <Pilaster x={px} y={-h + 2} b={7} h={44} f={z} />
+          <Pilaster x={px} y={-52} b={7} h={44} f={z} />
+        </g>
+      ))}
+      {/* Obergeschoss: Fenster als Nischen */}
+      <Nische x={33} y={-92} b={14} h={28} wand={z} rahmen={licht(z)} />
+      <Nische x={-17} y={-90} b={11} h={22} wand={z} />
+      <Nische x={81} y={-90} b={11} h={22} wand={z} />
+      {/* Erdgeschoss: drei Portale */}
+      <Nische x={27} y={-46} b={26} h={38} wand={z} innen={F.holzS} rahmen={licht(z)} />
+      <path d="M40 -33V-8" stroke={F.holz} strokeWidth="1.2" />
+      <Nische x={-18} y={-38} b={13} h={30} wand={z} innen={F.holzS} />
+      <Nische x={80} y={-38} b={13} h={30} wand={z} innen={F.holzS} />
+      {/* Sockel aus dunkleren Ziegeln und Stufen */}
+      <rect x={x0 - 2} y={-8} width={b + 4} height={8} fill={sockel} />
+      <Ziegel x={x0 - 2} y={-8} b={b + 4} h={8} f={sockel} saat={5} dichte={1.2} />
+      <rect x={x0 - 2} y={-9.4} width={b + 4} height="1.4" fill={licht(sockel)} />
+      <rect x={22} y={-4} width={36} height={4} fill={F.steinS} />
+      {/* Türme */}
+      <ZiegelTurm x={-48} f={z} saat={21} />
+      <ZiegelTurm x={128} f={z} saat={47} />
       {/* Tinu-om-Stand */}
-      <g transform="translate(168 0)">
+      <g transform="translate(178 0)">
         <path d="M-22 -40v40M22 -40v40" stroke={F.holzS} strokeWidth="1.8" />
         <path d="M-27 -38l5-8h44l5 8z" fill={F.teal} />
         <rect x="-22" y="-16" width="44" height="16" fill={F.holz} />
@@ -161,7 +317,14 @@ function Janiuay() {
       <Kreuz x={40} y={-124} g={1.3} />
       {/* Treppe */}
       {[0, 1, 2, 3].map((i) => (
-        <rect key={i} x={-6 - i * 8 + 18} y={-4 - i * 4 + 4} width={92 + i * 16 - 36} height="4" fill={i % 2 ? F.steinS : F.stein} />
+        <rect
+          key={i}
+          x={-6 - i * 8 + 18}
+          y={-4 - i * 4 + 4}
+          width={92 + i * 16 - 36}
+          height="4"
+          fill={i % 2 ? F.steinS : F.stein}
+        />
       ))}
       {/* Kerzen */}
       {[-4, 4, 76, 84].map((cx) => (
@@ -185,7 +348,13 @@ function Zuckerrohr({ x, b, h }: { x: number; b: number; h: number }) {
         return (
           <g key={i}>
             <path d={`M${px} 0V${-hh}`} stroke={i % 2 ? '#9cb83c' : '#7f9c2e'} strokeWidth="3" />
-            <path d={`M${px} ${-hh + 6}q12 -6 18 4M${px} ${-hh + 16}q-12 -6 -16 4M${px} ${-hh}q6 -12 14 -12`} stroke={i % 3 ? P.gruen.grund : P.gruen.licht} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <path
+              d={`M${px} ${-hh + 6}q12 -6 18 4M${px} ${-hh + 16}q-12 -6 -16 4M${px} ${-hh}q6 -12 14 -12`}
+              stroke={i % 3 ? P.gruen.grund : P.gruen.licht}
+              strokeWidth="2.6"
+              fill="none"
+              strokeLinecap="round"
+            />
           </g>
         )
       })}
@@ -204,7 +373,14 @@ function Passi() {
         <Schatten b={120} d={0.1} />
         <path d="M-58 -22v-58h86v58z" fill={F.holz} />
         {Array.from({ length: 12 }, (_, i) => (
-          <path key={i} d={`M-62 ${-82 - (i % 3) * 5}h${96 + (i % 2) * 6}`} stroke={i % 2 ? '#b5cc4c' : '#9cb83c'} strokeWidth="5" strokeLinecap="round" transform={`translate(0 ${i * 2})`} />
+          <path
+            key={i}
+            d={`M-62 ${-82 - (i % 3) * 5}h${96 + (i % 2) * 6}`}
+            stroke={i % 2 ? '#b5cc4c' : '#9cb83c'}
+            strokeWidth="5"
+            strokeLinecap="round"
+            transform={`translate(0 ${i * 2})`}
+          />
         ))}
         {[-48, -24, 0, 24].map((px) => (
           <path key={px} d={`M${px} -80v58`} stroke={F.holzS} strokeWidth="2" />
@@ -226,7 +402,13 @@ function Passi() {
         <g transform="translate(-50 0)">
           <rect x="-22" y="-30" width="40" height="14" fill={F.holz} />
           {[0, 1, 2].map((i) => (
-            <path key={i} d={`M-24 ${-33 - i * 4}h44`} stroke="#9cb83c" strokeWidth="4" strokeLinecap="round" />
+            <path
+              key={i}
+              d={`M-24 ${-33 - i * 4}h44`}
+              stroke="#9cb83c"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
           ))}
           <circle cx="-2" cy="-12" r="11" fill="none" stroke={F.holzS} strokeWidth="3" />
           <path d="M18 -22h22" stroke={F.holzS} strokeWidth="2" />
@@ -244,7 +426,12 @@ function Maske({ x, y, g }: { x: number; y: number; g: number }) {
     <g transform={`translate(${x} ${y}) scale(${g})`}>
       <path d="M-8 -10q8-4 16 0v8q0 10-8 12q-8-2-8-12z" fill={P.ocker.licht} />
       <path d="M0 -12q8 2 8 2v8q0 10-8 12z" fill={P.ocker.grund} />
-      <path d="M-5.6 -4.4h3.6M2 -4.4h3.6M-3 5h6" stroke={schatten(P.ocker.grund)} strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M-5.6 -4.4h3.6M2 -4.4h3.6M-3 5h6"
+        stroke={schatten(P.ocker.grund)}
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
       <path d="M0 -2v4" stroke={schatten(P.ocker.grund)} strokeWidth="1.2" />
     </g>
   )
@@ -373,11 +560,23 @@ function MiagAo() {
       <g transform="translate(40 0)">
         <Block x={-fb / 2} y={-fh} b={fb} h={fh} t={10} f={f} />
         <path d={`M${-fb / 2 - 3} ${-fh}L0 ${-fh - 52}L${fb / 2 + 3} ${-fh}z`} fill={f} />
-        <path d={`M${-fb / 2 - 3} ${-fh}L0 ${-fh - 52}L${fb / 2 + 3} ${-fh}`} fill="none" stroke={s} strokeWidth="2.6" />
+        <path
+          d={`M${-fb / 2 - 3} ${-fh}L0 ${-fh - 52}L${fb / 2 + 3} ${-fh}`}
+          fill="none"
+          stroke={s}
+          strokeWidth="2.6"
+        />
         {/* Kokospalme als Relief */}
         <path d={`M-2 ${-fh - 4}q-3 -18 2 -36`} stroke={s} strokeWidth="3" fill="none" />
         {[-60, -20, 20, 60, 100, 140].map((w) => (
-          <path key={w} d="M0 0q8 -2 14 6" stroke={s} strokeWidth="2.4" fill="none" transform={`translate(0 ${-fh - 40}) rotate(${w})`} />
+          <path
+            key={w}
+            d="M0 0q8 -2 14 6"
+            stroke={s}
+            strokeWidth="2.4"
+            fill="none"
+            transform={`translate(0 ${-fh - 40}) rotate(${w})`}
+          />
         ))}
         <circle cx="-14" cy={-fh - 12} r="3" fill={s} />
         <circle cx="14" cy={-fh - 12} r="3" fill={s} />
@@ -421,7 +620,13 @@ function SanJoaquin() {
       {/* Treppe */}
       {Array.from({ length: 6 }, (_, i) => (
         <g key={i}>
-          <rect x={-60 + i * 10} y={-8 - i * 8} width={200 - i * 20} height="8" fill={i % 2 ? F.stein : licht(F.stein)} />
+          <rect
+            x={-60 + i * 10}
+            y={-8 - i * 8}
+            width={200 - i * 20}
+            height="8"
+            fill={i % 2 ? F.stein : licht(F.stein)}
+          />
           <rect x={-60 + i * 10} y={-1 - i * 8} width={200 - i * 20} height="1.6" fill={F.steinS} />
         </g>
       ))}
@@ -436,7 +641,12 @@ function SanJoaquin() {
       <g transform="translate(40 -48)">
         <Block x={-40} y={-82} b={80} h={82} t={7} f={f} />
         <path d="M-42 -82c6 0 10-10 16-12c4-14 14-22 26-22s22 8 26 22c6 2 10 12 16 12z" fill={f} />
-        <path d="M-42 -82c6 0 10-10 16-12c4-14 14-22 26-22s22 8 26 22c6 2 10 12 16 12" fill="none" stroke={schatten(f)} strokeWidth="2.4" />
+        <path
+          d="M-42 -82c6 0 10-10 16-12c4-14 14-22 26-22s22 8 26 22c6 2 10 12 16 12"
+          fill="none"
+          stroke={schatten(f)}
+          strokeWidth="2.4"
+        />
         <circle cx="0" cy="-98" r="7" fill={F.glas} stroke={F.trim} strokeWidth="1.6" />
         <Kreuz x={0} y={-116} />
         {[-36, 28].map((px) => (
@@ -485,7 +695,14 @@ function Jordan() {
           <g key={i}>
             <rect x={-38 + i * 19.4} y="-38" width="16" height="12" fill={P.holz.licht} />
             {[0, 1, 2].map((k) => (
-              <ellipse key={k} cx={-34 + i * 19.4 + k * 4.4} cy={-39 - (k % 2) * 2} rx="3" ry="2.4" fill={k % 2 ? P.ocker.licht : P.ocker.grund} />
+              <ellipse
+                key={k}
+                cx={-34 + i * 19.4 + k * 4.4}
+                cy={-39 - (k % 2) * 2}
+                rx="3"
+                ry="2.4"
+                fill={k % 2 ? P.ocker.licht : P.ocker.grund}
+              />
             ))}
           </g>
         ))}
@@ -524,7 +741,13 @@ function RocaEncantada() {
         <path d="M0 -62L40 -38h-10z" fill={licht(F.dach)} />
       </g>
       {/* Treppe am Fels */}
-      <path d="M100 -8l-6-12 8-10-4-14 8-12" stroke="#f6f1e4" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <path
+        d="M100 -8l-6-12 8-10-4-14 8-12"
+        stroke="#f6f1e4"
+        strokeWidth="2.6"
+        fill="none"
+        strokeLinecap="round"
+      />
       <g transform="translate(-40 -20)">
         <Palme h={70} neig={-8} />
       </g>
@@ -576,7 +799,7 @@ function GuisiLeuchtturm() {
 export const WAHRZEICHEN_LINIE2 = {
   Pavia: { name: 'Reisfelder', links: -100, rechts: 190, bild: <Reisfelder /> },
   'Santa Barbara': { name: 'Kirche & Golfplatz', links: -60, rechts: 200, bild: <SantaBarbara /> },
-  Cabatuan: { name: 'Tinu-om', links: -60, rechts: 196, bild: <Cabatuan /> },
+  Cabatuan: { name: 'Tinu-om', links: -70, rechts: 206, bild: <Cabatuan /> },
   Janiuay: { name: 'Alter Friedhof', links: -100, rechts: 176, bild: <Janiuay /> },
   Passi: { name: 'Zuckerrohr', links: -112, rechts: 190, bild: <Passi /> },
   Oton: { name: 'Goldmaske von Oton', links: -70, rechts: 160, bild: <Oton /> },
@@ -588,4 +811,3 @@ export const WAHRZEICHEN_LINIE2 = {
   Buenavista: { name: 'Roca Encantada', links: -64, rechts: 192, bild: <RocaEncantada /> },
   'Nueva Valencia': { name: 'Guisi-Leuchtturm', links: -44, rechts: 196, bild: <GuisiLeuchtturm /> },
 }
-

@@ -7,6 +7,13 @@ Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`, da
 2. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
 3. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
 
+## Laufendes Projekt: Qualitäts-Upgrade der Gebäude (nach jeder Phase auf sein OK warten)
+- **Phase 1 fertig (2026-12-22):** 40 Referenzfotos (`referenzen/fotos/`, nur lokal; Quellen in `referenzen/QUELLEN.md`),
+  Leitfaden `STIL.md`, Katalog http://localhost:5173/katalog/ mit Plan für 30 Gebäude (`katalog/plan.ts`).
+- **Phase 2:** Bahay na Bato aus Ziegel, Art-déco-Haus mit Stufengiebel, Beton-Ladenhaus mit Sari-Sari-Store.
+- **Phase 3:** übrige Gebäude in Gruppen von 5–6, danach die Wahrzeichen. **Phase 4:** Einbau in die Szenen, Leistung, Screenshots.
+- Ohne gutes eigenes Foto: Pfandhaus, Mall, Hohlblock-Neubau, Kirche Cabatuan.
+
 ## Fertig und live (2026-12-22)
 - **Neue Lektionen** mit drei Phasen, 8–10 Wörter, 1528 Sätze (482 aus den Lehrbüchern, 1046 selbst gebaut, „niedrig“).
 - **Tab Vokabeln** mit Sets und vier Übungsarten.

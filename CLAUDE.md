@@ -93,6 +93,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Straßen-Ansicht** `strasse-prototyp/`: Testseite ohne Datenbank, Bilder aus `src/strasse/`. Aufruf:
   http://localhost:5173/strasse-prototyp/?halt=Jaro. `testversion/` baut sie zum Teilen (Sync-Adresse darf
   nicht hinein; nach dem Bauen prüfen).
+- **Gebäude-Katalog** `katalog/`: http://localhost:5173/katalog/ (nur Dev-Modus). Jedes Gebäude groß und in Szenengröße, mit
+  Graustufen-Schalter. Neue Gebäude immer nach `STIL.md` bauen und hier zuerst prüfen; neue nie durch `weich` schicken.
 - **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen

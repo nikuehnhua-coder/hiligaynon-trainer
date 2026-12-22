@@ -16,3 +16,6 @@ karte-vergleich
 strasse-vergleich
 strasse-prototyp/testversion/dist
 tests/ablauf/bilder/
+
+# Referenzfotos (nur lokal, Quellen stehen in referenzen/QUELLEN.md)
+referenzen/fotos/

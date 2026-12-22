@@ -1,0 +1,120 @@
+.katalog {
+  padding: 0 24px 60px;
+  max-width: 1500px;
+  margin: 0 auto;
+  user-select: text;
+}
+.katalog.grau svg {
+  filter: grayscale(1);
+}
+.k-leiste {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 14px 0;
+  background: #f7f2e8;
+}
+.k-leiste button {
+  padding: 7px 14px;
+  border: 1px solid #dcd2bc;
+  border-radius: 999px;
+  background: #fffdf8;
+  font-weight: 600;
+}
+.k-leiste button.an {
+  background: #0f5257;
+  color: white;
+}
+.k-luecke {
+  flex: 1;
+}
+.k-karte {
+  margin: 0 0 22px;
+  padding: 18px 20px 20px;
+  background: #fffdf8;
+  border: 1px solid #e6ddc9;
+  border-radius: 18px;
+}
+.k-karte h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.k-karte p {
+  margin: 4px 0 0;
+  color: #57615f;
+  line-height: 1.45;
+}
+.k-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 14px;
+  align-items: flex-end;
+}
+.k-gross {
+  flex: 1 1 460px;
+  max-width: 760px;
+  height: 540px;
+  border-radius: 12px;
+  background: linear-gradient(#a9dcec, #e3f5f0);
+}
+.k-spalte {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.k-szene {
+  margin: 0;
+}
+.k-szene svg {
+  display: block;
+  border-radius: 10px;
+}
+.k-szene figcaption {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: #6b746f;
+}
+.k-fotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.k-fotos img {
+  height: 150px;
+  border-radius: 8px;
+}
+.k-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+  gap: 16px;
+}
+.k-plan .k-karte {
+  margin: 0;
+}
+.k-plan .k-zone {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1b7a7f;
+}
+.k-leer {
+  padding: 60px 0;
+  text-align: center;
+}
+
+/* Plan: Fotos in einer Reihe, damit die Karten niedrig bleiben */
+.k-plan .k-fotos {
+  flex-wrap: nowrap;
+}
+.k-plan .k-fotos img {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 300px;
+  height: 150px;
+  object-fit: cover;
+}

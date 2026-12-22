@@ -59,6 +59,8 @@ export interface Grammatik {
   nach_halt: number
   titel: Text
   kurz: Text
+  bringt_bei?: string[] // Hilfswörter und Vorsilben (mag-), die danach in Sätzen vorkommen dürfen
+  nachgereicht?: boolean // später ergänzt: sperrt niemanden, der schon weiter ist
   karten: Karte[]
   uebungen: Uebung[]
   quellen: string[]

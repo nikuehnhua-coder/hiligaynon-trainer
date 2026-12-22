@@ -1,18 +1,18 @@
 // Alle Browser-Abläufe: npm run build && npm run ablauf (Bilder in tests/ablauf/bilder/)
+// Nur einzelne: node tests/ablauf/alle.mjs neu Tippen
 import { spawn } from 'node:child_process'
 import { server } from './gemeinsam.mjs'
 
 const s = await server(4180)
 const ablaeufe = [
   ['neu.mjs'],
-  ['modi.mjs', 'Auswahl'],
+  ['modi.mjs', 'Multiple Choice'],
   ['modi.mjs', 'Tippen'],
-  ['modi.mjs', 'Aufdecken'],
   ['rest.mjs', 'grammatik'],
   ['rest.mjs', 'einstufung'],
   ['rest.mjs', 'wiederholen'],
   ['rest.mjs', 'sicherung'],
-]
+].filter((a) => process.argv.length < 3 || process.argv.slice(2).some((x) => a.join(' ').includes(x)))
 const einer = ([datei, ...rest]) =>
   new Promise((fertig) => {
     const p = spawn('node', [new URL(datei, import.meta.url).pathname, ...rest], { stdio: 'inherit', env: { ...process.env, URL_APP: s.url } })

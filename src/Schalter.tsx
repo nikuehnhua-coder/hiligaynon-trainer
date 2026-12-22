@@ -1,4 +1,4 @@
-// Gemeinsame Einstellung „Wie wird abgefragt?“ – gilt in Lektionen und beim Wiederholen gleichermaßen.
+// Gemeinsame Einstellung „Wie wird abgefragt?“ – Lektionen haben einen eigenen, einfacheren Schalter.
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { holeEinstellung, setzeEinstellung } from './db'
@@ -27,6 +27,31 @@ export function useAbfrage(): { modus: Lernmodus; richtung: RichtungsWahl } | un
     modus: await holeEinstellung<Lernmodus>('lernmodus', STANDARD_MODUS),
     richtung: await holeEinstellung<RichtungsWahl>('richtung', STANDARD_RICHTUNG),
   }))
+}
+
+// ---------- Lektionen: nur Auswahl oder Tippen, immer Deutsch/Englisch → Hiligaynon ----------
+
+export type Lektionsmodus = 'auswahl' | 'tippen'
+export const lektionsmodi = (): { wert: Lektionsmodus; text: string }[] => [
+  { wert: 'auswahl', text: tx('Multiple Choice', 'Multiple choice') },
+  { wert: 'tippen', text: tx('Tippen', 'Typing') },
+]
+
+/** Zuletzt gewählter Modus. Wer vorher „Tippen“ eingestellt hatte, bekommt auch hier Tippen. */
+export function useLektionsmodus(): Lektionsmodus | undefined {
+  return useLiveQuery(async () => {
+    const m = await holeEinstellung<Lektionsmodus | null>('lektionsmodus', null)
+    if (m === 'auswahl' || m === 'tippen') return m
+    return (await holeEinstellung<Lernmodus>('lernmodus', STANDARD_MODUS)) === 'tippen' ? 'tippen' : 'auswahl'
+  })
+}
+
+export function ModusSchalter({ modus, gesperrt = false }: { modus: Lektionsmodus; gesperrt?: boolean }) {
+  return (
+    <div className={`schalter modus-schalter ${gesperrt ? 'gesperrt' : ''}`}>
+      <Segmente werte={lektionsmodi()} aktiv={modus} onWahl={(m) => setzeEinstellung('lektionsmodus', m)} />
+    </div>
+  )
 }
 
 export function AbfrageSchalter({ gesperrt = false }: { gesperrt?: boolean }) {

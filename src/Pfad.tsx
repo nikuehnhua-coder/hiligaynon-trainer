@@ -17,7 +17,7 @@ import { Jeepney, Stempel } from './Jeepney'
 import { Buch, Flamme, Wiederholen } from './Symbole'
 import { Deko, Wahrzeichen } from './Landschaft'
 import { ThemenIcon } from './ThemenIcons'
-import { AbfrageSchalter } from './Schalter'
+import { ModusSchalter, useLektionsmodus } from './Schalter'
 import { wortDatei, wortNachId } from './vokabeln'
 import { motor } from './klang'
 
@@ -581,6 +581,7 @@ export function HaltBlatt({
   onStart: (l: Lektion) => void
   onSchliessen: () => void
 }) {
+  const modus = useLektionsmodus()
   const halte = halteDerLinie(einheit.stufe)
   const geschafft = (l: Lektion) => lektionGeschafft(l, gelernt)
   const [wahl, setWahl] = useState<Lektion>(
@@ -651,11 +652,11 @@ export function HaltBlatt({
                       'This stop is further down the route. You can still ride there if you might know the words already.',
                     )
                   : tx(
-                      `${anzahl(neu, 'neues Wort', 'neue Wörter', '', '')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} bekannte` : ''}. Wie abgefragt wird, stellst du hier ein – auch mitten in der Lektion.`,
-                      `${anzahl(neu, '', '', 'new word', 'new words')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} known` : ''}. Choose how you’re quizzed here – you can change it mid-lesson too.`,
+                      `${anzahl(neu, 'neues Wort', 'neue Wörter', '', '')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} bekannte` : ''}. Erst die Wörter, dann Sätze damit.`,
+                      `${anzahl(neu, '', '', 'new word', 'new words')}${neu < wahl.woerter.length ? `, ${wahl.woerter.length - neu} known` : ''}. First the words, then sentences with them.`,
                     )}
             </p>
-            <AbfrageSchalter />
+            {modus && <ModusSchalter modus={modus} />}
             <button className="haupt" onClick={() => onStart(wahl)}>
               {wahlFertig
                 ? tx('Nochmal üben', 'Practise again')

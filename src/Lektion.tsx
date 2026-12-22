@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Nachfrage } from './Nachfrage'
 import { db, holeEinstellung, stempelSammeln, type Richtung } from './db'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
@@ -7,34 +7,30 @@ import { lektionsWoerterSpeichern } from './lernen'
 import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } from './lernpfad'
 import { ortVon } from './route'
 import { Stempel } from './Jeepney'
-import { auswahl, pruefe, synonymeVon, verwechselbar, type Ergebnis } from './pruefen'
-import { AbfrageSchalter, modi, richtungen, useAbfrage, type Lernmodus } from './Schalter'
+import { auswahl, pruefe, synonymeVon, type Ergebnis } from './pruefen'
+import { ModusSchalter, useLektionsmodus } from './Schalter'
+import { teile } from './pfadbau'
+import { fertigeGrammatik } from './grammatikDaten'
+import { satzPlan, type SatzPlan } from './saetze'
+import { LueckenSatz, SatzBauen, SatzTippen } from './Satzaufgaben'
+import { wortStaende } from './wortstand'
+import type { Satz, SatzTeil } from './satzlogik'
 import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useSprache } from './sprache'
-import type { RichtungsWahl } from './lernen'
 import Sonne from './Sonne'
 import { Flamme } from './Symbole'
 import { Vorlesen } from './Aussprache'
 import { alleWoerter, type Wort } from './vokabeln'
 
-/** Eine Abfrage legt nur fest, *wann* ein Wort drankommt. Wie (Auswahl/Tippen/Aufdecken) und in welcher
- *  Richtung, entscheidet die Einstellung erst beim Anzeigen – so wirkt ein Umschalten sofort. */
-interface Abfrage {
-  art: 'abfrage'
-  wort: Wort
-  phase: 'erst' | 'schluss' // erst = gleich nach dem Kennenlernen, schluss = Abschlussrunde
-  vorschlag: 'auswahl' | 'tippen' // was „Gemischt“ an dieser Stelle zeigt
-}
+/** Drei Phasen: Wörter einführen und mischen → Wort in einen Satz einsetzen → ganze Sätze.
+ *  Ob ausgewählt oder getippt wird, entscheidet die Einstellung erst beim Anzeigen – Umschalten wirkt sofort. */
+type Aufgabe = (
+  | { art: 'neu'; wort: Wort }
+  | { art: 'wort'; wort: Wort }
+  | { art: 'luecke'; satz: Satz; wort: Wort }
+  | { art: 'satz'; satz: Satz }
+) & { nochmal?: boolean } // war falsch und kommt am Ende noch einmal
 
-type Aufgabe = { art: 'neu'; wort: Wort } | Abfrage | { art: 'paare'; woerter: Wort[] }
-
-type Wirksam = { art: 'auswahl' | 'tippen' | 'aufdecken'; richtung: Richtung }
-
-function wirksam(a: Abfrage, modus: Lernmodus, wahl: RichtungsWahl): Wirksam {
-  const richtung: Richtung = wahl === 'beide' ? (a.phase === 'erst' ? 'hil-de' : 'de-hil') : wahl
-  return { art: modus === 'gemischt' ? a.vorschlag : modus, richtung }
-}
-
-const HAELFTE = 7 // größere Lektionen werden in Hälften kennengelernt
+const PAKET = 3 // so viele neue Wörter werden höchstens auf einmal gezeigt
 
 const mischen = <T,>(a: T[]) =>
   a
@@ -42,64 +38,59 @@ const mischen = <T,>(a: T[]) =>
     .sort((p, q) => p[0] - q[0])
     .map((p) => p[1])
 
-/** Ablauf einer Lektion: die Wörter in Hälften (je bis zu 7) kennenlernen – neue paarweise vorstellen und
- *  sofort abfragen, dann Paare finden. Zum Schluss jedes Wort noch einmal (andere Richtung, wenn „Beide“). */
-function planen(woerter: Wort[], neu: Set<string>): Aufgabe[] {
+/** Mischt so, dass das zuletzt gezeigte Wort nicht direkt noch einmal kommt. */
+function mischenNach(woerter: Wort[], zuletzt?: string): Wort[] {
+  const m = mischen(woerter)
+  if (m.length > 1 && m[0].id === zuletzt) m.push(m.shift()!)
+  return m
+}
+
+export function planen(woerter: Wort[], neu: Set<string>, saetze: SatzPlan): Aufgabe[] {
   const plan: Aufgabe[] = []
-  const haelften = Math.max(1, Math.ceil(woerter.length / HAELFTE))
-  const groesse = Math.ceil(woerter.length / haelften)
-  for (let h = 0; h < haelften; h++) {
-    const teil = woerter.slice(h * groesse, (h + 1) * groesse)
-    const neue = teil.filter((w) => neu.has(w.id))
-    for (let i = 0; i < neue.length; i += 2) {
-      const gruppe = neue.slice(i, i + 2)
-      gruppe.forEach((wort) => plan.push({ art: 'neu', wort }))
-      mischen(gruppe).forEach((wort) =>
-        plan.push({
-          art: 'abfrage',
-          wort,
-          phase: 'erst',
-          vorschlag: 'auswahl',
-        }),
-      )
-    }
-    mischen(teil.filter((w) => !neu.has(w.id))).forEach((wort) =>
-      plan.push({ art: 'abfrage', wort, phase: 'erst', vorschlag: 'auswahl' }),
-    )
-    // Paare: höchstens 6, und keine zwei Wörter, die sich in Form oder Bedeutung überschneiden
-    const paare: Wort[] = []
-    for (const w of mischen(teil)) {
-      if (paare.length < 6 && !paare.some((p) => verwechselbar(p, w))) paare.push(w)
-    }
-    if (paare.length >= 3) plan.push({ art: 'paare', woerter: paare })
+  const neue = woerter.filter((w) => neu.has(w.id))
+  // Phase 1: Pakete aus 2–3 neuen Wörtern zeigen und gleich abfragen, danach alle Wörter gemischt
+  for (const paket of neue.length ? teile(neue, Math.ceil(neue.length / PAKET)) : []) {
+    paket.forEach((wort) => plan.push({ art: 'neu', wort }))
+    mischenNach(paket, paket.at(-1)?.id).forEach((wort) => plan.push({ art: 'wort', wort }))
   }
-  mischen(woerter).forEach((wort, i) =>
-    plan.push({
-      art: 'abfrage',
-      wort,
-      phase: 'schluss',
-      vorschlag: i % 2 === 0 ? 'auswahl' : 'tippen',
-    }),
+  const letzte = plan.at(-1)
+  mischenNach(woerter, letzte?.art === 'wort' ? letzte.wort.id : undefined).forEach((wort) =>
+    plan.push({ art: 'wort', wort }),
   )
+  // Phase 2 und 3: Sätze
+  saetze.luecken.forEach((l) => plan.push({ art: 'luecke', ...l }))
+  saetze.ganze.forEach((satz) => plan.push({ art: 'satz', satz }))
   return plan
 }
 
-interface Ausgang {
+export interface Ausgang {
   ergebnis: Ergebnis
   loesung?: string
   wortId?: string
   grund?: string
   /** „Weiß ich nicht“ gedrückt: zählt wie falsch */
   aufgegeben?: boolean
+  /** Bei ganzen Sätzen: Wort für Wort, was stimmt und was nicht */
+  teile?: SatzTeil[]
+  /** Satz, zu dem die Aufgabe gehört (für Übersetzung und Hinweis „ungeprüft“) */
+  satz?: Satz
 }
 
-type Antwort = (e: Ergebnis, loesung?: string, wortId?: string, grund?: string, aufgegeben?: boolean) => void
+export type Antwort = (
+  e: Ergebnis,
+  loesung?: string,
+  wortId?: string,
+  grund?: string,
+  aufgegeben?: boolean,
+  teile?: SatzTeil[],
+) => void
 
 export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
   const einheit = einheitVon(lektion)
-  const abfrage = useAbfrage()
+  const modus = useLektionsmodus()
   const sprache = useSprache()
-  const [schalterOffen, setSchalterOffen] = useState(false)
+  const [bekannt, setBekannt] = useState<Set<string>>(new Set())
+  const [grammatik, setGrammatik] = useState<Set<string>>(new Set())
   const [neu, setNeu] = useState<Set<string> | null>(null)
   const [schlange, setSchlange] = useState<Aufgabe[]>([])
   const [erledigt, setErledigt] = useState(0)
@@ -128,19 +119,17 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
         (einheit?.lektionen.every((l) => lektionGeschafft(l, gelernt)) ?? false) ||
         (!!einheit && gestempelt.includes(einheit.id))
       vorherRef.current = await belohnungsStand()
+      // Für Sätze zählt nur wirklich abgeschlossene Grammatik
+      const g = await fertigeGrammatik()
+      const saetze = satzPlan(lektion, gelernt, g, await wortStaende())
+      setBekannt(new Set([...gelernt, ...lektion.woerter.map((w) => w.id)]))
+      setGrammatik(g)
       setNeu(n)
-      setSchlange(planen(lektion.woerter, n))
+      setSchlange(planen(lektion.woerter, n, saetze))
     })()
   }, [lektion, einheit])
 
   const aufgabe = schlange[0]
-  const wie = aufgabe?.art === 'abfrage' && abfrage ? wirksam(aufgabe, abfrage.modus, abfrage.richtung) : null
-
-  // Paare gibt es nur im gemischten Modus – sonst überspringen
-  useEffect(() => {
-    if (aufgabe?.art === 'paare' && abfrage && abfrage.modus !== 'gemischt')
-      setSchlange(([, ...rest]) => rest)
-  }, [aufgabe, abfrage])
   const fertig = neu !== null && schlange.length === 0
 
   const fehlerZahl = [...fehler.values()].reduce((a, b) => a + b, 0)
@@ -160,17 +149,25 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   }, [])
 
   const beantwortet = useCallback(
-    (ergebnis: Ergebnis, loesung?: string, wortId?: string, grund?: string, aufgegeben?: boolean) => {
-      zaehlen(ergebnis, wortId)
-      setAusgang({ ergebnis, loesung, wortId, grund, aufgegeben })
+    (
+      ergebnis: Ergebnis,
+      loesung?: string,
+      wortId?: string,
+      grund?: string,
+      aufgegeben?: boolean,
+      teile?: SatzTeil[],
+    ) => {
+      const satz = aufgabe && 'satz' in aufgabe ? aufgabe.satz : undefined
+      zaehlen(ergebnis, wortId ?? (satz && `satz:${satz.id}`))
+      setAusgang({ ergebnis, loesung, wortId, grund, aufgegeben, teile, satz })
     },
-    [zaehlen],
+    [zaehlen, aufgabe],
   )
 
   const naechste = useCallback((falsch: boolean) => {
     setSchlange(([erste, ...rest]) => {
       // Falsch beantwortete Aufgaben kommen am Ende der Lektion noch einmal
-      if (falsch && erste && erste.art !== 'paare') return [...rest, erste]
+      if (falsch && erste) return [...rest, { ...erste, nochmal: true }]
       return rest
     })
     if (!falsch) setErledigt((n) => n + 1)
@@ -179,15 +176,6 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   }, [])
 
   const weiter = useCallback(() => naechste(ausgang?.ergebnis === 'falsch'), [naechste, ausgang])
-
-  // Aufdecken: man bewertet sich selbst, es geht ohne Rückmeldungsblatt direkt weiter
-  const selbstBewertet = useCallback(
-    (ergebnis: Ergebnis, wortId: string) => {
-      zaehlen(ergebnis, wortId)
-      naechste(ergebnis === 'falsch')
-    },
-    [zaehlen, naechste],
-  )
 
   // Lektion fertig → speichern und feiern (genau einmal, sonst zählen Punkte und Wörter doppelt)
   const gespeichert = useRef(false)
@@ -267,41 +255,30 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
-          {ortVon(einheit)} · {einheitTitel(einheit)} · {tx('Lektion', 'Lesson')} {lektion.nummer}
+          {ortVon(einheit)}
+          <span className="nur-breit">
+            {' '}
+            · {einheitTitel(einheit)} · {tx('Lektion', 'Lesson')} {lektion.nummer}
+          </span>
         </p>
-        {abfrage && (
-          <button
-            className={`modus-chip ${schalterOffen ? 'offen' : ''}`}
-            onClick={(e) => {
-              e.currentTarget.blur()
-              setSchalterOffen((o) => !o)
-            }}
-            aria-expanded={schalterOffen}
-          >
-            {modi().find((m) => m.wert === abfrage.modus)?.text} ·{' '}
-            {richtungen(sprache).find((r) => r.wert === abfrage.richtung)?.text} ▾
-          </button>
-        )}
+        {modus && <ModusSchalter modus={modus} gesperrt={ausgang !== null} />}
       </div>
-      {schalterOffen && (
-        <div className="lektion-schalter">
-          <AbfrageSchalter gesperrt={ausgang !== null} />
-        </div>
-      )}
+      {aufgabe && <Phasen aufgabe={aufgabe} />}
 
-      {aufgabe && abfrage && !(aufgabe.art === 'paare' && abfrage.modus !== 'gemischt') && (
+      {aufgabe && modus && (
         <AufgabeAnsicht
-          key={`${schritt}|${wie?.art}|${wie?.richtung}|${sprache}`}
+          key={`${schritt}|${modus}|${sprache}`}
           aufgabe={aufgabe}
-          wie={wie}
+          tippen={modus === 'tippen'}
+          bekannt={bekannt}
+          grammatik={grammatik}
           gesperrt={ausgang !== null}
           onAntwort={beantwortet}
-          onSelbst={selbstBewertet}
           onWeiter={weiter}
         />
       )}
 
-      {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} richtung={wie?.richtung} onWeiter={weiter} />}
+      {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} richtung="de-hil" onWeiter={weiter} />}
       {abbruchFrage}
     </main>
   )
@@ -309,35 +286,68 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
 
 // ---------- Aufgaben ----------
 
+const phaseVon = (a: Aufgabe) => (a.art === 'luecke' ? 1 : a.art === 'satz' ? 2 : 0)
+
+/** Wo bin ich in der Lektion? Wörter → im Satz → ganze Sätze */
+function Phasen({ aufgabe }: { aufgabe: Aufgabe }) {
+  const jetzt = phaseVon(aufgabe)
+  const namen = [tx('Wörter', 'Words'), tx('Im Satz', 'In a sentence'), tx('Ganze Sätze', 'Full sentences')]
+  return (
+    <ol className="phasen">
+      {aufgabe.nochmal ? (
+        <li className="jetzt nochmal">{tx('Nochmal, was falsch war', 'Again: what went wrong')}</li>
+      ) : (
+        namen.map((n, i) => (
+          <li
+            key={n}
+            className={i === jetzt ? 'jetzt' : i < jetzt ? 'vorbei' : ''}
+            aria-current={i === jetzt ? 'step' : undefined}
+          >
+            {n}
+          </li>
+        ))
+      )}
+    </ol>
+  )
+}
+
 function AufgabeAnsicht({
   aufgabe,
-  wie,
+  tippen,
+  bekannt,
+  grammatik,
   gesperrt,
   onAntwort,
-  onSelbst,
   onWeiter,
 }: {
   aufgabe: Aufgabe
-  wie: Wirksam | null
+  tippen: boolean
+  bekannt: Set<string>
+  grammatik: Set<string>
   gesperrt: boolean
   onAntwort: Antwort
-  onSelbst: (e: Ergebnis, wortId: string) => void
   onWeiter: () => void
 }) {
+  const g = { gesperrt, onAntwort }
   switch (aufgabe.art) {
     case 'neu':
       return <NeuesWort wort={aufgabe.wort} onWeiter={onWeiter} />
-    case 'abfrage':
-      if (!wie) return null
-      if (wie.art === 'aufdecken')
-        return <Aufdecken wort={aufgabe.wort} richtung={wie.richtung} onSelbst={onSelbst} />
-      if (wie.art === 'tippen')
-        return (
-          <Tippen wort={aufgabe.wort} richtung={wie.richtung} gesperrt={gesperrt} onAntwort={onAntwort} />
-        )
-      return <Auswahl wort={aufgabe.wort} richtung={wie.richtung} gesperrt={gesperrt} onAntwort={onAntwort} />
-    case 'paare':
-      return <Paare woerter={aufgabe.woerter} gesperrt={gesperrt} onAntwort={onAntwort} />
+    case 'wort':
+      return tippen ? (
+        <Tippen wort={aufgabe.wort} richtung="de-hil" {...g} />
+      ) : (
+        <Auswahl wort={aufgabe.wort} richtung="de-hil" {...g} />
+      )
+    case 'luecke':
+      return (
+        <LueckenSatz satz={aufgabe.satz} wort={aufgabe.wort} tippen={tippen} bekannt={bekannt} {...g} />
+      )
+    case 'satz':
+      return tippen ? (
+        <SatzTippen satz={aufgabe.satz} {...g} />
+      ) : (
+        <SatzBauen satz={aufgabe.satz} bekannt={bekannt} grammatik={grammatik} {...g} />
+      )
   }
 }
 
@@ -391,7 +401,7 @@ export function NichtGesucht({ wort }: { wort: Wort }) {
 }
 const loesungText = (w: Wort, r: Richtung) => (r === 'hil-de' ? bedeutung(w) : w.hil)
 
-function Auswahl({
+export function Auswahl({
   wort,
   richtung,
   gesperrt,
@@ -469,75 +479,7 @@ function Auswahl({
   )
 }
 
-function Aufdecken({
-  wort,
-  richtung,
-  onSelbst,
-}: {
-  wort: Wort
-  richtung: Richtung
-  onSelbst: (e: Ergebnis, wortId: string) => void
-}) {
-  const [offen, setOffen] = useState(false)
-  const bewerte = useCallback(
-    (e: Ergebnis) => {
-      if (e === 'richtig') klang.richtig()
-      onSelbst(e, wort.id)
-    },
-    [onSelbst, wort.id],
-  )
-  useEnter(useCallback(() => (offen ? bewerte('richtig') : setOffen(true)), [offen, bewerte]))
-  return (
-    <>
-      <section className="aufgabe" onClick={() => setOffen(true)}>
-        <p className="frage">
-          {richtung === 'hil-de'
-            ? tx('Weißt du, was das heißt?', 'Do you know what this means?')
-            : tx('Weißt du es auf Hiligaynon?', 'Do you know it in Hiligaynon?')}
-        </p>
-        <div className="mit-ton">
-          <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
-          {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
-        </div>
-        {richtung === 'de-hil' && <NichtGesucht wort={wort} />}
-        {offen ? (
-          <div className="aufgedeckt">
-            <div className="mit-ton">
-              <p className={`mittel ${richtung === 'de-hil' ? 'hil' : ''}`}>{loesungText(wort, richtung)}</p>
-              {richtung === 'de-hil' && <Vorlesen wort={wort} auto klein />}
-            </div>
-            {richtung === 'de-hil' && <p className="en">{wort.en}</p>}
-          </div>
-        ) : (
-          <p className="tipp-hinweis">
-            {tx('Erst im Kopf beantworten, dann aufdecken.', 'Answer in your head first, then reveal.')}
-          </p>
-        )}
-      </section>
-      <div className="lektion-fuss">
-        {offen ? (
-          <div className="selbst-wahl">
-            <button className="haupt zweit" onClick={() => bewerte('falsch')}>
-              {tx('Nicht gewusst', 'Didn’t know')}
-            </button>
-            <button className="haupt" onClick={() => bewerte('richtig')}>
-              {tx('Gewusst', 'Knew it')}
-            </button>
-          </div>
-        ) : (
-          <button className="haupt" onClick={() => setOffen(true)}>
-            {tx('Aufdecken', 'Reveal')}
-          </button>
-        )}
-        <Kuerzel>
-          {offen ? tx('Enter gewusst', 'Enter knew it') : tx('Enter aufdecken', 'Enter reveal')}
-        </Kuerzel>
-      </div>
-    </>
-  )
-}
-
-function Tippen({
+export function Tippen({
   wort,
   richtung,
   gesperrt,
@@ -609,76 +551,6 @@ function Tippen({
   )
 }
 
-function Paare({ woerter, gesperrt, onAntwort }: { woerter: Wort[]; gesperrt: boolean; onAntwort: Antwort }) {
-  const links = useMemo(() => mischen(woerter), [woerter])
-  const rechts = useMemo(() => mischen(woerter), [woerter])
-  const [wahlL, setWahlL] = useState<string | null>(null)
-  const [wahlR, setWahlR] = useState<string | null>(null)
-  const [gefunden, setGefunden] = useState<Set<string>>(new Set())
-  const [daneben, setDaneben] = useState<string | null>(null)
-  const [fehler, setFehler] = useState(0)
-
-  useEffect(() => {
-    if (!wahlL || !wahlR) return
-    if (wahlL === wahlR) {
-      klang.paar()
-      const neu = new Set(gefunden).add(wahlL)
-      setGefunden(neu)
-      if (neu.size === woerter.length)
-        setTimeout(() => onAntwort(fehler === 0 ? 'richtig' : 'fast', undefined, undefined), 250)
-    } else {
-      setDaneben(`${wahlL}|${wahlR}`)
-      setFehler((f) => f + 1)
-      setTimeout(() => setDaneben(null), 450)
-    }
-    setWahlL(null)
-    setWahlR(null)
-  }, [wahlL, wahlR, gefunden, woerter.length, onAntwort, fehler])
-
-  const klasse = (id: string, seite: 'l' | 'r') => {
-    if (gefunden.has(id)) return 'gefunden'
-    if (daneben && daneben.split('|')[seite === 'l' ? 0 : 1] === id) return 'daneben'
-    if ((seite === 'l' ? wahlL : wahlR) === id) return 'gewaehlt'
-    return ''
-  }
-
-  return (
-    <>
-      <section className="aufgabe">
-        <p className="frage">{tx('Finde die Paare', 'Match the pairs')}</p>
-      </section>
-      <div className="lektion-fuss">
-        <div className="paare">
-          <div>
-            {links.map((w) => (
-              <button
-                key={w.id}
-                className={`paar hil ${klasse(w.id, 'l')}`}
-                disabled={gesperrt || gefunden.has(w.id)}
-                onClick={() => setWahlL(w.id)}
-              >
-                {w.hil}
-              </button>
-            ))}
-          </div>
-          <div>
-            {rechts.map((w) => (
-              <button
-                key={w.id}
-                className={`paar ${klasse(w.id, 'r')}`}
-                disabled={gesperrt || gefunden.has(w.id)}
-                onClick={() => setWahlR(w.id)}
-              >
-                {bedeutung(w)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
-  )
-}
-
 // ---------- Rückmeldung & Abschluss ----------
 
 const lobListe = () =>
@@ -727,6 +599,15 @@ export function Rueckmeldung({
             {tx('Richtig', 'Correct')}: <b>{ausgang.loesung}</b>
           </span>
         )}
+        {ausgang.ergebnis !== 'richtig' && !ausgang.aufgegeben && ausgang.teile && (
+          <SatzVergleich teile={ausgang.teile} />
+        )}
+        {ausgang.ergebnis === 'richtig' && ausgang.satz && <b className="satz-loesung">{ausgang.loesung}</b>}
+        {ausgang.satz?.vertrauen === 'niedrig' && (
+          <span className="klein">
+            {tx('Satz noch nicht von Muttersprachlern geprüft.', 'Sentence not yet checked by a native speaker.')}
+          </span>
+        )}
         {ausgang.ergebnis !== 'richtig' && ausgang.grund && <span className="klein">{ausgang.grund}</span>}
         {ausgang.ergebnis === 'falsch' && (
           <span className="klein">{tx('Kommt am Ende nochmal.', 'Coming up again at the end.')}</span>
@@ -740,6 +621,26 @@ export function Rueckmeldung({
       </button>
       <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
     </div>
+  )
+}
+
+/** Was an einem Satz falsch war: Wort für Wort markiert. */
+function SatzVergleich({ teile }: { teile: SatzTeil[] }) {
+  return (
+    <span className="satz-vergleich">
+      <span className="klein">{tx('Deine Antwort', 'Your answer')}: </span>
+      {teile.map((t, i) => (
+        <Fragment key={i}>
+          <span className={`teil ${t.art}`}>
+            {t.art === 'fehlt' ? (
+              <span aria-label={tx(`${t.text} fehlt`, `${t.text} is missing`)}>+{t.text}</span>
+            ) : (
+              <span>{t.text}</span>
+            )}
+          </span>{' '}
+        </Fragment>
+      ))}
+    </span>
   )
 }
 
@@ -925,7 +826,7 @@ export function useEnter(aktion: () => void) {
       const ziel = e.target as HTMLElement
       if (e.key !== 'Enter' || e.repeat) return
       if (ziel.tagName === 'BUTTON') return // ein fokussierter Knopf löst selbst aus
-      if (ziel instanceof HTMLInputElement && !ziel.readOnly) return
+      if ((ziel instanceof HTMLInputElement || ziel instanceof HTMLTextAreaElement) && !ziel.readOnly) return
       e.preventDefault()
       aktion()
     }

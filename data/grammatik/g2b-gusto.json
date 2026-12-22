@@ -1,0 +1,72 @@
+{
+  "id": "g2b-gusto",
+  "stufe": 1,
+  "nach_halt": 3,
+  "nachgereicht": true,
+  "titel": { "de": "Ich möchte … und Bitten", "en": "I would like … and requests" },
+  "kurz": { "de": "gusto ko · Ano ang gusto mo? · Kaon sang mangga.", "en": "gusto ko · Ano ang gusto mo? · Kaon sang mangga." },
+  "bringt_bei": ["gusto", "ko", "mo", "sang", "sa"],
+  "karten": [
+    {
+      "titel": { "de": "gusto ko: ich möchte", "en": "gusto ko: I would like" },
+      "text": {
+        "de": "**gusto** steht vorn, danach kommt, wer etwas möchte: **ko** (ich) oder **mo** (du). Das Gewünschte steht am Ende.",
+        "en": "**gusto** comes first, followed by the person who wants something: **ko** (I) or **mo** (you). The thing wanted comes last."
+      },
+      "beispiele": [
+        { "hil": "Gusto ko karne.", "de": "Ich möchte Fleisch.", "en": "I would like some meat." },
+        { "hil": "Ano ang gusto mo?", "de": "Was möchtest du?", "en": "What would you like?" }
+      ],
+      "tipp": {
+        "de": "Oft steht vor dem Gewünschten noch **sang**: *Gusto ko sang karne.* Beides ist richtig.",
+        "en": "Often **sang** goes before the thing wanted: *Gusto ko sang karne.* Both are correct."
+      }
+    },
+    {
+      "titel": { "de": "Das Gewünschte nach vorn", "en": "Putting the thing first" },
+      "text": {
+        "de": "Auf die Frage *Ano ang gusto mo?* antwortet man meist andersherum: erst das Gewünschte, dann **ang gusto ko**.",
+        "en": "The question *Ano ang gusto mo?* is usually answered the other way round: first the thing, then **ang gusto ko**."
+      },
+      "beispiele": [
+        { "hil": "Manok ang gusto ko.", "de": "Ich möchte Hähnchen.", "en": "I would like some chicken." },
+        { "hil": "Isda ang gusto ko.", "de": "Ich möchte Fisch.", "en": "I would like some fish." }
+      ]
+    },
+    {
+      "titel": { "de": "Ich mag kein …: indi", "en": "I don’t like …: indi" },
+      "text": {
+        "de": "Verneint wird mit **indi** ganz vorn. Hier heißt es **ako**, und vor dem Ding steht **sang**.",
+        "en": "Negate with **indi** at the very front. Here you use **ako**, and **sang** goes before the thing."
+      },
+      "beispiele": [
+        { "hil": "Indi ako gusto sang kan-on.", "de": "Ich mag keinen Reis.", "en": "I don’t like rice." }
+      ]
+    },
+    {
+      "titel": { "de": "Aufforderungen: Verb + sang oder sa", "en": "Requests: verb + sang or sa" },
+      "text": {
+        "de": "Für eine einfache Aufforderung reicht das Verb ganz ohne Zusatz. Vor einem Ding steht **sang**, vor einem Ort **sa**.",
+        "en": "For a simple request the bare verb is enough. **sang** goes before a thing, **sa** before a place."
+      },
+      "beispiele": [
+        { "hil": "Kaon sang mangga.", "de": "Iss eine Mango.", "en": "Eat a mango." },
+        { "hil": "Bakal sang tinapay.", "de": "Kauf Brot.", "en": "Buy some bread." },
+        { "hil": "Kadto sa eskwelahan.", "de": "Geh zur Schule.", "en": "Go to school." }
+      ]
+    }
+  ],
+  "uebungen": [
+    { "art": "bausteine", "hil": "Ano ang gusto mo?", "extra": ["ko"], "de": "Was möchtest du?", "en": "What would you like?", "quelle": "L13" },
+    { "art": "luecke", "satz": "Karne ang gusto ___.", "optionen": ["ko", "mo", "ako"], "richtig": "ko", "de": "Ich möchte Fleisch.", "en": "I would like some meat.", "quelle": "L13" },
+    { "art": "bausteine", "hil": "Isda ang gusto ko.", "auch": ["Ang gusto ko isda."], "extra": ["mo"], "de": "Ich möchte Fisch.", "en": "I would like some fish.", "quelle": "L13" },
+    { "art": "luecke", "satz": "Kaon ___ mangga.", "optionen": ["sang", "sa", "si"], "richtig": "sang", "de": "Iss eine Mango.", "en": "Eat a mango.", "quelle": "Zusatzlektion 2" },
+    { "art": "luecke", "satz": "Kadto ___ eskwelahan.", "optionen": ["sa", "sang", "ang"], "richtig": "sa", "de": "Geh zur Schule.", "en": "Go to school.", "quelle": "Zusatzlektion 2" },
+    { "art": "bausteine", "hil": "Indi ako gusto sang kan-on.", "extra": ["ang"], "de": "Ich mag keinen Reis.", "en": "I don’t like rice.", "quelle": "L32" },
+    { "art": "bausteine", "hil": "Bakal sang tinapay.", "extra": ["sa"], "de": "Kauf Brot.", "en": "Buy some bread.", "quelle": "Zusatzlektion 2" }
+  ],
+  "quellen": ["Motus, Hiligaynon Lessons (1971), Zusatzlektion 2, Lektionen 13 und 32 (CC BY-NC-SA 4.0)"],
+  "vertrauen": "mittel",
+  "muttersprachler_geprueft": false,
+  "notizen": "Vorgezogener Auszug aus g8-wollen, damit schon auf Linie 1 echte Sätze möglich sind."
+}

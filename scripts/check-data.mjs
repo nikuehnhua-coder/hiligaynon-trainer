@@ -1,6 +1,8 @@
 // Prüft alle Vokabeldateien in data/ auf Pflichtfelder, erlaubte Werte und doppelte IDs.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { bauePfad } from '../src/pfadbau.ts'
+import { unbekannteTeile, zerlege } from '../src/satzlogik.ts'
 
 const dir = new URL('../data/', import.meta.url).pathname
 const NUTZUNG = ['alltag', 'formell', 'veraltet', 'ersetzt']
@@ -10,6 +12,7 @@ const PFLICHT = ['id', 'hil', 'en', 'de', 'thema', 'stufe', 'nutzung', 'quellen'
 const fehler = []
 const ids = new Map()
 let anzahl = 0
+const woerter = []
 
 for (const datei of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   let liste
@@ -23,6 +26,7 @@ for (const datei of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) 
     fehler.push(`${datei}: muss eine Liste [...] sein`)
     continue
   }
+  woerter.push(...liste)
   liste.forEach((w, i) => {
     anzahl++
     const ort = `${datei} #${i + 1} (${w.id ?? '?'})`
@@ -41,6 +45,7 @@ for (const datei of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) 
 // Grammatik-Halte in data/grammatik/
 const gdir = join(dir, 'grammatik')
 let grammatik = 0
+const alleGrammatik = []
 for (const datei of readdirSync(gdir).filter((f) => f.endsWith('.json')).sort()) {
   const ort = `grammatik/${datei}`
   let g
@@ -51,6 +56,7 @@ for (const datei of readdirSync(gdir).filter((f) => f.endsWith('.json')).sort())
     continue
   }
   grammatik++
+  alleGrammatik.push(g)
   const text = (x) => x && typeof x.de === 'string' && typeof x.en === 'string'
   for (const f of ['id', 'stufe', 'nach_halt', 'titel', 'kurz', 'karten', 'uebungen', 'quellen', 'vertrauen'])
     if (g[f] === undefined) fehler.push(`${ort}: Feld "${f}" fehlt`)
@@ -78,9 +84,59 @@ for (const datei of readdirSync(gdir).filter((f) => f.endsWith('.json')).sort())
   })
 }
 
+// Feste Halte und Sätze: Jeder Satz darf nur enthalten, was an seinem Halt schon bekannt ist
+const lies = (p) => JSON.parse(readFileSync(join(dir, p), 'utf8'))
+const fest = lies('pfad/halte.json')
+const verteilt = new Set()
+for (const h of fest)
+  for (const w of h.woerter) {
+    const wort = woerter.find((x) => x.id === w)
+    if (!wort) fehler.push(`pfad/halte.json ${h.id}: Wort "${w}" gibt es nicht`)
+    else if (!h.id.startsWith(`${wort.stufe}-${wort.thema}-`)) fehler.push(`pfad/halte.json ${h.id}: "${w}" gehört zu ${wort.stufe}-${wort.thema}`)
+    if (verteilt.has(w)) fehler.push(`pfad/halte.json: "${w}" doppelt`)
+    verteilt.add(w)
+  }
+const pfad = bauePfad(woerter.toSorted((a, b) => a.stufe - b.stufe), alleGrammatik, fest)
+const haltNr = new Map(pfad.map((h, i) => [h.id, i]))
+const wortHalt = new Map(pfad.flatMap((h, i) => h.lektionen.flat().map((w) => [w.id, i])))
+const wortNachId = new Map(woerter.map((w) => [w.id, w]))
+const hilfswoerter = new Map(alleGrammatik.map((g) => [g.id, (g.bringt_bei ?? []).filter((w) => !w.endsWith('-'))]))
+const namen = lies('saetze/namen.json')
+const satzTexte = new Map()
+let saetze = 0
+for (const datei of readdirSync(join(dir, 'saetze')).filter((f) => f.startsWith('linie')).sort())
+  for (const s of lies(`saetze/${datei}`)) {
+    saetze++
+    const ort = `saetze/${datei} (${s.id})`
+    for (const f of ['id', 'hil', 'de', 'en', 'halt', 'woerter', 'grammatik', 'schwierigkeit', 'quelle', 'vertrauen'])
+      if (s[f] === undefined || s[f] === '') fehler.push(`${ort}: Feld "${f}" fehlt`)
+    if (typeof s.muttersprachler_geprueft !== 'boolean') fehler.push(`${ort}: muttersprachler_geprueft fehlt`)
+    if (ids.has(s.id)) fehler.push(`${ort}: id doppelt`)
+    ids.set(s.id, datei)
+    if (!VERTRAUEN.includes(s.vertrauen)) fehler.push(`${ort}: vertrauen "${s.vertrauen}" nicht erlaubt`)
+    if (![1, 2, 3].includes(s.schwierigkeit)) fehler.push(`${ort}: schwierigkeit muss 1–3 sein`)
+    if (s.quelle.startsWith('eigener') && s.vertrauen !== 'niedrig') fehler.push(`${ort}: selbst gebaut, vertrauen muss "niedrig" sein`)
+    const text = zerlege(s.hil).map((t) => t.text.toLowerCase()).join(' ')
+    if (satzTexte.has(text)) fehler.push(`${ort}: gleicher Satz wie ${satzTexte.get(text)}`)
+    satzTexte.set(text, s.id)
+    const hier = haltNr.get(s.halt)
+    if (hier === undefined) {
+      fehler.push(`${ort}: Halt "${s.halt}" gibt es nicht`)
+      continue
+    }
+    for (const w of s.woerter)
+      if (!wortHalt.has(w)) fehler.push(`${ort}: Wort "${w}" gibt es nicht`)
+      else if (wortHalt.get(w) > hier) fehler.push(`${ort}: "${w}" kommt erst nach diesem Halt`)
+    for (const w of Object.values(s.formen ?? {})) if (!s.woerter.includes(w)) fehler.push(`${ort}: Form von "${w}", das nicht in woerter steht`)
+    for (const g of s.grammatik)
+      if (!haltNr.has(`g-${g}`)) fehler.push(`${ort}: Grammatik "${g}" gibt es nicht`)
+      else if (haltNr.get(`g-${g}`) > hier) fehler.push(`${ort}: Grammatik "${g}" kommt erst nach diesem Halt`)
+    for (const t of unbekannteTeile(s, wortNachId, hilfswoerter, namen)) fehler.push(`${ort}: "${t}" ist an dieser Stelle nicht bekannt`)
+  }
+
 if (fehler.length) {
   console.error(fehler.join('\n'))
   console.error(`\n${fehler.length} Problem(e) in ${anzahl} Einträgen.`)
   process.exit(1)
 }
-console.log(`OK: ${anzahl} Einträge und ${grammatik} Grammatik-Halte, keine Probleme.`)
+console.log(`OK: ${anzahl} Einträge und ${grammatik} Grammatik-Halte und ${saetze} Sätze, keine Probleme.`)

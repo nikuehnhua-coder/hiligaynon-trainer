@@ -4,6 +4,7 @@
   "nach_halt": 6,
   "titel": { "de": "Wo ist was?", "en": "Where is it?" },
   "kurz": { "de": "diin · ari, ara, ato · sa · auf, unter, in", "en": "diin · ari, ara, ato · sa · on, under, in" },
+  "bringt_bei": ["ari", "ni", "sa", "sang", "ibabaw", "ambot", "kwarto", "lamesa", "kwaderno", "kahoy", "aparador", "kahon", "husay"],
   "karten": [
     {
       "titel": { "de": "diin? – wo?", "en": "diin? – where?" },

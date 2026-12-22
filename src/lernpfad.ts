@@ -1,13 +1,12 @@
 // Der Lernpfad wird automatisch aus den Vokabeldaten gebaut – neue Wörter landen von selbst
 // in der passenden Einheit, ohne Codeänderung.
 //
-// Aufbau: Stufe → Thema → Lektionen mit bis zu 14 Wörtern. Große Themen werden in mehrere Einheiten
-// (höchstens 4 Lektionen) geteilt, und innerhalb einer Stufe wechseln sich die Themen ab.
+// Aufbau: Stufe → Halt (ein Thema) → Lektionen mit 8–10 Wörtern. Welches Wort zu welchem Halt gehört, steht
+// fest in data/pfad/halte.json, damit neue Wörter den Fortschritt nie verschieben (siehe pfadbau.ts).
+import festeHalte from '../data/pfad/halte.json'
+import { bauePfad, type FesterHalt } from './pfadbau'
 import { alleWoerter, type Wort } from './vokabeln'
 import { alleGrammatik, type Grammatik } from './grammatikDaten'
-
-const MAX_WOERTER = 14
-const MAX_LEKTIONEN = 4
 
 export interface Lektion {
   id: string
@@ -74,68 +73,27 @@ export const STUFEN: Record<number, string> = {
   5: 'Fortgeschritten II',
 }
 
-/** Teilt eine Liste gleichmäßig in n Stücke (Größen unterscheiden sich höchstens um 1). */
-function teile<T>(liste: T[], n: number): T[][] {
-  const stuecke: T[][] = []
-  let start = 0
-  for (let i = 0; i < n; i++) {
-    const groesse = Math.floor(liste.length / n) + (i < liste.length % n ? 1 : 0)
-    stuecke.push(liste.slice(start, start + groesse))
-    start += groesse
-  }
-  return stuecke
-}
-
 function baue(): Einheit[] {
-  const stufen = [...new Set(alleWoerter.map((w) => w.stufe))].sort((a, b) => a - b)
-  const einheiten: Omit<Einheit, 'nummer'>[] = []
-
-  for (const stufe of stufen) {
-    const woerter = alleWoerter.filter((w) => w.stufe === stufe)
-    const themen = [...new Set(woerter.map((w) => w.thema))] // Reihenfolge wie in den Daten
-
-    // pro Thema: Wörter → Lektionen → Einheiten
-    const proThema = themen.map((thema) => {
-      const ws = woerter.filter((w) => w.thema === thema)
-      const lektionen = teile(ws, Math.ceil(ws.length / MAX_WOERTER))
-      const gruppen = teile(lektionen, Math.ceil(lektionen.length / MAX_LEKTIONEN))
-      return gruppen.map((g, i) => ({
-        id: `${stufe}-${thema}-${i + 1}`,
-        stufe,
-        thema,
-        titel: gruppen.length > 1 ? `${thema} ${i + 1}` : thema,
-        farbe: THEMENFARBE[thema] ?? FARBEN.petrol,
-        lektionen: g.map((w, j) => ({ id: `${stufe}-${thema}-${i + 1}-${j + 1}`, nummer: 0, woerter: w })),
-      }))
-    })
-
-    // Themen abwechseln: erst Teil 1 aller Themen, dann Teil 2 …
-    const runden = Math.max(...proThema.map((t) => t.length))
-    const linie: Omit<Einheit, 'nummer'>[] = []
-    for (let r = 0; r < runden; r++) for (const t of proThema) if (t[r]) linie.push(t[r])
-
-    // Grammatik-Halte hinter den n-ten Vokabelhalt der Linie setzen (von hinten, damit die Zählung stimmt)
-    const grammatik = alleGrammatik
-      .filter((g) => g.stufe === stufe)
-      .sort((a, b) => b.nach_halt - a.nach_halt || b.id.localeCompare(a.id))
-    for (const g of grammatik)
-      linie.splice(Math.min(g.nach_halt, linie.length), 0, {
-        id: `g-${g.id}`,
-        stufe,
-        thema: 'Grammatik',
-        titel: g.titel.de,
-        farbe: FARBEN.salbei,
-        lektionen: [],
-        grammatik: g,
-      })
-    einheiten.push(...linie)
+  const roh = bauePfad(alleWoerter, alleGrammatik, festeHalte as FesterHalt[])
+  const halteProThema = new Map<string, number>()
+  for (const h of roh) {
+    const k = `${h.stufe}-${h.thema}`
+    halteProThema.set(k, (halteProThema.get(k) ?? 0) + 1)
   }
-
   let n = 0
-  return einheiten.map((e, i) => ({
-    ...e,
+  return roh.map((h, i) => ({
+    id: h.id,
     nummer: i + 1,
-    lektionen: e.lektionen.map((l) => ({ ...l, nummer: ++n })),
+    stufe: h.stufe,
+    thema: h.thema,
+    titel: h.grammatik
+      ? h.grammatik.titel.de
+      : halteProThema.get(`${h.stufe}-${h.thema}`)! > 1
+        ? `${h.thema} ${h.id.split('-').at(-1)}`
+        : h.thema,
+    farbe: h.grammatik ? FARBEN.salbei : (THEMENFARBE[h.thema] ?? FARBEN.petrol),
+    lektionen: h.lektionen.map((woerter, j) => ({ id: `${h.id}-${j + 1}`, nummer: ++n, woerter })),
+    grammatik: h.grammatik,
   }))
 }
 
@@ -146,6 +104,20 @@ export const einheitVon = (l: Lektion) => pfad.find((e) => e.lektionen.includes(
 /** Ein Halt ist fertig, wenn alle Lektionen geschafft sind – bzw. die Grammatik einmal durchgearbeitet wurde. */
 export function haltFertig(e: Einheit, gelernt: Set<string>, grammatik: Set<string>) {
   return e.grammatik ? grammatik.has(e.grammatik.id) : e.lektionen.every((l) => lektionGeschafft(l, gelernt))
+}
+
+/**
+ * Später ergänzte Grammatik-Halte (`nachgereicht`) sperren niemanden, der schon weiter ist: Hat man dahinter
+ * bereits Wörter gelernt, gelten sie als erledigt. Üben kann man sie trotzdem jederzeit.
+ */
+export function mitNachgereichten(grammatik: Set<string>, gelernt: Set<string>): Set<string> {
+  const alle = new Set(grammatik)
+  pfad.forEach((e, i) => {
+    if (!e.grammatik?.nachgereicht || alle.has(e.grammatik.id)) return
+    if (pfad.slice(i + 1).some((x) => x.lektionen.some((l) => lektionGeschafft(l, gelernt))))
+      alle.add(e.grammatik.id)
+  })
+  return alle
 }
 
 /** Der erste noch offene Grammatik-Halt vor `e` – solange es ihn gibt, ist `e` gesperrt (Pflichthalt). */

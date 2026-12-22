@@ -1,0 +1,209 @@
+// Sätze aus data/saetze/*.json und ihre Auswahl für eine Lektion. Neue Sätze brauchen keine Codeänderung.
+import type { Lektion } from './lernpfad'
+import { verwechselbar } from './pruefen'
+import { kern, stelleVon, zerlege, type Satz } from './satzlogik'
+import { alleGrammatik } from './grammatikDaten'
+import { alleWoerter, wortNachId, type Wort } from './vokabeln'
+import type { WortStand } from './wortstand'
+
+const dateien = import.meta.glob<Satz[]>('../data/saetze/linie*.json', { eager: true, import: 'default' })
+
+export const alleSaetze: Satz[] = Object.keys(dateien)
+  .sort()
+  .flatMap((p) => dateien[p])
+
+/** Alle einzelnen Wörter des Wortschatzes – ein anderes echtes Wort ist kein Tippfehler. */
+export const bekannteKerne = new Set([
+  ...alleWoerter.flatMap((w) => zerlege(w.hil.replace(/[;/]/g, ' ')).map((t) => kern(t.text))),
+  ...alleGrammatik.flatMap((g) => (g.bringt_bei ?? []).map(kern)),
+])
+
+const LUECKEN = 5
+const GANZE = 4
+
+export interface LueckenAufgabe {
+  satz: Satz
+  wort: Wort
+}
+export interface SatzPlan {
+  luecken: LueckenAufgabe[]
+  ganze: Satz[]
+}
+
+/** Alle Sätze, deren Wörter und Grammatik man kennt. */
+export function moeglicheSaetze(bekannt: Set<string>, grammatik: Set<string>, saetze = alleSaetze): Satz[] {
+  return saetze.filter(
+    (s) => s.woerter.every((w) => bekannt.has(w)) && s.grammatik.every((g) => grammatik.has(g)),
+  )
+}
+
+const TAG = 86400000
+/** Wie dringend sollte ein bekanntes Wort wieder vorkommen? Bald fällig oder oft falsch = dringend. */
+export function dringlichkeit(stand: WortStand | undefined, jetzt = Date.now()): number {
+  if (!stand) return 0
+  const tage = (stand.faellig - jetzt) / TAG
+  return (tage <= 0 ? 3 : tage <= 3 ? 2 : tage <= 7 ? 1 : 0) + Math.min(3, stand.nochmal) + (stand.schwer ? 2 : 0)
+}
+
+/**
+ * Stellt die Satzaufgaben einer Lektion zusammen: Lückensätze zu möglichst vielen verschiedenen Wörtern der
+ * Lektion, danach ganze Sätze – zuerst mit neuen Wörtern, sonst mit älteren, die Auffrischung brauchen.
+ */
+export function satzPlan(
+  lektion: Pick<Lektion, 'woerter'>,
+  gelernt: Set<string>,
+  grammatik: Set<string>,
+  staende: Map<string, WortStand>,
+  saetze = alleSaetze,
+): SatzPlan {
+  const eigene = new Set(lektion.woerter.map((w) => w.id))
+  const moeglich = moeglicheSaetze(new Set([...gelernt, ...eigene]), grammatik, saetze)
+  const punkte = new Map(
+    moeglich.map((s) => [
+      s.id,
+      s.woerter.filter((w) => !eigene.has(w)).reduce((n, w) => n + dringlichkeit(staende.get(w)), 0) +
+        s.schwierigkeit +
+        (s.vertrauen === 'niedrig' ? 0 : 1) +
+        Math.random() * 2,
+    ]),
+  )
+  const beste = [...moeglich].sort((a, b) => punkte.get(b.id)! - punkte.get(a.id)!)
+  const mitNeuem = beste.filter((s) => s.woerter.some((w) => eigene.has(w)))
+
+  const luecken: LueckenAufgabe[] = []
+  const benutzt = new Set<string>()
+  const abgefragt = new Map<string, number>()
+  // Jede Runde darf ein Wort einmal öfter vorkommen – so kommen erst alle Wörter einmal dran
+  for (let runde = 1; runde <= 2 && luecken.length < LUECKEN; runde++)
+    for (const satz of mitNeuem) {
+      if (luecken.length >= LUECKEN) break
+      if (benutzt.has(satz.id)) continue
+      const wort = satz.woerter
+        .filter((id) => eigene.has(id) && (abgefragt.get(id) ?? 0) < runde)
+        .map((id) => wortNachId.get(id)!)
+        .find((w) => w && luecke(satz, w))
+      if (!wort) continue
+      luecken.push({ satz, wort })
+      benutzt.add(satz.id)
+      abgefragt.set(wort.id, (abgefragt.get(wort.id) ?? 0) + 1)
+    }
+
+  const ganze: Satz[] = []
+  const lang = (s: Satz) => zerlege(s.hil).length >= 2
+  for (const liste of [mitNeuem.filter((s) => !benutzt.has(s.id)), beste.filter((s) => !benutzt.has(s.id)), mitNeuem])
+    for (const s of liste) if (ganze.length < GANZE && lang(s) && !ganze.includes(s)) ganze.push(s)
+
+  const leichtZuerst = (a: Satz, b: Satz) => a.schwierigkeit - b.schwierigkeit
+  return { luecken: luecken.sort((a, b) => leichtZuerst(a.satz, b.satz)), ganze: ganze.sort(leichtZuerst) }
+}
+
+// ---------- Lückensätze ----------
+
+export interface Luecke {
+  vor: string
+  loesung: string
+  nach: string
+  /** Vorsilbe, wenn das Wort gebeugt im Satz steht („mag“ in „magkaon“) */
+  gebeugt: boolean
+}
+
+/** Schneidet das Wort aus dem Satz. Kommt es mehrfach vor, ist es keine gute Lücke. */
+export function luecke(satz: Satz, wort: Wort): Luecke | null {
+  const stelle = stelleVon(satz, wort)
+  if (!stelle) return null
+  const t = zerlege(satz.hil)
+  const text = (von: number, bis: number) =>
+    t
+      .slice(von, bis)
+      .map((x) => x.vor + x.text + x.nach)
+      .join(' ')
+  const raus = t.slice(stelle.von, stelle.von + stelle.laenge)
+  const loesung = raus.map((x) => x.text).join(' ')
+  const uebrig = [...t.slice(0, stelle.von), ...t.slice(stelle.von + stelle.laenge)]
+  if (!uebrig.length || uebrig.some((x) => kern(x.text) === kern(loesung))) return null
+  return {
+    vor: (text(0, stelle.von) + ' ' + raus[0].vor).trimStart(),
+    loesung,
+    nach: raus.at(-1)!.nach + (stelle.von + stelle.laenge < t.length ? ' ' : '') + text(stelle.von + stelle.laenge, t.length),
+    gebeugt: stelle.gebeugt,
+  }
+}
+
+const mischen = <T>(a: T[]) =>
+  a
+    .map((x) => [Math.random(), x] as const)
+    .sort((p, q) => p[0] - q[0])
+    .map((p) => p[1])
+
+const alleFormen = new Map(alleSaetze.flatMap((s) => Object.entries(s.formen ?? {})))
+const VORSILBEN = ['nagapa', 'nagpa', 'magpa', 'mapa', 'gina', 'gin', 'naga', 'nag', 'mag', 'maka', 'naka', 'ga', 'ma', 'na']
+const vorsilbe = (form: string, wort: Wort) => {
+  const v = VORSILBEN.find((x) => kern(form) === kern(x) + kern(wort.hil))
+  return v ?? null
+}
+
+/** Vier Antworten für die Lücke. Bekannte Wörter bevorzugt; gebeugte Formen nur gegen gleich gebeugte. */
+export function lueckenOptionen(satz: Satz, wort: Wort, bekannt: Set<string>): string[] {
+  const l = luecke(satz, wort)!
+  const gross = (t: string) => (/^\p{Lu}/u.test(l.loesung) ? t.charAt(0).toUpperCase() + t.slice(1) : t)
+  const imSatz = new Set(zerlege(satz.hil).map((t) => kern(t.text)))
+  const optionen = new Map([[kern(l.loesung), l.loesung]])
+  const dazu = (text: string) => {
+    const k = kern(text)
+    if (optionen.size < 4 && !optionen.has(k) && !imSatz.has(k)) optionen.set(k, gross(text))
+  }
+  if (l.gebeugt) {
+    const v = vorsilbe(l.loesung, wort)
+    const formen = mischen([...alleFormen]).filter(([, id]) => {
+      const w = wortNachId.get(id)
+      return w && id !== wort.id && !verwechselbar(w, wort)
+    })
+    const gleiche = formen.filter(([f, id]) => vorsilbe(f, wortNachId.get(id)!) === v)
+    ;[...gleiche.filter(([, id]) => bekannt.has(id)), ...gleiche, ...formen].forEach(([f]) => dazu(f))
+  }
+  const passt = (w: Wort) => w.id !== wort.id && !verwechselbar(w, wort)
+  const kandidaten = mischen(alleWoerter.filter(passt))
+  const stufen = [
+    (w: Wort) => bekannt.has(w.id) && w.wortart === wort.wortart && w.thema === wort.thema,
+    (w: Wort) => bekannt.has(w.id) && w.wortart === wort.wortart,
+    (w: Wort) => bekannt.has(w.id),
+    (w: Wort) => w.stufe === wort.stufe && w.wortart === wort.wortart,
+  ]
+  for (const s of stufen) kandidaten.filter(s).forEach((w) => dazu(w.hil))
+  return mischen([...optionen.values()])
+}
+
+// ---------- Satz aus Bausteinen ----------
+
+const namen = new Set<string>()
+for (const s of alleSaetze) for (const t of zerlege(s.hil).slice(1)) if (/^\p{Lu}/u.test(t.text)) namen.add(t.text)
+
+/** Großschreibung nur für Namen – sonst verrät der große Anfangsbuchstabe das erste Wort. */
+export const steinText = (t: string) => (namen.has(t) || t === t.toUpperCase() ? t : t.charAt(0).toLowerCase() + t.slice(1))
+
+const HILFSWOERTER = ['si', 'ang', 'sang', 'sa', 'nga', 'mga', 'ni', 'kay']
+
+/** Bausteine eines Satzes plus bis zu zwei falsche, die keine andere richtige Antwort ergeben. */
+export function bausteine(satz: Satz, bekannt: Set<string>, grammatik: Set<string>): string[] {
+  const richtige = zerlege(satz.hil).map((t) => steinText(t.text))
+  const inVarianten = new Set([satz.hil, ...(satz.auch ?? [])].flatMap((x) => zerlege(x).map((t) => kern(t.text))))
+  const extra: string[] = []
+  const gelerntesHilfswort = new Set(
+    alleGrammatik.filter((g) => grammatik.has(g.id)).flatMap((g) => (g.bringt_bei ?? []).map(kern)),
+  )
+  // „sang“ nach gusto ist freiwillig und wäre daher kein falscher Baustein
+  const frei = (h: string) => !(h === 'sang' && inVarianten.has('gosto'))
+  const hilfe = mischen(HILFSWOERTER).find((h) => gelerntesHilfswort.has(kern(h)) && !inVarianten.has(kern(h)) && frei(h))
+  if (hilfe && richtige.length >= 3) extra.push(hilfe)
+  const eigene = satz.woerter.map((id) => wortNachId.get(id)!).filter(Boolean)
+  const fremd = mischen(alleWoerter.filter((w) => bekannt.has(w.id))).find(
+    (w) =>
+      !/[\s;/]/.test(w.hil) &&
+      eigene.some((x) => x.wortart === w.wortart) &&
+      !inVarianten.has(kern(w.hil)) &&
+      !eigene.some((x) => verwechselbar(x, w)) &&
+      !['Pronomen', 'Partikel', 'Adverb'].includes(w.wortart ?? ''),
+  )
+  if (fremd) extra.push(steinText(fremd.hil))
+  return mischen([...richtige, ...extra])
+}

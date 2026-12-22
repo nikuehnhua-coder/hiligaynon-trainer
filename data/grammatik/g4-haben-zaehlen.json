@@ -4,6 +4,7 @@
   "nach_halt": 5,
   "titel": { "de": "Haben, es gibt, zählen", "en": "Having, there is, counting" },
   "kurz": { "de": "may · wala · Zahl + ka · pila, tagpila", "en": "may · wala · number + ka · pila, tagpila" },
+  "bringt_bei": ["ara", "tag", "kilo", "pisos", "patatas"],
   "karten": [
     {
       "titel": { "de": "may: haben und es gibt", "en": "may: have and there is" },

@@ -7,6 +7,7 @@ import { belohnungsStand } from './belohnung'
 import {
   haltFertig,
   lektionGeschafft,
+  mitNachgereichten,
   pfad,
   sperrendeGrammatik,
   type Einheit,
@@ -40,11 +41,12 @@ export default function Strassenpfad({
   const daten = useLiveQuery(async () => {
     const karten = await db.karten.toArray()
     const jetzt = Date.now()
+    const gelernt = new Set(karten.map((k) => k.wortId))
     return {
-      gelernt: new Set(karten.map((k) => k.wortId)),
+      gelernt,
       faellig: karten.filter((k) => k.faellig <= jetzt && wortNachId.has(k.wortId)).length,
       stand: await belohnungsStand(),
-      grammatik: await fertigeGrammatik(),
+      grammatik: mitNachgereichten(await fertigeGrammatik(), gelernt),
       stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
     }
   })

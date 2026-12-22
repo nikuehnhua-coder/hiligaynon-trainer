@@ -4,6 +4,7 @@
   "nach_halt": 2,
   "titel": { "de": "Wie ein Satz gebaut ist", "en": "How a sentence is built" },
   "kurz": { "de": "Aussage und Thema · si und ang", "en": "Comment and topic · si and ang" },
+  "bringt_bei": ["si", "ang", "ka", "doktor", "maestro", "maestra", "amerikano", "matahum", "prinsipal", "pintor"],
   "karten": [
     {
       "titel": { "de": "Kein Wort für „sein“", "en": "No word for “to be”" },

@@ -14,6 +14,10 @@ export const woerter = readdirSync(new URL('../../data/', import.meta.url))
   .toSorted((a, b) => a.stufe - b.stufe)
 export const grammatik = readdirSync(new URL('../../data/grammatik/', import.meta.url)).map((f) => json(`grammatik/${f}`))
 
+export const saetze = readdirSync(new URL('../../data/saetze/', import.meta.url))
+  .filter((f) => f.startsWith('linie'))
+  .flatMap((f) => json(`saetze/${f}`))
+
 const GERAETE = {
   iphone: [webkit, { ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } }],
   d1280: [chromium, { viewport: { width: 1280, height: 800 } }],
@@ -106,23 +110,63 @@ export async function laden(seite, datei) {
 }
 
 const bed = (w) => w.de
+const nackt = (t) => t.toLowerCase().replace(/[^a-zñ ]/g, '').replace(/ +/g, ' ').trim()
+
+/** Satz mit Lücke: über die Übersetzung und den Text rund um die Lücke den Satz finden. */
+async function lueckeLoesen(seite, wie) {
+  const [vor, nach] = await seite.$eval('.g-satz', (e) => {
+    const t = (x) => (x?.nodeType === 3 ? x.textContent : '')
+    const l = e.querySelector('.g-luecke')
+    return [t(l.previousSibling), t(l.nextSibling)]
+  })
+  const de = (await seite.textContent('.g-vorgabe')).trim()
+  const satz = saetze.find((x) => x.de === de && x.hil.startsWith(vor.trim()) && x.hil.endsWith(nach) && x.hil.length > (vor + nach).trim().length)
+  const loesung = satz.hil.slice(vor.length, satz.hil.length - nach.length).trim()
+  if (wie === 'aufgeben') await seite.click('.weiss-nicht')
+  else if (await seite.$('.lektion-fuss .eingabe')) {
+    await seite.fill('.eingabe', wie === 'falsch' ? 'xyzxyz' : loesung)
+    await seite.press('.eingabe', 'Enter')
+  } else {
+    const texte = await seite.$$eval('.wahl', (b) => b.map((x) => x.lastChild.textContent))
+    const i = texte.findIndex((t) => (t === loesung) === (wie !== 'falsch'))
+    await seite.click(`.wahl:nth-child(${i + 1})`)
+  }
+  await seite.waitForSelector('.rueckmeldung-blatt')
+  return 'luecke'
+}
+
+/** Ganzer Satz: Bausteine legen oder tippen. */
+async function satzLoesen(seite, wie) {
+  const de = (await seite.textContent('.g-vorgabe')).trim()
+  const bausteine = await seite.$('.g-vorrat')
+  const moegliche = saetze.filter((x) => x.de === de)
+  let satz = moegliche[0]
+  if (bausteine) {
+    const steine = (await seite.$$eval('.g-vorrat .g-stein', (b) => b.map((x) => x.textContent))).map(nackt)
+    satz = moegliche.find((x) => nackt(x.hil).split(' ').every((w) => steine.includes(w)))
+  }
+  if (wie === 'aufgeben') await seite.click('.weiss-nicht')
+  else if (bausteine) {
+    const reihe = nackt(satz.hil).split(' ')
+    if (wie === 'falsch') reihe.pop()
+    for (const w of reihe)
+      await seite.locator('.g-vorrat .g-stein:not(.benutzt)').filter({ hasText: new RegExp(`^${w.replace(/(.)/g, '$1-?')}$`, 'i') }).first().click()
+    await seite.click('.lektion-fuss .haupt')
+  } else {
+    await seite.fill('.eingabe', wie === 'falsch' ? satz.hil.split(' ').slice(1).join(' ') + ' ako' : satz.hil.toLowerCase())
+    await seite.press('.eingabe', 'Enter')
+  }
+  await seite.waitForSelector('.rueckmeldung-blatt')
+  return 'satz'
+}
 /** Löst die gerade gezeigte Wort-Aufgabe; `wie`: richtig | falsch | aufgeben. Gibt die Art zurück. */
 export async function loese(seite, wie = 'richtig') {
   if (await seite.$('.neu-wort')) {
     await seite.click('.lektion-fuss .haupt')
     return 'neu'
   }
-  if (await seite.$('.paare')) {
-    const [links, rechts] = await seite.$$eval('.paare > div', (d) => d.map((x) => [...x.children].map((b) => b.textContent)))
-    for (const [i, l] of links.entries()) {
-      const j = rechts.findIndex((r) => woerter.some((w) => w.hil === l && bed(w) === r))
-      await seite.click(`.paare > div:nth-child(1) > button:nth-child(${i + 1})`)
-      await seite.click(`.paare > div:nth-child(2) > button:nth-child(${j + 1})`)
-    }
-    await seite.waitForSelector('.rueckmeldung-blatt')
-    await seite.click('.rueckmeldung-blatt .haupt')
-    return 'paare'
-  }
+  if (await seite.$('.g-luecke')) return lueckeLoesen(seite, wie)
+  if (await seite.$('.g-vorgabe')) return satzLoesen(seite, wie)
   const frage = (await seite.textContent('.aufgabe .gross')).trim()
   const hil = await seite.$eval('.aufgabe .gross', (e) => e.classList.contains('hil'))
   const passend = woerter.filter((w) => (hil ? w.hil : bed(w)) === frage)
@@ -143,10 +187,6 @@ export async function loese(seite, wie = 'richtig') {
       const i = texte.findIndex((t) => loesungen.includes(t) === (wie === 'richtig'))
       await seite.click(`.wahl:nth-child(${i + 1})`)
     }
-  } else {
-    await seite.click('.lektion-fuss .haupt')
-    await seite.click(wie === 'richtig' ? '.selbst-wahl .haupt:not(.zweit)' : '.selbst-wahl .zweit')
-    return 'aufdecken'
   }
   await seite.waitForSelector('.rueckmeldung-blatt')
   return art
@@ -166,13 +206,13 @@ export async function starten(seite, modus) {
 
 export async function lektionLoesen(seite, plan = {}, bild) {
   const arten = {}
-  for (let i = 0; i < 90 && !(await seite.$('.abschluss')); i++) {
+  for (let i = 0; i < 120 && !(await seite.$('.abschluss')); i++) {
     if (!(await seite.$('.lektion .aufgabe'))) {
       await seite.waitForTimeout(60)
       continue
     }
     // `plan` zählt nur Abfragen, nicht das Vorstellen neuer Wörter
-    const nr = (arten.auswahl ?? 0) + (arten.tippen ?? 0) + (arten.aufdecken ?? 0)
+    const nr = Object.entries(arten).reduce((n, [a, z]) => (a === 'neu' ? n : n + z), 0)
     const art = await loese(seite, plan[nr])
     arten[art] = (arten[art] ?? 0) + 1
     if (bild && art !== 'neu' && (plan[nr] || arten[art] === 1) && (await seite.$('.rueckmeldung-blatt'))) {

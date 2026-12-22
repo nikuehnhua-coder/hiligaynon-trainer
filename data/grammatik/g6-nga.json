@@ -4,6 +4,7 @@
   "nach_halt": 7,
   "titel": { "de": "Wörter verbinden mit nga", "en": "Linking words with nga" },
   "kurz": { "de": "nga · -ng · Satz oder Beschreibung", "en": "nga · -ng · sentence or description" },
+  "bringt_bei": ["nga", "reyna"],
   "karten": [
     {
       "titel": { "de": "nga verbindet", "en": "nga links words" },

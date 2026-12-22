@@ -4,6 +4,7 @@
   "nach_halt": 3,
   "titel": { "de": "Fragen stellen, Nein sagen", "en": "Asking questions, saying no" },
   "kurz": { "de": "huo · indi · sin-o · ano · ini, ina, ato", "en": "huo · indi · sin-o · ano · ini, ina, ato" },
+  "bringt_bei": ["ato", "o", "bala", "pilipino", "lapis", "libro", "nars", "kusinera"],
   "karten": [
     {
       "titel": { "de": "Ja-Nein-Fragen", "en": "Yes/no questions" },

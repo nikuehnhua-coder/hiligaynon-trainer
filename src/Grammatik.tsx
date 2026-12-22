@@ -13,7 +13,7 @@ import {
   type Uebung,
   type Wahl,
 } from './grammatikDaten'
-import { Abschluss, Kuerzel, Rueckmeldung, useEnter } from './Lektion'
+import { Abschluss, Kuerzel, Rueckmeldung, useEnter, WeissNicht } from './Lektion'
 import { Flamme } from './Symbole'
 import { ausgangssprache, tx } from './sprache'
 import type { Ergebnis } from './pruefen'
@@ -89,6 +89,7 @@ export function KartenInhalt({ karte }: { karte: Karte }) {
 }
 
 interface Ausgang {
+  aufgegeben?: boolean
   ergebnis: Ergebnis
   loesung?: string
 }
@@ -124,7 +125,7 @@ export default function Grammatik({
   const uebung = ueben ? schlange[0] : undefined
   const fertig = ueben && schlange.length === 0
 
-  const beantwortet = useCallback((ergebnis: Ergebnis, loesung?: string) => {
+  const beantwortet = useCallback((ergebnis: Ergebnis, loesung?: string, aufgegeben?: boolean) => {
     setAufgaben((n) => n + 1)
     if (ergebnis === 'falsch') {
       klang.falsch()
@@ -134,7 +135,7 @@ export default function Grammatik({
       klang.richtig()
       setSerie((s) => s + 1)
     }
-    setAusgang({ ergebnis, loesung })
+    setAusgang({ ergebnis, loesung, aufgegeben })
   }, [])
 
   const weiter = useCallback(() => {
@@ -295,7 +296,7 @@ function UebungAnsicht({
 }: {
   uebung: Uebung
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, aufgegeben?: boolean) => void
 }) {
   switch (uebung.art) {
     case 'bausteine':
@@ -323,7 +324,7 @@ function BausteinAufgabe({
 }: {
   u: Bausteine
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, aufgegeben?: boolean) => void
 }) {
   // Großschreibung nur für Namen: Wörter, die irgendwo mitten im Satz groß geschrieben stehen
   const bausteine = useMemo(() => {
@@ -344,6 +345,12 @@ function BausteinAufgabe({
     onAntwort(richtig ? 'richtig' : 'falsch', u.hil)
   }, [gesperrt, geprueft, gelegt, bausteine, u, onAntwort])
   useEnter(pruefen)
+  const aufgeben = () => {
+    if (gesperrt || geprueft) return
+    setGeprueft(true)
+    onAntwort('falsch', u.hil, true)
+  }
+  useEsc(aufgeben)
 
   return (
     <>
@@ -383,7 +390,8 @@ function BausteinAufgabe({
           <button className="haupt" disabled={gelegt.length === 0} onClick={pruefen}>
             {tx('Prüfen', 'Check')}
           </button>
-          <Kuerzel>{tx('Enter prüfen', 'Enter check')}</Kuerzel>
+          <WeissNicht onClick={aufgeben} />
+          <Kuerzel>{tx('Enter prüfen · Esc weiß ich nicht', 'Enter check · Esc don’t know')}</Kuerzel>
         </div>
       )}
     </>
@@ -399,7 +407,7 @@ function LueckenAufgabe({
 }: {
   u: Luecke
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, aufgegeben?: boolean) => void
 }) {
   const optionen = useMemo(() => mischen(u.optionen), [u])
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
@@ -410,6 +418,12 @@ function LueckenAufgabe({
     onAntwort(o === u.richtig ? 'richtig' : 'falsch', loesung)
   }
   useZifferntasten(optionen, waehle)
+  const aufgeben = () => {
+    if (gesperrt || gewaehlt) return
+    setGewaehlt(u.richtig)
+    onAntwort('falsch', loesung, true)
+  }
+  useEsc(aufgeben)
   const [vor, nach] = u.satz.split('___')
   return (
     <>
@@ -432,7 +446,8 @@ function LueckenAufgabe({
           hil
           onWahl={waehle}
         />
-        <Kuerzel>{tx('1–4 wählen', '1–4 choose')}</Kuerzel>
+        {!gewaehlt && <WeissNicht onClick={aufgeben} />}
+        <Kuerzel>{tx('1–4 wählen · Esc weiß ich nicht', '1–4 choose · Esc don’t know')}</Kuerzel>
       </div>
     </>
   )
@@ -447,7 +462,7 @@ function WahlAufgabe({
 }: {
   u: Wahl
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string) => void
+  onAntwort: (e: Ergebnis, loesung?: string, aufgegeben?: boolean) => void
 }) {
   const text = (o: string | Text) => (typeof o === 'string' ? o : t(o))
   const hil = typeof u.optionen[0] === 'string'
@@ -462,6 +477,12 @@ function WahlAufgabe({
     optionen.map((o) => o.schluessel),
     waehle,
   )
+  const aufgeben = () => {
+    if (gesperrt || gewaehlt) return
+    setGewaehlt(String(u.richtig))
+    onAntwort('falsch', text(u.optionen[u.richtig]), true)
+  }
+  useEsc(aufgeben)
   return (
     <>
       <section className="aufgabe">
@@ -477,7 +498,8 @@ function WahlAufgabe({
           hil={hil}
           onWahl={waehle}
         />
-        <Kuerzel>{tx('1–4 wählen', '1–4 choose')}</Kuerzel>
+        {!gewaehlt && <WeissNicht onClick={aufgeben} />}
+        <Kuerzel>{tx('1–4 wählen · Esc weiß ich nicht', '1–4 choose · Esc don’t know')}</Kuerzel>
       </div>
     </>
   )
@@ -532,4 +554,14 @@ function useZifferntasten(schluessel: string[], waehle: (k: string) => void) {
     window.addEventListener('keydown', taste)
     return () => window.removeEventListener('keydown', taste)
   }, [schluessel])
+}
+
+function useEsc(aktion: () => void) {
+  const ref = useRef(aktion)
+  ref.current = aktion
+  useEffect(() => {
+    const taste = (e: KeyboardEvent) => e.key === 'Escape' && ref.current()
+    window.addEventListener('keydown', taste)
+    return () => window.removeEventListener('keydown', taste)
+  }, [])
 }

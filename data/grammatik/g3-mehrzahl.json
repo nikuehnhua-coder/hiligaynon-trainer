@@ -4,6 +4,7 @@
   "nach_halt": 4,
   "titel": { "de": "Mehrere: mga, wir, ihr, sie", "en": "More than one: mga, we, you, they" },
   "kurz": { "de": "mga · kita oder kami · sanday · kag", "en": "mga · kita or kami · sanday · kag" },
+  "bringt_bei": ["mga", "sanday", "abogado"],
   "karten": [
     {
       "titel": { "de": "mga macht die Mehrzahl", "en": "mga makes plurals" },

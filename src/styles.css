@@ -4114,3 +4114,89 @@ html.tastatur-offen .dialog-hintergrund {
 .stempel.leer .stempel-linie {
   color: #756b57;
 }
+
+/* ---------- Lektion in drei Phasen ---------- */
+.modus-schalter {
+  flex: 0 0 auto;
+}
+.modus-schalter .segmente button {
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.blatt .modus-schalter .segmente button {
+  padding: 10px 8px;
+  font-size: 0.95rem;
+}
+.phasen {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--leise);
+}
+.phasen li {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 3px solid var(--linie);
+  transition:
+    border-color 0.3s,
+    color 0.3s;
+}
+.phasen .vorbei {
+  border-color: #8db5b3;
+}
+.phasen .jetzt {
+  border-color: var(--meer);
+  color: var(--meer);
+}
+.phasen .nochmal {
+  border-color: var(--rot);
+  color: var(--rot);
+}
+textarea.eingabe {
+  resize: none;
+  line-height: 1.4;
+  width: 100%;
+}
+.satz-loesung {
+  font-size: 1.05rem;
+}
+.satz-vergleich {
+  line-height: 1.7;
+}
+.satz-vergleich .teil {
+  font-weight: 700;
+}
+.satz-vergleich .falsch,
+.satz-vergleich .zuviel {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  color: var(--rot);
+}
+.satz-vergleich .fehlt {
+  color: var(--rot);
+  border-bottom: 2px dotted currentColor;
+}
+.satz-vergleich .tippfehler {
+  border-bottom: 2px dotted var(--gelb-dunkel);
+}
+.eingabe:focus-visible {
+  outline: 3px solid rgba(27, 122, 127, 0.45);
+  outline-offset: 0;
+  border-color: var(--meer);
+}
+@media (max-width: 599px) {
+  .nur-breit {
+    display: none;
+  }
+}
+/* Ziffern sind Tastenkürzel: am Handy weg, sie nehmen dort nur Platz */
+@media (hover: none) {
+  .wahl .nummer {
+    display: none;
+  }
+}

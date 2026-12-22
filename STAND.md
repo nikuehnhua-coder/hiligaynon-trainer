@@ -3,15 +3,14 @@
 Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`.
 
 ## Nächster konkreter Schritt
-1. Ihn fragen, ob Runde 9 live gehen soll. Sie ist lokal committet, aber **nicht gepusht** (Push auf `main` =
-   live). Danach auf seinem iPhone prüfen lassen.
+1. Runde 9 ist live (2026-12-22). Ihn auf seinem iPhone prüfen lassen: Flüssigkeit, Offline, Gummiband.
 2. Desktop-Startseite: wenn er sie wieder aufnimmt, Variante A oder B wählen lassen und einbauen (siehe „Offen“).
 
 ## In dieser Sitzung erledigt
 **Live:** Straßen-Ansicht als Lernen-Tab, alle 36 Wahrzeichen der Linien 1–4, Runden 6–8 („Weiß ich nicht“,
 Desktop-Layouts, vertiefter Stil, Fahrt mit Rauch, Berge, Abnutzung an allen Halten, Kai an Hafenorten).
 
-**Runde 9, noch nicht live:**
+**Runde 9, ebenfalls live:**
 - Straßenabnutzung durchgehend bis über den linken Rand (Linien 2–4) und dezenter.
 - Neue Boote (`boote.tsx`): Kutter, Frachter, Fähre, Bangka. Wasser und Boote nur noch vorn (`vorne.tsx`);
   dafür 13 Orte umgebaut: Lapuz, Mandurriao, Guimbal, Buenavista (Aussichtspavillon, frei gestaltet), Cadiz

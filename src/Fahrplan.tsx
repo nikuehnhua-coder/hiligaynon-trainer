@@ -121,7 +121,6 @@ export default function Fahrplan({
                       )}
                     </span>
                     <strong>{x.ort}</strong>
-                    <small>{x.thema}</small>
                   </button>
                 </li>
               )

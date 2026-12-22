@@ -712,20 +712,13 @@
     background: none;
     color: var(--text);
   }
-  .fp-strecke li strong,
-  .fp-strecke li small {
+  .fp-strecke li strong {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .fp-strecke li strong {
     margin-top: 4px;
     font-size: 0.9rem;
-  }
-  .fp-strecke li small {
-    font-size: 0.78rem;
-    color: var(--leise);
   }
   .fp-strecke li.gesperrt:not(.gewaehlt) strong {
     color: var(--leise);

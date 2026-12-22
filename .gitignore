@@ -19,3 +19,6 @@ tests/ablauf/bilder/
 
 # Referenzfotos (nur lokal, Quellen stehen in referenzen/QUELLEN.md)
 referenzen/fotos/
+
+# Abnahme-Bilder (neu erzeugen mit node abnahme/aufnehmen.mjs)
+abnahme/bilder/

@@ -416,15 +416,20 @@ function ZumKai({ g, gras }: { g: number; gras?: boolean }) {
   )
 }
 
-/** Liegt weiter vorn als Strand und Kai, deshalb eigene Zeichnung zum Schluss */
-function Wellenbrecher({ g, leuchte = true }: { g: number; leuchte?: boolean }) {
-  return (
-    <g>
-      <g transform={`translate(${g - 128} 17)`}><Mangrove saat={2} g={0.92} /></g>
-      <g transform={`translate(${g - 92} 24)`}><Mangrove saat={6} g={0.74} /></g>
-      {leuchte && <Steinwurf saat={11} gischt steine={[...reihe(11, (i): [number, number, number] => [g - 34 + i * 12, 45 + zufall(i) * 3, 8.6 + zufall(i * 2) * 2.4]), ...reihe(9, (i): [number, number, number] => [g - 26 + i * 12.6, 38 + zufall(i + 5) * 2.4, 7 + zufall(i * 4) * 2])]} />}
-      {/* Leuchtfeuer */}
-      {leuchte && <g transform={`translate(${g - 20} 35)`}>
+const Moewe = ({ x, y, v = 1 }: { x: number; y: number; v?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${v} 1)`}>
+    <path d="M-5 -4q2 -3 6 -2.6q1 -2.4 3 -1.8l1.8 1l-1.8 0.6q0 4 -4 4.4q-4 0.2 -7.4 -0.6z" fill={N.weiss} />
+    <path d="M-7.4 -3q4 -2.4 8 -1.4q-2 2.4 -8 1.4z" fill={BLECH.schatten} />
+    <Li d="M0 -2.6v2.8M1.6 -2.8v2.8" f={O.grund} b={0.6} />
+  </g>
+)
+/** Was vor der Hafenecke im Wasser liegt; jede Grenze bekommt etwas anderes */
+const HAFENECKE: ((g: number) => ReactNode)[] = [
+  // Mole mit Leuchtfeuer
+  (g) => (
+    <>
+      <Steinwurf saat={11} gischt steine={[...reihe(11, (i): [number, number, number] => [g - 34 + i * 12, 45 + zufall(i) * 3, 8.6 + zufall(i * 2) * 2.4]), ...reihe(9, (i): [number, number, number] => [g - 26 + i * 12.6, 38 + zufall(i + 5) * 2.4, 7 + zufall(i * 4) * 2])]} />
+      <g transform={`translate(${g - 20} 35)`}>
         <Fl d={re(-6, -3, 12, 5)} f={BETON.licht} />
         <Fl d="M-4 -3l1 -22h6l1 22z" f={N.weiss} />
         <Fl d="M-3.7 -10l0.3 -7h6.8l0.3 7z" f={P.rot.grund} />
@@ -432,18 +437,59 @@ function Wellenbrecher({ g, leuchte = true }: { g: number; leuchte?: boolean }) 
         <Fl d={re(-4.4, -27, 8.8, 2)} f={EISEN.grund} />
         <Fl d={re(-2.4, -32, 4.8, 5)} f={LAMPE} />
         <Fl d="M-3.8 -32h7.6l-3.8 -3.6z" f={P.rot.schatten} />
-      </g>}
-      {leuchte && [[44, 30, 1], [58, 33, -1]].map(([d, y, v]) => (
-        <g key={d} transform={`translate(${g + d} ${y}) scale(${v} 1)`}>
-          <path d="M-5 -4q2 -3 6 -2.6q1 -2.4 3 -1.8l1.8 1l-1.8 0.6q0 4 -4 4.4q-4 0.2 -7.4 -0.6z" fill={N.weiss} />
-          <path d="M-7.4 -3q4 -2.4 8 -1.4q-2 2.4 -8 1.4z" fill={BLECH.schatten} />
-          <Li d="M0 -2.6v2.8M1.6 -2.8v2.8" f={O.grund} b={0.6} />
+      </g>
+      <Moewe x={g + 44} y={30} /><Moewe x={g + 58} y={33} v={-1} />
+    </>
+  ),
+  // Bündel alter Holzpfähle mit Laterne, daran ein Ruderboot
+  (g) => (
+    <>
+      {[[-14, 0], [30, 5], [74, -2]].map(([d, y], i) => (
+        <g key={d} transform={`translate(${g + d} ${44 + y})`}>
+          <Li d="M-7 2l3 -27M7 2l-3 -27M0 3v-32" f={HOLZ.grund} b={4.4} rund /><Li d="M-8.4 2l3 -27M-1.4 3v-32M5.600 2l-3 -27" f={HOLZ.tief} b={1.3} />
+          <Fl d={re(-6.4, -22, 12.8, 2.4) + re(-6.8, -10, 13.600, 2)} f={EISEN.grund} /><Fl d="M-11 2q11 -3 22 0q-10 3 -22 0z" f={N.weiss} o={0.8} />
+          {i === 1 ? <><Fl d={re(-1, -38, 2, 8)} f={EISEN.schatten} /><Fl d={re(-2.6, -44, 5.200, 6)} f={LAMPE} /><Fl d="M-4 -44h8l-4 -3.600z" f={P.gruen.schatten} /></> : <Moewe x={0} y={-29} v={i ? -1 : 1} />}
         </g>
       ))}
-      {/* Bojen über die Grenze hinweg */}
-      {[[-168, 52, P.rot.grund], [-92, 58, P.ocker.grund], [104, 57, P.rot.grund], [172, 50, P.gruen.schatten]].map(([d, y, f]) => (
-        <g key={d} transform={`translate(${g + (d as number)} ${y})`}><Boje f={f as string} g={0.9} /></g>
-      ))}
+      <path d={`M${g + 34} 28q12 14 18 13`} fill="none" stroke={HOLZ.kante} strokeWidth="1" />
+      <g transform={`translate(${g + 60} 51)`}><Fl d="M-14 -7q8 3 15 3t15 -3q-2 8 -7 8h-16q-5 0 -7 -8z" f={P.petrol.grund} /><Fl d="M-14 -7q8 3 15 3t15 -3l-0.700 2.200q-7 2.800 -14.300 2.800t-14.300 -2.800z" f={P.creme.licht} /><Fl d="M-13 1.200q14 -2 29 0q-14 2.400 -29 0z" f={N.weiss} o={0.7} /></g>
+    </>
+  ),
+  // Halb versunkener alter Kutter zwischen Felsen
+  (g) => (
+    <>
+      <g transform={`translate(${g + 16} 52) rotate(-6) scale(0.72)`}>
+        <Li d="M4 -20l4 -28M7 -40l-12 6" f={HOLZ.schatten} b={2.200} /><Fl d="M-12 -18l1.600 -14h17l1.400 14z" f={N.weiss} /><Fl d="M-12 -18l1.600 -14h5l-1 14z" f={P.creme.schatten} /><Fl d="M-6 -29h9l0.500 6h-9.800z" f={EISEN.schatten} /><Fl d="M-13 -34h21v3h-21z" f={P.rot.schatten} />
+        <Fl d="M-42 -14Q-20 -16 14 -17Q30 -18 42 -25Q40 -6 30 6H-30Q-40 -2 -42 -14z" f={P.blau.schatten} /><Fl d="M-42 -14Q-20 -16 14 -17Q30 -18 42 -25l-0.600 4Q30 -14 14 -13T-41.400 -10z" f={P.creme.grund} /><Fl d="M-28 -10l9 2l-2 9l-10 -2zM10 -8q8 -2 12 2l-4 8l-10 -2z" f={P.terra.schatten} /><Li d="M-34 -5q30 -4 68 -8" f={HOLZ.tief} b={1} />
+      </g>
+      <Fl d={`M${g - 22} 52q36 -5 78 0q-10 5 -40 5t-38 -5z`} f={MEER.grund} /><Fl d={`M${g - 24} 52q18 -5 34 -1.500q20 -4 34 -1q14 -2 24 2q-20 -0.500 -30 1q-34 -2 -62 -0.500z`} f={N.weiss} o={0.85} />
+      <Steinwurf saat={23} gischt steine={reihe(5, (i): [number, number, number] => [g - 48 + i * 10 + (i > 2 ? 82 : 0), 53 + zufall(i) * 3, 6 + zufall(i * 2) * 3])} />
+      <Moewe x={g + 44} y={36} v={-1} /><Moewe x={g + 6} y={28} v={-1} />
+    </>
+  ),
+  // Schwimmsteg mit Tonnen und Badeleiter
+  (g) => (
+    <>
+      {reihe(4, (i) => <Fl key={i} d={`M${g - 28 + i * 25} 45h17v7h-17z`} f={[P.blau.grund, P.blau.licht][i % 2]} />)}
+      <Fl d={re(g - 34, 40, 106, 5)} f={HOLZ.licht} /><Fl d={re(g - 34, 44.600, 106, 1.800)} f={HOLZ.tief} /><Fl d={reihe(13, (i) => re(g - 27 + i * 8, 40, 0.800, 5)).join('')} f={HOLZ.schatten} />
+      <Li d={`M${g - 30} 40v-12M${g + 4} 40v-12M${g + 38} 40v-12M${g + 68} 40v-12M${g - 30} 30h98`} f={N.weiss} b={1.500} />
+      <circle cx={g + 21} cy="33.500" r="4" fill="none" stroke={P.rot.grund} strokeWidth="2.400" /><Fl d={re(g + 48, 32, 13, 8)} f={P.ocker.grund} /><Fl d={re(g + 48, 32, 13, 1.800)} f={P.ocker.licht} />
+      <Fl d={`M${g - 40} 52q56 -4 118 0q-56 4 -118 0z`} f={N.weiss} o={0.55} /><Moewe x={g - 12} y={40} /><Moewe x={g + 34} y={29} v={-1} />
+    </>
+  ),
+]
+/** Hafenecke je Grenze „Linie/Halt davor“: Mole 0, Pfähle 1, Wrack 2, Schwimmsteg 3 */
+const ECKE_AN: Record<string, number> = { '1/9': 0, '3/1': 3, '3/5': 1, '3/6': 0, '3/15': 2, '3/17': 1, '5/2': 3, '5/3': 1, '5/10': 2, '5/11': 0 }
+/** Liegt weiter vorn als Strand und Kai, deshalb eigene Zeichnung zum Schluss */
+function Hafenecke({ g, art, gras }: { g: number; art: number; gras: boolean }) {
+  // An der Grasseite reicht das Land weiter hinunter: dort keine Bojen
+  const bojen: [number, number, string][] = [[-168, 52, P.rot.grund], [-92, 58, P.ocker.grund], [104, 57, P.rot.grund], [172, 50, P.gruen.schatten]]
+  return (
+    <g>
+      <g transform={`translate(${g - 128} 17)`}><Mangrove saat={2 + art} g={0.92 - (art % 2) * 0.12} /></g>
+      <g transform={`translate(${g - 92 - (art % 2) * 8} ${24 - (art % 2) * 3})`}><Mangrove saat={6 + art} g={0.74 + (art % 2) * 0.16} /></g>
+      {HAFENECKE[art](g)}
+      {bojen.filter(([d], i) => (!gras || d > 0) && (art + i) % 3 !== 2).map(([d, y, f]) => <g key={d} transform={`translate(${g + d} ${y})`}><Boje f={f} g={0.9} /></g>)}
     </g>
   )
 }
@@ -469,6 +515,7 @@ export function Uferlauf({ halte, v, von, bis, unten }: { halte: Uferhalt[]; v: 
     const land = a === 'kai' ? b : a
     return [{ x, i, land, spiegel: a === 'kai' }]
   })
+  const ecke = (i: number) => ECKE_AN[`${halte[0].ort.split('/')[0]}/${i}`] ?? 0
   const wrap = (x: number, spiegel: boolean, kind: ReactNode) => (spiegel ? <g transform={`translate(${2 * x} 0) scale(-1 1)`}>{kind}</g> : kind)
   return (
     <g>
@@ -480,7 +527,7 @@ export function Uferlauf({ halte, v, von, bis, unten }: { halte: Uferhalt[]; v: 
       {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <ZumKai g={q.x} gras={q.land !== 'strand'} />)}</g>)}
       {kais.map((k, i) => <Kai key={i} x0={k.x0} x1={k.x1} von={von} bis={bis} links={k.l} rechts={k.r} />)}
       {halte.map((h, i) => nah(h.x, 300) && h.motiv && <g key={i}>{h.motiv(h.x)}</g>)}
-      {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <Wellenbrecher g={q.x} leuchte={q.i % 2 === 0 || q.land === 'strand'} />)}</g>)}
+      {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <Hafenecke g={q.x} art={ecke(q.i)} gras={q.land !== 'strand'} />)}</g>)}
     </g>
   )
 }

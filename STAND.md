@@ -3,8 +3,15 @@
 Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`.
 
 ## Nächster konkreter Schritt
-1. Runde 9 ist live (2026-12-22). Ihn auf seinem iPhone prüfen lassen: Flüssigkeit, Offline, Gummiband.
-2. Desktop-Startseite: wenn er sie wieder aufnimmt, Variante A oder B wählen lassen und einbauen (siehe „Offen“).
+1. **`KONZEPT.md`** (Lektionen mit Sätzen, Tab „Vokabeln“, 300 neue Wörter, neue Linie) wartet auf sein OK. Vorher nichts bauen.
+2. Qualitätskontrolle ist committet; veröffentlicht wird sie erst mit seinem OK (Push auf `main`).
+3. Danach auf seinem iPhone prüfen lassen: Statusleiste, kein Zoom, Tastatur, Update, Offline.
+
+## Qualitätskontrolle (2026-12-22)
+Behoben: Zoom und seitliches Verschieben, türkiser Streifen oben, Tastatur und Antwort-Blatt verdecken nichts,
+Serie/Tagespunkte über Zeitzonen (`src/lerntag.ts`), Absturz nach Sicherung laden, automatisches Update
+(`src/aktualisierung.ts`), Tippen (anderes Wort ist kein Tippfehler), lange Wörter, Kontraste, doppeltes Speichern.
+Nicht geprüft: echtes iPhone, echte Anmeldung mit Abgleich.
 
 ## In dieser Sitzung erledigt
 **Live:** Straßen-Ansicht als Lernen-Tab, alle 36 Wahrzeichen der Linien 1–4, Runden 6–8 („Weiß ich nicht“,
@@ -32,7 +39,7 @@ Desktop-Layouts, vertiefter Stil, Fahrt mit Rauch, Berge, Abnutzung an allen Hal
 ## Bekannte Probleme
 - Desktop-Startseite (live): „Einstufungstest“ halb hinter der unteren Leiste, Spalten ungleich hoch, nächster
   Halt doppelt. Lösen beide Entwürfe.
-- Nicht auf echtem iPhone/Safari geprüft: Runde 9, Flüssigkeit, Offline, Gummiband am Szenenrand.
+- Nicht auf echtem iPhone geprüft: Runde 9, Flüssigkeit, Offline, Gummiband am Szenenrand.
 - Leistung: ein Bild hat rund 10.000 SVG-Elemente, im Browser-Bereich ca. 31 Bilder/s bei der Fahrt. Vor mehr
   Animation vereinfachen.
 - Der vordere Straßenrand (Bürgersteig, Strand, Kai) wechselt zwischen zwei Halten hart in der Mitte.

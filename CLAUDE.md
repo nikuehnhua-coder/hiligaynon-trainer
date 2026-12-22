@@ -39,6 +39,11 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   In geteilten Builds außerhalb der App (Artefakte) darf die Dexie-Cloud-URL nicht landen.
 - Dev-Server: `.claude/launch.json`, Name `app`, Port 5173. Build: `npm run build` (prüft vorher die Daten
   mit `npm run check-data`).
+- Prüfen: `npm run lint`, `npm run test` (Logik), `npm run build && npm run ablauf` (Browser-Abläufe auf iPhone und
+  Desktop, ca. 1 Minute, Bilder in `tests/ablauf/bilder/`). Nach größeren Änderungen alle laufen lassen.
+- Lerntage: jeder Eintrag speichert seinen Tag selbst (`src/lerntag.ts`, Wechsel um 4 Uhr), damit Zeitzonen
+  die Serie nicht zerstören. Nie wieder aus Zeitstempeln berechnen.
+- In `useLiveQuery` nie in die Datenbank schreiben. App-Updates laden nie während einer Lektion neu.
 - Neue Dateien herunterladen (auch Geodaten) nur nach seinem OK mit Name, Quelle und Größe.
 - Der Browser-Bereich der Desktop-App kann keine Service Worker: Offline/PWA nur auf seinem iPhone prüfbar.
 

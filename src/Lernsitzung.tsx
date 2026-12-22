@@ -7,6 +7,7 @@ import {
   bewerten,
   faelligAnzahl,
   naechsteKarte,
+  neueKarten,
   vorschau,
   type Lernkarte,
   type Vorschau,
@@ -25,10 +26,20 @@ import {
   useSprache,
   wortartName,
 } from './sprache'
+import type { VokabelSet } from './sets'
 import { alleWoerter, type Wort } from './vokabeln'
 import { Vorlesen } from './Aussprache'
 
-export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
+export default function Lernsitzung({
+  set,
+  onEnde,
+}: {
+  set?: VokabelSet | null // nur dieses Set, sonst alles, was fällig ist
+  onEnde: () => void
+}) {
+  const nur = useMemo(() => (set ? new Set(set.woerter.map((w) => w.id)) : undefined), [set])
+  const [neue, setNeue] = useState<Lernkarte[]>([]) // auf Wunsch: neue Wörter des Sets
+  const [unbekannt, setUnbekannt] = useState(0)
   const abfrage = useAbfrage()
   const sprache = useSprache()
   const wahl = abfrage?.richtung
@@ -49,11 +60,21 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
   const [aufgegeben, setAufgegeben] = useState(false)
 
   const laden = useCallback(async (w: RichtungsWahl, letzteId?: string) => {
-    const k = await naechsteKarte(w, letzteId)
+    const k = await naechsteKarte(w, letzteId, nur)
     setKarte(k)
     setAbstaende(k ? await vorschau(k) : [])
-    setOffen(await faelligAnzahl(w))
-  }, [])
+    setOffen(await faelligAnzahl(w, nur))
+    if (!k && set) setUnbekannt((await neueKarten(set.woerter, w, Infinity)).filter((x, _, a) => x.richtung === a[0].richtung).length)
+  }, [nur, set])
+
+  const neueStarten = async () => {
+    if (!set || !wahl) return
+    const [erste, ...rest] = await neueKarten(set.woerter, wahl)
+    if (!erste) return
+    setNeue(rest)
+    setKarte(erste)
+    setAbstaende(await vorschau(erste))
+  }
 
   // Neue Karte laden beim Start und wenn die Richtung umgestellt wird
   useEffect(() => {
@@ -88,10 +109,15 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
       setSpeichert(true)
       await bewerten(karte, b)
       setGeschafft((n) => n + 1)
-      await laden(wahl, `${karte.wort.id}|${karte.richtung}`)
+      if (neue.length) {
+        setNeue(neue.slice(1))
+        setKarte(neue[0])
+        setAbstaende(await vorschau(neue[0]))
+        setOffen(await faelligAnzahl(wahl, nur))
+      } else await laden(wahl, `${karte.wort.id}|${karte.richtung}`)
       setSpeichert(false)
     },
-    [karte, laden, speichert, wahl],
+    [karte, laden, speichert, wahl, neue, nur],
   )
 
   const waehle = useCallback(
@@ -149,7 +175,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
 
   if (karte === undefined || !modus || !wahl) return null
 
-  const gesamt = geschafft + offen
+  const gesamt = geschafft + offen + neue.length + (karte?.karte === null ? 1 : 0)
   const kopfleiste = (
     <>
       <div className="lektion-kopf">
@@ -168,7 +194,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
         </span>
       </div>
       <div className="lektion-zeile">
-        <p className="lektion-titel">{tx('Wiederholen', 'Review')}</p>
+        <p className="lektion-titel">{set ? `${tx('Lernen', 'Learn')} · ${set.titel}` : tx('Wiederholen', 'Review')}</p>
         {abfrage && (
           <button
             className={`modus-chip ${schalterOffen ? 'offen' : ''}`}
@@ -201,7 +227,9 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
             {geschafft > 0
               ? `${anzahl(geschafft, 'Karte', 'Karten', 'card', 'cards')} ${tx('geschafft', 'done')}. `
               : ''}
-            {wahl === 'beide'
+            {set
+              ? tx('In diesem Set ist gerade nichts fällig.', 'Nothing due in this set right now.')
+              : wahl === 'beide'
               ? tx(
                   'Alles wiederholt – weiter geht es im Lernpfad.',
                   'All reviewed – carry on along the route.',
@@ -211,7 +239,15 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
                   'Nothing due in this direction right now.',
                 )}
           </p>
-          <button className="haupt" onClick={onEnde}>
+          {unbekannt > 0 && (
+            <button className="haupt" onClick={neueStarten}>
+              {tx(
+                `${anzahl(Math.min(10, unbekannt), 'neues Wort', 'neue Wörter', '', '')} lernen`,
+                `Learn ${anzahl(Math.min(10, unbekannt), '', '', 'new word', 'new words')}`,
+              )}
+            </button>
+          )}
+          <button className={unbekannt > 0 ? 'neben' : 'haupt'} onClick={onEnde}>
             {tx('Zurück', 'Back')}
           </button>
         </div>

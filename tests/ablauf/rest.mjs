@@ -1,5 +1,5 @@
 // Grammatik-Halt, Einstufungstest, Wiederholen, Sicherung im Profil
-import { grammatik, idsVon, laden, laufen, sicherung, woerter } from './gemeinsam.mjs'
+import { grammatik, idsVon, laden, laufen, loese, sicherung, weiter, woerter } from './gemeinsam.mjs'
 
 const teil = process.argv[2]
 const ablaeufe = {
@@ -76,7 +76,9 @@ const ablaeufe = {
   },
   async wiederholen({ seite, bild, pruefe }) {
     await laden(seite, await sicherung({ ids: idsVon(1, 'Begrüßung').slice(0, 3), faellig: true }))
-    await seite.waitForSelector('.wiederholen-karte')
+    await seite.waitForSelector('.tab-zahl:has-text("6")')
+    await seite.click('.tab:has-text("Vokabeln")')
+    await seite.waitForSelector('.wiederholen-karte:not(:disabled)')
     await seite.waitForTimeout(400)
     await bild('start', { fullPage: true })
     await seite.click('.wiederholen-karte')
@@ -95,6 +97,84 @@ const ablaeufe = {
     await seite.waitForSelector('.ende')
     await bild('ende')
     pruefe((await seite.textContent('.ende')).includes('6 Karten'), await seite.textContent('.ende'))
+  },
+  // Tab „Vokabeln“: Sets, Karteikarten (Wischen), Test, Zuordnen, Lernen mit neuen Wörtern
+  async vokabeln({ seite, bild, pruefe, geraet }) {
+    await laden(seite, await sicherung({ ids: idsVon(1, 'Begrüßung', 'Grundwörter', 'Zahlen'), grammatikIds: ['g1-satzbau', 'g2-fragen'] }))
+    await seite.click('.tab:has-text("Vokabeln")')
+    await seite.waitForSelector('.set-zeile')
+    await seite.waitForTimeout(500)
+    await bild('1-sets')
+    const zahl = await seite.$$eval('.vk-gruppe .set-zeile', (z) => z.length)
+    pruefe(zahl === 4, `erreichte Sets: ${zahl}`)
+    for (const g of ['Thema', 'Stufe', 'Linie']) {
+      await seite.click(`.segmente button:has-text("${g}")`)
+      await seite.waitForTimeout(350)
+      await bild(`2-${g}`)
+    }
+    await seite.click('.vk-alle')
+    await seite.waitForFunction(() => document.querySelectorAll('.vk-gruppe .set-zeile').length > 30)
+    await seite.click('.vk-alle')
+    await seite.click('.set-zeile:has-text("La Paz")')
+    await seite.waitForSelector('.set-ansicht')
+    await seite.waitForTimeout(300)
+    await bild('3-set')
+    // Karteikarten: erste wischen, Rest mit Knöpfen
+    await seite.click('.set-modus.m-karten')
+    await seite.waitForSelector('.kk')
+    await bild('4-karte')
+    await seite.click('.kk-huelle')
+    await seite.waitForTimeout(550)
+    await bild('5-karte-hinten')
+    const k = await (await seite.$('.kk-huelle')).boundingBox()
+    await seite.mouse.move(k.x + 200, k.y + 100)
+    await seite.mouse.down()
+    await seite.mouse.move(k.x + 130, k.y + 100, { steps: 4 })
+    await seite.mouse.move(k.x + 60, k.y + 100, { steps: 4 })
+    await bild('6-wischen')
+    await seite.mouse.up()
+    await seite.waitForSelector('.wh-zaehler:has-text("1/15")')
+    for (let i = 1; i < 15; i++) {
+      await seite.click('.selbst-wahl .haupt:not(.zweit)')
+      await seite.waitForSelector(i < 14 ? `.wh-zaehler:has-text("${i + 1}/15")` : '.spiel-ende')
+      await seite.waitForTimeout(40)
+    }
+    pruefe((await seite.textContent('.spiel-ende')).includes('14/15'), await seite.textContent('.spiel-ende'))
+    await bild('7-karten-ende')
+    await seite.click('.schliessen')
+    // Test
+    await seite.click('.set-modus.m-test')
+    for (let i = 0; i < 15; i++) {
+      await seite.waitForSelector('.aufgabe .gross')
+      const art = await loese(seite, i === 3 ? 'falsch' : 'richtig')
+      if (i < 2) await bild(`8-test-${art}`)
+      await weiter(seite)
+    }
+    await seite.waitForSelector('.spiel-ende')
+    pruefe((await seite.textContent('.spiel-ende')).includes('14 von 15'), await seite.textContent('.spiel-ende'))
+    await bild('9-test-ende')
+    await seite.click('.schliessen')
+    // Zuordnen
+    await seite.click('.set-modus.m-zuordnen')
+    const [links, rechts] = await seite.$$eval('.paare > div', (d) => d.map((x) => [...x.children].map((b) => b.textContent)))
+    for (const [i, l] of links.entries()) {
+      const j = rechts.findIndex((r) => woerter.some((w) => w.hil === l && w.de === r))
+      await seite.click(`.paare > div:nth-child(1) > button:nth-child(${i + 1})`)
+      if (i === 3) await bild('10-zuordnen')
+      await seite.click(`.paare > div:nth-child(2) > button:nth-child(${j + 1})`)
+    }
+    await seite.waitForSelector('.spiel-ende')
+    pruefe((await seite.textContent('.spiel-ende')).includes('erste Bestzeit'), 'Bestzeit fehlt')
+    await bild('11-zuordnen-ende')
+    await seite.click('.schliessen')
+    await seite.waitForSelector('.set-modus.m-zuordnen:has-text("Bestzeit")')
+    // Lernen mit neuen Wörtern in einem noch nicht gelernten Set
+    if (geraet === 'iphone') await seite.click('.set-zurueck')
+    await seite.click('.set-zeile:has-text("Mandurriao")')
+    await seite.click('.set-modus.m-lernen')
+    await seite.click('.ende .haupt:has-text("neue Wörter lernen")')
+    await seite.waitForSelector('.marke.neu')
+    await bild('12-lernen-neu')
   },
   async sicherung({ seite, bild, pruefe }) {
     // Laden, während das Profil offen ist: neue Stempel entstehen, ohne dass das Profil abstürzt
@@ -115,5 +195,5 @@ const ablaeufe = {
     await bild('englisch')
   },
 }
-const orte = { grammatik: 4185, einstufung: 4186, wiederholen: 4187, sicherung: 4188 }
+const orte = { grammatik: 4185, einstufung: 4186, wiederholen: 4187, sicherung: 4188, vokabeln: 4189 }
 await laufen(teil, orte[teil], ['iphone', 'd1280'], ablaeufe[teil])

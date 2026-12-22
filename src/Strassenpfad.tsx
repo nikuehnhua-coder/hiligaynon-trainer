@@ -16,9 +16,9 @@ import {
 import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { anzahl, einheitTitel, tx } from './sprache'
 import { halteDerLinie, linieVon } from './route'
-import { Buch, Flamme, Wiederholen } from './Symbole'
+import { Buch, Flamme } from './Symbole'
 import { GrammatikBlatt, HaltBlatt, NACHTRAG, Ring, type Zustand } from './Pfad'
-import { wortDatei, wortNachId } from './vokabeln'
+import { wortDatei } from './vokabeln'
 import { motor } from './klang'
 import { Szene } from './strasse/Szene'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
@@ -29,22 +29,18 @@ const FENSTER = 5
 
 export default function Strassenpfad({
   onLektion,
-  onWiederholen,
   onEinstufung,
   onGrammatik,
 }: {
   onLektion: (l: Lektion) => void
-  onWiederholen: () => void
   onEinstufung: (stufe: number) => void
   onGrammatik: (g: Grammatik) => void
 }) {
   const daten = useLiveQuery(async () => {
     const karten = await db.karten.toArray()
-    const jetzt = Date.now()
     const gelernt = new Set(karten.map((k) => k.wortId))
     return {
       gelernt,
-      faellig: karten.filter((k) => k.faellig <= jetzt && wortNachId.has(k.wortId)).length,
       stand: await belohnungsStand(),
       grammatik: mitNachgereichten(await fertigeGrammatik(), gelernt),
       stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
@@ -147,7 +143,7 @@ export default function Strassenpfad({
   }, [gezeigteStufe])
 
   if (!daten) return null
-  const { gelernt, faellig, stand, grammatik } = daten
+  const { gelernt, stand, grammatik } = daten
 
   const fertig = (e: Einheit) => haltFertig(e, gelernt, grammatik)
   const aktuell = pfad.find((e) => e.id === aktuellId)
@@ -286,29 +282,6 @@ export default function Strassenpfad({
         )}
 
         <div className="pfad-unten">
-          {faellig > 0 && (
-            <button className="wiederholen-karte" onClick={onWiederholen}>
-              <span className="wk-symbol">
-                <Wiederholen />
-              </span>
-              <span className="zeile-text">
-                <strong>
-                  {tx(
-                    `${anzahl(faellig, 'Karte', 'Karten', '', '')} wiederholen`,
-                    `Review ${anzahl(faellig, '', '', 'card', 'cards')}`,
-                  )}
-                </strong>
-                <small>
-                  {tx(
-                    'Damit Gelerntes sitzen bleibt · +1 XP pro Karte',
-                    'So what you learned sticks · +1 XP per card',
-                  )}
-                </small>
-              </span>
-              <span className="pfeil">›</span>
-            </button>
-          )}
-
           <section className="statusleiste">
             <div className={`status ${stand.heuteAktiv ? 'an' : ''}`}>
               <span className="status-wert serie">

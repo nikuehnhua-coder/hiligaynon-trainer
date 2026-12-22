@@ -97,3 +97,30 @@ export const Wiederholen = ({ className = '' }: P) => (
     />
   </svg>
 )
+
+/** Zwei gefächerte Karten */
+export const KartenSymbol = ({ className = '' }: P) => (
+  <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">
+    <rect x="9" y="3.5" width="11" height="15" rx="2.4" fill="currentColor" opacity="0.4" transform="rotate(10 14 11)" />
+    <rect x="4" y="5" width="11" height="15" rx="2.4" fill="currentColor" />
+    <path d="M7 10.5h5M7 14h3.2" stroke="#fffdf8" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+)
+
+/** Klemmbrett mit Häkchen */
+export const TestSymbol = ({ className = '' }: P) => (
+  <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">
+    <rect x="4.5" y="4" width="15" height="17" rx="2.6" fill="currentColor" />
+    <rect x="8.5" y="2.2" width="7" height="4" rx="1.6" fill="currentColor" stroke="#fffdf8" strokeWidth="1.2" />
+    <path d="m8.4 13.4 2.6 2.6 4.8-5.2" fill="none" stroke="#fffdf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+/** Stoppuhr */
+export const UhrSymbol = ({ className = '' }: P) => (
+  <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">
+    <path d="M9.5 1.8h5v2.4h-5zM18.2 5.2l1.7 1.6-1.6 1.7-1.7-1.6z" fill="currentColor" />
+    <circle cx="12" cy="13.4" r="8.4" fill="currentColor" />
+    <path d="M12 8.6v4.9l3 2" fill="none" stroke="#fffdf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)

@@ -1,0 +1,340 @@
+// Tab „Vokabeln“: Sets üben – fällige Wörter, schwere Wörter und alles nach Linie, Thema oder Stufe.
+import { useMemo } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Vorlesen } from './Aussprache'
+import { db, holeEinstellung, setzeEinstellung } from './db'
+import { faelligAnzahl } from './lernen'
+import { Segmente } from './Schalter'
+import {
+  baueSets,
+  erreichteHalte,
+  fortschrittVon,
+  schwereWoerter,
+  type Gruppierung,
+  type SetFortschritt,
+  type VokabelSet,
+} from './sets'
+import { anzahl, bedeutung, tx } from './sprache'
+import { KartenSymbol, TestSymbol, UhrSymbol, Wiederholen } from './Symbole'
+import { ThemenIcon } from './ThemenIcons'
+import { wortStaende, type WortStand } from './wortstand'
+import { bestzeitId } from './Zuordnen'
+
+export type SetModus = 'lernen' | 'karten' | 'test' | 'zuordnen'
+
+export default function Vokabeln({
+  setId,
+  onSet,
+  onStart,
+}: {
+  setId: string | null // gerade geöffnetes Set
+  onSet: (id: string | null) => void
+  onStart: (modus: SetModus, set: VokabelSet | null) => void // null = alles, was fällig ist
+}) {
+  const daten = useLiveQuery(async () => {
+    const staende = await wortStaende()
+    return {
+      staende,
+      gelernt: new Set(staende.keys()),
+      stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
+      faellig: await faelligAnzahl('beide'),
+      art: await holeEinstellung<Gruppierung>('set-gruppierung', 'linie'),
+      alle: await holeEinstellung('alle-sets', false),
+      bestzeiten: new Map(
+        (await db.einstellungen.where('schluessel').startsWith('bestzeit:').toArray()).map((e) => [
+          e.schluessel,
+          Number(e.wert),
+        ]),
+      ),
+    }
+  })
+
+  const gruppen = useMemo(
+    () =>
+      daten
+        ? baueSets(daten.art, daten.alle ? null : erreichteHalte(daten.gelernt, daten.stempel))
+        : [],
+    [daten],
+  )
+  const schwer = useMemo(() => (daten ? schwereWoerter(daten.staende) : null), [daten])
+
+  if (!daten || !schwer) return null
+  const offen = setId === 'schwer' ? schwer : gruppen.flatMap((g) => g.sets).find((s) => s.id === setId)
+  const gelernt = daten.gelernt.size
+
+  return (
+    <main className={`vokabeln ${offen ? 'set-offen' : ''}`}>
+      <div className="leiste">
+        {offen ? (
+          <button className="zurueck set-zurueck" onClick={() => onSet(null)}>
+            ‹ Sets
+          </button>
+        ) : (
+          <span />
+        )}
+        <span className="leiste-titel">{tx('Vokabeln', 'Vocabulary')}</span>
+        <span />
+      </div>
+
+      <div className="vk-spalten">
+        <div className="vk-liste">
+          <button
+            className="wiederholen-karte vk-faellig"
+            disabled={daten.faellig === 0}
+            onClick={() => onStart('lernen', null)}
+          >
+            <span className="wk-symbol">
+              <Wiederholen />
+            </span>
+            <span className="zeile-text">
+              <strong>{tx('Fällig heute', 'Due today')}</strong>
+              <small>
+                {daten.faellig > 0
+                  ? tx(
+                      `${anzahl(daten.faellig, 'Karte', 'Karten', '', '')} · +1 XP pro Karte`,
+                      `${anzahl(daten.faellig, '', '', 'card', 'cards')} · +1 XP per card`,
+                    )
+                  : gelernt > 0
+                    ? tx('Alles wiederholt', 'All caught up')
+                    : tx('Kommt nach deiner ersten Lektion', 'Comes after your first lesson')}
+              </small>
+            </span>
+            {daten.faellig > 0 && <span className="pfeil">›</span>}
+          </button>
+          <SetZeile
+            set={schwer}
+            symbol={<span className="vk-schwer-symbol">!</span>}
+            unter={
+              schwer.woerter.length
+                ? anzahl(schwer.woerter.length, 'Wort', 'Wörter', 'word', 'words')
+                : tx('Gerade keine – gut so', 'None right now – well done')
+            }
+            aktiv={offen?.id === 'schwer'}
+            gesperrt={schwer.woerter.length === 0}
+            onClick={() => onSet('schwer')}
+          />
+
+          <Segmente
+            werte={[
+              { wert: 'linie' as Gruppierung, text: tx('Linie', 'Route') },
+              { wert: 'thema' as Gruppierung, text: tx('Thema', 'Topic') },
+              { wert: 'stufe' as Gruppierung, text: tx('Stufe', 'Level') },
+            ]}
+            aktiv={daten.art}
+            onWahl={(w) => {
+              onSet(null)
+              setzeEinstellung('set-gruppierung', w)
+            }}
+          />
+
+          {gruppen.map((g) => (
+            <section key={g.titel} className="vk-gruppe">
+              {daten.art === 'linie' && <h2 className="abschnitt">{g.titel}</h2>}
+              <div className="gruppe">
+                {g.sets.map((s) => (
+                  <SetZeile
+                    key={s.id}
+                    set={s}
+                    fortschritt={fortschrittVon(s.woerter, daten.staende)}
+                    aktiv={offen?.id === s.id}
+                    onClick={() => onSet(s.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <label className="gruppe zeile vk-alle">
+            <span className="zeile-text">
+              {tx('Alle Sets anzeigen', 'Show all sets')}
+              <small>
+                {tx('Auch Halte, die du noch nicht erreicht hast', 'Including stops you haven’t reached yet')}
+              </small>
+            </span>
+            <input
+              type="checkbox"
+              className="schalter-knopf"
+              checked={daten.alle}
+              onChange={(e) => setzeEinstellung('alle-sets', e.target.checked)}
+            />
+          </label>
+        </div>
+
+        <div className="vk-detail">
+          {offen ? (
+            <SetAnsicht
+              key={offen.id}
+              set={offen}
+              staende={daten.staende}
+              bestzeit={daten.bestzeiten.get(bestzeitId(offen.id))}
+              onStart={(m) => onStart(m, offen)}
+            />
+          ) : (
+            <p className="vk-leer">
+              {tx('Wähle links ein Set zum Üben.', 'Pick a set on the left to practise.')}
+            </p>
+          )}
+        </div>
+      </div>
+    </main>
+  )
+}
+
+/** Balken: sicher / am Lernen / neu */
+function SetBalken({ f }: { f: SetFortschritt }) {
+  const n = Math.max(1, f.neu + f.lernen + f.sicher)
+  return (
+    <span className="set-balken" aria-hidden="true">
+      <i className="b-sicher" style={{ width: `${(100 * f.sicher) / n}%` }} />
+      <i className="b-lernen" style={{ width: `${(100 * f.lernen) / n}%` }} />
+    </span>
+  )
+}
+
+function SetZeile({
+  set,
+  fortschritt,
+  symbol,
+  unter,
+  aktiv,
+  gesperrt,
+  onClick,
+}: {
+  set: VokabelSet
+  fortschritt?: SetFortschritt
+  symbol?: React.ReactNode
+  unter?: string
+  aktiv: boolean
+  gesperrt?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      className={`zeile set-zeile ${symbol ? 'gruppe' : ''} ${aktiv ? 'aktiv' : ''}`}
+      disabled={gesperrt}
+      onClick={onClick}
+    >
+      {symbol ?? (
+        <span className="set-symbol" style={{ '--set-farbe': set.farbe } as React.CSSProperties}>
+          {set.thema ? <ThemenIcon thema={set.thema} /> : <b>{set.titel.split(' ').at(-1)}</b>}
+        </span>
+      )}
+      <span className="zeile-text">
+        <strong>{set.titel}</strong>
+        <small className="set-unter">{unter ?? set.unter}</small>
+        {fortschritt && <SetBalken f={fortschritt} />}
+      </span>
+      {fortschritt && (
+        <span className="set-zahl">
+          {fortschritt.lernen + fortschritt.sicher}/{set.woerter.length}
+        </span>
+      )}
+      {!gesperrt && <span className="pfeil">›</span>}
+    </button>
+  )
+}
+
+function SetAnsicht({
+  set,
+  staende,
+  bestzeit,
+  onStart,
+}: {
+  set: VokabelSet
+  staende: Map<string, WortStand>
+  bestzeit?: number
+  onStart: (m: SetModus) => void
+}) {
+  const f = fortschrittVon(set.woerter, staende)
+  const faellig = set.woerter.filter((w) => (staende.get(w.id)?.faellig ?? Infinity) <= Date.now()).length
+  const modi: { modus: SetModus; name: string; text: string; symbol: React.ReactNode; aus?: boolean }[] = [
+    {
+      modus: 'lernen',
+      name: tx('Lernen', 'Learn'),
+      text:
+        faellig > 0
+          ? tx(`${faellig} fällig`, `${faellig} due`)
+          : f.neu > 0
+            ? tx(`${f.neu} neu`, `${f.neu} new`)
+            : tx('nichts fällig', 'nothing due'),
+      symbol: <Wiederholen />,
+    },
+    {
+      modus: 'karten',
+      name: tx('Karteikarten', 'Flashcards'),
+      text: tx('umdrehen & wischen', 'flip & swipe'),
+      symbol: <KartenSymbol />,
+    },
+    {
+      modus: 'test',
+      name: 'Test',
+      text: tx('Auswahl + Tippen', 'choice + typing'),
+      symbol: <TestSymbol />,
+    },
+    {
+      modus: 'zuordnen',
+      name: tx('Zuordnen', 'Match'),
+      text: bestzeit
+        ? tx(`Bestzeit ${bestzeit.toFixed(1).replace('.', ',')} s`, `Best ${bestzeit.toFixed(1)} s`)
+        : tx('gegen die Zeit', 'against the clock'),
+      symbol: <UhrSymbol />,
+      aus: set.woerter.length < 4,
+    },
+  ]
+  return (
+    <section className="set-ansicht">
+      <header className="set-kopf">
+        <h2>{set.titel}</h2>
+        <p>
+          {set.unter} · {anzahl(set.woerter.length, 'Wort', 'Wörter', 'word', 'words')}
+        </p>
+        <SetBalken f={f} />
+        <p className="set-legende">
+          <span className="b-sicher">
+            {f.sicher} {tx('sicher', 'solid')}
+          </span>
+          <span className="b-lernen">
+            {f.lernen} {tx('am Lernen', 'learning')}
+          </span>
+          <span className="b-neu">
+            {f.neu} {tx('neu', 'new')}
+          </span>
+        </p>
+      </header>
+      <div className="set-modi">
+        {modi.map((m) => (
+          <button key={m.modus} className={`set-modus m-${m.modus}`} disabled={m.aus} onClick={() => onStart(m.modus)}>
+            {m.symbol}
+            <strong>{m.name}</strong>
+            <small>{m.text}</small>
+          </button>
+        ))}
+      </div>
+      <h3 className="abschnitt">{tx('Wörter in diesem Set', 'Words in this set')}</h3>
+      <ul className="gruppe set-woerter">
+        {set.woerter.map((w) => {
+          const s = staende.get(w.id)
+          const stand = !s ? 'neu' : s.sicher ? 'sicher' : s.schwer ? 'schwer' : 'lernen'
+          return (
+            <li key={w.id}>
+              <i
+                className={`stand b-${stand}`}
+                title={
+                  {
+                    neu: tx('neu', 'new'),
+                    lernen: tx('am Lernen', 'learning'),
+                    sicher: tx('sicher', 'solid'),
+                    schwer: tx('schwer', 'difficult'),
+                  }[stand]
+                }
+              />
+              <span className="set-hil">{w.hil}</span>
+              <span className="set-de">{bedeutung(w)}</span>
+              {w.audio && <Vorlesen wort={w} klein />}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}

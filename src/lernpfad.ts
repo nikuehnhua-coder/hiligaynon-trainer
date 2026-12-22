@@ -65,6 +65,8 @@ const THEMENFARBE: Record<string, string> = {
   Redewendungen: FARBEN.ocker,
 }
 
+export const farbeVon = (thema: string) => THEMENFARBE[thema] ?? FARBEN.petrol
+
 export const STUFEN: Record<number, string> = {
   1: 'Überleben',
   2: 'Alltag',
@@ -91,7 +93,7 @@ function baue(): Einheit[] {
       : halteProThema.get(`${h.stufe}-${h.thema}`)! > 1
         ? `${h.thema} ${h.id.split('-').at(-1)}`
         : h.thema,
-    farbe: h.grammatik ? FARBEN.salbei : (THEMENFARBE[h.thema] ?? FARBEN.petrol),
+    farbe: h.grammatik ? FARBEN.salbei : farbeVon(h.thema),
     lektionen: h.lektionen.map((woerter, j) => ({ id: `${h.id}-${j + 1}`, nummer: ++n, woerter })),
     grammatik: h.grammatik,
   }))

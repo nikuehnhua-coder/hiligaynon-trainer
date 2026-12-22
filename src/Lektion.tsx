@@ -562,11 +562,13 @@ export function Rueckmeldung({
   ausgang,
   serie,
   richtung,
+  kommtNochmal = true,
   onWeiter,
 }: {
   ausgang: Ausgang
   serie: number
   richtung?: Richtung
+  kommtNochmal?: boolean
   onWeiter: () => void
 }) {
   const wort = ausgang.wortId ? alleWoerter.find((w) => w.id === ausgang.wortId) : undefined
@@ -609,7 +611,7 @@ export function Rueckmeldung({
           </span>
         )}
         {ausgang.ergebnis !== 'richtig' && ausgang.grund && <span className="klein">{ausgang.grund}</span>}
-        {ausgang.ergebnis === 'falsch' && (
+        {ausgang.ergebnis === 'falsch' && kommtNochmal && (
           <span className="klein">{tx('Kommt am Ende nochmal.', 'Coming up again at the end.')}</span>
         )}
         {ausgang.ergebnis !== 'falsch' && serie >= 3 && (

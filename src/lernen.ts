@@ -37,6 +37,8 @@ export interface Vorschau {
   abstandMs: number
 }
 
+const alleIds = new Set(alleWoerter.map((w) => w.id))
+
 /** Welche Richtung(en) gerade geübt werden – jederzeit in der Lernsitzung umschaltbar. */
 export type RichtungsWahl = 'beide' | Richtung
 export const STANDARD_RICHTUNG: RichtungsWahl = 'beide'
@@ -51,8 +53,8 @@ function zuLernkarte(k: Karte): Lernkarte | null {
 /** Wie viele Abfragen in dieser Sitzung noch kommen (für den Zähler beim Wiederholen): alles, was jetzt
  *  fällig ist, plus Lernkarten, die bald wieder fällig werden (z. B. gerade falsch beantwortet) – genau die
  *  Karten, die `naechsteKarte` noch zeigen würde. */
-export async function faelligAnzahl(wahl: RichtungsWahl): Promise<number> {
-  const ids = new Set(alleWoerter.map((w) => w.id))
+export async function faelligAnzahl(wahl: RichtungsWahl, nur?: Set<string>): Promise<number> {
+  const ids = nur ?? alleIds
   const jetzt = Date.now()
   return (
     await db.karten
@@ -67,12 +69,17 @@ export async function faelligAnzahl(wahl: RichtungsWahl): Promise<number> {
   ).length
 }
 
-export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Promise<Lernkarte | null> {
+export async function naechsteKarte(
+  wahl: RichtungsWahl,
+  letzteId?: string,
+  nur?: Set<string>, // nur diese Wörter (Lernen in einem Set)
+): Promise<Lernkarte | null> {
   const jetzt = Date.now()
+  const ids = nur ?? alleIds
 
   // 1. Fällige Karten (die gerade gezeigte nur, wenn sonst nichts da ist)
   const faellig = (await db.karten.where('faellig').belowOrEqual(jetzt).sortBy('faellig')).filter(
-    (k) => passt(k.richtung, wahl) && alleWoerter.some((w) => w.id === k.wortId),
+    (k) => passt(k.richtung, wahl) && ids.has(k.wortId),
   )
   // Möglichst nicht dasselbe Wort direkt in der anderen Richtung – sonst steht die Antwort noch im Kopf
   const letztesWort = letzteId?.split('|')[0]
@@ -90,9 +97,22 @@ export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Pro
       .belowOrEqual(jetzt + VORAUS_LERNEN_MS)
       .sortBy('faellig')
   ).find(
-    (k) => passt(k.richtung, wahl) && (k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning),
+    (k) =>
+      passt(k.richtung, wahl) &&
+      ids.has(k.wortId) &&
+      (k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning),
   )
   return bald ? zuLernkarte(bald) : null
+}
+
+/** Noch nie geübte Wörter eines Sets als Lernkarten, je nach Richtung ein- oder zweimal. */
+export async function neueKarten(woerter: Wort[], wahl: RichtungsWahl, hoechstens = 10): Promise<Lernkarte[]> {
+  const da = new Set((await db.karten.toArray()).map((k) => k.wortId))
+  const neue = woerter.filter((w) => !da.has(w.id)).slice(0, hoechstens)
+  // Erst erkennen (Hiligaynon → Deutsch), danach selbst sagen
+  return (['hil-de', 'de-hil'] as Richtung[])
+    .filter((r) => passt(r, wahl))
+    .flatMap((richtung) => neue.map((wort) => ({ wort, richtung, karte: null })))
 }
 
 /** Schließt die Wörter einer Lektion ab: neue Wörter bekommen Karten in beiden Richtungen. */

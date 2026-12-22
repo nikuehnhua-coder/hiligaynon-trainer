@@ -372,9 +372,15 @@ function Huegelland() {
 }
 
 export const WAHRZEICHEN_LINIE4 = {
-  'Roxas City': { name: 'Meeresfrüchte', links: -80, rechts: 196, bild: <Seafood /> },
-  Panay: { name: 'Dakong Lingganay', links: -60, rechts: 176, bild: <Panay /> },
-  Pontevedra: { name: 'Capiz-Muscheln', links: -96, rechts: 200, bild: <CapizWerkstatt /> },
+  'Roxas City': { name: 'Meeresfrüchte', links: -80, rechts: 196, bild: <Seafood />, patina: true as const },
+  Panay: { name: 'Dakong Lingganay', links: -60, rechts: 176, bild: <Panay />, patina: true as const },
+  Pontevedra: {
+    name: 'Capiz-Muscheln',
+    links: -96,
+    rechts: 200,
+    bild: <CapizWerkstatt />,
+    patina: true as const,
+  },
   Pilar: { name: 'Bucht', links: -70, rechts: 220, bild: <Bucht /> },
   Sigma: { name: 'Wasserfall', links: -60, rechts: 180, bild: <Wasserfall /> },
   Dao: { name: 'Hängebrücke', links: -70, rechts: 210, bild: <Haengebruecke /> },

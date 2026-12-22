@@ -503,7 +503,7 @@ export function Patina({
   const zeile = '6.9 1.77 -5.67 0 -2.2'
   return (
     <g>
-      <g id={id}>{children}</g>
+      {children}
       <filter id={`${id}-wand`} colorInterpolationFilters="sRGB">
         <feColorMatrix type="matrix" values={`${zeile} ${zeile} ${zeile} 0 0 0 1 0`} />
       </filter>
@@ -515,7 +515,10 @@ export function Patina({
         width={b + 20}
         height={-oben + 12}
       >
-        <use href={`#${id}`} filter={`url(#${id}-wand)`} />
+        {/* zweite Kopie des Bildes als Maske; Menschen und Stände sind darin schwarz (strasse.css) */}
+        <g className="patina-maske" filter={`url(#${id}-wand)`}>
+          {children}
+        </g>
         {bereich.frei?.map((f, i) => (
           <rect key={i} x={f.x} y={f.y} width={f.b} height={f.h} fill="black" />
         ))}

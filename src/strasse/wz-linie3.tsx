@@ -776,17 +776,30 @@ function Bootsbau() {
 }
 
 export const WAHRZEICHEN_LINIE3 = {
-  Bacolod: { name: 'MassKara', links: -60, rechts: 186, bild: <Bacolod /> },
-  Talisay: { name: 'The Ruins', links: -80, rechts: 160, bild: <Ruins /> },
-  Silay: { name: 'Ahnenhäuser', links: -80, rechts: 210, bild: <Silay /> },
-  Victorias: { name: 'Zuckermühle', links: -100, rechts: 160, bild: nachRechts(<Zuckermuehle />, 20) },
-  Cadiz: { name: 'Fischerhafen', links: -80, rechts: 196, bild: <Fischerhafen /> },
+  Bacolod: { name: 'MassKara', links: -60, rechts: 186, bild: <Bacolod />, patina: true as const },
+  Talisay: { name: 'The Ruins', links: -80, rechts: 160, bild: <Ruins />, patina: true as const },
+  // Patina nur am Steingeschoss; oben Holz und helle Capiz-Fenster
+  Silay: { name: 'Ahnenhäuser', links: -80, rechts: 210, bild: <Silay />, patina: { von: -60, bis: 140, oben: -58 } },
+  Victorias: {
+    name: 'Zuckermühle',
+    links: -100,
+    rechts: 160,
+    bild: nachRechts(<Zuckermuehle />, 20),
+    patina: true as const,
+  },
+  Cadiz: { name: 'Fischerhafen', links: -80, rechts: 196, bild: <Fischerhafen />, patina: true as const },
   Sagay: { name: 'Carbin Reef', links: -70, rechts: 196, bild: <Sagay /> },
-  Bago: { name: 'Flussbrücke', links: -70, rechts: 200, bild: <Bago /> },
+  Bago: { name: 'Flussbrücke', links: -70, rechts: 200, bild: <Bago />, patina: true as const },
   'La Carlota': { name: 'Zuckerrohr', links: -80, rechts: 210, bild: <Zuckerbahn /> },
   Himamaylan: { name: 'Mangroven', links: -76, rechts: 210, bild: <Mangroven /> },
   Kabankalan: { name: 'Reisernte', links: -76, rechts: 210, bild: <Reisernte /> },
   Sipalay: { name: 'Abendsonne', links: -76, rechts: 210, bild: <Sipalay /> },
-  'San Carlos': { name: 'Fähre nach Cebu', links: -100, rechts: 216, bild: <Faehre /> },
+  'San Carlos': {
+    name: 'Fähre nach Cebu',
+    links: -100,
+    rechts: 216,
+    bild: <Faehre />,
+    patina: true as const,
+  },
   Escalante: { name: 'Auslegerboot', links: -100, rechts: 196, bild: <Bootsbau /> },
 }

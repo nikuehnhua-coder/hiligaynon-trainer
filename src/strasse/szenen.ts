@@ -14,12 +14,14 @@ interface OrtDaten {
   kueste: boolean
   saat: number
   unsicher?: string
+  /** Hafenort: Kaimauer und Anlegestelle statt Strand */
+  ufer?: 'strand' | 'kai'
   /** Abnutzung 0–1 (Risse, Flecken, Rost); fehlt sie, gilt PATINA_STANDARD */
   patina?: number
 }
 
-/** Abnutzung für Orte ohne eigenen Eintrag. 0 = alles wie neu; später z. B. 0.6 für alle Orte. */
-export const PATINA_STANDARD = 0
+/** Abnutzung für Orte ohne eigenen Eintrag (seit Runde 8 an allen Halten). 0 = alles wie neu. */
+export const PATINA_STANDARD = 1
 const ORT_DATEN = orteDaten as unknown as Record<string, OrtDaten>
 
 /** Gebäude-Wünsche und Straßenleben je Ort; Zone und Küste kommen aus orte.json. */
@@ -36,6 +38,8 @@ export interface OrtSzene extends OrtWuensche {
   zone: Zone
   /** Liegt am Meer: unten Strand und Wasser, sonst Straßenrand. */
   kueste: boolean
+  /** Hafenort: an der Küste Kaimauer mit Pollern und festgemachten Booten statt Strand. */
+  kai: boolean
   /** Fester Zufallswert: jeder Halt sieht anders aus, aber jedes Mal gleich. */
   saat: number
   /** Abnutzung 0–1: Risse, Flecken, Rost und Flickwerk an Straße und Häusern, Patina am Wahrzeichen. */
@@ -156,6 +160,7 @@ export function halteMitSzene(
         ...wuensche,
         zone: daten.zone,
         kueste: daten.kueste,
+        kai: daten.kueste && daten.ufer === 'kai',
         saat: e.grammatik ? daten.saat * 7 + i : daten.saat,
         patina: e.grammatik ? PATINA_STANDARD : (daten.patina ?? PATINA_STANDARD),
       },

@@ -16,8 +16,9 @@ export interface WahrzeichenBild {
   links: number // Ausdehnung nach links und rechts, damit die Deko Abstand hält
   rechts: number
   bild: ReactNode
-  /** Wo an alten Orten Patina liegt (Mauerwerk); ohne Angabe von links bis rechts, 180 hoch. */
-  patina?: PatinaBereich
+  /** Patina (nur Bauwerke): true = von links bis rechts, 280 hoch; sonst eigener Bereich.
+   *  Ohne Angabe bleibt das Bild unverändert (Natur, Boote, Märkte). */
+  patina?: PatinaBereich | true
   /** Eigene gealterte Fassung des Bilds (statt Patina-Überzug), z. B. für Hütten aus Nipa. */
   alt?: ReactNode
 }
@@ -374,8 +375,20 @@ export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
       frei: [{ x: -14, y: -102, b: 28, h: 38 }],
     },
   },
-  Molo: { name: 'Molo Church', links: -72 * 1.2, rechts: 76 * 1.2, bild: gross(<MoloKirche />, 1.2) },
-  Eskwelahan: { name: 'Schule', links: -96 * 1.1, rechts: 140 * 1.1, bild: gross(<Schule b={180} />, 1.1) },
+  Molo: {
+    name: 'Molo Church',
+    links: -72 * 1.2,
+    rechts: 76 * 1.2,
+    bild: gross(<MoloKirche />, 1.2),
+    patina: true,
+  },
+  Eskwelahan: {
+    name: 'Schule',
+    links: -96 * 1.1,
+    rechts: 140 * 1.1,
+    bild: gross(<Schule b={180} />, 1.1),
+    patina: true,
+  },
   Arevalo: {
     name: 'Blumen von Arevalo',
     links: -110,

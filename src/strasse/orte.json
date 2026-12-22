@@ -1,6 +1,6 @@
 {
-  "_hinweis": "Zone und Küste je Halt nach der echten Geografie. kueste = der Halt (Ortsmitte bzw. Wahrzeichen) liegt direkt am Meer. 'unsicher' erklärt Grenzfälle. saat = fester Zufallswert für die Bebauung.",
-  "Jaro": { "zone": "stadt", "kueste": false, "saat": 11, "patina": 1 },
+  "_hinweis": "Zone und Küste je Halt nach der echten Geografie. kueste = der Halt (Ortsmitte bzw. Wahrzeichen) liegt direkt am Meer. 'unsicher' erklärt Grenzfälle. ufer = 'kai' für Hafenorte: Kaimauer und Anlegestelle statt Strand. saat = fester Zufallswert für die Bebauung.",
+  "Jaro": { "zone": "stadt", "kueste": false, "saat": 11 },
   "Molo": {
     "zone": "stadt",
     "kueste": false,
@@ -14,11 +14,12 @@
     "unsicher": "Grenzt an den Iloilo River; seit Lapuz abgetrennt ist, ohne eigene Meeresküste."
   },
   "Mandurriao": { "zone": "stadt", "kueste": false, "saat": 41 },
-  "Arevalo": { "zone": "vorort", "kueste": true, "saat": 53, "patina": 1 },
-  "Lapuz": { "zone": "stadt", "kueste": true, "saat": 67 },
+  "Arevalo": { "zone": "vorort", "kueste": true, "saat": 53 },
+  "Lapuz": { "zone": "stadt", "kueste": true, "ufer": "kai", "saat": 67 },
   "City Proper": {
     "zone": "stadt",
     "kueste": true,
+    "ufer": "kai",
     "saat": 71,
     "unsicher": "Fort San Pedro und Muelle Loney liegen am Wasser, die Calle Real ein paar Straßen landeinwärts."
   },
@@ -45,6 +46,7 @@
   "Bacolod": {
     "zone": "stadt",
     "kueste": true,
+    "ufer": "kai",
     "saat": 201,
     "unsicher": "Küstenstadt, die Plaza im Zentrum liegt aber etwa einen Kilometer vom Wasser entfernt."
   },
@@ -83,7 +85,7 @@
   },
   "Kabankalan": { "zone": "vorort", "kueste": false, "saat": 241 },
   "Sipalay": { "zone": "provinz", "kueste": true, "saat": 251 },
-  "San Carlos": { "zone": "vorort", "kueste": true, "saat": 257 },
+  "San Carlos": { "zone": "vorort", "kueste": true, "ufer": "kai", "saat": 257 },
   "Escalante": { "zone": "vorort", "kueste": true, "saat": 263 },
 
   "Roxas City": { "zone": "stadt", "kueste": true, "saat": 301 },
@@ -100,14 +102,14 @@
     "unsicher": "Liegt an der Bucht von Pilar, wie nah der Ortskern am Wasser ist, weiß ich nicht genau."
   },
   "Pilar": { "zone": "provinz", "kueste": true, "saat": 313 },
-  "Mambusao": { "zone": "provinz", "kueste": false, "saat": 317, "patina": 1 },
+  "Mambusao": { "zone": "provinz", "kueste": false, "saat": 317 },
   "Sigma": { "zone": "provinz", "kueste": false, "saat": 331 },
   "Dao": { "zone": "provinz", "kueste": false, "saat": 337 },
   "Dumarao": { "zone": "provinz", "kueste": false, "saat": 347 },
   "Tapaz": { "zone": "provinz", "kueste": false, "saat": 349 },
 
   "Koronadal": { "zone": "stadt", "kueste": false, "saat": 401 },
-  "General Santos": { "zone": "stadt", "kueste": true, "saat": 409 },
+  "General Santos": { "zone": "stadt", "kueste": true, "ufer": "kai", "saat": 409 },
   "Tacurong": { "zone": "vorort", "kueste": false, "saat": 419 },
   "Isulan": { "zone": "vorort", "kueste": false, "saat": 421 },
   "Polomolok": { "zone": "vorort", "kueste": false, "saat": 431 },

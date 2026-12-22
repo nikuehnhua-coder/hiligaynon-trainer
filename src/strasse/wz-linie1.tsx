@@ -388,8 +388,26 @@ function CalleReal() {
 }
 
 export const WAHRZEICHEN_LINIE1 = {
-  'La Paz': { name: 'La Paz Batchoy', links: -118, rechts: 136, bild: nachRechts(<LaPazMarkt />, 8) },
-  Mandurriao: { name: 'Esplanade', links: -116, rechts: 172, bild: nachRechts(<Esplanade />, 24) },
-  Lapuz: { name: 'Hafen', links: -100, rechts: 186, bild: nachRechts(<Hafen />, 34) },
-  'City Proper': { name: 'Calle Real', links: -110, rechts: 162, bild: nachRechts(<CalleReal />, 26) },
+  'La Paz': {
+    name: 'La Paz Batchoy',
+    links: -118,
+    rechts: 136,
+    bild: nachRechts(<LaPazMarkt />, 8),
+    patina: true as const,
+  },
+  Mandurriao: {
+    name: 'Esplanade',
+    links: -116,
+    rechts: 172,
+    bild: nachRechts(<Esplanade />, 24),
+    patina: true as const,
+  },
+  Lapuz: { name: 'Hafen', links: -100, rechts: 186, bild: nachRechts(<Hafen />, 34), patina: true as const },
+  'City Proper': {
+    name: 'Calle Real',
+    links: -110,
+    rechts: 162,
+    bild: nachRechts(<CalleReal />, 26),
+    patina: true as const,
+  },
 }

@@ -88,8 +88,10 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Kirche/Mall; Menschen, Tricycles, Bäume, Masten, Schilder passend). Das **Wahrzeichen ist klar das größte
   und wichtigste Gebäude** der Szene.
 - **Küste nur an echten Küstenorten** (Strand, Meer, Bangka). Sonst unten Straßenrand: Rinne, Bürgersteig,
-  Bordstein, Gras, Zaun/Mäuerchen, Verkehrsschilder. Zone, Küste und fester Zufallswert pro Ort stehen in
-  `strasse-prototyp/orte.json` (nach echter Geografie; unsichere Fälle haben ein Feld `unsicher`).
+  Bordstein, Gras, Zaun/Mäuerchen, Verkehrsschilder. **Hafenorte** (`"ufer": "kai"`: City Proper, Lapuz,
+  Bacolod, San Carlos, General Santos) haben statt Strand einen Kai mit Pollern und festgemachten Booten.
+  Zone, Küste und fester Zufallswert pro Ort stehen in `src/strasse/orte.json` (nach echter Geografie;
+  unsichere Fälle haben ein Feld `unsicher`; er hat die Küsten-Entscheidungen bestätigt).
 - Zonen: **Stadt** dicht, mehrstöckig; **Vorort** 1–2 Stockwerke, Gärten, Lücken; **Provinz** viele Lücken,
   Nipa-/Bahay-Kubo-Hütten, Bambus, Reisfelder, Carabao, kleine Kapelle, vereinzelt Sari-Sari-Stores.
 - Bebauung aus einem Baukasten (`gebaeude.tsx`, `strassenzug.ts`): pro Halt aus Zone + Küste + Wahrzeichen +
@@ -114,10 +116,11 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   an einer Fassade); Schrift unter ~6 Einheiten wird zum Symbol; wenige Masten, zwei Leitungen, eine
   Wimpelkette pro Fiesta-Halt; Haltestellenschild nie vor Wahrzeichen oder Mall.
 - Jeepney `JEEP_GROESSE = 0.85`; Tuckern dezent und gleichmäßig (zeitbasiert, keine Sprünge).
-- **Abnutzung** (`abnutzung.tsx`): Stärke pro Ort `patina` (0–1) in `orte.json`, sonst `PATINA_STANDARD`
-  (`szenen.ts`, derzeit 0). Spuren je Gebäude fest nach Zufallswert, etwa jedes vierte bleibt gepflegt;
+- **Abnutzung** (`abnutzung.tsx`) **an allen Halten** (er mag sie): Stärke pro Ort `patina` (0–1) in
+  `orte.json`, sonst `PATINA_STANDARD` (`szenen.ts`, 1). Spuren je Gebäude fest nach Zufallswert, etwa jedes vierte bleibt gepflegt;
   Mall bleibt sauber. Wahrzeichen nur Patina (gepflegt, aber alt): Bereich `patina` oder eigenes Bild `alt`
-  im Register. Derzeit an Jaro, Arevalo, Mambusao. Risse deutlich sichtbar (dunkle Fuge, feine helle Kante),
+  im Register; nur Bauwerke bekommen Patina (`patina: true`), Natur/Boote/Märkte nicht, Menschen sind
+  ausgespart. Risse deutlich sichtbar (dunkle Fuge, feine helle Kante),
   Laufspuren und Risse **nie über Fenster, Glas, Türen, Schilder** (Hindernisse bzw. Farbfilter-Maske).
 - **Vertiefter Stil** für Stein-, Ziegel- und Altbauten: Öffnungen als Nischen mit Schattenseite, Pilaster und
   Gesimse mit Licht-/Schattenkante, Material angedeutet, aber ruhig (Teile in `wz-teile.tsx`).

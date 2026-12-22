@@ -376,6 +376,13 @@
   cursor: pointer;
 }
 
+/* Patina an Wahrzeichen: Menschen und Stände bleiben frei (in der Maske schwarz) */
+.patina-maske .person *,
+.patina-maske .ohne-patina * {
+  fill: #000 !important;
+  stroke: #000 !important;
+}
+
 /* Wo die Szene zu sehen ist, federt die Seite nicht über den Rand hinaus (Safari ab 16) */
 html:has(.szene),
 html:has(.szene) body {

@@ -10,7 +10,7 @@ import { alleGrammatik, type Grammatik } from './grammatikDaten'
 
 export interface Lektion {
   id: string
-  nummer: number // fortlaufend über den ganzen Pfad, ab 1
+  nummer: number // innerhalb des Halts, ab 1
   woerter: Wort[]
 }
 
@@ -84,7 +84,6 @@ function baue(): Einheit[] {
     const k = `${h.stufe}-${h.thema}`
     halteProThema.set(k, (halteProThema.get(k) ?? 0) + 1)
   }
-  let n = 0
   return roh.map((h, i) => ({
     id: h.id,
     nummer: i + 1,
@@ -96,7 +95,7 @@ function baue(): Einheit[] {
         ? `${h.thema} ${h.id.split('-').at(-1)}`
         : h.thema,
     farbe: h.grammatik ? FARBEN.salbei : farbeVon(h.thema),
-    lektionen: h.lektionen.map((woerter, j) => ({ id: `${h.id}-${j + 1}`, nummer: ++n, woerter })),
+    lektionen: h.lektionen.map((woerter, j) => ({ id: `${h.id}-${j + 1}`, nummer: j + 1, woerter })),
     grammatik: h.grammatik,
   }))
 }

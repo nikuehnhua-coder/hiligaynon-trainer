@@ -24,7 +24,10 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Details: `data/QUELLEN.md`.
 - Wörterbuchwörter von 1934/1971 sind oft veraltet; im Alltag oft Englisch/Spanisch mit Affixen ("mag-text").
   Das gehört in `nutzung`/`stattdessen`. Unsichere Fälle markieren, nicht entscheiden.
-- Endgültige Prüfung macht später ein Muttersprachler (Review-Modus, noch nicht gebaut).
+- Sätze sind noch heikler als Wörter: bevorzugt wörtlich aus den Quellen (`mittel`), selbst gebaute nur nach einfachen
+  sicheren Mustern und immer `niedrig`. Lieber kein Satz als ein erfundener.
+- Endgültige Prüfung macht ein Muttersprachler im **Prüfmodus** (Link `…/?review`); die Ergebnisdatei arbeitet
+  `scripts/pruefung-einarbeiten.mjs` ein.
 - Auch Schilder/Texte in Illustrationen: keine erfundenen Hiligaynon-Wörter; englisch/spanisch klingende Namen.
 
 ## Technik
@@ -48,25 +51,34 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - Der Browser-Bereich der Desktop-App kann keine Service Worker: Offline/PWA nur auf seinem iPhone prüfbar.
 
 ## Aufbau der App (live)
-- Tabs: **Lernen** (Pfad), **Wörterbuch**, **Profil** (Statistik, Punkte/Tagesziel/Serie, Abgleich,
+- Tabs: **Lernen** (Pfad), **Vokabeln** (Sets), **Wörterbuch**, **Profil** (Statistik, Punkte/Tagesziel/Serie, Abgleich,
   Sicherung als JSON-Export/-Import, Sprache Deutsch/Englisch).
-- **Vokabeldaten** in `data/*.json` (ca. 1170 Wörter, Stufen 1–4), automatisch geladen, nach Dateiname sortiert.
+- **Vokabeldaten** in `data/*.json` (1755 Wörter, Stufen 1–5), automatisch geladen, nach Dateiname sortiert.
   Neue Wörter dürfen nie Codeänderungen erfordern. Felder pro Eintrag:
   `id, hil, en, de, wortart, wurzel, affixe, beispiel_hil, beispiel_en, thema, stufe (1–5),
   nutzung ("alltag"|"formell"|"veraltet"|"ersetzt"), stattdessen, quellen[], vertrauen ("hoch"|"mittel"|"niedrig"),
   muttersprachler_geprueft, audio (Pfad, optional), notizen`.
-- **Lernpfad** (`src/lernpfad.ts`): wird aus den Daten gebaut. Stufe → Thema → Einheit (= ein Halt) mit bis zu
-  4 Lektionen à höchstens 14 Wörtern; Themen wechseln sich ab.
+- **Lernpfad** (`src/lernpfad.ts`, `src/pfadbau.ts`): `data/pfad/halte.json` legt fest, welches Wort zu welchem Halt
+  gehört (nur anhängen, nie verschieben, sonst wandert der Fortschritt). Lektionen haben 8–10 neue Wörter. Wörter, die
+  dort fehlen, bekommen automatisch einen Halt.
+- **Sätze** in `data/saetze/linieN.json` (1528): feste `id`, `woerter` (Wort-IDs), `grammatik`, `schwierigkeit`, `quelle`,
+  `vertrauen`, `auch` (weitere richtige Fassungen). `check-data` bricht den Build ab, wenn ein Satz etwas nutzt, das an
+  seiner Stelle noch nicht bekannt ist. `bringt_bei` in den Grammatik-Dateien: Wörter und Vorsilben, die der Halt lehrt.
 - **Linien/Route** (`src/route.ts`): jede Stufe ist eine Jeepney-Linie, jeder Halt trägt einen echten Ortsnamen.
-  1 Iloilo City, 2 Panay & Guimaras, 3 Negros Occidental (Fähre), 4 Capiz, 5 Soccsksargen (Flug).
-- **Grammatik-Halte** („Eskwelahan“, `data/grammatik/g*.json`, 20 Stück): Pflichthalte, der Jeepney kommt erst
+  1 Iloilo City, 2 Panay & Guimaras, 3 Negros Occidental (Fähre), 4 Capiz,
+  5 Nord-Iloilo, 6 Soccsksargen (Flug, noch ohne Wörter).
+- **Grammatik-Halte** („Eskwelahan“, `data/grammatik/g*.json`, 21 Stück): Pflichthalte, der Jeepney kommt erst
   nach Abschluss weiter. `nach_halt` = hinter dem n-ten Vokabelhalt der Linie. Erklärkarten kurz, aber nicht
   künstlich verknappt; alle Beispiel- und Übungssätze aus *Hiligaynon Lessons* (Schreibweise modernisiert).
-- **Desktop** (ab 900 px): eigene Layouts für Startseite, Lektion/Wiederholen, Profil, Wörterbuch; Tastenhinweise
+- **Desktop** (ab 900 px): Startseite mit waagrechtem Fahrplan (`Fahrplan.tsx`, Entwurf A, 2026-12-22); eigene Layouts für
+  Lektion/Wiederholen, Profil, Wörterbuch; Tastenhinweise
   nur bei Maus/Trackpad. Die iPhone-Ansicht darf sich dadurch nie ändern.
-- **Lektionen**: Abfrage-Art Aufdecken / Auswahl / Tippen und Richtung sind umschaltbar. Diese Schalter dürfen
-  nie wegfallen. Tippen ist tolerant (Akzente, e/i, o/u). Falsche Antworten kommen am Ende noch einmal.
-  „Weiß ich nicht“ (Esc) zählt als falsch.
+- **Lektionen** (`Lektion.tsx`, `Satzaufgaben.tsx`): drei Phasen – Wörter (Pakete zu 2–3 zeigen und abfragen, dann
+  mischen), Lückensätze, ganze Sätze. Nur Deutsch/Englisch → Hiligaynon. Einziger Schalter: Multiple Choice oder Tippen
+  (wird gemerkt); der Schalter darf nie wegfallen. Tippen ist tolerant (Akzente, e/i, o/u), bei Sätzen wird gezeigt,
+  welche Wörter falsch waren. Falsche Antworten kommen am Ende noch einmal. „Weiß ich nicht“ (Esc) zählt als falsch.
+- **Tab Vokabeln** (`VokabelTab.tsx`, `sets.ts`): „Fällig heute“, „Meine schweren Wörter“, Sets nach Linie/Thema/Stufe mit
+  Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar.
 - **Lektionsende**: Sonne geht über dem Meer auf (`Sonne.tsx`, Stil der Straßen-Szene, von ihm gewählt).
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
@@ -81,8 +93,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Straßen-Ansicht** `strasse-prototyp/`: Testseite ohne Datenbank, Bilder aus `src/strasse/`. Aufruf:
   http://localhost:5173/strasse-prototyp/?halt=Jaro. `testversion/` baut sie zum Teilen (Sync-Adresse darf
   nicht hinein; nach dem Bauen prüfen).
-- **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: beide findet er gut, Wahl und Einbau
-  später.
+- **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von
@@ -140,14 +151,14 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   `abgas.tsx` (dicht beim Anfahren, wenig beim Rollen, im Stand nur selten ein Wölkchen).
 - Berge: gestaffelte Ketten mit echten Graten, hintere heller und blauer. Szene reicht über den Bildrand
   (Gummiband), `RAND_OBEN_PX`/`RAND_SEITE_PX` in `Szene.tsx`.
-- Wahrzeichen: alle Orte der Linien 1–4 haben eins (2026-12-21). Register in `wahrzeichen.tsx`, Bilder in
-  `wz-linie1.tsx` … `wz-linie4.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Container) in `wz-teile.tsx`.
+- Wahrzeichen: alle Orte der Linien 1–5 haben eins (2026-12-22). Register in `wahrzeichen.tsx`, Bilder in
+  `wz-linie1.tsx` … `wz-linie5.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Container) in `wz-teile.tsx`.
   Motive nach den alten Wahrzeichen im Lernpfad (`src/Landschaft.tsx`). Hohe Teile rechts von x ≈ -100, damit
   das Haltestellenschild nichts verdeckt. Sipalay hat Abendhimmel (`ABENDHALTE` in `Szene.tsx`).
   Neuer Ort: Eintrag in `orte.json`, Bild in einer `wz-linie*.tsx`, optional Wünsche in `szenen.ts`.
 
 ## Design-Vorlieben (gelten für die ganze App)
-- Eigenes Design, kein Duolingo-Klon; lieber größere Lektionen (~14 Wörter) als viele winzige.
+- Eigenes Design, kein Duolingo-Klon. Lektionen mit 8–10 neuen Wörtern und Sätzen (seit 2026-12-22; vorher ~14).
 - Grundfarbe dunkles Türkis (#0f5257 / #1b7a7f). Akzente matt: Weinrot #9b2f3a, Blau #3b5b8c, Ocker #dfae3d.
   Keine grellen Flaggenfarben, keine gemusterten Hintergründe, keine bunten Streifen auf UI-Leisten.
 - Lebendigkeit durch Illustrationen und sanfte Animationen im Stil des Jeepneys (flach, matt, mintfarbene

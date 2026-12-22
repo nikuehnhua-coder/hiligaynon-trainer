@@ -4697,3 +4697,30 @@ textarea.eingabe {
 .pruef-urteil.u-falsch strong {
   color: var(--rot);
 }
+
+/* Satzaufgaben am Desktop: gleiche große Karte wie bei den Wörtern */
+@media (min-width: 900px) {
+  .lektion:not(.grammatik) .aufgabe:has(.g-satz, .g-vorgabe) {
+    flex: 0 0 auto;
+    margin-top: 8px;
+    padding: 36px;
+    min-height: 230px;
+    justify-content: center;
+    background: var(--papier);
+    border: 1px solid var(--linie);
+    border-radius: 24px;
+  }
+  .lektion:not(.grammatik) .g-satz {
+    font-size: 2.1rem;
+  }
+  .lektion:not(.grammatik) .g-vorgabe:not(.klein) {
+    font-size: 1.8rem;
+  }
+  .lektion:not(.grammatik) .g-vorgabe.klein {
+    font-size: 1.15rem;
+  }
+  .lektion:not(.grammatik) .g-stein {
+    font-size: 1.2rem;
+    padding: 10px 18px;
+  }
+}

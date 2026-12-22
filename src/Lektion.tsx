@@ -259,6 +259,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
           <span className="nur-breit">
             {' '}
             · {einheitTitel(einheit)} · {tx('Lektion', 'Lesson')} {lektion.nummer}
+            {einheit.lektionen.length > 1 && ` ${tx('von', 'of')} ${einheit.lektionen.length}`}
           </span>
         </p>
         {modus && <ModusSchalter modus={modus} gesperrt={ausgang !== null} />}

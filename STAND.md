@@ -1,71 +1,48 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`.
+Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Nächster konkreter Schritt
-1. **`KONZEPT.md`** (Lektionen mit Sätzen, Tab „Vokabeln“, 300 neue Wörter, neue Linie) wartet auf sein OK. Vorher nichts bauen.
-2. Qualitätskontrolle ist committet; veröffentlicht wird sie erst mit seinem OK (Push auf `main`).
-3. Danach auf seinem iPhone prüfen lassen: Statusleiste, kein Zoom, Tastatur, Update, Offline.
+1. **Veröffentlichen** (Push auf `main`) nur mit seinem OK. Live ist bisher nur die Qualitätskontrolle (`a375a89`).
+2. Danach auf seinem iPhone prüfen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
+3. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
 
-## Qualitätskontrolle (2026-12-22)
-Behoben: Zoom und seitliches Verschieben, türkiser Streifen oben, Tastatur und Antwort-Blatt verdecken nichts,
-Serie/Tagespunkte über Zeitzonen (`src/lerntag.ts`), Absturz nach Sicherung laden, automatisches Update
-(`src/aktualisierung.ts`), Tippen (anderes Wort ist kein Tippfehler), lange Wörter, Kontraste, doppeltes Speichern.
-Nicht geprüft: echtes iPhone, echte Anmeldung mit Abgleich.
+## Fertig, lokal committet, noch nicht live
+- **Neue Lektionen** mit drei Phasen, 8–10 Wörter, 1528 Sätze (482 aus den Lehrbüchern, 1046 selbst gebaut, „niedrig“).
+- **Tab Vokabeln** mit Sets und vier Übungsarten.
+- **Prüfmodus** für Muttersprachler samt Einarbeitung der Ergebnisse.
+- **585 neue Wörter** (Stufe 5 und ein Halt Musik auf Linie 4), zusammen 1755. Nur 11 davon sind doppelt belegt.
+- **Linie 5 Nord-Iloilo** mit 13 Halten, dazu Tapaz auf Linie 4; Soccsksargen ist jetzt Linie 6 und wartet auf Wörter.
+- **Desktop-Startseite** mit waagrechtem Fahrplan, größere Satzaufgaben am Desktop.
 
-## In dieser Sitzung erledigt
-**Live:** Straßen-Ansicht als Lernen-Tab, alle 36 Wahrzeichen der Linien 1–4, Runden 6–8 („Weiß ich nicht“,
-Desktop-Layouts, vertiefter Stil, Fahrt mit Rauch, Berge, Abnutzung an allen Halten, Kai an Hafenorten).
-
-**Runde 9, ebenfalls live:**
-- Straßenabnutzung durchgehend bis über den linken Rand (Linien 2–4) und dezenter.
-- Neue Boote (`boote.tsx`): Kutter, Frachter, Fähre, Bangka. Wasser und Boote nur noch vorn (`vorne.tsx`);
-  dafür 13 Orte umgebaut: Lapuz, Mandurriao, Guimbal, Buenavista (Aussichtspavillon, frei gestaltet), Cadiz
-  (jetzt Kai), Sagay, Bago, Himamaylan, Sipalay, San Carlos, Escalante, Pilar, Dao.
-- Lange Liniennamen am Jeepney werden nicht mehr abgeschnitten.
-- Lektionsende: neue Sonne über dem Meer (`Sonne.tsx`; er hat „Option A“ gewählt). Die verworfene
-  Hügel-Variante liegt in Commit `eae19c9` (`strasse-prototyp/entwuerfe/Sonnen.tsx`).
-- Bilder: `strasse-vergleich/runde9/`.
+## Wahrzeichen der neuen Orte
+- Nach echtem Vorbild: Pototan (Lichterfest), Dingle (Bulabog-Putian), Barotac Nuevo (Pferd Tamasak, Fußballplatz), Dumangas
+  (Fährhafen), Banate (Steinkirche, Aussehen frei), Ajuy (Fischteiche), Carles (Leuchtturm Gigantes Norte), Tapaz (Balay Turun-an).
+- **Frei gestaltet, echtes Motiv gesucht:** Anilao, Barotac Viejo, Concepcion, Sara, San Dionisio, Estancia.
+- Lage am Wasser unsicher (Feld `unsicher` in `orte.json`): Anilao, Barotac Viejo, Ajuy, San Dionisio, Banate.
 
 ## Offen
-- **Desktop-Startseite neu ordnen: auf später verschoben**, er findet beide Entwürfe „erstmal gut“.
-  A = Strecke als waagrechter Fahrplan, darunter breite Karte (meine Empfehlung); B = drei gleich hohe Spalten.
-  Ansehen: `/strasse-prototyp/entwuerfe/?layout=a` bzw. `b`. Einbau in `Strassenpfad.tsx`/`strasse.css` nur ab
-  900 px, iPhone unverändert; danach Screenshots in 1280/1600/1920 px. Beim Einbau auch die Fälle prüfen, die
-  der Entwurf nicht zeigt: Fahrt, keine fälligen Karten, Linienende, „Zurück zum Jeepney“, Englisch.
-- **Mehr Animationen** (von ihm für später angekündigt): Leben auf der Straße, Wellen, Fahrt zwischen weiter
-  entfernten Halten.
+- 179 der neuen Wörter haben keinen eigenen Satz, ebenso viele Redewendungen. Absicht: kein sicherer Satz vorhanden.
+- Acht Wörter weichen von der Schreibweise bei Motus ab (hepe, gobernador, kontrata, limpyo, paminta, sorbetes, sais,
+  palanggana); steht in `notizen`.
+- Moderne Alltagssprache (Handy, Internet, Social Media) fehlt: dafür gibt es keine der Quellen, nur ihn oder Muttersprachler.
+- **Mehr Animationen** (von ihm für später angekündigt): Leben auf der Straße, Wellen, Fahrt zwischen weiter entfernten Halten.
 
 ## Bekannte Probleme
-- Desktop-Startseite (live): „Einstufungstest“ halb hinter der unteren Leiste, Spalten ungleich hoch, nächster
-  Halt doppelt. Lösen beide Entwürfe.
-- Nicht auf echtem iPhone geprüft: Runde 9, Flüssigkeit, Offline, Gummiband am Szenenrand.
-- Leistung: ein Bild hat rund 10.000 SVG-Elemente, im Browser-Bereich ca. 31 Bilder/s bei der Fahrt. Vor mehr
-  Animation vereinfachen.
+- Nicht auf echtem iPhone oder im Simulator geprüft (Xcode muss er im Bereich „iOS Simulator“ einrichten).
+- Leistung: ein Bild hat rund 10.000 SVG-Elemente. Vor mehr Animation vereinfachen.
 - Der vordere Straßenrand (Bürgersteig, Strand, Kai) wechselt zwischen zwei Halten hart in der Mitte.
 - Testversion als Claude-Link (https://claude.ai/artifact/BaRTRKgUru639GAvZ188UL) ist älter als Runde 9.
-
-## Frühere Runden
-Runden 1–5: Straßen-Ansicht als Prototyp mit Parallax, Zonen, Baukasten-Häusern, Fahrt und fester Palette
-(gedeckt satt). Details im Git-Verlauf.
 
 ## Karte (`karte-prototyp/`): auf Eis seit 2026-12-18
 Letzter Stand: Commit `7ef7833`, Relief-Varianten A/B aus SRTM. Er hat keine Variante gewählt.
 Nur wieder aufnehmen, wenn er danach fragt.
 
-## Aufgeschoben (nur auf seinen Wunsch starten, jeweils erst Entwürfe zeigen)
-- **Startanimation beim Öffnen der App.** Drei Entwürfe hat er abgelehnt: Jeepney fährt ein,
-  Sonnenaufgang über der Bucht, Straße zeichnet sich in die Karte. Bei Bedarf neue Ideen vorschlagen,
-  am besten im Stil der Straßen-Ansicht.
-- **Lese-Station:** Texte und Dialoge aus *Hiligaynon Lessons*.
-- **Eigene Wörter hinzufügen:** z. B. unterwegs Gehörtes.
-- **Review-Modus für Muttersprachler:** per Link öffnen, Wort für Wort ✓ / ✗ / „wir sagen eher: ___“, Audio
-  aufnehmen, Ergebnis als Datei exportieren und wieder importieren.
-- **Testmodus „Hören“:** sobald mehr Audio existiert. Bisher gibt es etwa 50 Aufnahmen.
-- **Affix-Übersicht:** mag-, nag-, ga-, ma-, -on, -an, i- … mit Beispielen.
-
-## Inhalte
-- Stufe 5 (Linie 5, Soccsksargen) hat noch keine Wörter.
-- Grammatik: 20 Halte (g1–g20), verteilt auf Linie 1–3 und einer auf Linie 4. Weitere Halte entstehen aus *Hiligaynon Lessons*
-  (Verben und Fokus: mag-/nag-/ga-, -on/gin-, -an, i-, maka-, Imperativ), sofern noch nicht abgedeckt.
-- Pfad weiter ausbauen, soweit die Quellen reichen. Nichts erfinden.
+## Ideen und Aufgeschobenes (nur auf seinen Wunsch starten, erst Entwürfe zeigen)
+- **Eigene Wörter hinzufügen:** unterwegs Gehörtes notieren, landet als eigenes Set im Tab Vokabeln.
+- **Aufnehmen im Prüfmodus:** der Muttersprachler spricht Wort und Satz gleich ein; daraus wird ein **Hör-Modus**.
+- **Lese-Station:** Dialoge aus *Hiligaynon Lessons*, Wörter antippbar.
+- **Affix-Übersicht:** mag-, nag-, ga-, ma-, -on, -an, i- … mit Beispielen aus den Sätzen.
+- **Wochenrückblick** im Profil: gelernt, wiederholt, schwerste Wörter.
+- **Startanimation:** drei Entwürfe hat er abgelehnt; bei Bedarf neue Ideen im Stil der Straßen-Ansicht.
+- Weitere Grammatik-Halte aus *Hiligaynon Lessons*, soweit noch nicht abgedeckt.

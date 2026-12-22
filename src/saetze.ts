@@ -202,5 +202,10 @@ export function bausteine(satz: Satz, bekannt: Set<string>, grammatik: Set<strin
       !['Pronomen', 'Partikel', 'Adverb'].includes(w.wortart ?? ''),
   )
   if (fremd) extra.push(steinText(fremd.hil))
-  return mischen([...richtige, ...extra])
+  // Nie schon in der richtigen Reihenfolge anbieten
+  const ziel = richtige.join(' ')
+  let steine = mischen([...richtige, ...extra])
+  for (let i = 0; i < 20 && steine.filter((t) => !extra.includes(t)).join(' ') === ziel; i++)
+    steine = mischen(steine)
+  return steine
 }

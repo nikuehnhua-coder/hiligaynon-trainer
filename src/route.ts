@@ -1,6 +1,7 @@
 // Die Jeepney-Route: Jede Stufe ist eine Linie durch eine Hiligaynon-Gegend, jede Einheit (ein Thema)
 // eine Haltestelle mit echtem Ortsnamen. Kommen mehr Einheiten dazu als Orte da sind, heißen sie „Halt N“.
 import { pfad, type Einheit } from './lernpfad'
+import { tx } from './sprache'
 
 export interface Linie {
   name: string
@@ -82,7 +83,10 @@ export const LINIEN: Record<number, Linie> = {
   },
 }
 
-export const linieVon = (stufe: number): Linie => LINIEN[stufe] ?? { name: `Linie ${stufe}`, orte: [] }
+export function linieVon(stufe: number): Linie {
+  const l = LINIEN[stufe]
+  return l ? { ...l, name: tx(l.name, l.nameEn ?? l.name) } : { name: `Linie ${stufe}`, orte: [] }
+}
 
 const ortNamen = new Map<string, string>()
 for (const stufe of new Set(pfad.map((e) => e.stufe))) {

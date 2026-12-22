@@ -30,6 +30,17 @@ belegt, stehen sie auf `vertrauen: "mittel"`.
 des Lehrbuchs (Gemüse, Küche, Körper, Tiere …). `vertrauen: "hoch"` nur, wenn Wiktionary sie bestätigt;
 sonst `"mittel"` (Lehrbuch und Wörterbuch stammen von derselben Autorin).
 
+## Sätze (`data/saetze/`)
+
+Jeder Satz nennt seine Herkunft in `quelle`. Sätze aus dem Wörterbuch oder den *Lessons* sind in heutige Schreibweise
+übertragen (`vertrauen: "mittel"`). Selbst gebaute Sätze folgen einfachen Mustern des Lehrbuchs mit getauschten Wörtern
+und stehen immer auf `"niedrig"`.
+
+## Neue Wörter der Stufe 5 (`stufe5-1-*.json`, `stufe4-9-musik.json`)
+
+585 Einträge aus dem *Hiligaynon Dictionary*, meist nur dort belegt und deshalb `"niedrig"`. `"hoch"` nur, wenn Wiktionary
+das Wort bestätigt. Weicht die Schreibweise von Motus ab, steht das in `notizen`.
+
 ## Wiktionary
 
 English Wiktionary, Hiligaynon-Einträge, abgerufen am 15.12.2026.

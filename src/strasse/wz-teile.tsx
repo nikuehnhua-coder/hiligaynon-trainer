@@ -24,11 +24,19 @@ export const Spitzbogen = ({
   />
 )
 
-/** Waagrechtes Gesims mit Schattenkante darunter. */
+/** Waagrechtes Gesims: Oberkante im Licht, darunter eine Schattenfuge (Licht von oben). */
 export const Gesims = ({ x, y, b, f, d = 4 }: { x: number; y: number; b: number; f: string; d?: number }) => (
   <g>
     <rect x={x} y={y} width={b} height={d} fill={licht(f)} />
     <rect x={x} y={y + d} width={b} height={d * 0.45} fill={schatten(f)} />
+    <rect
+      x={x + 1}
+      y={y + d * 1.45}
+      width={b - 2}
+      height={Math.max(0.8, d * 0.25)}
+      fill={tief(f)}
+      opacity="0.55"
+    />
   </g>
 )
 
@@ -49,17 +57,31 @@ export const Rosette = ({ x, y, r }: { x: number; y: number; r: number }) => (
   </g>
 )
 
-/** Holzportal im Rundbogen mit Rahmen und Stufen. */
-export const Portal = ({ b, h, rahmen = F.trim }: { b: number; h: number; rahmen?: string }) => (
+/** Holzportal als tiefe Rundbogen-Nische mit heller Steinfassung und Stufen. */
+export const Portal = ({
+  b,
+  h,
+  wand = F.stein,
+  rahmen,
+}: {
+  b: number
+  h: number
+  wand?: string
+  rahmen?: string
+}) => (
   <g>
-    <Bogen x={-b / 2 - 3} y={-h - 3} b={b + 6} h={h + 3} f={rahmen} />
-    <Bogen x={-b / 2} y={-h} b={b} h={h} f={F.holzS} />
-    <path d={`M0 ${-h + b / 2}V0`} stroke={F.holz} strokeWidth="1.2" />
+    <Nische x={-b / 2} y={-h} b={b} h={h} wand={wand} innen={F.holzS} rahmen={rahmen ?? licht(wand)} />
+    <path d={`M0 ${-h + b * 0.62}V0`} stroke={F.holz} strokeWidth="1.2" />
     <rect x={-b / 2 - 10} y="-4" width={b + 20} height="4" fill={F.steinS} />
+    <rect x={-b / 2 - 10} y="-4" width={b + 20} height="1" fill={licht(F.steinS)} />
   </g>
 )
 
-/** Glockenturm mit Geschossen; `helm` = Spitzdach, Kuppel oder flach mit Zinnen. */
+/** Material, das auf Mauerflächen angedeutet wird. */
+export type Material = 'stein' | 'ziegel' | 'putz'
+
+/** Glockenturm mit klar abgestuften Geschossen, Gesimsen, Nischen und angedeutetem Mauerwerk;
+ *  `helm` = Spitzdach, Kuppel, Pyramide oder flach mit Zinnen. */
 export function Glockenturm({
   x,
   b,
@@ -67,6 +89,8 @@ export function Glockenturm({
   f,
   helm = 'kuppel',
   dach = F.dach,
+  material = 'stein',
+  saat = 0,
 }: {
   x: number
   b: number
@@ -74,29 +98,51 @@ export function Glockenturm({
   f: string
   helm?: 'kuppel' | 'spitz' | 'zinnen' | 'pyramide'
   dach?: string
+  material?: Material
+  saat?: number
 }) {
   let y = 0
   const teile = geschosse.map((h, i) => {
-    const bb = b - i * 4
+    const bb = b - i * 5
     const oben = y - h
+    const x0 = x - bb / 2
     const t = (
       <g key={i}>
-        <Block x={x - bb / 2} y={oben} b={bb} h={h} t={5} f={f} />
-        <Gesims x={x - bb / 2 - 3} y={oben - 2} b={bb + 6} f={f} d={3} />
-        <Bogen
+        <Block x={x0} y={oben} b={bb} h={h} t={i === 0 ? 6 : 4} f={f} />
+        {material !== 'putz' && (
+          <Ziegel
+            x={x0}
+            y={oben}
+            b={bb}
+            h={h}
+            f={f}
+            saat={saat + i * 17}
+            dichte={0.6}
+            sockel={i === 0 ? 2 : 0}
+            art={material}
+          />
+        )}
+        {/* Ecklisenen: rechte im Licht, linke im Schatten */}
+        <rect x={x0} y={oben} width="2.4" height={h} fill={schatten(f)} opacity="0.6" />
+        <rect x={x0 + bb - 2.4} y={oben} width="2.4" height={h} fill={licht(f)} opacity="0.7" />
+        <Nische
           x={x - bb * 0.2}
           y={oben + h * 0.2}
           b={bb * 0.4}
           h={h * (i === 0 ? 0.55 : 0.62)}
-          f={i === 0 ? F.glas : F.trim}
+          wand={f}
+          innen={i === 0 ? F.glas : F.trim}
         />
         {i > 0 && <path d={`M${x - 3} ${oben + h * 0.5}a3 3 0 0 1 6 0v2.4h-6z`} fill={F.gelb} />}
+        {/* Gesims: etwas breiter als das Geschoss, Licht oben, Schattenfuge darunter */}
+        <rect x={x0 - 3} y={oben - 3} width={bb + 6} height="3" fill={licht(f)} />
+        <rect x={x0 - 3} y={oben} width={bb + 6} height="1.4" fill={tief(f)} />
       </g>
     )
-    y = oben - 2
+    y = oben - 3
     return t
   })
-  const bo = b - (geschosse.length - 1) * 4
+  const bo = b - (geschosse.length - 1) * 5
   const spitze =
     helm === 'kuppel' ? (
       <g>
@@ -125,7 +171,16 @@ export function Glockenturm({
     ) : (
       <g>
         {Array.from({ length: 4 }, (_, i) => (
-          <rect key={i} x={x - bo / 2 + i * (bo / 3.4)} y={y - 7} width={bo / 6} height="7" fill={f} />
+          <g key={i}>
+            <rect x={x - bo / 2 + i * (bo / 3.4)} y={y - 7} width={bo / 6} height="7" fill={f} />
+            <rect
+              x={x - bo / 2 + i * (bo / 3.4) + bo / 6 - 1.2}
+              y={y - 7}
+              width="1.2"
+              height="7"
+              fill={licht(f)}
+            />
+          </g>
         ))}
         <Kreuz x={x} y={y - 7} />
       </g>
@@ -138,7 +193,8 @@ export function Glockenturm({
   )
 }
 
-/** Kirchenfassade mit Giebel, Pilastern, Fenstern und Portal; Basis für die Steinkirchen. */
+/** Kirchenfassade mit Giebel, Pilastern, Nischenfenstern, Portal und angedeutetem Mauerwerk;
+ *  Basis für die Steinkirchen. */
 export function Fassade({
   b,
   h,
@@ -146,6 +202,8 @@ export function Fassade({
   giebel = 'dreieck',
   stufen = 0,
   rosette = true,
+  material = 'stein',
+  saat = 0,
 }: {
   b: number
   h: number
@@ -153,9 +211,10 @@ export function Fassade({
   giebel?: 'dreieck' | 'geschwungen' | 'stufen'
   stufen?: number
   rosette?: boolean
+  material?: Material
+  saat?: number
 }) {
   const x = -b / 2
-  const pil = licht(f)
   const gh = b * 0.32
   const g =
     giebel === 'dreieck'
@@ -163,25 +222,43 @@ export function Fassade({
       : giebel === 'geschwungen'
         ? `M${x - 2} ${-h}c${b * 0.12} 0 ${b * 0.14}-${gh * 0.5} ${b * 0.24}-${gh * 0.55}c${b * 0.06}-${gh * 0.5} ${b * 0.14}-${gh * 0.45} ${b * 0.26}-${gh * 0.45}c${b * 0.12} 0 ${b * 0.2}-${gh * 0.05} ${b * 0.26} ${gh * 0.45}c${b * 0.1} ${gh * 0.05} ${b * 0.12} ${gh * 0.55} ${b * 0.24} ${gh * 0.55}z`
         : `M${x} ${-h}v${-gh * 0.35}h${b * 0.2}v${-gh * 0.3}h${b * 0.18}v${-gh * 0.35}h${b * 0.24}v${gh * 0.35}h${b * 0.18}v${gh * 0.3}h${b * 0.2}v${gh * 0.35}z`
+  const sockel = ton(f, -0.05, 1.05, 3)
   return (
     <g>
       <Block x={x} y={-h} b={b} h={h} t={10} f={f} />
+      {material !== 'putz' && (
+        <Ziegel x={x} y={-h} b={b} h={h} f={f} saat={saat} dichte={0.75} art={material} />
+      )}
       <path d={g} fill={f} />
-      <path d={g} fill="none" stroke={schatten(f)} strokeWidth="2.4" strokeLinejoin="round" />
+      {/* Giebelkante: Licht oben, Schattenfuge darunter */}
+      <path d={g} fill="none" stroke={licht(f)} strokeWidth="2.6" strokeLinejoin="round" />
+      <path
+        d={g}
+        fill="none"
+        stroke={tief(f)}
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+        transform="translate(0 2)"
+      />
       <Streifen x={x} y={-h + 1} b={b} d={1.1} />
-      {[x + 4, x + b * 0.27, -x - b * 0.27 - 6, -x - 10].map((px) => (
-        <rect key={px} x={px} y={-h + 8} width="6" height={h - 8} fill={pil} />
+      <rect x={x - 3} y={-h - 1} width={b + 6} height="3" fill={licht(f)} />
+      <rect x={x - 3} y={-h + 2} width={b + 6} height="1.4" fill={tief(f)} />
+      {[x + 3, x + b * 0.27, -x - b * 0.27 - 7, -x - 10].map((px) => (
+        <Pilaster key={px} x={px} y={-h + 4} b={7} h={h - 12} f={f} />
       ))}
       {Array.from({ length: stufen }, (_, i) => (
-        <Gesims key={i} x={x} y={-h + ((i + 1) * h) / (stufen + 1)} b={b} f={f} d={3} />
+        <Gesims key={i} x={x - 2} y={-h + ((i + 1) * h) / (stufen + 1)} b={b + 4} f={f} d={3} />
       ))}
-      <Bogen x={x + b * 0.12} y={-h + h * 0.22} b={b * 0.11} h={h * 0.3} />
-      <Bogen x={-x - b * 0.23} y={-h + h * 0.22} b={b * 0.11} h={h * 0.3} />
-      <Bogen x={x + b * 0.12} y={-h * 0.38} b={b * 0.11} h={h * 0.24} />
-      <Bogen x={-x - b * 0.23} y={-h * 0.38} b={b * 0.11} h={h * 0.24} />
+      <Nische x={x + b * 0.12} y={-h + h * 0.22} b={b * 0.11} h={h * 0.3} wand={f} />
+      <Nische x={-x - b * 0.23} y={-h + h * 0.22} b={b * 0.11} h={h * 0.3} wand={f} />
+      <Nische x={x + b * 0.12} y={-h * 0.38} b={b * 0.11} h={h * 0.24} wand={f} />
+      <Nische x={-x - b * 0.23} y={-h * 0.38} b={b * 0.11} h={h * 0.24} wand={f} />
       {rosette && <Rosette x={0} y={-h - gh * 0.38} r={Math.min(9, b * 0.07)} />}
-      <Kreuz x={0} y={-h - (giebel === 'geschwungen' ? gh * 0.55 : giebel === 'stufen' ? gh : gh)} />
-      <Portal b={b * 0.22} h={h * 0.48} />
+      <Kreuz x={0} y={-h - (giebel === 'geschwungen' ? gh * 0.55 : gh)} />
+      {/* Sockel aus dunklerem Stein */}
+      <rect x={x - 1} y={-8} width={b + 2} height={8} fill={sockel} />
+      <rect x={x - 1} y={-9.2} width={b + 2} height="1.2" fill={licht(sockel)} />
+      <Portal b={b * 0.22} h={h * 0.48} wand={f} />
     </g>
   )
 }
@@ -249,6 +326,7 @@ export function Ziegel({
   saat = 0,
   dichte = 1,
   sockel = 3,
+  art = 'ziegel',
 }: {
   x: number
   y: number
@@ -259,15 +337,20 @@ export function Ziegel({
   dichte?: number
   /** so viele Lagen von unten gelten als Sockel (dichter) */
   sockel?: number
+  /** Ziegel (klein, rötlich) oder Haustein (große Blöcke, Sandstein/Koralle) */
+  art?: 'ziegel' | 'stein'
 }) {
-  const lage = 4.2
-  const stein = 8.4
-  const toene = [
-    ton(f, 0.04, 1, -3),
-    ton(f, -0.045, 1.06, 4),
-    mische(f, P.rot.grund, 0.3),
-    ton(f, 0.075, 0.9, -5),
-  ]
+  const stein = art === 'stein' ? 13 : 8.4
+  const lage = art === 'stein' ? 6.4 : 4.2
+  const toene =
+    art === 'stein'
+      ? [
+          ton(f, 0.035, 0.9, -2),
+          ton(f, -0.04, 1.05, 3),
+          mische(f, P.creme.licht, 0.3),
+          ton(f, -0.025, 1.12, 6),
+        ]
+      : [ton(f, 0.04, 1, -3), ton(f, -0.045, 1.06, 4), mische(f, P.rot.grund, 0.3), ton(f, 0.075, 0.9, -5)]
   const fuge = ton(f, -0.1, 1.05, 3)
   const reihen = Math.floor(h / lage)
   const teile: ReactNode[] = []
@@ -305,7 +388,7 @@ export function Ziegel({
       const x1 = Math.max(x, x + c * stein - versatz)
       const x2 = Math.min(x + b, x + (c + 1) * stein - versatz - 0.7)
       if (x2 - x1 < 1.5) continue
-      const kante = Math.min(x1 - x, x + b - x2) < 7
+      const kante = Math.min(x1 - x, x + b - x2) < (art === 'stein' ? 10 : 7)
       const p = ((kante ? 0.62 : 0.06) + (unten ? 0.5 : 0)) * dichte
       const z = zufall(saat * 101 + r * 31.7 + c * 7.3)
       if (z >= p) continue
@@ -361,6 +444,74 @@ export function Nische({
         fill="#000"
         opacity="0.18"
       />
+    </g>
+  )
+}
+
+/** Spitzbogige Nische (gotische Fenster und Portale), Licht wie bei der Rundbogen-Nische. */
+export function SpitzNische({
+  x,
+  y,
+  b,
+  h,
+  wand,
+  innen = F.glas,
+  rahmen,
+}: {
+  x: number
+  y: number
+  b: number
+  h: number
+  wand: string
+  innen?: string
+  rahmen?: string
+}) {
+  const t = Math.max(1.6, b * 0.14)
+  return (
+    <g>
+      {rahmen && <Spitzbogen x={x - 2.4} y={y - 2.4} b={b + 4.8} h={h + 2.4} f={rahmen} />}
+      <Spitzbogen x={x} y={y} b={b} h={h} f={tief(wand)} />
+      <Spitzbogen x={x + t} y={y + t * 1.2} b={b - t * 1.6} h={h - t * 1.2} f={innen} />
+      <path
+        d={`M${x} ${y + h}V${y + b * 0.7}Q${x} ${y + b * 0.1} ${x + b * 0.3} ${y}L${x + t} ${y + b * 0.75}V${y + h}z`}
+        fill={licht(wand)}
+      />
+      <path
+        d={`M${x + t} ${y + b * 0.78}Q${x + t} ${y + t * 1.2} ${x + b / 2} ${y + t * 1.2 - b * 0.12}Q${x + b - t * 0.6} ${y + t * 1.2} ${x + b - t * 0.6} ${y + b * 0.78}z`}
+        fill="#000"
+        opacity="0.16"
+      />
+    </g>
+  )
+}
+
+/** Rechteckige Fenster- oder Türnische: linke Laibung im Licht, oben Schattenkante, rechts tief. */
+export function RechteckNische({
+  x,
+  y,
+  b,
+  h,
+  wand,
+  innen = F.glas,
+  rahmen,
+}: {
+  x: number
+  y: number
+  b: number
+  h: number
+  wand: string
+  innen?: string
+  rahmen?: string
+}) {
+  const t = Math.max(1.4, b * 0.13)
+  return (
+    <g>
+      {rahmen && <rect x={x - 2} y={y - 2} width={b + 4} height={h + 3.4} fill={rahmen} />}
+      <rect x={x} y={y} width={b} height={h} fill={tief(wand)} />
+      <rect x={x + t} y={y + t} width={b - t * 1.6} height={h - t} fill={innen} />
+      <path d={`M${x} ${y}l${t} ${t}V${y + h}H${x}z`} fill={licht(wand)} />
+      <rect x={x + t} y={y + t} width={b - t * 1.6} height={t * 0.9} fill="#000" opacity="0.16" />
+      {rahmen && <rect x={x - 3} y={y + h} width={b + 6} height="2" fill={licht(rahmen)} />}
     </g>
   )
 }

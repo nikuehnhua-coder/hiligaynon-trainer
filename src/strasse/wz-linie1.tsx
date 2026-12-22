@@ -1,9 +1,19 @@
 // Wahrzeichen der Linie 1 (Iloilo City), die noch fehlten. Motive wie im alten Lernpfad
 // (src/Landschaft.tsx), hier groß in der Seitenansicht.
-import { licht, mische, P, schatten } from './farben'
+import { licht, mische, P, schatten, tief } from './farben'
 import { Block, Bogen, F, Laterne, Palme, Person, Schatten, Streifen } from './figuren'
 import { Schrift } from './gebaeude'
-import { Container, Dampf, Gesims, Hallendach, nachRechts, Wasser } from './wz-teile'
+import {
+  Container,
+  Dampf,
+  Gesims,
+  Hallendach,
+  nachRechts,
+  Nische,
+  RechteckNische,
+  Wasser,
+  Ziegel,
+} from './wz-teile'
 
 /** Dunkle Öffnung eines Marktstands mit Theke, Schüsseln und Lampe. */
 function Stand({ x, b, schuesseln }: { x: number; b: number; schuesseln: boolean }) {
@@ -59,10 +69,7 @@ function LaPazMarkt() {
       <Dampf x={x + 6 + 28.6 + 6} y={-24} g={0.8} />
       {/* Eingangsbau in der Mitte mit geschwungenem Giebel */}
       <Block x={-38} y={-124} b={76} h={124} t={8} f={P.ocker.licht} />
-      <path
-        d="M-40 -124c10 0 12-16 22-18c4-10 32-10 36 0c10 2 12 18 22 18z"
-        fill={P.ocker.licht}
-      />
+      <path d="M-40 -124c10 0 12-16 22-18c4-10 32-10 36 0c10 2 12 18 22 18z" fill={P.ocker.licht} />
       <path
         d="M-40 -124c10 0 12-16 22-18c4-10 32-10 36 0c10 2 12 18 22 18"
         fill="none"
@@ -104,7 +111,12 @@ function Esplanade() {
         <path key={i} d={`M${x + 3} ${-36 - h + 12 + i * 12}h${b - 6}`} stroke={licht(f)} strokeWidth="2" />
       ))}
       {Array.from({ length: k }, (_, i) => (
-        <path key={i} d={`M${x + ((i + 1) * b) / (k + 1)} ${-30 - h}v${h}`} stroke={schatten(f)} strokeWidth="0.8" />
+        <path
+          key={i}
+          d={`M${x + ((i + 1) * b) / (k + 1)} ${-30 - h}v${h}`}
+          stroke={schatten(f)}
+          strokeWidth="0.8"
+        />
       ))}
       <rect x={x - 2} y={-34 - h} width={b + 4} height="5" fill={schatten(f)} />
     </g>
@@ -264,7 +276,12 @@ function Altbau({
       {krone === 'giebel' && (
         <g>
           <path d={`M${x - 3} ${-h}L${x + b / 2} ${-h - 24}L${x + b + 3} ${-h}z`} fill={f} />
-          <path d={`M${x - 3} ${-h}L${x + b / 2} ${-h - 24}L${x + b + 3} ${-h}`} fill="none" stroke={s} strokeWidth="2.4" />
+          <path
+            d={`M${x - 3} ${-h}L${x + b / 2} ${-h - 24}L${x + b + 3} ${-h}`}
+            fill="none"
+            stroke={s}
+            strokeWidth="2.4"
+          />
           <circle cx={x + b / 2} cy={-h - 9} r="5" fill={F.glas} stroke={F.trim} strokeWidth="1.4" />
         </g>
       )}
@@ -289,11 +306,15 @@ function Altbau({
         const fx = x + i * fb + fb / 2
         return (
           <g key={i}>
-            <Bogen x={fx - 5} y={-h + 14} b={10} h={26} />
+            <Nische x={fx - 5} y={-h + 14} b={10} h={26} wand={f} />
             <rect x={fx - 9} y={-h + 18} width="4" height="22" fill={F.teal} />
             <rect x={fx + 5} y={-h + 18} width="4" height="22" fill={F.teal} />
             <rect x={fx - 8} y={-h + 36} width="16" height="1.6" fill={F.trim} />
-            <path d={`M${fx - 6} ${-h + 37.6}v5M${fx - 2} ${-h + 37.6}v5M${fx + 2} ${-h + 37.6}v5M${fx + 6} ${-h + 37.6}v5`} stroke={F.trim} strokeWidth="0.9" />
+            <path
+              d={`M${fx - 6} ${-h + 37.6}v5M${fx - 2} ${-h + 37.6}v5M${fx + 2} ${-h + 37.6}v5M${fx + 6} ${-h + 37.6}v5`}
+              stroke={F.trim}
+              strokeWidth="0.9"
+            />
             <rect x={fx - 8} y={-h + 42.4} width="16" height="1.6" fill={F.trim} />
           </g>
         )
@@ -302,17 +323,43 @@ function Altbau({
         <g>
           <Gesims x={x} y={-h + 50} b={b} f={f} d={2.6} />
           {Array.from({ length: n }, (_, i) => (
-            <rect key={i} x={x + i * fb + fb / 2 - 4} y={-h + 60} width="8" height="12" fill={F.glas} />
+            <RechteckNische key={i} x={x + i * fb + fb / 2 - 4} y={-h + 60} b={8} h={12} wand={f} />
           ))}
         </g>
       )}
       <Gesims x={x} y={-52} b={b} f={f} d={3.2} />
       <Streifen x={x} y={-47} b={b} d={0.8} />
-      {/* Arkaden */}
+      {/* Arkaden: Erdgeschoss aus Stein, Bögen als tiefe Nischen */}
+      <rect x={x} y={-47} width={b} height="47" fill={mische(f, P.creme.schatten, 0.35)} />
+      <Ziegel
+        x={x}
+        y={-47}
+        b={b}
+        h={47}
+        f={mische(f, P.creme.schatten, 0.35)}
+        saat={Math.round(x)}
+        art="stein"
+        dichte={0.9}
+      />
+      <rect x={x} y={-47} width={b} height="1.4" fill={tief(f)} opacity="0.5" />
       {Array.from({ length: n }, (_, i) => (
         <g key={i}>
-          <Bogen x={x + i * fb + 3} y={-40} b={fb - 6} h={40} f="#2f5558" />
-          <rect x={x + i * fb + 6} y="-14" width={fb - 12} height="14" fill={i % 2 ? '#e7d9b8' : F.glas} opacity="0.85" />
+          <Nische
+            x={x + i * fb + 3}
+            y={-40}
+            b={fb - 6}
+            h={40}
+            wand={mische(f, P.creme.schatten, 0.35)}
+            innen="#2f5558"
+          />
+          <rect
+            x={x + i * fb + 6}
+            y="-14"
+            width={fb - 12}
+            height="14"
+            fill={i % 2 ? '#e7d9b8' : F.glas}
+            opacity="0.85"
+          />
         </g>
       ))}
     </g>

@@ -7,6 +7,23 @@ Er wollte sie „richtig in der App und anwendungsbereit“. Eingebaut in `src/S
 mit echtem Fortschritt, Lektionen, Grammatik-Halten, Einstufungstest, Wiederholen und Fahrt nach jeder
 geschafften Lektion. Noch auf seinem iPhone prüfen lassen (Flüssigkeit, Offline).
 
+### Runde 7 (2026-12-22): Feinschliff
+- Vertiefter Stil (Nischen mit Schattenseite, Pilaster und Gesimse mit Licht-/Schattenkante, Stein-/Ziegellagen)
+  übertragen auf: Jaro (Kathedrale und Turm), Molo, Arevalo, Santa Barbara, Tigbauan, Guimbal, Miag-ao,
+  San Joaquin, Janiuay, Oton, Panay, City Proper (Calle Real), Silay, Bahay na Bato, Kapelle. Gemeinsame
+  Teile in `wz-teile.tsx` (`Nische`, `SpitzNische`, `RechteckNische`, `Pilaster`, `Ziegel` mit `art`).
+- Abnutzung deutlich stärker: verzweigte Putzrisse mit heller Kante (von Fensterecken und Sockel), dunkle
+  Schlieren unter der Traufe, Flecken unter Fenstern, mehr Abplatzer und Rost; Straße mit Rissen, Flicken,
+  Löchern, Bordstein- und Gehwegschäden. Weiter nur Jaro, Arevalo, Mambusao.
+- Laufspuren und Risse enden an Fenstern, Türen, Schildern (Häuser: Hindernisliste; Wahrzeichen: Farbfilter
+  in der Maske, helle Figuren über `patina.frei`).
+- Jeepney-Fahrt ca. 3,5 s: gemächlich anfahren/bremsen, Wippen, Ruckler an Unebenheiten, Ruck beim
+  Losfahren, Nachfedern; sichtbarer Auspuff, Rauchwolken (`abgas.tsx`), im Stand ab und zu ein Wölkchen.
+- Berge: drei gestaffelte Ketten mit Graten, Sätteln, Nebengipfeln, Sonnen- und Schattenseiten, Rinnen.
+- Szene reicht über den Rand (oben 360 px, seitlich 160 px), Gummiband auf Seiten mit Szene abgeschaltet.
+  **Nicht auf echtem Safari geprüft** (kein Xcode/Simulator); auf seinem iPhone und Mac-Safari testen.
+- Bilder: `strasse-vergleich/runde7/`. Runden 6 und 7 sind noch nicht live (nicht gepusht).
+
 ### Runde 6 (2026-12-22): kleinere Verbesserungen
 - „Weiß ich nicht“ beim Tippen und bei Auswahl (Lektion und Wiederholen, Esc): zählt als falsch/„Nochmal“.
 - Wiederholen-Zähler zählt Karten, die in dieser Sitzung wiederkommen, sofort mit (`faelligAnzahl`).

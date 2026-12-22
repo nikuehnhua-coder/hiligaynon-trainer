@@ -67,7 +67,8 @@ import {
 } from './strassenzug'
 import { WAHRZEICHEN } from './wahrzeichen'
 import { Patina, spurenFuer, StrassenSpuren, WandSpuren } from './abnutzung'
-import { P } from './farben'
+import { Abgas, AbgasWolken } from './abgas'
+import { mische, P } from './farben'
 import type { HaltInfo } from './szenen'
 
 // Höhenlinien der Szene
@@ -111,7 +112,14 @@ interface Welt {
   abstand: number // zwischen zwei Halten
   links: number // Weltgrenzen (bei Faktor 1)
   rechts: number
+  /** unsichtbarer Rand über und neben der Bühne (für das Gummiband in Safari), in Einheiten */
+  randOben: number
+  randSeite: number
 }
+
+// So weit reicht die Szene über den sichtbaren Rand hinaus (Pixel); muss zu .szene .ebene passen
+const RAND_OBEN_PX = 360
+const RAND_SEITE_PX = 160
 
 const xHalt = (w: Welt, i: number) => i * w.abstand
 
@@ -131,7 +139,10 @@ function patinaBei(welt: Welt, halte: HaltInfo[], x: number) {
 
 /** Bereich, den eine Ebene mit Faktor f über die ganze Fahrt überdecken muss. */
 function bereich(w: Welt, f: number) {
-  return { von: w.links * f - w.breite / 2 - 40, bis: w.rechts * f + w.breite / 2 + 40 }
+  return {
+    von: w.links * f - w.breite / 2 - 40 - w.randSeite,
+    bis: w.rechts * f + w.breite / 2 + 40 + w.randSeite,
+  }
 }
 
 /* ---------------- Ebenen-Gerüst ---------------- */
@@ -155,7 +166,7 @@ function Ebene({
     <svg
       ref={(el) => anmelden(el, faktor)}
       className={`ebene ebene-${name}`}
-      viewBox={`0 ${welt.oben} ${welt.breite} ${welt.unten - welt.oben}`}
+      viewBox={`${-welt.randSeite} ${welt.oben - welt.randOben} ${welt.breite + 2 * welt.randSeite} ${welt.unten - welt.oben + welt.randOben}`}
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
     >
@@ -192,7 +203,14 @@ function Himmel({
   return (
     <Ebene welt={welt} faktor={FAKTOR.himmel} name="himmel" anmelden={anmelden}>
       <defs>
-        <linearGradient id="himmel" x1="0" x2="0" y1="0" y2="1">
+        <linearGradient
+          id="himmel"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          x2="0"
+          y1={welt.oben - 10}
+          y2={HORIZONT + 70}
+        >
           <stop offset="0" stopColor="#5dbde2" />
           <stop offset="0.5" stopColor="#9ad9ea" />
           <stop offset="0.85" stopColor="#cdeee6" />
@@ -203,7 +221,14 @@ function Himmel({
           <stop offset="0.25" stopColor="#fff2c8" stopOpacity="0.95" />
           <stop offset="1" stopColor="#fff2c8" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="abendrot" x1="0" x2="0" y1="0" y2="1">
+        <linearGradient
+          id="abendrot"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          x2="0"
+          y1={welt.oben - 10}
+          y2={HORIZONT + 70}
+        >
           <stop offset="0" stopColor="#7d86b8" />
           <stop offset="0.45" stopColor="#d99a8c" />
           <stop offset="0.8" stopColor="#f2b77e" />
@@ -212,9 +237,9 @@ function Himmel({
       </defs>
       <rect
         x={von}
-        y={welt.oben - 10}
+        y={welt.oben - welt.randOben - 10}
         width={bis - von}
-        height={HORIZONT - welt.oben + 80}
+        height={HORIZONT - welt.oben + welt.randOben + 80}
         fill="url(#himmel)"
       />
       <circle
@@ -234,9 +259,9 @@ function Himmel({
       <rect
         ref={abendRef}
         x={von}
-        y={welt.oben - 10}
+        y={welt.oben - welt.randOben - 10}
         width={bis - von}
-        height={HORIZONT - welt.oben + 80}
+        height={HORIZONT - welt.oben + welt.randOben + 80}
         fill="url(#abendrot)"
         opacity="0"
       />
@@ -253,7 +278,9 @@ function Himmel({
 
 /* ---------------- 2. Berge ---------------- */
 
-/** Bergkette aus einzelnen runden Gipfeln; die rechte Flanke liegt in der Sonne (oben rechts). */
+/** Bergkette mit echtem Grat: Gipfel verschieden hoch, Sättel und Einkerbungen, Schultern und
+ *  Nebengipfel, ungleiche Flanken. Licht von oben rechts: die nach rechts abfallenden Flächen liegen
+ *  in der Sonne, die linken im Schatten; schmale Rinnen gliedern die Hänge. */
 function Kette({
   von,
   bis,
@@ -275,72 +302,148 @@ function Kette({
   hell: string
   dunkel: string
 }) {
-  const gipfel = []
-  for (let i = Math.floor(von / abstand) - 1; i * abstand < bis + abstand; i++) {
-    const z = zufall(i * 3.7 + saat)
-    const h = hoehe * (0.55 + z * 0.45)
-    gipfel.push({
-      x: i * abstand + zufall(i + saat * 2) * abstand * 0.6,
-      h,
-      b: h * (1.7 + zufall(i * 1.3 + saat) * 0.8),
-    })
+  type Pkt = { x: number; y: number; gipfel?: boolean; tal?: boolean }
+  const r = (k: number) => zufall(k * 1.731 + saat * 9.13)
+  const erster = Math.floor(von / abstand) - 1
+  const letzter = Math.ceil(bis / abstand) + 1
+  const sattel = (i: number) => basis - hoehe * (0.18 + r(i * 11 + 1) * 0.3)
+  const pkte: Pkt[] = []
+  for (let i = erster; i <= letzter; i++) {
+    const x0 = i * abstand + (r(i * 11 + 9) - 0.5) * abstand * 0.2
+    const x1 = (i + 1) * abstand + (r(i * 11 + 20) - 0.5) * abstand * 0.2
+    const s0 = sattel(i)
+    const s1 = sattel(i + 1)
+    const gx = x0 + (x1 - x0) * (0.28 + r(i * 11 + 2) * 0.44)
+    const gy = basis - hoehe * (0.5 + r(i * 11 + 3) * 0.5)
+    pkte.push({ x: x0, y: s0, tal: true })
+    // linke Flanke mit Schulter (mal gewölbt, mal eingezogen)
+    const lk = r(i * 11 + 4)
+    pkte.push({ x: x0 + (gx - x0) * (0.4 + lk * 0.25), y: s0 + (gy - s0) * (0.3 + lk * 0.45) })
+    if (r(i * 11 + 5) < 0.4) {
+      // Nebengipfel links mit Einkerbung davor
+      pkte.push({ x: x0 + (gx - x0) * 0.72, y: s0 + (gy - s0) * 0.78, gipfel: true })
+      pkte.push({ x: x0 + (gx - x0) * 0.82, y: s0 + (gy - s0) * 0.7, tal: true })
+    }
+    pkte.push({ x: gx, y: gy, gipfel: true })
+    if (r(i * 11 + 6) < 0.5) {
+      // Nebengipfel rechts: Kerbe, kleiner Gipfel, dann hinunter zum Sattel
+      pkte.push({ x: gx + (x1 - gx) * 0.22, y: gy + (s1 - gy) * 0.38, tal: true })
+      pkte.push({ x: gx + (x1 - gx) * 0.38, y: gy + (s1 - gy) * 0.26, gipfel: true })
+      pkte.push({ x: gx + (x1 - gx) * 0.68, y: gy + (s1 - gy) * 0.75 })
+    } else {
+      const rk = r(i * 11 + 7)
+      pkte.push({ x: gx + (x1 - gx) * (0.3 + rk * 0.3), y: gy + (s1 - gy) * (0.35 + rk * 0.4) })
+    }
   }
+  // Umriss: Gipfel spitz (gerade Linie hin), Sättel und Schultern weich gerundet
+  const mitte = (a: Pkt, b: Pkt) => `${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`
+  let grat = `M${pkte[0].x.toFixed(1)} ${pkte[0].y.toFixed(1)}`
+  for (let i = 1; i < pkte.length; i++) {
+    const q = pkte[i]
+    if (q.gipfel || i === pkte.length - 1) grat += `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`
+    else grat += `Q${q.x.toFixed(1)} ${q.y.toFixed(1)} ${mitte(q, pkte[i + 1])}`
+  }
+  const ende = pkte[pkte.length - 1].x
+  const umriss = `${grat}L${ende} ${basis + 30}L${pkte[0].x} ${basis + 30}z`
+  const clip = `berg-${saat}`
+  // Sonnenseiten: vom Gipfel den Grat entlang bis zur nächsten Senke, dann über eine Rippe zurück hinauf
+  const flaechen: ReactNode[] = []
+  const rinnen: ReactNode[] = []
+  pkte.forEach((g, i) => {
+    if (!g.gipfel) return
+    let j = i + 1
+    while (j < pkte.length - 1 && !pkte[j].tal) j++
+    const tal = pkte[j]
+    const fuss = g.x + (tal.x - g.x) * (0.12 + r(i * 3 + 1) * 0.18)
+    const tiefe = basis + 4
+    const knick1 = { x: g.x + (fuss - g.x) * 0.35 + 3, y: g.y + (tiefe - g.y) * 0.3 }
+    const knick2 = { x: g.x + (fuss - g.x) * 0.7 - 2, y: g.y + (tiefe - g.y) * 0.65 }
+    let d = `M${g.x} ${g.y - 4}`
+    for (let k = i + 1; k <= j; k++) d += `L${pkte[k].x.toFixed(1)} ${(pkte[k].y - 4).toFixed(1)}`
+    d += `L${(tal.x + 6).toFixed(1)} ${tiefe}L${fuss.toFixed(1)} ${tiefe}`
+    d += `L${knick2.x.toFixed(1)} ${knick2.y.toFixed(1)}L${knick1.x.toFixed(1)} ${knick1.y.toFixed(1)}z`
+    flaechen.push(<path key={`h${i}`} d={d} fill={hell} />)
+    // Rinne in der Sonnenseite: schmaler Keil vom Grat schräg hinunter
+    if (j - i >= 1 && r(i * 3 + 2) < 0.75) {
+      const a = pkte[Math.min(j, i + 1)]
+      const sx = g.x + (a.x - g.x) * 0.55
+      const sy = g.y + (a.y - g.y) * 0.55
+      const l = (tiefe - sy) * (0.35 + r(i * 3 + 3) * 0.25)
+      rinnen.push(
+        <path
+          key={`r${i}`}
+          d={`M${sx.toFixed(1)} ${(sy + 2).toFixed(1)}q${-2} ${l * 0.5} ${-6} ${l}l3.4 0q1 ${-l * 0.5} ${-0.4 + 2.4} ${-l + 2}z`}
+          fill={farbe}
+          opacity="0.7"
+        />,
+      )
+    }
+    // Rinne in der Schattenseite links vom Gipfel
+    if (r(i * 3 + 4) < 0.7) {
+      const sx = g.x - (g.x - pkte[Math.max(0, i - 1)].x) * 0.5
+      const sy = g.y + (pkte[Math.max(0, i - 1)].y - g.y) * 0.5
+      const l = (tiefe - sy) * (0.5 + r(i * 3 + 5) * 0.35)
+      rinnen.push(
+        <path
+          key={`s${i}`}
+          d={`M${sx.toFixed(1)} ${(sy + 1).toFixed(1)}q-1.6 ${l * 0.45} ${-5} ${l}l4.6 0q-0.4 ${-l * 0.5} ${2.4} ${-l + 1}z`}
+          fill={dunkel}
+        />,
+      )
+    }
+  })
   return (
     <g>
-      {gipfel.map((g, i) => {
-        const l = g.x - g.b / 2
-        const r = g.x + g.b / 2
-        const top = basis - g.h
-        return (
-          <g key={i}>
-            <path
-              d={`M${l} ${basis + 2}C${l + g.b * 0.25} ${basis - g.h * 0.55} ${g.x - g.b * 0.14} ${top} ${g.x} ${top}C${g.x + g.b * 0.16} ${top} ${r - g.b * 0.25} ${basis - g.h * 0.5} ${r} ${basis + 2}z`}
-              fill={farbe}
-            />
-            {/* helle Flanke rechts, Schattenrinne links: gespiegelt um die Gipfelmitte */}
-            <g transform={`translate(${2 * g.x} 0) scale(-1 1)`}>
-              <path
-                d={`M${g.x - 2} ${top + 1}C${g.x - g.b * 0.12} ${top + 2} ${l + g.b * 0.2} ${basis - g.h * 0.45} ${l + g.b * 0.12} ${basis - g.h * 0.12}C${l + g.b * 0.28} ${basis - g.h * 0.3} ${g.x - g.b * 0.12} ${basis - g.h * 0.45} ${g.x - g.b * 0.02} ${basis - g.h * 0.62}z`}
-                fill={hell}
-              />
-              {/* Schattenrinne rechts */}
-              <path
-                d={`M${g.x + g.b * 0.06} ${top + g.h * 0.12}C${g.x + g.b * 0.14} ${basis - g.h * 0.55} ${g.x + g.b * 0.1} ${basis - g.h * 0.3} ${g.x + g.b * 0.2} ${basis}H${g.x + g.b * 0.3}C${g.x + g.b * 0.22} ${basis - g.h * 0.4} ${g.x + g.b * 0.2} ${basis - g.h * 0.6} ${g.x + g.b * 0.06} ${top + g.h * 0.12}z`}
-                fill={dunkel}
-              />
-            </g>
-          </g>
-        )
-      })}
+      <clipPath id={clip}>
+        <path d={umriss} />
+      </clipPath>
+      <path d={umriss} fill={farbe} />
+      <g clipPath={`url(#${clip})`}>
+        {flaechen}
+        {rinnen}
+      </g>
     </g>
   )
 }
 
 function Berge({ welt, anmelden }: { welt: Welt; anmelden: Anmelden }) {
   const { von, bis } = bereich(welt, FAKTOR.berge)
+  const himmel = '#bfe6ee'
   return (
     <Ebene welt={welt} faktor={FAKTOR.berge} name="berge" anmelden={anmelden}>
+      {/* drei gestaffelte Ketten: hinten hoch, hell und bläulich, vorn niedriger und grüner */}
       <Kette
         von={von}
         bis={bis}
         basis={HORIZONT + 4}
-        hoehe={120}
-        abstand={170}
-        saat={1}
-        farbe="#b2e4e2"
-        hell="#c9eeea"
-        dunkel="#9fd8da"
+        hoehe={138}
+        abstand={260}
+        saat={3}
+        farbe={mische('#aedbe0', himmel, 0.35)}
+        hell={mische('#c2e8e8', himmel, 0.3)}
+        dunkel={mische('#9acfd8', himmel, 0.3)}
       />
       <Kette
         von={von}
         bis={bis}
         basis={HORIZONT + 4}
-        hoehe={78}
-        abstand={120}
+        hoehe={104}
+        abstand={200}
+        saat={1}
+        farbe="#9fd6d3"
+        hell="#b6e4dd"
+        dunkel="#8bc8c8"
+      />
+      <Kette
+        von={von}
+        bis={bis}
+        basis={HORIZONT + 4}
+        hoehe={66}
+        abstand={150}
         saat={7}
-        farbe="#9ad9c8"
-        hell="#b4e5d6"
-        dunkel="#86ccbf"
+        farbe="#90d0bd"
+        hell="#a8dfcc"
+        dunkel="#7fc3b1"
       />
       {/* Dunst am Fuß der Berge */}
       <rect x={von} y={HORIZONT - 22} width={bis - von} height="30" fill="#e0f4ec" opacity="0.7" />
@@ -780,12 +883,14 @@ function Strasse({
   halte,
   anmelden,
   jeepRef,
+  rauchRef,
   onHalt,
 }: {
   welt: Welt
   halte: HaltInfo[]
   anmelden: Anmelden
   jeepRef: React.RefObject<SVGGElement | null>
+  rauchRef: React.RefObject<SVGGElement | null>
   onHalt?: (i: number) => void
 }) {
   const { von, bis } = bereich(welt, FAKTOR.strasse)
@@ -903,6 +1008,10 @@ function Strasse({
       {striche.map((x) => (
         <rect key={x} x={x} y={(FAHRBAHN + MAUER) / 2 - 1} width="15" height="2.6" rx="1.3" fill="#f6f1e6" />
       ))}
+      {/* Ufermauer zum Strand */}
+      <rect x={von} y={MAUER} width={bis - von} height="9" fill="#ddd0b3" />
+      <rect x={von} y={MAUER} width={bis - von} height="2" fill="#ece3cf" />
+      <rect x={von} y={MAUER + 6} width={bis - von} height="3" fill="#b8a685" />
       {/* Abnutzung an alten Orten: Risse, Flicken, Schlaglöcher, Pfützen, Kanaldeckel */}
       {halte.map((h, i) => {
         if (!h.szene.patina) return null
@@ -925,10 +1034,6 @@ function Strasse({
           />
         )
       })}
-      {/* Ufermauer zum Strand */}
-      <rect x={von} y={MAUER} width={bis - von} height="9" fill="#ddd0b3" />
-      <rect x={von} y={MAUER} width={bis - von} height="2" fill="#ece3cf" />
-      <rect x={von} y={MAUER + 6} width={bis - von} height="3" fill="#b8a685" />
 
       {/* Strommasten mit durchhängenden Leitungen */}
       {masten.map((x) => (
@@ -998,6 +1103,7 @@ function Strasse({
           </g>
         </g>
       ))}
+      <AbgasWolken ref={rauchRef} />
       <g ref={jeepRef} className="jeep">
         {weich(<JeepneySeite route={(halte[0]?.linie ?? '').toUpperCase()} />)}
       </g>
@@ -1362,8 +1468,40 @@ const WIMPEL = [F.gelb, F.dach, F.teal, '#f6f1e4', F.blau, F.rose]
 
 // Weiches Anfahren und Bremsen: Tempo und Beschleunigung starten und enden bei null, ohne Sprung
 const sanft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
-const sanftTempo = (t: number) => 30 * t * t * (1 - t) * (1 - t) // höchstens 1,875
-const sanftBeschl = (t: number) => 60 * t * (1 - t) * (1 - 2 * t) // höchstens ±5,77
+
+// Fahrt des Jeepneys: gemächlich anfahren (erstes Drittel), gleichmäßig rollen, lange ausbremsen.
+const ANFAHREN = 0.34
+const BREMSEN = 0.36
+const FAHRPROFIL_FLAECHE = ANFAHREN / 2 + (1 - ANFAHREN - BREMSEN) + BREMSEN / 2
+/** Weg (0–1), Tempo (0–1) und Beschleunigung (−1 bis 1) zum Zeitanteil p. */
+function fahrprofil(p: number): [number, number, number] {
+  const a = ANFAHREN
+  const b = BREMSEN
+  let weg: number
+  let tempo: number
+  let beschl: number
+  if (p < a) {
+    weg = p / 2 - (a / (2 * Math.PI)) * Math.sin((Math.PI * p) / a)
+    tempo = 0.5 - 0.5 * Math.cos((Math.PI * p) / a)
+    beschl = Math.sin((Math.PI * p) / a)
+  } else if (p < 1 - b) {
+    weg = a / 2 + (p - a)
+    tempo = 1
+    beschl = 0
+  } else {
+    const q = p - (1 - b)
+    weg = a / 2 + (1 - a - b) + q / 2 + (b / (2 * Math.PI)) * Math.sin((Math.PI * q) / b)
+    tempo = 0.5 + 0.5 * Math.cos((Math.PI * q) / b)
+    beschl = -Math.sin((Math.PI * q) / b) * (a / b)
+  }
+  return [Math.min(1, weg / FAHRPROFIL_FLAECHE), tempo, beschl]
+}
+
+// Lage von Auspuff und Rädern in Jeepney-Einheiten (siehe JeepneySeite)
+const AUSPUFF_X = -104
+const AUSPUFF_Y = -14
+const RAD_VORN = 58
+const RAD_HINTEN = -54
 const stufe = (a: number, b: number, x: number) => {
   const u = Math.min(1, Math.max(0, (x - a) / (b - a)))
   return u * u * (3 - 2 * u)
@@ -1417,12 +1555,18 @@ export function Szene({
       abstand,
       links: -breite / 2 - 40,
       rechts: (halte.length - 1) * abstand + breite / 2 + 40,
+      randOben: RAND_OBEN_PX / s,
+      randSeite: RAND_SEITE_PX / s,
     }
   }
 
   // Kamera und Jeepney werden direkt am SVG gesetzt (kein Neuzeichnen pro Bild)
   const ebenen = useRef(new Map<SVGSVGElement, number>())
   const jeepRef = useRef<SVGGElement>(null)
+  const rauchRef = useRef<SVGGElement>(null)
+  const abgas = useRef<Abgas | null>(null)
+  if (!abgas.current) abgas.current = new Abgas(() => rauchRef.current)
+  useEffect(() => () => abgas.current?.stopp(), [])
   const abendRef = useRef<SVGRectElement>(null)
   const zustand = useRef({
     kamera: 0,
@@ -1446,7 +1590,7 @@ export function Szene({
       }
       el.setAttribute(
         'viewBox',
-        `${kamera * f - welt.breite / 2} ${welt.oben} ${welt.breite} ${welt.unten - welt.oben}`,
+        `${kamera * f - welt.breite / 2 - welt.randSeite} ${welt.oben - welt.randOben} ${welt.breite + 2 * welt.randSeite} ${welt.unten - welt.oben + welt.randOben}`,
       )
     }
     // Abendhimmel: weich ein- und ausblenden, je näher die Kamera einem Abendhalt ist
@@ -1529,33 +1673,88 @@ export function Szene({
     }
     const k0 = xHalt(w, vonHalt)
     const k1 = xHalt(w, position)
-    const anlassen = 450 // Motor springt an, bevor er losrollt
-    const dauer = 2600 + Math.abs(k1 - k0) * 1.2
-    const ausrollen = 320 // nach der Ankunft schwingt die Karosserie sanft aus
+    const strecke = k1 - k0
+    const anlassen = 550 // Motor springt an, bevor er losrollt
+    const dauer = 2900 + Math.abs(strecke) * 0.7 // gemütlich: etwa 3–3,5 Sekunden rollen
+    const ausrollen = 900 // nach der Ankunft federt die Karosserie nach
     const t0 = performance.now()
     const g = jeepRef.current
+    const rauch = abgas.current!
     g?.classList.add('faehrt')
     z.faehrt = true
     let angekommen = false
     let id = 0
-    // Tuckern: ein gleichmäßiges, kleines Auf und Ab des Aufbaus (Räder bleiben am Boden).
-    // Die Stärke ändert sich nur langsam, deshalb gibt es keine Sprünge.
-    const tuckern = (t: number, staerke: number) => -staerke * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 170))
+    let zuletzt = 0
+    let ausstoss = 0
+    let vornAlt = NaN
+    let hintenAlt = NaN
+    const stoesse: { t: number; vorn: boolean }[] = []
+    // Unebenheiten in festen Abständen auf der Straße (Weltkoordinaten)
+    const BUCKEL = 150
+    const buckel = (x: number) => Math.floor((x - 37) / BUCKEL)
+    // Antwort der Federung auf einen Stoß: kurzer Ausschlag, schnell abklingend
+    const stoss = (tau: number) => (tau < 0 ? 0 : Math.exp(-tau / 110) * Math.sin((Math.PI * tau) / 130))
+    const ausstossen = (jeep: number, huepf: number, tempo: number, dichte: number) =>
+      rauch.ausstossen(
+        jeep + AUSPUFF_X * JEEP_GROESSE,
+        JEEP_Y + (AUSPUFF_Y + huepf) * JEEP_GROESSE,
+        tempo,
+        dichte,
+      )
     const schritt = (jetzt: number) => {
       const t = jetzt - t0
+      const dt = zuletzt ? Math.min(0.05, (t - zuletzt) / 1000) : 0
+      zuletzt = t
       const ende = anlassen + dauer
       const p = Math.min(1, Math.max(0, (t - anlassen) / dauer))
-      const pJeep = Math.min(1, p * 1.07)
-      const jeep = k0 + JEEP_DX + (k1 - k0) * sanft(pJeep)
-      const kamera = k0 + (k1 - k0) * sanft(Math.max(0, (p - 0.06) / 0.94))
-      const tempo = pJeep < 1 ? sanftTempo(pJeep) / 1.875 : 0
-      // Motor läuft: leicht beim Anlassen, etwas mehr im Rollen, klingt nach der Ankunft aus
-      const motor = stufe(0, 120, t) * (1 - stufe(ende, ende + ausrollen, t))
-      const anspringen = Math.sin(Math.PI * Math.min(1, t / anlassen)) * 0.35
-      const staerke = motor * (0.28 + 0.22 * tempo) + anspringen
-      // Neigung folgt der Beschleunigung: beim Anfahren hebt sich die Nase, beim Bremsen taucht sie ab
-      const neigung = pJeep < 1 ? -sanftBeschl(pJeep) * 0.14 : 0
-      zeichne(kamera, jeep, neigung, tuckern(t, staerke))
+      const [weg, tempo, beschl] = fahrprofil(p)
+      const jeep = k0 + JEEP_DX + strecke * weg
+      const kamera = k0 + strecke * sanft(Math.max(0, (p - 0.05) / 0.95))
+      const weltTempo = (tempo * strecke) / (dauer / 1000) / FAHRPROFIL_FLAECHE
+      // Motor: springt rau an, läuft im Rollen gleichmäßig, wird nach der Ankunft ruhig
+      const motor = stufe(0, 120, t) * (1 - stufe(ende, ende + ausrollen * 0.6, t))
+      const anspringen = Math.sin(Math.PI * Math.min(1, t / anlassen)) * 0.55
+      // Wippen: gleichmäßiges Auf und Ab, im Rollen etwas kräftiger, dazu ein leichtes Schaukeln
+      let huepf = -(motor * (0.32 + 0.6 * tempo)) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 190))
+      huepf -= anspringen * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 110))
+      let neigung = -beschl * 0.9 + Math.sin((2 * Math.PI * t) / 380) * 0.22 * tempo
+      // Ruck beim Losfahren: die Nase hebt sich kurz, der Aufbau zuckt nach oben
+      neigung -= 1.3 * stoss(t - anlassen)
+      huepf -= 0.9 * stoss(t - anlassen)
+      // Nachfedern beim Anhalten: erst nach vorn, dann sanft zurück
+      const nach = t - ende
+      if (nach > 0) neigung += 1.1 * Math.exp(-nach / 230) * Math.sin((2 * Math.PI * nach) / 420)
+      // Unebenheiten: erst das Vorderrad, dann das Hinterrad
+      const vornX = jeep + RAD_VORN * JEEP_GROESSE
+      const hintenX = jeep + RAD_HINTEN * JEEP_GROESSE
+      if (!Number.isNaN(vornAlt) && buckel(vornX) !== buckel(vornAlt)) stoesse.push({ t, vorn: true })
+      if (!Number.isNaN(hintenAlt) && buckel(hintenX) !== buckel(hintenAlt)) stoesse.push({ t, vorn: false })
+      vornAlt = vornX
+      hintenAlt = hintenX
+      for (const s of stoesse) {
+        const k = stoss(t - s.t) * (0.4 + 0.6 * tempo)
+        neigung += (s.vorn ? -0.9 : 0.9) * k
+        huepf -= 1.1 * k
+      }
+      // Abgas: Husten beim Anlassen, dicke Wolke beim Losfahren, mäßig beim Rollen, kaum beim Bremsen
+      let rate = 0
+      let dichte = 0.3
+      if (t < 160) {
+        rate = 14
+        dichte = 0.7
+      } else if (t >= anlassen - 40 && t < anlassen + 260) {
+        rate = 22
+        dichte = 1
+      } else if (p > 0 && p < 1) {
+        rate = 2.5 + 9 * Math.max(0, beschl) + 2.5 * tempo
+        dichte = 0.25 + 0.6 * Math.max(0, beschl)
+      }
+      ausstoss += rate * dt
+      while (ausstoss >= 1) {
+        ausstoss -= 1
+        ausstossen(jeep, huepf, weltTempo, dichte)
+      }
+      zeichne(kamera, jeep, neigung, huepf)
       if (t >= ende && !angekommen) {
         angekommen = true
         onAngekommen?.()
@@ -1577,7 +1776,13 @@ export function Szene({
   }, [position, mass])
 
   return (
-    <div className="szene" ref={ref}>
+    <div
+      className="szene"
+      ref={ref}
+      style={
+        { '--rand-oben': `${RAND_OBEN_PX}px`, '--rand-seite': `${RAND_SEITE_PX}px` } as React.CSSProperties
+      }
+    >
       {welt && (
         <>
           <Himmel welt={welt} anmelden={anmelden} abendRef={abendRef} />
@@ -1585,7 +1790,14 @@ export function Szene({
           <Hinterland welt={welt} anmelden={anmelden} />
           <Hinterhaeuser welt={welt} halte={halte} anmelden={anmelden} />
           <Mitte welt={welt} halte={halte} anmelden={anmelden} />
-          <Strasse welt={welt} halte={halte} anmelden={anmelden} jeepRef={jeepRef} onHalt={onHalt} />
+          <Strasse
+            welt={welt}
+            halte={halte}
+            anmelden={anmelden}
+            jeepRef={jeepRef}
+            rauchRef={rauchRef}
+            onHalt={onHalt}
+          />
           <Strand welt={welt} halte={halte} anmelden={anmelden} />
           <Vordergrund welt={welt} halte={halte} anmelden={anmelden} />
         </>

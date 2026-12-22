@@ -2,6 +2,7 @@
 // aus Erdgeschoss (Laden oder Wohnung), Obergeschossen (Fenster, Klimaanlage, Wäsche) und Dach.
 // Ursprung = Mitte des Fußpunkts, y nach oben negativ. Alle Namen auf Schildern sind erfunden.
 import { licht, mische, P, schatten } from './farben'
+import { Nische } from './wz-teile'
 import { DachSpuren, Plane, Vordach, WandSpuren, type FensterLage, type Spuren } from './abnutzung'
 import { Block, Bogen, F, Kreuz, Person, Schatten, Streifen } from './figuren'
 
@@ -873,7 +874,7 @@ export function Haus({ plan, spuren }: { plan: HausPlan; spuren?: Spuren }) {
   const fenster: FensterLage[] = []
   for (let k = 0; k < stock - 1; k++)
     for (let i = 0; i < n; i++)
-      fenster.push({ x: x + (b / n) * (i + 0.5) - 7, y: -EG - (k + 1) * OG + 6, b: 13, h: 15 })
+      fenster.push({ x: x + (b / n) * (i + 0.5) - 9, y: -EG - (k + 1) * OG + 5, b: 17, h: 18 })
   const vordach = spuren?.vordach && ['wohnen', 'sarisari', 'laden', 'garage'].includes(plan.unten)
   return (
     <g>
@@ -1069,9 +1070,11 @@ export function Kapilya({ b = 56, spuren }: { b?: number; spuren?: Spuren }) {
       <Bogen x={x + b / 2 - 4} y={-h - 27} b={8} h={10} f={F.trim} />
       <path d={`M${x + b / 2 - 2.6} ${-h - 19}a2.6 2.6 0 0 1 5.2 0v2h-5.2z`} fill={F.gelb} />
       <Kreuz x={x + b / 2} y={-h - 32} g={0.7} />
-      <Bogen x={x + b / 2 - 7} y={-26} b={14} h={26} f={F.holzS} />
-      <Bogen x={x + 7} y={-30} b={7} h={12} />
-      <Bogen x={x + b - 14} y={-30} b={7} h={12} />
+      <Nische x={x + b / 2 - 7} y={-26} b={14} h={26} wand={F.wand} innen={F.holzS} rahmen={licht(F.wand)} />
+      <Nische x={x + 7} y={-30} b={7} h={12} wand={F.wand} />
+      <Nische x={x + b - 14} y={-30} b={7} h={12} wand={F.wand} />
+      <rect x={x - 1} y={-6} width={b + 2} height="6" fill={F.stein} />
+      <rect x={x - 1} y={-7} width={b + 2} height="1" fill={licht(F.stein)} />
       <Streifen x={x} y={-h + 2} b={b} d={0.7} />
       {spuren && (
         <WandSpuren

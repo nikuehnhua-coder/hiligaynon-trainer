@@ -1,7 +1,7 @@
 // Wahrzeichen der Linie 4 (Capiz). Motive wie im alten Lernpfad (src/Landschaft.tsx).
 import { licht, mische, P, schatten } from './farben'
 import { Bangka, Block, Bogen, F, Kreuz, NipaHuette, Palme, Person, Schatten, Streifen } from './figuren'
-import { Fassade, Gesims, Wasser } from './wz-teile'
+import { Fassade, Gesims, Nische, Wasser, Ziegel } from './wz-teile'
 
 const KORALLE = mische(P.creme.grund, P.ocker.grund, 0.3)
 
@@ -10,7 +10,12 @@ function Krabbe({ x, y, g = 1 }: { x: number; y: number; g?: number }) {
   const f = P.rot.licht
   return (
     <g transform={`translate(${x} ${y}) scale(${g})`}>
-      <path d="M-8 0q-4 -2 -6 2M8 0q4 -2 6 2M-6 1l-4 4M6 1l4 4" stroke={schatten(f)} strokeWidth="1.4" fill="none" />
+      <path
+        d="M-8 0q-4 -2 -6 2M8 0q4 -2 6 2M-6 1l-4 4M6 1l4 4"
+        stroke={schatten(f)}
+        strokeWidth="1.4"
+        fill="none"
+      />
       <ellipse cx="0" cy="-1" rx="8" ry="5" fill={f} />
       <path d="M-6 -4q-6 -6 -2 -10q2 4 4 2M6 -4q6 -6 2 -10q-2 4 -4 2" fill={f} />
       <circle cx="-2.4" cy="-5" r="1" fill={F.trim} />
@@ -48,7 +53,11 @@ function Seafood() {
             {i % 2 === 0 ? (
               <>
                 {[-8, -2, 4, 10].map((dx) => (
-                  <path key={dx} d={`M${px + dx - 3} -28a3 3 0 0 1 6 0z`} fill={dx % 4 ? '#f2ead8' : '#c9d6d4'} />
+                  <path
+                    key={dx}
+                    d={`M${px + dx - 3} -28a3 3 0 0 1 6 0z`}
+                    fill={dx % 4 ? '#f2ead8' : '#c9d6d4'}
+                  />
                 ))}
               </>
             ) : (
@@ -79,17 +88,19 @@ function Panay() {
       <Schatten b={280} x={40} d={0.08} />
       <path d="M-30 -110L20 -150L100 -104z" fill={F.dachS} />
       <g transform="translate(20 0)">
-        <Fassade b={140} h={110} f={f} giebel="dreieck" stufen={1} />
+        <Fassade b={140} h={110} f={f} giebel="dreieck" stufen={1} saat={7} />
       </g>
       {/* Glockenturm */}
       <g transform="translate(140 0)">
         <Block x={-30} y={-120} b={60} h={120} t={7} f={f} />
+        <Ziegel x={-30} y={-120} b={60} h={120} f={f} saat={41} art="stein" dichte={0.7} />
         <Gesims x={-33} y={-122} b={66} f={f} d={4} />
-        <Bogen x={-10} y={-100} b={20} h={36} />
+        <Nische x={-10} y={-100} b={20} h={36} wand={f} />
         <Block x={-26} y={-196} b={52} h={72} t={6} f={f} />
+        <Ziegel x={-26} y={-196} b={52} h={72} f={f} saat={43} art="stein" dichte={0.6} sockel={0} />
         <Gesims x={-29} y={-198} b={58} f={f} d={4} />
         {/* großer Bogen mit Glocke */}
-        <Bogen x={-18} y={-188} b={36} h={60} f={F.trim} />
+        <Nische x={-18} y={-188} b={36} h={60} wand={f} innen={F.trim} />
         <path d="M-14 -138q0 -34 14 -38q14 4 14 38z" fill={P.ocker.grund} />
         <path d="M2 -176q12 4 12 38h-6q0 -30 -6 -38z" fill={licht(P.ocker.grund)} />
         <rect x="-16" y="-140" width="32" height="4" rx="2" fill={schatten(P.ocker.grund)} />
@@ -116,7 +127,11 @@ function Parol({ x, y, r, f }: { x: number; y: number; r: number; f: string }) {
     <g>
       <polygon points={pkt} fill="#f7efd8" stroke={f} strokeWidth="2" />
       <circle cx={x} cy={y} r={r * 0.3} fill={f} opacity="0.5" />
-      <path d={`M${x - r * 0.4} ${y + r * 0.6}l-2 ${r * 0.6}M${x + r * 0.4} ${y + r * 0.6}l2 ${r * 0.6}`} stroke={f} strokeWidth="1.4" />
+      <path
+        d={`M${x - r * 0.4} ${y + r * 0.6}l-2 ${r * 0.6}M${x + r * 0.4} ${y + r * 0.6}l2 ${r * 0.6}`}
+        stroke={f}
+        strokeWidth="1.4"
+      />
     </g>
   )
 }
@@ -135,7 +150,14 @@ function CapizWerkstatt() {
             <rect x={fx} y="-82" width="34" height="40" fill={F.holzS} />
             {[0, 1, 2, 3].map((r) =>
               [0, 1, 2, 3].map((c) => (
-                <rect key={`${r}${c}`} x={fx + 2 + c * 8} y={-80 + r * 9.6} width="6.4" height="8" fill={(r + c) % 3 ? '#f7efd8' : '#efe3c4'} />
+                <rect
+                  key={`${r}${c}`}
+                  x={fx + 2 + c * 8}
+                  y={-80 + r * 9.6}
+                  width="6.4"
+                  height="8"
+                  fill={(r + c) % 3 ? '#f7efd8' : '#efe3c4'}
+                />
               )),
             )}
           </g>
@@ -149,7 +171,15 @@ function CapizWerkstatt() {
           <g key={mx}>
             <rect x={mx - 22} y="-4" width="44" height="4" fill={P.ocker.licht} />
             {Array.from({ length: 6 }, (_, i) => (
-              <circle key={i} cx={mx - 18 + i * 7.2} cy="-5" r="3" fill="#f7efd8" stroke="#e2d4b0" strokeWidth="0.8" />
+              <circle
+                key={i}
+                cx={mx - 18 + i * 7.2}
+                cy="-5"
+                r="3"
+                fill="#f7efd8"
+                stroke="#e2d4b0"
+                strokeWidth="0.8"
+              />
             ))}
           </g>
         ))}
@@ -204,11 +234,23 @@ function Wasserfall() {
       <path d="M120 -170q40 30 50 80V0h-30V-90q-6 -46 -20 -80z" fill={licht(fels)} />
       <path d="M-60 0V-120q8 -24 22 -40v160z" fill={schatten(fels)} />
       {[-30, 20, 90].map((px, i) => (
-        <path key={px} d={`M${px} ${-100 + i * 20}l18 -10 14 8`} stroke={schatten(fels)} strokeWidth="2" fill="none" />
+        <path
+          key={px}
+          d={`M${px} ${-100 + i * 20}l18 -10 14 8`}
+          stroke={schatten(fels)}
+          strokeWidth="2"
+          fill="none"
+        />
       ))}
       {/* Grün oben */}
       {[-50, -20, 10, 50, 90, 130, 160].map((px, i) => (
-        <circle key={px} cx={px} cy={-166 - (i % 2) * 8 + Math.abs(px - 50) * 0.18} r={14 + (i % 3) * 4} fill={i % 2 ? P.gruen.grund : P.gruen.licht} />
+        <circle
+          key={px}
+          cx={px}
+          cy={-166 - (i % 2) * 8 + Math.abs(px - 50) * 0.18}
+          r={14 + (i % 3) * 4}
+          fill={i % 2 ? P.gruen.grund : P.gruen.licht}
+        />
       ))}
       {/* Wasserfall */}
       <path d="M40 -178h40v150h-40z" fill="#bfe6e6" />
@@ -225,7 +267,14 @@ function Wasserfall() {
       {[-40, 150].map((px) => (
         <g key={px}>
           {[-30, 0, 30].map((w) => (
-            <path key={w} d="M0 0q-4 -16 2 -26" stroke={P.gruen.grund} strokeWidth="4" fill="none" transform={`translate(${px} 0) rotate(${w})`} />
+            <path
+              key={w}
+              d="M0 0q-4 -16 2 -26"
+              stroke={P.gruen.grund}
+              strokeWidth="4"
+              fill="none"
+              transform={`translate(${px} 0) rotate(${w})`}
+            />
           ))}
         </g>
       ))}
@@ -287,7 +336,13 @@ function Huegelland() {
       <path d="M-70 0q30 -60 70 -84q-30 40 -40 84z" fill={P.gruen.grund} />
       {/* Terrassen */}
       {[0, 1, 2].map((i) => (
-        <path key={i} d={`M${-40 + i * 20} ${-20 - i * 24}q60 -10 ${160 - i * 30} 0`} stroke={P.gruen.grund} strokeWidth="2" fill="none" />
+        <path
+          key={i}
+          d={`M${-40 + i * 20} ${-20 - i * 24}q60 -10 ${160 - i * 30} 0`}
+          stroke={P.gruen.grund}
+          strokeWidth="2"
+          fill="none"
+        />
       ))}
       {/* Aussichtshütte oben */}
       <g transform="translate(60 -112)">
@@ -298,7 +353,13 @@ function Huegelland() {
         <NipaHuette b={50} />
       </g>
       {/* Weg */}
-      <path d="M0 -4q30 -20 40 -50q10 -30 26 -58" stroke="#e6d4a8" strokeWidth="3" fill="none" strokeDasharray="6 4" />
+      <path
+        d="M0 -4q30 -20 40 -50q10 -30 26 -58"
+        stroke="#e6d4a8"
+        strokeWidth="3"
+        fill="none"
+        strokeDasharray="6 4"
+      />
       <g transform="translate(-30 -30)">
         <Palme h={80} neig={-6} />
       </g>

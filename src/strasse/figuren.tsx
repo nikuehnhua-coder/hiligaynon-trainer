@@ -553,14 +553,17 @@ export function JeepneySeite({ route }: { route: string }) {
   return (
     <g>
       <ellipse cx="2" cy="1" rx="96" ry="4" fill="#0b3d40" opacity="0.16" />
-      {/* Auspuffwölkchen (nur während der Fahrt sichtbar) */}
-      <g className="jeep-rauch" transform={`translate(${L - 6} -14)`}>
-        {[0, 1, 2].map((i) => (
-          <circle key={i} className={`wolke-${i}`} r="4" fill="#e9e4da" />
-        ))}
+      {/* Leerlauf: ab und zu ein kleines Wölkchen am Auspuff (die Fahrt-Wolken zeichnet abgas.tsx) */}
+      <g className="jeep-leerlauf" transform={`translate(${L - 13} -14)`}>
+        <circle r="2.2" fill="#ece7dd" opacity="0.9" />
+        <circle cx="-1.8" cy="0.6" r="1.6" fill="#ece7dd" opacity="0.9" />
       </g>
       <g className="jeep-koerper">
-        <rect x={L - 9} y="-17" width="8" height="3" rx="1.4" fill={F.chromS} />
+        {/* Auspuff: Rohr unter dem Heck, verrußtes Ende */}
+        <rect x={L - 12} y="-16" width="20" height="3.6" rx="1.6" fill={F.chromS} />
+        <rect x={L - 12} y="-16" width="20" height="1.1" rx="0.55" fill={F.chrom} />
+        <rect x={L - 12} y="-16" width="5" height="3.6" rx="1.4" fill="#3b3936" />
+        <ellipse cx={L - 12} cy="-14.2" rx="1.1" ry="1.8" fill="#1f2422" />
 
         {/* Gepäck auf dem Dach (hinter dem Gitter) */}
         <rect x={L + 12} y={dachU - 20} width="26" height="13" rx="5" fill={F.sand} />
@@ -695,7 +698,26 @@ export function JeepneySeite({ route }: { route: string }) {
           <circle cx={cx} cy={-rad} r={rad} fill={F.reifen} />
           <circle cx={cx} cy={-rad} r={rad - 2.2} fill="#323d3c" />
           <g className="jeep-rad" data-cx={cx} data-cy={-rad}>
+            {/* Profil am Reifen und Speichen, damit man das Drehen sieht */}
+            {Array.from({ length: 10 }, (_, k) => (
+              <path
+                key={k}
+                d={`M${cx} ${-rad - rad + 0.4}v2`}
+                stroke="#323d3c"
+                strokeWidth="1.6"
+                transform={`rotate(${k * 36} ${cx} ${-rad})`}
+              />
+            ))}
             <circle cx={cx} cy={-rad} r={rad * 0.56} fill={F.chrom} />
+            {[0, 72, 144, 216, 288].map((w) => (
+              <path
+                key={`s${w}`}
+                d={`M${cx} ${-rad}l${Math.cos((w * Math.PI) / 180) * rad * 0.52} ${Math.sin((w * Math.PI) / 180) * rad * 0.52}`}
+                stroke={F.chromS}
+                strokeWidth="1.1"
+                transform={`rotate(36 ${cx} ${-rad})`}
+              />
+            ))}
             {[0, 72, 144, 216, 288].map((w) => (
               <circle
                 key={w}
@@ -706,14 +728,15 @@ export function JeepneySeite({ route }: { route: string }) {
               />
             ))}
             <circle cx={cx} cy={-rad} r={rad * 0.18} fill={F.chromS} />
-            <path
-              d={`M${cx - rad * 0.4} ${-rad - rad * 0.18}a${rad * 0.45} ${rad * 0.45} 0 0 1 ${rad * 0.38} -${rad * 0.26}`}
-              stroke={F.chromL}
-              strokeWidth="1.3"
-              fill="none"
-              strokeLinecap="round"
-            />
           </g>
+          {/* Glanzlicht bleibt stehen, während sich die Felge dreht */}
+          <path
+            d={`M${cx - rad * 0.4} ${-rad - rad * 0.18}a${rad * 0.45} ${rad * 0.45} 0 0 1 ${rad * 0.38} -${rad * 0.26}`}
+            stroke={F.chromL}
+            strokeWidth="1.3"
+            fill="none"
+            strokeLinecap="round"
+          />
         </g>
       ))}
     </g>
@@ -908,17 +931,51 @@ export function BahayNaBato({
     <g>
       <Schatten b={b * 1.1} d={0.08} />
       <Block x={x} y={-unten} b={b} h={unten} t={7} f={F.stein} />
-      {[0.2, 0.5, 0.8].map((k) => (
-        <Bogen
-          key={k}
-          x={x + b * k - 5}
-          y={-unten + 6}
-          b={10}
-          h={unten - 6}
-          f={k === 0.5 ? F.holzS : '#5c4a3a'}
+      {/* Erdgeschoss aus Haustein: angedeutete Quader an den Kanten, Bögen als Nischen */}
+      {Array.from({ length: Math.floor(unten / 6) }, (_, r) => (
+        <g key={r}>
+          <rect
+            x={x}
+            y={-6 - r * 6 + 0.3}
+            width={r % 2 ? 7 : 11}
+            height="5.2"
+            fill={licht(F.stein)}
+            opacity="0.8"
+          />
+          <rect
+            x={x + b - (r % 2 ? 9 : 13)}
+            y={-6 - r * 6 + 0.3}
+            width={r % 2 ? 9 : 13}
+            height="5.2"
+            fill={schatten(F.stein)}
+            opacity="0.5"
+          />
+        </g>
+      ))}
+      {[0.2, 0.5, 0.8].map((k) => {
+        const bx = x + b * k - 5
+        const by = -unten + 6
+        const innen = k === 0.5 ? F.holzS : '#5c4a3a'
+        return (
+          <g key={k}>
+            <Bogen x={bx} y={by} b={10} h={unten - 6} f={tief(F.stein)} />
+            <Bogen x={bx + 1.6} y={by + 1.4} b={7.6} h={unten - 7.4} f={innen} />
+            <rect x={bx} y={by + 5} width="1.6" height={unten - 11} fill={licht(F.stein)} />
+          </g>
+        )
+      })}
+      <Block x={x - 4} y={-unten - oben} b={b + 8} h={oben} t={7} f={holz} />
+      {Array.from({ length: Math.floor(oben / 5) }, (_, i) => (
+        <rect
+          key={i}
+          x={x - 4}
+          y={-unten - oben + 4 + i * 5}
+          width={b + 8}
+          height="0.7"
+          fill={schatten(holz)}
+          opacity="0.4"
         />
       ))}
-      <Block x={x - 4} y={-unten - oben} b={b + 8} h={oben} t={7} f={holz} />
       <rect x={x - 4} y={-unten - 3} width={b + 8} height="3" fill={F.holzS} />
       {Array.from({ length: fenster }, (_, i) => (
         <g key={i}>

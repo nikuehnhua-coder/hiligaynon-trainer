@@ -117,7 +117,14 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Abnutzung** (`abnutzung.tsx`): Stärke pro Ort `patina` (0–1) in `orte.json`, sonst `PATINA_STANDARD`
   (`szenen.ts`, derzeit 0). Spuren je Gebäude fest nach Zufallswert, etwa jedes vierte bleibt gepflegt;
   Mall bleibt sauber. Wahrzeichen nur Patina (gepflegt, aber alt): Bereich `patina` oder eigenes Bild `alt`
-  im Register. Derzeit an Jaro, Arevalo, Mambusao.
+  im Register. Derzeit an Jaro, Arevalo, Mambusao. Risse deutlich sichtbar (dunkle Fuge, feine helle Kante),
+  Laufspuren und Risse **nie über Fenster, Glas, Türen, Schilder** (Hindernisse bzw. Farbfilter-Maske).
+- **Vertiefter Stil** für Stein-, Ziegel- und Altbauten: Öffnungen als Nischen mit Schattenseite, Pilaster und
+  Gesimse mit Licht-/Schattenkante, Material angedeutet, aber ruhig (Teile in `wz-teile.tsx`).
+- **Fahrt** ca. 3–4 s, gemütlich und theatralisch (Wippen, Ruckler, Nachfedern); Auspuff sichtbar, Rauch aus
+  `abgas.tsx` (dicht beim Anfahren, wenig beim Rollen, im Stand nur selten ein Wölkchen).
+- Berge: gestaffelte Ketten mit echten Graten, hintere heller und blauer. Szene reicht über den Bildrand
+  (Gummiband), `RAND_OBEN_PX`/`RAND_SEITE_PX` in `Szene.tsx`.
 - Wahrzeichen: alle Orte der Linien 1–4 haben eins (2026-12-21). Register in `wahrzeichen.tsx`, Bilder in
   `wz-linie1.tsx` … `wz-linie4.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Wasser, Container) in `wz-teile.tsx`.
   Motive nach den alten Wahrzeichen im Lernpfad (`src/Landschaft.tsx`). Hohe Teile rechts von x ≈ -100, damit

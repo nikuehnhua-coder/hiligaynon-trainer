@@ -2,12 +2,14 @@
 // Neue Orte kommen hier als weiterer Eintrag dazu; die Szene muss dafür nicht umgebaut werden.
 import type { ReactNode } from 'react'
 import { Bambus, Schule } from './gebaeude'
-import { Block, Bogen, Carabao, F, Kreuz, NipaHuette, Person, Schatten, Streifen } from './figuren'
+import { Block, Carabao, F, Kreuz, NipaHuette, Person, Schatten, Streifen } from './figuren'
 import { WAHRZEICHEN_LINIE1 } from './wz-linie1'
 import { WAHRZEICHEN_LINIE2 } from './wz-linie2'
 import { WAHRZEICHEN_LINIE3 } from './wz-linie3'
 import { WAHRZEICHEN_LINIE4 } from './wz-linie4'
 import type { PatinaBereich } from './abnutzung'
+import { Nische, Pilaster, SpitzNische, Ziegel } from './wz-teile'
+import { licht, tief } from './farben'
 
 export interface WahrzeichenBild {
   name: string
@@ -35,24 +37,26 @@ function JaroKathedrale() {
     const teil = (
       <g key={i}>
         <Block x={tx - g.b / 2} y={oben} b={g.b} h={g.h} t={5} f={F.ziegel} />
-        {/* Gesims */}
-        <rect x={tx - g.b / 2 - 3} y={oben - 3} width={g.b + 6} height="4" fill={F.ziegelD} />
-        {/* Ziegelfugen */}
-        {[0.3, 0.62].map((k) => (
-          <path
-            key={k}
-            d={`M${tx - g.b / 2 + 2} ${oben + g.h * k}h${g.b * 0.22}M${tx + g.b / 2 - 2 - g.b * 0.22} ${oben + g.h * k + 5}h${g.b * 0.22}`}
-            stroke={F.ziegelS}
-            strokeWidth="1"
-            strokeLinecap="round"
-          />
-        ))}
-        <Bogen
+        <Ziegel
+          x={tx - g.b / 2}
+          y={oben}
+          b={g.b}
+          h={g.h}
+          f={F.ziegel}
+          saat={31 + i * 7}
+          dichte={0.7}
+          sockel={i === 0 ? 3 : 0}
+        />
+        {/* Gesims: Licht oben, Schattenfuge darunter */}
+        <rect x={tx - g.b / 2 - 3} y={oben - 3} width={g.b + 6} height="3" fill={licht(F.ziegel)} />
+        <rect x={tx - g.b / 2 - 3} y={oben} width={g.b + 6} height="1.4" fill={F.ziegelD} />
+        <Nische
           x={tx - g.b * 0.18}
           y={oben + g.h * 0.22}
           b={g.b * 0.36}
           h={i === 0 ? g.h * 0.78 : g.h * 0.58}
-          f={F.trim}
+          wand={F.ziegel}
+          innen={F.trim}
         />
       </g>
     )
@@ -103,16 +107,23 @@ function JaroKathedrale() {
         </g>
       ))}
       {/* Pilaster */}
-      {[k0 + 4, k0 + 34, k0 + kb - 40, k0 + kb - 10].map((x) => (
-        <rect key={x} x={x} y={-kh + 5} width="6" height={kh - 5} fill="#f2ead8" />
+      {[k0 + 3, k0 + 33, k0 + kb - 41, k0 + kb - 11].map((x) => (
+        <Pilaster key={x} x={x} y={-kh + 5} b={7} h={kh - 13} f={F.wand} />
       ))}
-      {/* Seitenfenster */}
-      <Bogen x={k0 + 16} y={-kh + 22} b={12} h={26} />
-      <Bogen x={k0 + kb - 28} y={-kh + 22} b={12} h={26} />
-      <Bogen x={k0 + 16} y={-34} b={12} h={20} />
-      <Bogen x={k0 + kb - 28} y={-34} b={12} h={20} />
+      {/* Geschossgesims */}
+      <rect x={k0 - 2} y={-kh + 52} width={kb + 4} height="2.6" fill={licht(F.wand)} />
+      <rect x={k0 - 2} y={-kh + 54.6} width={kb + 4} height="1.2" fill={tief(F.wand)} />
+      {/* Seitenfenster als Nischen */}
+      <Nische x={k0 + 16} y={-kh + 22} b={12} h={26} wand={F.wand} />
+      <Nische x={k0 + kb - 28} y={-kh + 22} b={12} h={26} wand={F.wand} />
+      <Nische x={k0 + 16} y={-34} b={12} h={20} wand={F.wand} />
+      <Nische x={k0 + kb - 28} y={-34} b={12} h={20} wand={F.wand} />
+      {/* Sockel aus Stein */}
+      <rect x={k0} y={-8} width={kb} height="8" fill={F.stein} />
+      <Ziegel x={k0} y={-8} b={kb} h={8} f={F.stein} saat={5} art="stein" dichte={1.2} />
+      <rect x={k0} y={-9.2} width={kb} height="1.2" fill={licht(F.stein)} />
       {/* Balkon mit der Candelaria */}
-      <Bogen x={mitte - 11} y={-kh + 12} b={22} h={30} f={F.glas} />
+      <Nische x={mitte - 11} y={-kh + 12} b={22} h={30} wand={F.wand} rahmen={licht(F.wand)} />
       <path d={`M${mitte - 4.5} ${-kh + 40}l1.5-14a3 3 0 0 1 6 0l1.5 14z`} fill={F.wand} />
       <circle cx={mitte} cy={-kh + 23} r="3.2" fill={F.wand} />
       <path d={`M${mitte - 3.4} ${-kh + 20.4}l1.2-3 2.2 2 2.2-2 1.2 3z`} fill={F.gelb} />
@@ -123,33 +134,13 @@ function JaroKathedrale() {
       ))}
       <rect x={mitte - 18} y={-kh + 52} width="36" height="3" fill={F.wandS} />
       {/* Hauptportal */}
-      <Bogen x={mitte - 13} y={-38} b={26} h={38} f={F.trim} />
-      <path d={`M${mitte} -26v26`} stroke="#174a4d" strokeWidth="1.2" />
+      <Nische x={mitte - 13} y={-38} b={26} h={38} wand={F.wand} innen={F.trim} rahmen={licht(F.wand)} />
+      <path d={`M${mitte} -24v24`} stroke="#174a4d" strokeWidth="1.2" />
       {/* Stufen */}
       <rect x={mitte - 22} y="-3" width="44" height="3" fill={F.steinS} />
     </g>
   )
 }
-
-/** Gotischer Spitzbogen (Fenster, Portal). */
-const Spitzbogen = ({
-  x,
-  y,
-  b,
-  h,
-  f = F.glas,
-}: {
-  x: number
-  y: number
-  b: number
-  h: number
-  f?: string
-}) => (
-  <path
-    d={`M${x} ${y + h}V${y + b * 0.7}Q${x} ${y} ${x + b / 2} ${y - b * 0.15}Q${x + b} ${y} ${x + b} ${y + b * 0.7}V${y + h}z`}
-    fill={f}
-  />
-)
 
 /** Molo: gotische Kirche St. Anne mit zwei spitzen Türmen. */
 function MoloKirche() {
@@ -160,13 +151,28 @@ function MoloKirche() {
     <g>
       <Block x={tx - turmB / 2} y={-turmH} b={turmB} h={turmH} t={rechts ? 6 : 0} f={F.wand} />
       {/* Strebepfeiler und Gesimse */}
+      <Ziegel
+        x={tx - turmB / 2}
+        y={-turmH}
+        b={turmB}
+        h={turmH}
+        f={F.wand}
+        saat={rechts ? 11 : 3}
+        art="stein"
+        dichte={0.55}
+      />
+      {/* Strebepfeiler: rechte Kante im Licht, linke im Schatten */}
       <rect x={tx - turmB / 2 - 2} y={-turmH} width="4" height={turmH} fill="#f2ead8" />
+      <rect x={tx - turmB / 2 - 2} y={-turmH} width="1.2" height={turmH} fill={tief(F.wand)} opacity="0.5" />
       {[-44, -84].map((y) => (
-        <rect key={y} x={tx - turmB / 2 - 3} y={y} width={turmB + 6} height="3.4" fill={F.wandS} />
+        <g key={y}>
+          <rect x={tx - turmB / 2 - 3} y={y} width={turmB + 6} height="2.6" fill={licht(F.wand)} />
+          <rect x={tx - turmB / 2 - 3} y={y + 2.6} width={turmB + 6} height="1.4" fill={tief(F.wand)} />
+        </g>
       ))}
-      <Spitzbogen x={tx - 5} y={-turmH + 14} b={10} h={24} f={F.trim} />
-      <Spitzbogen x={tx - 4} y={-76} b={8} h={22} />
-      <Spitzbogen x={tx - 4} y={-36} b={8} h={20} />
+      <SpitzNische x={tx - 5} y={-turmH + 14} b={10} h={24} wand={F.wand} innen={F.trim} />
+      <SpitzNische x={tx - 4} y={-76} b={8} h={22} wand={F.wand} />
+      <SpitzNische x={tx - 4} y={-36} b={8} h={20} wand={F.wand} />
       {/* Fialen an den Ecken */}
       {[tx - turmB / 2, tx + turmB / 2].map((x) => (
         <path key={x} d={`M${x - 3} ${-turmH}l3 -12 3 12z`} fill={F.wandS} />
@@ -187,6 +193,7 @@ function MoloKirche() {
       {/* Dach des Langhauses */}
       <path d={`M-36 ${-sh}L4 ${-sh - 40}L52 ${-sh + 2}z`} fill={F.dachS} />
       <Block x={-40} y={-sh} b={80} h={sh} t={0} f={F.wand} />
+      <Ziegel x={-40} y={-sh} b={80} h={sh} f={F.wand} saat={7} art="stein" dichte={0.5} />
       {/* Ziergiebel mit Krabben */}
       <path d={`M-42 ${-sh}L0 ${-sh - 44}L42 ${-sh}z`} fill={F.wand} />
       <path
@@ -217,15 +224,15 @@ function MoloKirche() {
       ))}
       <Kreuz x={0} y={-sh - 44} />
       {/* Fassade: Lanzettfenster und Spitzbogenportal */}
-      <Spitzbogen x={-30} y={-sh + 14} b={10} h={30} />
-      <Spitzbogen x={20} y={-sh + 14} b={10} h={30} />
-      <Spitzbogen x={-8} y={-sh + 10} b={16} h={22} />
-      <rect x="-40" y={-sh + 50} width="80" height="3" fill={F.wandS} />
-      <Spitzbogen x={-14} y={-42} b={28} h={42} f={F.trim} />
-      <Spitzbogen x={-10} y={-38} b={20} h={38} f="#174a4d" />
-      <path d="M0 -30v30" stroke={F.trim} strokeWidth="1.2" />
-      <Spitzbogen x={-33} y={-30} b={9} h={20} />
-      <Spitzbogen x={24} y={-30} b={9} h={20} />
+      <SpitzNische x={-30} y={-sh + 14} b={10} h={30} wand={F.wand} />
+      <SpitzNische x={20} y={-sh + 14} b={10} h={30} wand={F.wand} />
+      <SpitzNische x={-8} y={-sh + 10} b={16} h={22} wand={F.wand} />
+      <rect x="-41" y={-sh + 50} width="82" height="2.6" fill={licht(F.wand)} />
+      <rect x="-41" y={-sh + 52.6} width="82" height="1.4" fill={tief(F.wand)} />
+      <SpitzNische x={-13} y={-41} b={26} h={41} wand={F.wand} innen="#174a4d" rahmen={licht(F.wand)} />
+      <path d="M0 -28v28" stroke={F.trim} strokeWidth="1.2" />
+      <SpitzNische x={-33} y={-30} b={9} h={20} wand={F.wand} />
+      <SpitzNische x={24} y={-30} b={9} h={20} wand={F.wand} />
       <rect x="-24" y="-3" width="48" height="3" fill={F.steinS} />
       {turm(-55, false)}
       {turm(55, true)}
@@ -285,18 +292,29 @@ function ArevaloKirche() {
       />
       <Streifen x={-b / 2} y={-h + 2} b={b} d={1} />
       {/* Pilaster und Fenster */}
-      {[-b / 2 + 4, -b / 6, b / 6 - 6, b / 2 - 10].map((x) => (
-        <rect key={x} x={x} y={-h + 8} width="6" height={h - 8} fill="#f3ead6" />
+      {[-b / 2 + 3, -b / 6 - 1, b / 6 - 6, b / 2 - 10].map((x) => (
+        <Pilaster key={x} x={x} y={-h + 6} b={7} h={h - 14} f={F.wand} />
       ))}
-      <Bogen x={-b / 2 + 16} y={-h + 26} b={14} h={34} />
-      <Bogen x={b / 2 - 30} y={-h + 26} b={14} h={34} />
-      <Bogen x={-b / 2 + 16} y={-34} b={14} h={22} />
-      <Bogen x={b / 2 - 30} y={-34} b={14} h={22} />
+      <rect x={-b / 2 - 2} y={-48} width={b + 4} height="2.6" fill={licht(F.wand)} />
+      <rect x={-b / 2 - 2} y={-45.4} width={b + 4} height="1.2" fill={tief(F.wand)} />
+      <Nische x={-b / 2 + 16} y={-h + 26} b={14} h={34} wand={F.wand} />
+      <Nische x={b / 2 - 30} y={-h + 26} b={14} h={34} wand={F.wand} />
+      <Nische x={-b / 2 + 16} y={-34} b={14} h={22} wand={F.wand} />
+      <Nische x={b / 2 - 30} y={-34} b={14} h={22} wand={F.wand} />
+      {/* Sockel */}
+      <rect x={-b / 2} y={-7} width={b} height="7" fill={F.stein} />
+      <Ziegel x={-b / 2} y={-7} b={b} h={7} f={F.stein} saat={9} art="stein" dichte={1.2} />
+      <rect x={-b / 2} y={-8.2} width={b} height="1.2" fill={licht(F.stein)} />
       {/* Glockenturm über dem Portal */}
       <Block x={-17} y={-h - 82} b={34} h={82} t={6} f={F.wand} />
-      <rect x="-19" y={-h - 30} width="38" height="4" fill={F.wandS} />
-      <rect x="-19" y={-h - 82} width="38" height="4" fill={F.wandS} />
-      <Bogen x={-9} y={-h - 72} b={18} h={30} f={F.trim} />
+      <rect x="-17" y={-h - 82} width="2.4" height="82" fill={tief(F.wand)} opacity="0.35" />
+      {[-h - 30, -h - 82].map((y) => (
+        <g key={y}>
+          <rect x="-20" y={y} width="40" height="3" fill={licht(F.wand)} />
+          <rect x="-20" y={y + 3} width="40" height="1.4" fill={tief(F.wand)} />
+        </g>
+      ))}
+      <Nische x={-9} y={-h - 72} b={18} h={30} wand={F.wand} innen={F.trim} />
       <path d={`M-4 ${-h - 52}a4 4 0 0 1 8 0v3h-8z`} fill={F.gelb} />
       <path d={`M-20 ${-h - 82}L0 ${-h - 112}L20 ${-h - 82}z`} fill={F.teal} />
       <path d={`M0 ${-h - 112}L20 ${-h - 82}h-8z`} fill={F.tealS} />
@@ -304,9 +322,8 @@ function ArevaloKirche() {
       <circle cx="0" cy={-h - 12} r="9" fill={F.trim} />
       <circle cx="0" cy={-h - 12} r="7" fill={F.glas} />
       {/* Portal mit Stufen */}
-      <Bogen x={-16} y={-54} b={32} h={54} f={F.trim} />
-      <Bogen x={-12} y={-50} b={24} h={50} f={F.holzS} />
-      <path d="M0 -38v38" stroke={F.holz} strokeWidth="1" />
+      <Nische x={-13} y={-52} b={26} h={52} wand={F.wand} innen={F.holzS} rahmen={licht(F.wand)} />
+      <path d="M0 -36v36" stroke={F.holz} strokeWidth="1" />
       <rect x="-26" y="-4" width="52" height="4" fill={F.steinS} />
       <Blumenstand x={-b / 2 - 30} saat={1} />
       <Blumenstand x={b / 2 + 34} saat={2} />
@@ -349,7 +366,13 @@ export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
     links: -68 * 1.2,
     rechts: 140 * 1.2,
     bild: gross(<JaroKathedrale />, 1.2),
-    patina: { von: -66 * 1.2, bis: 140 * 1.2, oben: -232 },
+    patina: {
+      von: -66 * 1.2,
+      bis: 140 * 1.2,
+      oben: -232,
+      // Candelaria im Balkonfenster bleibt sauber
+      frei: [{ x: -14, y: -102, b: 28, h: 38 }],
+    },
   },
   Molo: { name: 'Molo Church', links: -72 * 1.2, rechts: 76 * 1.2, bild: gross(<MoloKirche />, 1.2) },
   Eskwelahan: { name: 'Schule', links: -96 * 1.1, rechts: 140 * 1.1, bild: gross(<Schule b={180} />, 1.1) },

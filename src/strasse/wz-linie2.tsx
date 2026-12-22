@@ -23,7 +23,7 @@ import {
   Nische,
   Pilaster,
   Rosette,
-  Spitzbogen,
+  SpitzNische,
   Wasser,
   Ziegel,
 } from './wz-teile'
@@ -291,29 +291,39 @@ function Janiuay() {
       <g transform="translate(40 -40)">
         <Block x={-30} y={-70} b={60} h={70} t={6} f={mische(s, '#e2f5f0', 0.25)} />
         <path d="M-34 -70L0 -100L34 -70z" fill={mische(s, '#e2f5f0', 0.25)} />
-        <Spitzbogen x={-6} y={-60} b={12} h={24} f={F.trim} />
+        <SpitzNische x={-6} y={-60} b={12} h={24} wand={mische(s, '#e2f5f0', 0.25)} innen={F.trim} />
         <Kreuz x={0} y={-100} />
       </g>
       {/* Mauer mit Zinnen */}
       {[-90, 106].map((mx) => (
         <g key={mx}>
           <Block x={mx} y={-60} b={64} h={60} t={5} f={s} />
+          <Ziegel x={mx} y={-60} b={64} h={60} f={s} saat={mx} art="stein" dichte={0.8} />
           {Array.from({ length: 5 }, (_, i) => (
-            <rect key={i} x={mx + 2 + i * 13} y="-70" width="8" height="10" fill={s} />
+            <g key={i}>
+              <rect x={mx + 2 + i * 13} y="-70" width="8" height="10" fill={s} />
+              <rect x={mx + 8.8 + i * 13} y="-70" width="1.2" height="10" fill={licht(s)} />
+            </g>
           ))}
-          <Spitzbogen x={mx + 24} y={-46} b={16} h={30} f={schatten(s)} />
+          <rect x={mx - 1} y="-61" width="66" height="2" fill={licht(s)} />
+          <SpitzNische x={mx + 24} y={-46} b={16} h={30} wand={s} innen={schatten(s)} />
         </g>
       ))}
       {/* Tor */}
       <Block x={-26} y={-112} b={132} h={112} t={8} f={s} />
+      <Ziegel x={-26} y={-112} b={132} h={112} f={s} saat={4} art="stein" dichte={0.8} />
       {Array.from({ length: 9 }, (_, i) => (
-        <rect key={i} x={-24 + i * 14.6} y="-124" width="9" height="12" fill={s} />
+        <g key={i}>
+          <rect x={-24 + i * 14.6} y="-124" width="9" height="12" fill={s} />
+          <rect x={-16.2 + i * 14.6} y="-124" width="1.2" height="12" fill={licht(s)} />
+        </g>
       ))}
       <Gesims x={-30} y={-114} b={140} f={s} d={3} />
-      <Spitzbogen x={14} y={-92} b={52} h={92} f={F.trim} />
-      <Spitzbogen x={20} y={-86} b={40} h={86} f="#2f5558" />
-      <Spitzbogen x={-14} y={-80} b={20} h={44} f={F.trim} />
-      <Spitzbogen x={80} y={-80} b={20} h={44} f={F.trim} />
+      <Pilaster x={-24} y={-110} b={8} h={106} f={s} />
+      <Pilaster x={96} y={-110} b={8} h={106} f={s} />
+      <SpitzNische x={14} y={-92} b={52} h={92} wand={s} innen="#2f5558" rahmen={licht(s)} />
+      <SpitzNische x={-10} y={-80} b={18} h={44} wand={s} innen={F.trim} />
+      <SpitzNische x={74} y={-80} b={18} h={44} wand={s} innen={F.trim} />
       <Kreuz x={40} y={-124} g={1.3} />
       {/* Treppe */}
       {[0, 1, 2, 3].map((i) => (
@@ -443,21 +453,27 @@ function Oton() {
     <g>
       <Schatten b={250} x={30} d={0.08} />
       <Block x={-40} y={-100} b={170} h={100} t={9} f={w} />
+      <Ziegel x={-40} y={-100} b={170} h={100} f={w} saat={12} art="stein" dichte={0.6} />
       {/* Giebel */}
       <path d="M-46 -100L45 -140L136 -100z" fill={w} />
       <path d="M-46 -100L45 -140L136 -100" fill="none" stroke={schatten(w)} strokeWidth="2.6" />
       <Maske x={45} y={-116} g={1.2} />
       <Gesims x={-46} y={-102} b={182} f={w} d={4} />
       {/* Säulen */}
+      {/* Vorhalle im Schatten des Giebels, Säulen davor */}
+      <rect x="-40" y="-90" width="170" height="84" fill={schatten(w)} opacity="0.3" />
+      <rect x="-40" y="-90" width="170" height="5" fill={tief(w)} opacity="0.35" />
+      <Nische x={33} y={-64} b={24} h={58} wand={w} innen={F.trim} rahmen={licht(w)} />
       {[-30, -2, 26, 64, 92, 120].map((px) => (
         <g key={px}>
-          <rect x={px - 5} y="-90" width="10" height="84" fill={licht(w)} />
+          <rect x={px - 5} y="-90" width="10" height="84" fill={w} />
+          <rect x={px + 1} y="-90" width="4" height="84" fill={licht(w)} />
           <rect x={px - 5} y="-90" width="2" height="84" fill={schatten(w)} />
-          <rect x={px - 7} y="-92" width="14" height="4" fill={schatten(w)} />
+          <rect x={px - 7} y="-92" width="14" height="3" fill={licht(w)} />
+          <rect x={px - 7} y="-89" width="14" height="1.4" fill={tief(w)} />
+          <rect x={px - 7} y="-9" width="14" height="3" fill={schatten(w)} />
         </g>
       ))}
-      <rect x="-40" y="-90" width="170" height="84" fill={schatten(w)} opacity="0.25" />
-      <Bogen x={33} y={-64} b={24} h={58} f={F.trim} />
       {/* Banner */}
       <rect x="4" y="-86" width="20" height="44" fill={F.dach} />
       <Maske x={14} y={-66} g={0.7} />
@@ -559,6 +575,7 @@ function MiagAo() {
       {/* Fassade */}
       <g transform="translate(40 0)">
         <Block x={-fb / 2} y={-fh} b={fb} h={fh} t={10} f={f} />
+        <Ziegel x={-fb / 2} y={-fh} b={fb} h={fh} f={f} saat={21} art="stein" dichte={0.8} />
         <path d={`M${-fb / 2 - 3} ${-fh}L0 ${-fh - 52}L${fb / 2 + 3} ${-fh}z`} fill={f} />
         <path
           d={`M${-fb / 2 - 3} ${-fh}L0 ${-fh - 52}L${fb / 2 + 3} ${-fh}`}
@@ -587,10 +604,12 @@ function MiagAo() {
           <path key={px} d={`M${px} 0v${-fh * 0.7}l10 -10v${fh * 0.7 + 10}z`} fill={s} />
         ))}
         {[-fb / 2 + 10, fb / 2 - 22].map((px) => (
-          <rect key={px} x={px} y={-fh + 10} width="12" height={fh - 10} fill={licht(f)} />
+          <Pilaster key={px} x={px} y={-fh + 8} b={12} h={fh - 16} f={f} />
         ))}
-        <Bogen x={-46} y={-fh + 22} b={12} h={26} />
-        <Bogen x={34} y={-fh + 22} b={12} h={26} />
+        <rect x={-fb / 2 - 2} y={-fh - 2} width={fb + 4} height="3" fill={licht(f)} />
+        <rect x={-fb / 2 - 2} y={-fh + 1} width={fb + 4} height="1.4" fill={tief(f)} />
+        <Nische x={-46} y={-fh + 22} b={12} h={26} wand={f} />
+        <Nische x={34} y={-fh + 22} b={12} h={26} wand={f} />
         {/* Reliefs neben dem Portal */}
         {[-30, 22].map((px) => (
           <g key={px}>
@@ -598,8 +617,7 @@ function MiagAo() {
             <circle cx={px + 4} cy="-60" r="3" fill={s} opacity="0.5" />
           </g>
         ))}
-        <Bogen x={-15} y={-56} b={30} h={56} f={F.trim} />
-        <Bogen x={-11} y={-52} b={22} h={52} f={F.holzS} />
+        <Nische x={-13} y={-54} b={26} h={54} wand={f} innen={F.holzS} rahmen={licht(f)} />
         <rect x="-26" y="-4" width="52" height="4" fill={F.steinS} />
       </g>
       {/* Türme: links höher, rechts niedriger */}
@@ -640,6 +658,7 @@ function SanJoaquin() {
       {/* Kapelle */}
       <g transform="translate(40 -48)">
         <Block x={-40} y={-82} b={80} h={82} t={7} f={f} />
+        <Ziegel x={-40} y={-82} b={80} h={82} f={f} saat={17} art="stein" dichte={0.7} sockel={2} />
         <path d="M-42 -82c6 0 10-10 16-12c4-14 14-22 26-22s22 8 26 22c6 2 10 12 16 12z" fill={f} />
         <path
           d="M-42 -82c6 0 10-10 16-12c4-14 14-22 26-22s22 8 26 22c6 2 10 12 16 12"
@@ -649,14 +668,14 @@ function SanJoaquin() {
         />
         <circle cx="0" cy="-98" r="7" fill={F.glas} stroke={F.trim} strokeWidth="1.6" />
         <Kreuz x={0} y={-116} />
-        {[-36, 28].map((px) => (
-          <rect key={px} x={px} y="-76" width="8" height="76" fill={licht(f)} />
+        {[-37, 28].map((px) => (
+          <Pilaster key={px} x={px} y={-78} b={9} h={74} f={f} />
         ))}
         <Gesims x={-42} y={-84} b={84} f={f} d={3} />
-        <Bogen x={-14} y={-50} b={28} h={50} f={F.trim} />
-        <path d="M-10 -36h20M0 -46v46" stroke={schatten(f)} strokeWidth="1.6" />
-        <Bogen x={-30} y={-64} b={10} h={18} />
-        <Bogen x={20} y={-64} b={10} h={18} />
+        <Nische x={-14} y={-50} b={28} h={50} wand={f} innen={F.trim} rahmen={licht(f)} />
+        <path d="M-9 -34h18M0 -44v44" stroke={schatten(f)} strokeWidth="1.6" />
+        <Nische x={-26} y={-64} b={9} h={18} wand={f} />
+        <Nische x={17} y={-64} b={9} h={18} wand={f} />
       </g>
       {/* Gräber */}
       {[-38, 118].map((px) => (

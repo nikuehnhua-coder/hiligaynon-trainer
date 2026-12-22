@@ -1,20 +1,25 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
+Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Nächster konkreter Schritt
-1. Alles bis `8f84c42` ist seit 2026-12-22 **live** (mit seinem OK). Weitere Pushes auf `main` nur mit neuem OK.
+1. `main` bis `c37d562` ist seit 2026-12-23 **live** (Fahrplan nur mit Ortsnamen). Weitere Pushes auf `main` nur mit neuem OK.
 2. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
 3. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
 
-## Laufendes Projekt: Qualitäts-Upgrade der Gebäude (nach jeder Phase auf sein OK warten)
-- **Phase 1 fertig (2026-12-22):** 40 Referenzfotos (`referenzen/fotos/`, nur lokal; Quellen in `referenzen/QUELLEN.md`),
-  Leitfaden `STIL.md`, Katalog http://localhost:5173/katalog/ mit Plan für 30 Gebäude (`katalog/plan.ts`).
-- **Phase 2 gezeichnet (2026-12-23), wartet auf sein OK:** Bahay na Bato aus Ziegel, Art-déco-Haus, Beton-Ladenhaus mit
-  Sari-Sari-Store in `src/strasse/bauten/`, gemeinsame Bauteile in `teile.tsx`. Nur im Katalog, noch nicht in der App.
-- Je Haus 315–375 Elemente statt der angepeilten 250: in Phase 4 unbedingt vorzeichnen und zwischenspeichern.
-- **Phase 3:** übrige Gebäude in Gruppen von 5–6, danach die Wahrzeichen. **Phase 4:** Einbau in die Szenen, Leistung, Screenshots.
-- Ohne gutes eigenes Foto: Pfandhaus, Mall, Hohlblock-Neubau, Kirche Cabatuan.
+## Laufendes Projekt: neuer Stil für die ganze Straße (Zweig `neuer-stil`, nur lokal, nicht live)
+- Phase 1 und 2 (Fotos, `STIL.md`, Katalog, drei Vorzeige-Gebäude) sind fertig und von ihm gelobt.
+- **Testversion Jaro → Arevalo → Lapuz fertig (2026-12-23), wartet auf sein OK:** `src/strasse/neu/`, fahrbar unter
+  http://localhost:5173/strasse-prototyp/neu/ (`?halt=0|1|2`, `?still=1.5` = Kamera dazwischen, `?bild=…` = Einzelteile).
+- Bausteine: `zeile.tsx` (Reihenhäuser zusammensetzen), `verbindungen.tsx` (Brandwand, Gasse, Mauer mit Tor, Anbau, Vordach, Arkade,
+  Eckfassade), `fassade.tsx`, `laeden.tsx`, `ufer.tsx` (Übergänge), `hintergrund.tsx`, `SzeneNeu.tsx` (Ebenen werden nur verschoben).
+- Haltabstand 700 statt 340 Einheiten: Das Nachbarschild ist auf dem iPhone im Stand nicht mehr zu sehen. Er weiß davon.
+- **Nach seinem OK:** auf alle Halte übertragen. Es fehlen: Wahrzeichen aller übrigen Orte, Provinz-Bebauung (Hütten, Felder), Fluss-Ufer,
+  Uferwechsel (Liste unten), Abendhimmel Sipalay, Einbau in `Szene.tsx` samt Zeichnen nur der nahen Halte (Leistung bei 14+ Halten).
+- Uferwechsel, die noch hart sind. L1: La Paz–Mandurriao, Mandurriao–Arevalo. L2: Passi–Oton. L3: Bacolod–Talisay, Victorias–Cadiz,
+  Cadiz–Sagay, Sagay–Bago, Bago–La Carlota, La Carlota–Himamaylan, Himamaylan–Kabankalan, Kabankalan–Sipalay, Sipalay–San Carlos,
+  San Carlos–Escalante. L4: Roxas City–Panay, Panay–Pontevedra, Pilar–Mambusao, Sigma–Dao, Dao–Dumarao. L5: Barotac Nuevo–Dumangas,
+  Dumangas–Anilao, Anilao–Banate, Banate–Barotac Viejo, Barotac Viejo–Ajuy, Concepcion–Sara, San Dionisio–Estancia, Estancia–Carles.
 
 ## Fertig und live (2026-12-22)
 - **Neue Lektionen** mit drei Phasen, 8–10 Wörter, 1528 Sätze (482 aus den Lehrbüchern, 1046 selbst gebaut, „niedrig“).

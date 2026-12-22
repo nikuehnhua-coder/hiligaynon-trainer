@@ -865,3 +865,20 @@
     font-size: 1.55rem;
   }
 }
+
+/* Neuer Stil (Testversion, SzeneNeu.tsx): Ebenen in ganzer Länge, werden nur verschoben */
+.neu-rahmen {
+  position: absolute;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.neu-ebene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+  will-change: transform;
+}

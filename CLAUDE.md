@@ -93,6 +93,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Straßen-Ansicht** `strasse-prototyp/`: Testseite ohne Datenbank, Bilder aus `src/strasse/`. Aufruf:
   http://localhost:5173/strasse-prototyp/?halt=Jaro. `testversion/` baut sie zum Teilen (Sync-Adresse darf
   nicht hinein; nach dem Bauen prüfen).
+- **Neuer Stil** `strasse-prototyp/neu/` (Zweig `neuer-stil`): http://localhost:5173/strasse-prototyp/neu/, Bilder und Szene in `src/strasse/neu/`.
+  Jaro, Arevalo, Lapuz mit Reihenhäusern Wand an Wand und Uferübergang. Masten und Bäume stehen vor den Häusern, nie in Lücken.
 - **Gebäude-Katalog** `katalog/`: http://localhost:5173/katalog/ (nur Dev-Modus). Jedes Gebäude groß und in Szenengröße, mit
   Graustufen-Schalter. Neue Gebäude immer nach `STIL.md` bauen und hier zuerst prüfen; neue nie durch `weich` schicken.
   Neue Gebäude liegen in `src/strasse/bauten/`, Bauteile (Schatten, Fenster, Pflanzen …) in `teile.tsx`.

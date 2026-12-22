@@ -62,6 +62,7 @@ const THEMENFARBE: Record<string, string> = {
   Gesundheit: FARBEN.rose,
   Freizeit: FARBEN.ocker,
   Reisen: FARBEN.petrol,
+  Musik: FARBEN.pflaume,
   Redewendungen: FARBEN.ocker,
 }
 
@@ -72,7 +73,8 @@ export const STUFEN: Record<number, string> = {
   2: 'Alltag',
   3: 'Gespräche',
   4: 'Fortgeschritten',
-  5: 'Fortgeschritten II',
+  5: 'Mehr Alltag',
+  6: 'Fortgeschritten II',
 }
 
 function baue(): Einheit[] {

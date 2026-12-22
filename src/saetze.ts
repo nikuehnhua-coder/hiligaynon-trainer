@@ -1,6 +1,6 @@
 // Sätze aus data/saetze/*.json und ihre Auswahl für eine Lektion. Neue Sätze brauchen keine Codeänderung.
 import type { Lektion } from './lernpfad'
-import { verwechselbar } from './pruefen'
+import { mischen, verwechselbar } from './pruefen'
 import { kern, stelleVon, zerlege, type Satz } from './satzlogik'
 import { alleGrammatik } from './grammatikDaten'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
@@ -129,12 +129,6 @@ export function luecke(satz: Satz, wort: Wort): Luecke | null {
   }
 }
 
-const mischen = <T>(a: T[]) =>
-  a
-    .map((x) => [Math.random(), x] as const)
-    .sort((p, q) => p[0] - q[0])
-    .map((p) => p[1])
-
 const alleFormen = new Map(alleSaetze.flatMap((s) => Object.entries(s.formen ?? {})))
 const VORSILBEN = ['nagapa', 'nagpa', 'magpa', 'mapa', 'gina', 'gin', 'naga', 'nag', 'mag', 'maka', 'naka', 'ga', 'ma', 'na']
 const vorsilbe = (form: string, wort: Wort) => {
@@ -161,15 +155,18 @@ export function lueckenOptionen(satz: Satz, wort: Wort, bekannt: Set<string>): s
     const gleiche = formen.filter(([f, id]) => vorsilbe(f, wortNachId.get(id)!) === v)
     ;[...gleiche.filter(([, id]) => bekannt.has(id)), ...gleiche, ...formen].forEach(([f]) => dazu(f))
   }
-  const passt = (w: Wort) => w.id !== wort.id && !verwechselbar(w, wort)
-  const kandidaten = mischen(alleWoerter.filter(passt))
+  const kandidaten = mischen(alleWoerter)
   const stufen = [
     (w: Wort) => bekannt.has(w.id) && w.wortart === wort.wortart && w.thema === wort.thema,
     (w: Wort) => bekannt.has(w.id) && w.wortart === wort.wortart,
     (w: Wort) => bekannt.has(w.id),
     (w: Wort) => w.stufe === wort.stufe && w.wortart === wort.wortart,
   ]
-  for (const s of stufen) kandidaten.filter(s).forEach((w) => dazu(w.hil))
+  for (const s of stufen)
+    for (const w of kandidaten) {
+      if (optionen.size >= 4) break
+      if (s(w) && w.id !== wort.id && !verwechselbar(w, wort)) dazu(w.hil)
+    }
   return mischen([...optionen.values()])
 }
 

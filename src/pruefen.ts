@@ -15,8 +15,19 @@ export interface Pruefung {
 
 const ARTIKEL = /^(der|die|das|ein|eine|to|the|a|an)\s+/
 
+const normalCache = new Map<string, string>()
 /** Kleinbuchstaben, ohne Akzente, ohne Bindestriche/Leerzeichen/Satzzeichen. */
 export function normal(text: string): string {
+  let n = normalCache.get(text)
+  if (n === undefined) {
+    if (normalCache.size > 20000) normalCache.clear()
+    n = normalisiere(text)
+    normalCache.set(text, n)
+  }
+  return n
+}
+
+function normalisiere(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -60,11 +71,18 @@ const erlaubteTippfehler = (laenge: number) => (laenge >= 9 ? 2 : laenge >= 4 ? 
 /** Was als Antwort akzeptiert wird: in Richtung Ausgangssprache zählen Deutsch und Englisch. */
 /** Einzelne Bedeutungen eines Worts („Geld; 50-Centavo-Münze“ → geld, 50centavomunze), ohne Klammerzusätze. */
 function bedeutungsTeile(w: Wort): string[] {
-  return bedeutung(w)
-    .split(/[;,]/)
-    .map((t) => normal(t.replace(/\(.*?\)/g, '')))
-    .filter(Boolean)
+  const text = bedeutung(w)
+  let teile = teileCache.get(text)
+  if (!teile) {
+    teile = text
+      .split(/[;,]/)
+      .map((t) => normal(t.replace(/\(.*?\)/g, '')))
+      .filter(Boolean)
+    teileCache.set(text, teile)
+  }
+  return teile
 }
+const teileCache = new Map<string, string[]>()
 
 /** Bedeutungsteile mit Groß-/Kleinschreibung (arm ≠ Arm) und Klammerzusätzen (wir (mit dir) ≠ wir (ohne dich));
  * ganze Sätze werden nicht zerteilt. */
@@ -145,17 +163,21 @@ export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefun
 
 // ---------- Multiple Choice ----------
 
+export const mischen = <T>(a: T[]) => {
+  const b = [...a]
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[b[i], b[j]] = [b[j], b[i]]
+  }
+  return b
+}
+
 const antwortText = (w: Wort, richtung: Richtung) => (richtung === 'de-hil' ? w.hil : bedeutung(w))
 
 /** Vier Antworten: die richtige plus drei Ablenker – bevorzugt aus demselben Thema bzw. derselben Wortart. */
 export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: string; text: string }[] {
   const richtig = antwortText(wort, richtung)
   const gesehen = new Set([normal(richtig)])
-  const mischen = <T>(a: T[]) =>
-    a
-      .map((x) => [Math.random(), x] as const)
-      .sort((p, q) => p[0] - q[0])
-      .map((p) => p[1])
   // Wörter, die auf der Frageseite gleich aussehen (z. B. siya = er/sie und siya = Stuhl), nie als Ablenker
   const frage = (w: Wort) => normal(richtung === 'de-hil' ? bedeutung(w) : w.hil)
   // Auch Wörter mit einer gemeinsamen Teilbedeutung (salapi = „Geld; 50-Centavo-Münze“, kwarta = „Geld“)
@@ -203,6 +225,6 @@ export function synonymeVon(wort: Wort): Wort[] {
 /** Überschneiden sich zwei Wörter in Form oder Bedeutung? Dann taugen sie nicht für dieselbe Zuordnen-Runde. */
 export function verwechselbar(a: Wort, b: Wort): boolean {
   if (normal(a.hil) === normal(b.hil)) return true
-  const teileA = new Set(bedeutungsTeile(a))
-  return bedeutungsTeile(b).some((t) => teileA.has(t))
+  const teileA = bedeutungsTeile(a)
+  return bedeutungsTeile(b).some((t) => teileA.includes(t))
 }

@@ -87,6 +87,7 @@ const THEMEN_EN: Record<string, string> = {
   Gesundheit: 'Health',
   Freizeit: 'Free time',
   Reisen: 'Travel',
+  Musik: 'Music',
   Grammatik: 'Grammar',
 }
 export const themaName = (thema: string) => (aktuell === 'en' ? (THEMEN_EN[thema] ?? thema) : thema)
@@ -104,14 +105,16 @@ const STUFEN_EN: Record<number, string> = {
   2: 'Everyday life',
   3: 'Conversations',
   4: 'Advanced',
-  5: 'Advanced II',
+  5: 'More everyday life',
+  6: 'Advanced II',
 }
 const STUFEN_DE: Record<number, string> = {
   1: 'Überleben',
   2: 'Alltag',
   3: 'Gespräche',
   4: 'Fortgeschritten',
-  5: 'Fortgeschritten II',
+  5: 'Mehr Alltag',
+  6: 'Fortgeschritten II',
 }
 export const stufeName = (n: number) => (aktuell === 'en' ? STUFEN_EN[n] : STUFEN_DE[n]) ?? ''
 

@@ -4,6 +4,7 @@ import { pfad, type Einheit } from './lernpfad'
 
 export interface Linie {
   name: string
+  nameEn?: string // nur wenn der Name übersetzt werden muss
   anreise?: { de: string; en: string } // Hinweis beim Umsteigen, z. B. Fähre
   orte: string[]
 }
@@ -55,6 +56,26 @@ export const LINIEN: Record<number, Linie> = {
     orte: ['Roxas City', 'Panay', 'Pontevedra', 'Pilar', 'Mambusao', 'Sigma', 'Dao', 'Dumarao', 'Tapaz'],
   },
   5: {
+    name: 'Nord-Iloilo',
+    nameEn: 'Northern Iloilo',
+    anreise: { de: 'Mit dem Bus zurück nach Iloilo, dann nach Norden', en: 'By bus back to Iloilo, then north' },
+    orte: [
+      'Pototan',
+      'Dingle',
+      'Barotac Nuevo',
+      'Dumangas',
+      'Anilao',
+      'Banate',
+      'Barotac Viejo',
+      'Ajuy',
+      'Concepcion',
+      'Sara',
+      'San Dionisio',
+      'Estancia',
+      'Carles',
+    ],
+  },
+  6: {
     name: 'Soccsksargen',
     anreise: { de: 'Mit dem Flieger nach Mindanao', en: 'By plane to Mindanao' },
     orte: ['Koronadal', 'General Santos', 'Tacurong', 'Isulan', 'Polomolok', 'Tupi', 'Banga', 'Surallah'],

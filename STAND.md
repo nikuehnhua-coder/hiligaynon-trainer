@@ -3,20 +3,31 @@
 Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Nächster konkreter Schritt
-1. `main` bis `c37d562` ist seit 2026-12-23 **live** (Fahrplan nur mit Ortsnamen). Weitere Pushes auf `main` nur mit neuem OK.
-2. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
-3. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
+1. **Seine Entscheidung zum neuen Stil abwarten:** Er hat Bilder und Testversion von Jaro, Arevalo und Lapuz bekommen und wurde gefragt,
+   ob der Stil auf alle Halte übertragen werden soll oder ob er erst Änderungen möchte. Ohne sein Ja nichts übertragen.
+2. `main` bis `c37d562` ist seit 2026-12-23 **live** (Fahrplan nur mit Ortsnamen). Weitere Pushes auf `main` nur mit neuem OK.
+3. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
+4. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
 
-## Laufendes Projekt: neuer Stil für die ganze Straße (Zweig `neuer-stil`, nur lokal, nicht live)
+## Laufendes Projekt: neuer Stil für die ganze Straße
+- **Alles liegt auf dem Zweig `neuer-stil` (nur auf dem Mac, nicht auf GitHub, nicht live).** Dort weiterarbeiten; nach `main` und
+  damit online erst, wenn er es ausdrücklich will. Die App selbst zeigt weiter die alte Szene (`Szene.tsx`).
 - Phase 1 und 2 (Fotos, `STIL.md`, Katalog, drei Vorzeige-Gebäude) sind fertig und von ihm gelobt.
 - **Testversion Jaro → Arevalo → Lapuz fertig (2026-12-23), wartet auf sein OK:** `src/strasse/neu/`, fahrbar unter
   http://localhost:5173/strasse-prototyp/neu/ (`?halt=0|1|2`, `?still=1.5` = Kamera dazwischen, `?bild=…` = Einzelteile).
 - Bausteine: `zeile.tsx` (Reihenhäuser zusammensetzen), `verbindungen.tsx` (Brandwand, Gasse, Mauer mit Tor, Anbau, Vordach, Arkade,
   Eckfassade), `fassade.tsx`, `laeden.tsx`, `ufer.tsx` (Übergänge), `hintergrund.tsx`, `SzeneNeu.tsx` (Ebenen werden nur verschoben).
+- Was er wollte: Stadt fast geschlossene Häuserzeilen, Vorort gemischt, Provinz einzeln mit Abstand; Häuser individuell verbunden, Dachlinie
+  lebendig; Masten und Bäume vor den Häusern. Alles andere (Jeepney, Straße, Wasser, Himmel, Menschen …) auf dem Niveau von `STIL.md`,
+  Hintergrund ruhiger, Vordergrund und Wahrzeichen am detailliertesten. Uferwechsel fließend, mit durchgehendem Wasser.
+- Geprüft: Typen, lint, Tests, Build, Browser-Abläufe. Fahrt im Browser auf dem Mac flüssig (60 Bilder/s, auch gebremst; 9.000 Elemente auf
+  dem iPhone-Format, 14.500 am Desktop). Nicht auf einem echten iPhone geprüft.
 - Haltabstand 700 statt 340 Einheiten: Das Nachbarschild ist auf dem iPhone im Stand nicht mehr zu sehen. Er weiß davon.
-- **Nach seinem OK:** auf alle Halte übertragen. Es fehlen: Wahrzeichen aller übrigen Orte, Provinz-Bebauung (Hütten, Felder), Fluss-Ufer,
+- **Nach seinem OK:** auf alle Halte übertragen, am besten Linie für Linie mit Bildern zwischendurch. Neuer Ort: Bild in `neu/wahrzeichen.tsx`
+  (`WAHRZEICHEN_NEU`), Nachbarhäuser in `ORTE` (`neu/zeile.tsx`), Platz und Kamerasenkung in `PLATZ`/`TIEFE` (`neu/SzeneNeu.tsx`),
+  Ufermotiv in `MOTIVE` (`neu/ufer.tsx`). Es fehlen: Wahrzeichen aller übrigen Orte, Provinz-Bebauung (Hütten, Felder), Fluss-Ufer,
   Uferwechsel (Liste unten), Abendhimmel Sipalay, Einbau in `Szene.tsx` samt Zeichnen nur der nahen Halte (Leistung bei 14+ Halten).
-- Uferwechsel, die noch hart sind. L1: La Paz–Mandurriao, Mandurriao–Arevalo. L2: Passi–Oton. L3: Bacolod–Talisay, Victorias–Cadiz,
+- Uferwechsel, die noch hart sind (er hat die Liste). Oft liegt ein Eskwelahan-Halt dazwischen, der das Ufer des Orts davor übernimmt. L1: La Paz–Mandurriao, Mandurriao–Arevalo. L2: Passi–Oton. L3: Bacolod–Talisay, Victorias–Cadiz,
   Cadiz–Sagay, Sagay–Bago, Bago–La Carlota, La Carlota–Himamaylan, Himamaylan–Kabankalan, Kabankalan–Sipalay, Sipalay–San Carlos,
   San Carlos–Escalante. L4: Roxas City–Panay, Panay–Pontevedra, Pilar–Mambusao, Sigma–Dao, Dao–Dumarao. L5: Barotac Nuevo–Dumangas,
   Dumangas–Anilao, Anilao–Banate, Banate–Barotac Viejo, Barotac Viejo–Ajuy, Concepcion–Sara, San Dionisio–Estancia, Estancia–Carles.
@@ -46,9 +57,9 @@ Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZ
 - Angefangene (nicht fertige) Halte: Die Wörter sind innerhalb des Halts neu sortiert, deshalb zeigt der Halt weniger
   fertige Lektionen als vorher. Gelernte Wörter bleiben gelernt und werden nicht neu vorgestellt; fertige Halte bleiben fertig.
 - `nutzung: "alltag"` bei den neuen Wörtern ist nur eine Annahme (Quelle ist von 1971), bis jemand sie geprüft hat.
-- Nicht auf echtem iPhone oder im Simulator geprüft (Xcode muss er im Bereich „iOS Simulator“ einrichten).
+- Nicht auf echtem iPhone oder im Simulator geprüft (Xcode ist da, aber noch kein iPhone-Simulator: muss er im Bereich „iOS Simulator“ einrichten).
 - Leistung: ein Bild hat rund 10.000 SVG-Elemente. Vor mehr Animation vereinfachen.
-- Der vordere Straßenrand (Bürgersteig, Strand, Kai) wechselt zwischen zwei Halten hart in der Mitte.
+- Der vordere Straßenrand (Bürgersteig, Strand, Kai) wechselt in der App zwischen zwei Halten hart in der Mitte (in der Testversion gelöst).
 - Testversion als Claude-Link (https://claude.ai/artifact/BaRTRKgUru639GAvZ188UL) ist älter als Runde 9.
 
 ## Karte (`karte-prototyp/`): auf Eis seit 2026-12-18

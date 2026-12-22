@@ -62,6 +62,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Lektionen**: Abfrage-Art Aufdecken / Auswahl / Tippen und Richtung sind umschaltbar. Diese Schalter dürfen
   nie wegfallen. Tippen ist tolerant (Akzente, e/i, o/u). Falsche Antworten kommen am Ende noch einmal.
   „Weiß ich nicht“ (Esc) zählt als falsch.
+- **Lektionsende**: Sonne geht über dem Meer auf (`Sonne.tsx`, Stil der Straßen-Szene, von ihm gewählt).
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
 - **Lernen-Tab = Straßen-Ansicht** (live seit 2026-12-22, `Strassenpfad.tsx`, Szene in `src/strasse/`):
@@ -72,15 +73,15 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
 
 ## Prototypen (nicht live)
-- **Straßen-Ansicht** `strasse-prototyp/`: nur noch Testseite und Testversion ohne Datenbank; die Bilder liegen
-  in `src/strasse/` (gemeinsam mit der App). Aufruf: http://localhost:5173/strasse-prototyp/?halt=Jaro.
+- **Straßen-Ansicht** `strasse-prototyp/`: Testseite ohne Datenbank, Bilder aus `src/strasse/`. Aufruf:
+  http://localhost:5173/strasse-prototyp/?halt=Jaro. `testversion/` baut sie zum Teilen (Sync-Adresse darf
+  nicht hinein; nach dem Bauen prüfen).
+- **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: beide findet er gut, Wahl und Einbau
+  später.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von
   „matt“).
-
-- **Entwürfe** `strasse-prototyp/entwuerfe/` (Beispielstand, keine Datenbank): `?layout=a|b` Desktop-Startseite,
-  `?sonne` Sonne am Lektionsende.
 
 ## Straßen-Ansicht: Entscheidungen
 - Layout Variante A: Szene oben als Bühne, Lektionsinfo darunter. Gerader Übergang zum Infobereich, keine Welle.
@@ -107,9 +108,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - Bebauung aus einem Baukasten (`gebaeude.tsx`, `strassenzug.ts`): pro Halt aus Zone + Küste + Wahrzeichen +
   festem Zufallswert. Jeder Halt sieht anders aus, aber jedes Mal gleich. **Benachbarte Gebäude wiederholen
   sich nie.** Wünsche pro Ort (bestimmte Läden neben dem Wahrzeichen) in `szenen.ts`.
-- Typische Gebäude und Details: Sari-Sari, Carinderia, Panaderia, Botika, Pfandhaus, Bank, Shophouses,
-  Bahay na Bato, Schule, Kapelle, Mall; Tricycles mit Wartehäuschen, Basketballkorb, Wäsche, Fiesta-Wimpel,
-  Kabelsalat an Masten, Hunde, Essensstand, Leute auf Bänken.
+- Typische Details: Sari-Sari, Carinderia, Botika, Pfandhaus, Bahay na Bato, Tricycles mit Wartehäuschen,
+  Basketballkorb, Wäsche, Fiesta-Wimpel, Hunde, Leute auf Bänken.
 - **Keine echten Marken oder Logos** (keine echte Mall, keine Fast-Food-Kette); erfundene, typisch klingende Namen.
 - Stil nach seinen Referenzbildern: flach, Kurzgesagt-artig, hohe Detaildichte und viele Objekte, weiche
   Formen. Wahrzeichen dürfen frei gestaltet sein (ihm sagen, wenn kein echtes Vorbild).
@@ -117,8 +117,6 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   `farben.ts` (8 Familien je licht/grund/schatten, Schatten dunkler und gesättigter, nie grau); keine neuen
   Einzelfarben, sondern Palette nutzen. Wände bewusst im Wechsel warm/kühl/ruhig (`faerben`), Rot nur als
   Akzent. Er hat die gedeckt-satte Variante gewählt (näher an den App-Farben).
-- Testversion zum Ausprobieren: `strasse-prototyp/testversion/` baut die Ansicht ohne Datenbank und
-  Abgleich (Sync-Adresse darf nicht hinein; nach dem Bauen prüfen). Halt-Wechsel geht ohne Neuladen.
 - **Licht von oben rechts** (Sonne): rechte Seitenflächen und Flanken hell, links Schattenkante.
 - **Helligkeitsebenen**: Himmel/Berge hell und kühl, hintere Reihe dunstige Silhouette, vordere Zeile am
   sattesten, Straße ruhig, Vordergrund dunkler. Prüfen mit Graustufen-Screenshot.
@@ -127,8 +125,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Wimpelkette pro Fiesta-Halt; Haltestellenschild nie vor Wahrzeichen oder Mall.
 - Jeepney `JEEP_GROESSE = 0.85`; Tuckern dezent und gleichmäßig (zeitbasiert, keine Sprünge).
 - **Abnutzung** (`abnutzung.tsx`) **an allen Halten** (er mag sie): Stärke pro Ort `patina` (0–1) in
-  `orte.json`, sonst `PATINA_STANDARD` (`szenen.ts`, 1). Spuren je Gebäude fest nach Zufallswert, etwa jedes vierte bleibt gepflegt;
-  Mall bleibt sauber. Wahrzeichen nur Patina (gepflegt, aber alt): Bereich `patina` oder eigenes Bild `alt`
+  `orte.json`, sonst `PATINA_STANDARD` (`szenen.ts`, 1). Etwa jedes vierte Gebäude und die Mall bleiben gepflegt. Wahrzeichen nur Patina (gepflegt, aber alt): Bereich `patina` oder eigenes Bild `alt`
   im Register; nur Bauwerke bekommen Patina (`patina: true`), Natur/Boote/Märkte nicht, Menschen sind
   ausgespart. Risse deutlich sichtbar (dunkle Fuge, feine helle Kante),
   Laufspuren und Risse **nie über Fenster, Glas, Türen, Schilder** (Hindernisse bzw. Farbfilter-Maske).
@@ -139,7 +136,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - Berge: gestaffelte Ketten mit echten Graten, hintere heller und blauer. Szene reicht über den Bildrand
   (Gummiband), `RAND_OBEN_PX`/`RAND_SEITE_PX` in `Szene.tsx`.
 - Wahrzeichen: alle Orte der Linien 1–4 haben eins (2026-12-21). Register in `wahrzeichen.tsx`, Bilder in
-  `wz-linie1.tsx` … `wz-linie4.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Wasser, Container) in `wz-teile.tsx`.
+  `wz-linie1.tsx` … `wz-linie4.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Container) in `wz-teile.tsx`.
   Motive nach den alten Wahrzeichen im Lernpfad (`src/Landschaft.tsx`). Hohe Teile rechts von x ≈ -100, damit
   das Haltestellenschild nichts verdeckt. Sipalay hat Abendhimmel (`ABENDHALTE` in `Szene.tsx`).
   Neuer Ort: Eintrag in `orte.json`, Bild in einer `wz-linie*.tsx`, optional Wünsche in `szenen.ts`.

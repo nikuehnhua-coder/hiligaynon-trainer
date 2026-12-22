@@ -823,9 +823,7 @@ export function Abschluss({
           <Stempel einheit={stempel} className="aufdrucken" />
         </div>
       ) : (
-        <div className="abschluss-horizont">
-          <Sonne className="abschluss-sonne" />
-        </div>
+        <Sonne />
       )}
       <h1>
         {titel

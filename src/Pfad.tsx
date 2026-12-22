@@ -18,7 +18,6 @@ import { Buch, Flamme, Wiederholen } from './Symbole'
 import { Deko, Wahrzeichen } from './Landschaft'
 import { ThemenIcon } from './ThemenIcons'
 import { AbfrageSchalter } from './Schalter'
-import Sonne from './Sonne'
 import { wortDatei, wortNachId } from './vokabeln'
 import { motor } from './klang'
 
@@ -135,7 +134,6 @@ export default function Pfad({
   return (
     <main className="start">
       <header className="kopf">
-        <Sonne className="kopf-sonne" />
         <h1>HILIGAYNON</h1>
         <p className="unterzeile">
           {tx('Ilonggo, wie es in Iloilo gesprochen wird', 'Ilonggo as it’s spoken in Iloilo')}

@@ -90,14 +90,6 @@ body {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 18' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C 70 0, 130 20, 200 10 S 330 0, 400 10 L400 18 L0 18 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
-.kopf-sonne {
-  width: 96px;
-  height: 48px;
-  color: var(--gelb);
-  display: block;
-  margin-bottom: 10px; /* etwas Luft zwischen Sonne und Schriftzug */
-}
-
 .kopf h1 {
   margin: 0;
   font-size: 2.3rem;
@@ -2050,46 +2042,90 @@ body {
 }
 
 .abschluss-sonne {
-  width: 180px;
-  height: 90px;
-  color: var(--gelb);
-  animation: aufgehen 0.9s cubic-bezier(0.2, 1.3, 0.5, 1) both;
   display: block;
-  margin: 0 auto;
+  flex: none;
+  width: min(300px, 82%);
+  height: auto;
 }
 
-/* Sonne geht hinter einer Horizontlinie auf */
-.abschluss-horizont {
-  position: relative;
-  width: 236px;
-  padding-top: 14px;
-  overflow: hidden;
+/* Ablauf: Landschaft steht → Himmel hellt auf → Sonne steigt hinter dem Horizont → Strahlen wachsen → Glanz */
+.so-himmel {
+  animation: so-hell 1.6s ease-out both;
 }
-
-.abschluss-horizont::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--meer);
+.so-scheibe {
+  animation: so-steigen 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.1s both;
+}
+.so-hof {
+  transform-origin: 0 0;
+  animation: so-hof 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) 0.75s both;
+}
+.so-strahl {
+  transform-origin: 0 0;
+  animation: so-strahl 0.7s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+}
+.so-kranz {
+  transform-origin: 0 0;
+  animation: so-atmen 5s ease-in-out 2.4s infinite;
+}
+.so-glanz path {
+  transform-box: fill-box;
   transform-origin: center;
-  animation: horizont 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation:
+    so-glanz 0.8s ease-out both,
+    so-schaukeln 4s ease-in-out 2.4s infinite alternate;
 }
-
-@keyframes horizont {
+.so-boot {
+  animation: so-boot 4s ease-in-out infinite alternate;
+}
+@keyframes so-hell {
   from {
-    transform: scaleX(0.35);
+    opacity: 0.25;
+  }
+}
+@keyframes so-steigen {
+  from {
+    transform: translateY(92px);
+  }
+}
+@keyframes so-hof {
+  from {
+    transform: scale(0.45);
     opacity: 0;
   }
 }
-
-@keyframes aufgehen {
+@keyframes so-strahl {
   from {
-    transform: translateY(40px) scale(0.6);
+    transform: scale(0.3);
     opacity: 0;
+  }
+}
+@keyframes so-atmen {
+  50% {
+    transform: scale(1.035);
+  }
+}
+@keyframes so-glanz {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+@keyframes so-schaukeln {
+  to {
+    transform: translateX(3px) scaleX(0.92);
+  }
+}
+@keyframes so-boot {
+  from {
+    transform: translateY(-0.8px) rotate(-1deg);
+  }
+  to {
+    transform: translateY(0.8px) rotate(1deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abschluss-sonne * {
+    animation: none !important;
   }
 }
 
@@ -3692,12 +3728,6 @@ body {
 .optionen .kuerzel,
 .tippen .kuerzel {
   grid-column: 1 / -1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .abschluss-horizont::after {
-    animation: none;
-  }
 }
 
 /* ---------- Desktop: Lernen als kompakte Einheit ---------- */

@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import '@fontsource-variable/bricolage-grotesque'
@@ -12,10 +12,22 @@ geraetEinrichten()
 aktualisierungEinrichten()
 alteZeitzoneMerken().catch(() => {})
 
+// Link für Muttersprachler: …/?review öffnet nur den Prüfmodus
+const Pruefmodus = lazy(() => import('./Pruefmodus'))
+const pruefen = new URLSearchParams(location.search).has('review')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Fehlergrenze>
-      <App />
+      {pruefen ? (
+        <div className="app">
+          <Suspense>
+            <Pruefmodus />
+          </Suspense>
+        </div>
+      ) : (
+        <App />
+      )}
     </Fehlergrenze>
   </StrictMode>,
 )

@@ -40,13 +40,19 @@ export async function backupDatei(): Promise<File> {
   })
 }
 
+type SpeicherErgebnis = 'geteilt' | 'heruntergeladen' | 'abgebrochen'
+
+export const backupSpeichern = async () => teilenOderLaden(await backupDatei(), 'Hiligaynon-Fortschritt')
+
+export const dateiSpeichern = (inhalt: string, name: string) =>
+  teilenOderLaden(new File([inhalt], name, { type: 'application/json' }), name)
+
 /** Auf dem Handy über das Teilen-Menü (AirDrop, Dateien, iCloud Drive), am Computer als Download. */
-export async function backupSpeichern(): Promise<'geteilt' | 'heruntergeladen' | 'abgebrochen'> {
-  const datei = await backupDatei()
+async function teilenOderLaden(datei: File, titel: string): Promise<SpeicherErgebnis> {
   const touch = window.matchMedia('(pointer: coarse)').matches
   if (touch && navigator.canShare?.({ files: [datei] })) {
     try {
-      await navigator.share({ files: [datei], title: 'Hiligaynon-Fortschritt' })
+      await navigator.share({ files: [datei], title: titel })
       return 'geteilt'
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'abgebrochen'

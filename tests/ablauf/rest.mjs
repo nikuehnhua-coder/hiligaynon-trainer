@@ -1,4 +1,8 @@
 // Grammatik-Halt, Einstufungstest, Wiederholen, Sicherung im Profil
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { grammatik, idsVon, laden, laufen, loese, sicherung, weiter, woerter } from './gemeinsam.mjs'
 
 const teil = process.argv[2]
@@ -176,6 +180,39 @@ const ablaeufe = {
     await seite.waitForSelector('.marke.neu')
     await bild('12-lernen-neu')
   },
+  // Prüfmodus für Muttersprachler: beurteilen, Korrektur eintragen, Datei bekommen und einarbeiten
+  async pruefen({ seite, bild, pruefe, url, geraet }) {
+    await seite.goto(`${url}?review`)
+    await seite.waitForSelector('.pruefmodus')
+    await bild('1-start', { fullPage: true })
+    await seite.fill('.pruef-name input', 'Test')
+    await seite.click('.vk-gruppe .set-zeile')
+    await seite.waitForTimeout(350)
+    await bild('2-satz')
+    const erster = await seite.textContent('.aufgabe .hil')
+    await seite.click('.u-gut')
+    await seite.waitForTimeout(80)
+    await seite.click('.u-falsch')
+    await seite.fill('.lektion-fuss .eingabe', 'Maayo guid')
+    await seite.waitForTimeout(400)
+    await bild('3-korrektur')
+    await seite.click('.lektion-fuss .haupt')
+    await seite.click('.u-unsicher')
+    await seite.click('.schliessen')
+    await seite.reload()
+    await seite.waitForSelector('.set-zahl:has-text("3/")')
+    if (geraet !== 'iphone') {
+      const [d] = await Promise.all([seite.waitForEvent('download'), seite.click('.pruefmodus > .haupt')])
+      const e = JSON.parse(readFileSync(await d.path(), 'utf8'))
+      pruefe(e.ergebnisse.length === 3 && e.ergebnisse[0].hil === erster && e.ergebnisse[1].besser === 'Maayo guid', JSON.stringify(e))
+      const kopie = mkdtempSync(join(tmpdir(), 'pruefung-'))
+      cpSync(new URL('../../data/', import.meta.url).pathname, kopie, { recursive: true })
+      execFileSync('node', ['scripts/pruefung-einarbeiten.mjs', await d.path()], { env: { ...process.env, DATEN: `${kopie}/` } })
+      const s = JSON.parse(readFileSync(join(kopie, 'saetze/linie1.json'), 'utf8')).find((x) => x.hil === erster)
+      pruefe(s.muttersprachler_geprueft && s.vertrauen === 'hoch', 'Prüfung nicht eingearbeitet')
+      pruefe(JSON.parse(readFileSync(join(kopie, 'pruefung/offen.json'), 'utf8')).length === 1, 'Korrektur fehlt')
+    }
+  },
   async sicherung({ seite, bild, pruefe }) {
     // Laden, während das Profil offen ist: neue Stempel entstehen, ohne dass das Profil abstürzt
     await seite.click('.tab:has-text("Profil")')
@@ -195,5 +232,5 @@ const ablaeufe = {
     await bild('englisch')
   },
 }
-const orte = { grammatik: 4185, einstufung: 4186, wiederholen: 4187, sicherung: 4188, vokabeln: 4189 }
+const orte = { grammatik: 4185, einstufung: 4186, wiederholen: 4187, sicherung: 4188, vokabeln: 4189, pruefen: 4190 }
 await laufen(teil, orte[teil], ['iphone', 'd1280'], ablaeufe[teil])

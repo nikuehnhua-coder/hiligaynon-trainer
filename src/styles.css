@@ -4647,3 +4647,53 @@ textarea.eingabe {
     animation: none;
   }
 }
+
+/* ---------- Prüfmodus für Muttersprachler ---------- */
+.pruefmodus {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pruefmodus .set-kopf p {
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.pruef-name {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.pruef-quelle {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  color: var(--leise);
+}
+.pruef-urteile {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pruef-urteil {
+  display: grid;
+  gap: 3px;
+  padding: 14px 10px;
+  border: 1.5px solid var(--linie);
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: var(--papier);
+  color: var(--text);
+}
+.pruef-urteil small {
+  color: var(--leise);
+}
+.pruef-urteil.u-gut {
+  background: var(--meer);
+  border-color: var(--meer-dunkel);
+  color: white;
+}
+.pruef-urteil.u-gut small {
+  color: rgba(255, 255, 255, 0.82);
+}
+.pruef-urteil.u-falsch strong {
+  color: var(--rot);
+}

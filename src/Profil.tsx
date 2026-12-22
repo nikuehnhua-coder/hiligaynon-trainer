@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { belohnungsStand, STANDARD_TAGESZIEL, TAGESZIELE } from './belohnung'
@@ -234,7 +235,47 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
 
       <Abgleich />
       <Sicherung />
+      <PruefLink />
     </main>
+  )
+}
+
+/** Link zum Prüfmodus, den man einem Muttersprachler schicken kann. */
+function PruefLink() {
+  const [kopiert, setKopiert] = useState(false)
+  const url = `${location.origin}${import.meta.env.BASE_URL}?review`
+  async function teilen() {
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches)
+        await navigator.share({ title: 'Hiligaynon check', url })
+      else {
+        await navigator.clipboard.writeText(url)
+        setKopiert(true)
+      }
+    } catch {
+      /* abgebrochen */
+    }
+  }
+  return (
+    <section className="bereich">
+      <h2 className="abschnitt">{tx('Von Muttersprachlern prüfen lassen', 'Checked by native speakers')}</h2>
+      <div className="gruppe innen">
+        <div className="knopfreihe">
+          <button className="neben" onClick={teilen}>
+            {kopiert ? tx('Link kopiert', 'Link copied') : tx('Link teilen', 'Share link')}
+          </button>
+          <button className="neben" onClick={() => window.open(url, '_blank')}>
+            {tx('Ansehen', 'Open')}
+          </button>
+        </div>
+        <p className="hinweis">
+          {tx(
+            'Wer den Link öffnet, sieht Wörter und Sätze der App und tippt an, ob man das heute so sagt. Am Ende schickt dir die Person eine Datei mit ihren Antworten.',
+            'Whoever opens the link sees the app’s words and sentences and taps whether people say it like that today. At the end they send you a file with their answers.',
+          )}
+        </p>
+      </div>
+    </section>
   )
 }
 

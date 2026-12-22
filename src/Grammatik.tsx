@@ -13,7 +13,7 @@ import {
   type Uebung,
   type Wahl,
 } from './grammatikDaten'
-import { Abschluss, Rueckmeldung, useEnter } from './Lektion'
+import { Abschluss, Kuerzel, Rueckmeldung, useEnter } from './Lektion'
 import { Flamme } from './Symbole'
 import { ausgangssprache, tx } from './sprache'
 import type { Ergebnis } from './pruefen'
@@ -281,6 +281,7 @@ function Lesen({
               : tx('Jetzt üben', 'Practise now')}
         </button>
       </div>
+      <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
     </>
   )
 }
@@ -380,6 +381,7 @@ function BausteinAufgabe({
           <button className="haupt" disabled={gelegt.length === 0} onClick={pruefen}>
             {tx('Prüfen', 'Check')}
           </button>
+          <Kuerzel>{tx('Enter prüfen', 'Enter check')}</Kuerzel>
         </div>
       )}
     </>
@@ -428,6 +430,7 @@ function LueckenAufgabe({
           hil
           onWahl={waehle}
         />
+        <Kuerzel>{tx('1–4 wählen', '1–4 choose')}</Kuerzel>
       </div>
     </>
   )
@@ -472,6 +475,7 @@ function WahlAufgabe({
           hil={hil}
           onWahl={waehle}
         />
+        <Kuerzel>{tx('1–4 wählen', '1–4 choose')}</Kuerzel>
       </div>
     </>
   )

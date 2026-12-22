@@ -495,3 +495,151 @@
 .strassen-pfad .halt-info > * {
   align-self: stretch;
 }
+
+.pfad-raster {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Nächste Halte gibt es nur am Desktop (auf dem Handy reicht „Danach“) */
+.naechste-halte {
+  display: none;
+}
+
+/* ---------- Desktop: Startseite nutzt die Breite ---------- */
+@media (min-width: 900px) {
+  .app:has(> .strassen-pfad) {
+    max-width: 1120px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+
+  .strassen-pfad {
+    gap: 22px;
+  }
+
+  .linien-wahl {
+    margin: -6px 0 0;
+    padding: 2px 0 4px;
+  }
+
+  .pfad-raster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: 56px;
+    align-items: start;
+  }
+
+  .strassen-pfad .halt-info {
+    margin: 0;
+    padding: 4px 0 0;
+    gap: 12px;
+  }
+
+  .strassen-pfad .halt-titel {
+    font-size: 2.5rem;
+  }
+
+  .strassen-pfad .halt-info .haupt {
+    max-width: 440px;
+  }
+
+  .strassen-pfad .halt-danach,
+  .strassen-pfad .halt-fortschritt {
+    max-width: 560px;
+  }
+
+  .pfad-unten {
+    margin-top: 0;
+  }
+
+  .naechste-halte {
+    display: block;
+    background: var(--papier);
+    border: 1px solid var(--linie);
+    border-radius: 18px;
+    padding: 14px 10px 8px;
+  }
+
+  .naechste-halte h2 {
+    margin: 0 8px 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--leise);
+  }
+
+  .naechste-halte ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .naechste-halte button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border: none;
+    border-radius: 12px;
+    background: none;
+    text-align: left;
+    color: var(--text);
+  }
+
+  .naechste-halte button:hover {
+    background: #f3ecdc;
+  }
+
+  .nh-punkt {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2.5px solid #c9bfa9;
+    background: var(--papier);
+  }
+
+  .naechste-halte .fertig .nh-punkt {
+    border-color: var(--meer);
+    background: var(--meer);
+  }
+
+  .naechste-halte .aktuell .nh-punkt {
+    border-color: var(--gelb-dunkel);
+    background: var(--gelb);
+  }
+
+  .nh-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .nh-text strong {
+    font-size: 0.95rem;
+  }
+
+  .nh-text small {
+    font-size: 0.8rem;
+    color: var(--leise);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .naechste-halte .gesperrt .nh-text strong {
+    color: var(--leise);
+  }
+
+  .nh-stand {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--leise);
+  }
+}

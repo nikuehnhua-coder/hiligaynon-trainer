@@ -55,7 +55,12 @@ function planen(woerter: Wort[], neu: Set<string>): Aufgabe[] {
       const gruppe = neue.slice(i, i + 2)
       gruppe.forEach((wort) => plan.push({ art: 'neu', wort }))
       mischen(gruppe).forEach((wort) =>
-        plan.push({ art: 'abfrage', wort, phase: 'erst', vorschlag: 'auswahl' }),
+        plan.push({
+          art: 'abfrage',
+          wort,
+          phase: 'erst',
+          vorschlag: 'auswahl',
+        }),
       )
     }
     mischen(teil.filter((w) => !neu.has(w.id))).forEach((wort) =>
@@ -69,7 +74,12 @@ function planen(woerter: Wort[], neu: Set<string>): Aufgabe[] {
     if (paare.length >= 3) plan.push({ art: 'paare', woerter: paare })
   }
   mischen(woerter).forEach((wort, i) =>
-    plan.push({ art: 'abfrage', wort, phase: 'schluss', vorschlag: i % 2 === 0 ? 'auswahl' : 'tippen' }),
+    plan.push({
+      art: 'abfrage',
+      wort,
+      phase: 'schluss',
+      vorschlag: i % 2 === 0 ? 'auswahl' : 'tippen',
+    }),
   )
   return plan
 }
@@ -79,7 +89,11 @@ interface Ausgang {
   loesung?: string
   wortId?: string
   grund?: string
+  /** „Weiß ich nicht“ gedrückt: zählt wie falsch */
+  aufgegeben?: boolean
 }
+
+type Antwort = (e: Ergebnis, loesung?: string, wortId?: string, grund?: string, aufgegeben?: boolean) => void
 
 export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
   const einheit = einheitVon(lektion)
@@ -146,9 +160,9 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   }, [])
 
   const beantwortet = useCallback(
-    (ergebnis: Ergebnis, loesung?: string, wortId?: string, grund?: string) => {
+    (ergebnis: Ergebnis, loesung?: string, wortId?: string, grund?: string, aufgegeben?: boolean) => {
       zaehlen(ergebnis, wortId)
-      setAusgang({ ergebnis, loesung, wortId, grund })
+      setAusgang({ ergebnis, loesung, wortId, grund, aufgegeben })
     },
     [zaehlen],
   )
@@ -304,7 +318,7 @@ function AufgabeAnsicht({
   aufgabe: Aufgabe
   wie: Wirksam | null
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
+  onAntwort: Antwort
   onSelbst: (e: Ergebnis, wortId: string) => void
   onWeiter: () => void
 }) {
@@ -351,6 +365,7 @@ function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
         <button className="haupt" onClick={onWeiter}>
           {tx('Weiter', 'Continue')}
         </button>
+        <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
       </div>
     </>
   )
@@ -383,7 +398,7 @@ function Auswahl({
   wort: Wort
   richtung: Richtung
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
+  onAntwort: Antwort
 }) {
   const optionen = useMemo(() => auswahl(wort, richtung, alleWoerter), [wort, richtung])
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
@@ -397,14 +412,21 @@ function Auswahl({
     [gesperrt, gewaehlt, onAntwort, wort, richtung],
   )
 
+  const aufgeben = useCallback(() => {
+    if (gesperrt || gewaehlt) return
+    setGewaehlt('?')
+    onAntwort('falsch', loesungText(wort, richtung), wort.id, undefined, true)
+  }, [gesperrt, gewaehlt, onAntwort, wort, richtung])
+
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return aufgeben()
       const o = optionen[Number(e.key) - 1]
       if (o) waehle(o.id)
     }
     window.addEventListener('keydown', taste)
     return () => window.removeEventListener('keydown', taste)
-  }, [optionen, waehle])
+  }, [optionen, waehle, aufgeben])
 
   return (
     <>
@@ -438,6 +460,8 @@ function Auswahl({
             )
           })}
         </div>
+        {!gewaehlt && <WeissNicht onClick={aufgeben} />}
+        <Kuerzel>{tx('1–4 wählen · Esc weiß ich nicht', '1–4 choose · Esc don’t know')}</Kuerzel>
       </div>
     </>
   )
@@ -503,6 +527,9 @@ function Aufdecken({
             {tx('Aufdecken', 'Reveal')}
           </button>
         )}
+        <Kuerzel>
+          {offen ? tx('Enter gewusst', 'Enter knew it') : tx('Enter aufdecken', 'Enter reveal')}
+        </Kuerzel>
       </div>
     </>
   )
@@ -517,7 +544,7 @@ function Tippen({
   wort: Wort
   richtung: Richtung
   gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
+  onAntwort: Antwort
 }) {
   const [eingabe, setEingabe] = useState('')
   function pruefen(e: React.FormEvent) {
@@ -525,6 +552,10 @@ function Tippen({
     if (gesperrt || !eingabe.trim()) return
     const p = pruefe(eingabe, wort, richtung)
     onAntwort(p.ergebnis, loesungText(wort, richtung), wort.id, p.grund)
+  }
+  const aufgeben = () => {
+    if (gesperrt) return
+    onAntwort('falsch', loesungText(wort, richtung), wort.id, undefined, true)
   }
   return (
     <>
@@ -547,6 +578,12 @@ function Tippen({
           value={eingabe}
           readOnly={gesperrt}
           onChange={(e) => setEingabe(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault()
+              aufgeben()
+            }
+          }}
           placeholder={
             richtung === 'de-hil'
               ? tx('Auf Hiligaynon …', 'In Hiligaynon …')
@@ -563,20 +600,14 @@ function Tippen({
             {tx('Prüfen', 'Check')}
           </button>
         )}
+        {!gesperrt && <WeissNicht onClick={aufgeben} />}
+        <Kuerzel>{tx('Enter prüfen · Esc weiß ich nicht', 'Enter check · Esc don’t know')}</Kuerzel>
       </form>
     </>
   )
 }
 
-function Paare({
-  woerter,
-  gesperrt,
-  onAntwort,
-}: {
-  woerter: Wort[]
-  gesperrt: boolean
-  onAntwort: (e: Ergebnis, loesung?: string, wortId?: string, grund?: string) => void
-}) {
+function Paare({ woerter, gesperrt, onAntwort }: { woerter: Wort[]; gesperrt: boolean; onAntwort: Antwort }) {
   const links = useMemo(() => mischen(woerter), [woerter])
   const rechts = useMemo(() => mischen(woerter), [woerter])
   const [wahlL, setWahlL] = useState<string | null>(null)
@@ -670,8 +701,9 @@ export function Rueckmeldung({
     const l = lobListe()
     return l[Math.floor(Math.random() * l.length)]
   }, [])
-  const titel =
-    ausgang.ergebnis === 'richtig'
+  const titel = ausgang.aufgegeben
+    ? tx('Nicht gewusst – das ist die Lösung.', 'Didn’t know – here’s the answer.')
+    : ausgang.ergebnis === 'richtig'
       ? lob
       : ausgang.ergebnis === 'fast'
         ? tx('Fast richtig!', 'Almost!')
@@ -699,8 +731,23 @@ export function Rueckmeldung({
       <button className="haupt" onClick={onWeiter}>
         {tx('Weiter', 'Continue')}
       </button>
+      <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
     </div>
   )
+}
+
+/** Zurückhaltender Knopf zum Aufgeben (zählt wie eine falsche Antwort). */
+export function WeissNicht({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="weiss-nicht" onClick={onClick}>
+      {tx('Weiß ich nicht', 'I don’t know')}
+    </button>
+  )
+}
+
+/** Hinweis auf Tastenkürzel, nur am Computer mit Tastatur sichtbar. */
+export function Kuerzel({ children }: { children: React.ReactNode }) {
+  return <p className="kuerzel">{children}</p>
 }
 
 export function Abschluss({
@@ -776,7 +823,9 @@ export function Abschluss({
           <Stempel einheit={stempel} className="aufdrucken" />
         </div>
       ) : (
-        <Sonne className="abschluss-sonne" />
+        <div className="abschluss-horizont">
+          <Sonne className="abschluss-sonne" />
+        </div>
       )}
       <h1>
         {titel
@@ -838,7 +887,11 @@ export function Abschluss({
           </span>
         </div>
         <div className="balken gross">
-          <span style={{ width: `${Math.min(100, (100 * nachher.xpHeute) / nachher.tagesziel)}%` }} />
+          <span
+            style={{
+              width: `${Math.min(100, (100 * nachher.xpHeute) / nachher.tagesziel)}%`,
+            }}
+          />
         </div>
       </div>
 
@@ -855,6 +908,7 @@ export function Abschluss({
       <button className="haupt abschluss-weiter" onClick={onWeiter}>
         {tx('Weiter', 'Continue')}
       </button>
+      <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
     </main>
   )
 }

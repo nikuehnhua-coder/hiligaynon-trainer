@@ -56,11 +56,22 @@ function zuLernkarte(k: Karte): Lernkarte | null {
   return wort ? { wort, richtung: k.richtung, karte: k } : null
 }
 
-/** Wie viele Karten in dieser Richtung gerade fällig sind (für den Fortschrittsbalken beim Wiederholen). */
+/** Wie viele Abfragen in dieser Sitzung noch kommen (für den Zähler beim Wiederholen): alles, was jetzt
+ *  fällig ist, plus Lernkarten, die bald wieder fällig werden (z. B. gerade falsch beantwortet) – genau die
+ *  Karten, die `naechsteKarte` noch zeigen würde. */
 export async function faelligAnzahl(wahl: RichtungsWahl): Promise<number> {
   const ids = new Set(alleWoerter.map((w) => w.id))
-  return (await db.karten.where('faellig').belowOrEqual(Date.now()).toArray()).filter(
-    (k) => passt(k.richtung, wahl) && ids.has(k.wortId),
+  const jetzt = Date.now()
+  return (
+    await db.karten
+      .where('faellig')
+      .belowOrEqual(jetzt + VORAUS_LERNEN_MS)
+      .toArray()
+  ).filter(
+    (k) =>
+      passt(k.richtung, wahl) &&
+      ids.has(k.wortId) &&
+      (k.faellig <= jetzt || k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning),
   ).length
 }
 
@@ -125,7 +136,11 @@ export async function lektionsWoerterSpeichern(woerter: Wort[], fehlerProWort: M
       for (const richtung of ['hil-de', 'de-hil'] as Richtung[]) {
         const id = karteId(wort.id, richtung)
         if (vorhanden.has(id)) continue
-        const { card, revlog } = s.review({ card: s.newCard({ now: jetzt }), grade: bewertung, now: jetzt })
+        const { card, revlog } = s.review({
+          card: s.newCard({ now: jetzt }),
+          grade: bewertung,
+          now: jetzt,
+        })
         await db.karten.put({
           id,
           wortId: wort.id,
@@ -164,7 +179,11 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
   const s = await schedulerPromise
   const jetzt = new Date()
   const vorher = lk.karte?.fsrs ?? s.newCard({ now: jetzt })
-  const { card, revlog } = s.review({ card: vorher, grade: bewertung, now: jetzt })
+  const { card, revlog } = s.review({
+    card: vorher,
+    grade: bewertung,
+    now: jetzt,
+  })
   const id = karteId(lk.wort.id, lk.richtung)
   await db.transaction('rw', db.karten, db.lernlog, async () => {
     await db.karten.put({
@@ -190,7 +209,11 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
   navigator.storage?.persist?.().catch(() => {})
 }
 
-export const bewertungen = (): { wert: Grade; text: string; klasse: string }[] => [
+export const bewertungen = (): {
+  wert: Grade
+  text: string
+  klasse: string
+}[] => [
   { wert: Rating.Again, text: tx('Nochmal', 'Again'), klasse: 'nochmal' },
   { wert: Rating.Hard, text: tx('Schwer', 'Hard'), klasse: 'schwer' },
   { wert: Rating.Good, text: tx('Gut', 'Good'), klasse: 'gut' },

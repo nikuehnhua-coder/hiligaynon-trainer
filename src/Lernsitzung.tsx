@@ -12,7 +12,7 @@ import {
   type Vorschau,
 } from './lernen'
 import { auswahl, pruefe, type Pruefung } from './pruefen'
-import { NichtGesucht } from './Lektion'
+import { Kuerzel, NichtGesucht, WeissNicht } from './Lektion'
 import { AbfrageSchalter, modi, richtungen, useAbfrage } from './Schalter'
 import {
   anzahl,
@@ -46,6 +46,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
   const [eingabe, setEingabe] = useState('')
   const [pruefung, setPruefung] = useState<Pruefung | null>(null)
   const [vorschlag, setVorschlag] = useState<Grade | null>(null)
+  const [aufgegeben, setAufgegeben] = useState(false)
 
   const laden = useCallback(async (w: RichtungsWahl, letzteId?: string) => {
     const k = await naechsteKarte(w, letzteId)
@@ -73,6 +74,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
     setEingabe('')
     setPruefung(null)
     setVorschlag(null)
+    setAufgegeben(false)
   }, [karte, modus])
 
   const optionen = useMemo(
@@ -102,6 +104,16 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
     [karte, aufgedeckt],
   )
 
+  // „Weiß ich nicht“: Lösung zeigen, Vorschlag „Nochmal“ – wie eine falsche Antwort
+  const aufgeben = useCallback(() => {
+    if (!karte || aufgedeckt) return
+    setAufgegeben(true)
+    if (modus === 'tippen') setPruefung({ ergebnis: 'falsch' })
+    if (modus === 'auswahl') setGewaehlt('?')
+    setVorschlag(Rating.Again)
+    setAufgedeckt(true)
+  }, [karte, aufgedeckt, modus])
+
   function pruefeEingabe(e: React.FormEvent) {
     e.preventDefault()
     if (!karte || aufgedeckt || !eingabe.trim()) return
@@ -115,6 +127,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
       if (!karte || (e.target as HTMLElement).tagName === 'INPUT') return
+      if (!aufgedeckt && e.key === 'Escape' && modus !== 'aufdecken') return aufgeben()
       if (!aufgedeckt) {
         if (modus === 'aufdecken' && (e.key === ' ' || e.key === 'Enter')) {
           e.preventDefault()
@@ -132,7 +145,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
     }
     window.addEventListener('keydown', taste)
     return () => window.removeEventListener('keydown', taste)
-  }, [karte, aufgedeckt, modus, optionen, vorschlag, waehle, bewerte])
+  }, [karte, aufgedeckt, modus, optionen, vorschlag, waehle, bewerte, aufgeben])
 
   if (karte === undefined || !modus || !wahl) return null
 
@@ -144,7 +157,11 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
           ✕
         </button>
         <div className="fortschritt-balken">
-          <span style={{ width: `${gesamt ? Math.round((100 * geschafft) / gesamt) : 100}%` }} />
+          <span
+            style={{
+              width: `${gesamt ? Math.round((100 * geschafft) / gesamt) : 100}%`,
+            }}
+          />
         </div>
         <span className="wh-zaehler">
           {geschafft}/{gesamt}
@@ -242,7 +259,13 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
           </p>
         </div>
 
-        {aufgedeckt && modus === 'auswahl' && gewaehlt && (
+        {aufgedeckt && aufgegeben && (
+          <Rueckmeldung
+            ergebnis="falsch"
+            text={tx('Nicht gewusst – das ist die Lösung.', 'Didn’t know – here’s the answer.')}
+          />
+        )}
+        {aufgedeckt && !aufgegeben && modus === 'auswahl' && gewaehlt && (
           <Rueckmeldung
             ergebnis={gewaehlt === wort.id ? 'richtig' : 'falsch'}
             text={
@@ -252,7 +275,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
             }
           />
         )}
-        {aufgedeckt && modus === 'tippen' && pruefung && (
+        {aufgedeckt && !aufgegeben && modus === 'tippen' && pruefung && (
           <Rueckmeldung
             ergebnis={pruefung.ergebnis}
             text={
@@ -282,6 +305,8 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
                 {o.text}
               </button>
             ))}
+            <WeissNicht onClick={aufgeben} />
+            <Kuerzel>{tx('1–4 wählen · Esc weiß ich nicht', '1–4 choose · Esc don’t know')}</Kuerzel>
           </div>
         )}
 
@@ -300,10 +325,18 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="done"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault()
+                  aufgeben()
+                }
+              }}
             />
             <button type="submit" className="haupt klein" disabled={!eingabe.trim()}>
               {tx('Prüfen', 'Check')}
             </button>
+            <WeissNicht onClick={aufgeben} />
+            <Kuerzel>{tx('Enter prüfen · Esc weiß ich nicht', 'Enter check · Esc don’t know')}</Kuerzel>
           </form>
         )}
 
@@ -320,7 +353,13 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
                 <small>{abstandText(abstaende.find((a) => a.bewertung === b.wert)?.abstandMs ?? 0)}</small>
               </button>
             ))}
+            <Kuerzel>
+              {tx('Enter Vorschlag übernehmen · 1–4 bewerten', 'Enter accept suggestion · 1–4 rate')}
+            </Kuerzel>
           </div>
+        )}
+        {!aufgedeckt && modus === 'aufdecken' && (
+          <Kuerzel>{tx('Leertaste oder Enter aufdecken', 'Space or Enter reveal')}</Kuerzel>
         )}
       </div>
     </main>

@@ -306,7 +306,7 @@ body {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   margin: calc(-1 * (env(safe-area-inset-top) + 16px)) calc(50% - 50vw) 0;
-  padding: calc(env(safe-area-inset-top) + 6px) max(16px, calc(50vw - 254px)) 6px;
+  padding: calc(env(safe-area-inset-top) + 6px) max(16px, calc(50vw - var(--spalte-halb, 254px))) 6px;
   min-height: calc(env(safe-area-inset-top) + 52px);
   background: var(--meer);
   color: white;
@@ -353,7 +353,7 @@ body {
 }
 
 .suchfeld {
-  padding: 0 max(16px, calc(50vw - 254px)) 10px;
+  padding: 0 max(16px, calc(50vw - var(--spalte-halb, 254px))) 10px;
 }
 
 .suchfeld input {
@@ -370,7 +370,7 @@ body {
 .wb-spalten {
   display: flex;
   justify-content: space-between;
-  padding: 7px max(32px, calc(50vw - 238px));
+  padding: 7px max(32px, calc(50vw - var(--spalte-halb, 254px) + 16px));
   background: var(--meer-hell);
   color: rgba(255, 255, 255, 0.85);
   font-size: 0.75rem;
@@ -2054,7 +2054,36 @@ body {
   height: 90px;
   color: var(--gelb);
   animation: aufgehen 0.9s cubic-bezier(0.2, 1.3, 0.5, 1) both;
-  border-bottom: 3px solid var(--meer-hell);
+  display: block;
+  margin: 0 auto;
+}
+
+/* Sonne geht hinter einer Horizontlinie auf */
+.abschluss-horizont {
+  position: relative;
+  width: 236px;
+  padding-top: 14px;
+  overflow: hidden;
+}
+
+.abschluss-horizont::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--meer);
+  transform-origin: center;
+  animation: horizont 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes horizont {
+  from {
+    transform: scaleX(0.35);
+    opacity: 0;
+  }
 }
 
 @keyframes aufgehen {
@@ -3616,5 +3645,255 @@ body {
     animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- „Weiß ich nicht“ und Tastenkürzel ---------- */
+.weiss-nicht {
+  align-self: center;
+  border: none;
+  background: none;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--leise);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--leise) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.weiss-nicht:active {
+  color: var(--text);
+}
+
+.optionen .weiss-nicht,
+.tippen .weiss-nicht {
+  grid-column: 1 / -1;
+}
+
+/* Kürzel nur zeigen, wo man mit Maus und Tastatur arbeitet */
+.kuerzel {
+  display: none;
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--leise);
+  opacity: 0.8;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kuerzel {
+    display: block;
+  }
+}
+
+.bewertungen .kuerzel,
+.optionen .kuerzel,
+.tippen .kuerzel {
+  grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abschluss-horizont::after {
+    animation: none;
+  }
+}
+
+/* ---------- Desktop: Lernen als kompakte Einheit ---------- */
+@media (min-width: 900px) {
+  .app:has(> .lektion),
+  .app:has(> .lernen),
+  .app:has(> .abschluss) {
+    max-width: 760px;
+    padding-top: clamp(24px, 7vh, 96px);
+  }
+
+  .lektion,
+  .lernen,
+  .abschluss {
+    flex: 0 0 auto;
+    gap: 16px;
+  }
+
+  /* Aufgabe als große Karte, Knöpfe direkt darunter */
+  .lektion .aufgabe:has(.gross) {
+    flex: 0 0 auto;
+    background: var(--papier);
+    border: 1px solid var(--linie);
+    border-radius: 24px;
+    padding: 36px;
+    min-height: 230px;
+    margin-top: 8px;
+  }
+
+  .lektion .neu-wort {
+    margin: 8px 0 0;
+    padding: 44px 36px;
+  }
+
+  .lektion .gross {
+    font-size: 3.3rem;
+  }
+
+  .lektion .mittel {
+    font-size: 1.7rem;
+  }
+
+  .lektion .lektion-fuss {
+    padding-bottom: 0;
+  }
+
+  .lektion .lektion-fuss > .haupt,
+  .lektion .lektion-fuss > .eingabe {
+    max-width: 520px;
+    width: 100%;
+    align-self: center;
+  }
+
+  .lektion .eingabe {
+    font-size: 1.3rem;
+  }
+
+  /* Rückmeldung nicht am Bildschirmrand, sondern direkt unter der Aufgabe */
+  .lektion.mit-blatt {
+    padding-bottom: 0;
+  }
+
+  .rueckmeldung-blatt {
+    position: static;
+    border-radius: 20px;
+    padding: 18px 22px;
+    animation: einblenden 0.2s ease-out;
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    column-gap: 24px;
+    row-gap: 6px;
+    align-items: center;
+  }
+
+  .rueckmeldung-blatt .blatt-text {
+    grid-row: 1 / span 2;
+    align-items: flex-start;
+  }
+
+  .rueckmeldung-blatt .mit-ton {
+    justify-content: flex-start;
+  }
+
+  .rueckmeldung-blatt .haupt {
+    grid-column: 2;
+  }
+
+  .rueckmeldung-blatt .kuerzel {
+    grid-column: 2;
+  }
+
+  /* Nach der Antwort zählen nur noch Rückmeldung und „Weiter“ */
+  .lektion.mit-blatt .lektion-fuss .kuerzel,
+  .lektion.mit-blatt .lektion-fuss .weiss-nicht {
+    display: none;
+  }
+
+  /* Grammatik: Erklärung und Übungen als Karte */
+  .lektion.grammatik .aufgabe {
+    flex: 0 0 auto;
+    background: var(--papier);
+    border: 1px solid var(--linie);
+    border-radius: 24px;
+    padding: 32px 36px;
+    margin-top: 8px;
+  }
+
+  .lektion .lektion-fuss.g-knoepfe {
+    width: 100%;
+    max-width: 520px;
+    align-self: center;
+  }
+
+  .lektion .lektion-fuss.g-knoepfe > .haupt {
+    max-width: none;
+    flex: 1;
+  }
+
+  /* Wiederholen */
+  .lernen .karte {
+    flex: 0 0 auto;
+    min-height: 300px;
+    padding: 28px 32px;
+  }
+
+  .lernen .wort {
+    font-size: 2.4rem;
+  }
+
+  .lernen .wort.hil {
+    font-size: 3.1rem;
+  }
+
+  .lernen .steuerung {
+    position: static;
+  }
+
+  /* Abschluss: Knopf gleich unter den Ergebnissen */
+  .abschluss {
+    padding-top: 8px;
+  }
+
+  .abschluss-weiter {
+    margin-top: 10px;
+    max-width: 420px;
+  }
+
+  .abschluss .kacheln {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .abschluss .tagesziel {
+    width: 100%;
+    max-width: 560px;
+  }
+}
+
+/* ---------- Desktop: Wörterbuch und Profil ---------- */
+@media (min-width: 900px) {
+  .app:has(> .woerterbuch) {
+    max-width: 860px;
+    --spalte-halb: 414px;
+  }
+
+  .app:has(> .profil) {
+    max-width: 1040px;
+    --spalte-halb: 504px;
+  }
+
+  /* Abschnitte fließen in zwei Spalten */
+  .profil {
+    display: block;
+    column-count: 2;
+    column-gap: 32px;
+  }
+
+  .profil > .leiste {
+    column-span: all;
+    margin-bottom: 20px;
+  }
+
+  .profil > .bereich {
+    break-inside: avoid;
+    margin-bottom: 24px;
+  }
+}
+
+@media (min-width: 1500px) {
+  .app:has(> .lektion),
+  .app:has(> .lernen),
+  .app:has(> .abschluss) {
+    max-width: 860px;
+  }
+
+  .lektion .gross {
+    font-size: 3.7rem;
   }
 }

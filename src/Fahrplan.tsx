@@ -9,6 +9,7 @@ import { Ring, type Zustand } from './Pfad'
 import type { HaltInfo } from './strasse/szenen'
 import { JeepneySeite } from './strasse/figuren'
 import { WAHRZEICHEN } from './strasse/wahrzeichen'
+import { wahrzeichenName } from './strasse/wahrzeichen-namen'
 
 const breit = window.matchMedia('(min-width: 900px)')
 export const useBreit = () =>
@@ -170,7 +171,7 @@ export default function Fahrplan({
                       'Pflichthalt · kurze Erklärung mit Übungen',
                       'Required stop · short explanation with exercises',
                     )
-                  : `${anzahl(h.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${w.name}` : ''}`}
+                  : `${anzahl(h.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${wahrzeichenName(w.name)}` : ''}`}
                 {zustand === 'wieder' && ` · ${tx('neue Wörter dazugekommen', 'new words added')}`}
               </p>
             </div>

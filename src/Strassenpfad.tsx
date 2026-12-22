@@ -23,6 +23,7 @@ import { motor } from './klang'
 import { Szene } from './strasse/Szene'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { WAHRZEICHEN } from './strasse/wahrzeichen'
+import { wahrzeichenName } from './strasse/wahrzeichen-namen'
 import Fahrplan, { useBreit } from './Fahrplan'
 import './strasse/strasse.css'
 
@@ -438,7 +439,7 @@ function HaltInfoBereich({
               'Pflichthalt · kurze Erklärung mit Übungen',
               'Required stop · short explanation with exercises',
             )
-          : `${anzahl(halt.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${w.name}` : ''}`}
+          : `${anzahl(halt.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${wahrzeichenName(w.name)}` : ''}`}
         {zustand === 'wieder' && ` · ${tx('neue Wörter dazugekommen', 'new words added')}`}
       </p>
       {!halt.grammatik && (

@@ -29,6 +29,9 @@ Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`, da
 - **Mehr Animationen** (von ihm für später angekündigt): Leben auf der Straße, Wellen, Fahrt zwischen weiter entfernten Halten.
 
 ## Bekannte Probleme
+- Angefangene (nicht fertige) Halte: Die Wörter sind innerhalb des Halts neu sortiert, deshalb zeigt der Halt weniger
+  fertige Lektionen als vorher. Gelernte Wörter bleiben gelernt und werden nicht neu vorgestellt; fertige Halte bleiben fertig.
+- `nutzung: "alltag"` bei den neuen Wörtern ist nur eine Annahme (Quelle ist von 1971), bis jemand sie geprüft hat.
 - Nicht auf echtem iPhone oder im Simulator geprüft (Xcode muss er im Bereich „iOS Simulator“ einrichten).
 - Leistung: ein Bild hat rund 10.000 SVG-Elemente. Vor mehr Animation vereinfachen.
 - Der vordere Straßenrand (Bürgersteig, Strand, Kai) wechselt zwischen zwei Halten hart in der Mitte.

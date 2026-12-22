@@ -8,6 +8,7 @@ import { Bambuszaun, Baumrunde } from './dorfleben'
 import { Busch, graeser, LAUB, Mensch, Palme } from './natur'
 import { Blechdach, Dorfschule, Flagge, Nipadach } from './provinz'
 import { Bergschule, Containerschule, Escuela, Glockenschule, Inselkinder, Laubengang, Lesehalle, Mangrovenschule, Maskenschule, Oberschule } from './schulen2'
+import { anleger, mangrovensteg, regatta, sandbank, sandburg } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { Fahrrad } from './strasse'
 import { GOLD, Q } from './wahrzeichen'
@@ -313,7 +314,7 @@ export const SCHULEN: Record<string, Ortsbild> = {
   '1.2': bild(100, <Betonschule f={mische(P.blau.licht, P.creme.grund, 0.3)} a={P.rot.grund} name="CENTRAL SCHOOL" saat={5} />, { feld: 'platz', platz: 'plaza', vorn: spiel, links: [{ art: 'mauer', b: 48, saat: 7 }], rechts: [haus(60, 'garkueche', ['balkone'], 'blech', 'mint', 'terra', 46, { name: 'Tapsi Corner' })] }),
   '1.3': bild(140, <Buecherei f={mische(P.petrol.licht, P.creme.grund, 0.45)} a={P.petrol.grund} name="CITY LIBRARY" saat={4} />, { feld: 'see', links: [ARTDECO], rechts: [{ art: 'garten', b: 44, saat: 6 }] }),
   '1.4': bild(134, <Kunstschule name="ART & MUSIC" saat={6} a={P.ocker.grund} />, { platz: 'plaza', links: [BETONHAUS], rechts: [haus(62, 'kleider', ['loggia'], 'walm', 'rose', 'petrol', 47, { name: 'Dance Wear' })] }),
-  '1.5': bild(130, <Kindergarten f={mische(P.ocker.licht, P.creme.licht, 0.3)} a={P.petrol.grund} name="DAY CARE CENTER" saat={7} />, { vorn: spiel, links: [land('mango', 3)], rechts: [haus(58, 'baeckerei', [], 'walm', 'mint', 'rot', 48, { name: 'Sweet Buns' })] }),
+  '1.5': bild(130, <Kindergarten f={mische(P.ocker.licht, P.creme.licht, 0.3)} a={P.petrol.grund} name="DAY CARE CENTER" saat={7} />, { motiv: regatta, vorn: spiel, links: [land('mango', 3)], rechts: [haus(58, 'baeckerei', [], 'walm', 'mint', 'rot', 48, { name: 'Sweet Buns' })] }),
   '1.6': bild(128, <Wissenschaft f={mische(P.terra.licht, P.creme.grund, 0.35)} a={P.blau.grund} name="SCIENCE HIGH SCHOOL" saat={8} />, { platz: 'plaza', rechts: [{ art: 'mauer', b: 46, saat: 5 }] }),
   '1.7': bild(130, <Werkschule f={mische(P.ocker.licht, P.creme.grund, 0.4)} a={P.petrol.grund} name="MARITIME & TECH SCHOOL" saat={9} />, { platz: 'hafen', zebra: true }),
   // Linie 2: Panay und Guimaras
@@ -321,15 +322,15 @@ export const SCHULEN: Record<string, Ortsbild> = {
   '2.2': bild(132, <Gartenschule f={mische(P.ocker.licht, P.creme.grund, 0.25)} a={P.terra.grund} name="FARM SCHOOL" saat={3} />, { platz: 'wiese', prov: 0.7, vorn: ['gemuese', 'beet', 'zaun', 'huehner'], links: [land('bananen', 2)], rechts: [land('gemuese', 6)] }),
   '2.3': bild(128, <Oberschule />, { prov: 0.4, vorn: ['raeder', 'spielplatz', 'baum'], links: [land('sari', 4)], rechts: [{ art: 'garten', b: 50, saat: 9 }] }),
   '2.4': bild(130, <Nipaklasse saat={4} name="OPEN AIR CLASS" />, { platz: 'erde', prov: 0.8, links: [land('kuboB', 3)], rechts: [land('bambus', 5)] }),
-  '2.5': bild(128, <Kuestenschule f={mische(P.petrol.licht, P.creme.licht, 0.2)} a={P.rot.grund} name="BEACH SCHOOL" saat={5} />, { platz: 'sand', prov: 0.7, links: [land('palmen', 3)], rechts: [land('fischerA', 4)] }),
-  '2.6': bild(136, <Escuela />, { platz: 'garten', links: [BATO], rechts: [land('mango', 7)] }),
-  '2.7': bild(146, <Inselkinder />, { platz: 'sand', links: [land('mangostand', 4)], rechts: [land('kuboD', 6)] }),
+  '2.5': bild(128, <Kuestenschule f={mische(P.petrol.licht, P.creme.licht, 0.2)} a={P.rot.grund} name="BEACH SCHOOL" saat={5} />, { motiv: sandburg, platz: 'sand', prov: 0.7, links: [land('palmen', 3)], rechts: [land('fischerA', 4)] }),
+  '2.6': bild(136, <Escuela />, { motiv: anleger('SAN JOSE', P.rot.grund), platz: 'garten', links: [BATO], rechts: [land('mango', 7)] }),
+  '2.7': bild(146, <Inselkinder />, { motiv: sandbank, platz: 'sand', links: [land('mangostand', 4)], rechts: [land('kuboD', 6)] }),
   // Linie 3: Negros
   '3.1': bild(138, <Lesehalle />, { platz: 'plaza', links: [haus(60, 'baeckerei', ['erker'], 'walm', 'petrol', 'rot', 51, { name: 'Napoleones' })], rechts: [ARTDECO] }),
   '3.2': bild(146, <Maskenschule />, { links: [land('hacienda', 3)], rechts: [{ art: 'garten', b: 50, saat: 5 }], vorn: ['spielplatz', 'rabatte', 'bank'] }),
   '3.3': bild(148, <Laubengang />, { platz: 'wiese', prov: 0.5, links: [land('holzC', 6)], rechts: [land('rohr', 4)] }),
   '3.4': bild(144, <Bergschule />, { platz: 'wiese', prov: 0.7, vorn: ['rohrrand', 'gemuese', 'ziege', 'rohrbund'], links: [land('rohr', 7)], rechts: [land('kuboC', 5)] }),
-  '3.5': bild(138, <Mangrovenschule />, { platz: 'sand', prov: 0.7, links: [land('fischerC', 3)], rechts: [land('netze', 5), land('palmen', 8)] }),
+  '3.5': bild(138, <Mangrovenschule />, { motiv: mangrovensteg(3), platz: 'sand', prov: 0.7, links: [land('fischerC', 3)], rechts: [land('netze', 5), land('palmen', 8)] }),
   '3.6': bild(140, <Containerschule />, { platz: 'hafen', links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 53, { name: 'Marine Parts' })] }),
   // Linie 4: Capiz
   '4.1': bild(136, <Glockenschule />, { platz: 'garten', prov: 0.6, links: [land('teich', 4)], rechts: [land('holzA', 8)] }),

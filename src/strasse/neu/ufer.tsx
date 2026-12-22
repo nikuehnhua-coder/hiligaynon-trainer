@@ -231,8 +231,8 @@ function Land({ v, von, bis, unten }: { v: Verlauf; von: number; bis: number; un
           <Fl d={st(9, 3, 0.8).filter((s) => imSand(s.x) && kante(s.x) > -4).map((s) => re(s.x, SAND + 4 + s.r * 13, 1.3, 0.8)).join('')} f={SANDF.schatten} />
           <Fl d={st(64, 5, 0.7).filter((s) => imSand(s.x) && kante(s.x) > -2).map((s) => `M${z(s.x)} ${z(SAND + 12 + s.r * 6)}a2.6 2.4 0 0 1 5.2 0z`).join('')} f={N.weiss} />
           <Fl d={st(143, 9, 0.8).filter((s) => imSand(s.x) && kante(s.x) > -2).map((s) => { const [a, b] = [s.x, SAND + 11 + s.r * 6]; return reihe(10, (i) => { const w = -1.57 + (i * Math.PI) / 5; const q = i % 2 ? 1.4 : 3.2; return `${i ? 'L' : 'M'}${z(a + Math.cos(w) * q)} ${z(b + Math.sin(w) * q * 0.8)}` }).join('') + 'z' }).join('')} f={P.terra.licht} />
-          <Fl d={st(310, 14, 0.8, 60).filter((s) => imSand(s.x) && kante(s.x + 30) > -2).map((s) => `M${z(s.x)} ${z(SAND + 14)}q12 -4 26 -1.4l5 -3l-1 3.6l3 1.4q-18 1 -33 1.6z`).join('')} f={HOLZ.licht} />
-          <Fl d={st(310, 14, 0.8, 60).filter((s) => imSand(s.x) && kante(s.x + 30) > -2).map((s) => `M${z(s.x)} ${z(SAND + 14)}q18 0.6 33 -1l0 0.8q-18 1.4 -33 1.4z`).join('')} f={HOLZ.schatten} />
+          <Fl d={st(430, 14, 0.62, 60).filter((s) => imSand(s.x) && kante(s.x + 30) > -2).map((s) => `M${z(s.x)} ${z(SAND + 14)}q12 -4 26 -1.4l5 -3l-1 3.6l3 1.4q-18 1 -33 1.6z`).join('')} f={HOLZ.licht} />
+          <Fl d={st(430, 14, 0.62, 60).filter((s) => imSand(s.x) && kante(s.x + 30) > -2).map((s) => `M${z(s.x)} ${z(SAND + 14)}q18 0.6 33 -1l0 0.8q-18 1.4 -33 1.4z`).join('')} f={HOLZ.schatten} />
           <Fl d={st(118, 23, 0.6).filter((s) => imSand(s.x) && kante(s.x) > -2).map((s) => reihe(5, (i) => re(s.x + i * 5, SAND + 15 - (i % 2) * 2.4, 2.2, 1)).join('')).join('')} f={SANDF.tief} o={0.6} />
           <Fl d={st(74, 31, 0.6).filter((s) => imSand(s.x)).map((s) => graeser(s.x, s.x + 15, SAND + 3.4, 8, s.i, 0.9)).join('')} f={LAUB.grund} />
           <Fl d={st(74, 31, 0.6).filter((s) => imSand(s.x)).map((s) => graeser(s.x + 2, s.x + 14, SAND + 3.8, 6, s.i + 4, 0.5)).join('')} f={LAUB.licht} />

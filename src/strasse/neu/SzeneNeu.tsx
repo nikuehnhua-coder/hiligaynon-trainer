@@ -275,7 +275,7 @@ const Schilder = memo(function Schilder({ welt, halte, fenster, anmelden, onHalt
   return (
     <div ref={anmelden('schilder', 1)} className="neu-ebene neu-szene-schild">
       {halte.map((h, i) => i >= fenster[0] - 1 && i <= fenster[1] + 1 && (
-        <Zelle key={i} welt={welt} von={xHalt(welt, i) + HALT_DX - 74} bis={xHalt(welt, i) + HALT_DX + 90} yo={GEHWEG - 150} yu={GEHWEG + 16} klasse="neu-schild">
+        <Zelle key={i} welt={welt} von={xHalt(welt, i) + HALT_DX - 96} bis={xHalt(welt, i) + HALT_DX + 96} yo={GEHWEG - 150} yu={GEHWEG + 16} klasse="neu-schild">
           <g transform={`translate(${xHalt(welt, i) + HALT_DX} ${GEHWEG + 5})`}>
             <g className={`halt-schild ${h.zustand} ${onHalt ? 'klickbar' : ''}`} onClick={onHalt ? () => onHalt(i) : undefined}>
               <Haltestelle ort={h.ort} thema={h.zustand === 'gesperrt' ? undefined : h.thema} stand={`${h.geschafft}/${h.lektionen}`} zustand={h.zustand} leute={h.zustand === 'aktuell'} start={i === 0} />

@@ -3,7 +3,7 @@
 - [x] Grundgerüst: Szene in Abschnitten, Vorladen, Tageszeit, Leben, Ladebildschirm, Uferübergänge, Vordergrund
 - [x] Provinz-Bibliothek (`provinz.tsx`, `dorfleben.tsx`, `land.tsx`, Verzeichnis `stuecke.tsx`)
 - [x] Linie 1 mit 7 Schulen; alle 21 Schulen gezeichnet (`schulen.tsx`, `schulen2.tsx`)
-- [ ] Linie 2 (`wz2.tsx`, `ort2.tsx`)
+- [x] Linie 2 (`wz2.tsx`, `ort2.tsx`), eigene Strandszenen in `strandmotive.tsx`
 - [ ] Linie 3
 - [ ] Linie 4
 - [ ] Linie 5

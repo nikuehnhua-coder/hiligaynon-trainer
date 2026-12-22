@@ -1,3 +1,60 @@
+// Linie 2: Panay und Guimaras. Wahrzeichen und Nachbarschaft je Station.
+import { anleger, bootsreihe, felsbucht, inselboote, netzzug, reusen, trockenplatz, volleyball } from './strandmotive'
 import type { Ortsbild } from './stationen'
+import { Cabatuan, CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, OtonMaske, Passi, PaviaReis, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
+import { ARTDECO, BATO, haus, land } from './zeile'
 
-export const ORTE_2: Record<string, Ortsbild> = {}
+export const ORTE_2: Record<string, Ortsbild> = {
+  Pavia: {
+    wz: { links: -130, rechts: 136, bild: <PaviaReis /> }, dx: 34, platz: 'wiese', prov: 0.55, feld: 'reis',
+    links: [land('muehle', 3), { art: 'garten', b: 46, saat: 5 }], rechts: [land('kuboB', 4), land('bananen', 5), haus(60, 'garkueche', ['wohnen'], 'blech', 'mint', 'rot', 61, { name: 'Rice & Grill' })],
+  },
+  'Santa Barbara': {
+    wz: { links: -132, rechts: 184, bild: <SantaBarbara /> }, dx: 34, platz: 'garten', wimpel: true, vorn: ['wiese', 'bank', 'rabatte', 'baum'],
+    links: [BATO, land('mango', 5)], rechts: [haus(62, 'baeckerei', ['erker'], 'walm', 'creme', 'gruen', 62, { name: 'Liberty Bakery' }), land('bambus', 6)],
+  },
+  Cabatuan: {
+    wz: { links: -154, rechts: 126, bild: <Cabatuan /> }, dx: 22, platz: 'plaza', vorn: ['huehner', 'baum', 'bank', 'gemuese'],
+    links: [haus(58, 'zu', ['loggia'], 'volute', 'gelb', 'petrol', 63, { name: 'Trading Post', text: '1932' }), land('haehne', 4)], rechts: [land('holzC', 7), land('runde', 5)],
+  },
+  Janiuay: {
+    wz: { links: -146, rechts: 150, bild: <Janiuay /> }, dx: 30, platz: 'wiese', prov: 0.45, feld: 'blumen', zebra: false,
+    links: [haus(56, 'blumen', [], 'walm', 'rose', 'gruen', 64, { name: 'Candles & Flowers' }), land('bambus', 3)], rechts: [land('kapelleG', 6), land('holzB', 3)],
+  },
+  Passi: {
+    wz: { links: -152, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', prov: 0.6, feld: 'rohr',
+    links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
+  },
+  Oton: {
+    wz: { links: -138, rechts: 138, bild: <OtonMaske /> }, dx: 24, motiv: trockenplatz, platz: 'plaza',
+    links: [haus(60, 'zu', ['erker'], 'walm', 'creme', 'ocker', 66, { name: 'Goldsmith' }), { art: 'mauer', b: 44, saat: 5 }], rechts: [ARTDECO, land('palmen', 5)],
+  },
+  Tigbauan: {
+    wz: { links: -122, rechts: 152, bild: <Tigbauan /> }, dx: 14, motiv: reusen, platz: 'garten',
+    links: [land('fischgestell', 4), haus(60, 'garkueche', ['balkone'], 'blech', 'blau', 'rot', 67, { name: 'Grilled Fish' })], rechts: [land('fischerB', 5), land('mango', 8)],
+  },
+  Guimbal: {
+    wz: { links: -114, rechts: 140, bild: <Guimbal /> }, dx: 12, motiv: bootsreihe, platz: 'garten', wimpel: true,
+    links: [haus(66, 'wohnen', ['erker'], 'walm', 'gruen', 'holz', 68), land('runde', 6)], rechts: [land('holzD', 4), { art: 'garten', b: 46, saat: 8 }, haus(56, 'baeckerei', ['wohnen'], 'volute', 'rose', 'petrol', 69, { name: 'Butong Bakes', text: '1951' })],
+  },
+  'Miag-ao': {
+    wz: { links: -136, rechts: 130, bild: <Miagao /> }, dx: 24, motiv: volleyball, platz: 'plaza',
+    links: [haus(62, 'kleider', ['loggia'], 'baluster', 'petrol', 'rot', 70, { name: 'Handwoven' }), land('bananen', 4)], rechts: [BATO, land('kuboE', 6)],
+  },
+  'San Joaquin': {
+    wz: { links: -140, rechts: 112, bild: <CampoSanto /> }, dx: 22, motiv: netzzug, platz: 'wiese',
+    links: [land('ziegen', 5), land('kuboA', 6)], rechts: [land('netze', 7), land('fischerA', 8), land('palmen', 9)],
+  },
+  Jordan: {
+    wz: { links: -124, rechts: 140, bild: <JordanMangos /> }, dx: 26, motiv: anleger('GUIMARAS'), platz: 'erde', prov: 0.5, zebra: false,
+    links: [land('plantage', 3)], rechts: [haus(58, 'garkueche', [], 'walm', 'gelb', 'gruen', 71, { name: 'Mango Shake' }), land('mangostand', 6)],
+  },
+  Buenavista: {
+    wz: { links: -118, rechts: 122, bild: <RocaEncantada /> }, dx: 20, motiv: inselboote, platz: 'sand', horizont: 'insel',
+    links: [land('bootsbock', 4), land('kuboF', 5)], rechts: [land('fischerC', 6), land('mango', 9)],
+  },
+  'Nueva Valencia': {
+    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'wiese',
+    links: [land('payag', 3), land('palmen', 6)], rechts: [land('plantage', 7), land('kuboC', 8)],
+  },
+}

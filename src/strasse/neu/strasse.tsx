@@ -139,6 +139,13 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
           </g>
         )
       })}
+      {/* Baufuge zwischen Asphalt und Beton: ausgefranster Teer, ein paar Flicken davor */}
+      {teile.slice(1).map((t) => {
+        const v = t.s ? -1 : 1 // Asphalt liegt rechts bzw. links
+        const [o, un] = [OBEN(p(t.a)) + 1, UNTEN(p(t.a)) - 1]
+        const l = (un - o) / 6
+        return <g key={t.a}><Fl d={`M${t.a} ${z(o)}` + reihe(6, (i) => `L${z(t.a + v * (3 + zufall(t.a + i) * 11))} ${z(o + (i + 0.5) * l)}L${z(t.a + v * zufall(t.a + i * 3) * 4)} ${z(o + (i + 1) * l)}`).join('') + 'z'} f={ASPHALT.grund} /><Fl d={fleck(t.a + v * 26, o + 8, 18, 6, 3, 11) + fleck(t.a + v * 48, un - 7, 13, 5, 7, 11)} f={ASPHALT.licht} /></g>
+      })}
       {/* Laub und Gras am Bordstein */}
       <Fl d={raster(von, bis, 47, 31, 0.5).filter((s) => gehweg(s.x)).map((s) => graeser(s.x, s.x + 6, FAHRBAHN + 4.4, 4, s.i, 1)).join('')} f={LAUB.grund} />
       <Fl d={raster(von, bis, 21, 33, 0.35).filter((s) => stadt(s.x)).map((s) => `M${z(s.x)} ${y0 + 4 + p(s.x) * 4}l2 -1l1.6 0.8l-1.8 0.8z`).join('')} f={P.ocker.licht} />
@@ -496,18 +503,28 @@ export type Platzart = 'plaza' | 'garten' | 'hafen' | 'wiese' | 'erde' | 'sand'
 
 /** Dorfplatz: Gras, festgetretene Erde oder Sand mit Trampelpfad zur Mitte, Rand unregelmäßig */
 function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: 'wiese' | 'erde' | 'sand' }) {
-  const S = art === 'wiese' ? GRAS : art === 'erde' ? ERDE : stufen(mische(P.ocker.licht, P.creme.grund, 0.42))
+  const S = art === 'sand' ? stufen(mische(P.ocker.licht, P.creme.grund, 0.42)) : GRAS
   const W = art === 'sand' ? stufen(mische(S.grund, S.schatten, 0.3)) : ERDE
   const [b, u, m] = [x1 - x0, GEHWEG + 0.6, (x0 + x1) / 2]
   const h = u - oben
   const saat = Math.round(x0)
+  if (art === 'erde')
+    return (
+      <g>
+        <Dorfplatz x0={x0} x1={x1} oben={oben} art="wiese" />
+        {/* festgetretener Platz, läuft unregelmäßig ins Gras aus */}
+        {[0, 1].map((k) => <path key={k} d={`M${z(x0 + 14 + k * 8)} ${z(oben + h * 0.52)}` + reihe(9, (i) => { const t = (i + 1) / 9; return `Q${z(x0 + 14 + (b - 28) * (t - 0.06))} ${z(oben + (i === 8 ? h * 0.3 : 1) + zufall(saat + i) * 3 + k * 2)} ${z(x0 + 14 + (b - 28) * t - k * 8)} ${z(oben + (i === 8 ? h * 0.52 : 3) + zufall(saat + i * 2) * 2 + k * 2)}` }).join('') + reihe(9, (i) => { const t = 1 - (i + 1) / 9; return `Q${z(x0 + 14 + (b - 28) * (t + 0.06))} ${z(oben + h - (i === 8 ? h * 0.3 : 1) - zufall(saat + i * 5) * 4 - k * 1.4)} ${z(x0 + 14 + (b - 28) * t + (i === 8 ? k * 8 : 0))} ${z(oben + (i === 8 ? h * 0.52 : h - 3) - zufall(saat + i * 7) * (i === 8 ? 0 : 3) - k * 1.4)}` }).join('') + 'z'} fill={k ? ERDE.grund : ERDE.schatten} />)}
+        <Fl d={reihe(Math.floor(b / 13), (i) => re(x0 + 26 + (i * (b - 52)) / Math.floor(b / 13), oben + 8 + zufall(saat + i * 3) * (h - 18), 2 + zufall(i) * 3, 1)).join('')} f={ERDE.licht} />
+        <Fl d={reihe(Math.floor(b / 21), (i) => re(x0 + 30 + (i * (b - 60)) / Math.floor(b / 21), oben + 7 + zufall(saat + i * 4) * (h - 16), 2.4, 0.9)).join('')} f={ERDE.tief} />
+      </g>
+    )
   return (
     <g>
       <Fl d={re(x0, oben, b, h)} f={S.grund} />
       <Fl d={re(x0, oben, b, 2)} f={S.schatten} />
       <Fl d={reihe(Math.ceil(b / 70), (i) => `M${z(x0 + i * 70)} ${z(oben + 9 + zufall(saat + i) * 14)}q30 -5 66 0v3.4q-34 -4 -66 0z`).join('')} f={S.licht} />
-      {art !== 'erde' && <Fl d={`M${z(m - 15)} ${oben + 2}h30q4 16 34 ${z(h - 2)}h-98q30 -14 34 ${z(-h + 2)}z`} f={W.grund} />}
-      {art !== 'erde' && <Fl d={`M${z(m - 11)} ${oben + 4}h20q2 14 20 ${z(h - 8)}q-26 -6 -46 1q8 -10 6 ${z(-h + 7)}z`} f={W.licht} />}
+      <Fl d={`M${z(m - 15)} ${oben + 2}h30q4 16 34 ${z(h - 2)}h-98q30 -14 34 ${z(-h + 2)}z`} f={W.grund} />
+      <Fl d={`M${z(m - 11)} ${oben + 4}h20q2 14 20 ${z(h - 8)}q-26 -6 -46 1q8 -10 6 ${z(-h + 7)}z`} f={W.licht} />
       <Fl d={reihe(Math.floor(b / 15), (i) => re(x0 + i * 15 + zufall(saat + i) * 10, oben + 6 + zufall(saat + i * 3) * (h - 10), 1.6 + zufall(i) * 1.4, 0.9)).join('')} f={W.schatten} />
       <Fl d={reihe(Math.floor(b / 26), (i) => { const x = x0 + i * 26 + zufall(saat + i * 2) * 14; return Math.abs(x - m) < 34 ? '' : graeser(x, x + 13, oben + 8 + zufall(saat + i * 5) * (h - 9), 5, i, 0.6) }).join('')} f={art === 'wiese' ? GRAS.schatten : LAUB.grund} />
       <Fl d={reihe(Math.floor(b / 26), (i) => { const x = x0 + i * 26 + zufall(saat + i * 2) * 14; return Math.abs(x - m) < 34 ? '' : graeser(x + 3, x + 12, oben + 8.4 + zufall(saat + i * 5) * (h - 9), 4, i + 5, 0.5) }).join('')} f={art === 'wiese' ? GRAS.kante : LAUB.licht} />

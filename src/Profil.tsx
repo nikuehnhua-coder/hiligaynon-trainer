@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
+import { db, holeEinstellung, setzeEinstellung } from './db'
 import { belohnungsStand, STANDARD_TAGESZIEL, TAGESZIELE } from './belohnung'
 import { toeneSetzen } from './klang'
 import { lektionGeschafft, pfad } from './lernpfad'
@@ -21,11 +21,13 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
     return {
       stand: await belohnungsStand(),
       gelernt: gelernt.size,
-      gesammelt: await stempelSammeln(
-        pfad
+      // Nur lesen: Schreiben ist in einer Live-Abfrage verboten. Gemerkt werden neue Stempel im Lernen-Tab.
+      gesammelt: new Set([
+        ...(await holeEinstellung<string[]>('stempel', [])),
+        ...pfad
           .filter((e) => !e.grammatik && e.lektionen.every((l) => lektionGeschafft(l, gelernt)))
           .map((e) => e.id),
-      ),
+      ]),
       grammatik: await fertigeGrammatik(),
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
@@ -92,7 +94,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
                   />
                   <i style={{ bottom: `${(100 * stand.tagesziel) / maxXp}%` }} />
                 </div>
-                <span className="woche-name">{wochentag(new Date(t.tag))}</span>
+                <span className="woche-name">{wochentag(new Date(`${t.tag}T12:00`))}</span>
               </div>
             ))}
           </div>

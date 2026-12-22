@@ -12,6 +12,7 @@ import { AnmeldeDialog } from './Abgleich'
 import type { Lektion as LektionT } from './lernpfad'
 import { tx, useSpracheGeladen } from './sprache'
 import { randfarbe } from './geraet'
+import { aktualisierungPausieren } from './aktualisierung'
 
 type Tab = 'pfad' | 'woerterbuch' | 'profil'
 type Vollbild =
@@ -33,6 +34,8 @@ export default function App() {
 
   // Fläche hinter der Statusleiste: Himmel auf der Startseite, sonst die Farbe der jeweiligen Seite
   useEffect(() => randfarbe(vollbild ? 'sand' : tab === 'pfad' ? 'himmel' : 'meer'), [tab, vollbild])
+
+  useEffect(() => aktualisierungPausieren(vollbild !== null), [vollbild])
 
   if (!sprache) return null // erst zeichnen, wenn die App-Sprache feststeht
 

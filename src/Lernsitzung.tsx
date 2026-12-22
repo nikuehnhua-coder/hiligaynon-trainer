@@ -79,7 +79,7 @@ export default function Lernsitzung({ onEnde }: { onEnde: () => void }) {
 
   const optionen = useMemo(
     () => (karte && modus === 'auswahl' ? auswahl(karte.wort, karte.richtung, alleWoerter) : []),
-    [karte, modus, sprache],
+    [karte, modus],
   )
 
   const bewerte = useCallback(

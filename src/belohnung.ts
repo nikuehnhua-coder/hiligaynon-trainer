@@ -1,7 +1,7 @@
 // Punkte (XP), Tagesziel und Serie. Alles wird aus den gespeicherten Lektionen und Wiederholungen
 // berechnet – dadurch stimmt es auch nach Abgleich oder Laden einer Sicherung.
 import { db, holeEinstellung } from './db'
-import { beginnLerntag } from './lernen'
+import { heutigerLerntag, tagBestimmer, tagVersetzt } from './lerntag'
 
 export const XP_LEKTION = 10
 export const XP_FEHLERFREI = 5
@@ -11,8 +11,6 @@ export const TAGESZIELE = [10, 20, 30, 50]
 
 export const xpFuerLektion = (fehler: number) => XP_LEKTION + (fehler === 0 ? XP_FEHLERFREI : 0)
 
-const TAG_MS = 24 * 60 * 60 * 1000
-
 export interface Stand {
   xpHeute: number
   xpGesamt: number
@@ -20,7 +18,7 @@ export interface Stand {
   serie: number // Tage in Folge mit mindestens einer Lektion oder Wiederholung
   heuteAktiv: boolean
   lektionenGesamt: number
-  woche: { tag: number; xp: number }[] // die letzten 7 Lerntage, ältester zuerst
+  woche: { tag: string; xp: number }[] // die letzten 7 Lerntage, ältester zuerst
 }
 
 export async function belohnungsStand(): Promise<Stand> {
@@ -28,26 +26,27 @@ export async function belohnungsStand(): Promise<Stand> {
   const wiederholungen = await db.lernlog.filter((w) => !w.warNeu).toArray()
   const tagesziel = await holeEinstellung('tagesziel', STANDARD_TAGESZIEL)
 
-  const xpProTag = new Map<number, number>()
-  const plus = (zeit: number, xp: number) => {
-    const tag = beginnLerntag(new Date(zeit))
+  const tagVon = await tagBestimmer()
+  const xpProTag = new Map<string, number>()
+  const plus = (e: { zeit: number; tag?: string }, xp: number) => {
+    const tag = tagVon(e)
     xpProTag.set(tag, (xpProTag.get(tag) ?? 0) + xp)
   }
-  for (const l of lektionen) plus(l.zeit, l.xp)
-  for (const w of wiederholungen) plus(w.zeit, XP_WIEDERHOLUNG)
+  for (const l of lektionen) plus(l, l.xp)
+  for (const w of wiederholungen) plus(w, XP_WIEDERHOLUNG)
 
-  const heute = beginnLerntag()
+  const heute = await heutigerLerntag()
   const heuteAktiv = (xpProTag.get(heute) ?? 0) > 0
   // Die Serie zählt rückwärts ab heute – oder ab gestern, wenn heute noch nichts gemacht wurde.
   let serie = 0
-  let tag = heuteAktiv ? heute : heute - TAG_MS
+  let tag = heuteAktiv ? heute : tagVersetzt(heute, -1)
   while ((xpProTag.get(tag) ?? 0) > 0) {
     serie++
-    tag = beginnLerntag(new Date(tag - TAG_MS / 2)) // robust gegen Zeitumstellung
+    tag = tagVersetzt(tag, -1)
   }
 
   const woche = Array.from({ length: 7 }, (_, i) => {
-    const t = beginnLerntag(new Date(heute - (6 - i) * TAG_MS + TAG_MS / 2))
+    const t = tagVersetzt(heute, i - 6)
     return { tag: t, xp: xpProTag.get(t) ?? 0 }
   })
 
@@ -70,5 +69,5 @@ export async function lektionEintragen(e: {
   neueWoerter: number
 }) {
   const zeit = Date.now()
-  await db.lektionslog.put({ id: `${e.lektionId}|${zeit}`, zeit, ...e })
+  await db.lektionslog.put({ id: `${e.lektionId}|${zeit}`, zeit, tag: await heutigerLerntag(), ...e })
 }

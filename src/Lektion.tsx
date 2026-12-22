@@ -720,7 +720,7 @@ export function Rueckmeldung({
             {tx('Richtig', 'Correct')}: <b>{ausgang.loesung}</b>
           </span>
         )}
-        {ausgang.ergebnis === 'fast' && ausgang.grund && <span className="klein">{ausgang.grund}</span>}
+        {ausgang.ergebnis !== 'richtig' && ausgang.grund && <span className="klein">{ausgang.grund}</span>}
         {ausgang.ergebnis === 'falsch' && (
           <span className="klein">{tx('Kommt am Ende nochmal.', 'Coming up again at the end.')}</span>
         )}

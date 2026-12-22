@@ -15,7 +15,10 @@ function laden(c: AudioContext, pfad: string) {
       fetch(import.meta.env.BASE_URL + pfad)
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
         .then((b) => c.decodeAudioData(b))
-        .catch(() => null),
+        .catch(() => {
+          puffer.delete(pfad) // offline oder abgebrochen: beim nächsten Mal neu versuchen
+          return null
+        }),
     )
   return puffer.get(pfad)!
 }

@@ -1,6 +1,7 @@
 import { anzahl, tx } from './sprache'
 import { DefaultScheduler, Rating, State, type Grade } from 'ts-fsrs'
 import { db, karteId, wiederholungId, type Karte, type Richtung } from './db'
+import { heutigerLerntag } from './lerntag'
 import { alleWoerter, type Wort } from './vokabeln'
 
 // FSRS über ts-fsrs. Neue Wörter kommen in derselben Sitzung nach 1 und 10 Minuten wieder.
@@ -25,15 +26,6 @@ const lektionsSchedulerPromise = DefaultScheduler({
 })
 
 const VORAUS_LERNEN_MS = 20 * 60 * 1000 // Lernkarten bis zu 20 Min. früher zeigen, statt zu warten
-const TAGESWECHSEL_STUNDE = 4 // ein Lerntag beginnt um 4 Uhr morgens
-
-export function beginnLerntag(jetzt = new Date()): number {
-  const d = new Date(jetzt)
-  if (d.getHours() < TAGESWECHSEL_STUNDE) d.setDate(d.getDate() - 1)
-  d.setHours(TAGESWECHSEL_STUNDE, 0, 0, 0)
-  return d.getTime()
-}
-
 export interface Lernkarte {
   wort: Wort
   richtung: Richtung
@@ -103,32 +95,11 @@ export async function naechsteKarte(wahl: RichtungsWahl, letzteId?: string): Pro
   return bald ? zuLernkarte(bald) : null
 }
 
-export interface Ueberblick {
-  faelligJetzt: number
-  neuVerfuegbar: number
-  gelernteWoerter: number
-  woerterGesamt: number
-  naechsteFaelligkeit: number | null
-}
-
-export async function ueberblick(wahl: RichtungsWahl): Promise<Ueberblick> {
-  const jetzt = Date.now()
-  const alle = await db.karten.toArray()
-  const karten = alle.filter((k) => passt(k.richtung, wahl))
-  const spaeter = karten.filter((k) => k.faellig > jetzt).map((k) => k.faellig)
-  return {
-    faelligJetzt: karten.filter((k) => k.faellig <= jetzt).length,
-    neuVerfuegbar: 0,
-    gelernteWoerter: new Set(alle.map((k) => k.wortId)).size,
-    woerterGesamt: alleWoerter.length,
-    naechsteFaelligkeit: spaeter.length ? Math.min(...spaeter) : null,
-  }
-}
-
 /** Schließt die Wörter einer Lektion ab: neue Wörter bekommen Karten in beiden Richtungen. */
 export async function lektionsWoerterSpeichern(woerter: Wort[], fehlerProWort: Map<string, number>) {
   const s = await lektionsSchedulerPromise
   const jetzt = new Date()
+  const tag = await heutigerLerntag()
   const vorhanden = new Set((await db.karten.toArray()).map((k) => k.id))
   await db.transaction('rw', db.karten, db.lernlog, async () => {
     for (const wort of woerter) {
@@ -157,6 +128,7 @@ export async function lektionsWoerterSpeichern(woerter: Wort[], fehlerProWort: M
           bewertung,
           warNeu: true,
           zeit: jetzt.getTime(),
+          tag,
           fsrsLog: revlog,
         })
       }
@@ -185,6 +157,7 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
     now: jetzt,
   })
   const id = karteId(lk.wort.id, lk.richtung)
+  const tag = await heutigerLerntag()
   await db.transaction('rw', db.karten, db.lernlog, async () => {
     await db.karten.put({
       id,
@@ -202,6 +175,7 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
       bewertung,
       warNeu: lk.karte === null,
       zeit: jetzt.getTime(),
+      tag,
       fsrsLog: revlog,
     })
   })

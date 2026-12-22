@@ -14,23 +14,15 @@ export function audioKontext(immer = false): AudioContext | null {
   if (!an && !immer) return null
   try {
     ctx ??= new AudioContext()
-    if (ctx.state === 'suspended') ctx.resume()
+    // iOS hält den Ton nach Anrufen oder App-Wechsel an („interrupted“, sonst „suspended“)
+    if (ctx.state !== 'running') ctx.resume().catch(() => {})
     return ctx
   } catch {
     return null
   }
 }
 
-function audio(): AudioContext | null {
-  if (!an) return null
-  try {
-    ctx ??= new AudioContext()
-    if (ctx.state === 'suspended') ctx.resume()
-    return ctx
-  } catch {
-    return null
-  }
-}
+const audio = () => audioKontext()
 
 function ton(freq: number, start: number, dauer: number, typ: OscillatorType = 'sine', lautstaerke = 0.12) {
   const c = audio()

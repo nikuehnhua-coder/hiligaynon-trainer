@@ -92,12 +92,28 @@ export function loesungen(wort: Wort, richtung: Richtung): string[] {
   return richtung === 'de-hil' ? varianten(wort.hil) : [...varianten(wort.de), ...varianten(wort.en)]
 }
 
+const formen: Partial<Record<Richtung, Map<string, Wort>>> = {}
+/** Das Wort aus dem Wortschatz, dessen Lösung genau so geschrieben wird wie die Eingabe. */
+function anderesWort(e: string, richtung: Richtung): Wort | undefined {
+  let m = formen[richtung]
+  if (!m) {
+    m = new Map()
+    for (const w of alleWoerter)
+      for (const l of loesungen(w, richtung)) if (!m.has(normal(l))) m.set(normal(l), w)
+    formen[richtung] = m
+  }
+  return m.get(e)
+}
+
 export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefung {
   const e = normal(eingabe)
   if (!e) return { ergebnis: 'falsch' }
   const ziele = loesungen(wort, richtung).map(normal).filter(Boolean)
 
   if (ziele.includes(e)) return { ergebnis: 'richtig' }
+  // Mehrere Bedeutungen auf einmal getippt („Guten Abend, gute Nacht“): richtig, wenn jede davon stimmt
+  const teile = eingabe.split(/[;,/]/).map(normal).filter(Boolean)
+  if (teile.length > 1 && teile.every((t) => ziele.includes(t))) return { ergebnis: 'richtig' }
   // Ein anderes Wort mit derselben Bedeutung (bayaw/hipag, kilat/linti) ist nicht falsch – nur nicht das gesuchte
   if (richtung === 'de-hil') {
     const synonym = synonymeVon(wort).find((w) => varianten(w.hil).some((v) => normal(v) === e))
@@ -112,6 +128,16 @@ export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefun
   }
   if (richtung === 'de-hil' && ziele.some((z) => vokaleGleich(z) === vokaleGleich(e)))
     return { ergebnis: 'fast', grund: tx('e/i oder o/u vertauscht', 'e/i or o/u swapped') }
+  // „walo“ (acht) statt „wala“ (nichts) ist kein Tippfehler, sondern ein anderes Wort
+  const anderes = anderesWort(e, richtung)
+  if (anderes)
+    return {
+      ergebnis: 'falsch',
+      grund:
+        richtung === 'de-hil'
+          ? tx(`„${anderes.hil}“ heißt „${bedeutung(anderes)}“`, `“${anderes.hil}” means “${bedeutung(anderes)}”`)
+          : tx(`Das wäre „${anderes.hil}“`, `That would be “${anderes.hil}”`),
+    }
   if (ziele.some((z) => abstand(z, e) <= erlaubteTippfehler(z.length)))
     return { ergebnis: 'fast', grund: tx('kleiner Tippfehler', 'small typo') }
   return { ergebnis: 'falsch' }

@@ -4,11 +4,18 @@ import App from './App'
 import '@fontsource-variable/bricolage-grotesque'
 import './styles.css'
 import { geraetEinrichten } from './geraet'
+import { aktualisierungEinrichten } from './aktualisierung'
+import { alteZeitzoneMerken } from './lerntag'
+import { Fehlergrenze } from './Fehlergrenze'
 
 geraetEinrichten()
+aktualisierungEinrichten()
+alteZeitzoneMerken().catch(() => {})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Fehlergrenze>
+      <App />
+    </Fehlergrenze>
   </StrictMode>,
 )

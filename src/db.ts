@@ -24,6 +24,7 @@ export interface Wiederholung {
   bewertung: number // 1 nochmal, 2 schwer, 3 gut, 4 leicht
   warNeu: boolean
   zeit: number
+  tag?: string // Lerntag vor Ort, siehe lerntag.ts
   fsrsLog: DefaultSchedulerRevlog
 }
 
@@ -32,6 +33,7 @@ export interface LektionsEintrag {
   id: string // `${lektionId}|${zeit}`
   lektionId: string
   zeit: number
+  tag?: string // Lerntag vor Ort, siehe lerntag.ts
   xp: number
   fehler: number
   aufgaben: number

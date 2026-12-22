@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "npm run check-data && tsc && vite build",
     "preview": "vite preview",
-    "check-data": "node scripts/check-data.mjs"
+    "check-data": "node scripts/check-data.mjs",
+    "lint": "oxlint --deny-warnings src scripts tests vite.config.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

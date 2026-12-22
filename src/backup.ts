@@ -1,4 +1,5 @@
 import { tx } from './sprache'
+import { lerntag } from './lerntag'
 import {
   db,
   wiederholungId,
@@ -33,7 +34,7 @@ export async function backupDatei(): Promise<File> {
     einstellungen: await db.einstellungen.toArray(),
     lektionen: await db.lektionslog.toArray(),
   }
-  const tag = new Date().toISOString().slice(0, 10)
+  const tag = lerntag(Date.now())
   return new File([JSON.stringify(inhalt)], `hiligaynon-fortschritt-${tag}.json`, {
     type: 'application/json',
   })
@@ -92,6 +93,7 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
   const ergebnis: LadeErgebnis = { kartenNeu: 0, kartenAktualisiert: 0, wiederholungenNeu: 0 }
   await db.transaction('rw', [db.karten, db.lernlog, db.einstellungen, db.lektionslog], async () => {
     for (const roh of inhalt.karten) {
+      if (!roh?.id || !roh.wortId || !roh.fsrs || typeof roh.faellig !== 'number') continue // beschädigt
       const k = ohneSyncFelder(roh)
       const lokal = await db.karten.get(k.id)
       if (!lokal) {
@@ -104,6 +106,7 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
     }
     const vorhanden = new Set((await db.lernlog.toArray()).map((w) => `${w.karteId}|${w.zeit}`))
     for (const roh of inhalt.wiederholungen ?? []) {
+      if (!roh?.karteId || typeof roh.zeit !== 'number') continue
       const w = ohneSyncFelder(roh)
       if (!vorhanden.has(`${w.karteId}|${w.zeit}`)) {
         await db.lernlog.put({ ...w, id: wiederholungId(w.karteId, w.zeit) })
@@ -111,6 +114,7 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
       }
     }
     for (const roh of inhalt.lektionen ?? []) {
+      if (!roh?.id || typeof roh.zeit !== 'number') continue
       const l = ohneSyncFelder(roh)
       if (!(await db.lektionslog.get(l.id))) await db.lektionslog.put(l)
     }

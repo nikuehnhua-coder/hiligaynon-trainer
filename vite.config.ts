@@ -4,11 +4,27 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // BASE wird beim Veröffentlichen auf GitHub Pages gesetzt (z. B. /hiligaynon-trainer/).
 export default defineConfig({
+  build: {
+    // Bibliotheken, Wörter und Szene getrennt: nach einem Update muss nur der geänderte Teil neu geladen werden
+    chunkSizeWarningLimit: 700,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'daten', test: /[\\/]data[\\/].*\.json/ },
+            { name: 'szene', test: /[\\/]src[\\/]strasse[\\/]/ },
+            { name: 'bibliotheken', test: /node_modules/ },
+          ],
+        },
+      },
+    },
+  },
   base: process.env.BASE ?? '/',
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // wann gewechselt wird, entscheidet src/aktualisierung.ts
+      injectRegister: null,
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Hiligaynon-Trainer',

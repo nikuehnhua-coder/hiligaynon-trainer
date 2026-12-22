@@ -1,10 +1,14 @@
 // Was der Katalog zeigt: neue Gebäude (Bibliothek), der bisherige Baukasten zum Vergleich, die Wahrzeichen.
 import type { ReactNode } from 'react'
+import { PLAN } from './plan'
 import { P } from '../src/strasse/farben'
 import { BahayNaBato, NipaHuette } from '../src/strasse/figuren'
 import { Haus, Kapilya, Mall, Schule, type Erdgeschoss, type HausPlan } from '../src/strasse/gebaeude'
 import { spurenFuer } from '../src/strasse/abnutzung'
 import { BAMBUS, NIPA } from '../src/strasse/strassenzug'
+import { ArtDeco } from '../src/strasse/bauten/ArtDeco'
+import { BatoZiegel } from '../src/strasse/bauten/BatoZiegel'
+import { BetonSariSari } from '../src/strasse/bauten/BetonSariSari'
 import { WAHRZEICHEN } from '../src/strasse/wahrzeichen'
 
 export type Gruppe = 'neu' | 'bisher' | 'wahrzeichen'
@@ -65,8 +69,14 @@ const BISHER: Eintrag[] = [
   { id: 'alt-mall', name: 'Mall', gruppe: 'bisher', ...mittig(214), hoehe: 110, bild: () => <Mall b={210} /> },
 ]
 
+const vorbild = (id: string) => PLAN.find((p) => p.id === id)?.fotos
+
 /** Phase 2 und 3: Hier kommen die neuen Gebäude aus src/strasse/bauten/ dazu. */
-const NEU: Eintrag[] = []
+const NEU: Eintrag[] = [
+  { id: 'bato-ziegel', name: 'Bahay na Bato aus Ziegel', gruppe: 'neu', links: -72, rechts: 72, hoehe: 119, bild: (p) => <BatoZiegel patina={p} />, fotos: vorbild('bato-ziegel') },
+  { id: 'artdeco-stufengiebel', name: 'Art-déco-Haus mit Stufengiebel', gruppe: 'neu', links: -52, rechts: 52, hoehe: 127, bild: (p) => <ArtDeco patina={p} />, fotos: vorbild('artdeco-stufengiebel') },
+  { id: 'beton-sarisari', name: 'Beton-Ladenhaus mit Sari-Sari-Store', gruppe: 'neu', links: -47, rechts: 47, hoehe: 119, bild: (p) => <BetonSariSari patina={p} />, fotos: vorbild('beton-sarisari') },
+]
 
 export const EINTRAEGE: Eintrag[] = [
   ...NEU,

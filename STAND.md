@@ -10,7 +10,9 @@ Stand: 2026-12-22, Ende der Sitzung. Regeln und Aufbau stehen in `CLAUDE.md`, da
 ## Laufendes Projekt: Qualitäts-Upgrade der Gebäude (nach jeder Phase auf sein OK warten)
 - **Phase 1 fertig (2026-12-22):** 40 Referenzfotos (`referenzen/fotos/`, nur lokal; Quellen in `referenzen/QUELLEN.md`),
   Leitfaden `STIL.md`, Katalog http://localhost:5173/katalog/ mit Plan für 30 Gebäude (`katalog/plan.ts`).
-- **Phase 2:** Bahay na Bato aus Ziegel, Art-déco-Haus mit Stufengiebel, Beton-Ladenhaus mit Sari-Sari-Store.
+- **Phase 2 gezeichnet (2026-12-23), wartet auf sein OK:** Bahay na Bato aus Ziegel, Art-déco-Haus, Beton-Ladenhaus mit
+  Sari-Sari-Store in `src/strasse/bauten/`, gemeinsame Bauteile in `teile.tsx`. Nur im Katalog, noch nicht in der App.
+- Je Haus 315–375 Elemente statt der angepeilten 250: in Phase 4 unbedingt vorzeichnen und zwischenspeichern.
 - **Phase 3:** übrige Gebäude in Gruppen von 5–6, danach die Wahrzeichen. **Phase 4:** Einbau in die Szenen, Leistung, Screenshots.
 - Ohne gutes eigenes Foto: Pfandhaus, Mall, Hohlblock-Neubau, Kirche Cabatuan.
 

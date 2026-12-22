@@ -100,6 +100,46 @@ const Fotos = ({ dateien }: { dateien: string[] }) => (
   </div>
 )
 
+/** Mehrere Gebäude nebeneinander an der Straße: So wirken sie als Nachbarn. */
+function Zeile({ liste, patina, zoom, titel }: { liste: Eintrag[]; patina: boolean; zoom: number; titel: string }) {
+  let x = 24
+  const plaetze = liste.map((e) => {
+    const mitte = x - e.links
+    x = mitte + e.rechts + 5
+    return { e, mitte }
+  })
+  const b = x + 190
+  const id = `zeile-${zoom * 1000}`
+  return (
+    <figure className="k-szene">
+      <svg width={b * zoom} height={(160 + MAUER + 12) * zoom} viewBox={`0 -160 ${b} ${160 + MAUER + 12}`}>
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#6cc4e4" />
+            <stop offset="1" stopColor="#d3f1ec" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="-160" width={b} height="160" fill={`url(#${id})`} />
+        <path d={`M0 -66q70 -34 150 -8t150 -14 ${b} 10V0H0z`} fill="#b5e3d0" />
+        <rect x="0" y="0" width={b} height={FAHRBAHN} fill="#e3d8c0" />
+        <rect x="0" y={FAHRBAHN - 1.6} width={b} height="1.6" fill="#bfb39a" />
+        <rect x="0" y={FAHRBAHN} width={b} height={MAUER - FAHRBAHN} fill="#a5abaa" />
+        <rect x="0" y={MAUER} width={b} height="12" fill="#d9ccb0" />
+        {plaetze.map(({ e, mitte }) => (
+          <g key={e.id} transform={`translate(${mitte} 0)`}>
+            {bildVon(e, patina)}
+          </g>
+        ))}
+        <g transform={`translate(${x + 96} ${JEEP_Y}) scale(0.85)`}>
+          <Schatten b={130} d={0.12} />
+          {weich(<JeepneySeite route="Iloilo City" />)}
+        </g>
+      </svg>
+      <figcaption>{titel}</figcaption>
+    </figure>
+  )
+}
+
 export function Katalog() {
   const q = new URLSearchParams(location.search)
   const [gruppe, setGruppe] = useState((q.get('gruppe') as Gruppe | 'plan') ?? EINTRAEGE.find((e) => e.id === q.get('nur'))?.gruppe ?? (EINTRAEGE[0].gruppe as Gruppe))
@@ -145,7 +185,17 @@ export function Katalog() {
           ))}
         </div>
       ) : liste.length ? (
-        liste.map((e) => <Karte key={e.id} e={e} patina={patina} fotos={fotos} />)
+        <>
+          {gruppe === 'neu' && !nur && (
+            <section className="k-karte k-zeile">
+              <Zeile liste={liste} patina={patina} zoom={1.7} titel="Als Nachbarn an der Straße, Desktop" />
+              <Zeile liste={liste} patina={patina} zoom={0.975} titel="iPhone" />
+            </section>
+          )}
+          {liste.map((e) => (
+            <Karte key={e.id} e={e} patina={patina} fotos={fotos} />
+          ))}
+        </>
       ) : (
         <p className="k-leer">Hier erscheinen ab Phase 2 die neuen Gebäude.</p>
       )}

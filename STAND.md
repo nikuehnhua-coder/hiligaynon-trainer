@@ -4,8 +4,8 @@
 - [x] Provinz-Bibliothek (`provinz.tsx`, `dorfleben.tsx`, `land.tsx`, Verzeichnis `stuecke.tsx`)
 - [x] Linie 1 mit 7 Schulen; alle 21 Schulen gezeichnet (`schulen.tsx`, `schulen2.tsx`)
 - [x] Linie 2 (`wz2.tsx`, `ort2.tsx`), eigene Strandszenen in `strandmotive.tsx`
-- [ ] Linie 3
-- [ ] Linie 4
+- [x] Linie 3 (`wz3.tsx`, `ort3.tsx`), Hafen- und Flussszenen in `hafenmotive.tsx`, Kanlaon als eigene Ebene, Abendhimmel in Sipalay
+- [x] Linie 4 (`wz4.tsx`, `ort4.tsx`)
 - [ ] Linie 5
 - [ ] App durchsehen, `VORSCHLAEGE.md`, `FRAGEN.md`
 - [ ] Ordner `abnahme/`, Tests, Zusammenfassung

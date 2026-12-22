@@ -204,7 +204,7 @@ export function Guimbal() {
         <Portal x={21} b={28} h={38} s={Q} auf={s.grund} />
       </Fassade>
       <Kreuz x={21} y={-134} h={14} />
-      <Fahnen l={[[-80, -46, 5, 22], [-30, -82, 4, 16], [66, -82, 5, 20]]} auf={s.grund} o={0.3} /><Fl d={graeser(-46, -34, -96, 6, 3, 0.8) + graeser(66, 78, -106, 6, 5, 0.8)} f={LAUB.grund} />
+      <Fahnen l={[[-80, -46, 5, 22], [-30, -82, 4, 16], [66, -82, 5, 20]]} auf={s.grund} o={0.3} /><Fl d={graeser(-46, -34, -96, 6, 3, 0.8)} f={LAUB.grund} />
       <g transform="translate(112 2)"><Palme h={118} neig={12} saat={3} /></g><g transform="translate(126 2)"><Palme h={88} neig={-4} saat={6} /></g>
       <g transform="translate(-100 3)"><Fl d={re(-10, -11, 20, 2)} f={HOLZ.licht} /><Fl d={re(-8, -9, 2, 9) + re(6, -9, 2, 9)} f={HOLZ.schatten} /><Mensch x={-2} y={1} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={3} /></g>
       <Mensch x={100} y={5} hemd={P.rot.licht} hose={P.blau.schatten} haar="lang" last="schirm" saat={5} />

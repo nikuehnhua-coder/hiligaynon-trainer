@@ -1,3 +1,44 @@
+// Linie 4: Capiz. Fischteiche, Muscheln, Fischerdörfer, dann Hügel und Bambus im Inland.
+import { muschelplatz, fischmarkt, fischzaun } from './strandmotive'
 import type { Ortsbild } from './stationen'
+import { CapizWerkstatt, DaoBruecke, DumaraoHuegel, MambusaoBambus, PanayGlocke, PilarBucht, RoxasKrabbe, SigmaWasserfall, TapazHaus } from './wz4'
+import { ARTDECO, BATO, BETON, haus, land } from './zeile'
 
-export const ORTE_4: Record<string, Ortsbild> = {}
+export const ORTE_4: Record<string, Ortsbild> = {
+  'Roxas City': {
+    wz: { links: -132, rechts: 136, bild: <RoxasKrabbe /> }, dx: 32, motiv: fischmarkt, platz: 'plaza', wimpel: true,
+    links: [ARTDECO, haus(58, 'garkueche', ['balkone', 'wohnen'], 'terrasse', 'petrol', 'rot', 101, { name: 'Baybay Grill' })], rechts: [BETON, haus(60, 'blumen', ['erker'], 'walm', 'rose', 'gruen', 102, { name: 'Pearl & Shell' })],
+  },
+  Panay: {
+    wz: { links: -130, rechts: 146, bild: <PanayGlocke /> }, dx: 34, platz: 'garten', feld: 'teich', vorn: ['bank', 'muscheln', 'baum', 'rabatte'],
+    links: [BATO, land('teich', 4)], rechts: [haus(60, 'baeckerei', ['loggia'], 'volute', 'gelb', 'rot', 103, { name: 'Big Bell Bakery', text: '1878' }), land('fischerB', 5)],
+  },
+  Pontevedra: {
+    wz: { links: -138, rechts: 130, bild: <CapizWerkstatt /> }, dx: 32, motiv: muschelplatz, platz: 'erde', prov: 0.5,
+    links: [land('teichHuette', 3), land('holzA', 5)], rechts: [land('fischerC', 6), haus(58, 'zu', ['erker'], 'walm', 'mint', 'holz', 104)],
+  },
+  Pilar: {
+    wz: { links: -140, rechts: 136, bild: <PilarBucht /> }, dx: 32, motiv: fischzaun(1), platz: 'sand',
+    links: [land('netze', 3), land('fischerA', 4)], rechts: [land('fischgestell', 5), land('teichHuette', 7)],
+  },
+  Mambusao: {
+    wz: { links: -136, rechts: 146, bild: <MambusaoBambus /> }, dx: 32, platz: 'erde', feld: 'teich',
+    links: [land('kuboC', 4), land('bambus', 6)], rechts: [land('bambus', 9), land('sari', 5), land('kuboF', 7)],
+  },
+  Sigma: {
+    wz: { links: -132, rechts: 144, bild: <SigmaWasserfall /> }, dx: 30, platz: 'wiese', feld: 'kanal',
+    links: [land('bananen', 4), land('payag', 5)], rechts: [land('kuboE', 6), land('gemuese', 7)],
+  },
+  Dao: {
+    wz: { links: -150, rechts: 150, bild: <DaoBruecke /> }, dx: 36, platz: 'wiese',
+    links: [land('hall', 5), land('mango', 4)], rechts: [land('holzB', 6), land('weide', 8)],
+  },
+  Dumarao: {
+    wz: { links: -154, rechts: 156, bild: <DumaraoHuegel /> }, dx: 38, platz: 'wiese', feld: 'reif',
+    links: [land('ziegen', 4), land('holzC', 5)], rechts: [land('kuboA', 6), land('runde', 7)],
+  },
+  Tapaz: {
+    wz: { links: -160, rechts: 152, bild: <TapazHaus /> }, dx: 40, platz: 'erde', feld: 'reis', horizont: 'terrassen',
+    links: [land('kuboD', 5), land('haehne', 6)], rechts: [land('reisReif', 7), land('kuboB', 8)],
+  },
+}

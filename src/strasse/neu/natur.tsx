@@ -62,12 +62,12 @@ export function stamm(p: [number, number, number][]) {
 }
 
 /** Straßenbaum am Gehweg (Regenbaum/Mango), Höhe h. Steht in einer Baumscheibe mit Steinrand. */
-export function Baum({ h = 100, b = 74, saat = 1, s = LAUB, frucht, scheibe }: { h?: number; b?: number; saat?: number; s?: Stufen; frucht?: string; scheibe?: boolean }) {
+export function Baum({ h = 100, b = 74, saat = 1, s = LAUB, frucht, scheibe, frei }: { h?: number; b?: number; saat?: number; s?: Stufen; frucht?: string; scheibe?: boolean; /** steht erhöht: kein Bodenschatten */ frei?: boolean }) {
   const k = h * 0.42
   const m = h * 0.72
   return (
     <g>
-      <path d={`M${-b * 0.42} 1.6q${b * 0.3} -3 ${b * 0.62} -0.4l4 1.6q${-b * 0.36} 3 ${-b * 0.66} 0z`} fill="#4d4632" opacity="0.2" />
+      {!frei && <path d={`M${-b * 0.42} 1.6q${b * 0.3} -3 ${b * 0.62} -0.4l4 1.6q${-b * 0.36} 3 ${-b * 0.66} 0z`} fill="#4d4632" opacity="0.2" />}
       <Fl d={stamm([[0.6, 0, 3.6], [0, -k * 0.35, 2.4], [0.8, -k, 2.2], [-1, -m, 1]])} f={STAMM.grund} />
       <Fl d={stamm([[-1.8, 0, 1.2], [-1.5, -k * 0.35, 0.9], [-0.6, -k, 0.8]])} f={STAMM.tief} />
       <Fl d={stamm([[3.4, 0, 0.8], [1.9, -k * 0.35, 0.5], [2.6, -k, 0.4]])} f={STAMM.kante} />

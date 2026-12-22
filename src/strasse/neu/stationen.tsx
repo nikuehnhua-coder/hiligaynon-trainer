@@ -35,6 +35,8 @@ export interface Ortsbild {
   /** durchgehendes Feld im Vordergrund (Land, ohne Meer) */
   feld?: Feldart
   horizont?: Horizont
+  /** Zeigt tagsüber den Sonnenuntergang */
+  abend?: boolean
   /** 0 = Stadt, 1 = Provinz; sonst nach Zone */
   prov?: number
   zebra?: boolean

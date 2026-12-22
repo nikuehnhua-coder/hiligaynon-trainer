@@ -77,7 +77,7 @@ function Kette({ von, bis, basis, hoehe, schritt, saat, f }: { von: number; bis:
 const kettenfarbe = (f: string, d: number): [string, string, string, string] => [dunst(ton(f, 0.05), d), dunst(f, d), dunst(ton(f, -0.06), d), dunst(ton(f, 0.03), d + 0.08)]
 
 /** Vulkan Kanlaon: breiter Kegel mit eingesunkenem Krater, Lavarinnen und kleiner Dampffahne */
-function Kanlaon({ x }: { x: number }) {
+export function Kanlaon({ x }: { x: number }) {
   const [, g, s, u] = kettenfarbe(mische(P.blau.licht, P.petrol.licht, 0.35), 0.52)
   const l = dunst(ton(mische(P.blau.licht, P.petrol.licht, 0.35), 0.08), 0.5)
   const y = HORIZONT + 34
@@ -113,7 +113,6 @@ export function Berge({ von, bis, fern }: { von: number; bis: number; fern: Fern
   return (
     <g>
       <Kette von={von} bis={bis} basis={HORIZONT + 26} hoehe={128} schritt={190} saat={4} f={kettenfarbe(kuehl, 0.72)} />
-      {fern.filter((f) => f.art === 'kanlaon' && f.x > von - 280 && f.x < bis + 280).map((f) => <Kanlaon key={f.x} x={f.x} />)}
       <Kette von={von} bis={bis} basis={HORIZONT + 32} hoehe={86} schritt={132} saat={9} f={kettenfarbe(mische(P.petrol.licht, P.gruen.licht, 0.25), 0.56)} />
       <Fl d={raster(von, bis, 210, 2).map(({ x }) => `M${z(x)} ${HORIZONT - 6}h150q5 3 0 6h-150q-5 -3 0 -6z`).join('')} f="#eef6ea" o={0.5} />
       <Kette von={von} bis={bis} basis={HORIZONT + 44} hoehe={56} schritt={104} saat={15} f={kettenfarbe(mische(P.petrol.licht, P.gruen.licht, 0.6), 0.42)} />

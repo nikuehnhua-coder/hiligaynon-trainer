@@ -1,5 +1,7 @@
 // Linie 1: Iloilo City. Wahrzeichen und Nachbarschaft je Station.
 import { strandArevalo, kaiFrachter } from './motive'
+import { P } from '../farben'
+import { faehrhafen } from './hafenmotive'
 import type { Ortsbild } from './stationen'
 import { CalleReal, LaPazMarket, MandurriaoEsplanade, MoloChurch } from './wz1'
 import { ArevaloKirche, JaroCathedral, LapuzHafen } from './wahrzeichen'
@@ -118,7 +120,7 @@ export const ORTE_1: Record<string, Ortsbild> = {
   },
   'City Proper': {
     wz: { links: -158, rechts: 164, bild: <CalleReal /> }, dx: 44,
-    platz: 'plaza', zebra: true, wimpel: true,
+    motiv: faehrhafen('ILOILO EXPRESS', P.petrol.grund), tiefe: 54, platz: 'plaza', zebra: true, wimpel: true,
     links: [
       haus(62, 'zu', ['bogen', 'band'], 'baluster', 'terra', 'petrol', 37, { name: 'Royal Watches' }),
       { art: 'gasse', b: 13, saat: 9 },

@@ -1,0 +1,122 @@
+// Eigene Szenen für Kais und Flussufer: Fähren, Fischereiflotte, Schlepper, Angler, Badestelle.
+// Kaikante liegt bei y etwa -9, Wasser darunter. Große Schiffe brauchen `tiefe` an der Station.
+import type { ReactNode } from 'react'
+import { mische, N, P, ton } from '../farben'
+import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { Lkw } from './bauteile-wz'
+import { Bangka, Boje, Kutter, MEER, Wasserlinie } from './boote'
+import { Carabao } from './dorfleben'
+import type { Motiv } from './motive'
+import { graeser, LAUB, Mensch } from './natur'
+
+const W = stufen(ton(P.creme.licht, 0, 0.6))
+const bei = (x: number, y: number, kind: ReactNode, g = 1) => <g transform={`translate(${z(x)} ${y})${g === 1 ? '' : ` scale(${g})`}`}>{kind}</g>
+const M = (x: number, y: number, i: number, rest: Partial<Parameters<typeof Mensch>[0]> = {}) => <Mensch x={x} y={y} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht, N.weiss][i % 5]} hose={[P.blau.schatten, P.holz.schatten, P.petrol.schatten][i % 3]} haar={(['hut', 'zopf', 'kurz', 'lang', 'kappe'] as const)[i % 5]} saat={i} {...rest} />
+const Kiste = ({ x, y, f }: { x: number; y: number; f: string }) => <g transform={`translate(${x} ${y})`}><Fl d="M-7 -9h14v9h-14z" f={f} /><Fl d="M-7 -9h14v1.8h-14zM-7 -5h14v0.9h-14z" f={N.weiss} o={0.6} /></g>
+const Tau = ({ d }: { d: string }) => <Li d={d} f={BAMBUS.licht} b={1.3} />
+
+/** Passagierfähre mit Autodeck; y = Wasserlinie */
+export function Faehre({ name, f = P.blau.grund }: { name: string; f?: string }) {
+  const s = stufen(f)
+  return (
+    <g>
+      <Fl d={re(-66, -96, 14, 22)} f={s.grund} /><Fl d={re(-66, -96, 4.4, 22)} f={s.schatten} /><Fl d={re(-66, -90, 14, 5)} f={P.ocker.licht} /><Fl d={re(-68, -98, 18, 3)} f={EISEN.grund} />
+      <Li d="M58 -78v-22M50 -92h16" f={EISEN.licht} b={1.4} /><circle cx="58" cy="-101" r="1.8" fill={P.rot.licht} />
+      <Fl d="M-92 -60h142l8 14H-92z" f={W.grund} /><Fl d="M36 -80h32l7 20H36z" f={W.licht} /><Fl d="M36 -80h7v20h-7z" f={W.schatten} /><Fl d="M46 -76h22l3 8H46z" f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d="M34 -82h36v3h-36z" f={s.grund} />
+      <Fl d={re(-90, -76, 118, 3)} f={s.licht} /><Li d={reihe(8, (i) => `M${-88 + i * 16.4} -74v14`).join('')} f={EISEN.licht} b={1.2} /><Fl d={reihe(16, (i) => `M${-86 + i * 7} -61v-6a2 2.6 0 0 1 4 0v6z`).join('')} f={P.holz.schatten} /><Fl d={reihe(16, (i) => re(-86.6 + i * 7, -61, 5.2, 4)).join('')} f={[P.rot.licht, P.ocker.licht, P.petrol.licht][0]} /><Fl d={reihe(5, (i) => re(-79.6 + i * 21, -61, 5.2, 4)).join('')} f={P.ocker.licht} />
+      <Li d="M-92 -65h122" f={W.kante} b={1.1} />
+      <Fl d="M-104 -46h178l10 18h-188z" f={W.grund} /><Fl d="M-104 -46h178l1 2.4h-179z" f={W.kante} /><Fl d={reihe(12, (i) => re(-92 + i * 13.4, -41, 9, 7.4)).join('')} f={mische(N.glasS, P.petrol.grund, 0.45)} /><Fl d={reihe(12, (i) => `M${-92 + i * 13.4} -36l5 -5h2.6l-7.6 7z`).join('')} f={N.glas} o={0.6} />
+      <Fl d="M-108 -28h196q12 -2 22 -11q-3 22 -20 41H-98q-9 -8 -10 -30z" f={s.grund} /><Fl d="M-108 -28h14q0 18 8 30h-12q-9 -8 -10 -30z" f={s.schatten} /><Fl d="M88 -28q12 -2 22 -11q-3 22 -20 41h-10q9 -13 8 -30z" f={s.licht} /><Fl d="M-108 -28h196q12 -2 22 -11l-0.8 4q-9 9 -21 11h-196z" f={W.kante} />
+      <Fl d="M-104 -9H100q-2.4 4 -5 7H-101q-2 -3 -3 -7z" f={P.rot.schatten} /><text x="-8" y="-13.4" fontSize="9" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.4">{name}</text>
+      {[-70, 64].map((x) => <g key={x}><circle cx={x} cy="-17" r="4" fill="none" stroke={P.ocker.licht} strokeWidth="2" /></g>)}<Fl d={re(-34, -54, 18, 5)} f={P.terra.grund} /><Fl d={re(4, -54, 18, 5)} f={P.terra.grund} />
+      <Wasserlinie von={-104} bis={96} f={f} tiefe={12} />
+    </g>
+  )
+}
+/** Fähre legt an, Autos und Leute warten */
+export const faehrhafen = (name: string, f?: string): Motiv => (x) => <><Tau d={`M${x - 108} 36Q${x - 122} 10 ${x - 140} -14M${x + 104} 34Q${x + 124} 8 ${x + 146} -14`} />{bei(x - 6, 66, <Faehre name={name} f={f} />)}{M(x - 150, -9, 1, { last: 'tasche' })}{M(x + 138, -9, 3, { pose: 'winkt' })}{M(x + 158, -9, 0, { last: 'korb' })}{bei(x + 214, 44, <Boje />)}</>
+
+/** Offenes Landungsschiff mit Lastwagen, Rampe am Kai */
+export const lkwFaehre: Motiv = (x) => {
+  const s = stufen(P.gruen.schatten)
+  return (
+    <>
+      <Tau d={`M${x + 112} 40Q${x + 130} 10 ${x + 150} -14`} />
+      {bei(x - 8, 66, (
+        <g>
+          <Fl d={re(72, -82, 34, 52)} f={W.grund} /><Fl d={re(72, -82, 9, 52)} f={W.schatten} /><Fl d={re(84, -76, 20, 9)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(84, -58, 8, 7) + re(95, -58, 8, 7)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(69, -85, 40, 4)} f={s.licht} /><Li d="M90 -85v-24M82 -101h16" f={EISEN.licht} b={1.4} /><Fl d={re(74, -98, 9, 14)} f={P.rot.grund} />
+          <Li d="M-116 -30L-160 -64" f={EISEN.grund} b={6} /><Li d="M-116 -33L-160 -67" f={P.ocker.licht} b={1.6} /><Li d="M-100 -62L-150 -60M-100 -62v34" f={EISEN.licht} b={1.4} />
+          {bei(-72, -28, <Lkw f={P.rot.grund} ladung="kisten" saat={3} />, 0.86)}{bei(8, -28, <Lkw f={P.ocker.grund} ladung="plane" saat={5} />, 0.86)}
+          <Fl d="M-118 -31H112q8 0 14 -5q-2 22 -14 38H-104q-11 -12 -14 -33z" f={s.grund} /><Fl d="M-118 -31h16q2 20 12 33h-14q-11 -12 -14 -33z" f={s.schatten} /><Fl d="M112 -31q8 0 14 -5q-2 22 -14 38h-10q10 -14 10 -33z" f={s.licht} /><Fl d="M-118 -31H112q8 0 14 -5l-0.6 4q-6 5 -13 5H-117z" f={P.ocker.licht} /><Fl d="M-112 -9H116q-2 4 -4 7H-106q-4 -3 -6 -7z" f={P.rot.schatten} /><text x="0" y="-13.6" fontSize="8.6" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.6">STRAIT RUNNER</text>
+          <Wasserlinie von={-110} bis={114} f={P.gruen.schatten} tiefe={12} />
+        </g>
+      ))}
+      {M(x - 176, -9, 2, { pose: 'winkt' })}{M(x + 172, -9, 4)}
+    </>
+  )
+}
+/** Drei Kutter nebeneinander, Netze und Kisten am Kai */
+export const kutterflotte: Motiv = (x) => (
+  <>
+    {bei(x - 150, 22, <Kutter f={P.gruen.schatten} />, 0.84)}{bei(x + 162, 23, <Kutter f={P.ocker.grund} />, 0.84)}{bei(x + 4, 38, <Kutter f={P.rot.grund} />, 1.08)}
+    <Tau d={`M${x - 46} 26Q${x - 60} 4 ${x - 78} -13`} />
+    {[[-104, 0], [-88, 1], [-96, 2]].map(([d, i]) => <Kiste key={d} x={x + d} y={i === 2 ? -18 : -9} f={[P.blau.licht, P.rot.licht, P.ocker.licht][i]} />)}
+    <g transform={`translate(${x + 92} -9)`}><Fl d="M-22 0q2 -12 16 -13q18 -2 28 13z" f={mische(P.petrol.licht, P.gruen.licht, 0.4)} /><Li d="M-18 -4q12 -8 34 -1M-12 -9q12 -5 22 2M-8 0l4 -11M4 0l2 -11M14 0l-2 -9" f={P.petrol.schatten} b={0.7} /><Fl d={reihe(5, (i) => re(-15 + i * 8, -7 - (i % 2) * 3, 3, 3)).join('')} f={P.ocker.licht} /></g>
+    {M(x - 66, -9, 0, { last: 'korb', pose: 'geht' })}{M(x + 66, -9, 2, { pose: 'sitzt' })}{M(x + 124, -9, 4, { last: 'korb', pose: 'geht', spiegel: true })}
+  </>
+)
+/** Lastkahn mit Zuckersäcken, Schlepper davor */
+export const zuckerkahn: Motiv = (x) => (
+  <>
+    {bei(x - 60, 58, (
+      <g>
+        {reihe(3, (r) => <g key={r}>{reihe(11 - r * 2, (i) => <g key={i} transform={`translate(${-74 + r * 13 + i * 13} ${-16 - r * 8})`}><Fl d="M-6 0q-2 -5 0 -8h12q2 3 0 8z" f={W.grund} /><Fl d="M-6 0q-2 -5 0 -8h3q-1 4 0 8z" f={W.schatten} /><Fl d="M-1.6 -6h4v3h-4z" f={P.rot.licht} /></g>)}</g>)}
+        <Fl d="M-100 -16h178l-7 18H-92z" f={P.holz.grund} /><Fl d="M-100 -16h178l-1 3H-99z" f={P.holz.licht} /><Fl d="M-100 -16h13l5 18h-10z" f={P.holz.schatten} /><Fl d={reihe(6, (i) => `M${-76 + i * 27} -11a3.6 3.6 0 1 0 0.1 0z`).join('')} f={EISEN.schatten} /><Wasserlinie von={-94} bis={74} f={P.holz.grund} tiefe={9} />
+        <Mensch x={-88} y={-15} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={3} />
+      </g>
+    ))}
+    <Tau d={`M${x + 18} 46q18 6 34 -2`} />
+    {bei(x + 108, 58, (
+      <g>
+        <Fl d={re(-14, -54, 12, 20)} f={P.rot.grund} /><Fl d={re(-14, -48, 12, 5)} f={W.kante} /><Fl d={re(-16, -56, 16, 3)} f={EISEN.grund} /><Fl d={re(4, -50, 26, 20)} f={W.grund} /><Fl d={re(4, -50, 7, 20)} f={W.schatten} /><Fl d={re(12, -46, 16, 8)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(1, -53, 32, 4)} f={P.petrol.grund} /><Fl d={re(-24, -34, 62, 17)} f={W.grund} /><Fl d={re(-24, -34, 14, 17)} f={W.schatten} /><Fl d={reihe(5, (i) => `M${-6 + i * 9} -26a2.4 2.4 0 1 0 0.1 0z`).join('')} f={EISEN.schatten} />
+        <Fl d="M-50 -17h92q8 -2 14 -8q-2 16 -11 27H-42q-7 -7 -8 -19z" f={P.petrol.grund} /><Fl d="M-50 -17h12q1 11 7 19h-11q-7 -7 -8 -19z" f={P.petrol.schatten} /><Fl d="M-50 -17h92q8 -2 14 -8l-0.6 3.4q-6 6 -13 7H-49.6z" f={P.ocker.licht} />{[-26, 0, 26].map((q) => <circle key={q} cx={q} cy="-7" r="3.6" fill="none" stroke={EISEN.dunkel} strokeWidth="2" />)}<Wasserlinie von={-44} bis={46} f={P.petrol.grund} tiefe={8} />
+      </g>
+    ))}
+    {M(x - 128, -9, 1, { last: 'korb', pose: 'geht' })}{M(x + 60, -9, 4)}{M(x + 180, -9, 2, { pose: 'winkt' })}
+  </>
+)
+/** Kinder und Alte angeln vom Kai, kleines Ruderboot */
+export const angler = (saat: number): Motiv => (x) => (
+  <>
+    {[-146, -108, 104, 148].map((d, i) => <g key={d}>{M(x + d, -8, saat + i, { pose: 'sitzt', g: i % 2 ? 0.78 : 1 })}<Li d={`M${x + d + 6} -20l${22 + (i % 2) * 5} -9`} f={BAMBUS.licht} b={1.2} /><Li d={`M${x + d + 28 + (i % 2) * 5} -29v${46 + i * 3}`} f={N.weiss} b={0.5} /><circle cx={x + d + 28 + (i % 2) * 5} cy={18 + i * 3} r="1.7" fill={P.rot.licht} /></g>)}
+    <Fl d={`M${x - 90} -9v-7h8v7z`} f={P.blau.licht} />
+    {bei(x - 4, 34, <><Fl d="M-38 -9q10 4 38 4t38 -4q-5 12 -14 12h-48q-9 0 -14 -12z" f={saat % 2 ? P.petrol.grund : P.ocker.grund} /><Fl d="M-38 -9q10 4 38 4t38 -4l-1.4 3q-10 3.4 -36.6 3.4t-36.6 -3.4z" f={N.weiss} />{M(-12, 0, saat + 1, { pose: 'sitzt' })}{M(14, 0, saat + 3, { pose: 'sitzt', spiegel: true })}<Li d="M-4 -12l26 17M4 -12l-28 17" f={HOLZ.licht} b={1.6} /><Wasserlinie von={-26} bis={26} f={P.petrol.grund} tiefe={5} /></>)}
+    {bei(x + 196, 34, <Boje f={P.gruen.grund} />)}
+  </>
+)
+/** Großer Fischdampfer mit Lampenauslegern */
+export const fischdampfer: Motiv = (x) => (
+  <>
+    <Tau d={`M${x - 90} 32Q${x - 104} 8 ${x - 122} -14`} />
+    {bei(x, 60, (
+      <g>
+        <Li d="M-20 -58v-50M-20 -104L-86 -34M-20 -104L62 -34M-20 -88h-54M-20 -88h60" f={EISEN.grund} b={1.6} />{reihe(8, (i) => <g key={i}><Li d={`M${-72 + i * 16} -88v5`} f={EISEN.licht} b={0.8} /><circle cx={-72 + i * 16} cy="-81" r="3" fill={i === 3 ? P.rot.licht : P.ocker.licht} /></g>)}
+        <Fl d={re(-6, -76, 38, 24)} f={W.grund} /><Fl d={re(-6, -76, 10, 24)} f={W.schatten} /><Fl d={re(6, -71, 24, 9)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(-10, -79, 46, 4)} f={P.rot.grund} /><Fl d={re(-28, -52, 74, 22)} f={W.grund} /><Fl d={re(-28, -52, 16, 22)} f={W.schatten} /><Fl d={reihe(4, (i) => `M${-4 + i * 14} -45a3.2 3.2 0 1 0 0.1 0z`).join('')} f={EISEN.schatten} />
+        <path d="M-84 -30q2 -16 18 -15q16 -8 30 3q8 2 8 12z" fill={mische(P.petrol.licht, P.gruen.licht, 0.4)} /><Li d="M-80 -34q22 -10 50 0M-72 -42q14 -5 30 2" f={P.petrol.schatten} b={0.7} /><Fl d={reihe(5, (i) => re(-78 + i * 10, -38 - (i % 2) * 4, 3.4, 3.4)).join('')} f={P.ocker.licht} />
+        <Fl d="M-96 -30H70q14 -3 26 -14q-4 24 -22 46H-82q-12 -12 -14 -32z" f={P.blau.grund} /><Fl d="M-96 -30h16q1 20 12 32h-14q-12 -12 -14 -32z" f={P.blau.schatten} /><Fl d="M70 -30q14 -3 26 -14q-4 24 -22 46h-12q10 -16 8 -32z" f={P.blau.licht} /><Fl d="M-96 -30H70q14 -3 26 -14l-0.8 5q-12 10 -25 12.6H-95.6z" f={W.kante} /><Fl d="M-92 -8H80q-3 6 -6 10H-82q-7 -4 -10 -10z" f={P.rot.schatten} /><text x="-6" y="-13.6" fontSize="8.6" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.4">LUCKY CATCH</text>
+        {M(56, -30, 0)}{M(-34, -30, 4, { pose: 'winkt' })}<Wasserlinie von={-86} bis={76} f={P.blau.grund} tiefe={11} />
+      </g>
+    ))}
+    {[[-150, 0], [-134, 1], [-142, 2], [130, 1]].map(([d, i]) => <Kiste key={d} x={x + d} y={i === 2 ? -18 : -9} f={[P.ocker.licht, P.blau.licht, P.rot.licht][i]} />)}{M(x - 168, -9, 3)}{M(x + 112, -9, 0, { last: 'korb', pose: 'geht' })}{bei(x + 178, 40, <Bangka f={P.gruen.schatten} leute={1} />, 0.8)}
+  </>
+)
+/** Badestelle am Fluss: Wäsche waschen, Carabao im Wasser, springende Kinder */
+export const badestelle: Motiv = (x) => (
+  <>
+    {bei(x - 26, 40, <><Carabao /><Fl d="M-40 -9q38 -7 78 0v14h-78z" f={MEER.grund} /><Fl d="M-42 -9q40 -8 82 0q-40 -3 -82 0z" f={N.weiss} o={0.7} /></>)}
+    {[86, 116, 146].map((d, i) => <g key={d}>{M(x + d, 8, i, { pose: 'sitzt' })}<Fl d={`M${x + d + 9} 10q7 -5 14 0q-7 4 -14 0z`} f={[N.weiss, P.rot.licht, P.ocker.licht][i]} /></g>)}<Li d={`M${x + 78} -22h92M${x + 80} -2v-22M${x + 168} -2v-22`} f={BAMBUS.schatten} b={1.4} /><g className="waesche"><Fl d={re(x + 88, -22, 12, 13) + re(x + 134, -22, 11, 11)} f={P.petrol.licht} /><Fl d={re(x + 106, -22, 10, 15)} f={P.ocker.licht} /><Fl d={re(x + 150, -22, 12, 12)} f={P.rot.licht} /></g>
+    {bei(x - 128, 2, <><Fl d="M-26 0q3 -11 18 -12h20q12 4 14 12z" f={stufen(N.betonS).licht} /><Fl d="M-26 0q3 -11 18 -12q-8 5 -8 12z" f={N.betonS} /></>)}{M(x - 134, -9, 4, { pose: 'winkt', g: 0.74 })}{M(x - 112, -9, 1, { pose: 'winkt', g: 0.74, spiegel: true })}
+    {[x - 96, x - 74].map((q) => <g key={q}><Fl d={`M${q - 4} 24a4 4 0 0 1 8 0z`} f={P.holz.schatten} /><Fl d={`M${q - 11} 24.6h22l-4 1.6h-14z`} f={N.weiss} o={0.8} /></g>)}
+    <Fl d={graeser(x - 186, x - 150, 14, 22, 3, 0.5) + graeser(x + 176, x + 214, 14, 22, 6, 0.5)} f={LAUB.schatten} /><Fl d={reihe(10, (i) => re(x + 60 + zufall(i) * 120, 22 + zufall(i * 3) * 8, 7, 0.9)).join('')} f={N.weiss} o={0.5} />
+  </>
+)

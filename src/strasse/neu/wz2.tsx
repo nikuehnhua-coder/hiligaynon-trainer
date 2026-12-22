@@ -1,6 +1,6 @@
 // Wahrzeichen der Linie 2 (Panay und Guimaras). Formen nach echten Merkmalen, im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
-import { Balken, Baluster, BAMBUS, blatt, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z } from '../bauten/teile'
+import { Balken, Baluster, BAMBUS, blatt as blattform, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z } from '../bauten/teile'
 import { Band, Boden, Dreieck, Fassade, Fels, Haube, Lkw, Portal, Rosette, Saeule, spitz, Stufenfuss, Turm, Wand } from './bauteile-wz'
 import { Bambuszaun, Baumrunde, Carabao, Huhn, JUNGREIS, Obststand, Reiher } from './dorfleben'
 import { Mangobaum, Reisfeld, Zuckerrohr } from './land'
@@ -8,6 +8,8 @@ import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
 import { Kubo, Nipadach } from './provinz'
 import { Bogen, GOLD, Kreuz, Pfeiler, Q, ROT, W, ZIEGEL } from './wahrzeichen'
 
+/** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
+const blatt = (x: number, y: number, w: number, l: number, b: number) => blattform(x, y, w + 90, l, b)
 const SAND = stufen(mische(P.ocker.licht, P.creme.grund, 0.42)) // gelber Sandstein
 const KORALLE = stufen(mische(P.creme.schatten, P.terra.licht, 0.22))
 const PETROL = stufen(P.petrol.grund)

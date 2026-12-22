@@ -47,6 +47,15 @@ export const sandburg: Motiv = (x) => {
 }
 /** Drei Boote auf den Sand gezogen, eins wird gestrichen */
 export const bootsreihe: Motiv = (x) => <>{bei(x - 158, -1, <Gezogen f={P.rot.grund} s={N.weiss} />)}{bei(x + 84, 0, <Gezogen f={P.ocker.licht} s={P.blau.grund} />)}{bei(x + 200, -1, <Gezogen f={P.blau.grund} s={P.rot.licht} />)}{M(x - 96, 0, 0, { pose: 'winkt' })}<g transform={`translate(${x - 84} 0)`}><Fl d="M-3 0v-6h6v6z" f={P.petrol.grund} /><Fl d="M-3 -6h6v1.4h-6z" f={P.petrol.licht} /></g>{bei(x - 14, 42, <Bangka f={P.petrol.grund} leute={2} name="STELLA" />)}</>
+/** Ein neues Boot wird über Rollhölzer ins Wasser geschoben */
+export const stapellauf: Motiv = (x) => (
+  <>
+    <Fl d={reihe(5, (i) => `M${x - 66 + i * 26} ${7 + i * 1.6}a3 3 0 1 0 0.1 0z`).join('')} f={HOLZ.schatten} />
+    <g transform={`translate(${x + 4} 8) rotate(5)`}><Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={0} name="NEW HOPE" /></g><Li d={`M${x - 40} -13q34 9 84 4`} f={P.petrol.licht} b={0.9} /><Fl d={reihe(8, (i) => `M${x - 36 + i * 10} ${-11.6 + Math.sin(i / 2.4) * 3}l5 0.6l-3 5z`).join('')} f={P.ocker.licht} />
+    {[0, 1, 2].map((i) => <g key={i}>{M(x - 74 - i * 13, 4 - (i % 2) * 4, i, { pose: 'geht' })}</g>)}{M(x - 24, -6, 3, { pose: 'winkt' })}{M(x + 72, 22, 4, { pose: 'winkt', spiegel: true })}<Fl d={`M${x + 58} 21q14 -3 28 0l-4 5h-20z`} f={MEER.grund} /><Fl d={`M${x + 56} 20.6q15 -3 31 0q-15 -0.6 -31 0z`} f={N.weiss} o={0.8} />
+    {bei(x + 158, -1, <Gezogen f={P.gruen.schatten} s={N.weiss} />)}{M(x + 126, 0, 1, { last: 'korb' })}
+  </>
+)
 /** Volleyball und Sonnenschirme */
 export const volleyball: Motiv = (x) => (
   <>

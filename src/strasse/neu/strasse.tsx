@@ -508,16 +508,18 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
   const [b, u, m] = [x1 - x0, GEHWEG + 0.6, (x0 + x1) / 2]
   const h = u - oben
   const saat = Math.round(x0)
-  if (art === 'erde')
+  if (art !== 'wiese') {
+    const B = art === 'erde' ? ERDE : S
     return (
       <g>
         <Dorfplatz x0={x0} x1={x1} oben={oben} art="wiese" />
         {/* festgetretener Platz, läuft unregelmäßig ins Gras aus */}
-        {[0, 1].map((k) => <path key={k} d={`M${z(x0 + 14 + k * 8)} ${z(oben + h * 0.52)}` + reihe(9, (i) => { const t = (i + 1) / 9; return `Q${z(x0 + 14 + (b - 28) * (t - 0.06))} ${z(oben + (i === 8 ? h * 0.3 : 1) + zufall(saat + i) * 3 + k * 2)} ${z(x0 + 14 + (b - 28) * t - k * 8)} ${z(oben + (i === 8 ? h * 0.52 : 3) + zufall(saat + i * 2) * 2 + k * 2)}` }).join('') + reihe(9, (i) => { const t = 1 - (i + 1) / 9; return `Q${z(x0 + 14 + (b - 28) * (t + 0.06))} ${z(oben + h - (i === 8 ? h * 0.3 : 1) - zufall(saat + i * 5) * 4 - k * 1.4)} ${z(x0 + 14 + (b - 28) * t + (i === 8 ? k * 8 : 0))} ${z(oben + (i === 8 ? h * 0.52 : h - 3) - zufall(saat + i * 7) * (i === 8 ? 0 : 3) - k * 1.4)}` }).join('') + 'z'} fill={k ? ERDE.grund : ERDE.schatten} />)}
-        <Fl d={reihe(Math.floor(b / 13), (i) => re(x0 + 26 + (i * (b - 52)) / Math.floor(b / 13), oben + 8 + zufall(saat + i * 3) * (h - 18), 2 + zufall(i) * 3, 1)).join('')} f={ERDE.licht} />
-        <Fl d={reihe(Math.floor(b / 21), (i) => re(x0 + 30 + (i * (b - 60)) / Math.floor(b / 21), oben + 7 + zufall(saat + i * 4) * (h - 16), 2.4, 0.9)).join('')} f={ERDE.tief} />
+        {[0, 1].map((k) => <path key={k} d={`M${z(x0 + 14 + k * 8)} ${z(oben + h * 0.52)}` + reihe(9, (i) => { const t = (i + 1) / 9; return `Q${z(x0 + 14 + (b - 28) * (t - 0.06))} ${z(oben + (i === 8 ? h * 0.3 : 1) + zufall(saat + i) * 3 + k * 2)} ${z(x0 + 14 + (b - 28) * t - k * 8)} ${z(oben + (i === 8 ? h * 0.52 : 3) + zufall(saat + i * 2) * 2 + k * 2)}` }).join('') + reihe(9, (i) => { const t = 1 - (i + 1) / 9; return `Q${z(x0 + 14 + (b - 28) * (t + 0.06))} ${z(oben + h - (i === 8 ? h * 0.3 : 1) - zufall(saat + i * 5) * 4 - k * 1.4)} ${z(x0 + 14 + (b - 28) * t + (i === 8 ? k * 8 : 0))} ${z(oben + (i === 8 ? h * 0.52 : h - 3) - zufall(saat + i * 7) * (i === 8 ? 0 : 3) - k * 1.4)}` }).join('') + 'z'} fill={k ? B.grund : B.schatten} />)}
+        <Fl d={reihe(Math.floor(b / 13), (i) => re(x0 + 26 + (i * (b - 52)) / Math.floor(b / 13), oben + 8 + zufall(saat + i * 3) * (h - 18), 2 + zufall(i) * 3, 1)).join('')} f={B.licht} />
+        <Fl d={reihe(Math.floor(b / 21), (i) => re(x0 + 30 + (i * (b - 60)) / Math.floor(b / 21), oben + 7 + zufall(saat + i * 4) * (h - 16), 2.4, 0.9)).join('')} f={art === 'erde' ? B.tief : B.schatten} />
       </g>
     )
+  }
   return (
     <g>
       <Fl d={re(x0, oben, b, h)} f={S.grund} />

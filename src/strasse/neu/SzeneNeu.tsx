@@ -4,7 +4,7 @@
 // ganze Strecke (raster.ts), deshalb passen die Stücke nahtlos aneinander, egal welche gerade geladen sind.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
-import { FERNFENSTER, Berge, Hinterhaeuser, Hinterland, HORIZONT, Randpflanze, Wolken, type Fernblick } from './hintergrund'
+import { FERNFENSTER, Berge, Hinterhaeuser, Hinterland, HORIZONT, Randpflanze, Wolken, type Fernblick, Kanlaon } from './hintergrund'
 import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
@@ -289,6 +289,7 @@ const Schilder = memo(function Schilder({ welt, halte, fenster, anmelden, onHalt
 
 /* ---------------- Fahrt ---------------- */
 
+const ABEND = lichtUm(17.75)
 const sanft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 const stufe = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
 const ANFAHREN = 0.34
@@ -510,11 +511,18 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
         <div className={`neu-rahmen ${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient></defs></svg>
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
+          {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
+          <div className={`neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />}</div>
+          {/* Der Kanlaon ist einmalig: Er wandert über die ganze Linie nur langsam mit */}
+          {stationen.some((o) => o.horizont === 'kanlaon') && (
+            <div ref={anmelden('kanlaon', 0.012)} className="neu-ebene"><svg className="neu-bild" style={{ position: 'absolute', overflow: 'visible', left: 0, top: RAND_OBEN_PX, filter: 'var(--bild)' }} width={1} height={1} aria-hidden="true"><g transform={`scale(${welt.s}) translate(0 ${-welt.oben})`}><Kanlaon x={(welt.breite < 420 ? 96 : 168)} /></g></svg></div>
+          )}
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" nacht={nacht} />
           <div ref={anmelden('leben', 1)} className="neu-ebene" style={{ filter: hell }}>
             {!faehrt && still === undefined && bereit && <Leben key={position} x={xHalt(welt, position)} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} nacht={licht.lampen > 0.7} />}
           </div>
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
+          <div className={`neu-hauch neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
           <div style={{ filter: hell }}><Schilder welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
           <svg className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
             <g ref={rauchKamera}><AbgasWolken ref={rauchRef} /></g>

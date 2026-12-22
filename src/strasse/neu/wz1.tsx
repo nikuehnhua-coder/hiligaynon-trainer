@@ -111,7 +111,7 @@ export function LaPazMarket() {
       {[-128, 44].map((x) => (
         <g key={x}>
           <Wand x={x} y={-H} b={84} h={H} s={s} />
-          <Arkade x={x} b={84} n={3} h={49} s={c} kind={(i, b) => stand(i + (x > 0 ? 2 : 0), b)} />
+          <Arkade x={x} b={84} n={3} h={49} s={c} renderFeld={(i, b) => stand(i + (x > 0 ? 2 : 0), b)} />
           <Fl d={re(x, -H + 5, 84, 6)} f={a.licht} /><Fl d={reihe(14, (i) => `M${x + 1.4 + i * 6} ${-H + 8}l1.8 -2l1.8 2l-1.8 2z`).join('')} f={c.kante} />
           {reihe(6, (i) => <g key={i}><Fl d={re(x + 6 + i * 13, -H + 13.5, 8, 9)} f={c.licht} /><Fl d={re(x + 7 + i * 13, -H + 14.6, 6.4, 7.4)} f={i % 3 ? INNEN : INNEN_W} /><Fl d={re(x + 7 + i * 13, -H + 16.4, 6.4, 1) + re(x + 7 + i * 13, -H + 19, 6.4, 1)} f={a.licht} /></g>)}
           <Markise x={x + 2} y={-52} b={80} t={6} f={x < 0 ? a : ROT} auf={s.grund} />
@@ -219,7 +219,7 @@ export function CalleReal() {
       <Boden l={-140} r={150} />
       {/* links: blaues Eckhaus mit zwei Obergeschossen */}
       <Wand x={-138} y={-116} b={86} h={116} s={f1} />
-      <Arkade x={-138} b={86} n={3} h={44} s={c} kind={laden(P.blau.grund, 0)} />
+      <Arkade x={-138} b={86} n={3} h={44} s={c} renderFeld={laden(P.blau.grund, 0)} />
       {og(-136, -72, 82, 4, f1, 'capiz', 2)}{og(-136, -105, 82, 4, f1, 'lamellen', 5)}
       <Balken x={-141} y={-79.6} b={92} h={3} t={3} s={c} auf={f1.grund} /><Balken x={-141} y={-46.6} b={92} h={3.4} t={3} s={c} auf={f1.grund} />
       {[-138, -95.6, -58].map((x) => <Pfeiler key={x} x={x} y={-114} b={6} h={68} s={c} auf={f1.grund} t={2} />)}
@@ -227,14 +227,14 @@ export function CalleReal() {
       <Fl d="M-112 -128q0 -11 17 -13q17 2 17 13z" f={c.licht} /><Fl d="M-112 -128q0 -11 17 -13l-1 3q-12 2 -12 10z" f={c.schatten} /><Text x={-95} y={-131} g={6} f={P.blau.schatten} t="1921" />
       {/* rechts: Terrakotta mit runden Fenstern und Erkern */}
       <Wand x={62} y={-104} b={86} h={104} s={f3} />
-      <Arkade x={62} b={86} n={3} h={44} s={c} kind={laden(P.petrol.grund, 1)} />
+      <Arkade x={62} b={86} n={3} h={44} s={c} renderFeld={laden(P.petrol.grund, 1)} />
       {reihe(3, (i) => <g key={i}><Bogen x={62 + 14.3 + i * 28.6} y={-88} b={17} h={32} s={c} auf={f3.grund} innen={i === 1 ? 'warm' : 'glas'} /><Baluster x={62 + 5 + i * 28.6} y={-62} b={19} h={7} s={c} schritt={3} /></g>)}
       <Balken x={59} y={-46.6} b={92} h={3.4} t={3} s={c} auf={f3.grund} /><Balken x={58} y={-107} b={94} h={5} t={4} s={c} auf={f3.grund} />
       <Fl d={reihe(4, (i) => `M${66 + i * 20.4} -107v-9q8.4 -7 16.8 0v9z`).join('')} f={f3.licht} /><Fl d={reihe(4, (i) => `M${65 + i * 20.4} -115.4q9.4 -8 18.8 0v2q-9.4 -8 -18.8 0z`).join('')} f={c.kante} />
       {/* Mitte: gelber Bau mit Dreiecksgiebel und Uhr, ragt vor */}
       <Fl d="M-58 -140h10V0h-10z" f={ton(f1.grund, -0.22)} o={0.4} />
       <Wand x={-52} y={-142} b={114} h={142} s={f2} k={7} />
-      <Arkade x={-52} b={114} n={3} h={48} s={c} kind={laden(P.rot.grund, 2)} />
+      <Arkade x={-52} b={114} n={3} h={48} s={c} renderFeld={laden(P.rot.grund, 2)} />
       {og(-46, -80, 102, 5, f2, 'sprossen', 3)}
       {reihe(5, (i) => <Bogen key={i} x={-46 + 10.2 + i * 20.4} y={-127} b={12} h={31} s={c} auf={f2.grund} innen={i % 2 ? 'warm' : 'glas'} />)}
       <Balken x={-55} y={-90} b={120} h={3.4} t={4} s={c} auf={f2.grund} /><Balken x={-55} y={-51} b={120} h={4} t={4} s={c} auf={f2.grund} />

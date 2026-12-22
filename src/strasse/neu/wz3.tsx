@@ -94,7 +94,7 @@ export function SilayHaus() {
       <g transform="translate(-112 0)"><Baum h={122} b={78} saat={3} /></g>
       {/* Erdgeschoss aus Stein mit Bogengang */}
       <Wand x={-96} y={-52} b={192} h={52} s={s} k={5} stein={7} saat={4} />
-      <g><Arkade x={-90} b={60} n={3} h={46} s={W} innen={INNEN_W} kind={(i, b) => <Fl d={re(3, -30, b - 6, 30)} f={[P.petrol.schatten, P.gruen.schatten, P.petrol.schatten][i]} />} /></g><g><Arkade x={30} b={60} n={3} h={46} s={W} innen={INNEN_W} kind={(i, b) => <Fl d={re(3, -30, b - 6, 30)} f={[P.gruen.schatten, P.petrol.schatten, P.gruen.schatten][i]} />} /></g>
+      <g><Arkade x={-90} b={60} n={3} h={46} s={W} innen={INNEN_W} renderFeld={(i, b) => <Fl d={re(3, -30, b - 6, 30)} f={[P.petrol.schatten, P.gruen.schatten, P.petrol.schatten][i]} />} /></g><g><Arkade x={30} b={60} n={3} h={46} s={W} innen={INNEN_W} renderFeld={(i, b) => <Fl d={re(3, -30, b - 6, 30)} f={[P.gruen.schatten, P.petrol.schatten, P.gruen.schatten][i]} />} /></g>
       <Portal x={0} b={34} h={46} s={W} auf={s.grund} d={h} />
       {/* Obergeschoss aus Holz, Capizfenster, Ventanillas */}
       <Balken x={-106} y={-58} b={212} h={6} t={5} s={h} auf={s.grund} /><Fl d={re(-102, -108, 204, 50)} f={h.grund} /><Fl d={re(-102, -108, 6, 50)} f={h.tief} /><Fl d={re(96, -108, 6, 50)} f={h.licht} />

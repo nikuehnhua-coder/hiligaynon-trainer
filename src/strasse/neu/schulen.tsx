@@ -163,7 +163,7 @@ function Kolleg({ f, a, name, saat }: { f: string; a: string; name: string; saat
       <Boden l={-112} r={112} />
       <g transform="translate(0 -88)"><Blechdach b={230} h={24} first={88} s={k} saat={saat} rost={0} wb={216} /></g>
       <Wand x={-108} y={-88} b={216} h={88} s={s} k={6} />
-      <Arkade x={-108} b={84} n={3} h={44} s={c} kind={(i) => (i === 1 ? <Kind x={0} y={0} i={saat} /> : <circle cx="0" cy="-26" r="1.7" fill={LAMPE} />)} /><Arkade x={24} b={84} n={3} h={44} s={c} kind={(i) => (i === 2 ? <Kind x={0} y={0} i={saat + 1} pose="winkt" /> : <circle cx="0" cy="-26" r="1.7" fill={LAMPE} />)} />
+      <Arkade x={-108} b={84} n={3} h={44} s={c} renderFeld={(i) => (i === 1 ? <Kind x={0} y={0} i={saat} /> : <circle cx="0" cy="-26" r="1.7" fill={LAMPE} />)} /><Arkade x={24} b={84} n={3} h={44} s={c} renderFeld={(i) => (i === 2 ? <Kind x={0} y={0} i={saat + 1} pose="winkt" /> : <circle cx="0" cy="-26" r="1.7" fill={LAMPE} />)} />
       {[-94, -66, -38, 38, 66, 94].map((x, i) => <g key={x}><Glas x={x - 7} y={-76} b={14} h={24} s={c} nx={2} ny={3} warm={(i + saat) % 3 === 0} auf={s.grund} /><Fl d={`M${x - 9} -78q9 -7 18 0z`} f={c.licht} /></g>)}
       <Balken x={-111} y={-47} b={222} h={3.6} t={4} s={c} auf={s.grund} /><Balken x={-112} y={-91} b={224} h={5} t={4} s={c} auf={s.grund} />
       <Turm x={0} s={s} q={c} haube="kuppel" d={k} hh={20} kreuz ecken="pfeiler" saat={saat} stock={[{ b: 50, h: 96, innen: 'tor', f: [24, 42] }, { b: 36, h: 32, innen: 'glocke', f: [15, 24], bruestung: true }]} />

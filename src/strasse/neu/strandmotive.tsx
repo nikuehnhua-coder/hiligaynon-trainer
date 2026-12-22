@@ -152,3 +152,46 @@ export const riff: Motiv = (x) => (
     {bei(x + 146, 28, <Boje />)}{M(x + 96, -4, 1, { pose: 'winkt' })}<Fl d={graeser(x + 120, x + 150, -14, 9, 4, 0.8)} f={LAUB.grund} />
   </>
 )
+/** Der Fang wird angelandet: Boot am Ufer, Trägerkette mit Körben, Waage unter einem Sonnendach (Banate) */
+export const fangtag: Motiv = (x) => (
+  <>
+    {bei(x + 64, 20, <Bangka f={P.rot.grund} streifen={N.weiss} leute={2} />, 1.06)}{bei(x - 104, 36, <Bangka f={P.ocker.grund} streifen={P.blau.grund} leute={1} />, 0.86)}
+    {bei(x - 46, -2, <><Li d="M-26 0v-28M26 0v-28M-26 -10h52" f={BAMBUS.schatten} b={1.8} /><Fl d="M-33 -26Q0 -40 33 -26l-3 4Q0 -34 -30 -22z" f={P.petrol.grund} /><Fl d="M2 -33.4Q18 -32 33 -26l-3 4Q14 -30 2 -30z" f={P.petrol.licht} /><Fl d="M-20 -10h16v10h-16zM4 -10h16v10h-16z" f={BAMBUS.grund} /><Fl d={reihe(6, (i) => `M${-19 + (i % 3) * 5 + Math.floor(i / 3) * 24} -11q2.4 -2.400 4.600 0z`).join('')} f={mische(P.blau.licht, N.weiss, 0.5)} /><Li d="M0 -28v9M-5 -19h10" f={EISEN.grund} b={1.1} /></>)}
+    {M(x - 62, 2, 1)}{M(x - 30, 2, 4, { pose: 'winkt' })}{[0, 1, 2].map((i) => <g key={i}>{M(x + 2 + i * 21, 3 - i * 0.6, i + 2, { last: 'korb', pose: 'geht' })}</g>)}
+    {[118, 130, 124].map((d, i) => <g key={d} transform={`translate(${x + d} ${i === 2 ? -9 : -1})`}><Fl d="M-6 -8h12l-1.400 8h-9.200z" f={BAMBUS.licht} /><Fl d="M-7 -9h14v2h-14z" f={BAMBUS.tief} /></g>)}{M(x + 146, -1, 0)}
+  </>
+)
+/** Schwimmende Netzkäfige mit Wächterhütte auf Fässern (Ajuy) */
+export const netzkaefige: Motiv = (x) => {
+  const kaefig = (kx: number, y: number, b: number, i: number) => <g key={kx} transform={`translate(${x + kx} ${y})`}><Fl d={`M${-b / 2 + 5} -6h${b - 10}l5 8h${-b}z`} f={mische(MEER.schatten, MEER.tief, 0.5)} /><Li d={`M${-b / 2 + 5} -6h${b - 10}l5 8h${-b}z M${-b / 6} -6l-1.500 8M${b / 6} -6l1.500 8`} f={BAMBUS.licht} b={2.2} rund /><Fl d={reihe(5, (k) => `M${z(-b / 2 + 1 + (k * (b - 6)) / 4)} 2h5v3.600h-5z`).join('')} f={[P.blau.licht, P.ocker.licht][i % 2]} /><Fl d={`M${-b / 4} -2q3 -2.400 6 0l1.600 -1.200v2.400l-1.600 -1q-3 2 -6 -0.200zM${b / 6} -1q3 -2.400 6 0l1.600 -1.200v2.400l-1.600 -1q-3 2 -6 -0.200z`} f={N.weiss} o={0.75} /></g>
+  return (
+    <>
+      {kaefig(-150, 26, 54, 0)}{kaefig(-90, 26, 54, 1)}{kaefig(-122, 41, 60, 1)}{kaefig(38, 24, 52, 1)}{kaefig(96, 24, 52, 0)}
+      {bei(x - 38, 33, <><Fl d={reihe(4, (i) => re(-25 + i * 13, -1, 10, 6)).join('')} f={P.blau.grund} /><Fl d={re(-29, -4, 58, 4)} f={HOLZ.licht} /><Fl d={re(-29, -1, 58, 1.600)} f={HOLZ.tief} /><Fl d={re(-17, -22, 30, 18)} f={BAMBUS.grund} /><Fl d={re(-17, -22, 4, 18)} f={BAMBUS.schatten} /><Fl d={re(-7, -17, 9, 13)} f={HOLZ.dunkel} /><Fl d="M-24 -20L-14 -33H10L20 -20z" f={mische(P.ocker.schatten, P.holz.licht, 0.5)} /><Fl d="M10 -33L20 -20H9L3 -33z" f={mische(P.ocker.licht, P.holz.licht, 0.5)} />{M(21, -4, 1, { g: 0.76 })}</>)}
+      {M(x + 60, 20, 3, { pose: 'winkt', g: 0.76 })}{bei(x + 158, 38, <Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={1} />, 0.84)}{bei(x + 6, -2, <Netzgestell b={50} saat={8} />)}{M(x + 128, -3, 0, { last: 'korb', pose: 'geht' })}{bei(x - 172, -1, <Reiher />)}
+    </>
+  )
+}
+/** Kajaks und Badefloß mit Sprungturm (Concepcion) */
+export const kajaks: Motiv = (x) => {
+  const kajak = (kx: number, y: number, f: string, i: number, v = 1) => <g key={kx} transform={`translate(${x + kx} ${y})`}><Li d="M-34 5h52M-22 8h34" f={N.weiss} b={0.9} o={0.6} /><g transform={`scale(${v} 1)`}><Mensch x={-1} y={3} g={0.78} pose="sitzt" hemd={[P.ocker.licht, N.weiss, P.rot.licht][i]} hose={P.blau.schatten} haar={(['kappe', 'zopf', 'hut'] as const)[i]} saat={i + 4} /><Fl d="M-32 -3q14 4 32 4t32 -4q-6 9 -18 9h-28q-12 0 -18 -9z" f={f} /><Fl d="M-32 -3q14 4 32 4t32 -4q-1.600 2.200 -3.600 3.800q-14 2.600 -28.400 2.600t-28.400 -2.600z" f={N.weiss} o={0.5} /><Li d="M-15 5L15 -17" f={HOLZ.licht} b={1.300} /><Fl d="M12 -17l7 -5l1 3l-6 5zM-14 4l-6 5l-1.600 -2.600l6 -4.400z" f={P.ocker.licht} /></g></g>
+  return (
+    <>
+      {kajak(-146, 24, P.rot.grund, 0)}{kajak(-72, 39, P.ocker.grund, 1)}{kajak(152, 32, P.gruen.grund, 2, -1)}
+      {bei(x + 48, 34, <><Fl d={reihe(5, (i) => `M${-36 + i * 15} 0h11v5h-11z`).join('')} f={P.petrol.schatten} /><Fl d={re(-39, -4, 78, 4)} f={HOLZ.kante} /><Fl d={re(-39, 0, 78, 1.600)} f={HOLZ.tief} /><Li d="M12 -4v-26M30 -4v-26M12 -10h18M12 -16h18M12 -22h18" f={N.weiss} b={1.800} /><Fl d={re(4, -31, 30, 3)} f={P.rot.grund} />{M(12, -31, 1, { pose: 'winkt', g: 0.76 })}{M(-24, -4, 3, { g: 0.76 })}{M(-10, -4, 0, { g: 0.76, pose: 'winkt' })}</>)}
+      {[-26, -10, 6].map((d, i) => <g key={d} transform={`translate(${x + d} ${-1})`}><Fl d="M-3 0q-3 -18 3 -33q6 15 3 33z" f={[P.petrol.licht, P.rot.licht, P.ocker.licht][i]} /><Fl d="M0 -33q6 15 3 33h-3z" f={N.weiss} o={0.35} /></g>)}<Li d={`M${x - 34} -14h48`} f={BAMBUS.schatten} b={2} />{M(x + 24, -2, 4)}{M(x + 122, -3, 2, { pose: 'geht' })}
+    </>
+  )
+}
+/** Zwei Felsinseln, verbunden durch eine helle Sandbank (Carles) */
+export const zwillingsinseln: Motiv = (x) => {
+  const sand = mische(P.ocker.licht, P.creme.licht, 0.5)
+  return (
+    <>
+      <Fl d={`M${x - 160} 40q40 -11 150 -9q100 -3 158 9q-50 8 -154 8t-154 -8z`} f={mische(MEER.licht, N.glas, 0.6)} /><Fl d={`M${x - 128} 39q36 -9 122 -7q80 -2 118 7q-40 5 -120 5t-120 -5z`} f={sand} /><Fl d={`M${x - 128} 39q36 -9 122 -7q-60 3 -66 11q-36 -1 -56 -4z`} f={mische(P.ocker.licht, P.creme.grund, 0.2)} />
+      {[[-86, 70, 52, 3], [82, 78, 66, 9]].map(([d, b, h, sa]) => <g key={d} transform={`translate(${x + d} 40)`}><g transform={`translate(0 0)`}><Fels b={b} h={h * 0.78} saat={sa} s={stufen(mische(N.betonS, P.creme.schatten, 0.45))} gruen={false} /></g><Fl d={`M${-b * 0.4} ${-h * 0.5}q${b * 0.06} ${-h * 0.42} ${b * 0.34} ${-h * 0.44}q${b * 0.32} ${h * 0.02} ${b * 0.4} ${h * 0.5}q${-b * 0.1} ${-h * 0.08} ${-b * 0.18} ${h * 0.05}q${-b * 0.1} ${-h * 0.13} ${-b * 0.2} ${-h * 0.02}q${-b * 0.12} ${h * 0.12} ${-b * 0.2} 0q${-b * 0.1} ${-h * 0.12} ${-b * 0.16} ${-h * 0.09}z`} f={LAUB.grund} /><Fl d={`M${b * 0.02} ${-h * 0.93}q${b * 0.26} ${h * 0.02} ${b * 0.32} ${h * 0.4}q${-b * 0.22} ${-h * 0.05} ${-b * 0.32} ${-h * 0.4}z`} f={LAUB.licht} /><Fl d={graeser(-b * 0.2, b * 0.2, -h * 0.86, 6, sa, 0.8)} f={LAUB.kante} /></g>)}
+      {bei(x + 24, 39, <Palme h={46} neig={-9} saat={4} />)}{M(x - 12, 40, 1, { pose: 'winkt', g: 0.72 })}{M(x + 2, 41, 3, { g: 0.72 })}{bei(x - 34, 44, <Bangka f={P.petrol.grund} streifen={P.ocker.licht} leute={0} />, 0.62)}
+      {bei(x + 168, 22, <Bangka f={P.rot.grund} streifen={N.weiss} dach leute={2} />, 0.74)}{M(x - 150, -4, 0, { pose: 'geht' })}{M(x - 136, -4, 4, { pose: 'geht' })}
+    </>
+  )
+}

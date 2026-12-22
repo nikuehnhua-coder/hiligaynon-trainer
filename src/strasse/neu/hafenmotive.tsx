@@ -2,7 +2,7 @@
 // Kaikante liegt bei y etwa -9, Wasser darunter. Große Schiffe brauchen `tiefe` an der Station.
 import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BAMBUS, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Lkw } from './bauteile-wz'
 import { Bangka, Boje, Kutter, MEER, Wasserlinie } from './boote'
 import { Carabao } from './dorfleben'
@@ -118,5 +118,26 @@ export const badestelle: Motiv = (x) => (
     {bei(x - 128, 2, <><Fl d="M-26 0q3 -11 18 -12h20q12 4 14 12z" f={stufen(N.betonS).licht} /><Fl d="M-26 0q3 -11 18 -12q-8 5 -8 12z" f={N.betonS} /></>)}{M(x - 134, -9, 4, { pose: 'winkt', g: 0.74 })}{M(x - 112, -9, 1, { pose: 'winkt', g: 0.74, spiegel: true })}
     {[x - 96, x - 74].map((q) => <g key={q}><Fl d={`M${q - 4} 24a4 4 0 0 1 8 0z`} f={P.holz.schatten} /><Fl d={`M${q - 11} 24.6h22l-4 1.6h-14z`} f={N.weiss} o={0.8} /></g>)}
     <Fl d={graeser(x - 186, x - 150, 14, 22, 3, 0.5) + graeser(x + 176, x + 214, 14, 22, 6, 0.5)} f={LAUB.schatten} /><Fl d={reihe(10, (i) => re(x + 60 + zufall(i) * 120, 22 + zufall(i * 3) * 8, 7, 0.9)).join('')} f={N.weiss} o={0.5} />
+  </>
+)
+/** Nachtfischer mit weiten Auslegern und Lampenketten, daneben Eisverladung (Estancia) */
+export const lampenboot: Motiv = (x) => (
+  <>
+    <Tau d={`M${x + 112} 32Q${x + 126} 6 ${x + 140} -14`} />
+    {bei(x + 6, 52, (
+      <g>
+        {/* hintere Ausleger, Masten, Lampen */}
+        <Li d="M-116 -34h232" f={BAMBUS.schatten} b={3} /><Li d="M-62 -26q0 -14 -14 -20M10 -26q0 -14 -14 -20M72 -26q0 -14 -14 -20" f={BAMBUS.grund} b={2.6} />
+        <Li d="M-46 -28v-72M44 -28v-72" f={HOLZ.schatten} b={3.2} /><Li d="M-46 -98L-118 -42M-46 -98L44 -98M44 -98L118 -42M-46 -98L-4 -50M44 -98L4 -50" f={EISEN.grund} b={1.2} />
+        {reihe(14, (i) => { const t = i / 13; const lx = -112 + t * 224; const ly = Math.abs(lx) < 45 ? -92 : -92 + ((Math.abs(lx) - 45) / 72) * 52; return <g key={i}><circle cx={z(lx)} cy={z(ly)} r="5" fill={P.ocker.licht} opacity="0.24" /><circle cx={z(lx)} cy={z(ly)} r="2.4" fill={i % 4 === 1 ? P.rot.licht : i % 4 === 3 ? P.petrol.licht : LAMPE} /></g> })}
+        {/* Aufbau und schmaler Rumpf */}
+        <Fl d={re(-30, -52, 58, 28)} f={W.grund} /><Fl d={re(-30, -52, 9, 28)} f={W.schatten} /><Fl d={re(-16, -46, 11, 9) + re(-1, -46, 11, 9) + re(14, -46, 10, 9)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(-36, -56, 70, 5)} f={P.gruen.schatten} /><Fl d={re(-36, -56, 70, 1.6)} f={P.gruen.licht} />
+        <Fl d="M-122 -38q24 10 60 10H66q34 0 60 -14q-10 26 -40 38H-84q-26 -10 -38 -34z" f={P.gruen.grund} /><Fl d="M-122 -38q24 10 60 10h4q-6 16 4 32h-30q-26 -10 -38 -34z" f={P.gruen.schatten} /><Fl d="M-122 -38q24 10 60 10H66q34 0 60 -14l-2.600 5.400q-24 13 -57.400 13.600H-62q-34 0 -58 -10z" f={P.ocker.licht} /><text x="4" y="-10" fontSize="7.6" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.4">NIGHT STAR</text>
+        {M(-74, -27, 0, { pose: 'winkt' })}{M(-92, -30, 3)}{M(78, -28, 1)}<Wasserlinie von={-84} bis={86} f={P.gruen.grund} tiefe={10} />
+        <Li d="M-76 -22q-6 10 -4 30M62 -22q-4 10 -2 30" f={BAMBUS.grund} b={2.8} /><Li d="M-118 9h232" f={BAMBUS.licht} b={3.8} rund /><Li d="M-118 8h232" f={BAMBUS.kante} b={1} rund />
+      </g>
+    ))}
+    {/* Eisblöcke auf dem Kai */}
+    {[[-150, 0], [-133, 0], [-142, 1]].map(([d, r]) => <g key={d} transform={`translate(${x + d} ${-9 - r * 10})`}><Fl d="M-8 -10h16v10h-16z" f={mische(N.glas, N.weiss, 0.45)} /><Fl d="M-8 -10h4v10h-4z" f={N.glas} /><Fl d="M-8 -10h16v2h-16z" f={N.weiss} /></g>)}{M(x - 168, -9, 2, { pose: 'winkt' })}{M(x - 114, -9, 4, { last: 'korb', pose: 'geht' })}{[128, 146].map((d, i) => <Kiste key={d} x={x + d} y={-9} f={[P.ocker.licht, P.rot.licht][i]} />)}
   </>
 )

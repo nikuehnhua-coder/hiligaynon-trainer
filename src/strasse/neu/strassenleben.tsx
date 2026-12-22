@@ -8,7 +8,7 @@ import type { Abschnitt } from './SzeneNeu'
 import { Baum, Hund, Mensch } from './natur'
 import type { Station } from './stationen'
 import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Tricycle, Wimpel, Zebra } from './strasse'
-import { breiteVon } from './zeile'
+import { breiteVon, type Gesetzt } from './zeile'
 
 /** Holzmast auf dem Land: schief, ein Querholz, eine Leitung */
 const Holzmast = ({ saat }: { saat: number }) => (
@@ -71,6 +71,15 @@ const STADT = ['tri', 'frau', 'karren', 'hundmann', 'rad', 'schirm', 'bank', 'to
 const VORORT = ['frau', 'tri', 'huehner', 'rad', 'karren', 'kinder', 'motor', 'hundmann', 'schirm', 'kokos']
 const LAND = ['bauer', 'huehner', 'motor', 'ziege', 'kinder', 'carabao', 'frau', 'rad', 'kokos', 'tri']
 
+/** Der Schirm eines Karrens würde niedrige Ladenschilder verdecken */
+const MIT_SCHILD = new Set(['gesund', 'hall', 'sari', 'halle', 'muehle', 'schule'])
+const hatSchild = (zeile: Gesetzt[], x: number) => zeile.some((g) => {
+  const b = breiteVon(g.teil)
+  if (Math.abs(g.x - x) > b / 2 + 20) return false
+  if (g.teil.art === 'land') return MIT_SCHILD.has(g.teil.stueck)
+  return g.teil.art === 'block' || (g.teil.art === 'haus' && g.teil.eg !== 'wohnen' && g.teil.eg !== 'zu' && g.teil.eg !== 'tor')
+})
+
 export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, schildDx }: { von: number; bis: number; stationen: Station[]; abschnitte: Abschnitt[]; abstand: number; p: (x: number) => number; schildDx: number }) {
   const F = GEHWEG + 6
   const schild = stationen.map((_, i) => i * abstand + schildDx)
@@ -99,7 +108,8 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
             {(stationen[k]?.wimpel || stationen[k - 1]?.wimpel) && masten.length > 1 && <Wimpel x0={masten[0]} x1={masten[1]} y={-168} tief={13} />}
             {stellen.map((x, i) => {
               const liste = p(x) > 0.6 ? LAND : p(x) > 0.1 ? VORORT : STADT
-              const name = liste[(saat + i * 3) % liste.length]
+              const gewaehlt = liste[(saat + i * 3) % liste.length]
+              const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt
               return sichtbar(x) && <g key={i} transform={`translate(${z(x)} ${fahrbar.has(name) ? FAHRBAHN + (stadt(x) ? 9 : 5) : F + 1})`}>{DINGE[name](saat + i)}</g>
             })}
           </g>

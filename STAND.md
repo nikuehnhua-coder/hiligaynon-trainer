@@ -6,7 +6,7 @@
 - [x] Linie 2 (`wz2.tsx`, `ort2.tsx`), eigene Strandszenen in `strandmotive.tsx`
 - [x] Linie 3 (`wz3.tsx`, `ort3.tsx`), Hafen- und Flussszenen in `hafenmotive.tsx`, Kanlaon als eigene Ebene, Abendhimmel in Sipalay
 - [x] Linie 4 (`wz4.tsx`, `ort4.tsx`)
-- [ ] Linie 5
+- [x] Linie 5 (`wz5.tsx`, `ort5.tsx`), eigene Uferszenen (Fangtag, Netzkäfige, Kajaks, Zwillingsinseln, Lampenboot)
 - [ ] App durchsehen, `VORSCHLAEGE.md`, `FRAGEN.md`
 - [ ] Ordner `abnahme/`, Tests, Zusammenfassung
 

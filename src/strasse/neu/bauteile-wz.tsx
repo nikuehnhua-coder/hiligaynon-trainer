@@ -216,7 +216,7 @@ export function Portal({ x, y = 0, b, h, s, auf, form = 'rund', offen = true, d 
 }
 
 /** Bogengang: n offene Bögen, dahinter beleuchtete Tiefe */
-export function Arkade({ x, y = 0, b, n, h, s, innen = INNEN_W, kind }: { x: number; y?: number; b: number; n: number; h: number; s: Stufen; innen?: string; kind?: (i: number, breite: number) => ReactNode }) {
+export function Arkade({ x, y = 0, b, n, h, s, innen = INNEN_W, renderFeld }: { x: number; y?: number; b: number; n: number; h: number; s: Stufen; innen?: string; renderFeld?: (i: number, breite: number) => ReactNode }) {
   const w = b / n
   const p = Math.max(3.4, w * 0.18)
   const feld = (i: number, a = 0) => bogenfeld(x + i * w + p / 2 + a, y - h + 5 + a, w - p - a, h - 5 - a, (w - p - a) / 2)
@@ -225,7 +225,7 @@ export function Arkade({ x, y = 0, b, n, h, s, innen = INNEN_W, kind }: { x: num
       <Fl d={re(x, y - h, b, h)} f={s.grund} />
       <Fl d={reihe(n, (i) => feld(i)).join('')} f={s.tief} />
       <Fl d={reihe(n, (i) => feld(i, 1.8)).join('')} f={innen} />
-      {kind && reihe(n, (i) => <g key={i} transform={`translate(${z(x + (i + 0.5) * w)} ${y})`}>{kind(i, w - p)}</g>)}
+      {renderFeld && reihe(n, (i) => <g key={i} transform={`translate(${z(x + (i + 0.5) * w)} ${y})`}>{renderFeld(i, w - p)}</g>)}
       <Fl d={reihe(n, (i) => re(x + i * w + p / 2, y - h + 5 + (w - p) / 2, 1.8, h - 5 - (w - p) / 2)).join('')} f={s.kante} />
       <Fl d={reihe(n + 1, (i) => re(x + i * w - (i ? p / 2 : 0), y - 5, i && i < n ? p : p / 2, 5) + re(x + i * w - (i ? p / 2 + 0.8 : 0), y - h + 4 + (w - p) / 2, i && i < n ? p + 1.6 : p / 2 + 0.8, 2)).join('')} f={s.licht} />
       <Fl d={re(x, y - h, b, 1)} f={s.kante} />

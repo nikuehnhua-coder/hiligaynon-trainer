@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "check-data": "node scripts/check-data.mjs",
     "lint": "oxlint --deny-warnings src scripts tests vite.config.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ablauf": "node tests/ablauf/alle.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

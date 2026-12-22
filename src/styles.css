@@ -2427,7 +2427,7 @@ textarea {
 }
 
 .lektion.mit-blatt {
-  padding-bottom: calc(var(--sicher-unten) + 150px);
+  padding-bottom: calc(var(--blatt-hoehe, 150px) + 12px); /* Höhe misst Rueckmeldung */
 }
 
 .neu-wort {
@@ -3994,6 +3994,10 @@ textarea {
 html.tastatur-offen .app {
   min-height: calc(100dvh - var(--tastatur));
   padding-bottom: 12px;
+}
+
+.rueckmeldung-blatt .mit-ton {
+  justify-content: flex-start;
 }
 
 html.tastatur-offen .tabs {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Nachfrage } from './Nachfrage'
 import { db, holeEinstellung, stempelSammeln, type Richtung } from './db'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
@@ -701,6 +701,11 @@ export function Rueckmeldung({
     const l = lobListe()
     return l[Math.floor(Math.random() * l.length)]
   }, [])
+  // Die Lektion macht unten genau so viel Platz, wie das Blatt braucht – sonst verdeckt es Eingabe und Auswahl
+  const blatt = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty('--blatt-hoehe', `${blatt.current?.offsetHeight ?? 150}px`)
+  }, [ausgang])
   const titel = ausgang.aufgegeben
     ? tx('Nicht gewusst – das ist die Lösung.', 'Didn’t know – here’s the answer.')
     : ausgang.ergebnis === 'richtig'
@@ -709,7 +714,7 @@ export function Rueckmeldung({
         ? tx('Fast richtig!', 'Almost!')
         : tx('Nicht ganz.', 'Not quite.')
   return (
-    <div className={`rueckmeldung-blatt ${ausgang.ergebnis}`}>
+    <div className={`rueckmeldung-blatt ${ausgang.ergebnis}`} ref={blatt}>
       <div className="blatt-text">
         <strong className="mit-ton">
           {titel}

@@ -145,9 +145,11 @@ export default function Grammatik({
     setAusgang(null)
   }, [ausgang])
 
-  // Alles geübt → speichern und feiern
+  // Alles geübt → speichern und feiern (genau einmal)
+  const gespeichert = useRef(false)
   useEffect(() => {
-    if (!fertig || abschluss) return
+    if (!fertig || abschluss || gespeichert.current) return
+    gespeichert.current = true
     ;(async () => {
       const xp = xpFuerLektion(fehler)
       await lektionEintragen({ lektionId: grammatikLogId(grammatik), xp, fehler, aufgaben, neueWoerter: 0 })

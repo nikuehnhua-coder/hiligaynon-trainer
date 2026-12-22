@@ -11,7 +11,7 @@
   --papier: #fffdf8;
   --sonne: #f2b84b;
   --text: #1f2a2b;
-  --leise: #6b7676;
+  --leise: #586464;
   --linie: #e4dccb;
   --nochmal: #c2410c;
   --schwer: #b7791f;
@@ -424,7 +424,7 @@ textarea {
   justify-content: space-between;
   padding: 7px max(32px, calc(50vw - var(--spalte-halb, 254px) + 16px));
   background: var(--meer-hell);
-  color: rgba(255, 255, 255, 0.85);
+  color: white;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -519,7 +519,7 @@ textarea {
 }
 
 .karte {
-  flex: 1;
+  flex: 1 0 auto;
   background: var(--papier);
   border: 1px solid var(--linie);
   border-radius: 20px;
@@ -565,14 +565,14 @@ textarea {
 
 .wort {
   margin: 0;
-  font-size: 1.9rem;
+  font-size: clamp(1.4rem, 7.8vw, 1.9rem);
   font-weight: 600;
   line-height: 1.2;
 }
 
 .wort.hil {
   color: var(--meer);
-  font-size: 2.3rem;
+  font-size: clamp(1.7rem, 9.5vw, 2.3rem);
 }
 
 .en {
@@ -679,6 +679,15 @@ textarea {
 .steuerung {
   position: sticky;
   bottom: calc(var(--sicher-unten) + 8px);
+}
+
+/* Antworten und Eingabe kleben nicht: auf niedrigen Displays lägen sie sonst über der Karte */
+.steuerung:not(:has(.bewertungen)) {
+  position: static;
+}
+
+.karte:not(.offen) {
+  min-height: min(320px, 32dvh);
 }
 
 .bewertungen {
@@ -1205,7 +1214,7 @@ textarea {
   font-size: 1.35rem;
   font-weight: 900;
   background: #d9d0bd;
-  color: white;
+  color: #5f5644;
 }
 
 .linie.erreicht .linien-nummer {
@@ -1752,7 +1761,7 @@ textarea {
 .xp-hinweis {
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--gelb);
+  color: #ecc668; /* Ocker, etwas heller: auf dem türkisen Knopf besser lesbar */
   margin-left: 6px;
 }
 
@@ -1873,7 +1882,7 @@ textarea {
 }
 
 .gross {
-  font-size: 2.3rem;
+  font-size: clamp(1.7rem, 9.5vw, 2.3rem);
   font-weight: 800;
   color: var(--text);
   line-height: 1.15;
@@ -1912,7 +1921,7 @@ textarea {
 
 .wahl-gitter {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -4071,4 +4080,37 @@ html.tastatur-offen .dialog-hintergrund {
   .strassen-pfad .buehne {
     height: calc(var(--sicher-oben) + 66dvh);
   }
+}
+
+/* Sehr lange Wörter und Bedeutungen brechen um, statt über den Rand zu laufen */
+.wort,
+.gross,
+.mittel,
+.en,
+.wahl,
+.paar,
+.option,
+.g-stein,
+.rueckmeldung-blatt p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  -webkit-hyphenate-limit-before: 4;
+  -webkit-hyphenate-limit-after: 4;
+  hyphenate-limit-chars: 9 4 4;
+}
+
+.wort.hil,
+.gross.hil,
+.wahl.hil,
+.paar.hil,
+.option.hil,
+.g-stein {
+  hyphens: manual; /* deutsche Trennregeln passen nicht auf Hiligaynon */
+}
+
+/* Leere Stempel: Rahmen blass, Ortsname trotzdem lesbar */
+.stempel.leer strong,
+.stempel.leer .stempel-linie {
+  color: #756b57;
 }

@@ -24,10 +24,12 @@ export async function server(port) {
   if (process.env.URL_APP) return { url: process.env.URL_APP, stopp() {} }
   const p = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPort'], { stdio: 'ignore', detached: true })
   const url = `http://localhost:${port}/`
-  for (let i = 0; i < 50; i++) {
-    if (await fetch(url).then((r) => r.ok, () => false)) break
-    await new Promise((r) => setTimeout(r, 100))
+  let da = false
+  for (let i = 0; i < 200 && !da; i++) {
+    da = await fetch(url).then((r) => r.ok, () => false)
+    if (!da) await new Promise((r) => setTimeout(r, 100))
   }
+  if (!da) throw new Error(`Testserver auf ${url} startet nicht`)
   return { url, stopp: () => p.exitCode === null && process.kill(-p.pid) }
 }
 

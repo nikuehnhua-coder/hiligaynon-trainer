@@ -189,9 +189,11 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
     [zaehlen, naechste],
   )
 
-  // Lektion fertig → speichern und feiern
+  // Lektion fertig → speichern und feiern (genau einmal, sonst zählen Punkte und Wörter doppelt)
+  const gespeichert = useRef(false)
   useEffect(() => {
-    if (!fertig || abschluss || !neu) return
+    if (!fertig || abschluss || !neu || gespeichert.current) return
+    gespeichert.current = true
     ;(async () => {
       const xp = xpFuerLektion(fehlerZahl)
       await lektionsWoerterSpeichern(lektion.woerter, fehler)

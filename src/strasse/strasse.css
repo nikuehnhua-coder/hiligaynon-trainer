@@ -510,6 +510,7 @@
 
 .linien-chip.aktiv .linien-nummer {
   background: var(--meer);
+  color: white;
 }
 
 .pfad-unten {

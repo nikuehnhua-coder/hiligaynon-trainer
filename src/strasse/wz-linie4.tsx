@@ -1,7 +1,7 @@
 // Wahrzeichen der Linie 4 (Capiz). Motive wie im alten Lernpfad (src/Landschaft.tsx).
 import { licht, mische, P, schatten } from './farben'
-import { Bangka, Block, Bogen, F, Kreuz, NipaHuette, Palme, Person, Schatten, Streifen } from './figuren'
-import { Fassade, Gesims, Nische, Wasser, Ziegel } from './wz-teile'
+import { Block, Bogen, F, Kreuz, NipaHuette, Palme, Person, Schatten, Streifen } from './figuren'
+import { Fassade, Gesims, Nische, Ziegel } from './wz-teile'
 
 const KORALLE = mische(P.creme.grund, P.ocker.grund, 0.3)
 
@@ -195,31 +195,46 @@ function CapizWerkstatt() {
   )
 }
 
-/** Pilar: Bucht mit Fischreusen aus Bambus, Pfahlhäusern über dem Wasser und einem Boot. */
+/** Pilar: Fischerdorf an der Bucht: Pfahlhäuser mit gemeinsamem Steg, Reusen zum Trocknen. Reuse und Bangka
+ *  im Wasser liegen vorn (vorne.tsx). */
 function Bucht() {
   const bambus = mische(P.ocker.licht, P.gruen.licht, 0.25)
   return (
     <g>
-      <Wasser x={-70} y={-40} b={280} h={40} />
-      {/* Fischreuse (baklad) */}
-      {Array.from({ length: 12 }, (_, i) => (
-        <path key={i} d={`M${-50 + i * 8} -4V${-56 - (i % 3) * 6}`} stroke={bambus} strokeWidth="2.6" />
-      ))}
-      <path d="M-50 -30h88M-50 -44h88" stroke={schatten(bambus)} strokeWidth="1.4" />
-      {/* Pfahlhäuser mit Steg */}
-      <rect x="40" y="-40" width="160" height="4" fill={F.holz} />
-      {[60, 150].map((x, i) => (
-        <g key={x} transform={`translate(${x} -2) scale(${i ? 1.3 : 1.6})`}>
+      <Schatten b={280} x={70} d={0.08} />
+      <path d="M-72 0C-30 -12 170 -14 220 0z" fill="#ecd193" />
+      <g transform="translate(206 -4)">
+        <Palme h={132} neig={10} />
+      </g>
+      <g transform="translate(-54 -4)">
+        <Palme h={108} neig={-8} />
+      </g>
+      {[
+        [2, 1.5],
+        [150, 1.45],
+        [76, 2.1],
+      ].map(([x, g]) => (
+        <g key={x} transform={`translate(${x} -2) scale(${g})`}>
           <NipaHuette b={54} />
         </g>
       ))}
-      <g transform="translate(110 -10)">
-        <Bangka b={60} />
-      </g>
-      <g transform="translate(206 -4)">
-        <Palme h={120} neig={10} />
-      </g>
-      <Person x={104} f={F.gelb} hose={F.trim} />
+      {/* Reusen zum Trocknen */}
+      {[112, 122].map((x, i) => (
+        <g key={x}>
+          <path
+            d={`M${x - 6} 0C${x - 8} -14 ${x - 3} -20 ${x} -${22 + i * 3}C${x + 3} -20 ${x + 8} -14 ${x + 6} 0z`}
+            fill={bambus}
+          />
+          <path
+            d={`M${x - 3} 0q-1 -12 3 -20M${x + 3} 0q1 -12 -3 -20M${x - 7} -7h14M${x - 6} -14h12`}
+            stroke={schatten(bambus)}
+            strokeWidth="1"
+            fill="none"
+          />
+        </g>
+      ))}
+      <Person x={36} f={F.gelb} hose={F.trim} />
+      <Person x={186} f={F.rose} hose={F.blauS} />
     </g>
   )
 }
@@ -284,12 +299,17 @@ function Wasserfall() {
   )
 }
 
-/** Dao: Hängebrücke aus Holz und Seilen über einen Fluss. */
+/** Dao: Hängebrücke aus Holz und Seilen (der Fluss liegt vorn). */
 function Haengebruecke() {
   const holz = F.holz
   return (
     <g>
-      <Wasser x={-70} y={-24} b={280} h={24} />
+      {/* grüne Senke unter der Brücke; der Fluss liegt vorn (Flussufer in vorne.tsx) */}
+      <rect x="-70" y="-26" width="280" height="26" fill={P.gruen.schatten} />
+      <path d="M-40 0C0 -14 140 -14 180 0z" fill={P.gruen.grund} />
+      {[-24, 8, 40, 74, 106, 138, 164].map((px, i) => (
+        <circle key={px} cx={px} cy={-3} r={7 + (i % 3) * 2} fill={i % 2 ? P.gruen.licht : P.gruen.grund} />
+      ))}
       {/* Ufer */}
       <path d="M-70 0v-40h40l12 40z" fill={P.gruen.grund} />
       <path d="M210 0v-40h-40l-12 40z" fill={P.gruen.grund} />

@@ -1,7 +1,7 @@
 // Wahrzeichen der Linie 3 (Negros Occidental). Motive wie im alten Lernpfad (src/Landschaft.tsx).
 import { licht, mische, P, schatten } from './farben'
-import { Bangka, Block, Bogen, F, Laubbaum, NipaHuette, Palme, Person, Schatten } from './figuren'
-import { Gesims, Hallendach, nachRechts, Nische, Wasser, Ziegel } from './wz-teile'
+import { Block, Bogen, F, Laubbaum, NipaHuette, Palme, Person, Schatten } from './figuren'
+import { Gesims, Hallendach, nachRechts, Nische, Ziegel } from './wz-teile'
 
 const ALTSTEIN = mische(P.creme.schatten, P.ocker.grund, 0.2)
 const BETON = mische(P.creme.grund, '#b9b3a4', 0.45)
@@ -311,111 +311,153 @@ function Kiste({ x, f }: { x: number; f: string }) {
   )
 }
 
-/** Cadiz: Fischerhafen mit Kühlhalle, Steg und einem großen Fischkutter. */
+/** Cadiz: Fischmarkt und Eisfabrik am Hafen: große Kühlhalle, Wasserturm, offene Halle mit Kisten und
+ *  Netzen zum Trocknen. Die Kutter liegen vorn am Kai (vorne.tsx). */
 function Fischerhafen() {
   const halle = P.blau.licht
+  const netz = P.gruen.grund
   return (
     <g>
-      <Schatten b={260} x={40} d={0.08} />
-      {/* Kutter hinter dem Steg */}
-      <g transform="translate(110 -26)">
-        <path d="M-70 -20h140l-14 22h-110z" fill={P.petrol.grund} />
-        <path d="M-70 -20h140l-3 5h-134z" fill="#f6f1e4" />
-        <Block x={-30} y={-52} b={44} h={32} t={5} f="#f6f1e4" />
-        <rect x="-26" y="-46" width="36" height="8" fill={F.glas} />
-        <path
-          d="M30 -20V-110M-50 -20V-90M30 -100L-50 -84M30 -100L60 -22"
-          stroke={F.trim}
-          strokeWidth="2"
-          fill="none"
-        />
-        <path d="M-50 -88l-18 64" stroke={F.trim} strokeWidth="1" />
-        {[-58, -62].map((x, i) => (
-          <circle key={i} cx={x} cy={-40 - i * 10} r="2.4" fill={F.dach} />
-        ))}
-      </g>
+      <Schatten b={280} x={50} d={0.08} />
+      {/* Eisturm mit Leiter */}
+      <Block x={52} y={-150} b={34} h={150} t={8} f={P.creme.grund} />
+      <rect x="52" y="-116" width="34" height="26" fill={P.petrol.grund} />
+      <path
+        d="M69 -112v18M61.2 -107.5l15.6 9M76.8 -107.5l-15.6 9"
+        stroke="#f6f1e4"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <Hallendach x={52} y={-150} b={34} h={14} f={P.rot.grund} />
+      <path d="M57 -88v84M63 -88v84" stroke={P.creme.schatten} strokeWidth="1.4" />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path key={i} d={`M57 ${-84 + i * 7}h6`} stroke={P.creme.schatten} strokeWidth="1.2" />
+      ))}
       {/* Kühlhalle */}
-      <Hallendach x={-70} y={-86} b={120} h={18} f={P.rot.grund} />
-      <Block x={-70} y={-86} b={120} h={86} t={8} f={halle} />
-      <rect x="-52" y="-48" width="40" height="48" fill={schatten(halle)} />
-      {Array.from({ length: 9 }, (_, i) => (
-        <path key={i} d={`M-52 ${-44 + i * 5}h40`} stroke={halle} strokeWidth="1.2" />
+      <Hallendach x={-72} y={-98} b={124} h={24} f={P.rot.grund} />
+      <Block x={-72} y={-98} b={124} h={98} t={8} f={halle} />
+      <Gesims x={-74} y={-94} b={128} f={halle} d={3} />
+      {[-58, -10].map((x) => (
+        <g key={x}>
+          <rect x={x - 2} y="-50" width="46" height="50" fill={licht(halle)} />
+          <rect x={x} y="-48" width="42" height="48" fill={schatten(halle)} />
+          {Array.from({ length: 9 }, (_, i) => (
+            <path key={i} d={`M${x} ${-44 + i * 5}h42`} stroke={halle} strokeWidth="1.2" />
+          ))}
+        </g>
       ))}
-      {/* Fisch-Symbol */}
-      <circle cx="20" cy="-62" r="14" fill="#f6f1e4" />
-      <path d="M10 -62q8 -8 16 0l5 -5v10l-5 -5q-8 8-16 0z" fill={halle} />
-      <circle cx="14" cy="-63" r="1.2" fill={F.trim} />
-      {/* Steg */}
-      <rect x="50" y="-10" width="140" height="5" fill={F.holz} />
-      {[56, 86, 116, 146, 176].map((px) => (
-        <rect key={px} x={px} y="-5" width="4" height="5" fill={F.holzS} />
+      <circle cx="-10" cy="-73" r="15" fill="#f6f1e4" />
+      <path d="M-21 -73q9 -9 18 0l6 -6v12l-6 -6q-9 9-18 0z" fill={P.blau.grund} />
+      <circle cx="-16.4" cy="-74" r="1.3" fill="#f6f1e4" />
+      {/* offene Markthalle mit Kisten */}
+      <rect x="98" y="-54" width="100" height="54" fill={mische(P.petrol.schatten, F.trim, 0.3)} />
+      {[98, 130, 162, 194].map((x) => (
+        <rect key={x} x={x - 2} y="-56" width="5" height="56" fill={P.creme.grund} />
       ))}
-      <Kiste x={64} f={P.terra.grund} />
-      <Kiste x={84} f={P.blau.grund} />
-      <Kiste x={74} f={P.ocker.grund} />
-      <Person x={104} f={F.gelb} hose={F.trim} />
-      <Person x={-10} f={F.rose} hose={F.blauS} />
+      <Hallendach x={96} y={-56} b={104} h={18} f={P.petrol.grund} />
+      {/* Netze zum Trocknen unter dem Dach */}
+      {[102, 134].map((x) => (
+        <g key={x}>
+          <path d={`M${x} -52h26q-2 16 -7 24q-7 5 -13 0q-5 -9 -6 -24z`} fill={netz} />
+          <path
+            d={`M${x + 5} -52q1 14 6 26M${x + 12} -52q0 14 1 27M${x + 19} -52q0 14 -5 26M${x + 1} -44q12 5 24 0M${x + 3} -36q10 5 20 0`}
+            stroke={schatten(netz)}
+            strokeWidth="0.8"
+            fill="none"
+          />
+        </g>
+      ))}
+      <Kiste x={112} f={P.terra.grund} />
+      <Kiste x={148} f={P.blau.grund} />
+      <Kiste x={176} f={P.ocker.grund} />
+      <g transform="translate(176 -12)">
+        <Kiste x={0} f={P.rot.grund} />
+      </g>
+      <Person x={130} f={F.gelb} hose={F.trim} />
+      <Person x={-64} f={F.rose} hose={F.blauS} />
     </g>
   )
 }
 
-/** Sagay: Steg mit Aussichtsturm aus Bambus und Booten; draußen die Sandbank mit Hütte. */
+/** Sagay: Besucherplatz zum Carbin Reef: Aussichtsturm aus Bambus, Nipa-Hütten und Palmen. Sandbank und
+ *  Boot liegen vorn im Meer (vorne.tsx). */
 function Sagay() {
   const bambus = mische(P.ocker.licht, P.gruen.licht, 0.25)
+  const dach = mische(P.ocker.grund, P.holz.licht, 0.4)
   return (
     <g>
-      <Wasser x={-60} y={-30} b={260} h={30} />
-      {/* Sandbank */}
-      <path d="M100 -24q40 -12 90 0z" fill="#f3d692" />
-      <g transform="translate(150 -26) scale(0.6)">
-        <NipaHuette b={50} />
+      <Schatten b={250} x={50} d={0.08} />
+      <path d="M-70 0C-40 -10 150 -12 206 0z" fill="#ecd193" />
+      <g transform="translate(-42 -2)">
+        <Palme h={124} neig={-9} />
       </g>
-      {/* Steg */}
-      <rect x="-60" y="-34" width="170" height="5" fill={F.holz} />
-      {Array.from({ length: 8 }, (_, i) => (
-        <rect key={i} x={-56 + i * 22} y="-29" width="3.4" height="29" fill={F.holzS} />
-      ))}
-      <path d="M-60 -46h170" stroke={F.holzS} strokeWidth="1.6" />
-      {Array.from({ length: 10 }, (_, i) => (
-        <path key={i} d={`M${-58 + i * 18} -46v12`} stroke={F.holzS} strokeWidth="1.2" />
-      ))}
+      <g transform="translate(-8 -2)">
+        <NipaHuette b={62} />
+      </g>
+      <g transform="translate(150 -2)">
+        <NipaHuette b={74} />
+      </g>
+      <g transform="translate(196 -2)">
+        <Palme h={112} neig={9} />
+      </g>
       {/* Aussichtsturm */}
-      <g transform="translate(30 -34)">
+      <g transform="translate(70 -2) scale(1.18)">
         {[-20, 20].map((px) => (
-          <path key={px} d={`M${px} 0L${px * 0.6} -110`} stroke={bambus} strokeWidth="5" />
+          <path
+            key={px}
+            d={`M${px} 0L${px * 0.6} -110`}
+            stroke={px > 0 ? licht(bambus) : bambus}
+            strokeWidth="5"
+          />
         ))}
         <path
           d="M-20 0L12 -54M20 0L-12 -54M-16 -54L10 -108M16 -54L-10 -108"
           stroke={schatten(bambus)}
           strokeWidth="2.4"
         />
+        <path d="M-17 -30h34M-15 -58h30M-13 -84h26" stroke={bambus} strokeWidth="2.4" />
         <rect x="-24" y="-112" width="48" height="5" fill={F.holz} />
         <path d="M-24 -126h48" stroke={F.holzS} strokeWidth="1.6" />
         {[-22, -11, 0, 11, 22].map((px) => (
           <path key={px} d={`M${px} -126v14`} stroke={F.holzS} strokeWidth="1.4" />
         ))}
-        <path d="M-30 -130L0 -156L30 -130z" fill={mische(P.ocker.grund, P.holz.licht, 0.4)} />
-        <path d="M0 -156L30 -130h-10z" fill={licht(mische(P.ocker.grund, P.holz.licht, 0.4))} />
-        <Person x={-6} f={F.rose} hose={F.trim} />
+        <path d="M-20 -112v-20M20 -112v-20" stroke={F.holz} strokeWidth="2.6" />
+        <path d="M-30 -130L0 -156L30 -130z" fill={dach} />
+        <path d="M0 -156L30 -130h-10z" fill={licht(dach)} />
+        <path d="M-30 -130H30" stroke={schatten(dach)} strokeWidth="2" />
+        <g transform="translate(-6 -112)">
+          <Person f={F.rose} hose={F.trim} />
+        </g>
       </g>
-      <g transform="translate(-20 -6)">
-        <Bangka b={60} />
-      </g>
-      <g transform="translate(90 -8)">
-        <Bangka b={50} />
-      </g>
-      <Person x={70} f={F.blau} hose={F.trim} />
+      {/* Fischtafel */}
+      <rect x="104" y="-30" width="3" height="30" fill={F.holzS} />
+      <rect x="94" y="-42" width="24" height="16" rx="2" fill={P.blau.grund} />
+      <path d="M99 -34q5 -5 10 0l4 -3.4v6.8l-4 -3.4q-5 5-10 0z" fill="#f6f1e4" />
+      <Person x={32} f={F.blau} hose={F.trim} />
     </g>
   )
 }
 
-/** Bago: Fluss mit Stahlbogenbrücke, Palmen an beiden Ufern. */
+/** Bago: Stahlbogenbrücke mit Palmen an beiden Ufern (der Fluss liegt vorn). */
 function Bago() {
   const stahl = P.blau.grund
   return (
     <g>
-      <path d="M-70 -4q20 -10 40 -10v14z" fill={P.gruen.licht} />
-      <Wasser x={-40} y={-26} b={210} h={26} />
+      {/* Böschung unter der Brücke; der Fluss selbst liegt vorn (Flussufer in vorne.tsx) */}
+      <rect x="-60" y="-24" width="240" height="24" fill={P.gruen.schatten} />
+      <path d="M-34 0C-10 -16 20 -20 60 -20S130 -16 154 0z" fill={P.gruen.grund} />
+      {[-22, 2, 44, 76, 112, 138].map((px, i) => (
+        <g key={px}>
+          <circle cx={px} cy={-4} r={9 + (i % 3) * 2} fill={i % 2 ? P.gruen.licht : P.gruen.grund} />
+          <path
+            d={`M${px + 12} 0q-3 -10 -1 -17M${px + 14} 0q0 -9 4 -14`}
+            stroke={P.gruen.licht}
+            strokeWidth="2"
+            fill="none"
+            strokeLinecap="round"
+          />
+        </g>
+      ))}
       {/* Ufer */}
       <path d="M-60 0v-30h30l10 30z" fill={P.gruen.grund} />
       <path d="M180 0v-30h-30l-10 30z" fill={P.gruen.grund} />
@@ -448,9 +490,6 @@ function Bago() {
         <Palme h={110} neig={8} />
       </g>
       <Person x={20} f={F.gelb} hose={F.trim} />
-      <g transform="translate(90 -18)">
-        <Bangka b={40} />
-      </g>
     </g>
   )
 }
@@ -545,7 +584,7 @@ function Zuckerbahn() {
 }
 
 /** Mangrove mit Stelzwurzeln. */
-function Mangrove({ x, h }: { x: number; h: number }) {
+export function Mangrove({ x, h }: { x: number; h: number }) {
   return (
     <g transform={`translate(${x} 0)`}>
       {[-14, -7, 0, 7, 14].map((dx) => (
@@ -584,35 +623,61 @@ function Mangrove({ x, h }: { x: number; h: number }) {
   )
 }
 
-/** Himamaylan: Mangroven mit Holzsteg und kleiner Aussichtshütte. */
+/** Himamaylan: Besucherplatz an den Mangroven: große Aussichtshütte auf Stelzen, Bohlenweg und dichtes Grün.
+ *  Die Mangroven selbst stehen vorn im Wasser (vorne.tsx). */
 function Mangroven() {
+  const dach = mische(P.ocker.grund, P.holz.licht, 0.4)
   return (
     <g>
-      <Wasser x={-70} y={-26} b={270} h={26} />
-      {[-50, 150, 196].map((x, i) => (
-        <Mangrove key={x} x={x} h={100 + i * 12} />
-      ))}
-      <Mangrove x={-10} h={130} />
-      {/* Steg */}
-      <rect x="-70" y="-30" width="270" height="4" fill={F.holz} />
-      {Array.from({ length: 12 }, (_, i) => (
-        <rect key={i} x={-66 + i * 22} y="-26" width="3" height="26" fill={F.holzS} />
-      ))}
-      <path d="M-70 -42h270" stroke={F.holzS} strokeWidth="1.4" />
-      {Array.from({ length: 16 }, (_, i) => (
-        <path key={i} d={`M${-68 + i * 17} -42v12`} stroke={F.holzS} strokeWidth="1.2" />
+      <Schatten b={260} x={60} d={0.08} />
+      <path d="M-74 0C-40 -20 170 -22 208 0z" fill={P.gruen.licht} />
+      <g transform="translate(-34 -4)">
+        <Laubbaum h={120} b={92} />
+      </g>
+      <g transform="translate(178 -4)">
+        <Laubbaum h={134} b={86} />
+      </g>
+      {[-66, -8, 20, 128, 152, 200].map((x, i) => (
+        <circle key={x} cx={x} cy={-7} r={10 + (i % 3) * 3} fill={i % 2 ? P.gruen.grund : P.gruen.schatten} />
       ))}
       {/* Aussichtshütte */}
-      <g transform="translate(80 -30)">
-        {[-26, 26].map((px) => (
-          <rect key={px} x={px - 2.4} y="-60" width="4.8" height="60" fill={F.holzS} />
+      <g transform="translate(74 0)">
+        {[-44, -15, 15, 44].map((px) => (
+          <g key={px}>
+            <rect x={px - 2.6} y="-108" width="5.2" height="108" fill={F.holzS} />
+            <rect x={px + 1} y="-108" width="1.6" height="108" fill={F.holz} />
+          </g>
         ))}
-        <rect x="-30" y="-50" width="60" height="4" fill={F.holz} />
-        <path d="M-38 -58L0 -96L38 -58z" fill={mische(P.ocker.grund, P.holz.licht, 0.4)} />
-        <path d="M0 -96L38 -58h-10z" fill={licht(mische(P.ocker.grund, P.holz.licht, 0.4))} />
-        <Person x={-6} f={F.blau} hose={F.trim} />
+        <path d="M-44 -4L-15 -46M-15 -4L-44 -46M15 -4L44 -46M44 -4L15 -46" stroke={F.holzS} strokeWidth="2" />
+        <rect x="-52" y="-54" width="104" height="6" fill={F.holz} />
+        <rect x="-52" y="-54" width="104" height="2" fill={licht(F.holz)} />
+        <path d="M-50 -72H50M-50 -63H50" stroke={F.holz} strokeWidth="2" />
+        <path
+          d={Array.from({ length: 12 }, (_, i) => `M${-50 + i * 9.1} -72v18`).join('')}
+          stroke={F.holz}
+          strokeWidth="1.4"
+        />
+        <path d="M-62 -104L-20 -148H20L62 -104z" fill={dach} />
+        <path d="M20 -148L62 -104H44L8 -148z" fill={licht(dach)} />
+        <path
+          d="M-50 -104l34 -38M-32 -104l22 -40M-14 -104l10 -42M4 -104l0 -42M22 -104l-8 -42"
+          stroke={schatten(dach)}
+          strokeWidth="1"
+        />
+        <path d="M-62 -103H62" stroke={schatten(dach)} strokeWidth="3" />
+        <g transform="translate(-26 -54)">
+          <Person f={F.blau} hose={F.trim} />
+        </g>
+        <g transform="translate(28 -54)">
+          <Person f={F.gelb} hose={F.blauS} />
+        </g>
+        {/* Treppe */}
+        <path d="M52 -50L84 0M60 -50L92 0" stroke={F.holz} strokeWidth="2.6" />
+        {Array.from({ length: 6 }, (_, i) => (
+          <path key={i} d={`M${56 + i * 5} ${-44 + i * 7.6}h9`} stroke={F.holzS} strokeWidth="2.2" />
+        ))}
       </g>
-      <Person x={20} f={F.rose} hose={F.trim} />
+      <Person x={10} f={F.rose} hose={F.trim} />
     </g>
   )
 }
@@ -669,11 +734,18 @@ function Reisernte() {
 function Sipalay() {
   return (
     <g>
-      {/* Sonne knapp über dem Meer */}
+      {/* tief stehende Sonne; das Meer liegt nur vorn */}
       <circle cx="60" cy="-120" r="60" fill="#f6c46a" opacity="0.35" />
       <circle cx="60" cy="-120" r="34" fill="#f7b55a" />
       <circle cx="60" cy="-120" r="26" fill="#fbd384" />
-      <Wasser x={-60} y={-60} b={240} h={20} />
+      <path
+        d="M-74 -34C-50 -66 -10 -74 40 -70C90 -78 150 -72 196 -36z"
+        fill={mische(P.gruen.grund, P.ocker.grund, 0.3)}
+      />
+      <path
+        d="M40 -70C90 -78 150 -72 196 -36H150C130 -58 90 -70 40 -70z"
+        fill={mische(P.gruen.licht, P.ocker.licht, 0.4)}
+      />
       <path d="M-70 0v-42q120 -10 260 0v42z" fill="#f3d692" />
       {[-40, 70, 150].map((x, i) => (
         <g key={x} transform={`translate(${x} -2) scale(${i === 1 ? 1.2 : 1})`}>
@@ -692,85 +764,130 @@ function Sipalay() {
   )
 }
 
-/** San Carlos: Fährterminal mit großer Fähre nach Cebu. */
-function Faehre() {
+/** San Carlos: großes Fährterminal mit Uhrturm und Wartehalle. Die Fähre liegt vorn am Kai (vorne.tsx). */
+function Faehrterminal() {
   const t = P.creme.grund
   return (
     <g>
-      <Schatten b={280} x={40} d={0.08} />
-      <Wasser x={-40} y={-28} b={250} h={28} />
-      {/* Fähre */}
-      <g transform="translate(110 -20)">
-        <path d="M-100 -30h200l-16 30h-170z" fill="#f6f1e4" />
-        <path d="M-100 -12h196l-6 12h-176z" fill={P.blau.grund} />
-        <rect x="-100" y="-20" width="200" height="3" fill={F.dach} />
-        <Block x={-80} y={-60} b={150} h={30} t={6} f="#f6f1e4" />
-        {Array.from({ length: 12 }, (_, i) => (
-          <rect key={i} x={-76 + i * 12.4} y="-52" width="8" height="8" fill={F.glas} />
-        ))}
-        <Block x={-50} y={-84} b={90} h={24} t={6} f="#f6f1e4" />
-        {Array.from({ length: 7 }, (_, i) => (
-          <rect key={i} x={-46 + i * 12.4} y="-78" width="8" height="8" fill={F.glas} />
-        ))}
-        <rect x="-30" y="-110" width="18" height="26" fill={P.blau.grund} />
-        <rect x="-30" y="-104" width="18" height="5" fill="#f6f1e4" />
-        <path d="M30 -84v-20" stroke={F.trim} strokeWidth="1.6" />
-        <rect x="22" y="-108" width="16" height="4" rx="2" fill={F.trim} />
-      </g>
-      {/* Terminal */}
-      <Block x={-90} y={-70} b={110} h={70} t={8} f={t} />
-      <path d="M-98 -70q63 -26 126 0z" fill={P.petrol.grund} />
-      {Array.from({ length: 4 }, (_, i) => (
-        <Bogen key={i} x={-82 + i * 26} y={-50} b={18} h={50} f={i === 1 ? '#2f5558' : F.glas} />
+      <Schatten b={300} x={50} d={0.08} />
+      {/* Seitenflügel mit Bögen */}
+      <Block x={-92} y={-74} b={288} h={74} t={9} f={t} />
+      <Gesims x={-95} y={-76} b={294} f={t} d={3.6} />
+      <path d="M-98 -78L-84 -98H188L204 -78z" fill={P.petrol.grund} />
+      <path d="M188 -98L204 -78H180L168 -98z" fill={P.petrol.licht} />
+      <path d="M-98 -77H204" stroke={P.petrol.schatten} strokeWidth="2.4" />
+      {[-82, -54, -26, 104, 132, 160].map((x, i) => (
+        <g key={x}>
+          <Nische x={x} y={-54} b={20} h={54} wand={t} innen={i % 3 === 1 ? '#2f5558' : F.glas} />
+        </g>
       ))}
-      <rect x="-72" y="-66" width="74" height="12" fill={F.blau} />
-      {/* Fähre-Symbol */}
-      <path d="M-48 -60h20l-3 4h-14z" fill="#f6f1e4" />
-      <rect x="-44" y="-64" width="12" height="4" fill="#f6f1e4" />
-      {/* Gangway */}
-      <path d="M20 -24l26 -14" stroke={F.trim} strokeWidth="3" />
-      <path d="M20 -32l26 -14" stroke={F.trim} strokeWidth="1" />
-      <Person x={-20} f={F.gelb} hose={F.trim} />
-      <Person x={0} f={F.rose} hose={F.blauS} />
+      <rect x="-92" y="-64" width="288" height="3" fill={P.rot.grund} />
+      {/* Mittelbau mit Uhrturm */}
+      <Block x={8} y={-112} b={86} h={112} t={9} f={P.ocker.licht} />
+      <Gesims x={5} y={-114} b={92} f={P.ocker.licht} d={3.6} />
+      <Block x={32} y={-168} b={38} h={54} t={8} f={P.ocker.licht} />
+      <Gesims x={29} y={-170} b={44} f={P.ocker.licht} d={3.2} />
+      <path d="M26 -172L51 -196L78 -172z" fill={P.rot.grund} />
+      <path d="M51 -196L78 -172H66z" fill={P.rot.licht} />
+      <circle cx="51" cy="-146" r="12" fill={F.trim} />
+      <circle cx="51" cy="-146" r="9.6" fill="#f6f1e4" />
+      <path d="M51 -146v-7M51 -146l5 3" stroke={F.trim} strokeWidth="1.8" strokeLinecap="round" />
+      <Nische x={34} y={-58} b={34} h={58} wand={P.ocker.licht} innen="#2f5558" />
+      {/* Schild mit Schiff */}
+      <rect x="18" y="-102" width="66" height="26" rx="2" fill={P.blau.grund} />
+      <path d="M32 -88h38l-6 8H37z" fill="#f6f1e4" />
+      <rect x="40" y="-95" width="20" height="6" fill="#f6f1e4" />
+      <rect x="45" y="-99" width="6" height="4" fill={P.ocker.licht} />
+      {/* Reisende mit Gepäck */}
+      <Person x={-40} f={F.gelb} hose={F.trim} />
+      <Person x={16} f={F.rose} hose={F.blauS} />
+      <rect x="22" y="-9" width="8" height="9" rx="1" fill={P.terra.grund} />
+      <Person x={120} f={F.blau} hose={F.trim} />
+      <Person x={148} f={P.gruen.licht} hose={F.trim} />
     </g>
   )
 }
 
-/** Escalante: großes Auslegerboot im Bau am Strand, mit Mast und Segel. */
+/** Escalante: Bootswerkstatt: offene Halle mit Balken, Spanten und Farbeimern. Das fertige Auslegerboot
+ *  schwimmt vorn im Meer (vorne.tsx). */
 function Bootsbau() {
-  const rumpf = P.petrol.grund
+  const holz = P.holz.licht
+  const dach = P.terra.grund
   return (
     <g>
-      <Schatten b={260} x={40} d={0.1} />
-      <path d="M-70 0v-14q130 -6 270 0v14z" fill="#f3d692" />
-      <g transform="translate(60 -26)">
-        {/* Stützen */}
-        {[-60, 0, 60].map((px) => (
-          <path key={px} d={`M${px - 8} 26l8-20 8 20`} stroke={F.holzS} strokeWidth="3" fill="none" />
-        ))}
-        {/* Ausleger */}
-        <path d="M-120 -16h240" stroke={F.holz} strokeWidth="3" strokeLinecap="round" />
-        {[-50, 50].map((px) => (
-          <path key={px} d={`M${px} -16l${px > 0 ? 14 : -14} 22`} stroke={F.holz} strokeWidth="2.4" />
-        ))}
-        {/* Rumpf */}
-        <path d="M-100 -12C-80 10 80 10 100 -12L92 -18H-92z" fill={rumpf} />
-        <path d="M-100 -12C-80 10 80 10 100 -12L98 -8C70 4 -70 4 -98 -8z" fill={schatten(rumpf)} />
-        <path d="M-94 -16H94" stroke="#f6f1e4" strokeWidth="3" />
-        <path d="M-90 -12H90" stroke={P.ocker.licht} strokeWidth="1.6" />
-        <path d="M-100 -12l-14 -14M100 -12l14 -14" stroke={rumpf} strokeWidth="5" strokeLinecap="round" />
-        {/* Mast und Segel */}
-        <path d="M-6 -18V-160" stroke={F.holzS} strokeWidth="3.4" />
-        <path d="M-4 -150Q50 -100 40 -26L-4 -26z" fill="#f4ecd6" />
-        <path d="M-4 -150Q50 -100 40 -26" stroke={schatten('#f4ecd6')} strokeWidth="1.6" fill="none" />
-        <path d="M6 -120h24M10 -90h30M10 -60h32" stroke={P.rot.licht} strokeWidth="2" />
+      <Schatten b={280} x={50} d={0.1} />
+      <path d="M-76 0v-6q130 -6 276 0v6z" fill="#ecd193" />
+      <g transform="translate(-58 -2)">
+        <Palme h={124} neig={-9} />
       </g>
-      {/* Bootsbauer */}
-      <Person x={-30} f={F.gelb} hose={F.trim} />
-      <Person x={170} f={F.blau} hose={F.trim} />
-      <g transform="translate(-60 -2)">
-        <Palme h={100} neig={-8} />
-      </g>
+      {/* Halle: dunkler Innenraum, Holzstützen, Giebel mit Brettern */}
+      <rect x="-30" y="-92" width="190" height="92" fill={mische(P.holz.schatten, F.trim, 0.45)} />
+      {/* Bretterregal und Spanten im Inneren */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect
+          key={i}
+          x={-18 + (i % 2) * 5}
+          y={-20 - i * 7}
+          width={62 - i * 4}
+          height="5"
+          fill={i % 2 ? P.ocker.licht : holz}
+        />
+      ))}
+      {[74, 94, 114, 134].map((x, i) => (
+        <path
+          key={x}
+          d={`M${x - 9} -44Q${x - 9} -14 ${x} -10Q${x + 9} -14 ${x + 9} -44`}
+          stroke={i % 2 ? P.ocker.licht : holz}
+          strokeWidth="4"
+          fill="none"
+          strokeLinecap="round"
+        />
+      ))}
+      <rect x="62" y="-10" width="86" height="5" fill={P.holz.grund} />
+      {[68, 100, 138].map((x) => (
+        <path key={x} d={`M${x} -5l-4 5M${x} -5l4 5`} stroke={P.holz.grund} strokeWidth="2.4" />
+      ))}
+      {[-30, 16, 62, 108, 154].map((x) => (
+        <g key={x}>
+          <rect x={x - 1} y="-94" width="8" height="94" fill={P.holz.grund} />
+          <rect x={x + 5} y="-94" width="2" height="94" fill={licht(P.holz.grund)} />
+        </g>
+      ))}
+      <path d="M-46 -90L66 -152L178 -90z" fill={dach} />
+      <path d="M66 -152L178 -90H146z" fill={licht(dach)} />
+      <path d="M-20 -92L66 -138L152 -92z" fill={P.creme.schatten} />
+      {[-2, 16, 34, 52, 70, 88, 106, 124].map((x) => (
+        <path
+          key={x}
+          d={`M${x} -92V${-92 - (43 - Math.abs(x + 1 - 66) * 0.5)}`}
+          stroke={P.holz.licht}
+          strokeWidth="1.2"
+        />
+      ))}
+      <path d="M-48 -89H180" stroke={schatten(dach)} strokeWidth="3.6" />
+      {/* Zeichen der Werkstatt: Auslegerboot */}
+      <circle cx="66" cy="-108" r="13" fill={P.petrol.grund} />
+      <path d="M56 -108q10 8 20 0l-2.4 -1h-15.2z" fill="#f6f1e4" />
+      <path d="M66 -110v-8l7 7z" fill={P.ocker.licht} />
+      <path d="M55 -101h22" stroke="#f6f1e4" strokeWidth="1.6" strokeLinecap="round" />
+      {/* Bambus für die Ausleger, Farbeimer */}
+      {[0, 1, 2].map((i) => (
+        <path
+          key={i}
+          d={`M${166 + i * 5} 0L${178 + i * 5} -84`}
+          stroke={mische(P.ocker.licht, P.gruen.licht, 0.2)}
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+      ))}
+      {[P.rot.grund, P.blau.grund, P.ocker.grund].map((f, i) => (
+        <g key={f}>
+          <rect x={26 + i * 10} y="-8" width="8" height="8" rx="1" fill="#d8dedb" />
+          <rect x={26 + i * 10} y="-8" width="8" height="3" fill={f} />
+        </g>
+      ))}
+      <Person x={-12} f={F.gelb} hose={F.trim} />
+      <Person x={86} f={F.blau} hose={F.trim} />
     </g>
   )
 }
@@ -779,7 +896,13 @@ export const WAHRZEICHEN_LINIE3 = {
   Bacolod: { name: 'MassKara', links: -60, rechts: 186, bild: <Bacolod />, patina: true as const },
   Talisay: { name: 'The Ruins', links: -80, rechts: 160, bild: <Ruins />, patina: true as const },
   // Patina nur am Steingeschoss; oben Holz und helle Capiz-Fenster
-  Silay: { name: 'Ahnenhäuser', links: -80, rechts: 210, bild: <Silay />, patina: { von: -60, bis: 140, oben: -58 } },
+  Silay: {
+    name: 'Ahnenhäuser',
+    links: -80,
+    rechts: 210,
+    bild: <Silay />,
+    patina: { von: -60, bis: 140, oben: -58 },
+  },
   Victorias: {
     name: 'Zuckermühle',
     links: -100,
@@ -798,8 +921,8 @@ export const WAHRZEICHEN_LINIE3 = {
     name: 'Fähre nach Cebu',
     links: -100,
     rechts: 216,
-    bild: <Faehre />,
+    bild: <Faehrterminal />,
     patina: true as const,
   },
-  Escalante: { name: 'Auslegerboot', links: -100, rechts: 196, bild: <Bootsbau /> },
+  Escalante: { name: 'Auslegerboote', links: -100, rechts: 196, bild: <Bootsbau /> },
 }

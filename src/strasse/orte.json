@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Zone und Küste je Halt nach der echten Geografie. kueste = der Halt (Ortsmitte bzw. Wahrzeichen) liegt direkt am Meer. 'unsicher' erklärt Grenzfälle. ufer = 'kai' für Hafenorte: Kaimauer und Anlegestelle statt Strand. saat = fester Zufallswert für die Bebauung.",
+  "_hinweis": "Zone und Küste je Halt nach der echten Geografie. kueste = der Halt (Ortsmitte bzw. Wahrzeichen) liegt direkt am Meer. 'unsicher' erklärt Grenzfälle. ufer = 'kai' für Hafenorte: Kaimauer und Anlegestelle statt Strand; ufer = 'fluss': vorn liegt ein Fluss statt des Straßenrands. saat = fester Zufallswert für die Bebauung.",
   "Jaro": { "zone": "stadt", "kueste": false, "saat": 11 },
   "Molo": {
     "zone": "stadt",
@@ -13,7 +13,7 @@
     "saat": 37,
     "unsicher": "Grenzt an den Iloilo River; seit Lapuz abgetrennt ist, ohne eigene Meeresküste."
   },
-  "Mandurriao": { "zone": "stadt", "kueste": false, "saat": 41 },
+  "Mandurriao": { "zone": "stadt", "kueste": false, "ufer": "fluss", "saat": 41 },
   "Arevalo": { "zone": "vorort", "kueste": true, "saat": 53 },
   "Lapuz": { "zone": "stadt", "kueste": true, "ufer": "kai", "saat": 67 },
   "City Proper": {
@@ -68,11 +68,12 @@
     "saat": 211,
     "unsicher": "Die Stadt hat Küste, die Zuckermühle liegt nicht direkt am Wasser."
   },
-  "Cadiz": { "zone": "vorort", "kueste": true, "saat": 223 },
+  "Cadiz": { "zone": "vorort", "kueste": true, "ufer": "kai", "saat": 223 },
   "Sagay": { "zone": "vorort", "kueste": true, "saat": 227 },
   "Bago": {
     "zone": "vorort",
     "kueste": false,
+    "ufer": "fluss",
     "saat": 229,
     "unsicher": "Die Stadt grenzt im Westen ans Meer, die Flussbrücke und das Zentrum liegen landeinwärts."
   },
@@ -104,7 +105,7 @@
   "Pilar": { "zone": "provinz", "kueste": true, "saat": 313 },
   "Mambusao": { "zone": "provinz", "kueste": false, "saat": 317 },
   "Sigma": { "zone": "provinz", "kueste": false, "saat": 331 },
-  "Dao": { "zone": "provinz", "kueste": false, "saat": 337 },
+  "Dao": { "zone": "provinz", "kueste": false, "ufer": "fluss", "saat": 337 },
   "Dumarao": { "zone": "provinz", "kueste": false, "saat": 347 },
   "Tapaz": { "zone": "provinz", "kueste": false, "saat": 349 },
 

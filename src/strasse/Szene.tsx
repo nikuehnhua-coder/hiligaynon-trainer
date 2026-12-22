@@ -9,7 +9,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Balustrade,
-  Bangka,
   BahayNaBato,
   Busch,
   Carabao,
@@ -66,6 +65,7 @@ import {
   type Zone,
 } from './strassenzug'
 import { WAHRZEICHEN } from './wahrzeichen'
+import { Flussufer, Kai, Motive, vorneFuer } from './vorne'
 import { Patina, spurenFuer, StrassenSpuren, WandSpuren } from './abnutzung'
 import { Abgas, AbgasWolken } from './abgas'
 import { mische, P } from './farben'
@@ -108,6 +108,9 @@ function zufall(n: number) {
 interface Welt {
   breite: number // sichtbare Breite in Einheiten
   oben: number
+  /** untere Bildkante ohne Senkung der Kamera */
+  sicht: number
+  /** so weit wird gezeichnet: untere Bildkante, wenn sich die Kamera am tiefsten senkt */
   unten: number
   abstand: number // zwischen zwei Halten
   links: number // Weltgrenzen (bei Faktor 1)
@@ -166,7 +169,7 @@ function Ebene({
     <svg
       ref={(el) => anmelden(el, faktor)}
       className={`ebene ebene-${name}`}
-      viewBox={`${-welt.randSeite} ${welt.oben - welt.randOben} ${welt.breite + 2 * welt.randSeite} ${welt.unten - welt.oben + welt.randOben}`}
+      viewBox={`${-welt.randSeite} ${welt.oben - welt.randOben} ${welt.breite + 2 * welt.randSeite} ${welt.sicht - welt.oben + welt.randOben}`}
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
     >
@@ -1017,9 +1020,9 @@ function Strasse({
       {/* Abnutzung an alten Orten: Risse, Flicken, Schlaglöcher, Pfützen, Kanaldeckel */}
       {halte.map((h, i) => {
         if (!h.szene.patina) return null
-        const a = Math.max(von, xHalt(welt, i) - welt.abstand / 2)
-        const e = Math.min(bis, xHalt(welt, i) + welt.abstand / 2)
-        if (e <= a) return null
+        // Der erste und der letzte Halt reichen bis an den Rand der Welt (auch in den Überstand hinein)
+        const a = i === 0 ? von : xHalt(welt, i) - welt.abstand / 2
+        const e = i === halte.length - 1 ? bis : xHalt(welt, i) + welt.abstand / 2
         return (
           <StrassenSpuren
             key={h.einheit.id}
@@ -1117,15 +1120,13 @@ function Strasse({
 
 /** Abschnitte der vorderen Ebene: an Küstenhalten Strand und Meer, sonst Straßenrand. */
 function abschnitte(welt: Welt, halte: HaltInfo[], f: number, von: number, bis: number) {
-  const laeufe: { von: number; bis: number; kueste: boolean; kai: boolean; halt: HaltInfo; x0: number }[] = []
+  const laeufe: { von: number; bis: number; halt: HaltInfo; x0: number }[] = []
   halte.forEach((h, i) => {
     const a = i === 0 ? von : (xHalt(welt, i) - welt.abstand / 2) * f
     const e = i === halte.length - 1 ? bis : (xHalt(welt, i) + welt.abstand / 2) * f
     laeufe.push({
       von: a,
       bis: e,
-      kueste: h.szene.kueste && !h.szene.kai,
-      kai: h.szene.kai,
       halt: h,
       x0: xHalt(welt, i) * f,
     })
@@ -1283,186 +1284,12 @@ function Strassenrand({
   )
 }
 
-/** Hafenort: Kai aus Beton mit Pollern, Fendern aus alten Reifen, Leiter und festgemachten Booten.
- *  Ruhiges Hafenwasser statt Brandung. */
-function Kai({
-  von,
-  bis,
-  unten,
-  halt,
-  x0,
-}: {
-  von: number
-  bis: number
-  unten: number
-  halt: HaltInfo
-  x0: number
-}) {
-  const saat = halt.szene.saat
-  const alt = halt.szene.patina > 0
-  const KANTE = -7 // Oberkante der Kaimauer
-  const WASSER = 8
-  const b = bis - von
-  const fugen: number[] = []
-  for (let x = Math.floor(von / 38) * 38; x < bis; x += 38) fugen.push(x)
-  const reifen: number[] = []
-  for (let x = Math.floor(von / 64) * 64 + 20; x < bis - 6; x += 64) if (x > von + 6) reifen.push(x)
-  const poller: number[] = []
-  for (let x = Math.floor(von / 150) * 150 + 60; x < bis - 8; x += 150) if (x > von + 8) poller.push(x)
-  // Boote: eins mitten im Bild unter dem Jeepney, eins weiter links, je an einem Poller festgemacht
-  const boote = [x0 + 50 + zufall(saat) * 40, x0 - 240 + zufall(saat * 3) * 40]
-    .filter((x) => x > von + 40 && x < bis - 40)
-    .map((x, i) => ({
-      x,
-      poller: poller.reduce((p, q) => (Math.abs(q - x) < Math.abs(p - x) ? q : p), poller[0] ?? x),
-      i,
-    }))
-  const wellen: { x: number; y: number; l: number }[] = []
-  for (let i = Math.floor(von / 23); i * 23 < bis; i++) {
-    const y = WASSER + 6 + zufall(i * 2.3 + saat) * (unten - WASSER - 10)
-    wellen.push({ x: i * 23 + zufall(i * 1.1) * 12, y, l: 6 + zufall(i * 3.7) * 10 })
-  }
-  const kisten = [x0 - 60, x0 + 96].filter((x) => x > von + 10 && x < bis - 30)
-  const leiter = x0 + 40 > von + 10 && x0 + 40 < bis - 10 ? x0 + 40 : null
-  return (
-    <g>
-      <defs>
-        <linearGradient id={`hafen-${saat}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#2a9ba4" />
-          <stop offset="1" stopColor="#156f89" />
-        </linearGradient>
-      </defs>
-      {/* Wasser */}
-      <rect x={von} y={WASSER} width={b} height={unten - WASSER + 10} fill={`url(#hafen-${saat})`} />
-      <rect x={von} y={WASSER} width={b} height="5" fill="#16606f" opacity="0.45" />
-      {wellen.map((w, i) => (
-        <path
-          key={i}
-          d={`M${w.x} ${w.y}h${w.l}`}
-          stroke="#7fd0cc"
-          strokeWidth={1.2 + w.y / 80}
-          strokeLinecap="round"
-          opacity={0.5 - w.y / 500}
-        />
-      ))}
-      {/* Kaimauer: dunkle Stirnseite, nasser Streifen an der Wasserlinie */}
-      <rect x={von} y={KANTE} width={b} height={WASSER - KANTE} fill="#94938a" />
-      {fugen.map((x) => (
-        <path key={`m${x}`} d={`M${x + 12} ${KANTE + 2}V${WASSER}`} stroke="#7e7d75" strokeWidth="1" />
-      ))}
-      <rect x={von} y={WASSER - 3} width={b} height="3" fill="#5f6b67" />
-      {/* Betondeck mit Fugen und heller Kante */}
-      <rect x={von} y={SAND} width={b} height={KANTE - SAND} fill="#d5d0c4" />
-      <rect x={von} y={SAND} width={b} height="1.6" fill="#e6e1d6" />
-      {fugen.map((x) => (
-        <path
-          key={`d${x}`}
-          d={`M${x} ${SAND + 1.6}l-2 ${KANTE - SAND - 1.6}`}
-          stroke="#c2bcae"
-          strokeWidth="0.9"
-        />
-      ))}
-      <rect x={von} y={KANTE - 2} width={b} height="2.4" fill="#ece8de" />
-      {/* Fender aus alten Reifen, darunter Rostspuren */}
-      {reifen.map((x) => (
-        <g key={`r${x}`}>
-          <path d={`M${x} ${KANTE + 0.4}v3`} stroke="#6f6a60" strokeWidth="0.7" />
-          {alt && (
-            <path d={`M${x - 1.6} ${KANTE + 8}h3.2l-0.8 6q-0.8 1.2 -1.6 0z`} fill="#6e5a45" opacity="0.35" />
-          )}
-          <circle cx={x} cy={KANTE + 6} r="4" fill="#2d3533" />
-          <circle cx={x} cy={KANTE + 6} r="1.6" fill="#6d7471" />
-          <path
-            d={`M${x + 1.4} ${KANTE + 2.6}a3.6 3.6 0 0 1 2.3 2.4`}
-            stroke="#4c5552"
-            strokeWidth="1"
-            fill="none"
-          />
-        </g>
-      ))}
-      {leiter !== null && (
-        <g>
-          <path
-            d={`M${leiter} ${KANTE - 2}V${WASSER + 6}M${leiter + 6} ${KANTE - 2}V${WASSER + 6}`}
-            stroke="#4f5b58"
-            strokeWidth="1.2"
-          />
-          {[0, 1, 2, 3].map((k) => (
-            <path key={k} d={`M${leiter} ${KANTE + 1 + k * 3.6}h6`} stroke="#4f5b58" strokeWidth="0.9" />
-          ))}
-        </g>
-      )}
-      {/* Boote mit Leine zum Poller */}
-      {boote.map((bt) => (
-        <g key={`b${bt.i}`}>
-          <path
-            d={`M${bt.poller} ${SAND + 9}Q${(bt.poller + bt.x - 30) / 2} ${WASSER + 8} ${bt.x - 32} ${WASSER + 16}`}
-            stroke="#c9b68e"
-            strokeWidth="0.9"
-            fill="none"
-          />
-          <g transform={`translate(${bt.x} ${Math.min(WASSER + 24, unten - 10)})`} className="bangka">
-            {weich(<Bangka b={bt.i ? 70 : 60} />)}
-          </g>
-        </g>
-      ))}
-      {/* Poller */}
-      {poller.map((x) => (
-        <g key={`p${x}`}>
-          <rect x={x - 2.6} y={SAND + 6} width="5.2" height="6" rx="1" fill={F.trim} />
-          <ellipse cx={x} cy={SAND + 6} rx="4" ry="1.8" fill={F.trim} />
-          <path d={`M${x + 0.8} ${SAND + 7}v4`} stroke="#3f6a6c" strokeWidth="1" />
-        </g>
-      ))}
-      {/* Fischkisten und aufgeschossenes Tau */}
-      {kisten.map((x, k) => (
-        <g key={`k${x}`}>
-          <rect x={x} y={SAND + 5} width="10" height="6" rx="0.8" fill={k ? P.blau.grund : P.rot.grund} />
-          <rect x={x} y={SAND + 5} width="10" height="1.4" fill={k ? P.blau.licht : P.rot.licht} />
-          <rect
-            x={x + 2}
-            y={SAND + 0.6}
-            width="10"
-            height="5"
-            rx="0.8"
-            fill={k ? P.rot.grund : P.ocker.grund}
-          />
-          <rect x={x + 2} y={SAND + 0.6} width="10" height="1.3" fill={k ? P.rot.licht : P.ocker.licht} />
-          <ellipse
-            cx={x + 20}
-            cy={SAND + 9.4}
-            rx="4.6"
-            ry="1.9"
-            fill="none"
-            stroke="#c9b68e"
-            strokeWidth="1.3"
-          />
-          <ellipse cx={x + 20} cy={SAND + 9.4} rx="2.6" ry="1" fill="none" stroke="#b39c6f" strokeWidth="1" />
-        </g>
-      ))}
-      {alt &&
-        fugen
-          .filter((x) => zufall(x * 0.37 + saat) < 0.35)
-          .map((x) => (
-            <path
-              key={`s${x}`}
-              d={`M${x + 8} ${SAND + 4}l3 2l-1 3l3 2`}
-              stroke="#a7a093"
-              strokeWidth="0.8"
-              fill="none"
-              strokeLinecap="round"
-            />
-          ))}
-    </g>
-  )
-}
-
 function Strand({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
   const { von, bis } = bereich(welt, FAKTOR.strand)
   const laeufe = abschnitte(welt, halte, FAKTOR.strand, von, bis)
   const grenzen = laeufe
     .slice(1)
-    .filter((l, i) => l.kueste !== laeufe[i].kueste || l.kai !== laeufe[i].kai)
+    .filter((l, i) => l.halt.szene.ufer !== laeufe[i].halt.szene.ufer)
     .map((l) => l.von)
   const kleinkram = []
   for (let i = Math.floor(von / 19); i * 19 < bis; i++) {
@@ -1484,9 +1311,8 @@ function Strand({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anme
       y: 14 + zufall(i * 2.6) * 16,
       b: 16 + zufall(i * 7) * 16,
     })
-  const boote: { x: number }[] = []
-  for (let i = Math.floor(von / 640); i * 640 < bis; i++) boote.push({ x: i * 640 + 200 + zufall(i) * 200 })
-  const felsenFrei = felsen.filter((f) => !boote.some((b) => Math.abs(b.x - f.x) < 60))
+  const boote = laeufe.flatMap((l) => vorneFuer(l.halt).motive.map((m) => l.x0 + m.x))
+  const felsenFrei = felsen.filter((f) => !boote.some((b) => Math.abs(b - f.x) < 120))
   const kaemme = []
   const zeilen = [11, 22, 36, 53, 75, 101, 133, 171, 215, 265]
   for (const [z, y] of zeilen.entries()) {
@@ -1516,21 +1342,16 @@ function Strand({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anme
         </linearGradient>
         <clipPath id="clip-kueste">
           {laeufe
-            .filter((l) => l.kueste)
+            .filter((l) => l.halt.szene.ufer === 'strand')
             .map((l, i) => (
               <rect key={i} x={l.von} y={SAND - 2} width={l.bis - l.von} height={welt.unten - SAND + 30} />
             ))}
         </clipPath>
       </defs>
       {laeufe
-        .filter((l) => !l.kueste && !l.kai)
+        .filter((l) => !l.halt.szene.ufer)
         .map((l, i) => (
           <Strassenrand key={i} von={l.von} bis={l.bis} unten={welt.unten + 10} halt={l.halt} x0={l.x0} />
-        ))}
-      {laeufe
-        .filter((l) => l.kai)
-        .map((l, i) => (
-          <Kai key={`k${i}`} von={l.von} bis={l.bis} unten={welt.unten + 10} halt={l.halt} x0={l.x0} />
         ))}
       <g clipPath="url(#clip-kueste)">
         <rect x={von} y={SAND} width={bis - von} height={-SAND + 1} fill="url(#sand)" />
@@ -1609,14 +1430,28 @@ function Strand({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anme
               {weich(<Fels b={f.b} gischt />)}
             </g>
           ))}
-        {boote
-          .filter(() => welt.unten > 36)
-          .map((b, i) => (
-            <g key={i} transform={`translate(${b.x} ${Math.min(30, welt.unten - 8)})`} className="bangka">
-              {weich(<Bangka b={64} />)}
-            </g>
-          ))}
       </g>
+      {/* Boote und Motive am Strand: außerhalb des Zuschnitts, damit hohe Teile nicht gekappt werden */}
+      {laeufe
+        .filter((l) => l.halt.szene.ufer === 'strand')
+        .map((l, i) => (
+          <Motive key={i} halt={l.halt} x0={l.x0} />
+        ))}
+      {/* Kai und Flussufer: eigene Abschnitte, an den Grenzen sauber abgeschnitten */}
+      {laeufe.map((l, i) => {
+        const Ufer = l.halt.szene.ufer === 'kai' ? Kai : l.halt.szene.ufer === 'fluss' ? Flussufer : null
+        if (!Ufer) return null
+        return (
+          <g key={`u${i}`}>
+            <clipPath id={`clip-ufer-${i}`}>
+              <rect x={l.von} y={SAND - 220} width={l.bis - l.von + 0.8} height={welt.unten - SAND + 240} />
+            </clipPath>
+            <g clipPath={`url(#clip-ufer-${i})`}>
+              <Ufer von={l.von} bis={l.bis + 1} unten={welt.unten + 10} halt={l.halt} x0={l.x0} />
+            </g>
+          </g>
+        )
+      })}
       {/* Übergang: Ufermauer, wo Küste und Straßenrand aneinanderstoßen */}
       {grenzen.map((x) => (
         <g key={x}>
@@ -1635,14 +1470,14 @@ function Vordergrund({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[];
   const stellen = []
   for (let i = -1; i <= halte.length; i++) {
     const mitte = xHalt(welt, Math.max(0, Math.min(halte.length - 1, i))) * f
-    if (i < 0 || i >= halte.length) continue
+    if (i < 0 || i >= halte.length || halte[i].szene.ufer === 'kai') continue
     stellen.push({ x: mitte - welt.breite / 2 - 6, spiegel: false, b: 74 + zufall(i) * 24 })
     stellen.push({ x: mitte + welt.breite / 2 + 6, spiegel: true, b: 68 + zufall(i * 3) * 24 })
   }
   return (
     <Ebene welt={welt} faktor={f} name="vorn" anmelden={anmelden}>
       {stellen.map((s, i) => (
-        <g key={i} transform={`translate(${s.x} ${welt.unten + 4})`}>
+        <g key={i} transform={`translate(${s.x} ${welt.sicht + 4})`}>
           <Silhouette b={s.b} spiegel={s.spiegel} />
         </g>
       ))}
@@ -1732,14 +1567,16 @@ export function Szene({
   if (mass) {
     let s = Math.min(Math.max(mass.b / massstab, 0.8), 1.7)
     s = Math.min(s, (mass.h - untenFrei) / MIN_HOEHE)
-    const unten = (untenFrei + 34) / s
+    const sicht = (untenFrei + 34) / s
+    const tiefste = Math.max(...halte.map((h) => vorneFuer(h).tiefe))
     const breite = mass.b / s
     // Abstand so, dass der nächste Halt am rechten Rand gerade angeschnitten ist
     const abstand = Math.max(340, breite / 2 - HALT_DX + 12)
     welt = {
       breite,
-      unten,
-      oben: unten - mass.h / s,
+      sicht,
+      unten: sicht + tiefste,
+      oben: sicht - mass.h / s,
       abstand,
       links: -breite / 2 - 40,
       rechts: (halte.length - 1) * abstand + breite / 2 + 40,
@@ -1771,6 +1608,13 @@ export function Szene({
   const zeichne = (kamera: number, jeep: number, neigung = 0, huepf = 0) => {
     if (!welt) return
     const z = zustand.current
+    // Am Wasser senkt sich die Kamera etwas, damit unten Platz für Boote ist; zwischen den Halten gleitend.
+    // Die dunklen Pflanzen ganz vorn bleiben am Bildrand stehen.
+    const u = Math.min(halte.length - 1, Math.max(0, kamera / welt.abstand))
+    const i0 = Math.floor(u)
+    const t0 = vorneFuer(halte[i0]).tiefe
+    const t1 = vorneFuer(halte[Math.min(halte.length - 1, i0 + 1)]).tiefe
+    const senkung = t0 + (t1 - t0) * sanft(u - i0)
     for (const [el, f] of ebenen.current) {
       if (!el.isConnected) {
         ebenen.current.delete(el)
@@ -1778,7 +1622,7 @@ export function Szene({
       }
       el.setAttribute(
         'viewBox',
-        `${kamera * f - welt.breite / 2 - welt.randSeite} ${welt.oben - welt.randOben} ${welt.breite + 2 * welt.randSeite} ${welt.unten - welt.oben + welt.randOben}`,
+        `${kamera * f - welt.breite / 2 - welt.randSeite} ${welt.oben - welt.randOben + (f === FAKTOR.vorn ? 0 : senkung)} ${welt.breite + 2 * welt.randSeite} ${welt.sicht - welt.oben + welt.randOben}`,
       )
     }
     // Abendhimmel: weich ein- und ausblenden, je näher die Kamera einem Abendhalt ist

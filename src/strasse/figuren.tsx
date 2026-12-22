@@ -647,7 +647,19 @@ export function JeepneySeite({ route }: { route: string }) {
           />
         ))}
         <rect x={-40} y={dachU + 39} width="80" height="12" rx="3" fill={F.wand} />
-        <text x={0} y={dachU + 48.2} textAnchor="middle" className="jeep-schrift" fill={F.dach}>
+        {/* Lange Liniennamen kleiner und enger, damit sie ganz auf das Schild passen (es ist 80 breit) */}
+        <text
+          x={0}
+          y={dachU + (route.length > 12 ? 47.4 : 48.2)}
+          textAnchor="middle"
+          className="jeep-schrift"
+          fill={F.dach}
+          style={
+            route.length > 12
+              ? { fontSize: Math.min(8, 96 / route.length), letterSpacing: '0.03em' }
+              : undefined
+          }
+        >
           {route}
         </text>
         {/* Chromleiste unten */}
@@ -1042,23 +1054,6 @@ export function Carinderia({ b = 64 }: { b?: number }) {
       ))}
       <rect x={x + b * 0.78} y={-h * 0.42} width="3" height={h * 0.42} fill={F.holzS} />
       <rect x={x + 4} y={-h * 0.42} width="3" height={h * 0.42} fill={F.holzS} />
-    </g>
-  )
-}
-
-/** Auslegerboot (Bangka) mit Bambusauslegern. */
-export function Bangka({ b = 70 }: { b?: number }) {
-  const k = b / 70
-  return (
-    <g transform={`scale(${k})`}>
-      <ellipse cx="0" cy="1" rx="40" ry="2.6" fill="#0b3d40" opacity="0.12" />
-      <path d="M-46 -12h92" stroke="#8a6a48" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M-20 -12l-6 10M20 -12l6 10" stroke="#8a6a48" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M-38 -10C-30 -1 30 -1 38 -10L34 -12H-34z" fill={F.blau} />
-      <path d="M-38 -10C-30 -1 30 -1 38 -10L36 -8C24 -4 -24 -4 -36 -8z" fill={F.blauS} />
-      <path d="M-35 -11.5H35" stroke={F.wand} strokeWidth="2" />
-      <path d="M-33 -9.4H33" stroke={F.dach} strokeWidth="1" />
-      <path d="M-38 -10l-6 -6M38 -10l6 -6" stroke={F.blau} strokeWidth="3" strokeLinecap="round" />
     </g>
   )
 }

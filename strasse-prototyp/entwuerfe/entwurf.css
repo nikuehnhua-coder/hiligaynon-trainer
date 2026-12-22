@@ -1,0 +1,630 @@
+/* Entwürfe Desktop-Startseite. Die Szene bekommt immer genau die Höhe, die übrig bleibt:
+   So liegt nichts hinter der Tab-Leiste. */
+.entwurf {
+  min-height: 100dvh;
+  padding-bottom: 68px;
+  display: flex;
+  flex-direction: column;
+  background: var(--sand);
+}
+.e-buehne {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 340px;
+}
+.e-buehne .szene {
+  position: absolute;
+  inset: 0;
+}
+.e-unten {
+  position: relative;
+  flex: none;
+  width: min(1120px, 100% - 64px);
+  margin: 0 auto;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.e-karte {
+  background: var(--papier);
+  border: 1px solid var(--linie);
+  border-radius: 18px;
+}
+.entwurf h2 {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--leise);
+}
+.e-titel {
+  margin: 0;
+  font-family: var(--anzeige);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1.12;
+}
+.e-titel span {
+  font-weight: 600;
+  color: var(--rot);
+}
+.entwurf .haupt {
+  margin: 0;
+}
+
+/* Linien */
+.e-linie {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.e-linie:hover {
+  background: #f3ecdc;
+}
+.e-linie strong {
+  flex: 1;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+.e-linie small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--leise);
+}
+.e-nummer {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #d9d0bc;
+  color: #fff;
+  font-family: var(--anzeige);
+  font-weight: 800;
+}
+.e-linie.aktiv {
+  background: color-mix(in srgb, var(--meer) 9%, var(--papier));
+}
+.e-linie.aktiv .e-nummer {
+  background: var(--meer);
+}
+
+/* Pfeile */
+.e-pfeil {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0 0 3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--linie);
+  background: var(--papier);
+  color: var(--meer);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.e-pfeil:hover:not(:disabled) {
+  background: #f3ecdc;
+}
+.e-pfeil:disabled {
+  opacity: 0.35;
+}
+
+/* Marken auf der Strecke */
+.e-marke {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 26px;
+}
+.e-marke i {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid #cfc5b0;
+  background: var(--papier);
+}
+.fertig .e-marke i {
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: var(--meer);
+}
+.e-marke i svg {
+  width: 12px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.e-jeep {
+  width: 48px;
+  height: 25px;
+  overflow: visible;
+}
+.e-jeep .jeep-leerlauf {
+  display: none;
+}
+
+/* Zahlen */
+.e-zahlen {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.e-zahlen > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.e-zahlen > div + div {
+  border-left: 1px solid var(--linie);
+}
+.e-zahlen dt {
+  font-size: 0.76rem;
+  color: var(--leise);
+}
+.e-zahlen dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.e-zahlen dd > .symbol {
+  color: var(--meer);
+}
+.e-zahlen dd > svg:not(.symbol) {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke-width: 5.5;
+}
+
+/* Nebenaktionen: bewusst ruhiger als „Lektion starten“ */
+.e-neben {
+  display: flex;
+  gap: 10px;
+}
+.e-neben button {
+  flex: 1;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1.5px solid var(--linie);
+  border-radius: 12px;
+  background: var(--papier);
+  color: var(--meer);
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.e-neben button:hover {
+  background: #f3ecdc;
+}
+
+/* ---------- Variante A ---------- */
+.a-linien {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px;
+  border-bottom: 1px solid var(--linie);
+}
+.a-fahrplan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+}
+.a-fahrplan ol {
+  flex: 1;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.a-fahrplan li {
+  position: relative;
+  line-height: 1.3;
+}
+/* Verbindungsstück zum nächsten Halt */
+.a-fahrplan li::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  background: #ddd3bf;
+}
+.a-fahrplan li.fertig::after {
+  background: var(--meer);
+}
+.a-fahrplan li:last-child::after {
+  width: 50%;
+}
+.a-fahrplan li:first-child:not(.anfang)::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: 0;
+  width: 50%;
+  height: 4px;
+  background: var(--meer);
+}
+.a-fahrplan li.ende::after {
+  display: none;
+}
+.a-fahrplan button {
+  position: relative;
+  z-index: 1;
+}
+.a-fahrplan li button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 6px 7px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+}
+.a-fahrplan li strong,
+.a-fahrplan li small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.a-fahrplan li strong {
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+.a-fahrplan li small {
+  font-size: 0.78rem;
+  color: var(--leise);
+}
+.a-fahrplan li.gesperrt:not(.gewaehlt) strong {
+  color: var(--leise);
+}
+.a-fahrplan li.gewaehlt button {
+  box-shadow: inset 0 0 0 2px var(--meer);
+}
+.a-fahrplan li:not(.gewaehlt) button:hover strong {
+  color: var(--meer);
+}
+.a-reihe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+}
+.a-halt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 28px;
+  align-items: center;
+  padding: 20px 24px;
+}
+.a-halt-text,
+.a-halt-aktion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.a-halt-aktion {
+  gap: 14px;
+}
+.a-heute {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 14px 14px;
+}
+
+.a-heute .e-neben {
+  flex-direction: column;
+  gap: 8px;
+}
+.a-heute .e-neben button {
+  flex: none;
+  height: 38px;
+}
+
+/* ---------- Variante B ---------- */
+.b-raster {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 270px;
+  grid-template-rows: 1fr auto;
+  gap: 16px;
+}
+.b-spalte {
+  padding: 16px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.b-spalte > h2 {
+  padding: 0 8px;
+}
+.b-spalte:first-child {
+  grid-row: 1;
+}
+.b-spalte:nth-child(3) {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+.b-zahlen {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 12px 4px;
+}
+.b-halt {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 24px 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.b-halt .e-titel {
+  font-size: 2.3rem;
+}
+.b-halt .haupt {
+  margin-top: 4px;
+}
+.b-fuss {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.b-linien {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+}
+.b-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 0 8px;
+}
+.b-kopf span {
+  display: flex;
+  gap: 6px;
+}
+.b-kopf .e-pfeil {
+  width: 32px;
+  height: 32px;
+}
+.b-strecke {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.b-strecke li {
+  position: relative;
+  flex: 1;
+}
+.b-strecke li::after {
+  content: '';
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  width: 4px;
+  height: 100%;
+  background: #ddd3bf;
+}
+.b-strecke li.fertig::after {
+  background: var(--meer);
+}
+.b-strecke li:last-child::after {
+  display: none;
+}
+.b-strecke button {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.b-strecke li.gewaehlt button {
+  box-shadow: inset 0 0 0 2px var(--meer);
+}
+.b-strecke button > span:last-child {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.b-strecke strong {
+  font-size: 0.92rem;
+}
+.b-strecke small {
+  font-size: 0.78rem;
+  color: var(--leise);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.b-strecke li.gesperrt:not(.gewaehlt) strong {
+  color: var(--leise);
+}
+
+/* ---------- Sonnen ---------- */
+.sonnen-seite {
+  min-height: 100dvh;
+  padding: 40px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  justify-content: center;
+  align-content: flex-start;
+  background: var(--sand);
+}
+.sonnen-seite section {
+  width: 358px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.sonnen-seite h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--meer);
+}
+.sonnen-seite p {
+  margin: -6px 0 0;
+  color: var(--leise);
+}
+.sonnen-seite .test-link {
+  border: 1.5px dashed #c9bfa9;
+  background: none;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  color: var(--leise);
+}
+.sonne-bild {
+  display: block;
+  width: 300px;
+  height: auto;
+  overflow: visible;
+}
+
+/* Ablauf: Landschaft steht → Himmel hellt auf → Sonne steigt hinter dem Horizont → Strahlen wachsen → Glanz */
+.so-himmel {
+  animation: so-hell 1.6s ease-out both;
+}
+.so-scheibe {
+  animation: so-steigen 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.1s both;
+}
+.so-hof {
+  transform-origin: 0 0;
+  animation: so-hof 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) 0.75s both;
+}
+.so-strahl {
+  transform-origin: 0 0;
+  animation: so-strahl 0.7s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+}
+.so-kranz {
+  transform-origin: 0 0;
+  animation: so-atmen 5s ease-in-out 2.4s infinite;
+}
+.so-glanz path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    so-glanz 0.8s ease-out both,
+    so-schaukeln 4s ease-in-out 2.4s infinite alternate;
+}
+.so-boot {
+  animation: so-boot 4s ease-in-out infinite alternate;
+}
+.so-wolke {
+  animation: so-wolke 1.8s ease-out both;
+}
+.so-fahrt {
+  animation: so-fahrt 2s cubic-bezier(0.2, 0.75, 0.3, 1) 0.2s both;
+}
+@keyframes so-fahrt {
+  from {
+    transform: translateX(-480px);
+  }
+}
+@keyframes so-hell {
+  from {
+    opacity: 0.25;
+  }
+}
+@keyframes so-steigen {
+  from {
+    transform: translateY(92px);
+  }
+}
+@keyframes so-hof {
+  from {
+    transform: scale(0.45);
+    opacity: 0;
+  }
+}
+@keyframes so-strahl {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes so-atmen {
+  50% {
+    transform: scale(1.035);
+  }
+}
+@keyframes so-glanz {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+@keyframes so-schaukeln {
+  to {
+    transform: translateX(3px) scaleX(0.92);
+  }
+}
+@keyframes so-boot {
+  from {
+    transform: translateY(-0.8px) rotate(-1deg);
+  }
+  to {
+    transform: translateY(0.8px) rotate(1deg);
+  }
+}
+@keyframes so-wolke {
+  from {
+    transform: translateX(var(--weg));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sonne-bild * {
+    animation: none !important;
+  }
+}

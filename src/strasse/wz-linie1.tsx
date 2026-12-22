@@ -3,17 +3,7 @@
 import { licht, mische, P, schatten, tief } from './farben'
 import { Block, Bogen, F, Laterne, Palme, Person, Schatten, Streifen } from './figuren'
 import { Schrift } from './gebaeude'
-import {
-  Container,
-  Dampf,
-  Gesims,
-  Hallendach,
-  nachRechts,
-  Nische,
-  RechteckNische,
-  Wasser,
-  Ziegel,
-} from './wz-teile'
+import { Container, Dampf, Gesims, Hallendach, nachRechts, Nische, RechteckNische, Ziegel } from './wz-teile'
 
 /** Dunkle Öffnung eines Marktstands mit Theke, Schüsseln und Lampe. */
 function Stand({ x, b, schuesseln }: { x: number; b: number; schuesseln: boolean }) {
@@ -101,7 +91,7 @@ function LaPazMarkt() {
   )
 }
 
-/** Mandurriao: Esplanade am Fluss mit Pergola, Laternen und Palmen; drüben die neuen Hochhäuser. */
+/** Mandurriao: Esplanade mit Pergola (der Fluss liegt vorn), Laternen und Palmen; drüben die neuen Hochhäuser. */
 function Esplanade() {
   const glas = mische(P.blau.licht, '#e2f5f0', 0.45)
   const turm = (x: number, b: number, h: number, f: string, k: number) => (
@@ -127,8 +117,17 @@ function Esplanade() {
       {turm(-52, 40, 128, mische(P.creme.grund, '#e2f5f0', 0.3), 2)}
       {turm(10, 60, 196, mische(P.petrol.licht, '#e2f5f0', 0.45), 4)}
       {turm(82, 44, 142, mische(P.ocker.licht, '#e2f5f0', 0.45), 2)}
-      {/* Fluss */}
-      <Wasser x={-140} y={-34} b={280} h={16} />
+      {/* Grünstreifen hinter der Promenade; der Fluss liegt vorn (Flussufer in vorne.tsx) */}
+      <rect x="-140" y="-34" width="280" height="17" fill={P.gruen.licht} />
+      {[-128, -98, -64, -22, 28, 62, 104, 126].map((px, i) => (
+        <circle
+          key={px}
+          cx={px}
+          cy={-32}
+          r={8 + (i % 3) * 2}
+          fill={i % 2 ? P.gruen.grund : P.gruen.schatten}
+        />
+      ))}
       {/* Promenade */}
       <rect x="-140" y="-18" width="280" height="18" fill="#e8dcc0" />
       <rect x="-140" y="-18" width="280" height="3" fill="#cfc1a2" />
@@ -176,78 +175,65 @@ function Esplanade() {
   )
 }
 
-/** Lapuz: Hafen mit Lagerhalle, Containerkran, gestapelten Containern und Frachter. */
+/** Lapuz: Hafengelände mit Lagerhallen, Lotsenturm und gestapelten Containern. Frachter und Kran liegen
+ *  vorn am Kai (vorne.tsx). */
 function Hafen() {
-  const kran = P.ocker.grund
+  const turm = P.creme.grund
+  const tor = (x: number, b: number, h: number) => (
+    <g key={x}>
+      <rect x={x - 2} y={-h - 2} width={b + 4} height={h + 2} fill={P.creme.schatten} />
+      <rect x={x} y={-h} width={b} height={h} fill={P.petrol.schatten} />
+      {Array.from({ length: Math.floor(h / 5) }, (_, i) => (
+        <path key={i} d={`M${x} ${-h + 4 + i * 5}h${b}`} stroke={P.petrol.grund} strokeWidth="1.2" />
+      ))}
+    </g>
+  )
   return (
     <g>
       <Schatten b={290} d={0.08} />
-      {/* Frachter am Kai, hinter der Halle */}
-      <path d="M-118 -58v-30h130l14 30z" fill={P.rot.grund} />
-      <rect x="-118" y="-92" width="144" height="6" fill="#f6f1e4" />
-      <Block x={-126} y={-138} b={46} h={46} t={6} f="#f6f1e4" />
-      {[0, 1, 2].map((r) =>
-        [0, 1, 2, 3].map((c) => (
-          <rect key={`${r}${c}`} x={-122 + c * 10.4} y={-132 + r * 13} width="6.6" height="6" fill={F.glas} />
-        )),
-      )}
-      <Block x={-114} y={-160} b={20} h={22} t={4} f={P.blau.grund} />
-      <rect x="-114" y="-152" width="20" height="4" fill="#f6f1e4" />
-      {[-64, -32].map((cx) => (
-        <g key={cx}>
-          <Container x={cx} y={-108} b={28} f={P.petrol.grund} />
-          <Container x={cx} y={-124} b={28} f={cx < -40 ? P.terra.grund : P.ocker.grund} />
-        </g>
+      {/* Lotsenturm mit verglaster Kanzel */}
+      <Block x={28} y={-150} b={34} h={150} t={8} f={turm} />
+      <rect x="28" y="-150" width="34" height="3" fill={schatten(turm)} />
+      {[0, 1, 2, 3].map((i) => (
+        <RechteckNische key={i} x={40} y={-132 + i * 28} b={10} h={14} wand={turm} />
       ))}
-      {/* Lagerhalle */}
-      <Hallendach x={-132} y={-60} b={156} h={18} f={P.blau.grund} />
-      <Block x={-132} y={-60} b={156} h={60} t={8} f={P.creme.grund} />
-      {[-120, -80, -40].map((dx) => (
-        <g key={dx}>
-          <rect x={dx} y="-40" width="30" height="40" fill={P.petrol.schatten} />
-          {Array.from({ length: 8 }, (_, i) => (
-            <path key={i} d={`M${dx} ${-36 + i * 4.6}h30`} stroke={P.petrol.grund} strokeWidth="1.2" />
-          ))}
-        </g>
+      <rect x="28" y="-112" width="34" height="5" fill={P.rot.grund} />
+      <rect x="20" y="-156" width="52" height="7" fill={P.blau.schatten} />
+      <Block x={22} y={-178} b={46} h={22} t={7} f={F.trim} />
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={24.4 + i * 11} y="-175" width="9" height="15" fill={F.glas} />
       ))}
+      <path d="M16 -178h60l-8 -8H24z" fill={P.blau.grund} />
+      <path d="M62 -178h14l-8 -8h-10z" fill={P.blau.licht} />
+      <path d="M46 -186v-24M40 -204h12M42 -198h8" stroke={F.trim} strokeWidth="1.8" />
+      <circle cx="46" cy="-211" r="2.6" fill={P.rot.licht} />
+      {/* zwei Lagerhallen */}
+      <Hallendach x={-146} y={-74} b={92} h={24} f={P.petrol.grund} />
+      <Block x={-146} y={-74} b={92} h={74} t={0} f={P.ocker.licht} />
+      <Hallendach x={-54} y={-84} b={92} h={26} f={P.blau.grund} />
+      <Block x={-54} y={-84} b={92} h={84} t={8} f={P.creme.grund} />
+      <circle cx="-100" cy="-82" r="6" fill={F.glas} stroke={P.creme.schatten} strokeWidth="1.8" />
+      {tor(-136, 30, 44)}
+      {tor(-96, 30, 44)}
+      {tor(-44, 32, 48)}
+      {tor(-4, 32, 48)}
       {/* Anker als Schild */}
-      <circle cx="-4" cy="-48" r="9" fill={F.blau} />
+      <circle cx="-8" cy="-70" r="12" fill={P.blau.grund} />
       <path
-        d="M-4 -53.5v10M-8 -51h8M-9.4 -46.6q1.4 4 5.4 4t5.4-4"
+        d="M-8 -77v13M-13 -74h10M-15 -68q1.6 5 7 5t7-5"
         stroke="#f6f1e4"
-        strokeWidth="1.6"
+        strokeWidth="2"
         fill="none"
         strokeLinecap="round"
       />
-      <circle cx="-4" cy="-55" r="1.6" fill="none" stroke="#f6f1e4" strokeWidth="1.2" />
-      {/* Container am Kai */}
-      <Container x={34} y={-16} b={40} f={P.rot.grund} />
-      <Container x={34} y={-32} b={40} f={P.blau.grund} />
+      {/* Containerstapel */}
       <Container x={76} y={-16} b={40} f={P.gruen.grund} />
-      <Container x={76} y={-32} b={40} f={P.terra.grund} />
-      <Container x={76} y={-48} b={40} f={P.petrol.grund} />
-      <Container x={118} y={-16} b={26} f={P.ocker.grund} />
-      {/* Portalkran */}
-      <g>
-        {[28, 120].map((px) => (
-          <g key={px}>
-            <rect x={px} y="-176" width="7" height="176" fill={kran} />
-            <rect x={px + 4.6} y="-176" width="2.4" height="176" fill={licht(kran)} />
-          </g>
-        ))}
-        <path d="M35 -60L120 -150M35 -150L120 -60" stroke={schatten(kran)} strokeWidth="2.4" />
-        <rect x="-40" y="-184" width="190" height="10" fill={kran} />
-        <rect x="-40" y="-184" width="190" height="3" fill={licht(kran)} />
-        <path d="M128 -184l-46 -28h-8v28" fill={schatten(kran)} />
-        <path d="M78 -212v-6" stroke={F.trim} strokeWidth="2" />
-        <rect x="52" y="-174" width="18" height="14" fill="#f6f1e4" />
-        <rect x="55" y="-171" width="12" height="6" fill={F.glas} />
-        <path d="M-10 -174v58" stroke={F.trim} strokeWidth="1.2" />
-        <rect x="-16" y="-116" width="12" height="5" fill={F.trim} />
-        <Container x={-22} y={-110} b={24} f={P.blau.licht} />
-      </g>
-      <Person x={-24} f={F.gelb} hose={F.blauS} />
-      <Person x={16} f={P.ocker.licht} hose={F.trim} />
+      <Container x={76} y={-32.6} b={40} f={P.terra.grund} />
+      <Container x={76} y={-49.2} b={40} f={P.petrol.grund} />
+      <Container x={118} y={-16} b={30} f={P.ocker.grund} />
+      <Container x={118} y={-32.6} b={30} f={P.rot.grund} />
+      <Person x={-62} f={F.gelb} hose={F.blauS} />
+      <Person x={44} f={P.ocker.licht} hose={F.trim} />
     </g>
   )
 }

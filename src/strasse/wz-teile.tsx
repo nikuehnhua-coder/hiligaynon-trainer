@@ -263,24 +263,6 @@ export function Fassade({
   )
 }
 
-/** Wasserstreifen mit Wellenlinien (Fluss, Hafenbecken, Bucht). */
-export const Wasser = ({ x, y, b, h }: { x: number; y: number; b: number; h: number }) => (
-  <g>
-    <rect x={x} y={y} width={b} height={h} fill="#5fb0b0" />
-    <rect x={x} y={y} width={b} height={h * 0.3} fill="#86c8c3" />
-    {Array.from({ length: Math.floor(b / 26) }, (_, i) => (
-      <path
-        key={i}
-        d={`M${x + 8 + i * 26} ${y + h * 0.55 + (i % 2) * 3}q4 -2.4 8 0`}
-        stroke="#e4f5f0"
-        strokeWidth="1.3"
-        fill="none"
-        strokeLinecap="round"
-      />
-    ))}
-  </g>
-)
-
 /** Frachtcontainer in Seitenansicht. */
 export const Container = ({ x, y, b = 40, f }: { x: number; y: number; b?: number; f: string }) => (
   <g>

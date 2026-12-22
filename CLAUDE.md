@@ -79,6 +79,9 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von
   „matt“).
 
+- **Entwürfe** `strasse-prototyp/entwuerfe/` (Beispielstand, keine Datenbank): `?layout=a|b` Desktop-Startseite,
+  `?sonne` Sonne am Lektionsende.
+
 ## Straßen-Ansicht: Entscheidungen
 - Layout Variante A: Szene oben als Bühne, Lektionsinfo darunter. Gerader Übergang zum Infobereich, keine Welle.
 - Ebenen mit Parallax: Himmel → Berge → Hinterland → blasse zweite Häuserreihe → vordere Häuserzeile mit
@@ -88,10 +91,17 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Kirche/Mall; Menschen, Tricycles, Bäume, Masten, Schilder passend). Das **Wahrzeichen ist klar das größte
   und wichtigste Gebäude** der Szene.
 - **Küste nur an echten Küstenorten** (Strand, Meer, Bangka). Sonst unten Straßenrand: Rinne, Bürgersteig,
-  Bordstein, Gras, Zaun/Mäuerchen, Verkehrsschilder. **Hafenorte** (`"ufer": "kai"`: City Proper, Lapuz,
-  Bacolod, San Carlos, General Santos) haben statt Strand einen Kai mit Pollern und festgemachten Booten.
+  Bordstein, Gras, Zaun/Mäuerchen, Verkehrsschilder. Feld `ufer` in `orte.json`: `"kai"` (Hafen: City Proper,
+  Lapuz, Bacolod, Cadiz, San Carlos, General Santos), `"fluss"` (Mandurriao, Bago, Dao), sonst Strand.
   Zone, Küste und fester Zufallswert pro Ort stehen in `src/strasse/orte.json` (nach echter Geografie;
   unsichere Fälle haben ein Feld `unsicher`; er hat die Küsten-Entscheidungen bestätigt).
+- **Wasser und Boote nur unten im Vordergrund, nie hinter den Gebäuden.** Bei Meeres-Motiven steht der
+  Landteil in der Häuserzeile (`wz-linie*.tsx`), der Wasserteil vorn (`vorne.tsx`: Frachter, Fähre, Roca
+  Encantada, Sandbank, Mangrovensteg …; `tiefe` senkt dort die Kamera). Ausnahme: Wasserfall in Sigma, Brunnen.
+- **Boote** (`boote.tsx`): am Kai 1–2 Kutter; Bangka (schmaler Rumpf, Ausleger auf beiden Seiten, bunt) nur in
+  Vorort/Provinz, **nie in der Großstadt**.
+- **Straßenabnutzung dezent** (nah an der Asphaltfarbe, weiche Kanten) und durchgehend bis über die Ränder;
+  Risse an Gebäuden bleiben deutlich.
 - Zonen: **Stadt** dicht, mehrstöckig; **Vorort** 1–2 Stockwerke, Gärten, Lücken; **Provinz** viele Lücken,
   Nipa-/Bahay-Kubo-Hütten, Bambus, Reisfelder, Carabao, kleine Kapelle, vereinzelt Sari-Sari-Stores.
 - Bebauung aus einem Baukasten (`gebaeude.tsx`, `strassenzug.ts`): pro Halt aus Zone + Küste + Wahrzeichen +

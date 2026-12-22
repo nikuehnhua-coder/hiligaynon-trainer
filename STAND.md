@@ -7,6 +7,18 @@ Er wollte sie „richtig in der App und anwendungsbereit“. Eingebaut in `src/S
 mit echtem Fortschritt, Lektionen, Grammatik-Halten, Einstufungstest, Wiederholen und Fahrt nach jeder
 geschafften Lektion. Noch auf seinem iPhone prüfen lassen (Flüssigkeit, Offline).
 
+### Runde 9 (2026-12-22): Feinschliff Design – **wartet auf seine Wahl**
+- **Offen, seine Entscheidung:** Desktop-Startseite Variante A (Strecke waagrecht) oder B (drei Spalten);
+  Sonne am Lektionsende 1 (Meer) oder 2 (Hügel). Entwürfe: `strasse-prototyp/entwuerfe/`. Danach in
+  `Strassenpfad.tsx`/`strasse.css` bzw. `Sonne.tsx`/`Lektion.tsx` einbauen (iPhone-Startseite unverändert),
+  Screenshots 1280/1600/1920. In beiden Layouts bekommt die Szene genau die Resthöhe, nichts liegt hinter
+  der Tab-Leiste.
+- Fertig (nicht live): Straßenabnutzung durchgehend und dezenter; neue Kutter, Frachter, Fähre, Bangka;
+  Wasser und Boote nur noch vorn; Landteile neu bei Lapuz, Mandurriao, Guimbal, Buenavista (Aussichtspavillon,
+  frei gestaltet), Cadiz, Sagay, Bago, Himamaylan, Sipalay, San Carlos, Escalante, Pilar, Dao; Liniennamen
+  am Jeepney nicht mehr abgeschnitten.
+- Bilder: `strasse-vergleich/runde9/`.
+
 ### Runde 8 (2026-12-22): Abnutzung überall, Kai an Hafenorten
 - Er findet die Küsten-Entscheidungen richtig. Hafenorte haben statt Strand einen Kai (Betonkante, Poller,
   Reifenfender, Leiter, Fischkisten, festgemachte Bangkas, ruhiges Hafenwasser): City Proper, Lapuz, Bacolod,
@@ -14,7 +26,7 @@ geschafften Lektion. Noch auf seinem iPhone prüfen lassen (Flüssigkeit, Offlin
 - Abnutzung an allen Halten (`PATINA_STANDARD = 1`). Patina nur an Wahrzeichen, die Bauwerke sind
   (`patina: true` oder eigener Bereich im Register); Natur, Boote, Märkte bleiben unverändert. Menschen sind
   in der Patina-Maske ausgespart. Silay: Patina nur am Steingeschoss.
-- Bilder: `strasse-vergleich/runde8/`. Runden 6–8 noch nicht live.
+- Bilder: `strasse-vergleich/runde8/`. Runden 6–8 sind live.
 
 ### Runde 7 (2026-12-22): Feinschliff
 - Vertiefter Stil (Nischen mit Schattenseite, Pilaster und Gesimse mit Licht-/Schattenkante, Stein-/Ziegellagen)

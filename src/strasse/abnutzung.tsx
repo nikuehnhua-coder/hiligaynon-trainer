@@ -152,9 +152,20 @@ function rissBaum(
 }
 
 /** Zeichnet Risse: dunkle Fuge mit feiner heller Kante unten links (Licht kommt von oben rechts). */
-function RissLinien({ pfade, f, breite = 1.2 }: { pfade: string[]; f: string; breite?: number }) {
-  const dunkel = mische(tief(f), P.holz.schatten, 0.45)
-  const hell = mische(licht(f), P.creme.licht, 0.5)
+function RissLinien({
+  pfade,
+  f,
+  breite = 1.2,
+  dezent = false,
+}: {
+  pfade: string[]
+  f: string
+  breite?: number
+  /** Straße und Gehweg: Ton nah am Belag, kaum helle Kante (an Hauswänden bleiben Risse kräftig) */
+  dezent?: boolean
+}) {
+  const dunkel = dezent ? mische(f, tief(f), 0.62) : mische(tief(f), P.holz.schatten, 0.45)
+  const hell = dezent ? mische(f, licht(f), 0.55) : mische(licht(f), P.creme.licht, 0.5)
   return (
     <g fill="none" strokeLinecap="round" strokeLinejoin="round">
       {pfade.map((d, i) => (
@@ -565,9 +576,10 @@ export function StrassenSpuren({
   const teile: ReactNode[] = []
   const tiefe = mauer - fahrbahn
   const mitte = (fahrbahn + mauer) / 2
-  const dunkel = schatten(asphalt)
-  const fuge = tief(dunkel)
-  const hell = licht(asphalt)
+  // Alles nah am Asphaltton, damit die Spuren zur Straße gehören und nicht aufgelegt wirken
+  const dunkel = mische(asphalt, schatten(asphalt), 0.42)
+  const fuge = mische(asphalt, schatten(asphalt), 0.95)
+  const hell = mische(asphalt, licht(asphalt), 0.6)
   // abgefahrene Mittelmarkierung: Teile der Striche mit Fahrbahnfarbe überdeckt
   for (let x = Math.floor(von / 30) * 30; x < bis; x += 30) {
     if (x < von) continue
@@ -616,29 +628,33 @@ export function StrassenSpuren({
       const d = `M${dx} ${y}l${b * 0.55} -1l${b * 0.45} 0.8l1.2 ${h}l${-b * 0.5} 0.6l${-b * 0.5 - 1.2} -0.4z`
       teile.push(
         <g key={`f${x}`}>
-          <path d={d} fill={dunkel} />
-          <path d={d} fill="none" stroke={fuge} strokeWidth="0.8" />
+          {/* breiter, blasser Saum statt harter Kontur: der Belag läuft weich in die Straße aus */}
           <path
-            d={`M${dx + 1} ${y - 0.4}l${b * 0.55 - 1} -1l${b * 0.45} 0.8`}
-            stroke={hell}
-            strokeWidth="0.7"
-            fill="none"
+            d={d}
+            fill={dunkel}
+            stroke={mische(asphalt, dunkel, 0.5)}
+            strokeWidth="2.2"
+            strokeLinejoin="round"
           />
+          <path d={d} fill={dunkel} />
         </g>,
       )
     } else if (art === 'riss') {
       const pfade = rissBaum(dx, y, 20 + zufall(x) * 16, zufall(x + 4) < 0.5 ? -8 : 8, saat + x, [], grenzen)
-      teile.push(<RissLinien key={`r${x}`} pfade={pfade} f={asphalt} breite={1.2} />)
+      teile.push(<RissLinien key={`r${x}`} pfade={pfade} f={asphalt} breite={0.75} dezent />)
     } else if (art === 'loch') {
       const rx = 5 + zufall(x + 6) * 3
       teile.push(
         <g key={`l${x}`}>
           <path d={fleckPfad(dx, y, rx, x, 0.32)} fill={fuge} />
-          <path d={fleckPfad(dx + 0.6, y + 0.5, rx * 0.72, x + 3, 0.26)} fill={tief(fuge)} />
+          <path
+            d={fleckPfad(dx + 0.6, y + 0.5, rx * 0.7, x + 3, 0.26)}
+            fill={mische(fuge, schatten(fuge), 0.55)}
+          />
           <path
             d={`M${dx - rx * 0.6} ${y + rx * 0.34}q${rx * 0.6} 1.4 ${rx * 1.2} 0`}
             stroke={hell}
-            strokeWidth="0.7"
+            strokeWidth="0.6"
             fill="none"
           />
         </g>,
@@ -647,11 +663,11 @@ export function StrassenSpuren({
       teile.push(
         <g key={`p${x}`}>
           <path d={fleckPfad(dx, y, 9, x, 0.26)} fill={dunkel} transform="translate(-0.6 0.6)" />
-          <path d={fleckPfad(dx, y, 8, x, 0.24)} fill={mische(himmel, asphalt, 0.4)} />
+          <path d={fleckPfad(dx, y, 8, x, 0.24)} fill={mische(himmel, asphalt, 0.62)} />
           <path
             d={`M${dx - 4} ${y - 0.4}h4.6`}
-            stroke={licht(himmel)}
-            strokeWidth="0.8"
+            stroke={mische(himmel, asphalt, 0.25)}
+            strokeWidth="0.7"
             strokeLinecap="round"
           />
         </g>,
@@ -707,7 +723,8 @@ export function StrassenSpuren({
             pfl,
           )}
           f={pflaster}
-          breite={1.1}
+          breite={0.8}
+          dezent
         />,
       )
   }
@@ -723,13 +740,14 @@ export function StrassenSpuren({
       const b = 4 + zufall(x + 2) * 5
       teile.push(
         <g key={`b${x}`}>
-          <path d={`M${bx} ${mauer}l${b * 0.3} ${2.6}l${b * 0.5} 0.6l${b * 0.2} -3.2z`} fill="#a89878" />
+          <path d={`M${bx} ${mauer}l${b * 0.3} ${2.6}l${b * 0.5} 0.6l${b * 0.2} -3.2z`} fill="#c3b494" />
           <path d={`M${bx + b * 0.3} ${mauer + 2.6}l${b * 0.5} 0.6`} stroke="#ece3cf" strokeWidth="0.6" />
           {r < 0.3 * staerke && (
             <RissLinien
               pfade={[`M${bx + b + 3} ${mauer + 0.5}l-1 3l1.2 2.4l-0.6 3`]}
               f="#ddd0b3"
-              breite={1}
+              breite={0.75}
+              dezent
             />
           )}
         </g>,

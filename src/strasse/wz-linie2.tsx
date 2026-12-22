@@ -1,19 +1,7 @@
 // Wahrzeichen der Linie 2 (Panay & Guimaras). Motive wie im alten Lernpfad (src/Landschaft.tsx).
 // Kirchen frei nach der Form der echten Vorbilder, nicht exakt.
 import { licht, mische, P, schatten, tief, ton } from './farben'
-import {
-  Bangka,
-  Block,
-  Bogen,
-  Carabao,
-  F,
-  Kreuz,
-  Mangobaum,
-  Palme,
-  Person,
-  Schatten,
-  Streifen,
-} from './figuren'
+import { Block, Bogen, Carabao, F, Kreuz, Mangobaum, Palme, Person, Schatten, Streifen } from './figuren'
 import { Reisfeld } from './gebaeude'
 import {
   Fassade,
@@ -24,7 +12,6 @@ import {
   Pilaster,
   Rosette,
   SpitzNische,
-  Wasser,
   Ziegel,
 } from './wz-teile'
 
@@ -541,7 +528,7 @@ function Tigbauan() {
   )
 }
 
-/** Guimbal: Sandsteinkirche mit Wachturm; am Rand eine Bangka und eine Palme. */
+/** Guimbal: Sandsteinkirche mit Wachturm, daneben der Dorfplatz mit Palmen. */
 function Guimbal() {
   const f = mische(P.ocker.licht, P.ocker.grund, 0.4)
   return (
@@ -552,11 +539,14 @@ function Guimbal() {
         <Fassade b={116} h={94} f={f} giebel="stufen" />
       </g>
       <Glockenturm x={-52} b={38} geschosse={[70, 44, 36]} f={f} helm="zinnen" />
-      <g transform="translate(140 -2)">
-        <Bangka b={76} />
+      {/* Dorfplatz mit Mauer und Palmen; die Bangkas liegen vorn am Strand */}
+      <Block x={112} y={-16} b={86} h={16} t={4} f={mische(f, P.creme.grund, 0.3)} />
+      <rect x="110" y="-18" width="92" height="3" fill={licht(f)} />
+      <g transform="translate(134 -14)">
+        <Palme h={84} neig={-7} />
       </g>
-      <g transform="translate(192 -2)">
-        <Palme h={104} neig={10} />
+      <g transform="translate(184 -14)">
+        <Palme h={104} neig={9} />
       </g>
       <Person x={108} f={F.gelb} hose={F.trim} />
     </g>
@@ -736,43 +726,73 @@ function Jordan() {
   )
 }
 
-/** Buenavista: Roca Encantada, ein Sommerhaus auf einem Felsen im Meer. */
-function RocaEncantada() {
-  const fels = '#a68f73'
+/** Buenavista: Landteil zur Roca Encantada: grüner Uferhügel mit Aussichtspavillon, Treppe und Mangobäumen.
+ *  Der Fels mit dem Sommerhaus liegt vorn im Meer (vorne.tsx). Frei gestaltet. */
+function Aussichtspavillon() {
+  const stein = mische(P.creme.schatten, P.ocker.grund, 0.15)
+  const holz = P.holz.grund
   return (
     <g>
-      <Wasser x={-60} y={-26} b={250} h={26} />
-      <path d="M-20 -6c4-40 10-70 34-86c20-12 70-14 92 2c22 18 24 56 28 84z" fill={fels} />
-      <path d="M66 -96c20 6 30 30 38 90h-24c-2-40-6-70-14-90z" fill={licht(fels)} />
-      <path d="M-20 -6c4-40 10-70 34-86l6 4c-14 20-20 50-22 82z" fill={schatten(fels)} />
-      {/* Grün auf dem Felsen */}
-      {[0, 24, 96, 118].map((px, i) => (
-        <circle key={px} cx={px} cy={-80 - (i % 2) * 6} r={9 + (i % 2) * 3} fill={P.gruen.grund} />
+      <path d="M-70 0C-54 -26 -30 -44 4 -48H116C150 -44 178 -26 200 0z" fill={P.gruen.grund} />
+      <path d="M116 -48C150 -44 178 -26 200 0H150C146 -22 134 -38 116 -48z" fill={P.gruen.licht} />
+      <g transform="translate(-26 -26)">
+        <Mangobaum h={92} />
+      </g>
+      <g transform="translate(166 -24)">
+        <Palme h={104} neig={9} />
+      </g>
+      {/* Terrasse aus Stein */}
+      <Block x={6} y={-62} b={108} h={62} t={7} f={stein} />
+      <Ziegel x={6} y={-62} b={108} h={62} f={stein} saat={5} art="stein" dichte={0.9} />
+      <rect x="2" y="-65" width="118" height="4" fill={licht(stein)} />
+      {/* Freitreppe */}
+      {Array.from({ length: 9 }, (_, i) => (
+        <g key={i}>
+          <rect x={40 - i * 1.6} y={-62 + i * 6.9} width={40 + i * 3.2} height="7" fill={licht(stein)} />
+          <rect x={40 - i * 1.6} y={-57 + i * 6.9} width={40 + i * 3.2} height="2" fill={schatten(stein)} />
+        </g>
       ))}
-      {/* Haus oben */}
-      <g transform="translate(60 -96)">
-        <Block x={-34} y={-38} b={68} h={38} t={6} f="#f6f1e4" />
-        <rect x="-38" y="-20" width="76" height="3" fill={F.trim} />
-        {[-26, -8, 10].map((px) => (
-          <rect key={px} x={px} y="-34" width="12" height="12" fill={F.glas} />
-        ))}
-        <path d="M-40 -38L0 -62L40 -38z" fill={F.dach} />
-        <path d="M0 -62L40 -38h-10z" fill={licht(F.dach)} />
+      {/* Pavillon mit zweistufigem Dach */}
+      {[12, 40, 76, 104].map((x) => (
+        <g key={x}>
+          <rect x={x - 3} y="-112" width="6" height="48" fill={holz} />
+          <rect x={x + 1} y="-112" width="2" height="48" fill={licht(holz)} />
+          <path d={`M${x} -100l9 -10M${x} -100l-9 -10`} stroke={holz} strokeWidth="2" />
+        </g>
+      ))}
+      {[
+        [12, 40],
+        [76, 104],
+      ].map(([a, b]) => (
+        <g key={a}>
+          <path d={`M${a} -78H${b}M${a} -68H${b}`} stroke="#f6f1e4" strokeWidth="2" />
+          <path
+            d={Array.from({ length: 5 }, (_, i) => `M${a + 4 + i * 5.2} -78v10`).join('')}
+            stroke="#f6f1e4"
+            strokeWidth="1.4"
+          />
+        </g>
+      ))}
+      <path d="M-6 -110L22 -138H96L124 -110z" fill={P.rot.grund} />
+      <path d="M96 -138L124 -110H106L84 -138z" fill={P.rot.licht} />
+      <rect x="-6" y="-112" width="130" height="4" fill={P.rot.schatten} />
+      <rect x="30" y="-150" width="58" height="12" fill="#f6f1e4" />
+      {[36, 48, 60, 72].map((x) => (
+        <rect key={x} x={x} y="-148" width="8" height="8" fill={F.glas} />
+      ))}
+      <path d="M20 -150L46 -172H72L98 -150z" fill={P.rot.grund} />
+      <path d="M72 -172L98 -150H84L62 -172z" fill={P.rot.licht} />
+      <rect x="20" y="-152" width="78" height="3" fill={P.rot.schatten} />
+      <path d="M59 -172v-12" stroke={F.trim} strokeWidth="1.8" />
+      <path d="M59 -184l13 4l-13 4z" fill={P.ocker.grund} />
+      {/* Fernrohr und Gäste */}
+      <g transform="translate(52 -64)">
+        <Person f={F.gelb} hose={F.trim} />
       </g>
-      {/* Treppe am Fels */}
-      <path
-        d="M100 -8l-6-12 8-10-4-14 8-12"
-        stroke="#f6f1e4"
-        strokeWidth="2.6"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <g transform="translate(-40 -20)">
-        <Palme h={70} neig={-8} />
+      <g transform="translate(68 -64)">
+        <Person f={F.blau} hose={F.trim} />
       </g>
-      <g transform="translate(160 -14)">
-        <Bangka b={50} />
-      </g>
+      <Person x={18} f={F.rose} hose={F.blauS} />
     </g>
   )
 }
@@ -845,7 +865,7 @@ export const WAHRZEICHEN_LINIE2 = {
     patina: true as const,
   },
   Jordan: { name: 'Guimaras-Mangos', links: -80, rechts: 186, bild: <Jordan /> },
-  Buenavista: { name: 'Roca Encantada', links: -64, rechts: 192, bild: <RocaEncantada /> },
+  Buenavista: { name: 'Roca Encantada', links: -64, rechts: 192, bild: <Aussichtspavillon /> },
   'Nueva Valencia': {
     name: 'Guisi-Leuchtturm',
     links: -44,

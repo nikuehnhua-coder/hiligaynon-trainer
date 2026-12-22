@@ -11,6 +11,7 @@ import Woerterbuch from './Woerterbuch'
 import { AnmeldeDialog } from './Abgleich'
 import type { Lektion as LektionT } from './lernpfad'
 import { tx, useSpracheGeladen } from './sprache'
+import { randfarbe } from './geraet'
 
 type Tab = 'pfad' | 'woerterbuch' | 'profil'
 type Vollbild =
@@ -29,6 +30,9 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [tab, vollbild])
+
+  // Fläche hinter der Statusleiste: Himmel auf der Startseite, sonst die Farbe der jeweiligen Seite
+  useEffect(() => randfarbe(vollbild ? 'sand' : tab === 'pfad' ? 'himmel' : 'meer'), [tab, vollbild])
 
   if (!sprache) return null // erst zeichnen, wenn die App-Sprache feststeht
 

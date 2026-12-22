@@ -236,7 +236,7 @@
 .test-knoepfe {
   max-width: 540px;
   margin: 0 auto;
-  padding: 0 20px calc(env(safe-area-inset-bottom) + 96px);
+  padding: 0 20px calc(var(--sicher-unten) + 96px);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -383,14 +383,8 @@
   stroke: #000 !important;
 }
 
-/* Wo die Szene zu sehen ist, federt die Seite nicht über den Rand hinaus (Safari ab 16) */
-html:has(.szene),
-html:has(.szene) body {
-  overscroll-behavior: none;
-}
-
-/* Der seitliche Überstand der Szene darf keine waagrechte Bildlaufleiste erzeugen */
-html:has(.szene) body {
+/* Der seitliche Überstand der Szene darf die Seite nicht verbreitern (sonst lässt sie sich verschieben) */
+.buehne {
   overflow-x: clip;
 }
 
@@ -403,14 +397,16 @@ html:has(.szene) body {
 
 /* Bühne über die volle Breite, bis unter die Statusleiste des iPhones */
 .strassen-pfad .buehne {
-  margin: calc(-1 * (env(safe-area-inset-top) + 16px)) calc(50% - 50vw) 0;
-  height: calc(env(safe-area-inset-top) + clamp(330px, 50dvh, 600px));
+  margin: calc(-1 * (var(--sicher-oben) + 16px)) calc(50% - 50vw) 0;
+  /* halbe Höhe einschließlich Statusleiste, damit „Lektion starten“ ohne Scrollen zu sehen ist */
+  height: clamp(calc(var(--sicher-oben) + 300px), 50dvh, 600px);
 }
 
 .strassen-pfad .halt-info {
   display: flex;
   align-items: stretch;
   max-width: none;
+  margin: 0; /* sonst schrumpft der Bereich auf die Breite seines Texts */
   padding: 0 2px;
 }
 
@@ -453,12 +449,18 @@ html:has(.szene) body {
 }
 
 .linien-wahl {
+  position: relative;
   display: flex;
   gap: 8px;
   overflow-x: auto;
   margin: -4px calc(50% - 50vw) 0;
   padding: 2px max(16px, calc(50vw - 254px)) 4px;
   scrollbar-width: none;
+  /* eigener Wischbereich: bewegt nur sich selbst, der weiche Rand zeigt, dass es weitergeht */
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px calc(100% - 36px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16px calc(100% - 36px), transparent);
 }
 
 .linien-wahl::-webkit-scrollbar {
@@ -551,6 +553,8 @@ html:has(.szene) body {
   .linien-wahl {
     margin: -6px 0 0;
     padding: 2px 0 4px;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .pfad-raster {

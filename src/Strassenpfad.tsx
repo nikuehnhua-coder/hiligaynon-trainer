@@ -134,6 +134,16 @@ export default function Strassenpfad({
 
   const stufen = useMemo(() => [...new Set(pfad.map((e) => e.stufe))], [])
 
+  // Gewählte Linie im Wischbereich ganz zeigen (nur der Bereich bewegt sich, nicht die Seite)
+  const linienRef = useRef<HTMLElement>(null)
+  const gezeigteStufe = daten ? (linieWahl ?? pfad.find((e) => e.id === aktuellId)?.stufe ?? 0) : null
+  useEffect(() => {
+    const leiste = linienRef.current
+    const chip = leiste?.querySelector<HTMLElement>('.linien-chip.aktiv')
+    if (!leiste || !chip) return
+    leiste.scrollTo({ left: chip.offsetLeft - (leiste.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
+  }, [gezeigteStufe])
+
   if (!daten) return null
   const { gelernt, faellig, stand, grammatik } = daten
 
@@ -220,7 +230,7 @@ export default function Strassenpfad({
         )}
       </div>
 
-      <nav className="linien-wahl" aria-label={tx('Linien', 'Routes')}>
+      <nav className="linien-wahl" ref={linienRef} aria-label={tx('Linien', 'Routes')}>
         {stufen.map((s) => {
           const h = halteDerLinie(s)
           const fertigAnteil = h.filter(erledigt).length

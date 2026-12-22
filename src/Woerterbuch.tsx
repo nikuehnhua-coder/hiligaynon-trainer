@@ -18,6 +18,9 @@ const einfach = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowe
 // Für die Sortierung: führende Klammern wie „(sich) leihen“ oder „(Groß-)Stadt“ ignorieren
 const sortierText = (de: string) => einfach(de.replace(/^\([^)]*\)\s*/, ''))
 
+// Im Hiligaynon oft austauschbar geschrieben: e/i und o/u; Akzente, Bindestriche und Leerzeichen zählen nicht
+const lautgleich = (s: string) => einfach(s).replace(/[^a-z0-9]/g, '').replace(/i/g, 'e').replace(/u/g, 'o')
+
 const BESTER = '='
 
 export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
@@ -37,7 +40,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
 
   const gruppen = useMemo(() => {
     const q = einfach(suche.trim())
-    const treffer = q
+    const wortwoertlich = q
       ? sortiert.filter(
           (w) =>
             [w.hil, bedeutung(w, false, sprache)].some((t) => einfach(t).includes(q)) ||
@@ -48,6 +51,9 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
                 .some((t) => t.startsWith(q))),
         )
       : sortiert
+    // Nichts gefunden: andere Schreibweise versuchen („tobig“ findet „tubig“)
+    const klang = lautgleich(q)
+    const treffer = !wortwoertlich.length && klang.length > 2 ? sortiert.filter((w) => lautgleich(w.hil).includes(klang)) : wortwoertlich
     const map = new Map<string, Wort[]>()
     // Genaue Treffer (das Wort selbst oder eine seiner Bedeutungen) stehen ganz oben
     const genau = (w: Wort) =>
@@ -124,7 +130,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
             {woerter.map((w) => (
               <li key={w.id} className={offen === w.id ? 'wb-eintrag offen' : 'wb-eintrag'}>
                 <div className="wb-reihe">
-                  <button className="wb-zeile" onClick={() => setOffen(offen === w.id ? null : w.id)}>
+                  <button className="wb-zeile" aria-expanded={offen === w.id} onClick={() => setOffen(offen === w.id ? null : w.id)}>
                     <span className="wb-de">{bedeutung(w, false, sprache)}</span>
                     <span className="wb-hil">{w.hil}</span>
                   </button>

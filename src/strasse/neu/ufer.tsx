@@ -203,7 +203,7 @@ function Land({ v, von, bis, unten }: { v: Verlauf; von: number; bis: number; un
           <clipPath id={id}><path d={linie(wasser ? -1.8 : 0)} /></clipPath>
           <g clipPath={`url(#${id})`}>
             <Fl d={re(von, O0, bis - von, u - O0 + 4)} f={GRAS.grund} />
-            <Fl d={st(80, 0).map(({ x0, i }) => `M${x0} ${z(12 + zufall(i) * 6)}q40 -7 80 0v5q-40 -7 -80 0zM${x0 - 30} ${z(34 + zufall(i + 3) * 6)}q40 -8 84 0v6q-40 -7 -84 0z`).join('')} f={GRAS.licht} />
+            <Fl d={st(80, 0).map(({ x0, i }) => { const [b, c] = [62 + zufall(i + 7) * 50, 58 + zufall(i + 11) * 56]; return `M${z(x0 + zufall(i + 5) * 26)} ${z(14 + zufall(i) * 9)}q${z(b / 2)} -9 ${z(b)} 0q${z(-b / 2)} 2 ${z(-b)} 0zM${z(x0 - 30 + zufall(i + 9) * 30)} ${z(36 + zufall(i + 3) * 10)}q${z(c / 2)} -10 ${z(c)} 0q${z(-c / 2)} 3 ${z(-c)} 0z` }).join('')} f={GRAS.licht} />
             <Fl d={st(90, 0).map(({ x0 }) => `M${x0} 56q22 -7 45 -2t45 2V${u + 4}h-90z`).join('')} f={GRAS.schatten} />
             <Fl d={st(40, 0).map(({ x0, i }) => graeser(x0, x0 + 40, 10, 6, i, 0.16) + graeser(x0, x0 + 40, 26, 7, i + 5, 0.18) + graeser(x0, x0 + 40, 44, 8, i + 9, 0.2)).join('')} f={GRAS.schatten} />
             <Fl d={st(40, 0).map(({ x0, i }) => graeser(x0, x0 + 40, 18, 6, i + 13, 0.14) + graeser(x0, x0 + 40, 36, 7, i + 15, 0.14)).join('')} f={GRAS.kante} />

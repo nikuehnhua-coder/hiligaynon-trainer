@@ -3606,6 +3606,10 @@ textarea {
 .halt.schule .halt-kreis {
   border-radius: 22px;
 }
+.gruppe:not(.innen) > .hinweis {
+  margin: 0;
+  padding: 12px 16px 14px;
+}
 .g-heft-zeile {
   width: 100%;
   text-align: left;

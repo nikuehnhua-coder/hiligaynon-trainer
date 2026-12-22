@@ -82,7 +82,7 @@ export const STUECKE = {
   holzC: { art: 'haus', b: 74, bild: (_, s) => <Holzhaus saat={s + 2} b={68} f={ROSA} dach={stufen(ton(P.petrol.grund, 0.04, 0.6))} /> },
   holzD: { art: 'haus', b: 82, bild: (_, s) => <Holzhaus saat={s + 5} f={ton(P.gruen.licht, 0.03, 0.7)} hoch /> },
   rohbau: { art: 'haus', b: 74, bild: (_, s) => <Hohlblock saat={s} /> },
-  sari: { art: 'haus', b: 66, bild: (_, s) => <HolzSari saat={s} name={['LORNA STORE', 'JUN-JUN STORE', 'MERCY STORE', 'BOYET STORE'][s % 4]} f={[P.gruen.grund, P.blau.grund, P.rot.grund, P.petrol.grund][s % 4]} /> },
+  sari: { art: 'haus', b: 66, bild: (_, s) => <HolzSari saat={s} name={['LORNA STORE', 'JUN-JUN STORE', 'MERCY STORE', 'BOYET STORE', 'ALMA STORE', 'DODONG STORE', 'GRACE STORE'][s % 7]} f={[P.gruen.grund, P.blau.grund, P.rot.grund, P.petrol.grund][s % 4]} /> },
   fischerA: { art: 'haus', b: 66, bild: (_, s) => <Kubo saat={s} b={58} pfahl={21} wand={18} dach={22} first={11} stoff="nipa" veranda="links" unten="netz" /> },
   fischerB: { art: 'haus', b: 72, bild: (_, s) => <Kubo saat={s + 3} b={64} pfahl={18} wand={20} dach={23} first={14} stoff="bretter" farbe={stufen(P.blau.licht)} veranda="rechts" unten="netz" /> },
   fischerC: { art: 'haus', b: 62, bild: (_, s) => <Kubo saat={s + 1} b={54} pfahl={23} wand={17} dach={20} first={9} stoff="flecht" unten="holz" /> },

@@ -328,18 +328,18 @@ function Garten({ b, saat }: { b: number; saat: number }) {
 /* ---------------- Auffüllen nach Zone ---------------- */
 
 const NAMEN: Partial<Record<HausPlan['eg'], string[]>> = {
-  eisenwaren: ['RJ Hardware', 'Rainbow Paint'],
-  botika: ['Farmacia Cruz', 'Health First'],
-  baeckerei: ['Panaderia Rita', 'Golden Crust'],
-  garkueche: ['Bayside Eatery', 'Golden Wok', 'Seven Sisters'],
-  handy: ['JM Cellphones', 'Star Load'],
-  kleider: ['Sunshine Fashion', 'Blue Moon'],
-  blumen: ['Villa Flowers'],
-  zu: ['Photo Printing', 'Union Trading'],
+  eisenwaren: ['RJ Hardware', 'Rainbow Paint', 'Santos Tools', 'Builders Depot', 'Roof & Nails'],
+  botika: ['Farmacia Cruz', 'Health First', 'Care Pharmacy', 'Farmacia Luz', 'Family Drug'],
+  baeckerei: ['Casa de Pan', 'Golden Crust', 'Sunrise Bakery', 'Panaderia Sol', 'Sweet Loaf'],
+  garkueche: ['Bayside Eatery', 'Golden Wok', 'Seven Sisters', 'Corner Kitchen', 'Rosa Eatery', 'Hot Soup'],
+  handy: ['JM Cellphones', 'Load Station', 'Fix My Phone', 'Signal Shop', 'Mobile Corner'],
+  kleider: ['Sunshine Fashion', 'Blue Moon', 'Bella Moda', 'Denim House', 'Elena Tailor'],
+  blumen: ['Villa Flowers', 'Rose Garden'],
+  zu: ['Photo Printing', 'Union Trading', 'Print & Copy', 'Delta Supply', 'Reyes Trading'],
 }
 
 /** Zufälliges Haus passend zur Zone, das sich vom Nachbarn in Laden, Geschoss, Dach und Wandton unterscheidet. */
-function zufallsHaus(b: number, saat: number, zone: Zone, laeden: Set<string>, davor?: HausPlan, danach?: HausPlan): HausPlan {
+function zufallsHaus(b: number, saat: number, zone: Zone, laeden: Set<string>, davor?: HausPlan, danach?: HausPlan, gedaechtnis = new Map<string, number>()): HausPlan {
   let q = saat * 3.7
   const wahl = <T,>(l: T[], nicht: (T | undefined)[] = []): T => {
     const frei = l.filter((x) => !nicht.includes(x))
@@ -356,7 +356,11 @@ function zufallsHaus(b: number, saat: number, zone: Zone, laeden: Set<string>, d
   const tonNicht = [davor && WARMTON[davor.w], danach && WARMTON[danach.w]]
   const w = wahl(Object.keys(WAENDE) as WandName[], (Object.keys(WAENDE) as WandName[]).filter((x) => tonNicht.includes(WARMTON[x])))
   const a = wahl<HausPlan['a']>(WARMTON[w] === 'warm' ? ['petrol', 'blau', 'gruen'] : WARMTON[w] === 'kuehl' ? ['rot', 'ocker', 'holz', 'terra'] : ['petrol', 'rot', 'blau', 'gruen'], [davor?.a, danach?.a])
-  return { art: 'haus', b, eg, og, kr, w, a, saat, name: NAMEN[eg] && wahl(NAMEN[eg]!) }
+  // Ladennamen: der auf der Linie am längsten nicht zu sehen war
+  const d = Math.floor(zufall(q++ * 7.31) * 6)
+  const name = NAMEN[eg]?.map((t, i, l) => [gedaechtnis.get(t) ?? -1, (i + d) % l.length, t] as const).sort((p, r) => p[0] - r[0] || p[1] - r[1])[0][2]
+  if (name) gedaechtnis.set(name, Math.max(0, ...gedaechtnis.values()) + 1)
+  return { art: 'haus', b, eg, og, kr, w, a, saat, name }
 }
 
 const alsHaus = (t?: Teil, ende: 'erstes' | 'letztes' = 'erstes') => (t?.art === 'haus' ? t : t?.art === 'block' ? t.haeuser[ende === 'erstes' ? 0 : t.haeuser.length - 1] : undefined)
@@ -489,7 +493,7 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
     }
     const n = Math.max(1, Math.round(rest / 68))
     const b = n === 1 ? Math.min(rest, 92) : Math.round(rest / n + (zufall(++q) - 0.5) * 16)
-    const t = zufallsHaus(b, ++q, z0, laeden, alsHaus(letzt, 'letztes'), n === 1 ? alsHaus(R[R.length - 1]) : undefined)
+    const t = zufallsHaus(b, ++q, z0, laeden, alsHaus(letzt, 'letztes'), n === 1 ? alsHaus(R[R.length - 1]) : undefined, gedaechtnis)
     mitte.push(t)
     rest -= b
     x += b

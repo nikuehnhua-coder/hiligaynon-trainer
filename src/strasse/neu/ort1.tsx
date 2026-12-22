@@ -1,6 +1,7 @@
 // Linie 1: Iloilo City. Wahrzeichen und Nachbarschaft je Station.
 import { strandArevalo, kaiFrachter } from './motive'
 import type { Ortsbild } from './stationen'
+import { CalleReal, LaPazMarket, MandurriaoEsplanade, MoloChurch } from './wz1'
 import { ArevaloKirche, JaroCathedral, LapuzHafen } from './wahrzeichen'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS } from './zeile'
 
@@ -51,7 +52,7 @@ export const ORTE_1: Record<string, Ortsbild> = {
     ],
   },
   Lapuz: {
-    wz: { links: -160, rechts: 180, bild: <LapuzHafen /> },
+    wz: { links: -160, rechts: 180, bild: <LapuzHafen /> }, dx: 20,
     platz: 'hafen', tiefe: 54, motiv: kaiFrachter, zebra: false,
     links: [
       haus(64, 'eisenwaren', ['band'], 'terrasse', 'terra', 'blau', 10, { name: 'Mabuhay Hardware' }),
@@ -66,6 +67,67 @@ export const ORTE_1: Record<string, Ortsbild> = {
       { art: 'anbau', b: 24, saat: 4 },
       BETON,
       ARTDECO,
+    ],
+  },
+  Molo: {
+    wz: { links: -106, rechts: 150, bild: <MoloChurch /> }, feld: 'see',
+    platz: 'garten',
+    links: [
+      BATO,
+      { art: 'mauer', b: 50, saat: 4 },
+      haus(64, 'blumen', ['erker'], 'walm', 'rose', 'petrol', 13, { name: 'Candle & Bloom' }),
+    ],
+    rechts: [
+      { art: 'garten', b: 40, saat: 5 },
+      haus(74, 'garkueche', ['loggia', 'bogen'], 'baluster', 'gruen', 'holz', 23, { name: 'Pancit Molo House' }),
+      { art: 'gasse', b: 13, saat: 7 },
+      haus(56, 'baeckerei', ['balkone'], 'volute', 'gelb', 'rot', 9, { name: 'Biscocho Corner', text: '1919' }),
+    ],
+    vorn: ['rabatte', 'bank', 'laterne', 'beet'],
+  },
+  'La Paz': {
+    wz: { links: -146, rechts: 152, bild: <LaPazMarket /> }, dx: 34, feld: 'pflaster',
+    platz: 'plaza', wimpel: true,
+    links: [
+      { art: 'block', verbund: 'blech', saat: 8, haeuser: [
+        haus(62, 'garkueche', ['wohnen'], 'schrift', 'mint', 'rot', 16, { name: "Tito Bert's", text: 'Batchoy' }),
+        haus(56, 'eisenwaren', ['band'], 'terrasse', 'sand', 'blau', 27, { name: 'Visayan Tools' }),
+      ] },
+      { art: 'anbau', b: 26, saat: 3 },
+    ],
+    rechts: [
+      haus(58, 'garkueche', ['balkone'], 'volute', 'blau', 'ocker', 18, { name: 'Noodle Corner', text: '1938' }),
+      haus(66, 'botika', ['wohnen', 'band'], 'terrasse', 'rose', 'gruen', 29, { name: 'Health Plus' }),
+      { art: 'gasse', b: 14, saat: 5 },
+    ],
+    vorn: ['raeder', 'kiosk', 'tonne', 'bank'],
+  },
+  Mandurriao: {
+    wz: { links: -136, rechts: 146, bild: <MandurriaoEsplanade /> }, dx: 28,
+    platz: 'plaza', zebra: true,
+    links: [
+      BETON,
+      { art: 'bruecke', b: 46, saat: 3 },
+      haus(70, 'baeckerei', ['band', 'band'], 'schrift', 'petrol', 'ocker', 32, { name: 'Morning Brew', text: 'Riverside' }),
+    ],
+    rechts: [
+      haus(66, 'kleider', ['band', 'wohnen'], 'terrasse', 'creme', 'petrol', 35, { name: 'Linen & Co.' }),
+      { art: 'mauer', b: 44, saat: 6 },
+      ARTDECO,
+    ],
+  },
+  'City Proper': {
+    wz: { links: -158, rechts: 164, bild: <CalleReal /> }, dx: 44,
+    platz: 'plaza', zebra: true, wimpel: true,
+    links: [
+      haus(62, 'zu', ['bogen', 'band'], 'baluster', 'terra', 'petrol', 37, { name: 'Royal Watches' }),
+      { art: 'gasse', b: 13, saat: 9 },
+      ARTDECO,
+    ],
+    rechts: [
+      haus(58, 'handy', ['loggia', 'wohnen'], 'baluster', 'mint', 'rot', 39, { name: 'Phone Plaza' }),
+      haus(70, 'kleider', ['erker', 'erker'], 'walm', 'gelb', 'blau', 11, { name: 'Moda Royale' }),
+      { art: 'anbau', b: 25, saat: 8 },
     ],
   },
 }

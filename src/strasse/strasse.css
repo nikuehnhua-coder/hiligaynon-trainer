@@ -894,6 +894,15 @@
   filter: var(--bild);
 }
 
+.neu-schild,
+.neu-e-himmel .neu-bild {
+  filter: none;
+}
+
+.neu-ebene.jeep {
+  overflow: visible;
+}
+
 .neu-lichter {
   mix-blend-mode: screen;
 }

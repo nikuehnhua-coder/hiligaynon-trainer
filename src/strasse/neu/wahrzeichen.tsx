@@ -9,14 +9,14 @@ import {
 import { Rollladen } from './laeden'
 import { Busch, graeser, LAUB, Mensch, Palme } from './natur'
 
-const W = stufen(ton(P.creme.grund, -0.005, 0.85)) // heller Putz der Kirchen
-const Q = stufen(ton(P.creme.schatten, 0.03, 0.75)) // Kalkstein
-const ZIEGEL = stufen(mische(P.terra.grund, P.rot.grund, 0.22))
-const ROT = stufen(P.rot.grund)
-const GOLD = stufen(P.ocker.licht)
+export const W = stufen(ton(P.creme.grund, -0.005, 0.85)) // heller Putz der Kirchen
+export const Q = stufen(ton(P.creme.schatten, 0.03, 0.75)) // Kalkstein
+export const ZIEGEL = stufen(mische(P.terra.grund, P.rot.grund, 0.22))
+export const ROT = stufen(P.rot.grund)
+export const GOLD = stufen(P.ocker.licht)
 
 /** Kreuz mit Kleeblattenden */
-const Kreuz = ({ x, y, h = 15, f = EISEN }: { x: number; y: number; h?: number; f?: Stufen }) => (
+export const Kreuz = ({ x, y, h = 15, f = EISEN }: { x: number; y: number; h?: number; f?: Stufen }) => (
   <>
     <Fl d={re(x - 0.8, y - h, 1.6, h) + re(x - h * 0.3, y - h * 0.72, h * 0.6, 1.6)} f={f.grund} />
     <Fl d={re(x + 0.2, y - h, 0.6, h) + re(x - h * 0.3, y - h * 0.72, h * 0.6, 0.6)} f={f.licht} />
@@ -25,7 +25,7 @@ const Kreuz = ({ x, y, h = 15, f = EISEN }: { x: number; y: number; h?: number; 
 )
 
 /** Rundbogenfenster: Steinfassung, Laibung, Glas mit Sprossen; oder Schallöffnung mit Glocke bzw. Lamellen */
-function Bogen({ x, y, b, h, s, r = 2.4, innen = 'glas', auf }: { x: number; y: number; b: number; h: number; s: Stufen; r?: number; innen?: 'glas' | 'glocke' | 'dunkel' | 'warm'; auf: string }) {
+export function Bogen({ x, y, b, h, s, r = 2.4, innen = 'glas', auf }: { x: number; y: number; b: number; h: number; s: Stufen; r?: number; innen?: 'glas' | 'glocke' | 'dunkel' | 'warm'; auf: string }) {
   const l = x - b / 2
   const t = Math.min(2.6, b * 0.16)
   const g = [l + t, y + t * 0.8, b - t * 1.3, h - t * 0.8] as const
@@ -68,7 +68,7 @@ function Bogen({ x, y, b, h, s, r = 2.4, innen = 'glas', auf }: { x: number; y: 
 }
 
 /** Wandpfeiler mit Basis, Kapitell und Schattenkante */
-const Pfeiler = ({ x, y, b, h, s, auf, t = 3 }: { x: number; y: number; b: number; h: number; s: Stufen; auf: string; t?: number }) => (
+export const Pfeiler = ({ x, y, b, h, s, auf, t = 3 }: { x: number; y: number; b: number; h: number; s: Stufen; auf: string; t?: number }) => (
   <>
     <Wurf d={wurf(x, y, b, h, t, -999, 0)} auf={auf} />
     <Fl d={re(x, y, b, h)} f={s.licht} />
@@ -80,7 +80,7 @@ const Pfeiler = ({ x, y, b, h, s, auf, t = 3 }: { x: number; y: number; b: numbe
   </>
 )
 /** Rundbogenfries: hängende kleine Bögen unter einem Gesims */
-const Fries = ({ x, y, b, r, s, steig = 0 }: { x: number; y: number; b: number; r: number; s: Stufen; steig?: number }) => {
+export const Fries = ({ x, y, b, r, s, steig = 0 }: { x: number; y: number; b: number; r: number; s: Stufen; steig?: number }) => {
   const n = Math.round(b / (r * 2.6))
   const w = b / n
   const d = (dy: number) => reihe(n, (i) => { const [a, c] = [x + (i + 0.5) * w, y + dy + steig * (i + 0.5) * w]; return `M${z(a - r)} ${z(c + r * 1.7)}v${z(-r * 0.7)}a${r} ${r} 0 0 1 ${z(r * 2)} 0v${z(r * 0.7)}z` }).join('')
@@ -544,7 +544,7 @@ export function Container({ x, y, b, f, saat = 1, h = 16.4, name }: { x: number;
 }
 
 /** Lagerhalle mit Giebel, Blechdach, zwei Toren */
-function Halle({ x, b, h, w, d, saat, offen, anker, alt }: { x: number; b: number; h: number; w: Stufen; d: Stufen; saat: number; offen?: 0 | 1; anker?: boolean; alt: boolean }) {
+export function Halle({ x, b, h, w, d, saat, offen, anker, alt }: { x: number; b: number; h: number; w: Stufen; d: Stufen; saat: number; offen?: 0 | 1; anker?: boolean; alt: boolean }) {
   const m = x + b / 2
   const g = 26
   const tb = (b - 26) / 2

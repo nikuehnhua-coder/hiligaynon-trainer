@@ -15,13 +15,15 @@ import { Kapelle } from './provinz'
 import { SCHULEN } from './schulen'
 import type { Platzart } from './strasse'
 import type { Ufer } from './ufer'
-import type { Vorn } from './vordergrund'
+import type { Feldart, Vorn } from './vordergrund'
 import type { Region, Teil } from './zeile'
 
 /** Bild einer Station; alles außer `wz` ist freiwillig */
 export interface Ortsbild {
   /** Wahrzeichen: Ausdehnung links/rechts der Mitte, Fußlinie y = 0 */
   wz: { links: number; rechts: number; bild: ReactNode }
+  /** rückt das Wahrzeichen nach rechts, damit das Haltestellenschild nichts verdeckt */
+  dx?: number
   platz?: Platzart
   /** Nachbarn vom Wahrzeichen aus nach außen */
   links?: Teil[]
@@ -30,6 +32,8 @@ export interface Ortsbild {
   tiefe?: number
   motiv?: Motiv
   vorn?: Vorn[]
+  /** durchgehendes Feld im Vordergrund (Land, ohne Meer) */
+  feld?: Feldart
   horizont?: Horizont
   /** 0 = Stadt, 1 = Provinz; sonst nach Zone */
   prov?: number
@@ -50,6 +54,7 @@ export interface Station extends Ortsbild {
 const REGION: Region[] = ['panay', 'panay', 'negros', 'capiz', 'nord']
 const GUIMARAS = ['Jordan', 'Buenavista', 'Nueva Valencia']
 const ORTE: Record<string, Ortsbild> = { ...ORTE_1, ...ORTE_2, ...ORTE_3, ...ORTE_4, ...ORTE_5 }
+const FELDER: Feldart[] = ['reis', 'kanal', 'teich']
 const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }
 
 export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
@@ -59,8 +64,10 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
     const { zone, ufer, saat } = h.szene
     const b = (h.grammatik ? SCHULEN[`${stufe}.${++schule}`] : ORTE[h.ort]) ?? LEER
     const auto: Motiv | undefined = ufer === 'strand' ? strand(saat + i) : ufer === 'kai' ? kai(saat + i) : ufer === 'fluss' ? fluss(saat + i) : undefined
+    const dx = b.dx ?? (h.grammatik ? 40 : 0)
     return {
       ...b,
+      wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild },
       key: `${stufe}/${i}`,
       ort: h.ort,
       zone,
@@ -71,6 +78,7 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
       platz: b.platz ?? (zone === 'provinz' ? 'wiese' : ufer === 'kai' ? 'hafen' : 'garten'),
       tiefe: b.tiefe ?? (ufer === 'kai' ? 34 : ufer ? 20 : 0),
       motiv: b.motiv ?? auto,
+      feld: b.feld ?? (ufer === null && zone === 'provinz' ? FELDER[(saat + i) % 3] : undefined),
     }
   })
 }

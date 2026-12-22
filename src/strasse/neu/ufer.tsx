@@ -9,7 +9,7 @@ import { Boje, MEER } from './boote'
 import { Busch, graeser, GRAS, Krone, LAUB, LAUB_KUEHL } from './natur'
 import { glatt, raster, zug } from './raster'
 import { ERDE, MAUER, SAND } from './strasse'
-import { Vordergrund, type Vorn } from './vordergrund'
+import { Feldrand, Vordergrund, type Feldart, type Vorn } from './vordergrund'
 
 export type Ufer = 'strand' | 'kai' | 'fluss' | null
 export interface Uferhalt {
@@ -21,6 +21,7 @@ export interface Uferhalt {
   prov: number
   saat: number
   vorn?: Vorn[]
+  feld?: Feldart
   motiv?: (x: number) => ReactNode
 }
 const LINIE = 6
@@ -474,6 +475,7 @@ export function Uferlauf({ halte, v, von, bis, unten }: { halte: Uferhalt[]; v: 
       {wasser && <Wasser von={von} bis={bis} unten={unten} ruhig={ruhig} />}
       <Land v={v} von={von} bis={bis} unten={unten} />
       <Saum v={v} von={von} bis={bis} />
+      <Feldrand halte={halte} v={v} von={von} bis={bis} unten={unten} />
       <Vordergrund halte={halte} v={v} von={von} bis={bis} />
       {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <ZumKai g={q.x} gras={q.land !== 'strand'} />)}</g>)}
       {kais.map((k, i) => <Kai key={i} x0={k.x0} x1={k.x1} von={von} bis={bis} links={k.l} rechts={k.r} />)}

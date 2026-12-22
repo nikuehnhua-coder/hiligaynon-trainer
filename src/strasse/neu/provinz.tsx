@@ -330,6 +330,7 @@ export function Hohlblock({ b = 70, saat }: { b?: number; saat: number }) {
 export function HolzSari({ saat, name = 'LORNA STORE', f = P.gruen.grund, b = 54 }: { saat: number; name?: string; f?: string; b?: number }) {
   const s = stufen(f)
   const [l, w, h] = [-b / 2 + 5, b - 10, 36]
+  const sb = name.length * 4.2 + 5
   const bunt = [P.rot.licht, P.ocker.licht, P.blau.licht, N.weiss, P.gruen.licht, P.terra.licht]
   return (
     <g>
@@ -356,9 +357,9 @@ export function HolzSari({ saat, name = 'LORNA STORE', f = P.gruen.grund, b = 54
       {/* Schild auf dem Dach */}
       <g transform={`translate(0 ${-h})`}><Blechdach b={b + 2} wb={w} h={9} first={b / 2 - 3} s={stufen(ton(P.terra.grund, 0.02, 0.8))} saat={saat} rost={0.6} /></g>
       <Li d={`M${-w * 0.3} ${-h - 8}v-3M${w * 0.3} ${-h - 8}v-3`} f={HOLZ.schatten} b={1.4} />
-      <Fl d={re(-w * 0.45, -h - 21, w * 0.9, 11)} f={P.ocker.licht} />
-      <Fl d={re(-w * 0.45, -h - 21, w * 0.9, 1.1)} f={P.ocker.grund} />
-      <Fl d={re(-w * 0.45, -h - 11.2, w * 0.9, 1.2)} f={P.rot.grund} />
+      <Fl d={re(-sb / 2, -h - 21, sb, 11)} f={P.ocker.licht} />
+      <Fl d={re(-sb / 2, -h - 21, sb, 1.1)} f={P.ocker.grund} />
+      <Fl d={re(-sb / 2, -h - 11.2, sb, 1.2)} f={P.rot.grund} />
       <Text x={0} y={-h - 13} g={6} f={P.rot.schatten} t={name} />
       {/* Bank mit Kundschaft, Getränkekisten */}
       <Fl d={re(l - 3, -6, 17, 1.8) + re(l - 1, -4.2, 1.6, 4.2) + re(l + 10, -4.2, 1.6, 4.2)} f={HOLZ.schatten} />
@@ -567,8 +568,8 @@ export function Reismuehle({ b = 104, saat, name = 'RICE MILL' }: { b?: number; 
       <Li d="M-32 -33l11.4 32M-20.6 -33l-11.4 32" f={s.schatten} b={0.9} />
       <Fl d={re(-34, -36, 55, 1.8)} f={EISEN.licht} />
       {/* Schild */}
-      <Fl d={re(-24, -h - 5, 48, 12)} f={N.weiss} />
-      <Fl d={re(-24, -h + 5.4, 48, 1.6)} f={P.gruen.grund} />
+      <Fl d={re(-name.length * 2.5 - 4, -h - 5, name.length * 5 + 8, 12)} f={N.weiss} />
+      <Fl d={re(-name.length * 2.5 - 4, -h + 5.4, name.length * 5 + 8, 1.6)} f={P.gruen.grund} />
       <Text x={0} y={-h + 3} g={7} f={P.gruen.schatten} t={name} />
       {/* Staubabzug rechts */}
       <Fl d={`M${l + w - 10} -64h8l3 9l-5 12h-4l-5 -12z`} f={BLECH.licht} />

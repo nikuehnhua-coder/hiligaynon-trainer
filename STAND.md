@@ -1,3 +1,20 @@
+# Nachtarbeit „Neuer Stil für alle Stationen“ (Zweig `neuer-stil`, nicht live)
+
+- [x] Grundgerüst: Szene in Abschnitten, Vorladen, Tageszeit, Leben, Ladebildschirm, Uferübergänge, Vordergrund
+- [x] Provinz-Bibliothek (`provinz.tsx`, `dorfleben.tsx`, `land.tsx`, Verzeichnis `stuecke.tsx`)
+- [x] Linie 1 mit 7 Schulen; alle 21 Schulen gezeichnet (`schulen.tsx`, `schulen2.tsx`)
+- [ ] Linie 2 (`wz2.tsx`, `ort2.tsx`)
+- [ ] Linie 3
+- [ ] Linie 4
+- [ ] Linie 5
+- [ ] App durchsehen, `VORSCHLAEGE.md`, `FRAGEN.md`
+- [ ] Ordner `abnahme/`, Tests, Zusammenfassung
+
+Ansehen: http://localhost:5173/strasse-prototyp/neu/?linie=1&halt=0 (auch `&zeit=21`). Baukasten für Wahrzeichen: `bauteile-wz.tsx`,
+Kontaktbogen: `?wz=linie2&zoom=2`.
+
+---
+
 # Stand und nächste Schritte
 
 Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.

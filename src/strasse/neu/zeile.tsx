@@ -408,7 +408,7 @@ const FOLGE_LAND: StueckArt[] = ['haus', 'feld', 'baum', 'haus', 'hof', 'haus', 
 const FOLGE_VORORT: (StueckArt | 'reihe')[] = ['reihe', 'baum', 'haus', 'reihe', 'hof', 'haus', 'reihe', 'gross']
 
 /** Füllt [von, bis] lückenlos: Wünsche von beiden Seiten, in der Mitte passende Häuser und ein Verbindungsstück. */
-export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number, region: Region = 'panay', kueste = false): Gesetzt[] {
+export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number, region: Region = 'panay', kueste = false, gedaechtnis = new Map<string, number>()): Gesetzt[] {
   const L: Teil[] = []
   const R: Teil[] = []
   let rest = bis - von
@@ -435,7 +435,15 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
   let x = von + L.reduce((n, t) => n + breiteVon(t), 0)
   const vorhanden = new Set<string>([...L, ...R].flatMap((t) => (t.art === 'land' ? [t.stueck] : [])))
   let nr = Math.floor(zufall(saat * 2.7) * 10)
-  const vorrat = (a: StueckArt): StueckName[] => { const l = VORRAT[region][a]; const k = kueste ? (AN_DER_KUESTE[a] ?? []) : []; const d = saat % l.length; return [...(k.length ? [...k.slice(saat % k.length), ...k.slice(0, saat % k.length)] : []), ...l.slice(d), ...l.slice(0, d)] }
+  // Was auf der Linie am längsten nicht zu sehen war, kommt zuerst
+  const alter = (n: string) => gedaechtnis.get(n) ?? -1
+  for (const n of vorhanden) gedaechtnis.set(n, Math.max(0, ...gedaechtnis.values()) + 1)
+  const vorrat = (a: StueckArt): StueckName[] => {
+    const l = [...VORRAT[region][a]]
+    const d = saat % l.length
+    const alle = [...(kueste ? (AN_DER_KUESTE[a] ?? []) : []), ...l.slice(d), ...l.slice(0, d)]
+    return alle.map((n, i): [number, number, StueckName] => [alter(n), i, n]).sort((p, r) => p[0] - r[0] || p[1] - r[1]).map((t) => t[2])
+  }
   /** nächstes ländliches Stück; dehnbare Stücke füllen einen kleinen Rest gleich mit auf */
   const landstueck = (art: StueckArt): Teil | undefined => {
     for (const a of [art, ...(['baum', 'hof', 'haus', 'feld'] as StueckArt[]).filter((q0) => q0 !== art)]) {
@@ -446,6 +454,7 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
         const dehnen = s0.max ? s0.max - s0.b : 4
         if (uebrig > 0.5 && uebrig < 50 && uebrig > dehnen) continue
         vorhanden.add(n)
+        gedaechtnis.set(n, Math.max(0, ...gedaechtnis.values()) + 1)
         return land(n, ++q, uebrig <= Math.max(dehnen, 4) ? rest : s0.b + (s0.max ? Math.min(dehnen, uebrig - 50) * zufall(q * 1.9) * 0.6 : 0))
       }
     }

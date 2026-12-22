@@ -77,16 +77,17 @@ function baueWelt(mass: { b: number; h: number }, massstab: number, untenFrei: n
   const rand = breite / 2 + RAND_SEITE_PX / s + 12
   // Häuserzeilen zwischen den Plätzen der Wahrzeichen
   const platz = stationen.map((o, i) => [i * abstand + WZ_DX + o.wz.links - 10, i * abstand + WZ_DX + o.wz.rechts + 10])
+  const gedaechtnis = new Map<string, number>()
   const abschnitte = Array.from({ length: n + 1 }, (_, i): Abschnitt => {
     const [l, r] = [stationen[i - 1], stationen[i]]
     const luft = (q: Station) => (q.zone === 'provinz' ? 4 : 20)
     const von = l ? platz[i - 1][1] + luft(l) : -rand
     const bis = r ? platz[i][0] - luft(r) : (n - 1) * abstand + rand
     const naechste = r ?? l
-    return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand')), ecken: { links: !!l, rechts: !!r } }
+    return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis), ecken: { links: !!l, rechts: !!r } }
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
-  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, motiv: o.motiv }))
+  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, motiv: o.motiv }))
   return { s, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 
@@ -135,8 +136,12 @@ interface ZelleProps {
   children: ReactNode
 }
 /** Ein Abschnitt einer Ebene als eigenes Bild; ein Hauch Überlappung verhindert Haarlinien */
-function Zelle({ welt, von, bis, yo, yu, nacht, klasse = '', children }: ZelleProps) {
-  const [b, h] = [bis - von + 1.2 / welt.s, yu - yo]
+function Zelle({ welt, von: von0, bis, yo, yu, nacht, klasse = '', children }: ZelleProps) {
+  // auf ganze Pixel gerastet, sonst entstehen an den Nähten feine Linien
+  const px = Math.floor(von0 * welt.s)
+  const breitePx = Math.ceil(bis * welt.s) + 1 - px
+  const von = px / welt.s
+  const [b, h] = [breitePx / welt.s, yu - yo]
   const ref = useRef<SVGSVGElement>(null)
   const licht = useRef<SVGSVGElement>(null)
   useLayoutEffect(() => {
@@ -145,7 +150,7 @@ function Zelle({ welt, von, bis, yo, yu, nacht, klasse = '', children }: ZellePr
       licht.current.dataset.fertig = '1'
     }
   }, [nacht, von])
-  const lage = { left: von * welt.s, top: (yo - welt.oben) * welt.s + RAND_OBEN_PX, width: b * welt.s, height: h * welt.s }
+  const lage = { left: px, top: (yo - welt.oben) * welt.s + RAND_OBEN_PX, width: breitePx, height: h * welt.s }
   return (
     <>
       <svg ref={ref} className={`neu-zelle neu-bild ${klasse}`} style={lage} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true"><g>{children}</g></svg>
@@ -385,7 +390,9 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
     const [i0, i1] = [Math.floor(u), Math.min(letzter, Math.floor(u) + 1)]
     const t = (i: number) => stationen[i].tiefe ?? 0
     const senkung = t(i0) + (t(i1) - t(i0)) * sanft(u - i0)
-    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${(breite / 2 - kamera * f) * s + RAND_SEITE_PX}px, ${name === 'vorn' ? 0 : -senkung * s}px, 0)`
+    // im Stand auf ganze Pixel, beim Fahren stufenlos
+    const ruht = (v: number) => (q.faehrt ? v : Math.round(v))
+    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${ruht((breite / 2 - kamera * f) * s + RAND_SEITE_PX)}px, ${ruht(name === 'vorn' ? 0 : -senkung * s)}px, 0)`
     const j = jeepEbene.current
     if (j) {
       const x = (jeep - kamera + breite / 2) * s + RAND_SEITE_PX

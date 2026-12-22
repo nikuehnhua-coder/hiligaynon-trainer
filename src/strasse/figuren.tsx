@@ -359,7 +359,8 @@ export function SariSari({ b = 62 }: { b?: number }) {
 }
 
 /** Nipa-Hütte auf Stelzen. */
-export function NipaHuette({ b = 56 }: { b?: number }) {
+/** `alt`: verwittertes Dach mit einem Flicken aus frischem Nipa und dunklem Rand unten. */
+export function NipaHuette({ b = 56, alt = false }: { b?: number; alt?: boolean }) {
   const x = -b / 2
   const stelze = b * 0.3
   const h = b * 0.38
@@ -383,6 +384,25 @@ export function NipaHuette({ b = 56 }: { b?: number }) {
       {/* Nipa-Dach */}
       <path d={`M${x - 6} ${y + 2}L${x + b / 2} ${y - r}L${x + b + 6} ${y + 2}z`} fill="#c9a160" />
       <path d={`M${x + b / 2} ${y - r}L${x + b + 6} ${y + 2}h${-b * 0.22}z`} fill="#a8843f" />
+      {alt && (
+        <g>
+          {/* ausgeblichener, dunkler gewordener Rand und ein frischer Flicken */}
+          <path
+            d={`M${x - 6} ${y + 2}L${x - 3} ${y - 2}H${x + b + 3}L${x + b + 6} ${y + 2}z`}
+            fill="#8f7240"
+            opacity="0.45"
+          />
+          <path
+            d={`M${x + b * 0.18} ${y - r * 0.18}L${x + b * 0.3} ${y - r * 0.52}L${x + b * 0.44} ${y - r * 0.46}L${x + b * 0.36} ${y - r * 0.12}z`}
+            fill="#dcbf86"
+          />
+          <path
+            d={`M${x + b * 0.2} ${y - r * 0.26}l${b * 0.17} ${-r * 0.02}M${x + b * 0.25} ${y - r * 0.38}l${b * 0.15} ${-r * 0.02}`}
+            stroke="#c9a96f"
+            strokeWidth="0.8"
+          />
+        </g>
+      )}
       {[0.3, 0.55, 0.78].map((k) => {
         const halb = (b / 2 + 6) * (1 - k)
         return (

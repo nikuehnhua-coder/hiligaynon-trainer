@@ -2,6 +2,7 @@
 // aus Erdgeschoss (Laden oder Wohnung), Obergeschossen (Fenster, Klimaanlage, Wäsche) und Dach.
 // Ursprung = Mitte des Fußpunkts, y nach oben negativ. Alle Namen auf Schildern sind erfunden.
 import { licht, mische, P, schatten } from './farben'
+import { DachSpuren, Plane, Vordach, WandSpuren, type FensterLage, type Spuren } from './abnutzung'
 import { Block, Bogen, F, Kreuz, Person, Schatten, Streifen } from './figuren'
 
 export { mische }
@@ -69,7 +70,19 @@ export type SymbolArt =
   | 'tasche'
 
 /** Einfaches Ladensymbol in einem Kasten von g × g, Mitte bei (x, y). */
-export function LadenSymbol({ art, x, y, g, f }: { art: SymbolArt; x: number; y: number; g: number; f: string }) {
+export function LadenSymbol({
+  art,
+  x,
+  y,
+  g,
+  f,
+}: {
+  art: SymbolArt
+  x: number
+  y: number
+  g: number
+  f: string
+}) {
   const k = g / 10
   const formen: Record<SymbolArt, React.ReactElement> = {
     flasche: <path d="M-1.4 -5h2.8v2.2l1.6 1.8v6h-6v-6l1.6-1.8z" fill={f} />,
@@ -101,7 +114,12 @@ export function LadenSymbol({ art, x, y, g, f }: { art: SymbolArt; x: number; y:
     blume: (
       <g fill={f}>
         {[0, 72, 144, 216, 288].map((w) => (
-          <circle key={w} cx={Math.cos((w * Math.PI) / 180) * 2.6} cy={Math.sin((w * Math.PI) / 180) * 2.6} r="1.9" />
+          <circle
+            key={w}
+            cx={Math.cos((w * Math.PI) / 180) * 2.6}
+            cy={Math.sin((w * Math.PI) / 180) * 2.6}
+            r="1.9"
+          />
         ))}
         <circle r="1.3" fill="#fff" />
       </g>
@@ -113,7 +131,12 @@ export function LadenSymbol({ art, x, y, g, f }: { art: SymbolArt; x: number; y:
         <circle r="2" fill="#fff" />
       </g>
     ),
-    hemd: <path d="M-2 -4.6l-3.4 2 1.4 2.4 1.2-0.6v5.6h5.6v-5.6l1.2 0.6 1.4-2.4-3.4-2q-1 1.2-2 1.2t-2-1.2z" fill={f} />,
+    hemd: (
+      <path
+        d="M-2 -4.6l-3.4 2 1.4 2.4 1.2-0.6v5.6h5.6v-5.6l1.2 0.6 1.4-2.4-3.4-2q-1 1.2-2 1.2t-2-1.2z"
+        fill={f}
+      />
+    ),
     handy: (
       <g>
         <rect x="-2.6" y="-4.8" width="5.2" height="9.6" rx="1" fill={f} />
@@ -142,6 +165,7 @@ export function Schild({
   rand,
   schraeg = 0,
   symbol,
+  alt = false,
 }: {
   x: number
   y: number
@@ -153,14 +177,24 @@ export function Schild({
   rand?: string
   schraeg?: number
   symbol?: SymbolArt
+  /** verblasst, Schrift von Hand und etwas schief */
+  alt?: boolean
 }) {
+  if (alt) {
+    const blass = (c: string) => mische(c, P.creme.licht, 0.38)
+    rand = blass(rand ?? seite(grund))
+    grund = blass(grund)
+    schrift = mische(schrift, grund, 0.25)
+    schraeg = schraeg || (text.length % 2 ? 1.4 : -1.1)
+  }
+  const kipp = alt ? ((text.length % 3) - 1) * 1.8 : 0
   const lesbar = text && schriftGroesse(b - 2, text, h * 0.62) >= MIN_SCHRIFT - 0.6
   return (
     <g transform={schraeg ? `rotate(${schraeg} ${x + b / 2} ${y + h / 2})` : undefined}>
       <rect x={x} y={y} width={b} height={h} rx="1.4" fill={rand ?? seite(grund)} />
       <rect x={x + 1} y={y + 1} width={b - 2} height={h - 2} rx="1" fill={grund} />
       {lesbar ? (
-        <Schrift x={x + b / 2} y={y + h / 2} b={b - 2} text={text} f={schrift} g={h * 0.62} />
+        <Schrift x={x + b / 2} y={y + h / 2} b={b - 2} text={text} f={schrift} g={h * 0.62} schraeg={kipp} />
       ) : (
         symbol && <LadenSymbol art={symbol} x={x + b / 2} y={y + h / 2} g={h * 0.78} f={schrift} />
       )}
@@ -359,6 +393,8 @@ interface EgProps {
   ware: Ware
   saat: number
   rahmen: string
+  /** Abnutzung: verblasste Schilder, zusammengewürfelte Stühle */
+  alt?: boolean
 }
 
 function Waren({ x, y, b, h, saat }: { x: number; y: number; b: number; h: number; saat: number }) {
@@ -396,12 +432,13 @@ const WARE_SYMBOL: Record<Ware, SymbolArt> = {
   allerlei: 'tasche',
 }
 
-function Laden({ x, b, f, name, ware, saat, rahmen }: EgProps) {
+function Laden({ x, b, f, name, ware, saat, rahmen, alt }: EgProps) {
   const ob = b * 0.66
   const tor = 8
   return (
     <g>
       <Schild
+        alt={alt}
         x={x + 3}
         y={-EG + 1.5}
         b={b - 6}
@@ -448,7 +485,7 @@ function Laden({ x, b, f, name, ware, saat, rahmen }: EgProps) {
   )
 }
 
-function SariSariEG({ x, b, name, saat, rahmen }: EgProps) {
+function SariSariEG({ x, b, name, saat, rahmen, alt }: EgProps) {
   const fb = b * 0.64
   const fx = x + 4
   const fy = -EG + 13
@@ -459,6 +496,7 @@ function SariSariEG({ x, b, name, saat, rahmen }: EgProps) {
     <g>
       {/* handgemaltes Schild, etwas schief */}
       <Schild
+        alt={alt}
         x={x + 3}
         y={-EG + 1}
         b={b - 6}
@@ -503,12 +541,13 @@ function SariSariEG({ x, b, name, saat, rahmen }: EgProps) {
       {/* Tür */}
       <rect x={x + fb + 8} y={-EG + 14} width={b - fb - 12} height={EG - 14} fill={F.holzS} />
       <Kanister x={x + fb + 9 - 12} n={1} />
+      {alt && <Stuhl x={x + fb * 0.18} f={saat % 2 ? '#4f8fbf' : '#d9534f'} />}
       {saat % 2 === 0 && <Sitzbank x={x + fb * 0.45} leute={saat % 4 === 0 ? 2 : 1} saat={saat} />}
     </g>
   )
 }
 
-function CarinderiaEG({ x, b, f, name, saat }: EgProps) {
+function CarinderiaEG({ x, b, f, name, saat, alt }: EgProps) {
   return (
     <g>
       <rect x={x + 3} y={-EG + 4} width={b - 6} height={EG - 4} fill="#3b3631" />
@@ -526,6 +565,7 @@ function CarinderiaEG({ x, b, f, name, saat }: EgProps) {
         />
       ))}
       <Schild
+        alt={alt}
         x={x + 4}
         y={-EG - 8}
         b={b - 8}
@@ -551,18 +591,20 @@ function CarinderiaEG({ x, b, f, name, saat }: EgProps) {
       </g>
       {/* Tisch und Plastikstühle davor */}
       <Tisch x={x + b * 0.5} f={saat % 2 ? '#d9534f' : '#4f8fbf'} />
-      <Stuhl x={x + b * 0.5 - 9} f={saat % 2 ? '#e9e5dc' : '#d9534f'} />
-      <Stuhl x={x + b * 0.5 + 9} f={saat % 2 ? '#e9e5dc' : '#d9534f'} spiegel />
+      <Stuhl x={x + b * 0.5 - 9} f={alt ? '#4f8fbf' : saat % 2 ? '#e9e5dc' : '#d9534f'} />
+      <Stuhl x={x + b * 0.5 + 9} f={alt ? '#e9e5dc' : saat % 2 ? '#e9e5dc' : '#d9534f'} spiegel />
+      {alt && <Stuhl x={x + b * 0.5 + 15} f={'#d9534f'} spiegel />}
       {saat % 3 === 0 && <Person x={x + b * 0.5 + 9} f={F.gelb} hose={F.trim} sitzt />}
     </g>
   )
 }
 
-function PanaderiaEG({ x, b, f, name, rahmen }: EgProps) {
+function PanaderiaEG({ x, b, f, name, rahmen, alt }: EgProps) {
   const vb = b * 0.62
   return (
     <g>
       <Schild
+        alt={alt}
         x={x + 3}
         y={-EG + 1.5}
         b={b - 6}
@@ -626,13 +668,14 @@ function BotikaEG({ x, b, name }: EgProps) {
   )
 }
 
-function PfandhausEG({ x, b, name }: EgProps) {
+function PfandhausEG({ x, b, name, alt }: EgProps) {
   const fb = b * 0.5
   const staebe = []
   for (let xx = x + 6.5; xx < x + 4 + fb; xx += 2.4) staebe.push(xx)
   return (
     <g>
       <Schild
+        alt={alt}
         x={x + 3}
         y={-EG + 1.5}
         b={b - 6}
@@ -696,11 +739,12 @@ function WohnenEG({ x, b, f, saat, rahmen }: EgProps) {
 }
 
 /** Blumenladen (Arevalo ist für seine Blumen bekannt): Eimer mit Schnittblumen, Kränze, Girlanden. */
-function BlumenEG({ x, b, f, name, saat }: EgProps) {
+function BlumenEG({ x, b, f, name, saat, alt }: EgProps) {
   const farben = [F.rose, '#e8d35c', '#f6f1e4', '#d9534f', '#b57ac9', '#f0a35e']
   return (
     <g>
       <Schild
+        alt={alt}
         x={x + 3}
         y={-EG + 1.5}
         b={b - 6}
@@ -817,7 +861,8 @@ export interface HausPlan {
 }
 
 /** Ein Haus aus dem Baukasten: Erdgeschoss, Obergeschosse, Dach. */
-export function Haus({ plan }: { plan: HausPlan }) {
+/** `spuren`: Abnutzung (siehe abnutzung.tsx); ohne bleibt das Haus wie neu. */
+export function Haus({ plan, spuren }: { plan: HausPlan; spuren?: Spuren }) {
   const { b, stock, farbe: f, dachFarbe: d, saat } = plan
   const x = -b / 2
   const H = EG + (stock - 1) * OG
@@ -825,6 +870,11 @@ export function Haus({ plan }: { plan: HausPlan }) {
   const fensterArt: FensterArt = (['jalousie', 'schiebe', 'gitter'] as const)[saat % 3]
   const n = Math.max(1, Math.floor((b - 6) / 21))
   const Eg = ERDGESCHOSS[plan.unten]
+  const fenster: FensterLage[] = []
+  for (let k = 0; k < stock - 1; k++)
+    for (let i = 0; i < n; i++)
+      fenster.push({ x: x + (b / n) * (i + 0.5) - 7, y: -EG - (k + 1) * OG + 6, b: 13, h: 15 })
+  const vordach = spuren?.vordach && ['wohnen', 'sarisari', 'laden', 'garage'].includes(plan.unten)
   return (
     <g>
       <Schatten b={b * 1.05} d={0.08} />
@@ -884,8 +934,19 @@ export function Haus({ plan }: { plan: HausPlan }) {
           />
         </g>
       )}
-      <Eg x={x} b={b} f={f} name={plan.name} ware={plan.ware} saat={saat} rahmen={rahmen} />
-      <Dach form={plan.dach} x={x} b={b} y={-H} f={d} wand={f} tank={plan.tank} saat={saat} />
+      {spuren && <WandSpuren x={x} y={-H} b={b} h={H} f={f} spuren={spuren} fenster={fenster} />}
+      <Eg
+        x={x}
+        b={b}
+        f={f}
+        name={plan.name}
+        ware={plan.ware}
+        saat={saat}
+        rahmen={rahmen}
+        alt={spuren?.verblasst}
+      />
+      {vordach && <Vordach x={x + 3} b={Math.min(28, b * 0.45)} y={-EG + 17} saat={saat} />}
+      <Dach form={plan.dach} x={x} b={b} y={-H} f={d} wand={f} tank={plan.tank} saat={saat} spuren={spuren} />
     </g>
   )
 }
@@ -899,6 +960,7 @@ function Dach({
   wand,
   tank,
   saat,
+  spuren,
 }: {
   form: Dachform
   x: number
@@ -908,6 +970,7 @@ function Dach({
   wand: string
   tank: boolean
   saat: number
+  spuren?: Spuren
 }) {
   if (form === 'flach')
     return (
@@ -953,6 +1016,7 @@ function Dach({
         {saat % 3 === 0 && (
           <rect x={x + b * 0.3} y={y - h} width="9" height={h} fill={mische(f, '#7a4a33', 0.35)} />
         )}
+        {spuren && <DachSpuren x={x - 2} y={y - h} b={b + 6} h={h} f={f} spuren={spuren} />}
       </g>
     )
   }
@@ -961,7 +1025,10 @@ function Dach({
     return (
       <g>
         <path d={`M${x - 4} ${y + 1}L${x + b / 2} ${y - h}L${x + b + 4} ${y + 1}z`} fill={f} />
-        <path d={`M${x - 4} ${y + 1}L${x + b / 2} ${y - h}L${x + b / 2 - 3} ${y - h + 3}L${x - 1} ${y + 1}z`} fill={seite(f)} />
+        <path
+          d={`M${x - 4} ${y + 1}L${x + b / 2} ${y - h}L${x + b / 2 - 3} ${y - h + 3}L${x - 1} ${y + 1}z`}
+          fill={seite(f)}
+        />
         <path d={`M${x + 1} ${y}L${x + b / 2} ${y - h + 4}L${x + b - 1} ${y}z`} fill={hell(wand)} />
         <circle cx={x + b / 2} cy={y - h * 0.35} r="2.6" fill={F.trim} />
         <path
@@ -979,6 +1046,9 @@ function Dach({
       <path d={`M${x - 6} ${y + 1}L${x + 8} ${y - h}h3L${x + 1} ${y + 1}z`} fill={seite(f)} />
       <path d={`M${x + b - 6} ${y - h}L${x + b + 8} ${y + 1}h-12z`} fill={licht(f)} />
       <rect x={x - 6} y={y} width={b + 14} height="1.6" fill={seite(f)} />
+      {spuren && (
+        <DachSpuren x={x + 10} y={y - h} b={b - 18} h={h} f={f} spuren={{ ...spuren, flicken: false }} />
+      )}
     </g>
   )
 }
@@ -986,7 +1056,7 @@ function Dach({
 /* ---------------- besondere Gebäude ---------------- */
 
 /** Kleine Kapelle mit Glockengiebel. */
-export function Kapilya({ b = 56 }: { b?: number }) {
+export function Kapilya({ b = 56, spuren }: { b?: number; spuren?: Spuren }) {
   const x = -b / 2
   const h = 42
   return (
@@ -1003,6 +1073,20 @@ export function Kapilya({ b = 56 }: { b?: number }) {
       <Bogen x={x + 7} y={-30} b={7} h={12} />
       <Bogen x={x + b - 14} y={-30} b={7} h={12} />
       <Streifen x={x} y={-h + 2} b={b} d={0.7} />
+      {spuren && (
+        <WandSpuren
+          x={x}
+          y={-h}
+          b={b}
+          h={h}
+          f={F.wand}
+          spuren={{ ...spuren, abblaettern: false }}
+          fenster={[
+            { x: x + 7, y: -30, b: 7, h: 12 },
+            { x: x + b - 14, y: -30, b: 7, h: 12 },
+          ]}
+        />
+      )}
     </g>
   )
 }
@@ -1202,14 +1286,20 @@ export function Hund({ liegt = false, f = '#c9a072' }: { liegt?: boolean; f?: st
 }
 
 /** Fischbällchen-Wagen mit Sonnenschirm und Verkäufer. */
-export function Essensstand() {
+/** `plane`: statt Sonnenschirm eine durchhängende Plane auf zwei Stangen (an alten Orten). */
+export function Essensstand({ plane = false }: { plane?: boolean }) {
   return (
     <g>
+      {plane && <Plane x={-20} b={40} y={-40} />}
       <Person x={-10} f={F.teal} hose={F.trim} />
-      <path d="M2 -26v-14" stroke={F.chromS} strokeWidth="1" />
-      <path d="M-14 -38q16 -10 32 0z" fill={F.gelb} />
-      <path d="M-6 -42.6q8 -3 8 4.6l-4 0z" fill={F.dach} opacity="0.9" />
-      <path d="M10 -42.6q-8 -3 -8 4.6l4 0z" fill={F.dach} opacity="0.9" />
+      {!plane && (
+        <g>
+          <path d="M2 -26v-14" stroke={F.chromS} strokeWidth="1" />
+          <path d="M-14 -38q16 -10 32 0z" fill={F.gelb} />
+          <path d="M-6 -42.6q8 -3 8 4.6l-4 0z" fill={F.dach} opacity="0.9" />
+          <path d="M10 -42.6q-8 -3 -8 4.6l4 0z" fill={F.dach} opacity="0.9" />
+        </g>
+      )}
       <rect x="-6" y="-20" width="20" height="14" rx="1.4" fill={F.chrom} />
       <rect x="-6" y="-20" width="20" height="3" fill={F.chromS} />
       <ellipse cx="2" cy="-21" rx="6" ry="1.6" fill="#3a3a35" />

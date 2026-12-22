@@ -57,8 +57,11 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Grammatik-Halte** („Eskwelahan“, `data/grammatik/g*.json`, 20 Stück): Pflichthalte, der Jeepney kommt erst
   nach Abschluss weiter. `nach_halt` = hinter dem n-ten Vokabelhalt der Linie. Erklärkarten kurz, aber nicht
   künstlich verknappt; alle Beispiel- und Übungssätze aus *Hiligaynon Lessons* (Schreibweise modernisiert).
+- **Desktop** (ab 900 px): eigene Layouts für Startseite, Lektion/Wiederholen, Profil, Wörterbuch; Tastenhinweise
+  nur bei Maus/Trackpad. Die iPhone-Ansicht darf sich dadurch nie ändern.
 - **Lektionen**: Abfrage-Art Aufdecken / Auswahl / Tippen und Richtung sind umschaltbar. Diese Schalter dürfen
   nie wegfallen. Tippen ist tolerant (Akzente, e/i, o/u). Falsche Antworten kommen am Ende noch einmal.
+  „Weiß ich nicht“ (Esc) zählt als falsch.
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
 - **Lernen-Tab = Straßen-Ansicht** (live seit 2026-12-22, `Strassenpfad.tsx`, Szene in `src/strasse/`):
@@ -111,6 +114,10 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   an einer Fassade); Schrift unter ~6 Einheiten wird zum Symbol; wenige Masten, zwei Leitungen, eine
   Wimpelkette pro Fiesta-Halt; Haltestellenschild nie vor Wahrzeichen oder Mall.
 - Jeepney `JEEP_GROESSE = 0.85`; Tuckern dezent und gleichmäßig (zeitbasiert, keine Sprünge).
+- **Abnutzung** (`abnutzung.tsx`): Stärke pro Ort `patina` (0–1) in `orte.json`, sonst `PATINA_STANDARD`
+  (`szenen.ts`, derzeit 0). Spuren je Gebäude fest nach Zufallswert, etwa jedes vierte bleibt gepflegt;
+  Mall bleibt sauber. Wahrzeichen nur Patina (gepflegt, aber alt): Bereich `patina` oder eigenes Bild `alt`
+  im Register. Derzeit an Jaro, Arevalo, Mambusao.
 - Wahrzeichen: alle Orte der Linien 1–4 haben eins (2026-12-21). Register in `wahrzeichen.tsx`, Bilder in
   `wz-linie1.tsx` … `wz-linie4.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Wasser, Container) in `wz-teile.tsx`.
   Motive nach den alten Wahrzeichen im Lernpfad (`src/Landschaft.tsx`). Hohe Teile rechts von x ≈ -100, damit

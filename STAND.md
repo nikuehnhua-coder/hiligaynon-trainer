@@ -1,11 +1,26 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-21. Regeln und Aufbau stehen in `CLAUDE.md`.
+Stand: 2026-12-22. Regeln und Aufbau stehen in `CLAUDE.md`.
 
 ## Straßen-Ansicht: seit 2026-12-22 live als Lernen-Tab
 Er wollte sie „richtig in der App und anwendungsbereit“. Eingebaut in `src/Strassenpfad.tsx` + `src/strasse/`,
 mit echtem Fortschritt, Lektionen, Grammatik-Halten, Einstufungstest, Wiederholen und Fahrt nach jeder
 geschafften Lektion. Noch auf seinem iPhone prüfen lassen (Flüssigkeit, Offline).
+
+### Runde 6 (2026-12-22): kleinere Verbesserungen
+- „Weiß ich nicht“ beim Tippen und bei Auswahl (Lektion und Wiederholen, Esc): zählt als falsch/„Nochmal“.
+- Wiederholen-Zähler zählt Karten, die in dieser Sitzung wiederkommen, sofort mit (`faelligAnzahl`).
+  Der Lektionsbalken war schon ehrlich (falsche Wörter hängen hinten an).
+- Abschluss: Horizontlinie unter der Sonne statt dünnem Rand.
+- Desktop ab 900 px: Startseite zweispaltig (Halt links, Statistik und nächste Halte rechts), Lektionen und
+  Wiederholen als kompakte Einheit mit größerer Karte und Tastenhinweisen, Profil zweispaltig, Wörterbuch
+  breiter. iPhone unverändert.
+- Cabatuan: Kirche klar aus Backstein (`Ziegel`, `Nische`, `Pilaster` in `wz-teile.tsx`).
+- Abnutzung (`src/strasse/abnutzung.tsx`): Risse, Flicken, Schlaglöcher, Pfützen, Kanaldeckel, Wasserflecken,
+  abgeblätterte Farbe, Moos, Rost, Dachflicken, verblasste schiefe Schilder, Plane, Behelfs-Vordach,
+  bunte Plastikstühle; Patina an Wahrzeichen. **Nur an Jaro, Arevalo, Mambusao** (`"patina": 1` in
+  `orte.json`). Für alle Orte: `PATINA_STANDARD` in `szenen.ts` hochsetzen. Wartet auf seine Rückmeldung.
+- Bilder: `strasse-vergleich/runde6/`.
 
 ### Verlauf
 Letzter Commit: `b43fd90` (Runde 4). Gebaut:

@@ -1,6 +1,6 @@
 {
   "_hinweis": "Zone und Küste je Halt nach der echten Geografie. kueste = der Halt (Ortsmitte bzw. Wahrzeichen) liegt direkt am Meer. 'unsicher' erklärt Grenzfälle. saat = fester Zufallswert für die Bebauung.",
-  "Jaro": { "zone": "stadt", "kueste": false, "saat": 11 },
+  "Jaro": { "zone": "stadt", "kueste": false, "saat": 11, "patina": 1 },
   "Molo": {
     "zone": "stadt",
     "kueste": false,
@@ -14,7 +14,7 @@
     "unsicher": "Grenzt an den Iloilo River; seit Lapuz abgetrennt ist, ohne eigene Meeresküste."
   },
   "Mandurriao": { "zone": "stadt", "kueste": false, "saat": 41 },
-  "Arevalo": { "zone": "vorort", "kueste": true, "saat": 53 },
+  "Arevalo": { "zone": "vorort", "kueste": true, "saat": 53, "patina": 1 },
   "Lapuz": { "zone": "stadt", "kueste": true, "saat": 67 },
   "City Proper": {
     "zone": "stadt",
@@ -100,7 +100,7 @@
     "unsicher": "Liegt an der Bucht von Pilar, wie nah der Ortskern am Wasser ist, weiß ich nicht genau."
   },
   "Pilar": { "zone": "provinz", "kueste": true, "saat": 313 },
-  "Mambusao": { "zone": "provinz", "kueste": false, "saat": 317 },
+  "Mambusao": { "zone": "provinz", "kueste": false, "saat": 317, "patina": 1 },
   "Sigma": { "zone": "provinz", "kueste": false, "saat": 331 },
   "Dao": { "zone": "provinz", "kueste": false, "saat": 337 },
   "Dumarao": { "zone": "provinz", "kueste": false, "saat": 347 },

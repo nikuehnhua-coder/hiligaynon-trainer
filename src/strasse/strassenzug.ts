@@ -22,6 +22,8 @@ export type Bau =
 export interface Platz {
   x: number
   bau: Bau
+  /** Abnutzung 0–1, vom nächstgelegenen Halt */
+  patina?: number
 }
 
 /** Was an einem Ort neben dem Wahrzeichen stehen soll (vom Wahrzeichen aus nach außen). */
@@ -81,7 +83,11 @@ const WARM = [P.ocker.grund, P.terra.licht, P.terra.grund]
 const KUEHL = [P.petrol.licht, P.blau.licht, P.gruen.licht, P.petrol.grund]
 const AKZENT = [P.rot.licht]
 export const WANDFARBEN = [...RUHIG, ...WARM, ...KUEHL, ...AKZENT]
-export const BAMBUS = [ton(P.ocker.licht, -0.04, 0.75), ton(P.ocker.grund, -0.02, 0.7), ton(P.ocker.licht, 0.02, 0.6)]
+export const BAMBUS = [
+  ton(P.ocker.licht, -0.04, 0.75),
+  ton(P.ocker.grund, -0.02, 0.7),
+  ton(P.ocker.licht, 0.02, 0.6),
+]
 export const NIPA = ton(P.holz.licht, 0.06, 0.9)
 // Dächer: kühle Dächer auf warmen Wänden und umgekehrt
 const DACH_AUF_WARM = [P.petrol.schatten, P.blau.grund, P.gruen.schatten, P.rot.grund]
@@ -109,10 +115,19 @@ export function faerben(zeile: Platz[], saat: number) {
     if (BAMBUS.includes(plan.farbe)) continue
     const moeglich: [Temperatur, number][] =
       vorher === 'warm'
-        ? [['kuehl', 5], ['ruhig', 5]]
+        ? [
+            ['kuehl', 5],
+            ['ruhig', 5],
+          ]
         : vorher === 'kuehl'
-          ? [['warm', 6], ['ruhig', 4]]
-          : [['warm', 5.5], ['kuehl', 4.5]]
+          ? [
+              ['warm', 6],
+              ['ruhig', 4],
+            ]
+          : [
+              ['warm', 5.5],
+              ['kuehl', 4.5],
+            ]
     let t = waehle(r, moeglich)
     if (t === 'warm' && seitAkzent > 8 && r() < 0.18) t = 'akzent'
     seitAkzent = t === 'akzent' ? 0 : seitAkzent + 1
@@ -426,9 +441,7 @@ export function fuelle(
     // Zone an der Mitte des nächsten Hauses (ungefähr 30 weiter), zwischen zwei Halten fließend
     const t = (a + 30 - von) / Math.max(1, bis - von)
     const zone =
-      links && rechts
-        ? zoneZwischen(links.zone, rechts.zone, t, r())
-        : ((links ?? rechts)?.zone ?? 'stadt')
+      links && rechts ? zoneZwischen(links.zone, rechts.zone, t, r()) : ((links ?? rechts)?.zone ?? 'stadt')
     let bau: Bau | null = rest < 30 ? null : zufaelligerBau(r, zone, namen, vergeben, nachLuecke)
     if (!bau) bau = { art: 'luecke', b: rest, inhalt: 'gasse', saat: Math.floor(r() * 1000) }
     else if (breite(bau) > rest || rest - breite(bau) < 30)
@@ -454,7 +467,11 @@ export function detailsVerteilen(zeile: Platz[], halte: number[], saat: number) 
     const d = Math.min(...halte.map((h) => Math.abs(h - p.x)))
     const stufe = d < 240 ? 2 : d < 420 ? 1 : 0
     const reich: boolean =
-      stufe === 2 ? !vorherReich || r() < 0.35 : stufe === 1 ? !vorherReich && r() < 0.5 : !vorherReich && r() < 0.15
+      stufe === 2
+        ? !vorherReich || r() < 0.35
+        : stufe === 1
+          ? !vorherReich && r() < 0.5
+          : !vorherReich && r() < 0.15
     if (!reich) {
       plan.klima = false
       plan.waesche = false

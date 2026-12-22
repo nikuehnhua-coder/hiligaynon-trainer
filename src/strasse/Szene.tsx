@@ -66,6 +66,7 @@ import {
   type Zone,
 } from './strassenzug'
 import { WAHRZEICHEN } from './wahrzeichen'
+import { Patina, spurenFuer, StrassenSpuren, WandSpuren } from './abnutzung'
 import { P } from './farben'
 import type { HaltInfo } from './szenen'
 
@@ -113,6 +114,20 @@ interface Welt {
 }
 
 const xHalt = (w: Welt, i: number) => i * w.abstand
+
+/** Abnutzung an Stelle x: die des nächstgelegenen Halts. */
+function patinaBei(welt: Welt, halte: HaltInfo[], x: number) {
+  let best = 0
+  let abstand = Infinity
+  halte.forEach((h, i) => {
+    const d = Math.abs(xHalt(welt, i) - x)
+    if (d < abstand) {
+      abstand = d
+      best = h.szene.patina
+    }
+  })
+  return best
+}
 
 /** Bereich, den eine Ebene mit Faktor f über die ganze Fahrt überdecken muss. */
 function bereich(w: Welt, f: number) {
@@ -284,15 +299,15 @@ function Kette({
             />
             {/* helle Flanke rechts, Schattenrinne links: gespiegelt um die Gipfelmitte */}
             <g transform={`translate(${2 * g.x} 0) scale(-1 1)`}>
-            <path
-              d={`M${g.x - 2} ${top + 1}C${g.x - g.b * 0.12} ${top + 2} ${l + g.b * 0.2} ${basis - g.h * 0.45} ${l + g.b * 0.12} ${basis - g.h * 0.12}C${l + g.b * 0.28} ${basis - g.h * 0.3} ${g.x - g.b * 0.12} ${basis - g.h * 0.45} ${g.x - g.b * 0.02} ${basis - g.h * 0.62}z`}
-              fill={hell}
-            />
-            {/* Schattenrinne rechts */}
-            <path
-              d={`M${g.x + g.b * 0.06} ${top + g.h * 0.12}C${g.x + g.b * 0.14} ${basis - g.h * 0.55} ${g.x + g.b * 0.1} ${basis - g.h * 0.3} ${g.x + g.b * 0.2} ${basis}H${g.x + g.b * 0.3}C${g.x + g.b * 0.22} ${basis - g.h * 0.4} ${g.x + g.b * 0.2} ${basis - g.h * 0.6} ${g.x + g.b * 0.06} ${top + g.h * 0.12}z`}
-              fill={dunkel}
-            />
+              <path
+                d={`M${g.x - 2} ${top + 1}C${g.x - g.b * 0.12} ${top + 2} ${l + g.b * 0.2} ${basis - g.h * 0.45} ${l + g.b * 0.12} ${basis - g.h * 0.12}C${l + g.b * 0.28} ${basis - g.h * 0.3} ${g.x - g.b * 0.12} ${basis - g.h * 0.45} ${g.x - g.b * 0.02} ${basis - g.h * 0.62}z`}
+                fill={hell}
+              />
+              {/* Schattenrinne rechts */}
+              <path
+                d={`M${g.x + g.b * 0.06} ${top + g.h * 0.12}C${g.x + g.b * 0.14} ${basis - g.h * 0.55} ${g.x + g.b * 0.1} ${basis - g.h * 0.3} ${g.x + g.b * 0.2} ${basis}H${g.x + g.b * 0.3}C${g.x + g.b * 0.22} ${basis - g.h * 0.4} ${g.x + g.b * 0.2} ${basis - g.h * 0.6} ${g.x + g.b * 0.06} ${top + g.h * 0.12}z`}
+                fill={dunkel}
+              />
             </g>
           </g>
         )
@@ -596,18 +611,35 @@ function Luecke({ b, inhalt, saat }: { b: number; inhalt: LueckenInhalt; saat: n
   )
 }
 
-function BauFigur({ bau }: { bau: Bau }) {
+function BauFigur({ bau, patina = 0 }: { bau: Bau; patina?: number }) {
+  // fester Zufallswert pro Gebäude, damit die Spuren jedes Mal gleich verteilt sind
+  const spuren = spurenFuer(bau.art === 'haus' ? bau.plan.saat : bau.b * 7 + bau.art.length, patina)
   switch (bau.art) {
     case 'haus':
-      return <Haus plan={bau.plan} />
+      return <Haus plan={bau.plan} spuren={spuren} />
     case 'holzhaus':
-      return <BahayNaBato b={bau.b} dach={bau.dach} holz={bau.holz} />
+      return (
+        <g>
+          <BahayNaBato b={bau.b} dach={bau.dach} holz={bau.holz} />
+          {spuren && (
+            <WandSpuren
+              x={-bau.b / 2}
+              y={-bau.b * 0.36}
+              b={bau.b}
+              h={bau.b * 0.36}
+              f={F.stein}
+              spuren={{ ...spuren, wasser: false }}
+            />
+          )}
+        </g>
+      )
     case 'kapilya':
-      return <Kapilya b={bau.b} />
+      return <Kapilya b={bau.b} spuren={spuren} />
     case 'mall':
+      // die Mall ist neu und bleibt sauber
       return <Mall b={bau.b} name={bau.name} />
     case 'nipa':
-      return <NipaHuette b={bau.b * 0.85} />
+      return <NipaHuette b={bau.b * 0.85} alt={!!spuren} />
     case 'luecke':
       return <Luecke b={bau.b} inhalt={bau.inhalt} saat={bau.saat} />
   }
@@ -664,8 +696,26 @@ function strassenzeile(
     saat(0),
   )
   entdoppeln(zeile, saat(0))
+  for (const p of zeile) p.patina = patinaBei(welt, halte, p.x)
   zeile.reverse() // von rechts nach links zeichnen, damit jede Seitenwand über dem rechten Nachbarn liegt
   return zeile
+}
+
+/** Das Wahrzeichen, an alten Orten mit Patina (gepflegt, aber alt) oder in seiner gealterten Fassung. */
+function wahrzeichenBild(w: (typeof WAHRZEICHEN)[string], h: HaltInfo) {
+  const staerke = h.szene.patina
+  if (!staerke) return w.bild
+  if (w.alt) return w.alt
+  return (
+    <Patina
+      id={`patina-${h.ort.replace(/\W/g, '')}-${h.nummer}`}
+      bereich={w.patina ?? { von: w.links, bis: w.rechts, oben: -180 }}
+      saat={h.szene.saat}
+      staerke={staerke}
+    >
+      {w.bild}
+    </Patina>
+  )
 }
 
 function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmelden: Anmelden }) {
@@ -694,7 +744,9 @@ function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmel
                 stroke="#dcd0b6"
                 strokeWidth="0.8"
               />
-              <g transform={`translate(${k.x0 + WAHRZEICHEN_DX} ${BODEN_MITTE})`}>{weich(k.w.bild)}</g>
+              <g transform={`translate(${k.x0 + WAHRZEICHEN_DX} ${BODEN_MITTE})`}>
+                {weich(wahrzeichenBild(k.w, halte[i]))}
+              </g>
               {halte[i].szene.zone !== 'provinz' && (
                 <g>
                   <g transform={`translate(0 ${BODEN_MITTE + 16})`}>
@@ -714,7 +766,7 @@ function Mitte({ welt, halte, anmelden }: { welt: Welt; halte: HaltInfo[]; anmel
       )}
       {zeile.map((p, i) => (
         <g key={i} transform={`translate(${p.x} ${GEHWEG})`}>
-          {weich(<BauFigur bau={p.bau} />)}
+          {weich(<BauFigur bau={p.bau} patina={p.patina} />)}
         </g>
       ))}
     </Ebene>
@@ -811,7 +863,8 @@ function Strasse({
   })
 
   // Leben auf dem Gehweg zwischen dem geparkten Jeepney und dem nächsten Wartehäuschen
-  const gehweg: { x: number; art: 'hund' | 'hund-liegt' | 'imbiss' | 'tricycles' | 'bank' }[] = []
+  const gehweg: { x: number; art: 'hund' | 'hund-liegt' | 'imbiss' | 'tricycles' | 'bank'; alt?: boolean }[] =
+    []
   halte.forEach((h, i) => {
     const anfang = xHalt(welt, i) + JEEP_DX + 100
     const ende = i + 1 < halte.length ? xHalt(welt, i + 1) + HALT_DX - 40 : bis
@@ -825,7 +878,7 @@ function Strasse({
     let x = anfang
     for (const [art, b] of wunsch) {
       if (x + b > ende) continue
-      gehweg.push({ x: x + b / 2, art })
+      gehweg.push({ x: x + b / 2, art, alt: h.szene.patina > 0 })
       x += b + 14
     }
   })
@@ -850,6 +903,28 @@ function Strasse({
       {striche.map((x) => (
         <rect key={x} x={x} y={(FAHRBAHN + MAUER) / 2 - 1} width="15" height="2.6" rx="1.3" fill="#f6f1e6" />
       ))}
+      {/* Abnutzung an alten Orten: Risse, Flicken, Schlaglöcher, Pfützen, Kanaldeckel */}
+      {halte.map((h, i) => {
+        if (!h.szene.patina) return null
+        const a = Math.max(von, xHalt(welt, i) - welt.abstand / 2)
+        const e = Math.min(bis, xHalt(welt, i) + welt.abstand / 2)
+        if (e <= a) return null
+        return (
+          <StrassenSpuren
+            key={h.einheit.id}
+            von={a}
+            bis={e}
+            saat={h.szene.saat}
+            staerke={h.szene.patina}
+            fahrbahn={FAHRBAHN}
+            mauer={MAUER}
+            gehweg={GEHWEG}
+            asphalt="#b3b4ac"
+            pflaster="#e3d8c0"
+            himmel="#9ad9ea"
+          />
+        )
+      })}
       {/* Ufermauer zum Strand */}
       <rect x={von} y={MAUER} width={bis - von} height="9" fill="#ddd0b3" />
       <rect x={von} y={MAUER} width={bis - von} height="2" fill="#ece3cf" />
@@ -882,7 +957,7 @@ function Strasse({
             ) : g.art === 'hund-liegt' ? (
               <Hund liegt f="#e2cfa8" />
             ) : g.art === 'imbiss' ? (
-              <Essensstand />
+              <Essensstand plane={g.alt} />
             ) : g.art === 'bank' ? (
               <Sitzbank x={0} leute={2} saat={i} />
             ) : (
@@ -1349,7 +1424,14 @@ export function Szene({
   const ebenen = useRef(new Map<SVGSVGElement, number>())
   const jeepRef = useRef<SVGGElement>(null)
   const abendRef = useRef<SVGRectElement>(null)
-  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, faehrt: false, blick: blick ?? position })
+  const zustand = useRef({
+    kamera: 0,
+    jeep: 0,
+    winkel: 0,
+    halt: position,
+    faehrt: false,
+    blick: blick ?? position,
+  })
   const anmelden: Anmelden = (el, faktor) => {
     if (el) ebenen.current.set(el, faktor)
   }
@@ -1458,8 +1540,7 @@ export function Szene({
     let id = 0
     // Tuckern: ein gleichmäßiges, kleines Auf und Ab des Aufbaus (Räder bleiben am Boden).
     // Die Stärke ändert sich nur langsam, deshalb gibt es keine Sprünge.
-    const tuckern = (t: number, staerke: number) =>
-      -staerke * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 170))
+    const tuckern = (t: number, staerke: number) => -staerke * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 170))
     const schritt = (jetzt: number) => {
       const t = jetzt - t0
       const ende = anlassen + dauer

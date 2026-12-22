@@ -7,12 +7,17 @@ import { WAHRZEICHEN_LINIE1 } from './wz-linie1'
 import { WAHRZEICHEN_LINIE2 } from './wz-linie2'
 import { WAHRZEICHEN_LINIE3 } from './wz-linie3'
 import { WAHRZEICHEN_LINIE4 } from './wz-linie4'
+import type { PatinaBereich } from './abnutzung'
 
 export interface WahrzeichenBild {
   name: string
   links: number // Ausdehnung nach links und rechts, damit die Deko Abstand hält
   rechts: number
   bild: ReactNode
+  /** Wo an alten Orten Patina liegt (Mauerwerk); ohne Angabe von links bis rechts, 180 hoch. */
+  patina?: PatinaBereich
+  /** Eigene gealterte Fassung des Bilds (statt Patina-Überzug), z. B. für Hütten aus Nipa. */
+  alt?: ReactNode
 }
 
 /** Jaro: freistehender Glockenturm auf der Plaza und die Kathedrale mit der Candelaria auf dem Balkon. */
@@ -312,7 +317,7 @@ function ArevaloKirche() {
 }
 
 /** Mambusao: großes Bahay Kubo auf Pfählen vor einem Bambushain, daneben ein Carabao. */
-function Bambushain() {
+function Bambushain({ alt = false }: { alt?: boolean }) {
   return (
     <g>
       <g transform="translate(-70 -2)">
@@ -325,7 +330,7 @@ function Bambushain() {
         <Bambus h={176} b={56} saat={7} />
       </g>
       <g transform="translate(0 0) scale(1.35)">
-        <NipaHuette b={84} />
+        <NipaHuette b={84} alt={alt} />
       </g>
       <g transform="translate(-92 0)">
         <Carabao b={46} />
@@ -339,11 +344,29 @@ function Bambushain() {
 const gross = (bild: ReactNode, k: number) => <g transform={`scale(${k})`}>{bild}</g>
 
 export const WAHRZEICHEN: Record<string, WahrzeichenBild> = {
-  Jaro: { name: 'Jaro Cathedral', links: -68 * 1.2, rechts: 140 * 1.2, bild: gross(<JaroKathedrale />, 1.2) },
+  Jaro: {
+    name: 'Jaro Cathedral',
+    links: -68 * 1.2,
+    rechts: 140 * 1.2,
+    bild: gross(<JaroKathedrale />, 1.2),
+    patina: { von: -66 * 1.2, bis: 140 * 1.2, oben: -232 },
+  },
   Molo: { name: 'Molo Church', links: -72 * 1.2, rechts: 76 * 1.2, bild: gross(<MoloKirche />, 1.2) },
   Eskwelahan: { name: 'Schule', links: -96 * 1.1, rechts: 140 * 1.1, bild: gross(<Schule b={180} />, 1.1) },
-  Arevalo: { name: 'Blumen von Arevalo', links: -110, rechts: 116, bild: <ArevaloKirche /> },
-  Mambusao: { name: 'Bambushain', links: -120, rechts: 128, bild: <Bambushain /> },
+  Arevalo: {
+    name: 'Blumen von Arevalo',
+    links: -110,
+    rechts: 116,
+    bild: <ArevaloKirche />,
+    patina: { von: -62, bis: 66, oben: -220 },
+  },
+  Mambusao: {
+    name: 'Bambushain',
+    links: -120,
+    rechts: 128,
+    bild: <Bambushain />,
+    alt: <Bambushain alt />,
+  },
   ...WAHRZEICHEN_LINIE1,
   ...WAHRZEICHEN_LINIE2,
   ...WAHRZEICHEN_LINIE3,

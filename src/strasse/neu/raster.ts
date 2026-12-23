@@ -34,3 +34,10 @@ export function zug(a: number, b: number, y: (x: number) => number, d = 8, start
   }
   return s
 }
+
+/** Reihen von y0 bis unter den Bildrand u; der Abstand wächst nach vorn */
+export const vorn = (y0: number, u: number) => {
+  const l = [y0]
+  for (let [y, d] = [y0, 11]; y < u; d *= 1.09) l.push((y += d))
+  return l
+}

@@ -1059,21 +1059,6 @@
     transform-origin: 50% 60%;
   }
 
-  .neu-glitzer {
-    animation: neu-welle 5.4s ease-in-out infinite alternate;
-  }
-
-  .neu-zunge {
-    animation: neu-zunge 10s linear infinite;
-  }
-
-  .neu-nass {
-    animation: neu-nass 10s linear infinite;
-  }
-
-  .neu-schwapp {
-    animation: neu-schwapp 5s ease-in-out infinite alternate;
-  }
 }
 
 /* Grasbüschel der kleinen Szenen fehlen auf gepflasterten Plätzen */
@@ -1086,27 +1071,12 @@
   will-change: transform;
 }
 
-/* Bewegtes Wasser: Ohne Bewegung (Systemeinstellung) bleiben ruhige, halb ausgelaufene Wellen stehen */
-.neu-wellen svg {
+/* Bewegtes Wasser (Zeichenflächen, siehe wellen.tsx) */
+.neu-wellen canvas {
   position: absolute;
   display: block;
   max-width: none;
-  overflow: visible;
   filter: var(--bild);
-}
-
-.neu-zunge,
-.neu-nass {
-  transform-origin: 50% 100%;
-  transform: rotate(var(--w)) scaleY(0.5);
-}
-
-.neu-nass {
-  opacity: 0.5;
-}
-
-.neu-glitzer {
-  opacity: 0.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1144,31 +1114,6 @@
   to { transform: scaleY(0.35); }
 }
 
-@keyframes neu-welle {
-  from { transform: translate3d(-5px, 0, 0); opacity: 0.15; }
-  to { transform: translate3d(6px, 1px, 0); opacity: 0.8; }
-}
-
-/* Welle: rollt draußen heran, läuft den Sand hinauf, wird langsamer, zieht sich zurück und vergeht im Wasser */
-@keyframes neu-zunge {
-  0% { transform: rotate(var(--w)) translateY(26px) scale(0.6, 0.2); opacity: 0; animation-timing-function: ease-in; }
-  16% { transform: rotate(var(--w)) translateY(13px) scale(0.82, 0.34); opacity: 0.7; animation-timing-function: cubic-bezier(0.3, 0.4, 0.4, 1); }
-  46% { transform: rotate(var(--w)) translateY(0) scaleY(1); opacity: 1; animation-timing-function: cubic-bezier(0.6, 0, 0.7, 0.7); }
-  80% { transform: rotate(var(--w)) translateY(1px) scaleY(0.24); opacity: 0.75; animation-timing-function: ease-out; }
-  92%, 100% { transform: rotate(var(--w)) translateY(5px) scaleY(0.12); opacity: 0; }
-}
-
-/* Der Sand dahinter ist erst nass, wenn die Welle oben war, und trocknet langsam */
-@keyframes neu-nass {
-  0%, 24% { transform: rotate(var(--w)); opacity: 0; }
-  46%, 62% { transform: rotate(var(--w)); opacity: 0.85; }
-  98%, 100% { transform: rotate(var(--w)); opacity: 0; }
-}
-
-@keyframes neu-schwapp {
-  from { transform: translate3d(-2px, 2px, 0) scaleY(0.7); opacity: 0.35; }
-  to { transform: translate3d(3px, -2px, 0) scaleY(1.1); opacity: 0.85; }
-}
 /* Kurzer Ladebildschirm: Jeepney-Umriss rollt über eine Linie, weicht weich der Szene */
 .neu-laden {
   position: absolute;

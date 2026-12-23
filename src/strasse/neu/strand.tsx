@@ -1,7 +1,8 @@
 // Der Strand: trockener, feuchter und nasser Sand in weichen Bögen entlang der Küstenlinie, Spülsaum, Spuren, Muscheln,
 // Strandwinden am Übergang ins Gras. Alles folgt der Küstenlinie, damit auch breite Übergänge nie leer wirken.
 import { mische, N, P } from '../farben'
-import { blatt, fleck, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { blatt, blattAuf, fleck, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { kontur, rausch2 } from './kontur'
 import { graeser, GRAS, LAUB } from './natur'
 import { glatt, raster } from './raster'
 import type { Verlauf } from './ufer'
@@ -30,15 +31,30 @@ export function Sand({ v, von, bis, unten, oben: O0 }: { v: Verlauf; von: number
   const q = v.sand
   const tiefst = unten + 30
   const kante = (x: number) => Math.min(tiefst, v.kante(x))
-  // Wo Gras in Sand übergeht: Die Grenze steigt in weichen Buchten vom Wasser bis zum Straßenrand
+  // Wo Gras in Sand übergeht: kein Strich, sondern ein Feld. Es wächst zum Strand und zum Wasser hin, Rauschen macht
+  // Buchten und Inseln; daraus entstehen lichtes Gras, sandiges Gras und Sand als drei Schichten
+  const feld = (x: number, y: number) => {
+    const s = q(x)
+    if (s <= 0.001) return -1
+    if (s >= 0.999) return 2
+    const t = (y - O0) / Math.max(12, Math.min(kante(x), unten + 14) - O0)
+    return s * 1.5 - 0.25 + (t - 0.5) * 0.34 + (rausch2(x, y, 58, 15, 3) - 0.5) * 0.62 + (rausch2(x, y, 19, 6.5, 5) - 0.5) * 0.3
+  }
+  const GRENZE = 0.62
+  const merk = new Map<number, number>()
+  // Oberkante des Sandes an einer Stelle: ab hier bis zum Wasser liegt überall Sand
   const oben = (x: number) => {
     const s = q(x)
     if (s >= 0.999) return O0
-    const t = glatt((s - 0.14) / 0.62)
-    const bucht = (Math.sin(x * 0.052) * 5 + Math.sin(x * 0.121 + 2) * 2.6) * Math.sin(Math.PI * Math.min(1, Math.max(0, t)))
-    const u = Math.min(kante(x), unten + 14)
-    return Math.max(O0, Math.min(kante(x) + 2, u + 4 + (O0 - u - 4) * t + bucht))
+    const k = Math.round(x)
+    const alt = merk.get(k)
+    if (alt !== undefined) return alt
+    let y = Math.min(kante(k) + 2, unten + 14)
+    while (y > O0 && feld(k, y - 2) > GRENZE) y -= 2
+    merk.set(k, Math.max(O0, y))
+    return Math.max(O0, y)
   }
+  const schicht = (schwelle: number, ueber: number) => kontur((x, y) => Math.min(feld(x, y) - schwelle, (kante(x) + ueber - y) * 0.12, (y - O0 + 3) * 0.3), 0, a, e, O0 - 6, Math.min(tiefst, unten + 12), 5, 2.6)
   const da = xs.filter((x) => q(x) > 0.1)
   if (!da.length) return null
   // zusammenhängende Strandstücke in diesem Abschnitt
@@ -56,20 +72,28 @@ export function Sand({ v, von, bis, unten, oben: O0 }: { v: Verlauf; von: number
     const y = oben(s.x) + b * t
     return b > 9 + r * 5 && y < kante(s.x) - 5 && y < unten + 6 ? [{ ...s, y, b }] : []
   })).flat()
-  const buesche = raster(von, bis, 13, 77, 0.8, 30).filter((s) => q(s.x) > 0.16 && q(s.x) < 0.93 && oben(s.x) > O0 + 1.5 && breit(s.x) > 3 && oben(s.x) < unten + 6)
+  const streuung = (schritt: number, saat: number, dy: number, dichte: number) => reihe(Math.ceil((Math.min(tiefst, unten + 8) - O0) / dy), (r) => raster(von, bis, schritt, saat + r * 3, dichte, 20).map((s) => { const y = O0 + 1 + (r + zufall(s.i * 1.9 + r * 4.1)) * dy; return { x: s.x, y, r: s.r, n: s.i * 7 + r * 3 + saat, f: feld(s.x, y) } }).filter((k) => q(k.x) > 0.005 && q(k.x) < 0.9995 && k.y < kante(k.x) - 1.5)).flat()
+  const korn = streuung(7, 77, 5.2, 0.85)
+  const duenen = streuung(29, 91, 9, 0.8).filter((k) => k.f > 0.45 && k.f < 1.45 && zufall(k.n * 4.3) > (k.f - 0.45) * 0.8 && k.y < kante(k.x) - 9)
   const winden = raster(von, bis, 71, 78, 0.55, 40).filter((s) => q(s.x) > 0.3 && breit(s.x) > 20)
   const saum = st(7, 31, 0.72, 10).filter((s) => breit(s.x) > 12)
   const spur = Math.floor((von + bis) / 2 / 620)
   return (
     <g>
-      <Fl d={zone((x) => oben(x) - 1.8, (x) => kante(x) + 2.4)} f={mische(GRAS.schatten, SANDF.tief, 0.55)} />
-      <Fl d={zone(oben, (x) => kante(x) + 2)} f={SANDF.grund} />
+      <Fl d={schicht(0.2, 0.6)} f={mische(GRAS.grund, SANDF.schatten, 0.26)} />
+      <Fl d={schicht(0.36, 1.2)} f={mische(GRAS.licht, SANDF.schatten, 0.55)} />
+      <Fl d={schicht(0.5, 1.8)} f={mische(SANDF.schatten, GRAS.licht, 0.22)} />
+      <Fl d={schicht(GRENZE, 2.2)} f={SANDF.grund} />
+      {/* Körnung: Sand liegt zwischen den Halmen, Halme stehen im Sand */}
+      <Fl d={korn.filter((k) => k.f < GRENZE && k.f > 0.02 && zufall(k.n * 1.7) < k.f * 1.5).map((k) => re(k.x, k.y, 1.3 + k.r, 0.9)).join('')} f={SANDF.licht} />
+      <Fl d={korn.filter((k) => k.f > 0.1 && k.f < 1.05 && zufall(k.n * 2.9) < 0.7 - k.f * 0.55).map((k) => graeser(k.x, k.x + 7, k.y + 2, 4.4 + k.r * 2, k.n, 0.8)).join('')} f={GRAS.schatten} />
+      <Fl d={korn.filter((k) => k.f > 0.1 && k.f < 1.05 && zufall(k.n * 3.7) < 0.62 - k.f * 0.5).map((k) => graeser(k.x, k.x + 6, k.y + 2.4, 4 + k.r * 2, k.n + 4, 0.7)).join('')} f={mische(GRAS.licht, P.ocker.licht, 0.35)} />
       {/* helle Rücken und Mulden, dem Ufer folgend */}
       <Fl d={streu(58, 40, 3, 0.8, 0.05, 0.7).map((s) => { const b = 30 + s.r * 34; const h = 2 + s.b * 0.045; const [y0, y1] = [kante(s.x), kante(s.x + b)]; const d = Math.max(-9, Math.min(9, y1 - y0)); return `M${z(s.x)} ${z(s.y)}q${z(b * 0.3)} ${z(-h + d * 0.2)} ${z(b * 0.62)} ${z(-h * 0.5 + d * 0.6)}t${z(b * 0.38)} ${z(h * 0.5 + d * 0.4)}q${z(-b * 0.5)} ${z(h * 0.5 - d * 0.5)} ${z(-b)} ${z(-d)}z` }).join('')} f={HELL} />
       <Fl d={streu(41, 60, 3, 0.7, 0.2, 0.9).map((s) => `M${z(s.x)} ${z(s.y)}q8 1.8 17 0.3q-8 2.6 -17 -0.300z`).join('')} f={SANDF.schatten} />
-      {/* feuchter und nasser Sand */}
-      <Fl d={zone((x) => Math.max(oben(x), kante(x) - 8 + w2(x)), (x) => kante(x) + 2)} f={FEUCHT} />
-      <Fl d={zone((x) => Math.max(oben(x), kante(x) - 3.4 + w1(x) * 0.6), (x) => kante(x) + 2)} f={NASS} />
+      {/* feuchter und nasser Sand; wird zum Gras hin schmaler */}
+      <Fl d={zone((x) => Math.max(oben(x), kante(x) - (8 - w2(x)) * glatt((q(x) - 0.3) / 0.45)), (x) => kante(x) + 2)} f={FEUCHT} />
+      <Fl d={zone((x) => Math.max(oben(x), kante(x) - (3.4 - w1(x) * 0.6) * glatt((q(x) - 0.25) / 0.4)), (x) => kante(x) + 2)} f={NASS} />
       <Fl d={st(37, 12, 0.7).filter((s) => breit(s.x) > 10).map((s) => { const y = kante(s.x + 6) - 1.6; return `M${z(s.x)} ${z(y)}q7 -1.4 15 0q-7 1.200 -15 0z` }).join('')} f={mische(NASS, N.glas, 0.5)} />
       {/* Spülsaum: Tang, Holzstückchen, Schaumreste an der Hochwasserlinie */}
       <Fl d={saum.map((s) => { const y = kante(s.x) - 9.4 + w2(s.x) + s.r; return blatt(s.x, y, 60 + s.r * 70, 3 + s.r * 3, 0.9) + (s.i % 3 ? '' : blatt(s.x + 2, y, 250 + s.r * 60, 3.4, 0.8)) }).join('')} f={TANG.grund} />
@@ -103,11 +127,14 @@ export function Sand({ v, von, bis, unten, oben: O0 }: { v: Verlauf; von: number
           <Fl d={reihe(3, (i) => kreis(s.x - 9 + i * 9 + s.r * 4, y - 1.800 + (i % 2) * 1.600, 1.300, 1.100)).join('')} f={WINDE} />
         </g>
       ) })}
-      {/* Gras hängt über die Kante in den Sand */}
-      <Fl d={buesche.map((s) => { const y = oben(s.x); return fleck(s.x, y - 0.5, 15 + s.r * 14, 4 + s.r * 2.400, s.i, 11) }).join('')} f={GRAS.schatten} />
-      <Fl d={buesche.map((s) => { const y = oben(s.x); return fleck(s.x + 0.800, y - 1.600, 12 + s.r * 12, 3 + s.r * 2, s.i + 3, 11) }).join('')} f={GRAS.grund} />
-      <Fl d={buesche.map((s) => graeser(s.x - 7, s.x + 8, oben(s.x) + 1, 8, s.i, 0.7)).join('')} f={LAUB.schatten} />
-      <Fl d={buesche.map((s) => graeser(s.x - 5, s.x + 8, oben(s.x) + 1.400, 6.600, s.i + 5, 0.5)).join('')} f={mische(GRAS.licht, P.ocker.licht, 0.25)} />
+      {/* Dünengras: hohe, helle Horste auf dem Sand, zum Strand hin seltener */}
+      {duenen.map((k) => (
+        <g key={k.n}>
+          <Fl d={fleck(k.x, k.y + 0.6, 15 + k.r * 8, 2.6, k.n, 9)} f={SANDF.schatten} />
+          <Fl d={reihe(9, (i) => blattAuf(k.x, k.y + 0.6, 270 + (i - 4) * 14 + (zufall(k.n + i) - 0.5) * 10, (9 + k.r * 5) * (0.7 + zufall(k.n + i * 3) * 0.5), 0.8)).join('')} f={mische(LAUB.grund, P.ocker.grund, 0.3)} />
+          <Fl d={reihe(6, (i) => blattAuf(k.x + 1, k.y + 0.6, 270 + (i - 2.5) * 19 + (zufall(k.n + i) - 0.5) * 12, (8 + k.r * 4) * (0.7 + zufall(k.n + i * 5) * 0.5), 0.7)).join('')} f={mische(GRAS.licht, P.ocker.licht, 0.5)} />
+        </g>
+      ))}
       <Fl d={st(58, 31, 0.6).filter((s) => oben(s.x) <= O0 + 2 && breit(s.x) > 14).map((s) => graeser(s.x, s.x + 13, O0 + 4.400, 8, s.i, 0.9)).join('')} f={LAUB.grund} />
       <Fl d={st(58, 31, 0.6).filter((s) => oben(s.x) <= O0 + 2 && breit(s.x) > 14).map((s) => graeser(s.x + 2, s.x + 12, O0 + 4.800, 6, s.i + 4, 0.5)).join('')} f={LAUB.licht} />
     </g>

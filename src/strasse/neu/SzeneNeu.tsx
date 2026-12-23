@@ -4,7 +4,7 @@
 // ganze Strecke (raster.ts), deshalb passen die Stücke nahtlos aneinander, egal welche gerade geladen sind.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
-import { FERNFENSTER, Berge, Hinterhaeuser, Hinterland, HORIZONT, Randpflanze, Wolken, type Fernblick, Kanlaon } from './hintergrund'
+import { FERNFENSTER, Berge, Hinterhaeuser, Hinterland, HORIZONT, Wolken, type Fernblick, Kanlaon } from './hintergrund'
 import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
@@ -12,6 +12,7 @@ import { Himmel } from './himmel'
 import { Jeepney } from './jeepney'
 import { Laden } from './laden'
 import { glatt } from './raster'
+import { randDing } from './rand'
 import { stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
 import { Strassenleben } from './strassenleben'
@@ -229,10 +230,14 @@ const UferZelle = memo(function UferZelle({ welt, i, nacht, teil }: { welt: Welt
     </Zelle>
   )
 })
-const WellenZelle = memo(function WellenZelle({ welt, i }: { welt: Welt; i: number }) {
-  const [von, bis] = uferZelle(welt, i)
-  const lage = (x: number, y: number) => ({ left: x * welt.s, top: (y - welt.oben) * welt.s + RAND_OBEN_PX })
-  return <Brandung v={welt.kueste} von={von} bis={bis} unten={welt.unten} s={welt.s} lage={lage} kai={amKai(welt.ufer, welt.kueste)} />
+const WELLEN_OBEN = -26
+const WellenZelle = memo(function WellenZelle({ welt, i, still }: { welt: Welt; i: number; still: boolean }) {
+  const [von0, bis0] = uferZelle(welt, i)
+  // dieselben Kanten wie die Uferbilder darunter
+  const left = aufPixel(welt, von0 * welt.s)
+  const width = aufPixel(welt, bis0 * welt.s) - left
+  const lage = { left, width, top: aufPixel(welt, (WELLEN_OBEN - welt.oben) * welt.s + RAND_OBEN_PX), height: aufPixel(welt, (welt.unten + 4 - WELLEN_OBEN) * welt.s) }
+  return <Brandung v={welt.kueste} von={left / welt.s} bis={(left + width) / welt.s} unten={welt.unten} s={welt.s} dichte={welt.dichte} lage={lage} oben={WELLEN_OBEN} kai={amKai(welt.ufer, welt.kueste)} still={still} />
 })
 const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }) {
   const o = welt.stationen[i]
@@ -241,9 +246,11 @@ const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }
       {[-1, 1].map((v) => {
         const x = xHalt(welt, i) * FAKTOR.vorn + v * (welt.breite / 2 + 4)
         if (o.ufer === 'kai' || (v > 0 && welt.stationen[i + 1]?.ufer === 'kai')) return null
+        const ding = randDing(i * 2 + (v > 0 ? 1 : 0), o.ufer, welt.linie)
+        if (!ding) return null
         return (
           <Zelle key={v} welt={welt} von={x - 110} bis={x + 110} yo={welt.sicht - 110} yu={welt.sicht + 8}>
-            <g transform={`translate(${x} ${welt.sicht + 5})`}><Randpflanze b={80} saat={o.saat * 7 + v} spiegel={v > 0} /></g>
+            <g transform={`translate(${x} ${welt.sicht + 5})`}><g transform={v < 0 ? 'scale(-1 1)' : undefined}>{ding}</g></g>
           </Zelle>
         )
       })}
@@ -257,7 +264,7 @@ type Anmelden = (name: string, faktor: number) => (el: HTMLElement | null) => vo
 const von_bis = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i)
 
 /** `fenster` = Kamerabereich in Halten, dessen Abschnitte gezeichnet sind */
-const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht }: { welt: Welt; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean }) {
+const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht, still }: { welt: Welt; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean }) {
   const n = welt.stationen.length
   const bereich = (f: number): [number, number] => [fenster[0] * welt.abstand * f - welt.rand, fenster[1] * welt.abstand * f + welt.rand]
   const ebene = (name: EbenenName, kinder: ReactNode) => <div key={name} ref={anmelden(name, FAKTOR[name])} className={`neu-ebene neu-e-${name}`}>{kinder}</div>
@@ -268,7 +275,7 @@ const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht }: 
     return (
       <>
         {ebene('strand', (['grund', 'wellen', 'davor'] as const).map((teil) => (
-          <div key={teil} className={teil === 'wellen' ? 'neu-wellen' : undefined}>{von_bis(Math.round(sa / z), Math.round(sb / z)).map((i) => (teil === 'wellen' ? <WellenZelle key={i} welt={welt} i={i} /> : <UferZelle key={i} welt={welt} i={i} nacht={nacht} teil={teil} />))}</div>
+          <div key={teil} className={teil === 'wellen' ? 'neu-wellen' : undefined}>{von_bis(Math.round(sa / z), Math.round(sb / z)).map((i) => (teil === 'wellen' ? <WellenZelle key={i} welt={welt} i={i} still={still} /> : <UferZelle key={i} welt={welt} i={i} nacht={nacht} teil={teil} />))}</div>
         )))}
         {ebene('vorn', von_bis(Math.max(0, Math.floor(fenster[0]) - 1), Math.min(n - 1, Math.ceil(fenster[1]) + 1)).map((i) => <RandZelle key={i} welt={welt} i={i} />))}
       </>
@@ -597,7 +604,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           {stationen.some((o) => o.horizont === 'kanlaon') && (
             <div ref={anmelden('kanlaon', 0.012)} className="neu-ebene"><svg className="neu-bild" style={{ position: 'absolute', overflow: 'visible', left: 0, top: RAND_OBEN_PX, filter: 'var(--bild)' }} width={1} height={1} aria-hidden="true"><g transform={`scale(${welt.s}) translate(0 ${-welt.oben})`}><Kanlaon x={(welt.breite < 420 ? 96 : 168)} /></g></svg></div>
           )}
-          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" nacht={nacht} />
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" nacht={nacht} still={still !== undefined} />
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
           <div className={`neu-hauch neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
           <div style={{ filter: hell }}><Schilder welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
@@ -613,7 +620,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
             {licht.lampen > 0.3 && <g opacity={licht.lampen}><path d="M104 -40L176 -58V4L104 -26z" fill="url(#neu-kegel)" /><circle cx="103" cy="-33" r="15" fill="url(#neu-schein)" /></g>}
             <defs><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs>
           </svg>
-          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" nacht={nacht} />
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" nacht={nacht} still={still !== undefined} />
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />
         </div>
       )}

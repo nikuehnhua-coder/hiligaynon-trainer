@@ -1,7 +1,7 @@
 // Gebäude der Provinz: Bahay Kubo, Holzhaus, Rohbau aus Hohlblock, Sari-Sari, Kapelle, Barangay Hall, Schule, Reismühle …
 // Mitte bei x = 0, Fußlinie y = 0, Licht von oben rechts, Schatten nach links unten (Regeln: STIL.md).
 import { mische, N, P, ton } from '../farben'
-import { Baluster, BAMBUS, BETON, blatt, BLECH, Bretter, Capiz, EISEN, Fahnen, fleck, Fl, HOLZ, INNEN, INNEN_L, INNEN_W, LAMPE, Lamellen, Li, re, reihe, SCHEIN, Steine, stufen, Text, Topf, Vorhang, wurf, z, zufall, type Stufen } from '../bauten/teile'
+import { Baluster, BAMBUS, BETON, blattAuf, BLECH, Bretter, Capiz, EISEN, Fahnen, fleck, Fl, HOLZ, INNEN, INNEN_L, INNEN_W, LAMPE, Lamellen, Li, re, reihe, SCHEIN, Steine, stufen, Text, Topf, Vorhang, wurf, z, zufall, type Stufen } from '../bauten/teile'
 import { Haengematte, Huhn, NIPA, Schatten } from './dorfleben'
 import { Busch, graeser, GRAS, Hund, LAUB, Mensch } from './natur'
 
@@ -171,7 +171,7 @@ export function Kubo({ b = 56, pfahl = 13, wand = 21, dach = 27, first = 9, stof
       <Fl d={re(tuer + 4, o + 9, 5, wand - 9)} f={INNEN_L} />
       {saat % 3 === 0 && <Vorhang x={tuer} y={o + 3.6} b={9} h={wand - 5} f={[P.rot.licht, P.petrol.licht, P.ocker.licht][saat % 5 % 3]} />}
       {ir - il > 30 && <Klappfenster x={fx} y={o + 5.4} b={10.5} h={8.6} s={stoff === 'bretter' ? farbe : BAMBUS} mensch={saat % 2 === 0} />}
-      {blumen && ir - il > 30 && <><Fl d={re(fx - 1, o + 16.4, 13, 2)} f={P.terra.schatten} /><Fl d={reihe(7, (i) => blatt(fx + i * 1.8, o + 16.6, 250 + i * 7, 4, 2)).join('')} f={LAUB.licht} /><Fl d={reihe(5, (i) => re(fx + i * 2.6, o + 13.6 + (i % 2), 1.6, 1.6)).join('')} f={blumen} /></>}
+      {blumen && ir - il > 30 && <><Fl d={re(fx - 1, o + 16.4, 13, 2)} f={P.terra.schatten} /><Fl d={reihe(7, (i) => blattAuf(fx + i * 1.8, o + 16.6, 250 + i * 7, 4, 2)).join('')} f={LAUB.licht} /><Fl d={reihe(5, (i) => re(fx + i * 2.6, o + 13.6 + (i % 2), 1.6, 1.6)).join('')} f={blumen} /></>}
       {/* Eckpfosten und Boden */}
       <Fl d={re(l, o, 1.8, wand) + re(r - 1.8, o, 1.8, wand) + (veranda ? re(veranda === 'links' ? il - 0.6 : ir - 1, o, 1.6, wand) : '')} f={HOLZ.schatten} />
       <Fl d={re(l + 1.2, o, 0.7, wand) + re(r - 0.7, o, 0.7, wand)} f={BAMBUS.kante} />

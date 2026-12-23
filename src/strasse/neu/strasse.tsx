@@ -2,6 +2,7 @@
 import { mische, N, P, ton } from '../farben'
 import { BETON, BLECH, EISEN, Fahnen, Fl, fleck, GlasSchatten, HOLZ, LAMPE, Li, re, reihe, Spiegel, STEIN, Steine, stufen, Text, Wurf, z, zufall } from '../bauten/teile'
 import { Busch, graeser, GRAS, LAUB, Mensch } from './natur'
+import { kontur, rausch2 } from './kontur'
 import { raster, zug } from './raster'
 
 export const SAND = -22
@@ -32,6 +33,8 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
   const stellen = (schritt: number, saat: number, dichte = 1) => raster(von, bis, schritt, saat, dichte)
   const stadt = (x: number) => p(x) < 0.5
   const gehweg = (x: number) => p(x) < 0.3
+  /** Zum Dorf hin fehlen nach und nach einzelne Platten */
+  const platte = (q: { x0: number; i: number }, zeile: number) => p(q.x0 + 6) < 0.28 + zufall(q.i * 3.3 + zeile * 7.1) * 0.4
   const riss = (x: number, y: number, s: number) => {
     let d = `M${z(x)} ${z(y)}`
     for (let k = 1; k < 6; k++) d += `L${z(x + k * 6)} ${z(y + (zufall(s + k * 3) - 0.5) * 5)}`
@@ -39,12 +42,17 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
   }
   // Bereiche mit Asphalt bzw. Beton: Wechsel an einer geraden Baufuge
   const teile: { a: number; e: number; s: boolean }[] = []
+  // Der Asphalt beginnt erst 46 Einheiten hinter der Wechselstelle; davor liegt sein Auslauf auf Beton
   for (let x = von; x < bis; x += 4) {
-    const s = stadt(x)
+    const s = stadt(x) && stadt(x - 46) && stadt(x + 46)
     const t = teile[teile.length - 1]
     if (t && t.s === s) t.e = Math.min(bis, x + 4)
     else teile.push({ a: x, e: Math.min(bis, x + 4), s })
   }
+  // Wechselstellen auch knapp außerhalb: Der Auslauf reicht in den Nachbarabschnitt hinein
+  const keil = (a: number, e: number, y: number, h: number) => `M${z(a)} ${z(y)}L${z(e)} ${z(y + h * 0.5)}L${z(a)} ${z(y + h)}z`
+  const wechsel: { x: number; s: boolean }[] = []
+  for (let x = Math.floor((von - 80) / 4) * 4; x < bis + 80; x += 4) if (stadt(x) !== stadt(x + 4)) wechsel.push({ x: x + 4, s: stadt(x + 4) })
   const flaeche = (o: (x: number) => number, u: (x: number) => number, a = von, e = bis) => zug(a, e, o, 8, 'M') + `L${e} ${z(u(e))}` + zug(e, a, u, 8).replace(/^L/, 'L') + 'z'
   const allesStadt = teile.length === 1 && teile[0].s && p(von) < 0.02 && p(bis) < 0.02
   const land = stellen(12, 90).filter((s) => p(s.x) > 0.12)
@@ -64,10 +72,12 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
       {/* Gehweg: Platten, zum Bordstein hin heller; läuft zum Dorf hin aus */}
       {stellen(13, 2).filter((s) => gehweg(s.x0 + 6)).length > 0 && (
         <>
-          <Fl d={stellen(13, 2).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, GEHWEG, 13.2, FAHRBAHN - GEHWEG) : '')).join('')} f={PFLASTER.grund} />
-          <Fl d={stellen(13, 2).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, GEHWEG, 13.2, 1.6) + `M${s.x0} ${GEHWEG}l-3 ${FAHRBAHN - GEHWEG}h0.7l3 ${GEHWEG - FAHRBAHN}z` + re(s.x0, GEHWEG + 4, 13.2, 0.5) : '')).join('')} f={PFLASTER.schatten} />
-          <Fl d={stellen(26, 7, 0.55).map((s) => (gehweg(s.x0 + 6) ? `M${s.x0 - 1.6} ${GEHWEG + 4.4}h12.4l-1.4 3.4h-12.4z` : '')).join('')} f={PFLASTER.licht} />
-          <Fl d={stellen(39, 17, 0.5).map((s) => (gehweg(s.x0 + 6) ? `M${s.x0} ${GEHWEG + 1.6}h12.4l-0.8 2.4h-12.4z` : '')).join('')} f={mische(PFLASTER.schatten, PFLASTER.grund, 0.4)} />
+          <Fl d={stellen(13, 2).map((s) => (platte(s, 0) ? re(s.x0, GEHWEG, 13.2, 4.2) : '') + (platte(s, 1) ? re(s.x0 - (platte(s, 0) ? 0 : 1.4), GEHWEG + 4, 13.2, 4) : '')).join('')} f={PFLASTER.grund} />
+          <Fl d={stellen(13, 2).map((s) => (platte(s, 0) ? re(s.x0, GEHWEG, 13.2, 1.6) + `M${s.x0} ${GEHWEG}l-1.500 4h0.700l1.500 -4z` : '') + (platte(s, 1) ? `M${s.x0 - 1.5} ${GEHWEG + 4}l-1.500 4h0.700l1.500 -4z` + re(s.x0 - 1.4, GEHWEG + 4, 13.2, 0.5) : '')).join('')} f={PFLASTER.schatten} />
+          <Fl d={stellen(26, 7, 0.55).map((s) => (gehweg(s.x0 + 6) && gehweg(s.x0 - 14) && gehweg(s.x0 + 22) ? `M${s.x0 - 1.6} ${GEHWEG + 4.4}h12.4l-1.4 3.4h-12.4z` : '')).join('')} f={PFLASTER.licht} />
+          <Fl d={stellen(39, 17, 0.5).map((s) => (gehweg(s.x0 + 6) && gehweg(s.x0 - 14) && gehweg(s.x0 + 22) ? `M${s.x0} ${GEHWEG + 1.6}h12.4l-0.8 2.4h-12.4z` : '')).join('')} f={mische(PFLASTER.schatten, PFLASTER.grund, 0.4)} />
+          {/* Gras wächst zwischen den letzten Platten */}
+          <Fl d={stellen(13, 2).filter((s) => p(s.x0 + 6) > 0.27 && p(s.x0 + 6) < 0.72).map((s) => graeser(s.x0 - 2, s.x0 + 5, GEHWEG + 4.4, 4, s.i, 1) + graeser(s.x0 + 5, s.x0 + 13, GEHWEG + 8, 4, s.i + 5, 0.9)).join('')} f={GRAS.schatten} />
           {/* Bordstein */}
           <Fl d={stellen(13, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN - 0.6, 13.2, 1.4) : '')).join('')} f={CREME.kante} />
           <Fl d={stellen(13, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN + 0.8, 13.2, 3) : '')).join('')} f={BETON.schatten} />
@@ -139,12 +149,23 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
           </g>
         )
       })}
-      {/* Baufuge zwischen Asphalt und Beton: ausgefranster Teer, ein paar Flicken davor */}
-      {teile.slice(1).map((t) => {
-        const v = t.s ? -1 : 1 // Asphalt liegt rechts bzw. links
-        const [o, un] = [OBEN(p(t.a)) + 1, UNTEN(p(t.a)) - 1]
-        const l = (un - o) / 6
-        return <g key={t.a}><Fl d={`M${t.a} ${z(o)}` + reihe(6, (i) => `L${z(t.a + v * (9 + zufall(t.a + i) * 13))} ${z(o + (i + 0.5) * l)}L${z(t.a + v * (i === 5 ? 0 : 2 + (i % 2) * 5 + zufall(t.a + i * 3) * 3))} ${z(o + (i + 1) * l)}`).join('') + 'z'} f={ASPHALT.grund} /><Fl d={fleck(t.a + v * 26, o + 8, 18, 6, 3, 11) + fleck(t.a + v * 48, un - 7, 13, 5, 7, 11)} f={ASPHALT.licht} /></g>
+      {/* Belagwechsel: Der Asphalt liegt als dünner, abgefahrener Belag auf dem Beton und läuft in Schollen aus */}
+      {wechsel.map(({ x, s: rechts }) => {
+        const v = rechts ? 1 : -1 // Seite, auf der der Asphalt liegt
+        const [o, un] = [OBEN(p(x)) + 0.6, UNTEN(p(x)) - 0.4]
+        const feld = (a: number, b: number) => ((a - x) * v) / 62 + 0.5 + (rausch2(a, b, 21, 6, 6) - 0.5) * 0.75 + (rausch2(a, b, 8, 3, 8) - 0.5) * 0.34
+        const lage = (t: number) => kontur((a, b) => Math.min(feld(a, b) - t, (b - o) * 0.3, (un - b) * 0.3), 0, x - 66, x + 66, o - 2.4, un + 2.4, 4, 2)
+        const korn = raster(x - 60, x + 60, 3.1, 19, 0.8).map((q) => ({ x: q.x, y: o + 2 + zufall(q.i * 3.7) * (un - o - 4), r: q.r })).filter((q) => { const f = feld(q.x, q.y); return f > -0.1 && f < 0.75 })
+        return (
+          <g key={x}>
+            <Fl d={lage(0.22)} f={mische(ZEMENT.grund, ASPHALT.licht, 0.4)} /><Fl d={lage(0.38)} f={mische(ZEMENT.schatten, ASPHALT.licht, 0.75)} /><Fl d={lage(0.55)} f={ASPHALT.grund} />
+            {/* Rinne, Fahrspuren und Körnung setzen schmal ein, nicht mit einer senkrechten Kante */}
+            <Fl d={keil(x + v * 67, x + v * 12, o + 1.2, 2.6) } f={ASPHALT.tief} /><Fl d={keil(x + v * 67, x + v * 4, o + 3.8, 1.4) + keil(x + v * 67, x + v * 16, un - 1.2, 1.6)} f={ASPHALT.schatten} />
+            <Fl d={keil(x + v * 67, x + v * 2, y0 + 9, 3.2) + keil(x + v * 67, x + v * 14, mitte + 6, 3.4) + keil(x + v * 67, x - v * 4, un - 4.6, 2.6)} f={mische(ASPHALT.licht, ASPHALT.grund, 0.55)} />
+            <Fl d={reihe(16, (i) => re(x + v * (6 + zufall(x + i) * 60), y0 + 8 + zufall(x + i * 3) * 19, 1.1 + zufall(i), 0.6)).join('')} f={ASPHALT.licht} />
+            <Fl d={korn.map((q) => re(q.x, q.y, 1.2 + q.r, 0.8)).join('')} f={ASPHALT.schatten} /><Fl d={korn.filter((q) => q.r > 0.5).map((q) => re(q.x + 1.4, q.y - 0.8, 1.1, 0.7)).join('')} f={ZEMENT.kante} />
+          </g>
+        )
       })}
       {/* Laub und Gras am Bordstein */}
       <Fl d={raster(von, bis, 47, 31, 0.5).filter((s) => gehweg(s.x)).map((s) => graeser(s.x, s.x + 6, FAHRBAHN + 4.4, 4, s.i, 1)).join('')} f={LAUB.grund} />
@@ -458,14 +479,10 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
   const [b, u, m] = [x1 - x0, GEHWEG + 0.6, (x0 + x1) / 2]
   const h = u - oben
   const saat = Math.round(x0)
-  // Umriss des Platzes: weiche Bucht, an den Seiten spitz auslaufend
-  const insel = (d: number, k: number) => {
-    const n = 16
-    const rand = (t: number) => Math.pow(Math.sin(Math.PI * t), 0.42)
-    const p = [...reihe(n + 1, (i) => { const t = i / n; return [x0 + 10 + d + (b - 20 - 2 * d) * t, oben + h * 0.5 - (h * 0.5 - 1 - d * 0.3) * rand(t) + (zufall(saat + i + k) - 0.5) * 2.6] }), ...reihe(n - 1, (i) => { const t = 1 - (i + 1) / n; return [x0 + 10 + d + (b - 20 - 2 * d) * t, oben + h * 0.5 + (h * 0.5 - 2.4 - d * 0.35) * rand(t) + (zufall(saat + i * 3 + k) - 0.5) * 2.6] })]
-    const l = p.length
-    return `M${z((p[l - 1][0] + p[0][0]) / 2)} ${z((p[l - 1][1] + p[0][1]) / 2)}` + p.map(([x, y], i) => { const q = p[(i + 1) % l]; return `Q${z(x)} ${z(y)} ${z((x + q[0]) / 2)} ${z((y + q[1]) / 2)}` }).join('') + 'z'
-  }
+  // Festgetretener Platz als Feld: in der Mitte kahl, zu den Rändern hin zunehmend bewachsen (kein Umriss, kein Oval)
+  const feld = (x: number, y: number) => 0.86 - Math.pow(Math.abs(x - m) / (b / 2 - 6), 2.4) * 0.95 - Math.pow(Math.abs(y - oben - h * 0.56) / (h * 0.62), 2.6) * 0.34 + (rausch2(x, y, 33, 9, saat % 13) - 0.5) * 0.85 + (rausch2(x, y, 12, 4.5, saat % 7) - 0.5) * 0.4
+  const insel = (t: number) => kontur((x, y) => Math.min(feld(x, y) - t, (x - x0 - 4) * 0.2, (x1 - 4 - x) * 0.2), 0, x0, x1, oben - 1, u + 1.5, 5, 2.4)
+  const korn = reihe(Math.round(b * 0.62), (i) => { const [x, y] = [x0 + 6 + zufall(saat + i * 1.7) * (b - 12), oben + 4 + zufall(saat + i * 3.1) * (h - 6)]; return { x, y, r: zufall(i * 5.3 + saat), f: feld(x, y) } })
   // Pfad: schwingt vom Wahrzeichen zur Straße und wird breiter
   const pfad = (w: number) => {
     const mitte = (t: number) => m - 4 + Math.sin(t * 2.6 + saat) * 9 * (1 - t * 0.4)
@@ -484,10 +501,13 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
       <Fl d={reihe(Math.ceil(b / 58), (i) => { const w = 26 + zufall(saat + i * 3) * 26; return `M${z(x0 + 12 + i * 58)} ${z(oben + 9 + zufall(saat + i * 7) * (h - 14))}q${z(w * 0.5)} -3 ${z(w)} 0q${z(-w * 0.5)} 4 ${z(-w)} 0z` }).join('')} f={mische(GRAS.schatten, GRAS.grund, 0.4)} />
       {art !== 'wiese' && (
         <>
-          <Fl d={insel(0, 0)} f={mische(B.schatten, GRAS.schatten, 0.35)} /><Fl d={insel(4, 0)} f={B.grund} />
-          <Fl d={reihe(8, (i) => { const w = b * (0.1 + zufall(saat + i) * 0.14); return `M${z(x0 + b * (0.14 + zufall(saat + i * 3) * 0.6))} ${z(oben + h * (0.24 + i * 0.075))}q${z(w * 0.5)} -2.400 ${z(w)} 0q${z(-w * 0.5)} 1.600 ${z(-w)} 0z` }).join('')} f={B.licht} />
-          <Fl d={reihe(Math.floor(b / 9), (i) => re(x0 + 34 + (i * (b - 68)) / Math.floor(b / 9), oben + 7 + zufall(saat + i * 3) * (h - 15), 1.6 + zufall(i) * 1.8, 0.9)).join('')} f={B.schatten} />
-          <Li d={`M${z(x0 + b * 0.1)} ${z(oben + h * 0.74)}q${z(b * 0.2)} -5 ${z(b * 0.42)} -1t${z(b * 0.38)} -1.600M${z(x0 + b * 0.12)} ${z(oben + h * 0.86)}q${z(b * 0.2)} -4 ${z(b * 0.4)} -0.600t${z(b * 0.36)} -1.400`} f={B.schatten} b={1.3} o={0.75} rund />
+          <Fl d={insel(0.2)} f={mische(GRAS.grund, B.schatten, 0.3)} /><Fl d={insel(0.33)} f={mische(GRAS.schatten, B.licht, 0.55)} /><Fl d={insel(0.46)} f={B.grund} />
+          <Fl d={korn.filter((q) => q.f < 0.5 && q.f > -0.1).map((q) => re(q.x, q.y, 1.500 + q.r, 0.9)).join('')} f={B.licht} />
+          <Fl d={korn.filter((q) => q.f > 0.1 && q.f < 0.62 && q.r > 0.35).map((q, i) => graeser(q.x, q.x + 7, q.y + 1.500, 4.600, i, 0.8)).join('')} f={GRAS.schatten} />
+          <Fl d={korn.filter((q) => q.f > 0.05 && q.f < 0.5 && q.r < 0.5).map((q, i) => graeser(q.x, q.x + 6, q.y + 2, 4.200, i + 9, 0.7)).join('')} f={GRAS.licht} />
+          <Fl d={reihe(8, (i) => { const w = b * (0.08 + zufall(saat + i) * 0.1); return `M${z(x0 + b * (0.26 + zufall(saat + i * 3) * 0.36))} ${z(oben + h * (0.24 + i * 0.075))}q${z(w * 0.5)} -2.400 ${z(w)} 0q${z(-w * 0.5)} 1.600 ${z(-w)} 0z` }).join('')} f={B.licht} />
+          <Fl d={reihe(Math.floor(b / 12), (i) => re(x0 + b * 0.24 + (i * b * 0.52) / Math.floor(b / 12), oben + 7 + zufall(saat + i * 3) * (h - 15), 1.6 + zufall(i) * 1.8, 0.9)).join('')} f={B.schatten} />
+          <Li d={`M${z(x0 + b * 0.24)} ${z(oben + h * 0.74)}q${z(b * 0.13)} -4 ${z(b * 0.27)} -1t${z(b * 0.24)} -1.600`} f={B.schatten} b={1.2} o={0.7} rund />
         </>
       )}
       {art === 'wiese' && (

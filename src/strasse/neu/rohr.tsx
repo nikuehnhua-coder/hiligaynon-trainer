@@ -5,6 +5,7 @@ import { BAMBUS, EISEN, fleck, Fl, HOLZ, Li, re, reihe, stufen, z, zufall, type 
 import { Carabao, REIS } from './dorfleben'
 import { graeser, GRAS, LAUB, Mensch } from './natur'
 import { ERDE } from './strasse'
+import { vorn } from './raster'
 
 export const ROHR = stufen(mische(P.gruen.licht, P.ocker.licht, 0.3))
 const HALM = stufen(mische(P.ocker.licht, P.gruen.licht, 0.42))
@@ -125,14 +126,17 @@ export function Rohrfeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
   const wege = [l - 236, r + 226].filter((x) => x > a + 120 && x < e - 120)
   const zurSeite = (x: number, m: number, w: number) => Math.min(1, Math.max(0, (Math.abs(x - m) - w) / 26))
   const mitte = (l + r) / 2
-  const frei = (x: number) => Math.min(zurSeite(x, mitte, (r - l) / 2), ...wege.map((w) => zurSeite(x, w, 15)))
-  const hoehe = (h: number) => (x: number) => { const f = frei(x); return da(x) < 0.25 || f <= 0 ? 0 : h * Math.min(1, da(x) * 1.15) * (0.5 + 0.5 * f) }
+  // Wege und Lichtung werden zum Betrachter hin breiter
+  const frei = (x: number, y: number) => Math.min(zurSeite(x, mitte, (r - l) / 2 + (y - 14) * 0.16), ...wege.map((w) => zurSeite(x, w, 12 + ((y - 5) / (u - 5)) * 17)))
+  const hoehe = (h: number, y = 30) => (x: number) => { const f = frei(x, y); return da(x) < 0.25 || f <= 0 ? 0 : h * Math.min(1, da(x) * 1.15) * (0.5 + 0.5 * f) }
   const boden = (d: number) => (x: number) => u - (u - 4 - d - Math.sin(x * 0.021 + saat) * 1.6) * Math.min(1, da(x) * 1.3)
   const streifen = (o: (x: number) => number, d: number) => { const n = Math.ceil((x1 - x0) / 9); return `M${z(x0)} ${u}` + reihe(n + 1, (i) => { const x = x0 + ((x1 - x0) * i) / n; return `L${z(x)} ${z(o(x) + d)}` }).join('') + `L${z(x1)} ${u}z` }
   const nah = (x: number, w = 90) => x > x0 - w && x < x1 + w
   const stoppeln = (y: number, s: number) => { const p: Pflanze[] = []; for (let i = Math.floor(Math.max(x0, l - 6) / s); i * s < Math.min(x1, r + 6); i++) p.push({ x: i * s + zufall(i + y) * 3, y: y + zufall(i * 3) * 2, h: 4, i }); return p }
   const F = stufen(mische(ERDE.grund, P.terra.schatten, 0.2))
-  const reihen: [number, number, 0 | 1 | 2, number, number][] = [[14, 7, 0, 31, 0.5], [24, 8, 1, 32, 0.16], [36, 9.4, 2, 33, 0.05]]
+  // Reihen bis unter den Bildrand: Fuß, Abstand, Tonstufe, Saat, Anteil Rispen, Höhe, Blattlänge. Die vordersten laufen unten hinaus.
+  const reihen: [number, number, 0 | 1 | 2, number, number, number, number][] = [[14, 7, 0, 31, 0.5, 34, 16], [24, 8, 1, 32, 0.16, 37, 17.6], [36, 9.4, 2, 33, 0.05, 40, 19.2]]
+  for (let [y, k] = [50, 3]; y - 34 < u; k++, y += 13 + k * 1.6) reihen.push([y, 10 + (k - 2) * 1.7, k % 2 ? 1 : 2, 31 + k, 0, 40 + (k - 2) * 5, 19.6 + (k - 2) * 2.2])
   return (
     <g>
       <Fl d={streifen(boden(-1.6), 0)} f={GRAS.schatten} />
@@ -140,10 +144,10 @@ export function Rohrfeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
       {/* Lichtung: Furchen, Spuren, abgefallenes Laub, Stoppeln */}
       {nah(mitte, (r - l) / 2) && (
         <>
-          <Fl d={reihe(9, (i) => { const y = 10 + i * 4.6 + i * i * 0.2; const b = (r - l) * (0.72 + zufall(saat + i) * 0.2); return `M${z(mitte - b / 2 + (i % 2) * 14)} ${z(y)}q${z(b * 0.25)} -2 ${z(b * 0.5)} -0.400t${z(b * 0.5)} 0.400q${z(-b * 0.3)} 1.800 ${z(-b * 0.5)} 1.200t${z(-b * 0.5)} -1.200z` }).join('')} f={F.licht} />
-          <Fl d={reihe(26, (i) => fleck(l + 8 + zufall(saat + i) * (r - l - 16), 10 + zufall(i * 3 + saat) * 34, 9 + zufall(i) * 9, 1.8, i, 8)).join('')} f={HALM.schatten} />
-          <Fl d={reihe(40, (i) => sichel(l + 6 + zufall(saat + i * 1.3) * (r - l - 12), 9 + zufall(i * 5 + saat) * 36, 60 + zufall(i) * 70, 8, 0.7, 0.05)).join('')} f={HALM.licht} />
-          {[9, 17, 27].map((y, k) => { const p = stoppeln(y, 9 + k); return <g key={y}><Fl d={p.map((q) => re(q.x, q.y - 4, 1.3, 4) + re(q.x + 2, q.y - 3, 1.2, 3)).join('')} f={HALM.schatten} /><Fl d={p.map((q) => re(q.x, q.y - 4.200, 1.3, 0.8) + re(q.x + 2, q.y - 3.200, 1.2, 0.8)).join('')} f={HALM.kante} /></g> })}
+          <Fl d={reihe(Math.ceil((u - 10) / 6), (i) => { const y = 10 + i * 4.6 + i * i * 0.2; const b = (r - l) * (0.72 + zufall(saat + i) * 0.2); return `M${z(mitte - b / 2 + (i % 2) * 14)} ${z(y)}q${z(b * 0.25)} -2 ${z(b * 0.5)} -0.400t${z(b * 0.5)} 0.400q${z(-b * 0.3)} 1.800 ${z(-b * 0.5)} 1.200t${z(-b * 0.5)} -1.200z` }).join('')} f={F.licht} />
+          <Fl d={reihe(34, (i) => fleck(l + 8 + zufall(saat + i) * (r - l - 16), 10 + zufall(i * 3 + saat) * (u - 14), 9 + zufall(i) * 9, 1.8, i, 8)).join('')} f={HALM.schatten} />
+          <Fl d={reihe(64, (i) => sichel(l + 6 + zufall(saat + i * 1.3) * (r - l - 12), 9 + zufall(i * 5 + saat) * (u - 12), 60 + zufall(i) * 70, 8, 0.7, 0.05)).join('')} f={HALM.licht} />
+          {vorn(9, u).map((y, k) => { const p = stoppeln(y, 9 + k); return <g key={y}><Fl d={p.map((q) => re(q.x, q.y - 4, 1.3, 4) + re(q.x + 2, q.y - 3, 1.2, 3)).join('')} f={HALM.schatten} /><Fl d={p.map((q) => re(q.x, q.y - 4.200, 1.3, 0.8) + re(q.x + 2, q.y - 3.200, 1.2, 0.8)).join('')} f={HALM.kante} /></g> })}
           {saat % 3 === 1 ? (
             <><g transform={`translate(${z(mitte + 34)} 33)`}><Rohrkarren saat={saat} /></g><Schnitter x={l + 20} y={24} hemd={P.ocker.licht} saat={saat} v={-1} /></>
           ) : saat % 3 === 2 ? (
@@ -157,11 +161,22 @@ export function Rohrfeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
       {wege.filter((w) => nah(w, 60)).map((w) => (
         <g key={w}>
           <Fl d={`M${z(w - 10)} 5h20l16 ${u - 5}h-52z`} f={F.licht} /><Fl d={`M${z(w - 6)} 5h3l-6 ${u - 5}h-8zM${z(w + 3)} 5h3l11 ${u - 5}h-8z`} f={F.grund} />
-          <Fl d={graeser(w - 3, w + 3, 14, 4, saat, 1) + graeser(w - 4, w + 5, 26, 5, saat + 2, 1) + graeser(w - 5, w + 6, 42, 6, saat + 4, 1)} f={GRAS.grund} />
+          <Fl d={graeser(w - 3, w + 3, 14, 4, saat, 1) + graeser(w - 4, w + 5, 26, 5, saat + 2, 1) + graeser(w - 5, w + 6, 42, 6, saat + 4, 1) + graeser(w - 6, w + 7, 56, 7, saat + 6, 1) + graeser(w - 7, w + 8, 71, 8, saat + 8, 1)} f={GRAS.grund} />
         </g>
       ))}
       <Fl d={inneres(x0, x1, () => u, (x) => { const h = hoehe(38)(x); return h > 22 ? h + (u - 14) * Math.min(1, (h - 22) / 10) : 0 }, saat, 3.4)} f={DUNKEL} />
-      {reihen.map(([y, s, k, q, ri]) => <Rohrreihe key={y} p={pflanzen(x0 - 8, x1 + 8, s, saat + q, (x) => boden(y)(x) + 4, hoehe(34 + k * 3))} stufe={k} g={16 + k * 1.6} rispen={ri} />)}
+      {reihen.map(([y, s, k, q, ri, h, g]) => {
+        const p = pflanzen(x0 - 14, x1 + 14, s, saat + q, (x) => boden(y)(x) + 4, hoehe(h, y))
+        // Fuß jeder Reihe: aufgehäufelte Erde, Wurzelansätze, trockenes Laub
+        return (
+          <g key={y}>
+            <Fl d={p.map((c) => fleck(c.x, c.y + 0.6, s * 1.9, 3.4, c.i, 8)).join('')} f={F.schatten} />
+            <Fl d={p.map((c) => `M${z(c.x - g * 0.16)} ${z(c.y + 1)}q${z(g * 0.1)} ${z(-g * 0.22)} ${z(g * 0.16)} ${z(-g * 0.3)}q${z(g * 0.08)} ${z(g * 0.1)} ${z(g * 0.18)} ${z(g * 0.3)}z`).join('')} f={F.licht} />
+            <Rohrreihe p={p} stufe={k} g={g} rispen={ri} />
+            <Fl d={p.filter((c) => c.i % 2 === 0).map((c) => { const v = zufall(c.i * 2.9) > 0.5 ? 1 : -1; return sichel(c.x, c.y - c.h * 0.34, v * (104 + zufall(c.i) * 34), g * (0.6 + zufall(c.i * 3) * 0.3), g * 0.05, 0.16) }).join('')} f={k === 0 ? HALM.schatten : HALM.grund} />
+          </g>
+        )
+      })}
       {/* Gras am oberen Rand des Feldes */}
       <Fl d={reihe(Math.ceil((x1 - x0) / 7), (i) => { const x = x0 + i * 7; return da(x) > 0.2 ? graeser(x, x + 7, boden(1.6)(x), 6, i + saat, 0.7) : '' }).join('')} f={GRAS.schatten} />
     </g>
@@ -196,9 +211,12 @@ export function Reiffeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
   const [l, r] = [hx + 10 - (saat % 2) * 130, hx + 128 - (saat % 2) * 130]
   const damm = (n: number) => hx - 330 + n * 226 + (saat % 5) * 8
   const amDamm = (x: number, y: number) => [0, 1, 2, 3].some((n) => Math.abs(x - (damm(n) - (y - 10) * 0.5)) < 7)
-  const leer = (x: number) => x > l && x < r
-  const hoch = (y: number, h: number) => (x: number) => (da(x) < 0.3 || leer(x) || amDamm(x, y) ? 0 : h)
+  const leer = (x: number, y = 14) => x > l - (y - 14) * 0.12 && x < r + (y - 14) * 0.12
+  const hoch = (y: number, h: number) => (x: number) => (da(x) < 0.3 || leer(x, y) || amDamm(x, y) ? 0 : h)
   const nah = (x: number, w = 80) => x > x0 - w && x < x1 + w
+  // Fuß, Abstand, Farbe, Höhe; bis unter den Bildrand, nach vorn größer
+  const reihen = [[12, 5.4, 0, 13], [20, 6, 1, 14], [29, 6.6, 0, 15.5], [39, 7.4, 2, 17], [51, 8.4, 1, 19]]
+  for (let k = 5; reihen[k - 1][0] - 18 < u; k++) reihen.push([reihen[k - 1][0] + 8 + k, 8.4 + (k - 4) * 1.1, [0, 2, 1][k % 3], 19 + (k - 4) * 2.4])
   return (
     <g>
       <Fl d={flaeche(-3)} f={GRAS.schatten} /><Fl d={flaeche(-1)} f={GRAS.grund} />
@@ -206,13 +224,13 @@ export function Reiffeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
       {nah((l + r) / 2) && (
         <g>
           <Fl d={`M${z(l - 6)} 12q60 -3 ${z(r - l + 12)} 0l14 ${u - 12}h${z(l - r - 40)}z`} f={mische(REIS.schatten, ERDE.licht, 0.4)} />
-          {[14, 21, 29, 38].map((y, k) => <g key={y}><Fl d={reihe(Math.floor((r - l) / 7), (i) => sichel(l + i * 7 + k * 2, y + 1, -14, 4, 0.6, 0) + sichel(l + i * 7 + k * 2, y + 1, 12, 4, 0.6, 0)).join('')} f={REIS.kante} /><Fl d={reihe(Math.floor((r - l) / 7), (i) => re(l + i * 7 + k * 2 - 1.4, y + 0.6, 2.8, 0.8)).join('')} f={REIS.tief} /></g>)}
+          {vorn(14, u).map((y, k) => <g key={y}><Fl d={reihe(Math.floor((r - l) / 7), (i) => sichel(l + i * 7 + k * 2, y + 1, -14, 4, 0.6, 0) + sichel(l + i * 7 + k * 2, y + 1, 12, 4, 0.6, 0)).join('')} f={REIS.kante} /><Fl d={reihe(Math.floor((r - l) / 7), (i) => re(l + i * 7 + k * 2 - 1.4, y + 0.6, 2.8, 0.8)).join('')} f={REIS.tief} /></g>)}
           {[[0.3, 26], [0.52, 19], [0.86, 33]].map(([q, y], i) => <g key={i} transform={`translate(${z(l + (r - l) * q)} ${y})`}><Fl d="M-9 1q9 3 18 0l-6 1.600h-8z" f="#2c3a3a" o={0.25} /><Fl d="M-3 -5l-7 -9q9 -5 20 0l-7 9l5 6q-8 2 -16 0z" f={REIS.grund} /><Fl d="M-3 -5l-7 -9q4 -2.200 8 -2.800l1 11.800l-3 7l-1 -1z" f={REIS.schatten} /><Fl d="M1 -5l3 -12q3.600 0.600 6 2l-7 9z" f={REIS.kante} /><Fl d={re(-3.6, -6, 7.2, 2)} f={P.terra.grund} /></g>)}
           <Mensch x={l + 18} y={27} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" pose="geht" saat={saat} />
           <Mensch x={l + (r - l) * 0.68} y={24} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat + 1} spiegel />
         </g>
       )}
-      {[[12, 5.4, 0, 13], [20, 6, 1, 14], [29, 6.6, 0, 15.5], [39, 7.4, 2, 17], [51, 8.4, 1, 19]].map(([y, s, k, h], i) => (
+      {reihen.map(([y, s, k, h], i) => (
         <g key={y}>
           {/* Dämme zwischen den Feldern */}
           {i === 2 && [0, 1, 2, 3].map(damm).filter((x) => nah(x) && x > a + 110 && x < e - 110 && !leer(x)).map((x) => <g key={x}><Fl d={`M${z(x - 2)} 9h7l${z((9 - u) * 0.5 + 7)} ${u - 9}h-18z`} f={GRAS.schatten} /><Fl d={`M${z(x)} 9h5l${z((9 - u) * 0.5 + 5)} ${u - 9}h-11z`} f={GRAS.licht} /></g>)}

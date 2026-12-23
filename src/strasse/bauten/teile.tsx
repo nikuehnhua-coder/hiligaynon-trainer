@@ -290,6 +290,8 @@ export function blatt(x: number, y: number, w: number, l: number, b: number) {
   const [mx, my] = [x + sx * l * 0.45, y + sy * l * 0.45]
   return `M${z(x)} ${z(y)}Q${z(mx + px)} ${z(my + py)} ${z(x + sx * l)} ${z(y + sy * l)}Q${z(mx - px)} ${z(my - py)} ${z(x)} ${z(y)}z`
 }
+/** Wie `blatt`, aber 270 = nach oben, 180 = nach links, 0 = nach rechts */
+export const blattAuf = (x: number, y: number, w: number, l: number, b: number) => blatt(x, y, w + 90, l, b)
 export const GRUEN = stufen(ton(P.gruen.grund, -0.02, 0.95))
 
 /** Topfpflanze: aufrecht, buschig oder hängend. y = Standfläche */

@@ -310,23 +310,3 @@ export function Hinterhaeuser({ von, bis, zone }: { von: number; bis: number; zo
 
 /* ---------------- Vordergrund ---------------- */
 
-/** Dunkle Blätter an den Bildrändern: drei Töne, Licht auf der rechten Blatthälfte */
-export function Randpflanze({ b, spiegel, saat }: { b: number; spiegel?: boolean; saat: number }) {
-  const s = [mische(N.dunkel, P.gruen.schatten, 0.3), mische(N.dunkel, P.gruen.schatten, 0.55), mische(N.dunkel, P.gruen.grund, 0.8)]
-  const blatt = (w: number, l: number, br: number, x: number) => {
-    const [c, d] = [Math.sin((w * Math.PI) / 180), -Math.cos((w * Math.PI) / 180)]
-    const q = (t: number, v: number) => `${z(x + c * l * t - d * br * v)} ${z(d * l * t + c * br * v)}`
-    return { ganz: `M${q(0, 0.1)}C${q(0.3, 1)} ${q(0.7, 0.8)} ${q(1, 0)}C${q(0.7, -0.8)} ${q(0.3, -1)} ${q(0, -0.1)}z`, halb: `M${q(0, 0)}C${q(0.3, 1)} ${q(0.7, 0.8)} ${q(1, 0)}z`, ader: `M${q(0.04, 0)}L${q(0.94, 0)}` }
-  }
-  const l = reihe(8, (i) => blatt(-34 + i * 15 + zufall(saat + i) * 9, b * (0.62 + zufall(saat + i * 3) * 0.42), b * 0.12, (i - 2) * b * 0.05))
-  const hinten = l.filter((_, i) => i % 2)
-  const vorn = l.filter((_, i) => i % 2 === 0)
-  return (
-    <g transform={spiegel ? 'scale(-1 1)' : undefined}>
-      <Fl d={hinten.map((k) => k.ganz).join('')} f={s[0]} />
-      <Fl d={vorn.map((k) => k.ganz).join('')} f={s[1]} />
-      <Fl d={vorn.map((k) => k.halb).join('')} f={s[2]} />
-      <Li d={l.map((k) => k.ader).join('')} f={s[0]} b={0.9} />
-    </g>
-  )
-}

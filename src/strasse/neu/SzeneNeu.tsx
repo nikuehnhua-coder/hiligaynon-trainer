@@ -17,7 +17,8 @@ import { stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
 import { Strassenleben } from './strassenleben'
 import { lichtUm, stundeJetzt } from './tageszeit'
-import { Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
+import { amKai, Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
+import { Brandung } from './wellen'
 import { fuelleZeile, Zeile, type Gesetzt } from './zeile'
 
 const FAKTOR = { himmel: 0.06, berge: 0.22, hinterland: 0.5, hinterhaeuser: 0.78, mitte: 1, strand: 1.15, vorn: 1.4 }
@@ -205,14 +206,19 @@ const StrassenZelle = memo(function StrassenZelle({ welt, i, nacht }: { welt: We
     </Zelle>
   )
 })
-const UferZelle = memo(function UferZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
-  const a = (welt.abstand * FAKTOR.strand) / 2
-  const [von, bis] = [i * a - a / 2, i * a + a / 2]
+const uferZelle = (welt: Welt, i: number): [number, number] => { const a = (welt.abstand * FAKTOR.strand) / 2; return [i * a - a / 2, i * a + a / 2] }
+const UferZelle = memo(function UferZelle({ welt, i, nacht, teil }: { welt: Welt; i: number; nacht: boolean; teil: 'grund' | 'davor' }) {
+  const [von, bis] = uferZelle(welt, i)
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={-130} yu={welt.unten + 4} nacht={nacht}>
-      <Uferlauf halte={welt.ufer} v={welt.kueste} von={von - 2} bis={bis + 3} unten={welt.unten} />
+      <Uferlauf halte={welt.ufer} v={welt.kueste} von={von - 2} bis={bis + 3} unten={welt.unten} teil={teil} />
     </Zelle>
   )
+})
+const WellenZelle = memo(function WellenZelle({ welt, i }: { welt: Welt; i: number }) {
+  const [von, bis] = uferZelle(welt, i)
+  const lage = (x: number, y: number) => ({ left: x * welt.s, top: (y - welt.oben) * welt.s + RAND_OBEN_PX })
+  return <Brandung v={welt.kueste} von={von} bis={bis} unten={welt.unten} s={welt.s} lage={lage} kai={amKai(welt.ufer, welt.kueste)} />
 })
 const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }) {
   const o = welt.stationen[i]
@@ -247,7 +253,9 @@ const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht }: 
     const z = (welt.abstand * FAKTOR.strand) / 2
     return (
       <>
-        {ebene('strand', von_bis(Math.round(sa / z), Math.round(sb / z)).map((i) => <UferZelle key={i} welt={welt} i={i} nacht={nacht} />))}
+        {ebene('strand', (['grund', 'wellen', 'davor'] as const).map((teil) => (
+          <div key={teil} className={teil === 'wellen' ? 'neu-wellen' : undefined}>{von_bis(Math.round(sa / z), Math.round(sb / z)).map((i) => (teil === 'wellen' ? <WellenZelle key={i} welt={welt} i={i} /> : <UferZelle key={i} welt={welt} i={i} nacht={nacht} teil={teil} />))}</div>
+        )))}
         {ebene('vorn', von_bis(Math.max(0, Math.floor(fenster[0]) - 1), Math.min(n - 1, Math.ceil(fenster[1]) + 1)).map((i) => <RandZelle key={i} welt={welt} i={i} />))}
       </>
     )
@@ -581,11 +589,6 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
             <defs><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs>
           </svg>
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" nacht={nacht} />
-          {st.ufer && (
-            <div ref={anmelden('wellen', FAKTOR.strand)} className="neu-ebene">
-              {!faehrt && still === undefined && bereit && <Leben.Wellen x={xHalt(welt, blick) * FAKTOR.strand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} />}
-            </div>
-          )}
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />
         </div>
       )}

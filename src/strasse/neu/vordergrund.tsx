@@ -4,7 +4,8 @@ import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BETON, blatt, fleck, EISEN, Fl, HOLZ, INNEN, INNEN_W, Li, re, reihe, STEIN, Steine, stufen, Text, Topf, z, zufall } from '../bauten/teile'
 import { Bambuszaun, Carabao, Huhn, JUNGREIS, REIS, Reiher, Ziege } from './dorfleben'
-import { ROHR, TEICH } from './land'
+import { TEICH } from './land'
+import { Reiffeld, ROHR, Rohrfeld } from './rohr'
 import { glatt, raster, zug } from './raster'
 import { Banane, Baum, Busch, graeser, GRAS, Hund, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
 import { Bank, ERDE, Fahrrad, Hydrant, Laterne, Tonne, Verkehrsschild } from './strasse'
@@ -136,7 +137,7 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
         const st = (schritt: number, saat: number, dichte = 1) => raster(x0, x1, schritt, saat, dichte, 0).filter((q) => da(q.x) > 0.75)
         const E = stufen(mische(ERDE.grund, GRAS.schatten, 0.35))
         if (STADTFELD.includes(h.feld)) return <g key={i}>{stadtfeld(h.feld, { h, a, e, x0, x1, u, da, oben, flaeche, st })}</g>
-        const nass = h.feld !== 'rohr' && h.feld !== 'reif'
+        if (h.feld === 'rohr' || h.feld === 'reif') { const Feld = h.feld === 'rohr' ? Rohrfeld : Reiffeld; return <Feld key={i} hx={h.x} saat={h.saat} a={a} e={e} x0={x0} x1={x1} u={u} da={da} /> }
         const w = h.feld === 'reis' ? stufen(mische(TEICH.licht, N.glas, 0.45)) : TEICH
         const kanalU = (d: number) => (x: number) => Math.min(u, oben()(x) + 19 + d)
         return (
@@ -144,7 +145,7 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
             <Fl d={flaeche(oben(-2.4))} f={GRAS.schatten} />
             <Fl d={flaeche(oben(-0.6))} f={h.feld === 'kanal' ? BETON.licht : E.licht} />
             <Fl d={flaeche(oben(1.6))} f={h.feld === 'kanal' ? BETON.tief : E.schatten} />
-            {nass && (
+            {(
               <>
                 <Fl d={flaeche(oben(4))} f={w.schatten} />
                 <Fl d={flaeche(oben(7))} f={w.grund} />
@@ -159,7 +160,6 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
                 {st(330, 8).map((q) => <g key={q.i} transform={`translate(${z(q.x)} ${z(oben(15)(q.x))})`}><Reiher spiegel={q.r > 0.5} /></g>)}
               </>
             )}
-            {h.feld === 'reif' && [0, 1, 2, 3, 4].map((r) => <Fl key={r} d={flaeche((x) => oben(4 + r * 8)(x) + Math.sin(x * 0.4 + r) * 0.8) + st(5.4, r * 5).map((q) => { const y = oben(6 + r * 8)(q.x); return blatt(q.x, y, 262 + q.r * 20, 9, 1.6) + blatt(q.x + 1, y - 7, 300, 4, 1.6) }).join('')} f={[REIS.schatten, REIS.grund, REIS.licht, REIS.grund, REIS.licht][r]} />)}
             {h.feld === 'kanal' && (
               <>
                 <Fl d={flaeche(kanalU(0))} f={BETON.kante} />
@@ -177,7 +177,6 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
                 <Fl d={st(58, 15).map((q) => fleck(q.x, oben(24 + q.r * 8)(q.x), 9, 2.4, q.i, 9) + fleck(q.x + 9, oben(27 + q.r * 8)(q.x), 6, 1.8, q.i + 1, 9)).join('')} f={GRAS.licht} />
               </>
             )}
-            {h.feld === 'rohr' && [0, 1, 2].map((r) => <Fl key={r} d={st(7, r * 11).map((q) => { const y = oben(26 + r * 9)(q.x); return re(q.x - 0.9, y - 8, 1.8, 60) + [0, 1, 2, 3].map((k) => blatt(q.x, y - k * 3, 270 + (k % 2 ? 1 : -1) * (14 + k * 14 + q.r * 16), 21 - k * 2, 1.9)).join('') }).join('')} f={[ROHR.tief, ROHR.grund, ROHR.licht][r]} />)}
           </g>
         )
       })}

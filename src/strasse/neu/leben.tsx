@@ -47,16 +47,3 @@ export function Leben({ x, halb, s, oben, saat, nacht }: { x: number; halb: numb
     </>
   )
 }
-/** Glitzern auf dem Wasser; liegt in der Uferebene */
-Leben.Wellen = function Wellen({ x, halb, s, oben, saat }: { x: number; halb: number; s: number; oben: number; saat: number }) {
-  const [l, r] = [x - halb - 30, x + halb + 30]
-  return (
-    <svg className="neu-leben" style={{ left: l * s, top: (18 - oben) * s }} width={(r - l) * s} height={50 * s} viewBox={`0 0 ${r - l} 50`} aria-hidden="true">
-      {reihe(3, (k) => (
-        <g key={k} className="welle" style={{ animationDelay: `${-k * 1.7}s` }}>
-          <Li d={reihe(Math.ceil((r - l) / 74), (i) => { const q = zufall(saat + i * 5 + k * 17); return `M${Math.round(i * 74 + q * 50)} ${Math.round(6 + k * 12 + zufall(i + k * 9) * 9)}q5 -1.6 10 0t${Math.round(6 + q * 8)} 0` }).join('')} f={N.weiss} b={1.1} rund />
-        </g>
-      ))}
-    </svg>
-  )
-}

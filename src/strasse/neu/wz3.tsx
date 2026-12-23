@@ -5,9 +5,8 @@ import type { Stufen } from '../bauten/teile'
 import { Arkade, Band, Boden, Glas, Haube, Lkw, Portal, Saeule, Stufenfuss, Turm, Wand } from './bauteile-wz'
 import { Bangka } from './boote'
 import { Bambus, Baumrunde, Bambuszaun, Carabao, Huhn, REIS } from './dorfleben'
-import { Zuckerrohr } from './land'
 import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
-import { Blechdach, Kubo, Nipadach } from './provinz'
+import { Kubo, Nipadach } from './provinz'
 import { Mangrove } from './ufer'
 import { GOLD, Q, ROT, W, ZIEGEL } from './wahrzeichen'
 
@@ -205,32 +204,7 @@ export function BagoBruecke() {
   )
 }
 
-/* ---------------- La Carlota: alte Dampflok der Zuckerbahn ---------------- */
-export function Zuckerbahn() {
-  const L = stufen(mische(P.gruen.schatten, P.petrol.schatten, 0.4))
-  const rad = (x: number, r: number) => <g key={x}><circle cx={x} cy={-r - 9} r={r} fill={P.rot.schatten} /><circle cx={x} cy={-r - 9} r={r - 2} fill={P.rot.grund} /><circle cx={x} cy={-r - 9} r={r - 4.4} fill={EISEN.schatten} /><Li d={reihe(4, (i) => { const w = (i * Math.PI) / 4; return `M${z(x + Math.cos(w) * (r - 2))} ${z(-r - 9 + Math.sin(w) * (r - 2))}L${z(x - Math.cos(w) * (r - 2))} ${z(-r - 9 - Math.sin(w) * (r - 2))}` }).join('')} f={P.rot.grund} b={1.7} /><circle cx={x} cy={-r - 9} r="2.6" fill={GOLD.licht} /></g>
-  const wagen = (x: number, i: number) => <g key={x} transform={`translate(${x} 0)`}><Fl d={re(-30, -22, 60, 5)} f={HOLZ.grund} /><Fl d={re(-30, -22, 60, 1.6)} f={HOLZ.kante} /><Li d="M-29 -22v-38M29 -22v-38M-10 -22v-34M10 -22v-34" f={HOLZ.schatten} b={2} /><Fl d={reihe(10, (r) => re(-32 + (r % 2) * 2, -25 - r * 3.7, 62, 3)).join('')} f={ROHR.grund} /><Fl d={reihe(10, (r) => re(-32 + (r % 2) * 2, -25 - r * 3.7, 62, 1)).join('')} f={ROHR.kante} /><Fl d={reihe(16, (r) => `M${-31 + zufall(r + i) * 58} ${-26 - zufall(r * 3 + i) * 34}h1v3h-1z`).join('')} f={ROHR.tief} /><Fl d={graeser(-30, 30, -60, 11, i, 0.7)} f={ROHR.licht} /><circle cx="-18" cy="-14" r="6" fill={EISEN.schatten} /><circle cx="18" cy="-14" r="6" fill={EISEN.schatten} /><circle cx="-18" cy="-14" r="3" fill={EISEN.licht} /><circle cx="18" cy="-14" r="3" fill={EISEN.licht} /></g>
-  return (
-    <g>
-      <g transform="translate(-52 0)"><Zuckerrohr b={150} saat={4} h={82} /></g><g transform="translate(94 0)"><Zuckerrohr b={92} saat={8} h={90} /></g>
-      <Boden l={-146} r={146} />
-      {/* Bahnsteigdach */}
-      <Fl d={re(-126, -98, 4, 98) + re(-46, -98, 4, 98)} f={P.petrol.grund} /><Li d="M-124 -84l16 -12M-44 -84l-16 -12M-44 -84l14 -12" f={P.petrol.grund} b={2.4} /><g transform="translate(-84 -96)"><Blechdach b={128} h={20} s={ROT} rost={0.25} saat={4} wb={100} /></g><Band x={-84} y={-94} t="SUGAR LINE" g={8} s={PETROL} />
-      {/* Gleis */}
-      <Fl d="M-150 -1h300l6 6h-312z" f={mische(BETON.schatten, P.holz.licht, 0.35)} /><Fl d={reihe(26, (i) => re(-148 + i * 11.6, -5, 7, 4)).join('')} f={HOLZ.schatten} /><Fl d={re(-150, -8, 300, 3)} f={EISEN.grund} /><Fl d={re(-150, -8, 300, 1)} f={BLECH.kante} />
-      {wagen(-112, 2)}{wagen(-44, 6)}<Li d="M-78 -16h6M-12 -16h12" f={EISEN.grund} b={3} />
-      {/* Lok */}
-      <Fl d={re(-8, -30, 122, 9)} f={P.rot.grund} /><Fl d={re(-8, -30, 122, 2)} f={P.rot.licht} />
-      <Fl d={re(-4, -80, 34, 51)} f={L.grund} /><Fl d={re(-4, -80, 7, 51)} f={L.schatten} /><Fl d={re(5, -73, 19, 20)} f={INNEN_W} /><Fl d={re(-1, -47, 28, 12)} f={GOLD.grund} /><Fl d={re(0, -46, 26, 10)} f={L.schatten} /><Fl d="M-10 -80q23 -14 46 0v4h-46z" f={L.tief} /><Fl d="M-10 -80q23 -14 46 0v1.4q-23 -13 -46 0z" f={L.kante} /><Mensch x={14} y={-46} hemd={P.blau.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={4} />
-      <Fl d="M30 -68h66q8 4 8 17t-8 17H30z" f={L.grund} /><Fl d="M30 -68h66q4 2 6 7H30z" f={L.kante} /><Fl d="M30 -42h72q-2 6 -6 8H30z" f={L.tief} /><Fl d={re(40, -68, 3, 34) + re(60, -68, 3, 34) + re(82, -68, 3, 34)} f={GOLD.licht} />
-      <Fl d="M80 -68v-22l-6 -14h24l-6 14v22z" f={EISEN.schatten} /><Fl d="M72 -106h28v4h-28z" f={P.rot.grund} /><Fl d="M46 -68q0 -14 10 -14t10 14z" f={GOLD.grund} /><Fl d="M56 -82q10 0 10 14h-5q0 -10 -5 -14z" f={GOLD.kante} /><Fl d="M34 -68v-7h7v7z" f={GOLD.licht} />
-      <Fl d="M96 -30h18l12 22h-16z" f={P.rot.grund} /><Li d="M101 -28l13 20M107 -28l12 20" f={P.rot.schatten} b={1.4} /><circle cx="107" cy="-60" r="6" fill={EISEN.grund} /><circle cx="108.6" cy="-60" r="4" fill={LAMPE} />
-      {rad(12, 11)}{rad(40, 13)}{rad(70, 13)}{rad(95, 8)}<Li d="M12 -18L40 -17L70 -17" f={BLECH.licht} b={3} rund /><Fl d={re(78, -26, 20, 9)} f={L.grund} /><Fl d={re(78, -26, 20, 2)} f={L.kante} />
-      <g className="rauch-fahne"><Fl d="M84 -108q-8 -10 2 -16q-4 -14 -18 -14q-4 -14 -20 -10q-14 -8 -22 3q-12 2 -9 11q12 9 24 4q7 9 18 5q2 9 11 9q1 7 8 8z" f={RAUCH} o={0.85} /><Fl d="M82 -118q-2 -10 -13 -11q-3 -10 -18 -8q-12 -6 -20 1q14 1 18 8q9 -1 13 5q8 -1 13 5z" f={N.weiss} o={0.85} /></g>
-      <Mensch x={-138} y={6} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" saat={2} /><Mensch x={134} y={6} hemd={P.ocker.licht} hose={P.blau.schatten} haar="lang" pose="winkt" saat={6} spiegel />
-    </g>
-  )
-}
+export { Zuckerbahn } from './zuckerbahn'
 
 /* ---------------- Himamaylan: Aussichtsplattform über den Mangroven ---------------- */
 export function HimamaylanMangroven() {

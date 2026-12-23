@@ -10,7 +10,6 @@ import { ERDE } from './strasse'
 
 export const TEICH = stufen(mische(MEER.licht, P.gruen.grund, 0.34))
 const FLUT = stufen(mische(MEER.licht, P.creme.grund, 0.36))
-export const ROHR = stufen(mische(P.gruen.licht, P.ocker.licht, 0.3))
 export const FELD_H = 40
 
 /** Wiesenboden hinter der Zeile: fester Rand unten, oben ausgefranst in Büschen */
@@ -209,45 +208,7 @@ export function Mangoplantage({ b, saat = 1 }: { b: number; saat?: number }) {
   )
 }
 
-/** Zuckerrohr: hohe dichte Wand aus Halmen mit hellen Blütenfahnen, vorn geschnittene Bündel */
-export function Zuckerrohr({ b, saat = 1, h = 50, ernte }: { b: number; saat?: number; h?: number; ernte?: boolean }) {
-  const lage = (n: number, y: number, hh: number, q: number) => reihe(n, (i) => {
-    const x = -b / 2 + ((i + 0.5) * b) / n + (zufall(saat + i * 3 + q) - 0.5) * 3
-    const l = hh * (0.84 + zufall(saat + i * 7 + q) * 0.24)
-    return reihe(4, (k) => blatt(x, y - l * (0.5 + k * 0.13), (k % 2 ? -1 : 1) * (18 + zufall(i + k + q) * 34) + (k % 2 ? 180 : 0) - (k % 2 ? 0 : 60) * (k > 1 ? 1 : 0.4), 13 + zufall(i * k + q) * 5, 1.5)).join('')
-  }).join('')
-  const halme = (n: number, y: number, hh: number, q: number) => reihe(n, (i) => { const x = -b / 2 + ((i + 0.5) * b) / n + (zufall(saat + i * 3 + q) - 0.5) * 3; return re(x - 0.8, y - hh * 0.9, 1.6, hh * 0.9) }).join('')
-  const n = Math.round(b / 5)
-  return (
-    <g>
-      <Fl d={re(-b / 2, -h * 0.92, b, h * 0.92)} f={mische(ROHR.tief, LAUB.tief, 0.4)} />
-      <Fl d={lage(n, -12, h, 1)} f={ROHR.tief} />
-      {/* Blütenfahnen */}
-      <Fl d={reihe(Math.round(b / 9), (i) => { const [x, y] = [-b / 2 + 4 + i * 9 + zufall(saat + i) * 4, -h - 6 - zufall(i * 3 + saat) * 7]; return `M${z(x)} ${z(y + 14)}l-0.5 -5q-3 -4 -1 -10q3 4 2.4 10l-0.4 5z` }).join('')} f={mische(P.creme.grund, P.rot.licht, 0.12)} />
-      <Fl d={halme(n, 0, h, 5)} f={ROHR.schatten} />
-      <Fl d={lage(n, -5, h * 0.94, 2)} f={ROHR.grund} />
-      <Fl d={halme(Math.round(n * 0.8), 0, h * 0.7, 9)} f={ROHR.licht} />
-      <Fl d={reihe(Math.round(n * 0.8), (i) => reihe(4, (k) => re(-b / 2 + ((i + 0.5) * b) / Math.round(n * 0.8) + (zufall(saat + i * 3 + 9) - 0.5) * 3 - 0.8, -5 - k * 7, 1.6, 0.7)).join('')).join('')} f={ROHR.tief} />
-      <Fl d={lage(Math.round(n * 0.7), 2, h * 0.78, 3)} f={ROHR.licht} />
-      <Fl d={re(-b / 2, -1.6, b, 2.4)} f={ERDE.schatten} />
-      <Fl d={graeser(-b / 2, b / 2, 1, 6, saat, 0.6)} f={GRAS.schatten} />
-      {ernte && (
-        <g transform={`translate(${z(b * 0.16)} 1)`}>
-          <Schatten b={36} />
-          {[0, 1, 2].map((i) => (
-            <g key={i} transform={`translate(${[-9, 9, 0][i]} ${[0, 0, -6][i]})`}>
-              <Fl d="M-13 0v-6h26v6z" f={ROHR.schatten} />
-              <Li d="M-13 -1.2h26M-13 -3.2h26M-13 -5.2h26" f={ROHR.kante} b={0.9} />
-              <Fl d={re(-6, -6.4, 1.6, 6.6) + re(5, -6.4, 1.6, 6.6)} f={P.terra.schatten} />
-            </g>
-          ))}
-          <Mensch x={-28} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" saat={saat} pose="geht" />
-          <Li d="M-23 -13l5 -8" f={N.weiss} b={1.3} />
-        </g>
-      )}
-    </g>
-  )
-}
+export { Zuckerrohr } from './rohr'
 
 /** Fischteich: Wasserbecken mit Erddämmen, Schleuse, Bambusreusen, Wächterhütte, Reiher */
 export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; huette?: boolean }) {

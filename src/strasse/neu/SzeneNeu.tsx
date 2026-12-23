@@ -8,8 +8,9 @@ import { FERNFENSTER, Berge, Hinterhaeuser, Hinterland, HORIZONT, Randpflanze, W
 import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
-import { Himmel, Laden } from './himmel'
+import { Himmel } from './himmel'
 import { Jeepney } from './jeepney'
+import { Laden } from './laden'
 import { Leben } from './leben'
 import { glatt } from './raster'
 import { stationenDer, type Station } from './stationen'
@@ -311,6 +312,8 @@ export interface SzeneNeuProps {
   /** Nummer der Linie (1–5): bestimmt Region und Wahrzeichen */
   linie: number
   position: number
+  /** Halt, den die Kamera zeigt; ohne Angabe der des Jeepneys */
+  blick?: number
   onAngekommen?: () => void
   untenFrei?: number
   massstab?: number
@@ -327,7 +330,7 @@ const leerlauf = (f: () => void) => {
   return () => clearTimeout(id)
 }
 
-export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, zeit }: SzeneNeuProps) {
+export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, zeit }: SzeneNeuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [mass, setMass] = useState<{ b: number; h: number } | null>(null)
   useLayoutEffect(() => {
@@ -352,7 +355,7 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
   const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, stationen) : null), [mass, massstab, untenFrei, stationen])
 
   // Welche Abschnitte gezeichnet sind: sofort der aktuelle Halt, im Leerlauf dazu der nächste, beim Fahren beide
-  const ort = still ?? position
+  const ort = still ?? blick
   const [fenster, setFenster] = useState<[number, number]>([ort, ort])
   const [bereit, setBereit] = useState(false)
   const [faehrt, setFaehrt] = useState(false)
@@ -369,8 +372,8 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
   }, [da])
   useEffect(() => {
     if (!bereit || faehrt || still !== undefined) return
-    return leerlauf(() => setFenster([position, Math.min(stationen.length - 1, position + 1)]))
-  }, [bereit, faehrt, position, still, stationen])
+    return leerlauf(() => setFenster([blick, Math.min(stationen.length - 1, blick + 1)]))
+  }, [bereit, faehrt, blick, still, stationen])
 
   const ebenen = useRef(new Map<string, [HTMLElement, number]>())
   const anmelden = useCallback<Anmelden>((name, f) => (el) => { if (el) ebenen.current.set(name, [el, f]) }, [])
@@ -380,7 +383,8 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
   const abgas = useRef<Abgas | null>(null)
   if (!abgas.current) abgas.current = new Abgas(() => rauchRef.current)
   useEffect(() => () => abgas.current?.stopp(), [])
-  const zustand = useRef({ jeep: 0, winkel: 0, halt: position, faehrt: false })
+  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, unterbrochen: false })
+  const rahmen = useRef<HTMLDivElement>(null)
 
   const zeichne = (kamera: number, jeep: number, neigung = 0, huepf = 0) => {
     if (!welt) return
@@ -404,6 +408,7 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
       j.querySelector('.jeep-koerper')?.setAttribute('transform', `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`)
     }
     rauchKamera.current?.setAttribute('transform', `translate(${(breite / 2 - kamera).toFixed(2)} ${(-welt.oben - senkung).toFixed(2)})`)
+    q.kamera = kamera
     q.jeep = jeep
   }
 
@@ -412,15 +417,57 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
     const x = xHalt(welt, zustand.current.halt)
     zustand.current.jeep = x + JEEP_DX
     if (still !== undefined) zeichne(still * welt.abstand, still * welt.abstand + JEEP_DX)
-    else zeichne(x, x + JEEP_DX)
+    else zeichne(xHalt(welt, zustand.current.blick), x + JEEP_DX)
   })
+
+  // Blättern: Die Kamera schwenkt zum Nachbarhalt, der Jeepney bleibt stehen. Weiter weg wird weich umgeblendet.
+  useEffect(() => {
+    const q = zustand.current
+    if (!welt || blick === q.blick || position !== q.halt) return
+    const nah = Math.abs(blick - q.blick) === 1
+    q.blick = blick
+    const [k0, k1] = [q.kamera, xHalt(welt, blick)]
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !nah) {
+      zeichne(k1, q.jeep)
+      rahmen.current?.animate([{ opacity: 0 }, { opacity: 1 }], 260)
+      return
+    }
+    q.faehrt = true
+    setFaehrt(true)
+    let [id, t0] = [0, 0]
+    const dauer = Math.min(1000, 420 + Math.abs(k1 - k0) * 0.6)
+    const fertig = () => {
+      q.faehrt = false
+      setFaehrt(false)
+    }
+    const schritt = (jetzt: number) => {
+      t0 ||= jetzt
+      const p = Math.min(1, (jetzt - t0) / dauer)
+      zeichne(k0 + (k1 - k0) * sanft(p), q.jeep)
+      if (p < 1) id = requestAnimationFrame(schritt)
+      else fertig()
+    }
+    id = requestAnimationFrame(schritt)
+    return () => {
+      cancelAnimationFrame(id)
+      fertig()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blick, welt])
 
   useEffect(() => {
     if (!welt) return
     const q = zustand.current
-    if (position === q.halt) return
+    if (position === q.halt) {
+      // Größe mitten in der Fahrt geändert: gleich am Ziel stehen, sonst wartet die App ewig auf die Ankunft
+      if (q.unterbrochen) onAngekommen?.()
+      q.unterbrochen = false
+      return
+    }
     const vonHalt = q.halt
     q.halt = position
+    q.blick = position
+    q.unterbrochen = false
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(position - vonHalt) !== 1) {
       const x = xHalt(welt, position)
       zeichne(x, x + JEEP_DX)
@@ -489,6 +536,7 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
       cancelAnimationFrame(id)
       g?.classList.remove('faehrt')
       q.faehrt = false
+      q.unterbrochen = !angekommen
       setFaehrt(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -508,7 +556,7 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
   return (
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
-        <div className={`neu-rahmen ${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
+        <div ref={rahmen} className={`neu-rahmen ${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient></defs></svg>
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
@@ -519,7 +567,7 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
           )}
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" nacht={nacht} />
           <div ref={anmelden('leben', 1)} className="neu-ebene" style={{ filter: hell }}>
-            {!faehrt && still === undefined && bereit && <Leben key={position} x={xHalt(welt, position)} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} nacht={licht.lampen > 0.7} />}
+            {!faehrt && still === undefined && bereit && <Leben key={blick} x={xHalt(welt, blick)} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} nacht={licht.lampen > 0.7} />}
           </div>
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
           <div className={`neu-hauch neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
@@ -535,7 +583,7 @@ export function SzeneNeu({ halte, linie, position, onAngekommen, untenFrei = 0, 
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" nacht={nacht} />
           {st.ufer && (
             <div ref={anmelden('wellen', FAKTOR.strand)} className="neu-ebene">
-              {!faehrt && still === undefined && bereit && <Leben.Wellen x={xHalt(welt, position) * FAKTOR.strand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} />}
+              {!faehrt && still === undefined && bereit && <Leben.Wellen x={xHalt(welt, blick) * FAKTOR.strand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} />}
             </div>
           )}
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />

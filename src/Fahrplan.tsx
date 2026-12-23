@@ -8,8 +8,7 @@ import { Buch, Flamme, Wiederholen } from './Symbole'
 import { Ring, type Zustand } from './Pfad'
 import type { HaltInfo } from './strasse/szenen'
 import { JeepneySeite } from './strasse/figuren'
-import { WAHRZEICHEN } from './strasse/wahrzeichen'
-import { wahrzeichenName } from './strasse/wahrzeichen-namen'
+import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
 
 const breit = window.matchMedia('(min-width: 900px)')
 export const useBreit = () =>
@@ -60,7 +59,7 @@ export default function Fahrplan({
 }) {
   const von = Math.max(0, Math.min(wahl - 3, halte.length - SICHT))
   const h = halte[wahl]
-  const w = WAHRZEICHEN[h.ort]
+  const w = wahrzeichenVon(h.ort)
   return (
     <div className="fahrplan">
       <section className="fp-karte">
@@ -170,7 +169,7 @@ export default function Fahrplan({
                       'Pflichthalt · kurze Erklärung mit Übungen',
                       'Required stop · short explanation with exercises',
                     )
-                  : `${anzahl(h.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${wahrzeichenName(w.name)}` : ''}`}
+                  : `${anzahl(h.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${w}` : ''}`}
                 {zustand === 'wieder' && ` · ${tx('neue Wörter dazugekommen', 'new words added')}`}
               </p>
             </div>

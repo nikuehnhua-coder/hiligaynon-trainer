@@ -1,10 +1,13 @@
 // Verhalten wie eine native App auf dem iPhone: kein Zoom, Bildschirmtastatur, Farbe hinter der Statusleiste.
 
-const FLAECHEN = { himmel: '#5dbde2', meer: '#0f5257', sand: '#f7f2e8' }
+import { lichtUm, stundeJetzt } from './strasse/neu/tageszeit'
+
+const FLAECHEN = { meer: '#0f5257', sand: '#f7f2e8' }
 
 /** Farbe am oberen Rand (Statusleiste, Browserleiste), falls iOS die App nicht selbst darunter zeichnet. */
-export function randfarbe(flaeche: keyof typeof FLAECHEN) {
-  const farbe = FLAECHEN[flaeche]
+export function randfarbe(flaeche: keyof typeof FLAECHEN | 'himmel') {
+  // Der Himmel der Startseite richtet sich nach der Uhrzeit
+  const farbe = flaeche === 'himmel' ? lichtUm(stundeJetzt()).himmel[0] : FLAECHEN[flaeche]
   document.documentElement.style.backgroundColor = farbe
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe)
 }

@@ -2,7 +2,7 @@
 
 Gesammelt in der Nacht auf den 2026-12-23. Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
-1. **Soll der neue Stil in die App?** Er läuft nur auf der Testseite. Einbau, Prüfung auf deinem iPhone und Veröffentlichung wären der nächste Schritt.
+1. ~~Soll der neue Stil in die App?~~ Ja, eingebaut am 2026-12-23.
 2. **Frei gestaltete Wahrzeichen:** Für diese Orte kenne ich kein sicheres Vorbild oder habe das Motiv frei gewählt. Fällt dir eins auf,
    das nicht passt oder für das du etwas Typischeres kennst?
    - Linie 4: Roxas City (Krabbe), Pontevedra (Muschelwerkstatt), Pilar (Stelzendorf), Mambusao (Bambus), Sigma (Wasserfall),

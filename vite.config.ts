@@ -5,14 +5,14 @@ import { VitePWA } from 'vite-plugin-pwa'
 // BASE wird beim Veröffentlichen auf GitHub Pages gesetzt (z. B. /hiligaynon-trainer/).
 export default defineConfig({
   build: {
-    // Bibliotheken, Wörter und Szene getrennt: nach einem Update muss nur der geänderte Teil neu geladen werden
+    // Bibliotheken und Wörter getrennt: nach einem Update muss nur der geänderte Teil neu geladen werden.
+    // Die Szene ist ein eigener Teil, weil Strassenpfad.tsx sie nachlädt.
     chunkSizeWarningLimit: 700,
     rolldownOptions: {
       output: {
         codeSplitting: {
           groups: [
             { name: 'daten', test: /[\\/]data[\\/].*\.json/ },
-            { name: 'szene', test: /[\\/]src[\\/]strasse[\\/]/ },
             { name: 'bibliotheken', test: /node_modules/ },
           ],
         },

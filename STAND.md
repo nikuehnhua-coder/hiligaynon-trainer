@@ -3,13 +3,13 @@
 Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Nächster konkreter Schritt
-1. **Er sieht sich `abnahme/index.html`, `FRAGEN.md` und `VORSCHLAEGE.md` an** und entscheidet, ob der neue Stil in die App kommt.
-2. **Danach Einbau:** `SzeneNeu` statt `Szene` in `Strassenpfad.tsx`, die Szene erst nach der Oberfläche laden, alte Bilder entfernen,
-   Browser-Abläufe anpassen, auf seinem iPhone messen. Veröffentlichen (Push auf `main`) nur mit neuem OK.
+1. **Veröffentlichen:** Der neue Stil ist auf dem Zweig `neuer-stil` in den Lernen-Tab eingebaut und geprüft. `main` nur mit seinem OK
+   zusammenführen und pushen (= live).
+2. Danach auf seinem iPhone ansehen lassen: Fahrt, Blättern, Tageszeit, Tempo. Seine Antworten zu `FRAGEN.md` einarbeiten.
 3. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
 4. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
 
-## Neuer Stil: alle Stationen gezeichnet (2026-12-23, Zweig `neuer-stil`, nur auf dem Mac, nicht live)
+## Neuer Stil: alle Stationen gezeichnet (2026-12-23, Zweig `neuer-stil`, nicht live)
 Ansehen: http://localhost:5173/strasse-prototyp/neu/ (Linie, Halt und Tageszeit wählbar). Übersicht: `abnahme/index.html`,
 neu aufnehmen mit `node abnahme/aufnehmen.mjs` (die Bilder selbst liegen nicht im Repo).
 
@@ -25,7 +25,9 @@ neu aufnehmen mit `node abnahme/aufnehmen.mjs` (die Bilder selbst liegen nicht i
   lassen: Unter Last schlagen sie mit Zeitüberschreitungen fehl.
 
 **Offen**
-- Nicht auf einem echten iPhone geprüft. Nicht in die App eingebaut.
+- Nicht auf einem echten iPhone geprüft. Eingebaut am 2026-12-23, noch nicht veröffentlicht.
+- Die alte Szene (`src/strasse/Szene.tsx`, `wz-linie*.tsx`, `gebaeude.tsx` …) steckt nicht mehr in der App, nur noch in Testseiten und
+  Katalog. Sie bleibt als Rückweg, bis er den neuen Stil auf dem iPhone bestätigt hat; dann löschen.
 - Linie 6 (Soccsksargen) hat keine Wörter und deshalb keine Bilder.
 
 **Wo ich selbst nicht zufrieden bin**
@@ -66,8 +68,7 @@ Kontaktbogen: `?wz=linie2&zoom=2`, Einzelteile `?bogen=haus`.
   fertige Lektionen als vorher. Gelernte Wörter bleiben gelernt und werden nicht neu vorgestellt; fertige Halte bleiben fertig.
 - `nutzung: "alltag"` bei den neuen Wörtern ist nur eine Annahme (Quelle ist von 1971), bis jemand sie geprüft hat.
 - Nicht auf echtem iPhone oder im Simulator geprüft (Xcode ist da, aber noch kein iPhone-Simulator: muss er im Bereich „iOS Simulator“ einrichten).
-- Leistung: ein Bild hat rund 10.000 SVG-Elemente. Vor mehr Animation vereinfachen.
-- Der vordere Straßenrand (Bürgersteig, Strand, Kai) wechselt in der App zwischen zwei Halten hart in der Mitte (in der Testversion gelöst).
+- Leistung: Die Szene hat 6.000–9.000 SVG-Elemente. Vor mehr Animation vereinfachen.
 - Testversion als Claude-Link (https://claude.ai/artifact/BaRTRKgUru639GAvZ188UL) zeigt den alten Stil.
 
 ## Karte (`karte-prototyp/`): auf Eis seit 2026-12-18

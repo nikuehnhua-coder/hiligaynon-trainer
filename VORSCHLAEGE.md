@@ -29,8 +29,7 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
 
 ## 3. Design, das noch nicht stimmig ist
 
-1. **Neuer Straßenstil in die App** (mittel). Danach wirkt alles andere ruhiger, und die Illustrationen im Lektionsende (`Sonne`),
-   Stempel und Icons sollten nachziehen.
+1. **Übrige Bilder nachziehen** (mittel). Neben der neuen Straße wirken Lektionsende (`Sonne`), Stempel und Icons ruhiger und schlichter.
 2. **Fehlerfarbe** (klein): „Nicht ganz“ ist ein leuchtendes Orangerot (#c2410c). Deine Vorgabe ist matt; das Weinrot #9b2f3a passt besser.
 3. **Profil ist auf dem iPhone sehr lang** (klein). Einstellungen, Abgleich und Sicherung stehen unter 55 Stempeln und 21 Grammatikzeilen.
    Vorschlag: nur die aktuelle Linie aufgeklappt, Einstellungen über ein Zahnrad oben rechts.
@@ -42,13 +41,12 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
 
 1. **Startgeschwindigkeit** (mittel): Alle 1755 Wörter und Sätze werden beim Start geladen (1,6 MB, übertragen 224 KB). Nur die eigene Linie
    sofort laden, den Rest danach.
-2. **Neue Szene getrennt laden** (klein, beim Einbau): Sie ist etwa 970 KB groß (übertragen 219 KB). Wenn sie erst nach der
-   Oberfläche kommt und die alte Szene samt Bildern wegfällt, startet die App nicht langsamer als heute.
-3. **Auf einem echten iPhone messen** (klein, braucht dich): Alle Messungen stammen vom Mac mit gebremstem Prozessor.
-4. **Erinnerung an die Sicherung** (klein): Wer sich nicht anmeldet, hat den Lernstand nur auf einem Gerät. Einmal im Monat sanft erinnern.
+2. **Auf einem echten iPhone messen** (klein, braucht dich): Alle Messungen stammen vom Mac mit gebremstem Prozessor.
+3. **Erinnerung an die Sicherung** (klein): Wer sich nicht anmeldet, hat den Lernstand nur auf einem Gerät. Einmal im Monat sanft erinnern.
 
 ## Schon umgesetzt (nur auf dem Zweig `neuer-stil`, nicht live)
 
+- Die neue Straßen-Szene lädt getrennt von der Oberfläche: „Lektion starten“ ist schneller da als vorher.
 - Wörterbuch findet Wörter auch bei anderer Schreibweise: „tobig“ findet „tubig“, „kanon“ findet „kan-on“. Greift nur, wenn die normale
   Suche nichts findet.
 - Hinweis unter dem Grammatik-Heft im Profil klebte am Kartenrand, hat jetzt Abstand.

@@ -1,6 +1,6 @@
 // Lernen-Tab als Straßen-Ansicht: oben die Szene mit Jeepney und Wahrzeichen, darunter der gewählte Halt.
 // Fortschritt, Stempel und Sperren kommen aus dem Lernpfad (gleiche Regeln wie im alten senkrechten Pfad).
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
 import { belohnungsStand } from './belohnung'
@@ -20,14 +20,16 @@ import { Buch, Flamme } from './Symbole'
 import { GrammatikBlatt, HaltBlatt, NACHTRAG, Ring, type Zustand } from './Pfad'
 import { wortDatei } from './vokabeln'
 import { motor } from './klang'
-import { Szene } from './strasse/Szene'
+import { Laden } from './strasse/neu/laden'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
-import { WAHRZEICHEN } from './strasse/wahrzeichen'
-import { wahrzeichenName } from './strasse/wahrzeichen-namen'
+import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
 import Fahrplan, { useBreit } from './Fahrplan'
 import './strasse/strasse.css'
 
-const FENSTER = 5
+// Die Bilder kommen getrennt von der Oberfläche; das Laden beginnt sofort, damit nichts wartet
+const szeneHolen = import('./strasse/neu/SzeneNeu')
+szeneHolen.catch(() => {}) // Fehler zeigt die Fehlergrenze beim Zeichnen
+const SzeneNeu = lazy(() => szeneHolen.then((m) => ({ default: m.SzeneNeu })))
 
 export default function Strassenpfad({
   onLektion,
@@ -63,8 +65,6 @@ export default function Strassenpfad({
     nach: string
     los: boolean
   } | null>(null)
-  // Gezeichnet wird nur ein Ausschnitt von FENSTER Halten (sonst wird die Szene auf dem Handy zäh)
-  const [fenster, setFenster] = useState<{ stufe: number; von: number } | null>(null)
   // Halt, für den schon geprüft wurde, ob der Jeepney hinfahren muss (vorher steht er noch am alten Halt)
   const [geprueft, setGeprueft] = useState<string | null>(null)
 
@@ -126,7 +126,7 @@ export default function Strassenpfad({
     const s = motor()
     sound.current = s
     s?.anlassen()
-    const t = window.setTimeout(() => s?.fahren(2.8), 450)
+    const t = window.setTimeout(() => s?.fahren(3.2), 450)
     return () => {
       window.clearTimeout(t)
       try {
@@ -193,13 +193,6 @@ export default function Strassenpfad({
   })
 
   const iWahl = haltWahl && index(haltWahl) >= 0 ? index(haltWahl) : jeepBei
-  const begrenzt = (v: number) => Math.max(0, Math.min(v, einheiten.length - FENSTER))
-  const fensterVon =
-    fenster && fenster.stufe === stufe && iWahl >= fenster.von && iWahl < fenster.von + FENSTER
-      ? fenster.von
-      : begrenzt(fahrtHier ? index(fahrtHier.von) - 1 : iWahl - (iWahl === jeepBei ? 1 : 2))
-  if (!fenster || fenster.stufe !== stufe || fenster.von !== fensterVon)
-    setFenster({ stufe, von: fensterVon })
   const halt = halte[iWahl]
   const einheit = einheiten[iWahl]
   const linie = linieVon(stufe)
@@ -219,19 +212,28 @@ export default function Strassenpfad({
     <main className="strassen-pfad">
       <div className="buehne">
         {bereit && (
-          <Szene
-            key={`${stufe}-${fensterVon}`}
-            halte={halte.slice(fensterVon, fensterVon + FENSTER)}
-            position={jeepBei - fensterVon}
-            blick={(fahrtHier ? jeepBei : iWahl) - fensterVon}
-            onHalt={(i) => haltWaehlen(i + fensterVon)}
-            onAngekommen={() => {
-              if (!fahrtHier?.los) return
-              sound.current?.bremsen()
-              window.setTimeout(() => setFahrt(null), 400)
-            }}
-            untenFrei={10}
-          />
+          <Suspense
+            fallback={
+              <div className="szene szene-neu">
+                <Laden />
+              </div>
+            }
+          >
+            <SzeneNeu
+              key={stufe}
+              linie={stufe}
+              halte={halte}
+              position={jeepBei}
+              blick={fahrtHier ? jeepBei : iWahl}
+              onHalt={haltWaehlen}
+              onAngekommen={() => {
+                if (!fahrtHier?.los) return
+                sound.current?.bremsen()
+                window.setTimeout(() => setFahrt(null), 400)
+              }}
+              untenFrei={12}
+            />
+          </Suspense>
         )}
       </div>
 
@@ -399,7 +401,7 @@ function HaltInfoBereich({
   zumJeepney?: () => void
   onOeffnen: () => void
 }) {
-  const w = WAHRZEICHEN[halt.ort]
+  const w = wahrzeichenVon(halt.ort)
   const knopf = halt.grammatik
     ? zustand === 'fertig'
       ? tx('Nochmal üben', 'Practise again')
@@ -439,7 +441,7 @@ function HaltInfoBereich({
               'Pflichthalt · kurze Erklärung mit Übungen',
               'Required stop · short explanation with exercises',
             )
-          : `${anzahl(halt.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${wahrzeichenName(w.name)}` : ''}`}
+          : `${anzahl(halt.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${w}` : ''}`}
         {zustand === 'wieder' && ` · ${tx('neue Wörter dazugekommen', 'new words added')}`}
       </p>
       {!halt.grammatik && (

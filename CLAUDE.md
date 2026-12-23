@@ -82,8 +82,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Lektionsende**: Sonne geht über dem Meer auf (`Sonne.tsx`, Stil der Straßen-Szene, von ihm gewählt).
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
-- **Lernen-Tab = Straßen-Ansicht** (live seit 2026-12-22, `Strassenpfad.tsx`, Szene in `src/strasse/`):
-  oben die Szene der gewählten Linie (nur 5 Halte gleichzeitig gezeichnet, sonst zu zäh), darunter
+- **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene im neuen Stil in `src/strasse/neu/`, wird getrennt nachgeladen):
+  oben die Szene der gewählten Linie (nur rund um den gezeigten Halt gezeichnet, sonst zu zäh), darunter
   Linienauswahl, Infos zum Halt (Blättern ‹ ›, Schilder antippbar), Wiederholen-Karte, Statusleiste,
   Einstufungstest. „Lektion starten“ öffnet das bisherige Halt-Blatt mit den Abfrage-Schaltern.
   Nach einer geschafften Lektion fährt der Jeepney zum nächsten Halt. Der alte senkrechte Pfad (`Pfad.tsx`,
@@ -93,8 +93,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Straßen-Ansicht** `strasse-prototyp/`: Testseite ohne Datenbank, Bilder aus `src/strasse/`. Aufruf:
   http://localhost:5173/strasse-prototyp/?halt=Jaro. `testversion/` baut sie zum Teilen (Sync-Adresse darf
   nicht hinein; nach dem Bauen prüfen).
-- **Neuer Stil** `strasse-prototyp/neu/` (Zweig `neuer-stil`): alle Stationen der Linien 1–5, http://localhost:5173/strasse-prototyp/neu/
-  (`?linie=&halt=&still=&zeit=&nur=1`). Bilder und Szene in `src/strasse/neu/`, Aufbau in `STAND.md`. Neue Station: Eintrag in `ortN.tsx`,
+- **Neuer Stil** `strasse-prototyp/neu/` (Zweig `neuer-stil`): Testseite mit wählbarer Tageszeit, http://localhost:5173/strasse-prototyp/neu/
+  (`?linie=&halt=&still=&zeit=&nur=1`). Dieselbe Szene wie in der App, Aufbau in `STAND.md`. Name des Wahrzeichens in `wahrzeichen-namen.ts`. Neue Station: Eintrag in `ortN.tsx`,
   Wahrzeichen in `wzN.tsx`. Jede Station braucht eigene Nachbarn und eine eigene Uferszene, nichts kopieren. Masten und Bäume stehen vor den
   Häusern, nie in Lücken. Schrift am Wahrzeichen nicht tiefer als y ≈ -45, sonst verdeckt sie der Jeepney. Übersicht: `abnahme/`.
 - **Gebäude-Katalog** `katalog/`: http://localhost:5173/katalog/ (nur Dev-Modus). Jedes Gebäude groß und in Szenengröße, mit

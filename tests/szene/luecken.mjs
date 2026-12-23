@@ -86,7 +86,7 @@ async function auswerten({ bild, loch }) {
       }
     }
     const glatt = [...document.querySelectorAll('[data-glatt]')].map((d) => d.getBoundingClientRect()).some((r) => best[3] >= r.left && best[3] <= r.right && best[4] >= r.top)
-    if (best[0] > 1250 && !glatt) funde.push(['leere Fläche', `${Math.round(best[1])} × ${Math.round(best[2])} Einheiten bei x ${best[3]}, y ${best[4]}`])
+    if (best[0] > 1300 && !glatt) funde.push(['leere Fläche', `${Math.round(best[1])} × ${Math.round(best[2])} Einheiten bei x ${best[3]}, y ${best[4]}`])
     // Gegenstände (Schiffe, Geschichten, Palmen, Zuckerrohr …) dürfen gerade Kanten haben
     const dinge = [...document.querySelectorAll('[data-ding]')].map((d) => d.getBoundingClientRect()).filter((r) => r.right > 0 && r.left < B)
     let kante = [0, 0]

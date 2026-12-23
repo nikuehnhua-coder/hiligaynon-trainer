@@ -13,12 +13,12 @@ const lauf = async (name, linie, halt, fenster) => {
   await seite.goto(`${basis}/strasse-prototyp/neu/?linie=${linie}&halt=${halt}&zeit=12`)
   await seite.waitForSelector('.neu-laden.weg', { state: 'attached' })
   await seite.evaluate(() => {
-    const w = (window.__verkehr = [])
+    const w = (window.verkehrMess = [])
     const nimm = () => {
       const anker = [...document.querySelectorAll('.neu-ebene')].find((e) => e.querySelector('[data-verkehr]'))
       const kam = anker ? new DOMMatrix(getComputedStyle(anker).transform).m41 : 0
       w.push({ t: performance.now(), kam, da: [...document.querySelectorAll('[data-verkehr]')].map((e) => { const r = e.getBoundingClientRect(); const rad = e.querySelector('.neu-rad'); const m = rad && getComputedStyle(rad).transform; const d = m && m !== 'none' ? new DOMMatrix(m) : null; return { id: e.dataset.verkehr, art: e.classList[2], l: r.left, r: r.right, welt: parseFloat(e.style.left) + new DOMMatrix(getComputedStyle(e).transform).m41, w: d ? Math.atan2(d.b, d.a) : null, radius: rad ? (rad.previousElementSibling?.previousElementSibling ? parseFloat(getComputedStyle(e).getPropertyValue('--rad')) : null) : null } }) })
-      window.__id = setTimeout(nimm, 60)
+      window.messId = setTimeout(nimm, 60)
     }
     nimm()
   })
@@ -26,7 +26,7 @@ const lauf = async (name, linie, halt, fenster) => {
   await seite.click('button:has-text("Weiterfahren")')
   for (let i = 0; i < 4; i++) { await seite.waitForTimeout(1100); if (ordner) await seite.screenshot({ path: `${ordner}/verkehr-${name}-${i}.png` }) }
   await seite.waitForTimeout(5000)
-  const w = await seite.evaluate(() => { clearTimeout(window.__id); return window.__verkehr })
+  const w = await seite.evaluate(() => { clearTimeout(window.messId); return window.verkehrMess })
   await seite.close()
   const [arten, rad] = [new Set(), []]
   for (let i = 1; i < w.length; i++) {

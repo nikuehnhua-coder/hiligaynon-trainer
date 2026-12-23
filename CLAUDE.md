@@ -93,7 +93,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Straßen-Ansicht** `strasse-prototyp/`: Testseite ohne Datenbank, Bilder aus `src/strasse/`. Aufruf:
   http://localhost:5173/strasse-prototyp/?halt=Jaro. `testversion/` baut sie zum Teilen (Sync-Adresse darf
   nicht hinein; nach dem Bauen prüfen).
-- **Neuer Stil** `strasse-prototyp/neu/` (Zweig `neuer-stil`): Testseite mit wählbarer Tageszeit, http://localhost:5173/strasse-prototyp/neu/
+- **Neuer Stil** `strasse-prototyp/neu/` (live seit 2026-12-23): Testseite mit wählbarer Tageszeit, http://localhost:5173/strasse-prototyp/neu/
   (`?linie=&halt=&still=&zeit=&nur=1`). Dieselbe Szene wie in der App, Aufbau in `STAND.md`. Name des Wahrzeichens in `wahrzeichen-namen.ts`. Neue Station: Eintrag in `ortN.tsx`,
   Wahrzeichen in `wzN.tsx`. Jede Station braucht eigene Nachbarn und eine eigene Uferszene, nichts kopieren. Masten und Bäume stehen vor den
   Häusern, nie in Lücken. Schrift am Wahrzeichen nicht tiefer als y ≈ -45, sonst verdeckt sie der Jeepney. Übersicht: `abnahme/`.

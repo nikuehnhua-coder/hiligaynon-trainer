@@ -3,13 +3,14 @@
 Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Nächster konkreter Schritt
-1. **Veröffentlichen:** Der neue Stil ist auf dem Zweig `neuer-stil` in den Lernen-Tab eingebaut und geprüft. `main` nur mit seinem OK
-   zusammenführen und pushen (= live).
-2. Danach auf seinem iPhone ansehen lassen: Fahrt, Blättern, Tageszeit, Tempo. Seine Antworten zu `FRAGEN.md` einarbeiten.
+1. **Auf seinem iPhone ansehen lassen** (neuer Stil ist seit 2026-12-23 live): Fahrt, Blättern, Tageszeit, Tempo. Zurück geht es notfalls
+   mit einem Revert auf den Stand vor `50c4f98`. Seine Antworten zu `FRAGEN.md` einarbeiten.
+2. **iOS-Simulator** (er will ihn später einrichten, Bereich „iOS Simulator“): Xcode 27.3 ist da, es fehlt nur die iOS-Laufzeit. Dann App im
+   iPhone-Safari prüfen.
 3. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
 4. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
 
-## Neuer Stil: alle Stationen gezeichnet (2026-12-23, Zweig `neuer-stil`, nicht live)
+## Neuer Stil: alle Stationen gezeichnet (live seit 2026-12-23)
 Ansehen: http://localhost:5173/strasse-prototyp/neu/ (Linie, Halt und Tageszeit wählbar). Übersicht: `abnahme/index.html`,
 neu aufnehmen mit `node abnahme/aufnehmen.mjs` (die Bilder selbst liegen nicht im Repo).
 
@@ -25,7 +26,7 @@ neu aufnehmen mit `node abnahme/aufnehmen.mjs` (die Bilder selbst liegen nicht i
   lassen: Unter Last schlagen sie mit Zeitüberschreitungen fehl.
 
 **Offen**
-- Nicht auf einem echten iPhone geprüft. Eingebaut am 2026-12-23, noch nicht veröffentlicht.
+- Nicht auf einem echten iPhone geprüft. Eingebaut und veröffentlicht am 2026-12-23.
 - Die alte Szene (`src/strasse/Szene.tsx`, `wz-linie*.tsx`, `gebaeude.tsx` …) steckt nicht mehr in der App, nur noch in Testseiten und
   Katalog. Sie bleibt als Rückweg, bis er den neuen Stil auf dem iPhone bestätigt hat; dann löschen.
 - Linie 6 (Soccsksargen) hat keine Wörter und deshalb keine Bilder.

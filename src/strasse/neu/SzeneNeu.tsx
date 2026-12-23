@@ -43,6 +43,9 @@ export interface Abschnitt {
 }
 interface Welt {
   s: number // Pixel je Einheit
+  /** Gerätepixel je CSS-Pixel (ändert sich mit dem Browserzoom) */
+  dichte: number
+  versatz: number
   breite: number
   oben: number
   sicht: number
@@ -62,7 +65,7 @@ interface Welt {
 }
 const xHalt = (w: { abstand: number }, i: number) => i * w.abstand
 
-function baueWelt(mass: { b: number; h: number }, massstab: number, untenFrei: number, linie: number, stationen: Station[]): Welt {
+function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: number, untenFrei: number, linie: number, stationen: Station[], versatz: number): Welt {
   const s = Math.min(Math.max(mass.b / massstab, 0.8), 1.7, (mass.h - untenFrei) / MIN_HOEHE)
   const sicht = (untenFrei + 34) / s
   const breite = mass.b / s
@@ -91,7 +94,7 @@ function baueWelt(mass: { b: number; h: number }, massstab: number, untenFrei: n
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, motiv: o.motiv }))
-  return { linie, s, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
+  return { linie, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 
 /* ---------------- Zellen ---------------- */
@@ -135,14 +138,24 @@ interface ZelleProps {
   yo: number
   yu: number
   nacht?: boolean
+  /** stößt links und rechts an Nachbarn (für die Nahtprüfung) */
+  reihe?: boolean
   klasse?: string
   children: ReactNode
 }
-/** Ein Abschnitt einer Ebene als eigenes Bild; ein Hauch Überlappung verhindert Haarlinien */
-function Zelle({ welt, von: von0, bis, yo, yu, nacht, klasse = '', children }: ZelleProps) {
-  // auf ganze Pixel gerastet, sonst entstehen an den Nähten feine Linien
-  const px = Math.floor(von0 * welt.s)
-  const breitePx = Math.ceil(bis * welt.s) + 1 - px
+/** auf ganze Gerätepixel runden, auch bei Browserzoom */
+const aufPixel = (w: { dichte: number }, v: number) => Math.round(v * w.dichte) / w.dichte
+/** Grenze zwischen zwei Abschnitten, auf ein Vielfaches von 60 Pixeln gelegt: Das ergibt bei jeder üblichen Stufe des
+ *  Browserzooms (50 % bis 300 %) ganze Gerätepixel, auch in Safari, das den Zoom nicht als Pixeldichte meldet. */
+const NAHT = 60
+/** Ebenen rasten im Stand auf dieses Maß ein (gleicher Grund) */
+const RAST = 20
+const naht = (w: { s: number; versatz: number }, x: number) => (Math.round((x * w.s) / NAHT) * NAHT + w.versatz) / w.s
+/** Ein Abschnitt einer Ebene als eigenes Bild. Nachbarn teilen sich genau dieselbe Kante (`naht`): Mit Überlappung
+ *  lägen halbdurchsichtige Flächen dort doppelt, mit krummen Kanten entstünden Haarlinien. */
+function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, reihe, klasse = '', children }: ZelleProps) {
+  const px = aufPixel(welt, von0 * welt.s)
+  const breitePx = aufPixel(welt, bis0 * welt.s) - px
   const von = px / welt.s
   const [b, h] = [breitePx / welt.s, yu - yo]
   const ref = useRef<SVGSVGElement>(null)
@@ -153,10 +166,10 @@ function Zelle({ welt, von: von0, bis, yo, yu, nacht, klasse = '', children }: Z
       licht.current.dataset.fertig = '1'
     }
   }, [nacht, von])
-  const lage = { left: px, top: (yo - welt.oben) * welt.s + RAND_OBEN_PX, width: breitePx, height: h * welt.s }
+  const lage = { left: px, top: aufPixel(welt, (yo - welt.oben) * welt.s + RAND_OBEN_PX), width: breitePx, height: h * welt.s }
   return (
     <>
-      <svg ref={ref} className={`neu-zelle neu-bild ${klasse}`} style={lage} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true"><g>{children}</g></svg>
+      <svg ref={ref} className={`neu-zelle neu-bild ${klasse}`} data-naht={reihe || undefined} style={lage} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true"><g>{children}</g></svg>
       {nacht && <svg ref={licht} className="neu-zelle neu-lichter" style={{ ...lage, opacity: 'var(--lampen)' }} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true" />}
     </>
   )
@@ -166,12 +179,12 @@ const ZELLE = 340 // Breite der Zellen in den hinteren Ebenen
 type HintenName = 'himmel' | 'berge' | 'hinterland' | 'hinterhaeuser'
 const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: Welt; name: HintenName; i: number; nacht: boolean }) {
   const f = FAKTOR[name]
-  const [von, bis] = [i * ZELLE, (i + 1) * ZELLE]
+  const [von, bis] = [naht(welt, i * ZELLE), naht(welt, (i + 1) * ZELLE)]
   const zone = (x: number) => welt.zone(x / f)
   const fern = welt.stationen.flatMap((o, k): Fernblick[] => (o.horizont ? [{ x: k * welt.abstand * f + (o.horizont === 'kanlaon' ? 62 : 40), art: o.horizont }] : []))
   const oben = Math.min(welt.oben - RAND_OBEN_PX / welt.s, name === 'himmel' ? -700 : -420)
   return (
-    <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'}>
+    <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'} reihe>
       {name === 'himmel' ? <Wolken von={von} bis={bis} />
         : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} />
         : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
@@ -199,19 +212,19 @@ const ZeilenZelle = memo(function ZeilenZelle({ welt, i, nacht }: { welt: Welt; 
   )
 })
 const StrassenZelle = memo(function StrassenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
-  const [von, bis] = [xHalt(welt, i) - welt.abstand / 2, xHalt(welt, i) + welt.abstand / 2]
+  const [von, bis] = [naht(welt, (i - 0.5) * welt.abstand), naht(welt, (i + 0.5) * welt.abstand)]
   return (
-    <Zelle welt={welt} von={von} bis={bis} yo={-250} yu={MAUER + 12} nacht={nacht}>
+    <Zelle welt={welt} von={von} bis={bis} yo={-250} yu={MAUER + 12} nacht={nacht} reihe>
       <Strassenband von={von - 2} bis={bis + 3} p={welt.p} />
       <Strassenleben von={von} bis={bis} stationen={welt.stationen} abschnitte={welt.abschnitte} abstand={welt.abstand} p={welt.p} schildDx={HALT_DX} linie={welt.linie} />
     </Zelle>
   )
 })
-const uferZelle = (welt: Welt, i: number): [number, number] => { const a = (welt.abstand * FAKTOR.strand) / 2; return [i * a - a / 2, i * a + a / 2] }
+const uferZelle = (welt: Welt, i: number): [number, number] => { const a = (welt.abstand * FAKTOR.strand) / 2; return [naht(welt, (i - 0.5) * a), naht(welt, (i + 0.5) * a)] }
 const UferZelle = memo(function UferZelle({ welt, i, nacht, teil }: { welt: Welt; i: number; nacht: boolean; teil: 'grund' | 'davor' }) {
   const [von, bis] = uferZelle(welt, i)
   return (
-    <Zelle welt={welt} von={von} bis={bis} yo={-130} yu={welt.unten + 4} nacht={nacht}>
+    <Zelle welt={welt} von={von} bis={bis} yo={-130} yu={welt.unten + 4} nacht={nacht} reihe>
       <Uferlauf halte={welt.ufer} v={welt.kueste} von={von - 2} bis={bis + 3} unten={welt.unten} teil={teil} />
     </Zelle>
   )
@@ -329,6 +342,8 @@ export interface SzeneNeuProps {
   onHalt?: (i: number) => void
   /** Kamera fest an diese Stelle (0 = erster Halt, 0.5 = dazwischen): nur für Standbilder */
   still?: number
+  /** Verschiebt die Abschnittsgrenzen um so viele Pixel: nur für die Nahtprüfung */
+  versatz?: number
   /** Uhrzeit in Stunden; ohne Angabe gilt die Uhr des Geräts */
   zeit?: number
 }
@@ -339,12 +354,12 @@ const leerlauf = (f: () => void) => {
   return () => clearTimeout(id)
 }
 
-export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, zeit }: SzeneNeuProps) {
+export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit }: SzeneNeuProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [mass, setMass] = useState<{ b: number; h: number } | null>(null)
+  const [mass, setMass] = useState<{ b: number; h: number; dichte: number } | null>(null)
   useLayoutEffect(() => {
     const el = ref.current!
-    const ro = new ResizeObserver(() => setMass({ b: el.clientWidth, h: el.clientHeight }))
+    const ro = new ResizeObserver(() => setMass({ b: el.clientWidth, h: el.clientHeight, dichte: window.devicePixelRatio || 1 }))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -361,7 +376,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const schluessel = `${linie}|${halte.map((h) => h.ort).join('|')}`
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stationen = useMemo(() => stationenDer(linie, halte), [schluessel])
-  const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, linie, stationen) : null), [mass, massstab, untenFrei, linie, stationen])
+  const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, linie, stationen, versatz) : null), [mass, massstab, untenFrei, linie, stationen, versatz])
 
   // Welche Abschnitte gezeichnet sind: sofort der aktuelle Halt, im Leerlauf dazu der nächste, beim Fahren beide
   const ort = still ?? blick
@@ -406,19 +421,23 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const [i0, i1] = [Math.floor(u), Math.min(letzter, Math.floor(u) + 1)]
     const t = (i: number) => stationen[i].tiefe ?? 0
     const senkung = t(i0) + (t(i1) - t(i0)) * sanft(u - i0)
-    // im Stand auf ganze Pixel, beim Fahren stufenlos
-    const ruht = (v: number) => (q.faehrt ? v : Math.round(v))
-    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${ruht((breite / 2 - kamera * f) * s + RAND_SEITE_PX)}px, ${ruht(name === 'vorn' ? 0 : -senkung * s)}px, 0)`
+    // An jedem Halt liegt jede Ebene auf einem Vielfachen von RAST Pixeln, dazwischen wird der kleine Unterschied weich
+    // verteilt: im Stand scharf und ohne Nähte (auch bei Browserzoom), beim Ankommen ohne Sprung
+    const lage = (k: number, f: number) => (breite / 2 - k * f) * s + RAND_SEITE_PX
+    const rast = (k: number, f: number) => Math.round(lage(k, f) / RAST) * RAST - lage(k, f)
+    const seite = (f: number) => lage(kamera, f) + (still !== undefined ? rast(kamera, f) : rast(i0 * welt.abstand, f) * (1 - (u - i0)) + rast(i1 * welt.abstand, f) * (u - i0))
+    const ruht = (v: number) => (q.faehrt ? v : aufPixel(welt, v))
+    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${ruht(seite(f))}px, ${ruht(name === 'vorn' ? 0 : -senkung * s)}px, 0)`
     const j = jeepEbene.current
     if (j) {
-      const x = (jeep - kamera + breite / 2) * s + RAND_SEITE_PX
+      const x = jeep * s + seite(1)
       const y = (JEEP_Y - welt.oben - senkung) * s + RAND_OBEN_PX
       j.style.transform = `translate3d(${x - 125 * JEEP_GROESSE * s}px, ${y - 126 * JEEP_GROESSE * s}px, 0)`
       q.winkel += ((jeep - q.jeep) / (13 * JEEP_GROESSE)) * (180 / Math.PI)
       j.querySelectorAll<SVGGElement>('.jeep-rad').forEach((r) => r.setAttribute('transform', `rotate(${q.winkel.toFixed(2)} ${r.dataset.cx} ${r.dataset.cy})`))
       j.querySelector('.jeep-koerper')?.setAttribute('transform', `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`)
     }
-    rauchKamera.current?.setAttribute('transform', `translate(${(breite / 2 - kamera).toFixed(2)} ${(-welt.oben - senkung).toFixed(2)})`)
+    rauchKamera.current?.setAttribute('transform', `translate(${((seite(1) - RAND_SEITE_PX) / s).toFixed(2)} ${(-welt.oben - senkung).toFixed(2)})`)
     q.kamera = kamera
     q.jeep = jeep
   }

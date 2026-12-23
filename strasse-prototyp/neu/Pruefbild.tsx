@@ -1,6 +1,7 @@
 // Einzelteile groß ansehen: ?bild=<Name>&x=-100&y=-140&b=200&h=160&zoom=4
 import type { ReactNode } from 'react'
-import { Bank, FAHRBAHN, Fahrrad, Haltestelle, Hydrant, Karren, Laterne, Leitung, Mast, Strassenband, Tonne, Tricycle, Verkehrsschild, Wimpel, Zebra } from '../../src/strasse/neu/strasse'
+import { Bank, FAHRBAHN, Fahrrad, Haltestelle, Hydrant, Karren, Laterne, Leitung, Mast, Strassenband, Tonne, Verkehrsschild, Wimpel, Zebra } from '../../src/strasse/neu/strasse'
+import { FAHRZEUG_GROESSE, Tricycle } from '../../src/strasse/neu/tricycle'
 import { Jeepney } from '../../src/strasse/neu/jeepney'
 import { ORTE_1 } from '../../src/strasse/neu/ort1'
 import { ORTE_2 } from '../../src/strasse/neu/ort2'
@@ -20,7 +21,7 @@ const BILDER: Record<string, () => ReactNode> = {
       <g transform="translate(0 -65)">
         <g transform="translate(-170 0)"><Haltestelle ort="Jaro" thema="Begrüßung" stand="0/1" zustand="aktuell" leute /></g>
         <g transform="translate(-60 0)"><Haltestelle ort="Arevalo" zustand="gesperrt" /></g>
-        <g transform="translate(5 0)"><Tricycle /></g>
+        <g transform={`translate(5 0) scale(${FAHRZEUG_GROESSE})`}><Tricycle /></g>
         <g transform="translate(70 0)"><Karren /></g>
         <g transform="translate(110 0)"><Laterne /></g>
         <g transform="translate(140 0)"><Bank /></g>

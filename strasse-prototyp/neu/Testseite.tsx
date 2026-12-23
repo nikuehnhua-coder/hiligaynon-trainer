@@ -31,7 +31,7 @@ export function Testseite() {
     setLinie(n)
     setPosition(0)
   }
-  const szene = <SzeneNeu key={still === undefined ? linie : `${linie}-${still}`} linie={linie} halte={halte} position={position} onAngekommen={() => setDa(true)} untenFrei={14} still={still} zeit={zeit} onHalt={(i) => da && fahren(i)} />
+  const szene = <SzeneNeu key={still === undefined ? linie : `${linie}-${still}`} linie={linie} halte={halte} position={position} onAngekommen={() => setDa(true)} untenFrei={14} still={still} versatz={zahl('versatz')} zeit={zeit} onHalt={(i) => da && fahren(i)} />
   if (p.has('nur')) return <div style={{ position: 'fixed', inset: 0 }}>{szene}</div>
   return (
     <div className="strassen-seite">

@@ -19,6 +19,40 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZ
   Halts bleiben deshalb 7 Paare zusammen (dort mit direktem Vergleich); zwei Halte haben Lektionen mit bis zu 11 neue Wörter.
 - Erreicht man einen Halt, erscheint weiter der Stempel statt der Sonne.
 
+## Feinschliff der Straßen-Szene (2026-12-24)
+**Gebaut**
+- **La Carlota**: Zuckerbahn mit Tiefe, Zuckerrohr- und Reisfelder vorn neu (`zuckerbahn.tsx`, `rohr.tsx`).
+- **Strände** folgen überall der Küstenlinie; Wellen laufen heran, Schaum, nasser Sand, versetzt; am Kai nur Schwappen
+  (`strand.tsx`, `wellen.tsx`). „Bewegung reduzieren“ zeigt ein ruhiges Bild.
+- **Tricycles** nach Fotos aus Iloilo (`tricycle.tsx`, ansehen: http://localhost:5173/katalog/fahrzeuge/): vier Bauarten, Farbvarianten,
+  in der Provinz einfacher und älter. Verkehr (`verkehr.tsx`) entsteht und verschwindet nur außerhalb des Bildes, Räder drehen zum Tempo.
+- **Kleine Geschichten** (`geschichten.tsx`): 13 Szenen vorn (Karaoke, Eiswagen, Picknick, Hängematte, Waschtag, Brettspiel, Grill …),
+  dazu Basketballspiel, Reispflanzer, Teichfloß, Badende, Blumenpflücker. Kais mit wechselnder Fracht, Kuttern und Möwen.
+
+**Prüfungen** (Testserver muss laufen, nie neben `npm run ablauf`)
+- `node tests/szene/luecken.mjs [linie …]`: alle Stationen und die Mitte jeder Fahrt, Desktop und iPhone (294 Ansichten, knapp 1 Minute).
+  Findet Löcher, schnurgerade Schrägen, leere Flächen, harte Kanten. Gegenstände tragen `data-ding`, der Sportplatz `data-glatt`.
+- `node tests/szene/verkehr.mjs`: Fahrzeuge springen nicht, Räder passen zum Tempo.
+
+**Gefundene und reparierte Stellen** (Grund: Sand und Wiese wurden an Grenzen als gerades Dreieck gezeichnet)
+- Linie 1: Jaro–Molo, Molo–Eskwelahan, Eskwelahan–Mandurriao, Eskwelahan–Arevalo, Eskwelahan–Lapuz, zwischen zwei Eskwelahan-Halten.
+- Linie 2: Pavia–Eskwelahan, Eskwelahan–Oton.
+- Linie 3: Cadiz–Sagay, Sagay–Bago, Eskwelahan–Himamaylan, Eskwelahan–Kabankalan, Kabankalan–Sipalay, Sipalay–San Carlos,
+  Eskwelahan–Escalante.
+- Linie 4: Roxas City–Panay, Panay–Eskwelahan, Eskwelahan–Pontevedra, Pilar–Mambusao, Mambusao–Sigma, Sigma–Dao, Dumarao–Tapaz.
+- Linie 5: Pototan–Dingle, Dingle–Barotac Nuevo, Dumangas–Anilao, Anilao–Banate, Banate–Barotac Viejo, Barotac Viejo–Ajuy,
+  Concepcion–Sara, Sara–San Dionisio, San Dionisio–Estancia, Estancia–Carles.
+- Leere Flächen: Victorias, Bago, La Carlota, Kabankalan, San Carlos, Pototan, Barotac Nuevo, Dumangas, Estancia, Grasstreifen unter der
+  Straße auf allen Linien. Stumpfe Gehwegenden an jedem Wechsel Stadt–Land.
+
+**Mängelliste je Linie** (erledigt, wenn nicht anders vermerkt)
+- 1 Iloilo City: Parks menschenleer, Sportplatz ohne Spieler, Pflasterplatz leer, Kai gleichförmig.
+- 2 Panay & Guimaras: Wiesen mit einzeln aufgereihten Kleinigkeiten, keine Geschichten.
+- 3 Negros: leere Wiesen (Talisay, Silay, Bergschule), viel leeres Hafenwasser, Wasserbüffel mit eckigem Wasserfleck.
+- 4 Capiz: Teiche und Kanal ohne Menschen, Reisfelder ohne Arbeit.
+- 5 Nord-Iloilo: Sportplatzrand, Blumen- und Reisfeld hörten vorn zu früh auf.
+- Offen: Geschichten wiederholen sich ab etwa der achten Station einer Linie (mit anderen Leuten und Farben); Schatten folgen nicht der Tageszeit.
+
 ## Neuer Stil: alle Stationen gezeichnet (live seit 2026-12-23)
 Ansehen: http://localhost:5173/strasse-prototyp/neu/ (Linie, Halt und Tageszeit wählbar). Übersicht: `abnahme/index.html`,
 neu aufnehmen mit `node abnahme/aufnehmen.mjs` (die Bilder selbst liegen nicht im Repo).
@@ -42,14 +76,13 @@ neu aufnehmen mit `node abnahme/aufnehmen.mjs` (die Bilder selbst liegen nicht i
 
 **Wo ich selbst nicht zufrieden bin**
 - Die Schatten fallen immer nach links, auch abends. Himmel und Licht ändern sich, die Schattenrichtung nicht.
-- Vor der Straße kommen einzelne Dinge (Kilometerstein, Ziege, Zaun mit Busch) mehrmals pro Linie vor, in immer anderer Folge.
 - Ladenfassaden stammen aus einem Baukasten: Zwischen zwei Halten sieht man gelegentlich ähnliche Häuser.
 - Der Jeepney verdeckt im Stand den unteren Teil des Wahrzeichens, Eingänge sind deshalb oft nur beim Fahren zu sehen.
 - Der Hintergrund (Berge, Palmen) ist auf allen Linien ähnlich; nur Negros hat mit dem Kanlaon ein eigenes Merkmal.
 
 **Aufbau** (`src/strasse/neu/`): `stationen.tsx` (Beschreibung einer Station), `ort1–5.tsx` (Stationen je Linie), `wahrzeichen.tsx` und
 `wz1–5.tsx` (Wahrzeichen), `schulen*.tsx`, `bauteile-wz.tsx` (Baukasten), `zeile.tsx` (Reihenhäuser), `stuecke.tsx` (Verzeichnis Provinz),
-`strandmotive.tsx`/`hafenmotive.tsx` (Uferszenen), `ufer.tsx` (Übergänge), `tageszeit.ts`, `leben.tsx`, `SzeneNeu.tsx` (Ebenen, Fahrt).
+`strandmotive.tsx`/`hafenmotive.tsx` (Uferszenen), `ufer.tsx` (Übergänge), `tageszeit.ts`, `vordergrund.tsx` (Dinge und Felder), `SzeneNeu.tsx` (Ebenen, Fahrt).
 Kontaktbogen: `?wz=linie2&zoom=2`, Einzelteile `?bogen=haus`.
 
 ## Fertig und live (2026-12-22)
@@ -71,7 +104,7 @@ Kontaktbogen: `?wz=linie2&zoom=2`, Einzelteile `?bogen=haus`.
 - Acht Wörter weichen von der Schreibweise bei Motus ab (hepe, gobernador, kontrata, limpyo, paminta, sorbetes, sais,
   palanggana); steht in `notizen`.
 - Moderne Alltagssprache (Handy, Internet, Social Media) fehlt: dafür gibt es keine der Quellen, nur ihn oder Muttersprachler.
-- **Mehr Animationen** (von ihm für später angekündigt): Leben auf der Straße, Wellen, Fahrt zwischen weiter entfernten Halten.
+- **Mehr Animationen** (von ihm für später angekündigt): Fahrt zwischen weiter entfernten Halten (Straßenleben und Wellen sind seit 2026-12-24 da).
 
 ## Bekannte Probleme
 - Angefangene (nicht fertige) Halte: Die Wörter sind innerhalb des Halts neu sortiert, deshalb zeigt der Halt weniger

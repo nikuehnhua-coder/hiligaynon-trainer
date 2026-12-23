@@ -24,9 +24,9 @@ export const glatt = (t: number) => {
   const u = Math.min(1, Math.max(0, t))
   return u * u * (3 - 2 * u)
 }
-/** Linienzug y(x) von a nach b, alle `d` Einheiten ein Punkt */
+/** Linienzug y(x) von a nach b, alle `d` Einheiten ein Punkt; läuft auch rückwärts (b < a) */
 export function zug(a: number, b: number, y: (x: number) => number, d = 8, start: 'M' | 'L' = 'L') {
-  const n = Math.max(1, Math.ceil((b - a) / d))
+  const n = Math.max(1, Math.ceil(Math.abs(b - a) / d))
   let s = ''
   for (let i = 0; i <= n; i++) {
     const x = a + ((b - a) * i) / n

@@ -88,6 +88,8 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
         const saat = k * 7 + (stationen[Math.min(k, stationen.length - 1)].saat % 10)
         return (
           <g key={k}>
+            {/* Schlagschatten der Häuser auf dem Gehweg, nach links unten */}
+            <Fl d={t.zeile.filter((g) => g.teil.art === 'haus' || g.teil.art === 'block').filter((g) => sichtbar(g.x, 160)).map((g) => { const b = breiteVon(g.teil) / 2; return `M${z(g.x - b)} ${GEHWEG - 0.4}h${z(2 * b)}l-3.500 3.600h${z(-2 * b)}l-4 -0.600z` }).join('')} f="#2c3440" o={0.2} />
             {baeume.map((g, i) => sichtbar(g.x) && <g key={i} transform={`translate(${g.x} ${F})`}><Baum h={104} b={70} saat={i * 3 + k + 2} scheibe frucht={(i + k) % 2 ? P.ocker.licht : undefined} /></g>)}
             {masten.map((x, i) => sichtbar(x) && <g key={i} transform={`translate(${x} ${stadt(x) ? FAHRBAHN - 0.6 : GEHWEG + 3})`}>{stadt(x) ? <Mast saat={i + k} trafo={(i + k) % 2 === 0} /> : <Holzmast saat={i + k * 3} />}</g>)}
             {masten.slice(1).map((x, i) => (stadt(x) && stadt(masten[i]) ? <Leitung key={i} x0={masten[i]} x1={x} y={FAHRBAHN - 0.6} h={150} /> : <Li key={i} d={`M${z(masten[i])} ${GEHWEG - 130}Q${z((x + masten[i]) / 2)} ${GEHWEG - 112} ${z(x)} ${GEHWEG - 130}`} f={EISEN.grund} b={0.6} />))}

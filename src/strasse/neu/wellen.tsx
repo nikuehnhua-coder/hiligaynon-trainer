@@ -73,7 +73,7 @@ export function Brandung({ v, von, bis, unten, s, lage, kai }: { v: Verlauf; von
         const d = 26
         const steil = (k(q.x + d) - k(q.x - d)) / (2 * d)
         const schraeg = Math.min(1, Math.abs(steil) * 3)
-        const w = (92 + q.r * 62) * (1 - schraeg * 0.36)
+        const w = (92 + q.r * 62) * (1 - schraeg * 0.55)
         // die Zunge liegt auf der Verbindungslinie ihrer Enden; so folgt sie jeder Bucht
         const [ya, yb] = [k(q.x - w / 2), k(q.x + w / 2)]
         const tiefer = Math.max(0, (ya + yb) / 2 - k(q.x))

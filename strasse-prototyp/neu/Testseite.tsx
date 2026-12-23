@@ -1,5 +1,5 @@
 // Testversion: alle Linien im neuen Stil. ?linie=1–5, ?halt=0 …, ?still=1.5 (Kamera dazwischen), ?zeit=21, ?nur=1 (ohne Bedienung)
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { halteMitSzene, type HaltInfo } from '../../src/strasse/szenen'
 import { SzeneNeu } from '../../src/strasse/neu/SzeneNeu'
 import { ZEITEN } from '../../src/strasse/neu/tageszeit'
@@ -9,7 +9,7 @@ const zahl = (k: string) => (p.has(k) ? Number(p.get(k)) : undefined)
 const TAGESZEITEN: [string, number | undefined][] = [['Jetzt', undefined], ['Morgen', ZEITEN.morgen], ['Mittag', ZEITEN.mittag], ['Nachmittag', ZEITEN.nachmittag], ['Abend', ZEITEN.abend], ['Nacht', ZEITEN.nacht]]
 
 export function Testseite() {
-  const still = zahl('still')
+  const [still, setStill] = useState(zahl('still'))
   const [linie, setLinie] = useState(zahl('linie') ?? 1)
   const [position, setPosition] = useState(zahl('halt') ?? 0)
   const [zeit, setZeit] = useState(zahl('zeit'))
@@ -22,12 +22,16 @@ export function Testseite() {
     setDa(false)
     setPosition(ziel)
   }
+  // Für die Prüfskripte: andere Stelle zeigen, ohne die Seite neu zu laden
+  useEffect(() => {
+    Object.assign(window, { zeigeStill: (i: number) => { setPosition(Math.floor(i)); setStill(i) } })
+  }, [])
   const linieWaehlen = (n: number) => {
     setDa(true)
     setLinie(n)
     setPosition(0)
   }
-  const szene = <SzeneNeu key={linie} linie={linie} halte={halte} position={position} onAngekommen={() => setDa(true)} untenFrei={14} still={still} zeit={zeit} onHalt={(i) => da && fahren(i)} />
+  const szene = <SzeneNeu key={still === undefined ? linie : `${linie}-${still}`} linie={linie} halte={halte} position={position} onAngekommen={() => setDa(true)} untenFrei={14} still={still} zeit={zeit} onHalt={(i) => da && fahren(i)} />
   if (p.has('nur')) return <div style={{ position: 'fixed', inset: 0 }}>{szene}</div>
   return (
     <div className="strassen-seite">

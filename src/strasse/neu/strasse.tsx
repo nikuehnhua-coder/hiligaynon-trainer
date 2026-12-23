@@ -144,7 +144,7 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
         const v = t.s ? -1 : 1 // Asphalt liegt rechts bzw. links
         const [o, un] = [OBEN(p(t.a)) + 1, UNTEN(p(t.a)) - 1]
         const l = (un - o) / 6
-        return <g key={t.a}><Fl d={`M${t.a} ${z(o)}` + reihe(6, (i) => `L${z(t.a + v * (3 + zufall(t.a + i) * 11))} ${z(o + (i + 0.5) * l)}L${z(t.a + v * zufall(t.a + i * 3) * 4)} ${z(o + (i + 1) * l)}`).join('') + 'z'} f={ASPHALT.grund} /><Fl d={fleck(t.a + v * 26, o + 8, 18, 6, 3, 11) + fleck(t.a + v * 48, un - 7, 13, 5, 7, 11)} f={ASPHALT.licht} /></g>
+        return <g key={t.a}><Fl d={`M${t.a} ${z(o)}` + reihe(6, (i) => `L${z(t.a + v * (9 + zufall(t.a + i) * 13))} ${z(o + (i + 0.5) * l)}L${z(t.a + v * (i === 5 ? 0 : 2 + (i % 2) * 5 + zufall(t.a + i * 3) * 3))} ${z(o + (i + 1) * l)}`).join('') + 'z'} f={ASPHALT.grund} /><Fl d={fleck(t.a + v * 26, o + 8, 18, 6, 3, 11) + fleck(t.a + v * 48, un - 7, 13, 5, 7, 11)} f={ASPHALT.licht} /></g>
       })}
       {/* Laub und Gras am Bordstein */}
       <Fl d={raster(von, bis, 47, 31, 0.5).filter((s) => gehweg(s.x)).map((s) => graeser(s.x, s.x + 6, FAHRBAHN + 4.4, 4, s.i, 1)).join('')} f={LAUB.grund} />

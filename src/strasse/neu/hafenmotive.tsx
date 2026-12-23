@@ -113,7 +113,7 @@ export const fischdampfer: Motiv = (x) => (
 /** Badestelle am Fluss: Wäsche waschen, Carabao im Wasser, springende Kinder */
 export const badestelle: Motiv = (x) => (
   <>
-    {bei(x - 26, 40, <><Carabao /><Fl d="M-40 -9q38 -7 78 0v14h-78z" f={MEER.grund} /><Fl d="M-42 -9q40 -8 82 0q-40 -3 -82 0z" f={N.weiss} o={0.7} /></>)}
+    {bei(x - 26, 40, <><Carabao /><Fl d="M-34 -8q34 -7 68 0q7 6 -4 9.500q-30 4 -60 0q-11 -3.500 -4 -9.500z" f={MEER.grund} /><Fl d="M-42 -9q40 -8 82 0q-40 -3 -82 0z" f={N.weiss} o={0.7} /></>)}
     {[86, 116, 146].map((d, i) => <g key={d}>{M(x + d, 8, i, { pose: 'sitzt' })}<Fl d={`M${x + d + 9} 10q7 -5 14 0q-7 4 -14 0z`} f={[N.weiss, P.rot.licht, P.ocker.licht][i]} /></g>)}<Li d={`M${x + 78} -22h92M${x + 80} -2v-22M${x + 168} -2v-22`} f={BAMBUS.schatten} b={1.4} /><g className="waesche"><Fl d={re(x + 88, -22, 12, 13) + re(x + 134, -22, 11, 11)} f={P.petrol.licht} /><Fl d={re(x + 106, -22, 10, 15)} f={P.ocker.licht} /><Fl d={re(x + 150, -22, 12, 12)} f={P.rot.licht} /></g>
     {bei(x - 128, 2, <><Fl d="M-26 0q3 -11 18 -12h20q12 4 14 12z" f={stufen(N.betonS).licht} /><Fl d="M-26 0q3 -11 18 -12q-8 5 -8 12z" f={N.betonS} /></>)}{M(x - 134, -9, 4, { pose: 'winkt', g: 0.74 })}{M(x - 112, -9, 1, { pose: 'winkt', g: 0.74, spiegel: true })}
     {[x - 96, x - 74].map((q) => <g key={q}><Fl d={`M${q - 4} 24a4 4 0 0 1 8 0z`} f={P.holz.schatten} /><Fl d={`M${q - 11} 24.6h22l-4 1.6h-14z`} f={N.weiss} o={0.8} /></g>)}

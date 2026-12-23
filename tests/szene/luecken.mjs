@@ -85,12 +85,16 @@ async function auswerten({ bild, loch }) {
         }
       }
     }
-    if (best[0] > 1250) funde.push(['leere Fläche', `${Math.round(best[1])} × ${Math.round(best[2])} Einheiten bei x ${best[3]}, y ${best[4]}`])
+    const glatt = [...document.querySelectorAll('[data-glatt]')].map((d) => d.getBoundingClientRect()).some((r) => best[3] >= r.left && best[3] <= r.right && best[4] >= r.top)
+    if (best[0] > 1250 && !glatt) funde.push(['leere Fläche', `${Math.round(best[1])} × ${Math.round(best[2])} Einheiten bei x ${best[3]}, y ${best[4]}`])
+    // Gegenstände (Schiffe, Geschichten, Palmen, Zuckerrohr …) dürfen gerade Kanten haben
+    const dinge = [...document.querySelectorAll('[data-ding]')].map((d) => d.getBoundingClientRect()).filter((r) => r.right > 0 && r.left < B)
     let kante = [0, 0]
     for (let i = 1; i < B - 1; i++) {
       let [lauf, max] = [0, 0]
+      const hier = dinge.filter((r) => i >= r.left - 2 && i <= r.right + 2)
       for (let j = 0; j < H - oben; j++) {
-        lauf = gleich(farbe(i, j), farbe(i + 1, j), 14) ? 0 : lauf + 1
+        lauf = gleich(farbe(i, j), farbe(i + 1, j), 14) || hier.some((r) => oben + j >= r.top - 2 && oben + j <= r.bottom + 2) ? 0 : lauf + 1
         max = Math.max(max, lauf)
       }
       if (max > kante[0]) kante = [max, i]
@@ -108,31 +112,43 @@ const alle = await s0.evaluate(async () => {
   return [1, 2, 3, 4, 5].map((l) => halteMitSzene(l).map((q) => q.ort))
 })
 await s0.close()
-const auftraege = []
+// Eine Seite je Linie und Größe: einmal laden, dann nur noch die Stelle wechseln. So bleibt der Rechner frei.
+const reihen = []
+let gesamt = 0
 alle.forEach((orte, k) => {
   if (linien.length && !linien.includes(k + 1)) return
-  for (const [g, b, h] of GROESSEN) for (let i = 0; i <= orte.length - 1; i += g === 'iPhone' ? 1 / 3 : 0.5) {
-    const n = Math.floor(i + 0.01)
-    const rest = i - n
-    auftraege.push({ linie: k + 1, i: Math.round(i * 100) / 100, g, b, h, wo: rest < 0.05 ? orte[n] : `${orte[n]} → ${orte[n + 1]}` })
+  for (const [g, b, h] of GROESSEN) {
+    const stellen = []
+    for (let i = 0; i <= orte.length - 1; i += 0.5) stellen.push({ linie: k + 1, i, g, wo: i % 1 ? `${orte[Math.floor(i)]} → ${orte[Math.floor(i) + 1]}` : orte[i] })
+    // Lange Reihen teilen, damit alle Seiten etwa gleich lange zu tun haben
+    for (let a = 0; a < stellen.length; a += 14) reihen.push({ b, h, stellen: stellen.slice(a, a + 14) })
+    gesamt += stellen.length
   }
 })
 const funde = []
-const gesamt = auftraege.length
-await Promise.all(Array.from({ length: 6 }, async () => {
-  const s = await br.newPage()
-  s.setDefaultTimeout(20000)
-  s.on('pageerror', (e) => funde.push({ linie: 0, i: 0, g: '', wo: 'Seite', art: 'Fehler', text: e.message }))
-  for (let a = auftraege.shift(); a; a = auftraege.shift()) {
-    await s.setViewportSize({ width: a.b, height: a.h })
-    await s.goto(`${SEITE}?linie=${a.linie}&still=${a.i}&halt=${Math.floor(a.i)}&zeit=12&nur=1`)
+await Promise.all(Array.from({ length: 4 }, async () => {
+  for (let r = reihen.shift(); r; r = reihen.shift()) {
+    const s = await br.newPage({ viewport: { width: r.b, height: r.h } })
+    s.setDefaultTimeout(45000)
+    s.on('pageerror', (e) => funde.push({ linie: 0, i: 0, g: '', wo: 'Seite', art: 'Fehler', text: e.message }))
+    const q = r.stellen[0]
+    await s.goto(`${SEITE}?linie=${q.linie}&still=${q.i}&halt=${Math.floor(q.i)}&zeit=12&nur=1`)
     await s.waitForSelector('.neu-laden.weg', { state: 'attached' })
-    await s.addStyleTag({ content: '.neu-laden,.neu-e-vorn{display:none!important} *{animation-play-state:paused!important}' })
-    await s.waitForTimeout(60)
-    const bild = (await s.screenshot()).toString('base64')
-    await s.addStyleTag({ content: '.neu-himmel,.neu-abend,.neu-hauch,.neu-e-himmel{display:none!important} .neu-rahmen,.szene{background:#f0f!important}' })
-    const loch = (await s.screenshot()).toString('base64')
-    for (const [art, text] of await s.evaluate(auswerten, { bild, loch })) funde.push({ ...a, art, text })
+    await s.addStyleTag({ content: `.neu-laden,.neu-e-vorn{display:none!important} *{animation-play-state:paused!important}
+      .loch .neu-himmel,.loch .neu-abend,.loch .neu-hauch,.loch .neu-e-himmel{display:none!important} .loch .neu-rahmen,.loch .szene{background:#f0f!important}` })
+    for (const a of r.stellen) {
+      if (a !== q) {
+        await s.evaluate((i) => { document.querySelector('.neu-rahmen').dataset.alt = '1'; window.zeigeStill(i) }, a.i)
+        await s.waitForFunction(() => !document.querySelector('.neu-rahmen[data-alt]') && document.querySelector('.neu-laden.weg'))
+      }
+      const foto = async (loch) => {
+        await s.evaluate((l) => new Promise((f) => { document.documentElement.classList.toggle('loch', l); requestAnimationFrame(() => requestAnimationFrame(f)) }), loch)
+        return (await s.screenshot()).toString('base64')
+      }
+      const [bild, loch] = [await foto(false), await foto(true)]
+      for (const [art, text] of await s.evaluate(auswerten, { bild, loch })) funde.push({ ...a, art, text })
+    }
+    await s.close()
   }
 }))
 await br.close()

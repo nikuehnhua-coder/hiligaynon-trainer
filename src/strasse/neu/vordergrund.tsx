@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BETON, blatt, fleck, EISEN, Fl, HOLZ, INNEN, INNEN_W, Li, re, reihe, STEIN, Steine, stufen, Text, Topf, z, zufall } from '../bauten/teile'
 import { Bambuszaun, Carabao, Huhn, JUNGREIS, REIS, Reiher, Ziege } from './dorfleben'
+import { Badende, Basketball, GESCHICHTEN, LAND_G, Pfluecker, STADT_G, Teichfloss, VORORT_G, type Geschichte } from './geschichten'
 import { TEICH } from './land'
 import { Reiffeld, ROHR, Rohrfeld } from './rohr'
 import { glatt, raster, zug } from './raster'
@@ -79,21 +80,39 @@ const STADTFELD: Feldart[] = ['see', 'blumen', 'pflaster', 'platz']
 /** am Rand eines Feldes: nur kleine Dinge direkt an der Straße */
 const AM_FELD: Vorn[] = ['meilenstein', 'zaun', 'huehner', 'wild', 'palme', 'ziege', 'kokos', 'bananen', 'brennholz', 'reissaecke', 'bambusstapel']
 type Kante = { kante: (x: number) => number; g: number[]; sand: (x: number) => number }
-interface Gesetzt { name: Vorn; x: number; y: number; saat: number }
+interface Gesetzt { name: Vorn | Geschichte; x: number; y: number; saat: number }
 
 /** Plant die ganze Linie von links nach rechts: Es kommt immer das Ding, das am längsten nicht dran war. */
 function plane(halte: Halt[], v: Kante): Gesetzt[] {
   const zuletzt = new Map<Vorn, number>()
   const aus: Gesetzt[] = []
   let n = 0
+  const erzaehlt = new Map<Geschichte, number>()
   halte.forEach((h, i) => {
     const [a, e] = [i ? v.g[i - 1] : h.x - 560, i < v.g.length ? v.g[i] : h.x + 560]
     const amFeld = !!h.feld && !STADTFELD.includes(h.feld)
     const liste = amFeld ? AM_FELD : h.prov > 0.6 ? LAND : h.prov > 0.08 ? VORORT : STADT
     const eigen = [...(h.vorn ?? [])]
+    // Eine kleine Geschichte gut sichtbar neben der Mitte; es kommt immer die, die am längsten nicht dran war
+    const plaetze: { x: number; b: number }[] = []
+    if (!amFeld) {
+      const vorrat = (h.prov > 0.6 ? LAND_G : h.prov > 0.08 ? VORORT_G : STADT_G).filter((q) => h.feld !== 'pflaster' || q === 'ballons' || q === 'eiswagen' || q === 'brettspiel')
+      const orte = [h.x + (h.saat % 2 ? -92 : 92), h.x + (h.saat % 2 ? 300 : -300)]
+      const y = h.feld ? 26 : 27
+      if (h.feld !== 'see' && h.feld !== 'blumen' && h.feld !== 'platz')
+        orte.forEach((x, k) => {
+          if (x - 86 < a || x + 86 > e || [-86, -42, 0, 42, 86].some((d) => v.kante(x + d) < y + 9 || v.sand(x + d) > 0.12)) return
+          const wahl = [...vorrat].sort((p, q) => (erzaehlt.get(p) ?? -9) + zufall(h.saat + vorrat.indexOf(p)) * 1.5 - (erzaehlt.get(q) ?? -9) - zufall(h.saat + vorrat.indexOf(q)) * 1.5)[0]
+          erzaehlt.set(wahl, i * 2 + k)
+          aus.push({ name: wahl, x, y, saat: h.saat + k * 5 })
+          plaetze.push({ x, b: 166 })
+        })
+    }
     let x = a + 10 + zufall(h.saat) * 24
     while (x < e - 24) {
-      const passt = (q: Vorn) => { const d: Ding = DINGE[q]; const m = x + d.b / 2; return x + d.b < e - 4 && !(d.hoch && Math.abs(m - h.x) < d.b / 2 + 142) }
+      const besetzt = plaetze.find((q) => x > q.x - q.b / 2 - 16 && x < q.x + q.b / 2)
+      if (besetzt) { x = besetzt.x + besetzt.b / 2 + 4; continue }
+      const passt = (q: Vorn) => { const d: Ding = DINGE[q]; const m = x + d.b / 2; return x + d.b < e - 4 && !plaetze.some((p) => x + d.b > p.x - p.b / 2 && x < p.x + p.b / 2) && !(d.hoch && Math.abs(m - h.x) < d.b / 2 + 142) }
       // eigene Wünsche der Station dort, wo man sie an der Haltestelle sieht
       const wunsch = x > h.x - 250 ? eigen.find(passt) : undefined
       // je länger nicht gesehen, desto eher; der Zufall verhindert, dass sich ganze Folgen wiederholen
@@ -118,7 +137,30 @@ const PLAENE = new WeakMap<object, Gesetzt[]>()
 export function Vordergrund({ halte, v, von, bis }: { halte: Halt[]; v: Kante; von: number; bis: number }) {
   let plan = PLAENE.get(halte)
   if (!plan) PLAENE.set(halte, (plan = plane(halte, v)))
-  return <g>{plan.map((q, i) => q.x > von - 75 && q.x < bis + 75 && <g key={i} transform={`translate(${z(q.x)} ${z(q.y)})`}>{DINGE[q.name].bild(q.saat)}</g>)}</g>
+  return <g>{plan.map((q, i) => q.x > von - 75 && q.x < bis + 75 && !(q.name in GESCHICHTEN) && <g key={i} data-ding transform={`translate(${z(q.x)} ${z(q.y)})`}>{DINGE[q.name as Vorn].bild(q.saat)}</g>)}</g>
+}
+
+/** Drei pflanzen gebückt Setzlinge in einer Reihe */
+const Reispflanzer = ({ x, y, saat }: { x: number; y: number; saat: number }) => (
+  <g transform={`translate(${z(x)} ${y}) scale(1.15)`}>
+    {[-28, 0, 27].map((d, i) => {
+      const f = stufen([P.rot.licht, P.ocker.licht, P.petrol.licht][(i + saat) % 3])
+      return (
+        <g key={d} transform={`translate(${d} ${i * 2})`}>
+          <Fl d="M-3 1l0.500 -10h5.500l1 10h-2.200l-1.200 -7l-1.300 7z" f={[P.blau.schatten, P.holz.schatten][i % 2]} />
+          <path d="M3 -8.500q-1.500 -5 -7 -6q-6 -0.500 -9 3l1.500 3.500q3 -2 6 -1l4 2.500z" fill={f.grund} /><path d="M3 -8.500q-1.500 -5 -7 -6q-3 -0.200 -5 0.800q6 0 9 5.700z" fill={f.licht} />
+          <Li d="M-10 -9.500l-1 8" f="#8a5a3e" b={1.7} rund /><circle cx="-14.500" cy="-10.500" r="2.800" fill="#8a5a3e" /><Fl d="M-20 -10.500q3 -6 9 -4.500l1.500 4.500q-5 -2.200 -10.500 0z" f={BAMBUS.licht} />
+          <Fl d={blatt(-11.500, 0, 250, 6, 1.4) + blatt(-11.500, 0, 275, 7, 1.4) + blatt(-11.500, 0, 300, 6, 1.4)} f={GRAS.kante} /><Li d="M-16 1.500q4 -1.500 8 0M-4 2q4 -1.500 8 0" f={N.weiss} b={0.7} />
+        </g>
+      )
+    })}
+  </g>
+)
+
+/** Geschichten stehen vor den Feldern und dem Pflaster, die Dinge an der Straße dahinter */
+export function Geschichten({ halte, von, bis }: { halte: Halt[]; von: number; bis: number }) {
+  const leute = halte.filter((h) => h.x > von - 220 && h.x < bis + 220)
+  return <g>{leute.map((h) => (h.feld === 'teich' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 70 : -80))} 34)`}><Teichfloss saat={h.saat} /></g> : h.feld === 'kanal' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 84 : -76))} 30)`}><Badende saat={h.saat} /></g> : h.feld === 'blumen' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 90 : -84))} 27)`}><Pfluecker saat={h.saat} /></g> : null))}{(PLAENE.get(halte) ?? []).map((q, i) => q.name in GESCHICHTEN && q.x > von - 80 && q.x < bis + 80 && <g key={i} className={halte.some((h) => h.feld === 'pflaster' && Math.abs(h.x - q.x) < 400) ? 'g-stein' : undefined} data-ding transform={`translate(${z(q.x)} ${z(q.y)}) scale(1.2)`}>{GESCHICHTEN[q.name as Geschichte](q.saat)}</g>)}</g>
 }
 
 /** Feld, Kanal oder Teich läuft als breites Band unter der Straße entlang; an beiden Enden taucht es sanft auf und ab */
@@ -137,7 +179,7 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
         const st = (schritt: number, saat: number, dichte = 1) => raster(x0, x1, schritt, saat, dichte, 0).filter((q) => da(q.x) > 0.75)
         const E = stufen(mische(ERDE.grund, GRAS.schatten, 0.35))
         if (STADTFELD.includes(h.feld)) return <g key={i}>{stadtfeld(h.feld, { h, a, e, x0, x1, u, da, oben, flaeche, st })}</g>
-        if (h.feld === 'rohr' || h.feld === 'reif') { const Feld = h.feld === 'rohr' ? Rohrfeld : Reiffeld; return <Feld key={i} hx={h.x} saat={h.saat} a={a} e={e} x0={x0} x1={x1} u={u} da={da} /> }
+        if (h.feld === 'rohr' || h.feld === 'reif') { const Feld = h.feld === 'rohr' ? Rohrfeld : Reiffeld; return <g key={i} data-ding><Feld hx={h.x} saat={h.saat} a={a} e={e} x0={x0} x1={x1} u={u} da={da} /></g> }
         const w = h.feld === 'reis' ? stufen(mische(TEICH.licht, N.glas, 0.45)) : TEICH
         const kanalU = (d: number) => (x: number) => Math.min(u, oben()(x) + 19 + d)
         return (
@@ -155,9 +197,11 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
             )}
             {h.feld === 'reis' && (
               <>
-                {[0, 1, 2, 3].map((r) => <Fl key={r} d={st(6.4 + r * 0.8, r * 7).map((q) => { const y = oben(10 + r * 8.4)(q.x); const l = 6 + r * 1.3; return [-28, -8, 12, 30].map((k) => blatt(q.x, y, 270 + k + (q.r - 0.5) * 12, l * (1 - Math.abs(k) / 110), 1.1)).join('') }).join('')} f={[JUNGREIS.schatten, JUNGREIS.grund, JUNGREIS.licht, JUNGREIS.kante][r]} />)}
+                {[0, 1, 2, 3, 4, 5].map((r) => <Fl key={r} d={st(6.4 + r * 0.8, r * 7).map((q) => { const y = oben(10 + r * 8.4)(q.x); const l = 6 + r * 1.3; return [-28, -8, 12, 30].map((k) => blatt(q.x, y, 270 + k + (q.r - 0.5) * 12, l * (1 - Math.abs(k) / 110), 1.1)).join('') }).join('')} f={[JUNGREIS.schatten, JUNGREIS.grund, JUNGREIS.licht, JUNGREIS.kante, JUNGREIS.licht, JUNGREIS.kante][r]} />)}
                 {st(236, 5).map((q) => { const y = oben(0)(q.x); return <g key={q.i}><Fl d={`M${z(q.x)} ${z(y)}h7l-26 ${z(u - y)}h-15z`} f={E.schatten} /><Fl d={`M${z(q.x + 1.4)} ${z(y)}h5l-26 ${z(u - y)}h-9z`} f={GRAS.licht} /></g> })}
                 {st(330, 8).map((q) => <g key={q.i} transform={`translate(${z(q.x)} ${z(oben(15)(q.x))})`}><Reiher spiegel={q.r > 0.5} /></g>)}
+                {h.x > von - 160 && h.x < bis + 160 && <Reispflanzer x={h.x + (h.saat % 2 ? 74 : -78)} y={26} saat={h.saat} />}
+                {h.x > von - 300 && h.x < bis + 300 && <g transform={`translate(${z(h.x + (h.saat % 2 ? -110 : 120))} 32)`}><Carabao spiegel={h.saat % 2 === 0} /><Li d={h.saat % 2 ? 'M-22 -14L-44 -10l-6 10M-44 -10l-4 -7' : 'M22 -14L44 -10l6 10M44 -10l4 -7'} f={HOLZ.licht} b={1.6} /><Mensch x={h.saat % 2 ? -56 : 56} y={2} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="geht" saat={h.saat} spiegel={h.saat % 2 === 0} /><Li d="M-34 2q6 -2 12 0M10 3q6 -2 12 0" f={N.weiss} b={0.8} /></g>}
               </>
             )}
             {h.feld === 'kanal' && (
@@ -215,7 +259,7 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flae
     return (
       <>
         <Fl d={flaeche(oben(3))} f={GRAS.schatten} />
-        {[0, 1, 2].map((r) => <g key={r}><Fl d={st(7, r * 9 + 1).map((q) => { const y = oben(11 + r * 9)(q.x); return blatt(q.x, y, 262 + q.r * 16, 9 + r, 1.2) + blatt(q.x + 2, y, 285 - q.r * 30, 7, 1.2) }).join('')} f={[GRAS.grund, LAUB.grund, GRAS.licht][r]} />{farben.map((f, k) => <Fl key={k} d={st(7, r * 9 + 1).filter((q) => Math.floor((q.x + r * 40) / 58) % 5 === k && q.r > 0.15).map((q) => { const y = oben(2 + r * 9)(q.x) + q.r * 3; const w = 1.5 + r * 0.35; return `M${z(q.x - w)} ${z(y)}a${z(w)} ${z(w)} 0 1 0 ${z(w * 2)} 0a${z(w)} ${z(w)} 0 1 0 ${z(-w * 2)} 0z` }).join('')} f={f} />)}</g>)}
+        {[0, 1, 2, 3, 4, 5].map((r) => <g key={r}><Fl d={st(7, r * 9 + 1).map((q) => { const y = oben(11 + r * 9)(q.x); return blatt(q.x, y, 262 + q.r * 16, 9 + r, 1.2) + blatt(q.x + 2, y, 285 - q.r * 30, 7, 1.2) }).join('')} f={[GRAS.grund, LAUB.grund, GRAS.licht][r % 3]} />{farben.map((f, k) => <Fl key={k} d={st(7, r * 9 + 1).filter((q) => Math.floor((q.x + r * 40) / 58) % 5 === k && q.r > 0.15).map((q) => { const y = oben(2 + r * 9)(q.x) + q.r * 3; const w = 1.5 + r * 0.35; return `M${z(q.x - w)} ${z(y)}a${z(w)} ${z(w)} 0 1 0 ${z(w * 2)} 0a${z(w)} ${z(w)} 0 1 0 ${z(-w * 2)} 0z` }).join('')} f={f} />)}</g>)}
         {st(120, 4).map((q) => <Fl key={q.i} d={`M${z(q.x)} ${z(oben(-7)(q.x))}q-3 -4 -4.6 -1q0 3 4.6 1q3 -4 4.6 -1q0 3 -4.6 1z`} f={q.r > 0.5 ? P.ocker.licht : N.weiss} />)}
       </>
     )
@@ -238,14 +282,22 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flae
         <Fl d={`M${L(l - 2, 6)}L${L(r + 2, 6)}L${L(r + 2, 8)}L${L(l - 2, 8)}z`} f={S.kante} />
       </>
     )
-  // Sportplatz mit Linien
+  // Sportplatz mit Linien; der Boden darf glatt sein (data-glatt: die Lückenprüfung lässt ihn aus)
   return (
-    <>
+    <g data-glatt>
       <Fl d={`M${L(l, 7)}L${L(r, 7)}L${L(r, u)}L${L(l, u)}z`} f={S.licht} />
+      {/* Rand des Platzes: hellere Bahnen, Außenlinie, Büsche und Gras in den Fugen */}
+      <Fl d={[[7, 13], [22, 33], [46, 62]].map(([o, n]) => `M${L(l, o)}L${L(r, o)}L${L(r, n)}L${L(l, n)}z`).join('')} f={mische(S.licht, S.grund, 0.35)} />
+      <Li d={`M${L(h.x - 214, u)}L${L(h.x - 214, 9)}L${L(h.x + 214, 9)}L${L(h.x + 214, u)}`} f={P.ocker.licht} b={1.1} />
+      <Fl d={raster(x0, x1, 23, 5, 0.7, 0).filter((q) => Math.abs(q.x - h.x) > 226 && q.x > l && q.x < r).map((q) => graeser(q.x, q.x + 7, 14 + q.r * 42, 5, q.i, 0.8)).join('')} f={GRAS.licht} />
+      {[-262, 262].map((d, k) => h.x + d > l && h.x + d < r && <g key={d} data-ding transform={`translate(${z(h.x + d)} 27)`}><Fl d="M-32 -7h64v2.400h-64zM-32 -13h64v2h-64z" f={HOLZ.licht} /><Fl d="M-28 -13h2v14h-2zM26 -13h2v14h-2z" f={HOLZ.schatten} />{[-19, -4, 14].map((x, j) => <Mensch key={x} x={x} y={0} hemd={[P.rot.licht, P.ocker.licht, P.blau.licht, N.weiss][(j + k + h.saat) % 4]} hose={P.blau.schatten} pose="sitzt" saat={h.saat + j + k * 3} haar={(['kappe', 'lang', 'kurz'] as const)[j]} />)}</g>)}
       <Fl d={`M${L(Math.max(l, h.x - 190), 11)}L${L(Math.min(r, h.x + 190), 11)}L${L(Math.min(r, h.x + 190), u)}L${L(Math.max(l, h.x - 190), u)}z`} f={P.terra.grund} />
+      <Fl d={[-190, 125.4].map((d) => `M${L(h.x + d, 17)}L${L(h.x + d + 64.6, 17)}L${L(h.x + d + 64.6, 44)}L${L(h.x + d, 44)}z`).join('')} f={P.petrol.grund} />
+      <Fl d={raster(Math.max(x0, h.x - 180), Math.min(x1, h.x + 180), 19, 8, 0.8, 0).filter((q) => Math.abs(q.x - h.x) < 172).map((q) => `M${L(q.x, 15 + q.r * 44)}q9 -1.200 19 0.200q-8 1.400 -19 -0.200z`).join('')} f={P.terra.licht} o={0.55} />
       <Li d={`M${L(Math.max(l, h.x - 190), 11)}L${L(Math.min(r, h.x + 190), 11)}M${L(h.x, 11)}L${L(h.x, u)}`} f={N.weiss} b={1.3} />
       {Math.abs(h.x - (l + r) / 2) < 900 && <ellipse cx={h.x} cy="31" rx="46" ry="13" fill="none" stroke={N.weiss} strokeWidth="1.3" />}
       {[-190, 190].map((d) => <Li key={d} d={`M${L(h.x + d, 11)}L${L(h.x + d, u)}M${L(h.x + d, 17)}L${L(h.x + d * 0.66, 17)}L${L(h.x + d * 0.66, 44)}L${L(h.x + d, 44)}`} f={N.weiss} b={1.3} />)}
-    </>
+      <g data-ding transform={`translate(${z(h.x)} 4)`}><Basketball saat={h.saat} /></g>
+    </g>
   )
 }

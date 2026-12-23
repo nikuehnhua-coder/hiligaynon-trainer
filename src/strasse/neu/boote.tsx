@@ -40,7 +40,7 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
     </g>
   )
   return (
-    <g>
+    <g data-fuss="Bangka">
       {schwimmer(-12.6, -40, 46)}
       {arm(-26, 'M-22 -12.8q-2 -8 -7 -6.4', 1.7)}
       {arm(26, 'M30 -12.8q-2 -8 -7 -6.4', 1.7)}
@@ -78,7 +78,7 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
 export function Kutter({ f = P.petrol.grund }: { f?: string }) {
   const s = stufen(f)
   return (
-    <g>
+    <g data-fuss="Kutter">
       <Li d="M-4 -34V-60M-4 -58L-40 -14M-4 -58L42 -17M-4 -48l22 -7" f={EISEN.licht} b={0.9} />
       <Fl d="M-4 -60h9l-2.4 2.4l2.4 2.4h-9z" f={R.grund} />
       <Fl d={re(-20, -34, 27, 21)} f={W.grund} />
@@ -206,7 +206,7 @@ export function Hafenkran() {
 export const Boje = ({ f = P.rot.grund, g = 1 }: { f?: string; g?: number }) => {
   const s = stufen(f)
   return (
-    <g transform={`scale(${g})`}>
+    <g data-fuss="Boje" transform={`scale(${g})`}>
       <Fl d="M-5 1q0 -7 2.4 -8h5.2q2.4 1 2.4 8z" f={s.grund} />
       <Fl d="M-5 1q0 -7 2.4 -8h1.6q-1 4 -1 8z" f={s.schatten} />
       <Fl d={re(-4.6, -4, 9.2, 2)} f={N.weiss} />

@@ -145,7 +145,7 @@ export function Kubo({ b = 56, pfahl = 13, wand = 21, dach = 27, first = 9, stof
   const fx = tuer < (il + ir) / 2 ? ir - 16 : il + 5
   const pf = (d: number) => reihe(4, (i) => re(l + 1.4 + (i * (w - 5)) / 3 + d, -pfahl, 2.2, pfahl)).join('')
   return (
-    <g>
+    <g data-fuss="Kubo">
       <Schatten b={b} />
       {/* Raum unter dem Haus */}
       <Fl d={re(l + 1, -pfahl, w - 2, pfahl - 0.4)} f={mische(INNEN, HOLZ.tief, 0.55)} />
@@ -207,7 +207,7 @@ export function Kubo({ b = 56, pfahl = 13, wand = 21, dach = 27, first = 9, stof
 
 /** Offener Unterstand auf dem Feld: vier Pfosten, Bambusbank, jemand ruht aus */
 export const Payag = ({ saat = 1 }: { saat?: number }) => (
-  <g>
+  <g data-fuss="Payag">
     <Schatten b={36} />
     <Fl d={re(-14, -27, 28, 14)} f={mische(HOLZ.tief, GRAS.tief, 0.5)} o={0.5} />
     <Fl d={re(-15, -28, 2, 28) + re(13, -28, 2, 28) + re(-6, -28, 1.4, 28) + re(6, -28, 1.4, 28)} f={BAMBUS.schatten} />
@@ -232,7 +232,7 @@ export function Holzhaus({ b = 72, saat, f = P.petrol.licht, dach = BLECH, hoch 
   const w = r - l
   const vr = w * 0.42 // Veranda rechts
   return (
-    <g>
+    <g data-fuss="Holzhaus">
       <Schatten b={b} />
       {hoch ? (
         <>
@@ -290,7 +290,7 @@ export function Hohlblock({ b = 70, saat }: { b?: number; saat: number }) {
   const [l, w, h] = [-b / 2 + 4, b - 8, 42]
   const stufe = (i: number) => h - [0, 0, 4.4, 13][i] // abgetreppter Rohbau rechts
   return (
-    <g>
+    <g data-fuss="Hohlblock">
       <Schatten b={b} />
       <Fl d={re(l, -h, w * 0.62, h) + re(l + w * 0.62, -stufe(2), w * 0.2, stufe(2)) + re(l + w * 0.82, -stufe(3), w * 0.18, stufe(3))} f={s.grund} />
       <Steine felder={[[l, -h, w * 0.62, h], [l + w * 0.62, -stufe(2), w * 0.2, stufe(2)], [l + w * 0.82, -stufe(3), w * 0.18, stufe(3)]]} saat={saat} s={s} bs={8.4} hs={4.4} dichte={0.5} fuge={0.5} />
@@ -333,7 +333,7 @@ export function HolzSari({ saat, name = 'LORNA STORE', f = P.gruen.grund, b = 54
   const sb = name.length * 4.2 + 5
   const bunt = [P.rot.licht, P.ocker.licht, P.blau.licht, N.weiss, P.gruen.licht, P.terra.licht]
   return (
-    <g>
+    <g data-fuss="HolzSari">
       <Schatten b={b} />
       <Bretter x={l} y={-h} b={w} h={h} d={3.6} s={s} saat={saat} stehend />
       <Fl d={re(l, -h, 3, h)} f={s.tief} o={0.4} />
@@ -380,7 +380,7 @@ export function Kapelle({ saat, f = P.blau.licht, b = 58 }: { saat: number; f?: 
   const [l, w, h] = [-b / 2 + 7, b - 14, 35]
   const kerzen = [-6, 0, 6]
   return (
-    <g>
+    <g data-fuss="Kapelle">
       <Schatten b={b} />
       <Fl d={re(l - 3, -3, w + 6, 3)} f={BETON.licht} />
       <Fl d={re(l - 3, -1.2, w + 6, 1.4)} f={BETON.tief} />
@@ -452,7 +452,7 @@ export function BarangayHall({ b = 92, saat, f = P.gruen.grund }: { b?: number; 
   const [l, w, h] = [-b / 2 + 5, b - 24, 40]
   const m = l + w / 2
   return (
-    <g>
+    <g data-fuss="BarangayHall">
       <Schatten b={b} />
       <Fl d={re(l, -h, w, h)} f={s.grund} />
       <Fl d={re(l, -h, 4, h)} f={s.schatten} />
@@ -497,7 +497,7 @@ export function Gesundheitsstation({ b = 74, saat }: { b?: number; saat: number 
   const a = stufen(P.petrol.licht)
   const [l, w, h] = [-b / 2 + 4, b - 8, 36]
   return (
-    <g>
+    <g data-fuss="Gesundheitsstation">
       <Schatten b={b} />
       <Fl d={re(l, -h, w, h)} f={s.grund} />
       <Fl d={re(l, -h, 3.6, h) + re(l, -h, w, 2.6)} f={s.schatten} />
@@ -541,7 +541,7 @@ export function Reismuehle({ b = 104, saat, name = 'RICE MILL' }: { b?: number; 
   const n = Math.round(w / 3.2)
   const sack = (x: number, y: number) => `M${z(x)} ${z(y)}q-1.6 -2.8 0.6 -4.8h7.4q2 2 0.4 4.8z`
   return (
-    <g>
+    <g data-fuss="Reismuehle">
       <Schatten b={b} />
       <Fl d={re(l, -h, w, h)} f={s.grund} />
       <Fl d={reihe(n, (i) => re(l + (i * w) / n, -h, 0.9, h)).join('')} f={s.schatten} />
@@ -607,7 +607,7 @@ export function Sporthalle({ b = 150, saat, f = P.blau.grund }: { b?: number; sa
     </g>
   )
   return (
-    <g>
+    <g data-fuss="Sporthalle">
       <Schatten b={b} />
       {/* Rückwand mit Palmen dahinter, Bühne */}
       <Fl d={re(l + 4, -h + 4, w - 8, h - 8)} f={mische(LAUB.tief, INNEN_L, 0.45)} />
@@ -663,7 +663,7 @@ export function Dorfschule({ b = 132, saat, f = P.gruen.licht, dach = P.terra.sc
     </g>
   )
   return (
-    <g>
+    <g data-fuss="Dorfschule">
       <Schatten b={b} />
       <Fl d={re(l + 2, -u, w - 4, u)} f={INNEN} />
       <Fl d={reihe(Math.round(w / 11), (i) => re(l + (i * w) / Math.round(w / 11), -u, 5, u)).join('')} f={BETON.licht} />
@@ -713,7 +713,7 @@ export function Hacienda({ b = 122, saat, f = P.creme.grund, a: af = P.gruen.sch
   const n = 5
   const c = (w - 8) / n
   return (
-    <g>
+    <g data-fuss="Hacienda">
       <Schatten b={b} />
       {/* Sockelgeschoss aus Bruchstein mit Bögen */}
       <Fl d={re(l, -36, w, 36)} f={s.schatten} />

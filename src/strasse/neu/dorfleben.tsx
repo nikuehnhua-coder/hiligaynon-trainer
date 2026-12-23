@@ -15,7 +15,7 @@ const FELL = stufen(mische(N.asphaltS, P.holz.schatten, 0.42))
 export function Carabao({ grast, reiter, spiegel }: { grast?: boolean; reiter?: boolean; spiegel?: boolean }) {
   const s = FELL
   return (
-    <g transform={spiegel ? 'scale(-1 1)' : undefined}>
+    <g data-fuss="Carabao" transform={spiegel ? 'scale(-1 1)' : undefined}>
       <Schatten b={48} />
       <Fl d="M-15 -11l-1.6 11h3.6l2.4 -9zM12 -11l0.4 11h3.4l1 -11z" f={s.dunkel} />
       <path d="M-22 -19q0 -6 6 -6.6q8 -2 15 -0.6q8 -2.6 13 0.4q5 0.6 7 4.4q1.4 5 -1.6 8.6l-1 1.4q-2 2.4 -5 2.2l-0.4 11h-4l-1.6 -10.4q-8 2.4 -15 0.2l-1.4 4l1 6.2h-4.2l-2.2 -8q-5.6 -4 -5.6 -12.8z" fill={s.grund} />
@@ -43,7 +43,7 @@ export function Carabao({ grast, reiter, spiegel }: { grast?: boolean; reiter?: 
 export function Huhn({ hahn, f = P.terra.grund, spiegel }: { hahn?: boolean; f?: string; spiegel?: boolean }) {
   const s = stufen(f)
   return (
-    <g transform={spiegel ? 'scale(-1 1)' : undefined}>
+    <g data-fuss="Huhn" transform={spiegel ? 'scale(-1 1)' : undefined}>
       <Schatten b={9} />
       <Li d="M-0.6 -2.6v2.6h1.2M1.4 -2.6v2.6h1.2" f={P.ocker.grund} b={0.6} />
       {hahn && <Fl d="M-3 -5.4q-4 -6.4 -7.6 -2q3 -1.2 3.8 1.4q-2.6 -0.6 -3.4 2q3.6 -1.4 6 1z" f={P.petrol.schatten} />}
@@ -58,7 +58,7 @@ export function Huhn({ hahn, f = P.terra.grund, spiegel }: { hahn?: boolean; f?:
 
 /** Reiher im flachen Wasser */
 export const Reiher = ({ spiegel, g = 1 }: { spiegel?: boolean; g?: number }) => (
-  <g transform={`scale(${spiegel ? -g : g} ${g})`}>
+  <g data-fuss="Reiher" transform={`scale(${spiegel ? -g : g} ${g})`}>
     <Li d="M-0.6 0v-7M1.2 0v-7" f={P.ocker.schatten} b={0.6} />
     <Fl d="M-6 -7.4q2 -4.4 6.4 -4.2q2.6 0 3 -3.6q0.4 -4.4 2.4 -4.2q1.6 0.2 1.2 1.6q-1.8 1 -1.6 4q0 5.4 -4 6.8q-3.4 0.8 -7.4 -0.4z" f={N.weiss} />
     <Fl d="M-6 -7.4q2 -1.6 5 -1.6q3 0.2 4.8 -1q-0.8 2 -2.6 2.6q-3.2 0.8 -7.2 0z" f={P.creme.schatten} />
@@ -69,7 +69,7 @@ export const Reiher = ({ spiegel, g = 1 }: { spiegel?: boolean; g?: number }) =>
 export function Ziege({ spiegel }: { spiegel?: boolean }) {
   const s = stufen(ton(P.creme.schatten, 0.03, 0.7))
   return (
-    <g transform={spiegel ? 'scale(-1 1)' : undefined}>
+    <g data-fuss="Ziege" transform={spiegel ? 'scale(-1 1)' : undefined}>
       <Schatten b={18} />
       <Fl d="M-6 -6l-0.4 6h1.4l1 -5zM4 -6l0.4 6h1.4l0 -6z" f={s.tief} />
       <Fl d="M-8 -10q0 -2.6 3 -2.4h8l2.4 -4.4l1 -1.8l3.4 1.6l1.8 2q-0.4 1.4 -2.4 1l-1.4 0.6q-0.4 6 -2.8 7l-0.2 6.4h-1.6l-0.6 -5.6h-7l-0.8 5.6h-1.6l-0.4 -7q-0.8 -1 -0.8 -3z" f={s.grund} />
@@ -121,7 +121,7 @@ export function Bambus({ h = 150, b = 70, saat = 1, n = 11 }: { h?: number; b?: 
       return reihe(5, (m) => { const w = 90 + (zufall(saat + q.i * 11 + k * 5 + m) - 0.5) * 210 + q.dx * 0.6; return (m + k + q.i) % 3 === teil ? blatt(x + (zufall(q.i + k + m * 3) - 0.5) * 8, y + dy + zufall(k * m + q.i) * 5, w, 9 + zufall(q.i + m * 7 + k) * 7, 1.7) : '' }).join('')
     }).join('')).join('')
   return (
-    <g>
+    <g data-fuss="Bambus">
       <Schatten b={b * 0.8} />
       <Fl d={l.filter((_, i) => i % 2).map((q) => halm(q)).join('')} f={HALM.schatten} />
       <Fl d={laub(0, 4)} f={LAUB_WARM.tief} />
@@ -225,7 +225,7 @@ export function Waescheleine({ b = 60, h = 26, saat = 1, pfosten = true }: { b?:
 export function Wasserpumpe({ saat = 1 }: { saat?: number }) {
   const s = stufen(P.petrol.grund)
   return (
-    <g>
+    <g data-fuss="Wasserpumpe">
       <Fl d="M-16 1h34l-5 3h-34z" f={BODEN} o={0.2} />
       <Fl d="M-14 0l2 -3h24l2 3z" f={BETON.licht} />
       <Fl d={re(-14, 0, 28, 1.6)} f={BETON.tief} />
@@ -251,7 +251,7 @@ export function Obststand({ frucht = 'gemischt', saat = 1, name }: { frucht?: 'm
   const farben = { mango: [P.ocker.licht, ton(P.ocker.licht, 0.04, 1.2, -6), P.gruen.licht], gemischt: [P.ocker.licht, P.rot.licht, P.gruen.licht], melone: [P.gruen.grund, P.gruen.schatten, P.gruen.licht], kokos: [P.gruen.licht, ton(P.holz.licht, 0.04), P.gruen.grund] }[frucht]
   const r = frucht === 'melone' || frucht === 'kokos' ? 2.7 : 1.7
   return (
-    <g>
+    <g data-fuss="Obststand">
       <Fl d="M-26 1h54l-7 3h-54z" f={BODEN} o={0.24} />
       <Fl d={re(-23, -36, 1.8, 36) + re(21, -36, 1.8, 36)} f={BAMBUS.schatten} />
       <Fl d={re(-22, -36, 0.7, 36) + re(22, -36, 0.7, 36)} f={BAMBUS.kante} />
@@ -336,7 +336,7 @@ export function Reisplane({ b = 76, saat = 1 }: { b?: number; saat?: number }) {
 /** Leute im Schatten: großer Baum, Tisch aus Brettern, Bänke, ein Hund */
 export function Baumrunde({ h = 118, b = 104, saat = 1, frucht }: { h?: number; b?: number; saat?: number; frucht?: string }) {
   return (
-    <g>
+    <g data-fuss="Baumrunde">
       <path d={`M${-b * 0.6} 1q${b * 0.5} -7 ${b * 1.12} 0q${-b * 0.4} 6 ${-b * 1.12} 0z`} fill={BODEN} opacity="0.2" />
       <Baum h={h} b={b} saat={saat} frucht={frucht} />
       <Fl d={re(-31, -5, 14, 1.6) + re(-29, -3.4, 1.4, 3.4) + re(-20, -3.4, 1.4, 3.4) + re(14, -5, 14, 1.6) + re(16, -3.4, 1.4, 3.4) + re(25, -3.4, 1.4, 3.4)} f={HOLZ.schatten} />

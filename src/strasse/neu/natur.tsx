@@ -66,7 +66,7 @@ export function Baum({ h = 100, b = 74, saat = 1, s = LAUB, frucht, scheibe, fre
   const k = h * 0.42
   const m = h * 0.72
   return (
-    <g>
+    <g data-fuss="Baum">
       {!frei && <path d={`M${-b * 0.42} 1.6q${b * 0.3} -3 ${b * 0.62} -0.4l4 1.6q${-b * 0.36} 3 ${-b * 0.66} 0z`} fill="#4d4632" opacity="0.2" />}
       <Fl d={stamm([[0.6, 0, 3.6], [0, -k * 0.35, 2.4], [0.8, -k, 2.2], [-1, -m, 1]])} f={STAMM.grund} />
       <Fl d={stamm([[-1.8, 0, 1.2], [-1.5, -k * 0.35, 0.9], [-0.6, -k, 0.8]])} f={STAMM.tief} />
@@ -116,7 +116,7 @@ export function Palme({ h = 130, neig = 10, saat = 1, s = LAUB, g = 1 }: { h?: n
     [-0.8, 0.12, 0.72], [0.82, 0.16, 0.7],
   ].map(([a, b, c], i) => [a * l(i), b * l(i), c * l(i)] as const)
   return (
-    <g>
+    <g data-fuss="Palme">
       <path d="M-14 1q12 -2.6 20 0q-10 2.4 -20 0z" fill="#4d4632" opacity="0.2" />
       <Fl d={stamm(st)} f={STAMM.grund} />
       <Fl d={stamm(st.map(([x, y, r]) => [x - r * 0.62, y, r * 0.38]))} f={STAMM.schatten} />
@@ -142,7 +142,7 @@ export function Banane({ h = 46, saat = 1 }: { h?: number; saat?: number }) {
   }
   const k = h / 46
   return (
-    <g>
+    <g data-fuss="Banane">
       <Fl d={stamm([[0, 0, 2.6 * k], [0, -h * 0.3, 1.9 * k], [0, -h * 0.5, 1.2 * k]])} f={ton(P.gruen.licht, 0.02, 0.8)} />
       <Fl d={stamm([[-1.6 * k, 0, 1 * k], [-1.1 * k, -h * 0.3, 0.8 * k]])} f={P.gruen.grund} />
       <Fl d={l(-24 * k, -14 * k, 14 * k, 5 * k) + l(20 * k, -8 * k, 16 * k, 4.6 * k)} f={s.tief} />
@@ -156,7 +156,7 @@ export function Banane({ h = 46, saat = 1 }: { h?: number; saat?: number }) {
 /** Busch, wahlweise blühend */
 export function Busch({ b = 24, h = 13, saat = 1, s = LAUB, bluete }: { b?: number; h?: number; saat?: number; s?: Stufen; bluete?: string }) {
   return (
-    <g>
+    <g data-fuss="Busch">
       <Krone saat={saat} s={s} lappen={3.4} ballen={[[-b * 0.24, -h * 0.4, b * 0.28, h * 0.44], [b * 0.24, -h * 0.42, b * 0.28, h * 0.46], [0, -h * 0.58, b * 0.3, h * 0.46]]} />
       {bluete && (
         <>
@@ -189,7 +189,7 @@ export function Mensch({ x = 0, y = 0, hemd, hose, pose = 'steht', haar = 'kurz'
   const s = ton(hemd, -0.1, 1.05)
   const sitzt = pose === 'sitzt'
   return (
-    <g className="person" transform={`translate(${x} ${y}) scale(${spiegel ? -g : g} ${g})`}>
+    <g data-fuss="Mensch" className="person" transform={`translate(${x} ${y}) scale(${spiegel ? -g : g} ${g})`}>
       {!sitzt && <path d="M-7.4 0.9q5 -1.7 10.6 -0.3q-4.6 1.7 -10.6 0.3z" fill="#3c3826" opacity="0.24" />}
       {sitzt ? (
         <>
@@ -267,7 +267,7 @@ export function Mensch({ x = 0, y = 0, hemd, hose, pose = 'steht', haar = 'kurz'
 export function Hund({ f = P.ocker.grund, liegt, spiegel }: { f?: string; liegt?: boolean; spiegel?: boolean }) {
   const s = stufen(f)
   return (
-    <g transform={spiegel ? 'scale(-1 1)' : undefined}>
+    <g data-fuss="Hund" transform={spiegel ? 'scale(-1 1)' : undefined}>
       <path d="M-13 0.8q12 -2 22 0q-10 1.8 -22 0z" fill="#3c3826" opacity="0.24" />
       {liegt ? (
         <>

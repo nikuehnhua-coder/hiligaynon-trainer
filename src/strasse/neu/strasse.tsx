@@ -165,7 +165,7 @@ export const Zebra = ({ x }: { x: number }) => (
 
 export function Mast({ h = 150, saat = 1, trafo }: { h?: number; saat?: number; trafo?: boolean }) {
   return (
-    <g>
+    <g data-fuss="Mast">
       <path d="M3 1.6l-26 3.4h-5l24 -5z" fill={SCHATTEN} opacity="0.2" />
       <path d={`M-3 1V${-h}h5.4V1z`} fill={BETON.grund} />
       <path d={`M-3 1V${-h}h1.6V1z`} fill={BETON.schatten} />
@@ -252,7 +252,7 @@ export function Haltestelle({ ort, thema, stand, zustand, start, leute }: { ort:
   const sb = Math.max(80, ort.length * 9.6 + 24, ...zeilen.map((q) => q.length * 5.4 + 20))
   const [o, h] = [-124 - extra, (thema ? 44 : 32) + extra]
   return (
-    <g>
+    <g data-fuss="Haltestelle">
       <path d="M-32 1.6h64l-10 3.4h-66z" fill={SCHATTEN} opacity="0.2" />
       {/* Wartehäuschen: Glasrückwand, Aushang, Bank, Blechdach mit Tiefe */}
       <Fl d={re(-25, -46, 50, 34)} f={grau ? '#ddd6c8' : mische(N.glas, P.petrol.licht, 0.25)} o={0.82} />
@@ -330,7 +330,7 @@ const Reifen = ({ x, r = 6 }: { x: number; r?: number }) => (
 export function Karren({ f = P.rot.grund, saat = 1 }: { f?: string; saat?: number }) {
   const s = stufen(f)
   return (
-    <g>
+    <g data-fuss="Karren">
       <path d="M-18 1h36l-7 3h-40z" fill={SCHATTEN} opacity="0.24" />
       <Mensch x={15} y={0} hemd={N.weiss} hose={P.blau.schatten} haar="kappe" spiegel saat={saat} />
       <Fl d={re(-0.8, -50, 1.6, 34)} f={BLECH.licht} />
@@ -360,7 +360,7 @@ export function Karren({ f = P.rot.grund, saat = 1 }: { f?: string; saat?: numbe
 }
 
 export const Fahrrad = ({ f = P.rot.grund }: { f?: string }) => (
-  <g>
+  <g data-fuss="Fahrrad">
     <Li d="M-16 -6a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M4 -6a6 6 0 1 0 12 0a6 6 0 1 0 -12 0" f={EISEN.schatten} b={1.4} />
     <Li d="M-10 -6l4 -9h11l-7 9h-8M5 -15l-7 9l-4 -9M5 -15l5 9M5 -15l-1 -4h3" f={f} b={1.4} rund />
     <Fl d="M-9 -17h6l-1 1.6h-4z" f={EISEN.dunkel} />
@@ -370,7 +370,7 @@ export const Fahrrad = ({ f = P.rot.grund }: { f?: string }) => (
 /* ---------------- Straßenmöbel ---------------- */
 
 export const Laterne = ({ h = 74 }: { h?: number }) => (
-  <g>
+  <g data-fuss="Laterne">
     <Fl d={`M-4 0l1.4 -9h5.2l1.4 9zM-1.4 -9V${-h}h2.8V-9z`} f={T.schatten} />
     <Fl d={`M0.5 -9V${-h}h0.9V-9zM2 0l-0.6 -9h1.2l1.4 9z`} f={T.licht} />
     <Fl d={re(-2.6, -26, 5.2, 1.6) + re(-2.6, -h + 8, 5.2, 1.6)} f={T.grund} />
@@ -387,7 +387,7 @@ export const Laterne = ({ h = 74 }: { h?: number }) => (
   </g>
 )
 export const Bank = ({ b = 26 }: { b?: number }) => (
-  <g>
+  <g data-fuss="Bank">
     <Fl d={re(-b / 2 + 3, -8, 2.4, 8) + re(b / 2 - 5.4, -8, 2.4, 8)} f={EISEN.schatten} />
     <Fl d={re(-b / 2, -16, b, 2) + re(-b / 2, -13, b, 2) + re(-b / 2, -8.6, b, 2.2)} f={HOLZ.licht} />
     <Fl d={re(-b / 2, -16, b, 0.6) + re(-b / 2, -13, b, 0.6) + re(-b / 2, -8.6, b, 0.7)} f={HOLZ.kante} />
@@ -397,7 +397,7 @@ export const Bank = ({ b = 26 }: { b?: number }) => (
 export const Tonne = ({ f = P.gruen.grund }: { f?: string }) => {
   const s = stufen(f)
   return (
-    <g>
+    <g data-fuss="Tonne">
       <Fl d="M-5 0l-0.8 -13h11.6L5 0z" f={s.grund} />
       <Fl d="M-5 0l-0.8 -13h3L-2.4 0z" f={s.schatten} />
       <Fl d="M3.4 0l0.6 -13h1.8L5 0z" f={s.licht} />
@@ -408,7 +408,7 @@ export const Tonne = ({ f = P.gruen.grund }: { f?: string }) => {
   )
 }
 export const Hydrant = () => (
-  <g>
+  <g data-fuss="Hydrant">
     <Fl d="M-3.6 0v-9q0 -3 3.6 -3t3.6 3v9z" f={R.grund} />
     <Fl d="M-3.6 0v-9q0 -2 1.4 -2.6V0z" f={R.schatten} />
     <Fl d={re(-4.8, -2, 9.6, 2) + re(-5.6, -8.4, 11.2, 2.6)} f={R.licht} />
@@ -418,7 +418,7 @@ export const Hydrant = () => (
 )
 export function Verkehrsschild({ art }: { art: 'park' | 'tempo' | 'kinder' }) {
   return (
-    <g>
+    <g data-fuss="Verkehrsschild">
       <Fl d={re(-1.1, -40, 2.2, 40)} f={BLECH.grund} />
       <Fl d={re(0.4, -40, 0.7, 40)} f={BLECH.kante} />
       {art === 'park' ? (

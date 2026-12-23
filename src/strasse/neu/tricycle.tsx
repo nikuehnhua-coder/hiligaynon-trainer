@@ -222,7 +222,7 @@ export function Tricycle({ art = 'iloilo', saat = 1, gast = true, fahrer = true,
     </g>
   )
   return (
-    <g transform={links ? 'scale(-1 1)' : undefined}>
+    <g data-fuss="Tricycle" transform={links ? 'scale(-1 1)' : undefined}>
       <path d="M-36 0.800q26 -3 74 -0.600l-9 3.400h-58z" fill={SCHATTEN} opacity="0.28" />
       {links ? <><g transform="translate(-4 -3)"><Wagen s={s} s2={s2} saat={saat} gast={gast} links /></g><Li d="M-14 -8l12 2M2 -10l10 3" f={EISEN.schatten} b={1.4} />{krad}</> : <>{krad}<Wagen s={s} s2={s2} saat={saat} gast={gast} links={false} /></>}
     </g>
@@ -233,7 +233,7 @@ export function FahrradFahrt({ f, saat = 1 }: { f: string; saat?: number }) {
   const h = stufen(HEMDEN[(saat + 1) % 6])
   const haut = HAUT[saat % 3]
   return (
-    <g>
+    <g data-fuss="FahrradFahrt">
       <Fl d="M-18 0.800q16 -2 38 0l-5 2h-28z" f={SCHATTEN} o={0.24} />
       {[-11, 13].map((x) => <g key={x} transform={`translate(${x} -7)`}><circle r="6.500" fill="none" stroke={GUMMI} strokeWidth="1.300" /><circle r="5.600" fill="none" stroke={CHROM.licht} strokeWidth="0.600" /><g className="neu-rad"><Li d={reihe(5, (i) => { const w = (i * Math.PI) / 5; return `M${z(-Math.cos(w) * 5.600)} ${z(-Math.sin(w) * 5.600)}L${z(Math.cos(w) * 5.600)} ${z(Math.sin(w) * 5.600)}` }).join('')} f={CHROM.schatten} b={0.4} /><Fl d="M2.500 -0.700h2v1.400h-2z" f={P.ocker.licht} /></g></g>)}
       <Li d="M-11 -7L-5 -17L7 -18.500L0 -6.500H-11M-6 -19L0 -6.500M13 -7L6.500 -21" f={f} b={1.5} rund />

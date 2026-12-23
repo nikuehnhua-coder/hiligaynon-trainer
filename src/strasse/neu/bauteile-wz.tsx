@@ -350,7 +350,7 @@ export function Lkw({ f = P.blau.grund, ladung = 'plane', saat = 1 }: { f?: stri
   const s = stufen(f)
   const R = stufen(mische(P.gruen.licht, P.ocker.licht, 0.3))
   return (
-    <g>
+    <g data-fuss="Lkw">
       <Fl d="M-42 1h84l-7 3h-82z" f="#2c3a3a" o={0.28} />
       <Fl d={re(-40, -12, 78, 4)} f={EISEN.schatten} />
       {ladung === 'rohr' && (

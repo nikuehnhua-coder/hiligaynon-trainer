@@ -6,7 +6,7 @@ import { Band, Boden, Dreieck, Glas, Glocke, Portal, Saeule, Stufenfuss, Uhr, Wa
 import { Bambuszaun, Baumrunde } from './dorfleben'
 import { Busch, Mensch, Palme } from './natur'
 import { Blechdach, Flagge, Nipadach } from './provinz'
-import { Tricycle } from './strasse'
+import { FAHRZEUG_GROESSE, Tricycle } from './tricycle'
 import { Container, GOLD, Q, ROT } from './wahrzeichen'
 import { Mangrove } from './ufer'
 
@@ -249,7 +249,7 @@ export function Containerschule() {
       <Kind x={-50} y={-71} i={1} pose="winkt" /><Kind x={-38} y={-71} i={2} /><Topf x={56} y={-72} g={1} art="schwert" saat={3} /><Topf x={76} y={-72} g={0.9} bluete={P.rot.licht} saat={5} /><Kind x={66} y={-71} i={3} />
       <Fl d="M-24 -109l4 -14h58l-4 14z" f={P.blau.schatten} /><Li d="M-22 -116h58M-8 -123l-4 14M8 -123l-4 14M24 -123l-4 14" f={P.blau.licht} b={0.8} />
       <Band x={13} y={-97} t="TECH SCHOOL" g={7} s={stufen(P.rot.schatten)} />
-      <g transform="translate(-120 6)"><Tricycle f={P.ocker.grund} saat={4} /></g><Kind x={-72} i={0} pose="geht" /><Kind x={110} i={2} pose="geht" spiegel /><g transform="translate(124 4)"><circle cx="0" cy="-5" r="6" fill={P.terra.grund} /><circle cx="0" cy="-5" r="2" fill={INNEN} /><Fl d={re(-7, -5, 14, 5)} f={HOLZ.schatten} /></g>
+      <g transform="translate(-120 6)"><g transform={`scale(${FAHRZEUG_GROESSE})`}><Tricycle saat={5} fahrer={false} gast={false} /></g></g><Kind x={-72} i={0} pose="geht" /><Kind x={110} i={2} pose="geht" spiegel /><g transform="translate(124 4)"><circle cx="0" cy="-5" r="6" fill={P.terra.grund} /><circle cx="0" cy="-5" r="2" fill={INNEN} /><Fl d={re(-7, -5, 14, 5)} f={HOLZ.schatten} /></g>
     </g>
   )
 }

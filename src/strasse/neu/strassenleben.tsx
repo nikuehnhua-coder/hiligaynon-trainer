@@ -2,12 +2,13 @@
 // Masten und Bäume stehen vor den Häusern, nie in Lücken. Auf dem Land weniger Kabel, dafür Tiere und Räder.
 import type { ReactNode } from 'react'
 import { N, P } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, z, zufall } from '../bauten/teile'
 import { Carabao, Huhn, Ziege } from './dorfleben'
 import type { Abschnitt } from './SzeneNeu'
 import { Baum, Hund, Mensch } from './natur'
 import type { Station } from './stationen'
-import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Tricycle, Wimpel, Zebra } from './strasse'
+import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Wimpel, Zebra } from './strasse'
+import { FAHRZEUG_GROESSE, Krad, Tricycle, tricycleArt } from './tricycle'
 import { breiteVon, type Gesetzt } from './zeile'
 
 /** Holzmast auf dem Land: schief, ein Querholz, eine Leitung */
@@ -21,21 +22,6 @@ const Holzmast = ({ saat }: { saat: number }) => (
     <Li d="M-8 -128.6L-1 -121M8 -128.6L1 -121" f={HOLZ.schatten} b={0.9} />
   </g>
 )
-/** Motorrad mit überdachtem Beiwagen (nur Rad und Fahrer) oder ohne */
-const Motorrad = ({ f = P.rot.grund }: { f?: string }) => {
-  const s = stufen(f)
-  return (
-    <g>
-      <Fl d="M-18 1h38l-5 2h-33z" f="#2c3a3a" o={0.25} />
-      {[-12, 12].map((x) => <g key={x}><circle cx={x} cy="-5.4" r="5.6" fill={N.dunkel} /><circle cx={x} cy="-5.4" r="2.8" fill={N.asphaltL} /></g>)}
-      <Fl d="M-14 -11l8 -2h8l5 -5l4 1l2 7l-7 3h-12z" f={s.grund} />
-      <Fl d="M-14 -11l8 -2l1 6l-3 1z" f={s.schatten} />
-      <Fl d="M-15 -14.6h15q1 2 -1 2.6h-13z" f={N.dunkel} />
-      <Li d="M7 -17l-2 -5l-4 -1M10 -16l2 10" f={EISEN.licht} b={1.4} rund />
-      <Fl d="M9 -18.4h3.6v3H9z" f={P.ocker.licht} />
-    </g>
-  )
-}
 /** Handkarren mit Kokosnüssen, Bündel, Kind mit Reifen … */
 const Kokoskarren = () => (
   <g>
@@ -48,10 +34,10 @@ const Kokoskarren = () => (
   </g>
 )
 
-type Ding = (k: number) => ReactNode
+type Ding = (k: number, linie: number, prov: number) => ReactNode
 const fahrbar = new Set(['tri', 'motor', 'carabao', 'kokos'])
 const DINGE: Record<string, Ding> = {
-  tri: (k) => <Tricycle saat={k} f={[P.blau.grund, P.gruen.schatten, P.terra.grund, P.petrol.grund, P.rot.grund][k % 5]} />,
+  tri: (k, linie, prov) => <g transform={`scale(${FAHRZEUG_GROESSE})`}><Tricycle art={tricycleArt(linie, k + 3, prov)} saat={k + 3} fahrer={k % 3 === 0} gast={k % 3 === 0} links={k % 4 === 1} /></g>,
   frau: (k) => <Mensch hemd={[P.ocker.licht, P.rot.licht, P.petrol.licht][k % 3]} hose={P.blau.schatten} pose="geht" haar="lang" last="tasche" saat={k} />,
   karren: (k) => <Karren f={[P.rot.grund, P.petrol.grund, P.blau.grund][k % 3]} />,
   hundmann: (k) => <g><Hund liegt={k % 2 === 0} f={[P.ocker.grund, P.creme.schatten, P.holz.grund][k % 3]} /><g transform="translate(24 0)"><Mensch hemd={[P.petrol.licht, P.blau.licht, P.terra.licht][k % 3]} hose={P.holz.schatten} haar="kappe" saat={k} spiegel={k % 2 === 0} /></g></g>,
@@ -60,7 +46,7 @@ const DINGE: Record<string, Ding> = {
   bank: (k) => <g><Bank />{k % 2 === 0 && <Mensch x={4} y={2} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" saat={k} />}</g>,
   tonne: (k) => <Tonne f={[P.gruen.grund, P.blau.grund][k % 2]} />,
   kinder: (k) => <g><Mensch x={-8} g={0.72} hemd={P.rot.licht} hose={P.blau.schatten} pose="winkt" saat={k} /><Mensch x={8} g={0.66} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="geht" saat={k + 1} spiegel /><circle cx="0" cy="-2.4" r="2.4" fill={N.weiss} /></g>,
-  motor: (k) => <g><Motorrad f={[P.rot.grund, P.blau.grund, P.gruen.schatten][k % 3]} /></g>,
+  motor: (k) => <g transform={`scale(${k % 2 ? FAHRZEUG_GROESSE : -FAHRZEUG_GROESSE} ${FAHRZEUG_GROESSE})`}><path d="M-22 0.600q20 -2.400 44 0l-6 2.600h-32z" fill="#2c3a3a" opacity="0.26" /><Krad f={[P.rot.grund, P.blau.grund, P.gruen.schatten][k % 3]} saat={k} fahrer={false} /></g>,
   huehner: (k) => <g><Huhn f={k % 2 ? N.weiss : P.terra.grund} /><g transform="translate(20 2)"><Huhn hahn f={P.ocker.grund} spiegel /></g></g>,
   ziege: (k) => <Ziege spiegel={k % 2 === 0} />,
   carabao: (k) => <Carabao reiter={k % 2 === 0} spiegel={k % 3 === 0} />,
@@ -80,7 +66,7 @@ const hatSchild = (zeile: Gesetzt[], x: number) => zeile.some((g) => {
   return g.teil.art === 'block' || (g.teil.art === 'haus' && g.teil.eg !== 'wohnen' && g.teil.eg !== 'zu' && g.teil.eg !== 'tor')
 })
 
-export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, schildDx }: { von: number; bis: number; stationen: Station[]; abschnitte: Abschnitt[]; abstand: number; p: (x: number) => number; schildDx: number }) {
+export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, schildDx, linie }: { linie: number; von: number; bis: number; stationen: Station[]; abschnitte: Abschnitt[]; abstand: number; p: (x: number) => number; schildDx: number }) {
   const F = GEHWEG + 6
   const schild = stationen.map((_, i) => i * abstand + schildDx)
   const frei = (x: number, d: number) => schild.every((s) => Math.abs(s - x) > d + 40)
@@ -108,9 +94,10 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
             {(stationen[k]?.wimpel || stationen[k - 1]?.wimpel) && masten.length > 1 && <Wimpel x0={masten[0]} x1={masten[1]} y={-168} tief={13} />}
             {stellen.map((x, i) => {
               const liste = p(x) > 0.6 ? LAND : p(x) > 0.1 ? VORORT : STADT
-              const gewaehlt = liste[(saat + i * 3) % liste.length]
+              const wunsch = liste[(saat + i * 3) % liste.length]
+              const gewaehlt = fahrbar.has(wunsch) && !frei(x, 66) ? 'frau' : wunsch
               const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt
-              return sichtbar(x) && <g key={i} transform={`translate(${z(x)} ${fahrbar.has(name) ? FAHRBAHN + (stadt(x) ? 9 : 5) : F + 1})`}>{DINGE[name](saat + i)}</g>
+              return sichtbar(x) && <g key={i} transform={`translate(${z(x)} ${fahrbar.has(name) ? FAHRBAHN + 2.6 : F + 1})`}>{DINGE[name](saat + i, linie, p(x))}</g>
             })}
           </g>
         )

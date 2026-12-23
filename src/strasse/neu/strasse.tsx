@@ -1,6 +1,6 @@
 // Straße im neuen Stil: Gehweg, Bordstein, Fahrbahn und alles, was darauf steht. Höhen wie in Szene.tsx.
 import { mische, N, P, ton } from '../farben'
-import { BETON, BLECH, EISEN, Fahnen, Fl, fleck, GlasSchatten, HOLZ, INNEN, LAMPE, Li, re, reihe, Spiegel, STEIN, Steine, stufen, Text, Wurf, z, zufall } from '../bauten/teile'
+import { BETON, BLECH, EISEN, Fahnen, Fl, fleck, GlasSchatten, HOLZ, LAMPE, Li, re, reihe, Spiegel, STEIN, Steine, stufen, Text, Wurf, z, zufall } from '../bauten/teile'
 import { Busch, graeser, GRAS, LAUB, Mensch } from './natur'
 import { raster, zug } from './raster'
 
@@ -325,56 +325,6 @@ const Reifen = ({ x, r = 6 }: { x: number; r?: number }) => (
     <circle cx={x} cy={-r} r={r * 0.2} fill={EISEN.grund} />
   </g>
 )
-
-/** Tricycle nach rechts: Beiwagen mit Dach vorn im Bild, Motorrad dahinter */
-export function Tricycle({ f = P.blau.grund, saat = 1, gast }: { f?: string; saat?: number; gast?: boolean }) {
-  const s = stufen(f)
-  const h = stufen([P.ocker.licht, P.rot.licht, P.petrol.licht][saat % 3])
-  return (
-    <g>
-      <path d="M-28 1q20 -2.4 56 0l-8 2.6h-52z" fill={SCHATTEN} opacity="0.26" />
-      {/* Motorrad */}
-      <Reifen x={25} />
-      <Fl d="M8 -9h12l4 -9h-3l-3 4H8z" f={EISEN.grund} />
-      <path d="M6 -20q8 -4 14 0l-1 6H7z" fill={R.grund} />
-      <path d="M6 -20q8 -4 14 0l-0.3 1.6q-7 -3 -13.4 0z" fill={R.kante} />
-      <Li d="M25 -6L20.4 -25M18 -27l5 1.4" f={BLECH.licht} b={1.4} />
-      <circle cx="23.4" cy="-21.4" r="2" fill={BLECH.kante} />
-      <circle cx="24" cy="-21.4" r="1.2" fill={LAMPE} />
-      <path d="M18.6 -7.4a6.6 6.6 0 0 1 12.8 0l-1.6 0.4a5 5 0 0 0 -9.6 0z" fill={R.schatten} />
-      {/* Fahrer */}
-      <path d="M7 -19h7l4 8l-1.6 2.4h-3l-2 -5H7z" fill={P.blau.schatten} />
-      <path d="M6.4 -18.6q-1.6 -9.4 2.6 -11.4h3.4q3 2 2.4 11.4z" fill={h.grund} />
-      <path d="M6.4 -18.6q-1.6 -9.4 2.6 -11.4h1q-1.8 4 -1.2 11.4z" fill={h.schatten} />
-      <Li d="M12.4 -27.6l4 3.6l3.4 -1.6" f="#a4704e" b={1.9} rund />
-      <circle cx="11" cy="-33.4" r="3.4" fill="#a4704e" />
-      <path d="M7.3 -32.4q-0.4 -5 3.9 -5.2q3.6 0 3.8 3.4z" fill={P.petrol.grund} />
-      {/* Beiwagen */}
-      <Reifen x={-11} r={5.6} />
-      <Fl d="M-29 -36.6h30l4 3.2v24H-24q-5 0 -5 -5z" f={INNEN} />
-      <Fl d="M-26 -32h12v9h-12zM-11 -32h12v9h-12z" f={mische(N.glas, P.petrol.grund, 0.35)} />
-      {gast !== false && (
-        <g>
-          <path d="M-20.4 -13q-1 -8 3 -9h3.6q3.4 1.4 2.8 9z" fill={P.rot.licht} />
-          <circle cx="-15.4" cy="-25.6" r="3.2" fill="#8a5a3e" />
-          <path d="M-19 -23.6q-1.4 -5.6 3.6 -5.8q3.8 0 3.6 3q-3.4 -1.2 -5 0.2q0 3 -0.8 4.6z" fill="#2b211d" />
-        </g>
-      )}
-      <path d="M-29 -20h9l3 4h12l3 -4h7v12h-28q-6 0 -6 -6z" fill={s.grund} />
-      <path d="M-29 -20h9l3 4h12l3 -4h7v1.4h-6.4l-3 4H-17.6l-3 -4H-29z" fill={s.kante} />
-      <path d="M-29 -20h3v11.4q-3 -1 -3 -5z" fill={s.schatten} />
-      <Fl d={re(-26, -10.4, 31, 2.4)} f={s.schatten} />
-      <Fl d={re(-28.6, -12.4, 33.6, 1)} f={O.licht} />
-      <Fl d="M-20 -5.6a9 9 0 0 1 18 0h-2.4a6.6 6.6 0 0 0 -13.2 0z" f={s.tief} />
-      <Fl d={re(-29.4, -36, 1.4, 17) + re(3.6, -34, 1.4, 15)} f={BLECH.licht} />
-      <path d="M-32 -36q0 -4 4 -4.4H1q5 0.4 8 5.4v1.4H-32z" fill={s.licht} />
-      <path d="M-32 -36q0 -4 4 -4.4H1q3 0.2 5 2.4H-31.4z" fill={s.kante} />
-      <Fl d="M-32 -35h40.4l0.6 1.4H-32z" f={s.tief} />
-      <Fl d={re(-24, -8 - 6.4, 8, 3.6)} f={CREME.kante} />
-      <Fl d={re(-22.6, -13.2, 5.2, 1)} f={R.grund} />
-    </g>
-  )
-}
 
 /** Garküchen-Karren mit Schirm (Fischbällchen, Spieße) */
 export function Karren({ f = P.rot.grund, saat = 1 }: { f?: string; saat?: number }) {

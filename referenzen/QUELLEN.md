@@ -1,6 +1,6 @@
 # Referenzfotos: Quellen und Lizenzen
 
-40 Fotos von Wikimedia Commons, abgerufen am 22.12.2026, auf höchstens 1280 px Breite verkleinert. Sie liegen in `referenzen/fotos/`
+45 Fotos von Wikimedia Commons, abgerufen am 22. und 24.12.2026, auf höchstens 1280 px Breite verkleinert. Sie liegen in `referenzen/fotos/`
 nur auf diesem Rechner (nicht im öffentlichen Repo, nicht in der App) und dienen als Vorlage für Formen, Details und
 Materialien. Nichts wird abgepaust oder 1:1 nachgebaut. Firmennamen und Personen auf den Fotos werden nie übernommen.
 
@@ -44,5 +44,10 @@ Materialien. Nichts wird abgepaust oder 1:1 nachgebaut. Firmennamen und Personen
 | sari-sari-dodong.jpg | Philippinen | Gitterfront mit hängenden Tütchen | PaulGorduiz106 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dodong_Store_%2804-15-2021%29.jpg) |
 | sari-sari-strasse.jpg | Philippinen | Sari-Sari-Store: Vordach, Planen, Schild auf dem Dach | Kuya Frank | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:A_typical_Sari_sari_store_-_panoramio.jpg) |
 | tankstelle.jpg | Pampanga | Tankstelle: flaches Dach auf Stützen, Anzeigetafel | Judgefloro | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:06488jfPetron_Gas_Station_Highway_Lakeshore_Mexicofvf_04.JPG) |
+| tricycle-bacolod-hafen.jpg | Bacolod | Tricycle: offener Rahmen, langer „Entenschnabel“ mit Gitter, Schild auf dem Dach | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Tricycles_at_the_ferry_port_in_Bacolod,_Negros_Occidental.jpg) |
+| tricycle-iloilo-city.jpg | Iloilo City, Calle Real (Ausschnitt) | Tricycle: runder Beiwagen, schräge Scheibe, Stern-Malerei, Chrom und Riffelblech, eigenes Fahrerdach | Hydztemple | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Javellana_Building_of_Calle_Real_in_Iloilo_City.jpg) |
+| tricycle-santa-barbara.jpg | Santa Barbara, Iloilo (Ausschnitt) | zwei Tricycles von hinten: Bank, Dachträger, Leiter | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Balay_Silangan,_Santa_Barbara,_Iloilo,_Aug_2024.jpg) |
+| tricycle-seitenansicht.jpg | Philippinen (Ort nicht angegeben) | Seitenansicht: Zierlinien, ovales Fenster, großes Speichenrad mit Chrom-Kotflügel, Dachreling | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Overloaded_tricycle_in_the_Philippines_with_students.jpg) |
+| tricycle-tacloban.jpg | Tacloban, Leyte | Vergleich: Stoffdach mit Fransen, Gepäckablage hinten | Iloilo Wanderer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Tricycle_in_the_Philippines.JPG) |
 | ynchausti-bahay-na-bato-ecke.jpg | Iloilo City | Ziegel unten, Holz oben: Laibungen, Gitter, Schnitzfelder | Parizfranz | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bahay_Kalakal_ng_Ynhcausti_y_Compa%C3%B1a.jpg) |
 | ynchausti-bahay-na-bato-front.jpg | Iloilo City | Bahay na Bato von vorn: Fensterreihe, Ventanillas | Lenseyephotography | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Stories_of_Trade_at_Museum_of_Philippine_Economic_History.jpg) |

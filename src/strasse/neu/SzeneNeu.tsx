@@ -11,13 +11,13 @@ import type { Zone } from '../strassenzug'
 import { Himmel } from './himmel'
 import { Jeepney } from './jeepney'
 import { Laden } from './laden'
-import { Leben } from './leben'
 import { glatt } from './raster'
 import { stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
 import { Strassenleben } from './strassenleben'
 import { lichtUm, stundeJetzt } from './tageszeit'
 import { amKai, Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
+import { Verkehr } from './verkehr'
 import { Brandung } from './wellen'
 import { fuelleZeile, Zeile, type Gesetzt } from './zeile'
 
@@ -51,6 +51,7 @@ interface Welt {
   hoehePx: number
   /** halbe Breite, die um die Kamera herum gebraucht wird */
   rand: number
+  linie: number
   stationen: Station[]
   abschnitte: Abschnitt[]
   /** 0 = Stadt, 1 = Provinz, in Koordinaten der mittleren Ebene */
@@ -61,7 +62,7 @@ interface Welt {
 }
 const xHalt = (w: { abstand: number }, i: number) => i * w.abstand
 
-function baueWelt(mass: { b: number; h: number }, massstab: number, untenFrei: number, stationen: Station[]): Welt {
+function baueWelt(mass: { b: number; h: number }, massstab: number, untenFrei: number, linie: number, stationen: Station[]): Welt {
   const s = Math.min(Math.max(mass.b / massstab, 0.8), 1.7, (mass.h - untenFrei) / MIN_HOEHE)
   const sicht = (untenFrei + 34) / s
   const breite = mass.b / s
@@ -90,7 +91,7 @@ function baueWelt(mass: { b: number; h: number }, massstab: number, untenFrei: n
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, motiv: o.motiv }))
-  return { s, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
+  return { linie, s, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 
 /* ---------------- Zellen ---------------- */
@@ -202,7 +203,7 @@ const StrassenZelle = memo(function StrassenZelle({ welt, i, nacht }: { welt: We
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={-250} yu={MAUER + 12} nacht={nacht}>
       <Strassenband von={von - 2} bis={bis + 3} p={welt.p} />
-      <Strassenleben von={von} bis={bis} stationen={welt.stationen} abschnitte={welt.abschnitte} abstand={welt.abstand} p={welt.p} schildDx={HALT_DX} />
+      <Strassenleben von={von} bis={bis} stationen={welt.stationen} abschnitte={welt.abschnitte} abstand={welt.abstand} p={welt.p} schildDx={HALT_DX} linie={welt.linie} />
     </Zelle>
   )
 })
@@ -360,7 +361,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const schluessel = `${linie}|${halte.map((h) => h.ort).join('|')}`
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stationen = useMemo(() => stationenDer(linie, halte), [schluessel])
-  const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, stationen) : null), [mass, massstab, untenFrei, stationen])
+  const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, linie, stationen) : null), [mass, massstab, untenFrei, linie, stationen])
 
   // Welche Abschnitte gezeichnet sind: sofort der aktuelle Halt, im Leerlauf dazu der nächste, beim Fahren beide
   const ort = still ?? blick
@@ -393,6 +394,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   useEffect(() => () => abgas.current?.stopp(), [])
   const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, unterbrochen: false })
   const rahmen = useRef<HTMLDivElement>(null)
+  const kameraJetzt = useCallback(() => zustand.current.kamera, [])
+  const [neu, setNeu] = useState(0)
 
   const zeichne = (kamera: number, jeep: number, neigung = 0, huepf = 0) => {
     if (!welt) return
@@ -438,6 +441,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !nah) {
       zeichne(k1, q.jeep)
       rahmen.current?.animate([{ opacity: 0 }, { opacity: 1 }], 260)
+      setNeu((n) => n + 1)
       return
     }
     q.faehrt = true
@@ -479,6 +483,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(position - vonHalt) !== 1) {
       const x = xHalt(welt, position)
       zeichne(x, x + JEEP_DX)
+      setNeu((n) => n + 1)
       onAngekommen?.()
       return
     }
@@ -574,12 +579,13 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
             <div ref={anmelden('kanlaon', 0.012)} className="neu-ebene"><svg className="neu-bild" style={{ position: 'absolute', overflow: 'visible', left: 0, top: RAND_OBEN_PX, filter: 'var(--bild)' }} width={1} height={1} aria-hidden="true"><g transform={`scale(${welt.s}) translate(0 ${-welt.oben})`}><Kanlaon x={(welt.breite < 420 ? 96 : 168)} /></g></svg></div>
           )}
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" nacht={nacht} />
-          <div ref={anmelden('leben', 1)} className="neu-ebene" style={{ filter: hell }}>
-            {!faehrt && still === undefined && bereit && <Leben key={blick} x={xHalt(welt, blick)} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} saat={st.saat} nacht={licht.lampen > 0.7} />}
-          </div>
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
           <div className={`neu-hauch neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
           <div style={{ filter: hell }}><Schilder welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
+          {/* Alles, was fährt und geht: vor Häusern, Gehweg und Schildern, hinter dem Jeepney und dem Ufer */}
+          <div ref={anmelden('verkehr', 1)} className="neu-ebene" style={{ filter: hell }}>
+            {still === undefined && bereit && <Verkehr stationen={stationen} linie={linie} abstand={welt.abstand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} nacht={licht.lampen > 0.7} kamera={kameraJetzt} neu={neu} />}
+          </div>
           <svg className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
             <g ref={rauchKamera}><AbgasWolken ref={rauchRef} /></g>
           </svg>

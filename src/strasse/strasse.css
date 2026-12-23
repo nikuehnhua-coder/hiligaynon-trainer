@@ -935,10 +935,11 @@
   cursor: pointer;
 }
 
-/* Kleine Lebendigkeit: nur am aktuellen Halt und nur, wenn das Gerät Bewegung erlaubt */
+/* Verkehr und kleine Lebendigkeit: nur, wenn das Gerät Bewegung erlaubt */
 .neu-leben {
   position: absolute;
   display: block;
+  overflow: visible;
   will-change: transform;
 }
 
@@ -956,7 +957,7 @@
   }
 
   .neu-leben.quer {
-    animation: neu-quer var(--dauer) linear var(--warten) infinite;
+    animation: neu-quer var(--dauer) linear forwards;
   }
 
   .neu-leben .schritt-a,
@@ -966,6 +967,10 @@
 
   .neu-leben .schritt-b {
     animation-delay: -0.36s;
+  }
+
+  .neu-leben .neu-rad {
+    animation: neu-rad var(--rad, 0.6s) linear infinite;
   }
 
   .neu-leben .fluegel {
@@ -1031,8 +1036,12 @@
 }
 
 @keyframes neu-quer {
-  from { transform: translate3d(var(--ab), 0, 0); }
+  from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(var(--an), 0, 0); }
+}
+
+@keyframes neu-rad {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes neu-schritt {

@@ -96,7 +96,21 @@ for (const h of fest)
     if (verteilt.has(w)) fehler.push(`pfad/halte.json: "${w}" doppelt`)
     verteilt.add(w)
   }
-const pfad = bauePfad(woerter.toSorted((a, b) => a.stufe - b.stufe), alleGrammatik, fest)
+// Gruppen ähnlicher Wörter (gusto/luyag): bestimmen Wertung, Ablenker, Lektionen und Vergleiche
+const gruppen = lies('aehnlich/gruppen.json')
+const gruppenIds = new Set()
+for (const g of gruppen) {
+  const ort = `aehnlich/gruppen.json (${g.id})`
+  if (gruppenIds.has(g.id)) fehler.push(`${ort}: id doppelt`)
+  gruppenIds.add(g.id)
+  if (!['gleich', 'nah', 'verschieden'].includes(g.art)) fehler.push(`${ort}: art "${g.art}" nicht erlaubt`)
+  if (!(g.woerter?.length >= 2) || new Set(g.woerter).size !== g.woerter.length) fehler.push(`${ort}: braucht mindestens zwei verschiedene Wörter`)
+  for (const w of [...(g.woerter ?? []), ...Object.keys(g.merkmal ?? {})]) if (!woerter.some((x) => x.id === w)) fehler.push(`${ort}: Wort "${w}" gibt es nicht`)
+  for (const f of ['de', 'en', 'quelle']) if (!g[f]) fehler.push(`${ort}: Feld "${f}" fehlt`)
+  if (!VERTRAUEN.includes(g.vertrauen)) fehler.push(`${ort}: vertrauen "${g.vertrauen}" nicht erlaubt`)
+}
+const getrennt = gruppen.filter((g) => g.art !== 'verschieden').map((g) => g.woerter)
+const pfad = bauePfad(woerter.toSorted((a, b) => a.stufe - b.stufe), alleGrammatik, fest, getrennt)
 const haltNr = new Map(pfad.map((h, i) => [h.id, i]))
 const wortHalt = new Map(pfad.flatMap((h, i) => h.lektionen.flat().map((w) => [w.id, i])))
 const wortNachId = new Map(woerter.map((w) => [w.id, w]))
@@ -133,6 +147,14 @@ for (const datei of readdirSync(join(dir, 'saetze')).filter((f) => f.startsWith(
       else if (haltNr.get(`g-${g}`) > hier) fehler.push(`${ort}: Grammatik "${g}" kommt erst nach diesem Halt`)
     for (const t of unbekannteTeile(s, wortNachId, hilfswoerter, namen)) fehler.push(`${ort}: "${t}" ist an dieser Stelle nicht bekannt`)
   }
+
+// Nur ein Hinweis: zwei Wörter mit derselben Bedeutung, für die noch kein Vergleich geschrieben ist
+const kurz = (t) => t.toLowerCase().replace(/\s*\(.*?\)/g, '').trim()
+const nachBedeutung = Map.groupBy(woerter, (w) => `${kurz(w.de)}|${kurz(w.en)}`)
+for (const l of nachBedeutung.values())
+  for (let i = 1; i < l.length; i++)
+    if (!gruppen.some((g) => g.woerter.includes(l[0].id) && g.woerter.includes(l[i].id)))
+      console.warn(`Hinweis: "${l[0].id}" und "${l[i].id}" haben dieselbe Bedeutung (${l[0].de}), aber keine Gruppe in aehnlich/gruppen.json`)
 
 if (fehler.length) {
   console.error(fehler.join('\n'))

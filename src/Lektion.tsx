@@ -7,7 +7,9 @@ import { lektionsWoerterSpeichern } from './lernen'
 import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } from './lernpfad'
 import { ortVon } from './route'
 import { Stempel } from './Jeepney'
-import { auswahl, pruefe, synonymeVon, type Ergebnis } from './pruefen'
+import { auswahl, gemeint, pruefe, type Ergebnis } from './pruefen'
+import { Formatiert } from './Formatiert'
+import { Vergleich } from './Vergleich'
 import { ModusSchalter, useLektionsmodus } from './Schalter'
 import { teile } from './pfadbau'
 import { fertigeGrammatik } from './grammatikDaten'
@@ -130,6 +132,12 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   }, [lektion, einheit])
 
   const aufgabe = schlange[0]
+  // Schon gesehen: früher gelernt oder in dieser Lektion bereits vorgestellt (für den Vergleich ähnlicher Wörter)
+  const vorher = useMemo(() => {
+    const ids = lektion.woerter.map((w) => w.id)
+    const hier = aufgabe?.art === 'neu' ? ids.indexOf(aufgabe.wort.id) : ids.length
+    return new Set([...bekannt].filter((id) => !neu?.has(id) || ids.indexOf(id) < hier))
+  }, [aufgabe, bekannt, neu, lektion])
   const fertig = neu !== null && schlange.length === 0
 
   const fehlerZahl = [...fehler.values()].reduce((a, b) => a + b, 0)
@@ -272,6 +280,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
           aufgabe={aufgabe}
           tippen={modus === 'tippen'}
           bekannt={bekannt}
+          vorher={vorher}
           grammatik={grammatik}
           gesperrt={ausgang !== null}
           onAntwort={beantwortet}
@@ -316,6 +325,7 @@ function AufgabeAnsicht({
   aufgabe,
   tippen,
   bekannt,
+  vorher,
   grammatik,
   gesperrt,
   onAntwort,
@@ -324,6 +334,7 @@ function AufgabeAnsicht({
   aufgabe: Aufgabe
   tippen: boolean
   bekannt: Set<string>
+  vorher: Set<string>
   grammatik: Set<string>
   gesperrt: boolean
   onAntwort: Antwort
@@ -332,12 +343,12 @@ function AufgabeAnsicht({
   const g = { gesperrt, onAntwort }
   switch (aufgabe.art) {
     case 'neu':
-      return <NeuesWort wort={aufgabe.wort} onWeiter={onWeiter} />
+      return <NeuesWort wort={aufgabe.wort} bekannt={vorher} onWeiter={onWeiter} />
     case 'wort':
       return tippen ? (
-        <Tippen wort={aufgabe.wort} richtung="de-hil" {...g} />
+        <Tippen wort={aufgabe.wort} richtung="de-hil" bekannt={bekannt} {...g} />
       ) : (
-        <Auswahl wort={aufgabe.wort} richtung="de-hil" {...g} />
+        <Auswahl wort={aufgabe.wort} richtung="de-hil" bekannt={bekannt} {...g} />
       )
     case 'luecke':
       return (
@@ -352,7 +363,15 @@ function AufgabeAnsicht({
   }
 }
 
-function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
+function NeuesWort({
+  wort,
+  bekannt,
+  onWeiter,
+}: {
+  wort: Wort
+  bekannt: Set<string>
+  onWeiter: () => void
+}) {
   useEnter(onWeiter)
   return (
     <>
@@ -370,6 +389,7 @@ function NeuesWort({ wort, onWeiter }: { wort: Wort; onWeiter: () => void }) {
             {wort.beispiel_en && <p className="en">{wort.beispiel_en}</p>}
           </div>
         )}
+        <Vergleich wort={wort} bekannt={bekannt} hoechstens={1} />
         {wort.vertrauen === 'niedrig' && (
           <span className="marke warnung">{tx('unsicher – ungeprüft', 'uncertain – unverified')}</span>
         )}
@@ -391,8 +411,16 @@ const frageText = (r: Richtung) =>
 const frageWort = (w: Wort, r: Richtung) => (r === 'hil-de' ? w.hil : bedeutung(w))
 
 /** Haben andere Wörter dieselbe Bedeutung, sagen wir, welche nicht gemeint sind. */
-export function NichtGesucht({ wort }: { wort: Wort }) {
-  const andere = synonymeVon(wort).slice(0, 3)
+export function NichtGesucht({ wort, bekannt }: { wort: Wort; bekannt?: Set<string> }) {
+  const { merkmal, nicht } = gemeint(wort)
+  // In Lektionen nur Wörter nennen, die man schon kennt
+  const andere = nicht.filter((w) => !bekannt || bekannt.has(w.id)).slice(0, 3)
+  if (merkmal)
+    return (
+      <p className="nicht-gesucht">
+        {tx('Gemeint ist', 'We mean')} <b>{merkmal}</b>.
+      </p>
+    )
   if (!andere.length) return null
   return (
     <p className="nicht-gesucht">
@@ -405,11 +433,13 @@ const loesungText = (w: Wort, r: Richtung) => (r === 'hil-de' ? bedeutung(w) : w
 export function Auswahl({
   wort,
   richtung,
+  bekannt,
   gesperrt,
   onAntwort,
 }: {
   wort: Wort
   richtung: Richtung
+  bekannt?: Set<string>
   gesperrt: boolean
   onAntwort: Antwort
 }) {
@@ -449,7 +479,7 @@ export function Auswahl({
           <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
           {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
         </div>
-        {richtung === 'de-hil' && <NichtGesucht wort={wort} />}
+        {richtung === 'de-hil' && <NichtGesucht wort={wort} bekannt={bekannt} />}
       </section>
       <div className="lektion-fuss">
         <div className="wahl-gitter">
@@ -483,11 +513,13 @@ export function Auswahl({
 export function Tippen({
   wort,
   richtung,
+  bekannt,
   gesperrt,
   onAntwort,
 }: {
   wort: Wort
   richtung: Richtung
+  bekannt?: Set<string>
   gesperrt: boolean
   onAntwort: Antwort
 }) {
@@ -514,7 +546,7 @@ export function Tippen({
           <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
           {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
         </div>
-        {richtung === 'de-hil' && <NichtGesucht wort={wort} />}
+        {richtung === 'de-hil' && <NichtGesucht wort={wort} bekannt={bekannt} />}
       </section>
       <form className="lektion-fuss" onSubmit={pruefen}>
         <input
@@ -611,7 +643,11 @@ export function Rueckmeldung({
             {tx('Satz noch nicht von Muttersprachlern geprüft.', 'Sentence not yet checked by a native speaker.')}
           </span>
         )}
-        {ausgang.ergebnis !== 'richtig' && ausgang.grund && <span className="klein">{ausgang.grund}</span>}
+        {ausgang.grund && (
+          <span className={ausgang.ergebnis === 'falsch' ? 'klein' : 'klein auch-richtig'}>
+            <Formatiert text={ausgang.grund} />
+          </span>
+        )}
         {ausgang.ergebnis === 'falsch' && kommtNochmal && (
           <span className="klein">{tx('Kommt am Ende nochmal.', 'Coming up again at the end.')}</span>
         )}
@@ -721,7 +757,8 @@ export function Abschluss({
             style={{
               left: `${k.links}%`,
               background: k.farbe,
-              animationDelay: `${k.verzoegerung}s`,
+              // bei der Sonne erst, wenn die Strahlen aufgeklappt sind
+              animationDelay: `${k.verzoegerung + (stempel ? 0 : 1.7)}s`,
               animationDuration: `${k.dauer}s`,
               transform: `rotate(${k.drehung}deg)`,
             }}

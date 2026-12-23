@@ -1,3 +1,4 @@
+import { Vergleich } from './Vergleich'
 import { useMemo, useState } from 'react'
 import { alleWoerter, type Wort } from './vokabeln'
 import { Vorlesen } from './Aussprache'
@@ -176,6 +177,7 @@ function Eintrag({ wort }: { wort: Wort }) {
           <span className="marke geprueft">{tx('✓ geprüft', '✓ verified')}</span>
         )}
       </div>
+      <Vergleich wort={wort} />
       {wort.stattdessen && (
         <p className="stattdessen">
           {tx('Im Alltag sagt man eher', 'People usually say')}: <strong>{wort.stattdessen}</strong>

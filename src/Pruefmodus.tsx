@@ -2,6 +2,7 @@
 // Ergebnisse bleiben auf dem Gerät und werden als Datei verschickt; scripts/pruefung-einarbeiten.mjs liest sie ein.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { dateiSpeichern } from './backup'
+import { Formatiert } from './Formatiert'
 import {
   alsDatei,
   naechste,
@@ -9,6 +10,7 @@ import {
   standLaden,
   standSpeichern,
   type Bewertung,
+  type PruefArt,
   type PruefStand,
   type Urteil,
 } from './pruefdaten'
@@ -22,9 +24,25 @@ const URTEILE: { wert: Urteil; text: string; klein: string }[] = [
   { wert: 'unsicher', text: 'Not sure', klein: 'Skip this one' },
 ]
 
+// Bei ähnlichen Wörtern geht es um den Unterschied, nicht um ein einzelnes Wort
+const URTEILE_VERGLEICH: typeof URTEILE = [
+  { wert: 'gut', text: 'Yes, that’s right', klein: 'We use these words like this' },
+  { wert: 'selten', text: 'We mostly say one', klein: 'Tell us which one' },
+  { wert: 'falsch', text: 'Not quite', klein: 'The difference is another one' },
+  { wert: 'unsicher', text: 'Not sure', klein: 'Skip this one' },
+]
+const urteileFuer = (art: PruefArt) => (art === 'vergleich' ? URTEILE_VERGLEICH : URTEILE)
+const ARTEN: Record<PruefArt, string> = { vergleich: 'Similar words', satz: 'Sentences', wort: 'Words' }
+const teilName = (art: PruefArt, stufe: number) =>
+  art !== 'vergleich'
+    ? `Level ${stufe} · ${linieVon(stufe).name}`
+    : stufe === 1
+      ? 'We are unsure – please help'
+      : 'Backed by the dictionary'
+
 export default function Pruefmodus() {
   const [stand, setStand] = useState<PruefStand>(standLaden)
-  const [auswahl, setAuswahl] = useState<{ art: 'wort' | 'satz'; stufe: number } | null>(null)
+  const [auswahl, setAuswahl] = useState<{ art: PruefArt; stufe: number } | null>(null)
   const [meldung, setMeldung] = useState('')
 
   const aendern = useCallback((neu: (s: PruefStand) => PruefStand) => {
@@ -90,9 +108,9 @@ export default function Pruefmodus() {
           autoComplete="off"
         />
       </label>
-      {(['satz', 'wort'] as const).map((art) => (
+      {(['vergleich', 'satz', 'wort'] as const).map((art) => (
         <section key={art} className="vk-gruppe">
-          <h2 className="abschnitt">{art === 'satz' ? 'Sentences' : 'Words'}</h2>
+          <h2 className="abschnitt">{ARTEN[art]}</h2>
           <div className="gruppe">
             {stufen.map((stufe) => {
               const alle = pruefStuecke.filter((p) => p.art === art && p.stufe === stufe)
@@ -101,9 +119,7 @@ export default function Pruefmodus() {
               return (
                 <button key={stufe} className="zeile set-zeile" onClick={() => setAuswahl({ art, stufe })}>
                   <span className="zeile-text">
-                    <strong>
-                      Level {stufe} · {linieVon(stufe).name}
-                    </strong>
+                    <strong>{teilName(art, stufe)}</strong>
                     <span className="set-balken">
                       <i className="b-sicher" style={{ width: `${(100 * erledigt) / alle.length}%` }} />
                     </span>
@@ -136,7 +152,7 @@ function Pruefen({
   onUrteil,
   onEnde,
 }: {
-  art: 'wort' | 'satz'
+  art: PruefArt
   stufe: number
   stand: PruefStand
   onUrteil: (id: string, b: Bewertung | null) => void
@@ -177,12 +193,12 @@ function Pruefen({
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
       if (!p || urteil || e.target instanceof HTMLInputElement) return
-      const u = URTEILE[Number(e.key) - 1]
+      const u = urteileFuer(art)[Number(e.key) - 1]
       if (u) waehle(u.wert)
     }
     window.addEventListener('keydown', taste)
     return () => window.removeEventListener('keydown', taste)
-  }, [p, urteil, waehle])
+  }, [art, p, urteil, waehle])
 
   return (
     <main className="lektion pruefen">
@@ -199,7 +215,7 @@ function Pruefen({
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
-          {art === 'satz' ? 'Sentences' : 'Words'} · Level {stufe}
+          {ARTEN[art]} · {teilName(art, stufe)}
         </p>
         {nr > 0 && (
           <button className="modus-chip" onClick={zurueck}>
@@ -210,8 +226,32 @@ function Pruefen({
       {p ? (
         <>
           <section key={p.id} className="aufgabe">
-            <p className={`hil ${art === 'satz' ? 'g-satz' : 'gross'}`}>{p.hil}</p>
-            <p className="mittel">{p.en}</p>
+            {p.woerter ? (
+              <>
+                <div className="pruef-paar">
+                  {p.woerter.map((w) => (
+                    <p key={w.hil}>
+                      <b className="hil">{w.hil}</b>
+                      <small>{w.en}</small>
+                    </p>
+                  ))}
+                </div>
+                <p>
+                  <Formatiert text={p.en} />
+                </p>
+                <p className="pruef-frage">{p.frage}</p>
+              </>
+            ) : (
+              <>
+                <p className={`hil ${art === 'satz' ? 'g-satz' : 'gross'}`}>{p.hil}</p>
+                <p className="mittel">{p.en}</p>
+              </>
+            )}
+            {p.aehnlich && (
+              <p className="pruef-aehnlich">
+                {art === 'satz' ? 'Similar word – we also accept:' : 'Similar to:'} <b className="hil">{p.aehnlich}</b>
+              </p>
+            )}
             {p.beispiel && (
               <div className="beispiel">
                 <p className="hil">{p.beispiel}</p>
@@ -229,7 +269,7 @@ function Pruefen({
               }}
             >
               <Segmente
-                werte={URTEILE.slice(1, 3).map((u) => ({ wert: u.wert, text: u.text }))}
+                werte={urteileFuer(art).slice(1, 3).map((u) => ({ wert: u.wert, text: u.text }))}
                 aktiv={urteil}
                 onWahl={setUrteil}
               />
@@ -238,8 +278,8 @@ function Pruefen({
                 autoFocus
                 value={besser}
                 onChange={(e) => setBesser(e.target.value)}
-                placeholder="We rather say … (optional)"
-                aria-label="We rather say"
+                placeholder={art === 'vergleich' ? 'What is the difference? (optional)' : 'We rather say … (optional)'}
+                aria-label={art === 'vergleich' ? 'What is the difference?' : 'We rather say'}
                 autoCapitalize="off"
                 autoCorrect="off"
                 autoComplete="off"
@@ -255,7 +295,7 @@ function Pruefen({
           ) : (
             <div className="lektion-fuss">
               <div className="pruef-urteile">
-                {URTEILE.map((u) => (
+                {urteileFuer(art).map((u) => (
                   <button key={u.wert} className={`pruef-urteil u-${u.wert}`} onClick={() => waehle(u.wert)}>
                     <strong>{u.text}</strong>
                     <small>{u.klein}</small>

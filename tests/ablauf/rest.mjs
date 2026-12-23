@@ -26,7 +26,7 @@ const ablaeufe = {
         continue
       }
       if (await seite.$('.g-vorrat')) {
-        const de = (await seite.textContent('.g-vorgabe')).trim()
+        const de = (await seite.textContent('.vorgabe-satz')).trim()
         const u = alle.find((x) => x.art === 'bausteine' && x.de === de)
         if (falsch-- > 0) await seite.click('.g-vorrat .g-stein:not(.benutzt)')
         else
@@ -186,7 +186,15 @@ const ablaeufe = {
     await seite.waitForSelector('.pruefmodus')
     await bild('1-start', { fullPage: true })
     await seite.fill('.pruef-name input', 'Test')
-    await seite.click('.vk-gruppe .set-zeile')
+    // Ähnliche Wörter stehen ganz oben
+    await seite.click('.vk-gruppe:has-text("Similar words") .set-zeile')
+    await seite.waitForSelector('.pruef-paar')
+    await seite.waitForTimeout(350)
+    await bild('2-vergleich')
+    pruefe((await seite.textContent('.pruef-paar')).includes('luyag'), 'gusto/luyag steht nicht zuerst')
+    await seite.click('.u-gut')
+    await seite.click('.schliessen')
+    await seite.click('.vk-gruppe:has(h2:text-is("Sentences")) .set-zeile')
     await seite.waitForTimeout(350)
     await bild('2-satz')
     const erster = await seite.textContent('.aufgabe .hil')
@@ -204,12 +212,14 @@ const ablaeufe = {
     if (geraet !== 'iphone') {
       const [d] = await Promise.all([seite.waitForEvent('download'), seite.click('.pruefmodus > .haupt')])
       const e = JSON.parse(readFileSync(await d.path(), 'utf8'))
-      pruefe(e.ergebnisse.length === 3 && e.ergebnisse[0].hil === erster && e.ergebnisse[1].besser === 'Maayo guid', JSON.stringify(e))
+      pruefe(e.ergebnisse.length === 4 && e.ergebnisse[0].id === 'v-wollen' && e.ergebnisse[1].hil === erster && e.ergebnisse[2].besser === 'Maayo guid', JSON.stringify(e))
       const kopie = mkdtempSync(join(tmpdir(), 'pruefung-'))
       cpSync(new URL('../../data/', import.meta.url).pathname, kopie, { recursive: true })
       execFileSync('node', ['scripts/pruefung-einarbeiten.mjs', await d.path()], { env: { ...process.env, DATEN: `${kopie}/` } })
       const s = JSON.parse(readFileSync(join(kopie, 'saetze/linie1.json'), 'utf8')).find((x) => x.hil === erster)
       pruefe(s.muttersprachler_geprueft && s.vertrauen === 'hoch', 'Prüfung nicht eingearbeitet')
+      const g = JSON.parse(readFileSync(join(kopie, 'aehnlich/gruppen.json'), 'utf8')).find((x) => x.id === 'wollen')
+      pruefe(g.muttersprachler_geprueft && g.vertrauen === 'hoch', 'Vergleich nicht eingearbeitet')
       pruefe(JSON.parse(readFileSync(join(kopie, 'pruefung/offen.json'), 'utf8')).length === 1, 'Korrektur fehlt')
     }
   },

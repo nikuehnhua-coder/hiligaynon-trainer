@@ -1,9 +1,10 @@
 // Phase 2 und 3 einer Lektion: Wort in einen Satz einsetzen, dann ganze Sätze bauen oder eintippen.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Kuerzel, useEnter, WeissNicht, type Antwort } from './Lektion'
-import { pruefe } from './pruefen'
-import { bausteine, bekannteKerne, luecke, lueckenOptionen } from './saetze'
-import { kern, pruefeSatz, zerlege, type Satz } from './satzlogik'
+import { andersRichtig, normal, pruefe } from './pruefen'
+import { bausteine, bekannteKerne, ersatzErgebnis, luecke, lueckenErsatz, lueckenOptionen, werteSatz } from './saetze'
+import { Vorgabe } from './Vorgabe'
+import { kern, zerlege, type Satz } from './satzlogik'
 import { tx } from './sprache'
 import type { Wort } from './vokabeln'
 
@@ -55,7 +56,14 @@ export function LueckenSatz({
     e.preventDefault()
     if (zu || !eingabe.trim()) return
     // Steht das Wort gebeugt im Satz („magkaon“), zählt genau diese Form
-    const p = pruefe(eingabe, { ...wort, hil: l.loesung }, 'de-hil')
+    // Ein ähnliches Wort, das hier ebenso passt, ist auch richtig
+    const ersatz = lueckenErsatz(satz, wort).find((e) => normal(e.text) === normal(eingabe))
+    const p = ersatz
+      ? {
+          ergebnis: ersatzErgebnis(ersatz, satz),
+          grund: andersRichtig(ersatz.wort.hil, wort.hil, ersatz.gruppe),
+        }
+      : pruefe(eingabe, { ...wort, hil: l.loesung }, 'de-hil', { synonyme: false })
     setGewaehlt(eingabe.trim())
     setRichtig(p.ergebnis !== 'falsch')
     const nurGrundform = p.ergebnis === 'falsch' && l.gebeugt && kern(eingabe) === kern(wort.hil)
@@ -80,11 +88,13 @@ export function LueckenSatz({
     return () => window.removeEventListener('keydown', taste)
   }, [tippen, optionen, waehle, aufgeben])
 
-  const lueckenText = zu ? (richtig ? l.loesung : (gewaehlt ?? l.loesung)) : eingabe
+  const lueckenText = zu ? (gewaehlt ?? l.loesung) : eingabe
   return (
     <>
       <section className="aufgabe">
-        <p className="frage">{tx('Welches Wort fehlt?', 'Which word is missing?')}</p>
+        <Vorgabe auftrag={tx('Übersetze:', 'Translate:')} satz={vorgabe(satz)} />
+        <div className="arbeitsfeld">
+        <p className="arbeitsfeld-titel">{tx('Welches Wort fehlt?', 'Which word is missing?')}</p>
         <p className="g-satz">
           {l.vor}
           <span className={`g-luecke ${richtig === null ? '' : richtig ? 'richtig' : 'falsch'}`}>
@@ -92,7 +102,7 @@ export function LueckenSatz({
           </span>
           {l.nach}
         </p>
-        <p className="g-vorgabe klein">{vorgabe(satz)}</p>
+        </div>
       </section>
       {tippen ? (
         <form className="lektion-fuss" onSubmit={pruefen}>
@@ -170,7 +180,7 @@ export function SatzBauen({
   const pruefen = useCallback(() => {
     if (zu || !gelegt.length) return
     setFertig(true)
-    const p = pruefeSatz(gelegt.map((id) => steine[id].text).join(' '), satz)
+    const p = werteSatz(gelegt.map((id) => steine[id].text).join(' '), satz)
     // Bausteine kann man nicht falsch schreiben – „fast“ gibt es hier nicht
     onAntwort(
       p.ergebnis === 'richtig' ? 'richtig' : 'falsch',
@@ -202,8 +212,8 @@ export function SatzBauen({
   return (
     <>
       <section className="aufgabe satz-aufgabe">
-        <p className="frage">{tx('Bilde den Satz auf Hiligaynon', 'Build the sentence in Hiligaynon')}</p>
-        <p className="g-vorgabe">{vorgabe(satz)}</p>
+        <Vorgabe auftrag={tx('Übersetze ins Hiligaynon:', 'Translate into Hiligaynon:')} satz={vorgabe(satz)} />
+        <p className="arbeitsfeld-titel">{tx('Tippe die Wörter in der richtigen Reihenfolge an', 'Tap the words in the right order')}</p>
         <div className={`g-ablage ${gelegt.length ? '' : 'leer'}`}>
           {gelegt.map((id) => (
             <button
@@ -268,8 +278,8 @@ export function SatzTippen({
   function pruefen() {
     if (zu || !eingabe.trim()) return
     setFertig(true)
-    const p = pruefeSatz(eingabe, satz, (k) => bekannteKerne.has(k))
-    onAntwort(p.ergebnis, p.loesung, undefined, undefined, false, p.teile)
+    const p = werteSatz(eingabe, satz, (k) => bekannteKerne.has(k))
+    onAntwort(p.ergebnis, p.loesung, undefined, p.grund, false, p.teile)
   }
   const aufgeben = () => {
     if (zu) return
@@ -279,10 +289,7 @@ export function SatzTippen({
   return (
     <>
       <section className="aufgabe">
-        <p className="frage">
-          {tx('Schreib den Satz auf Hiligaynon', 'Write the sentence in Hiligaynon')}
-        </p>
-        <p className="g-vorgabe">{vorgabe(satz)}</p>
+        <Vorgabe auftrag={tx('Übersetze ins Hiligaynon:', 'Translate into Hiligaynon:')} satz={vorgabe(satz)} />
         <p className="tipp-hinweis">
           {tx(`${anzahlWoerter} Wörter`, `${anzahlWoerter} words`)}
         </p>

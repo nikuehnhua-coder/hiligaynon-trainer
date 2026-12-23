@@ -1,7 +1,7 @@
 // Grammatik-Halt: erst kurze Erklärkarten lesen, dann üben (Sätze bauen, Lücken füllen, auswählen).
 // Falsche Antworten kommen am Ende noch einmal – wie in den Lektionen.
 import { Nachfrage } from './Nachfrage'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
 import {
   grammatikLogId,
@@ -13,6 +13,8 @@ import {
   type Uebung,
   type Wahl,
 } from './grammatikDaten'
+import { Formatiert } from './Formatiert'
+import { Vorgabe } from './Vorgabe'
 import { Abschluss, Kuerzel, Rueckmeldung, useEnter, WeissNicht } from './Lektion'
 import { Flamme } from './Symbole'
 import { ausgangssprache, tx } from './sprache'
@@ -26,28 +28,6 @@ const mischen = <T,>(a: T[]) =>
     .map(([, x]) => x)
 
 const t = (x: Text) => tx(x.de, x.en)
-
-/** **fett** und *Hiligaynon* im Fließtext hervorheben. */
-function Formatiert({ text }: { text: string }) {
-  const teile = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
-  return (
-    <>
-      {teile.map((s, i) =>
-        s.startsWith('**') ? (
-          <b key={i} className="g-hil">
-            {s.slice(2, -2)}
-          </b>
-        ) : s.startsWith('*') ? (
-          <i key={i} className="g-hil">
-            {s.slice(1, -1)}
-          </i>
-        ) : (
-          <Fragment key={i}>{s}</Fragment>
-        ),
-      )}
-    </>
-  )
-}
 
 export function KartenInhalt({ karte }: { karte: Karte }) {
   const englisch = ausgangssprache() === 'en'
@@ -355,8 +335,8 @@ function BausteinAufgabe({
   return (
     <>
       <section className="aufgabe">
-        <p className="frage">{tx('Bilde den Satz auf Hiligaynon', 'Build the sentence in Hiligaynon')}</p>
-        <p className="g-vorgabe">{tx(u.de, u.en)}</p>
+        <Vorgabe auftrag={tx('Übersetze ins Hiligaynon:', 'Translate into Hiligaynon:')} satz={tx(u.de, u.en)} />
+        <p className="arbeitsfeld-titel">{tx('Tippe die Wörter in der richtigen Reihenfolge an', 'Tap the words in the right order')}</p>
         <div className={`g-ablage ${gelegt.length ? '' : 'leer'}`}>
           {gelegt.map((id) => (
             <button
@@ -428,7 +408,9 @@ function LueckenAufgabe({
   return (
     <>
       <section className="aufgabe">
-        <p className="frage">{tx('Welches Wort fehlt?', 'Which word is missing?')}</p>
+        <Vorgabe auftrag={tx('Übersetze:', 'Translate:')} satz={tx(u.de, u.en)} />
+        <div className="arbeitsfeld">
+        <p className="arbeitsfeld-titel">{tx('Welches Wort fehlt?', 'Which word is missing?')}</p>
         <p className="g-satz">
           {vor}
           <span className={`g-luecke ${gewaehlt ? (gewaehlt === u.richtig ? 'richtig' : 'falsch') : ''}`}>
@@ -436,7 +418,7 @@ function LueckenAufgabe({
           </span>
           {nach}
         </p>
-        <p className="g-vorgabe klein">{tx(u.de, u.en)}</p>
+        </div>
       </section>
       <div className="lektion-fuss">
         <Optionen
@@ -486,6 +468,7 @@ function WahlAufgabe({
   return (
     <>
       <section className="aufgabe">
+        <p className="frage">{tx('Wähle die richtige Antwort', 'Choose the right answer')}</p>
         <p className="g-frage">
           <Formatiert text={t(u.frage)} />
         </p>

@@ -119,7 +119,7 @@ async function lueckeLoesen(seite, wie) {
     const l = e.querySelector('.g-luecke')
     return [t(l.previousSibling), t(l.nextSibling)]
   })
-  const de = (await seite.textContent('.g-vorgabe')).trim()
+  const de = (await seite.textContent('.vorgabe-satz')).trim()
   const satz = saetze.find((x) => x.de === de && x.hil.startsWith(vor.trim()) && x.hil.endsWith(nach) && x.hil.length > (vor + nach).trim().length)
   const loesung = satz.hil.slice(vor.length, satz.hil.length - nach.length).trim()
   if (wie === 'aufgeben') await seite.click('.weiss-nicht')
@@ -137,7 +137,7 @@ async function lueckeLoesen(seite, wie) {
 
 /** Ganzer Satz: Bausteine legen oder tippen. */
 async function satzLoesen(seite, wie) {
-  const de = (await seite.textContent('.g-vorgabe')).trim()
+  const de = (await seite.textContent('.vorgabe-satz')).trim()
   const bausteine = await seite.$('.g-vorrat')
   const moegliche = saetze.filter((x) => x.de === de)
   let satz = moegliche[0]
@@ -166,7 +166,7 @@ export async function loese(seite, wie = 'richtig') {
     return 'neu'
   }
   if (await seite.$('.g-luecke')) return lueckeLoesen(seite, wie)
-  if (await seite.$('.g-vorgabe')) return satzLoesen(seite, wie)
+  if (await seite.$('.vorgabe-satz')) return satzLoesen(seite, wie)
   const frage = (await seite.textContent('.aufgabe .gross')).trim()
   const hil = await seite.$eval('.aufgabe .gross', (e) => e.classList.contains('hil'))
   const passend = woerter.filter((w) => (hil ? w.hil : bed(w)) === frage)

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { beziehung } from '../src/aehnlich'
 import { auswahl, pruefe, normal } from '../src/pruefen'
 import { alleWoerter, wortNachId } from '../src/vokabeln'
 
@@ -37,4 +38,14 @@ test('Jede Lösung wird akzeptiert, jede Auswahl hat vier verschiedene Antworten
       expect(new Set(o.map((x) => x.text.toLowerCase())).size, `${w.id} ${r}`).toBe(4)
       expect(o.filter((x) => x.id === w.id)).toHaveLength(1)
     }
+})
+
+test('gusto und luyag gelten beide, stehen aber nie zusammen zur Auswahl', () => {
+  for (const [a, b] of [['gusto', 'luyag'], ['luyag', 'gusto']]) {
+    const p = pruefe(a, wort(b), 'de-hil')
+    expect(p.ergebnis).toBe('richtig')
+    expect(p.grund).toContain(b)
+  }
+  for (const w of alleWoerter)
+    for (const x of auswahl(w, 'de-hil', alleWoerter)) if (x.id !== w.id) expect(beziehung(w.id, x.id), `${w.id}/${x.id}`).toBeFalsy()
 })

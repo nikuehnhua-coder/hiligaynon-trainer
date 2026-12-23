@@ -1,7 +1,8 @@
 // Sätze aus data/saetze/*.json und ihre Auswahl für eine Lektion. Neue Sätze brauchen keine Codeänderung.
 import type { Lektion } from './lernpfad'
-import { mischen, verwechselbar } from './pruefen'
-import { kern, stelleVon, zerlege, type Satz } from './satzlogik'
+import { partnerVon, type Gruppe } from './aehnlich'
+import { andersRichtig, bedeutungsTeile, mischen, normal, verwechselbar } from './pruefen'
+import { kern, pruefeSatz, stelleVon, zerlege, type Satz, type SatzPruefung } from './satzlogik'
 import { alleGrammatik } from './grammatikDaten'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
 import type { WortStand } from './wortstand'
@@ -129,6 +130,102 @@ export function luecke(satz: Satz, wort: Wort): Luecke | null {
   }
 }
 
+// ---------- Ähnliche Wörter im Satz ----------
+
+export interface Ersatz {
+  text: string // Wort oder gebeugte Form, wie sie im Satz stünde
+  wort: Wort
+  gruppe: Gruppe
+}
+
+/** Was an der Stelle von `form` ebenso passt: „luyag“ für „gusto“, „nagatrabaho“ für „nagaobra“. */
+function ersatzFuer(form: string, gebeugt: boolean, wort: Wort): Ersatz[] {
+  // „sini“ (dies) klingt wie „sine“ (Kino), ist aber ein anderes Wort: nur bei genau gleicher Schreibung tauschen
+  if (!gebeugt && !wort.hil.split(/[;/]/).some((t) => normal(t) === normal(form))) return []
+  return partnerVon(wort.id).flatMap(({ id, gruppe }) => {
+    const w = wortNachId.get(id)
+    // Mit Nuance nur bei gleicher Wortart, sonst passt es grammatisch nicht
+    if (!w || (gruppe.art === 'nah' && w.wortart !== wort.wortart)) return []
+    if (!gebeugt) return w.hil.split(/[;/]/).map((t) => ({ text: t.trim(), wort: w, gruppe }))
+    const i = form.toLowerCase().indexOf(wort.hil.toLowerCase())
+    if (!gruppe.gebeugt || i < 0) return []
+    return [{ text: form.slice(0, i) + w.hil + form.slice(i + wort.hil.length), wort: w, gruppe }]
+  })
+}
+
+/** Andere Wörter, die in die Lücke ebenso passen. */
+export function lueckenErsatz(satz: Satz, wort: Wort): Ersatz[] {
+  const l = luecke(satz, wort)
+  return l ? ersatzFuer(l.loesung, l.gebeugt, wort) : []
+}
+
+/** Alle Fassungen eines Satzes, in denen ähnliche Wörter getauscht sind. */
+export function andereFassungen(satz: Satz): { text: string; ersatz: Ersatz; fuer: Wort }[] {
+  const fertig = new Map<string, { text: string; ersatz: Ersatz; fuer: Wort }>()
+  const offen: { text: string; ab: number; erster?: { ersatz: Ersatz; fuer: Wort } }[] = [
+    satz.hil,
+    ...(satz.auch ?? []),
+  ].map((text) => ({ text, ab: 0 }))
+  while (offen.length && fertig.size < 60) {
+    const { text, ab, erster } = offen.shift()!
+    for (let i = ab; i < satz.woerter.length; i++) {
+      const wort = wortNachId.get(satz.woerter[i])
+      const stelle = wort && stelleVon({ hil: text, formen: satz.formen }, wort)
+      if (!wort || !stelle) continue
+      const t = zerlege(text)
+      const form = t.slice(stelle.von, stelle.von + stelle.laenge).map((x) => x.text).join(' ')
+      for (const ersatz of ersatzFuer(form, stelle.gebeugt, wort)) {
+        const neu = [...t]
+        neu.splice(stelle.von, stelle.laenge, {
+          text: ersatz.text,
+          vor: t[stelle.von].vor,
+          nach: t[stelle.von + stelle.laenge - 1].nach,
+        })
+        const s = neu.map((x) => x.vor + x.text + x.nach).join(' ')
+        const satzText = s.charAt(0).toUpperCase() + s.slice(1)
+        const eintrag = { text: satzText, ...(erster ?? { ersatz, fuer: wort }) }
+        if (!fertig.has(satzText)) fertig.set(satzText, eintrag)
+        offen.push({ text: satzText, ab: i + 1, erster: erster ?? { ersatz, fuer: wort } })
+      }
+    }
+  }
+  return [...fertig.values()]
+}
+
+/** Passt das ähnliche Wort auch zur deutschen Vorgabe, ist es richtig; trifft es sie nur ungefähr, fast richtig. */
+export const ersatzErgebnis = (e: Ersatz, satz: Satz) =>
+  e.gruppe.art === 'gleich' || passtZurVorgabe(e.wort, satz) ? ('richtig' as const) : ('fast' as const)
+
+/** Prüft einen ganzen Satz; ein ebenso passendes ähnliches Wort zählt als richtig, mit kurzem Hinweis. */
+export function werteSatz(
+  eingabe: string,
+  satz: Satz,
+  istWort?: (kern: string) => boolean,
+): SatzPruefung & { grund?: string } {
+  const andere = andereFassungen(satz)
+  const p = pruefeSatz(eingabe, { hil: satz.hil, auch: [...(satz.auch ?? []), ...andere.map((a) => a.text)] }, istWort)
+  const a = andere.find((x) => x.text === p.loesung)
+  if (!a || p.ergebnis === 'falsch') return p
+  return {
+    ...p,
+    ergebnis: ersatzErgebnis(a.ersatz, satz) === 'fast' ? 'fast' : p.ergebnis,
+    grund: andersRichtig(a.ersatz.wort.hil, a.fuer.hil, a.ersatz.gruppe),
+  }
+}
+
+/** Steht die Bedeutung eines Worts in der Übersetzung des Satzes? Dann könnte es in die Lücke passen. */
+export function passtZurVorgabe(w: Wort, satz: Satz): boolean {
+  let vorgabe = vorgaben.get(satz.id)
+  if (!vorgabe) {
+    const teile = (text: string) => new Set(text.split(/[^\p{L}\p{N}’-]+/u).map(normal))
+    vorgabe = { de: teile(satz.de), en: teile(satz.en) }
+    vorgaben.set(satz.id, vorgabe)
+  }
+  const { de, en } = vorgabe
+  return bedeutungsTeile(w, 'de').some((t) => de.has(t)) || bedeutungsTeile(w, 'en').some((t) => en.has(t))
+}
+const vorgaben = new Map<string, { de: Set<string>; en: Set<string> }>()
+
 const alleFormen = new Map(alleSaetze.flatMap((s) => Object.entries(s.formen ?? {})))
 const VORSILBEN = ['nagapa', 'nagpa', 'magpa', 'mapa', 'gina', 'gin', 'naga', 'nag', 'mag', 'maka', 'naka', 'ga', 'ma', 'na']
 const vorsilbe = (form: string, wort: Wort) => {
@@ -150,12 +247,14 @@ export function lueckenOptionen(satz: Satz, wort: Wort, bekannt: Set<string>): s
     const v = vorsilbe(l.loesung, wort)
     const formen = mischen([...alleFormen]).filter(([, id]) => {
       const w = wortNachId.get(id)
-      return w && id !== wort.id && !verwechselbar(w, wort)
+      return w && id !== wort.id && !verwechselbar(w, wort) && !passtZurVorgabe(w, satz)
     })
     const gleiche = formen.filter(([f, id]) => vorsilbe(f, wortNachId.get(id)!) === v)
     ;[...gleiche.filter(([, id]) => bekannt.has(id)), ...gleiche, ...formen].forEach(([f]) => dazu(f))
   }
-  const kandidaten = mischen(alleWoerter)
+  const kandidaten = mischen(alleWoerter).filter(
+    (w) => w.id !== wort.id && !verwechselbar(w, wort) && !passtZurVorgabe(w, satz),
+  )
   const stufen = [
     (w: Wort) => bekannt.has(w.id) && w.wortart === wort.wortart && w.thema === wort.thema,
     (w: Wort) => bekannt.has(w.id) && w.wortart === wort.wortart,
@@ -165,7 +264,7 @@ export function lueckenOptionen(satz: Satz, wort: Wort, bekannt: Set<string>): s
   for (const s of stufen)
     for (const w of kandidaten) {
       if (optionen.size >= 4) break
-      if (s(w) && w.id !== wort.id && !verwechselbar(w, wort)) dazu(w.hil)
+      if (s(w)) dazu(w.hil)
     }
   return mischen([...optionen.values()])
 }
@@ -199,6 +298,7 @@ export function bausteine(satz: Satz, bekannt: Set<string>, grammatik: Set<strin
       eigene.some((x) => x.wortart === w.wortart) &&
       !inVarianten.has(kern(w.hil)) &&
       !eigene.some((x) => verwechselbar(x, w)) &&
+      !passtZurVorgabe(w, satz) &&
       !['Pronomen', 'Partikel', 'Adverb'].includes(w.wortart ?? ''),
   )
   if (fremd) extra.push(steinText(fremd.hil))

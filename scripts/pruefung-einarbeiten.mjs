@@ -43,6 +43,18 @@ for (const datei of dateien) {
       : `${JSON.stringify(liste, null, 2)}\n`,
   )
 }
+// Vergleiche ähnlicher Wörter: bestätigt, wenn die Erklärung noch dieselbe ist, die geprüft wurde
+const gruppenPfad = join(dir, 'aehnlich/gruppen.json')
+const gruppen = JSON.parse(readFileSync(gruppenPfad, 'utf8'))
+let bestaetigt = 0
+for (const g of gruppen) {
+  if (gut.get(`v-${g.id}`)?.en !== g.en || g.muttersprachler_geprueft) continue
+  g.muttersprachler_geprueft = true
+  g.vertrauen = 'hoch'
+  bestaetigt++
+}
+if (bestaetigt) writeFileSync(gruppenPfad, `[\n${gruppen.map((g) => `  ${JSON.stringify(g)}`).join(',\n')}\n]\n`)
+geaendert += bestaetigt
 const offen = p.ergebnisse.filter((e) => e.urteil === 'falsch' || e.urteil === 'selten')
 if (offen.length) {
   mkdirSync(join(dir, 'pruefung'), { recursive: true })

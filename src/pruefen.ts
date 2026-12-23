@@ -1,16 +1,16 @@
 // Prüft eingetippte Antworten tolerant: Groß/klein, Akzente, Bindestriche, Leerzeichen und
 // Satzzeichen zählen nicht. "Fast richtig" bei vertauschten Vokalen e/i bzw. o/u (im Hiligaynon
 // oft austauschbar) und bei kleinen Tippfehlern.
-import { tx } from './sprache'
+import { bedeutung, tx, type Sprache } from './sprache'
 import type { Richtung } from './db'
-import { alleWoerter, type Wort } from './vokabeln'
-import { bedeutung } from './sprache'
+import { alleWoerter, wortNachId, type Wort } from './vokabeln'
+import { beziehung, gruppenVon, partnerVon, type Gruppe } from './aehnlich'
 
 export type Ergebnis = 'richtig' | 'fast' | 'falsch'
 
 export interface Pruefung {
   ergebnis: Ergebnis
-  grund?: string
+  grund?: string // bei „richtig“: der Hinweis auf das andere, ebenso passende Wort
 }
 
 const ARTIKEL = /^(der|die|das|ein|eine|to|the|a|an)\s+/
@@ -70,8 +70,8 @@ const erlaubteTippfehler = (laenge: number) => (laenge >= 9 ? 2 : laenge >= 4 ? 
 
 /** Was als Antwort akzeptiert wird: in Richtung Ausgangssprache zählen Deutsch und Englisch. */
 /** Einzelne Bedeutungen eines Worts („Geld; 50-Centavo-Münze“ → geld, 50centavomunze), ohne Klammerzusätze. */
-function bedeutungsTeile(w: Wort): string[] {
-  const text = bedeutung(w)
+export function bedeutungsTeile(w: Wort, sprache?: Sprache): string[] {
+  const text = bedeutung(w, false, sprache)
   let teile = teileCache.get(text)
   if (!teile) {
     teile = text
@@ -123,7 +123,27 @@ function anderesWort(e: string, richtung: Richtung): Wort | undefined {
   return m.get(e)
 }
 
-export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefung {
+/** Unterschied zweier ähnlicher Wörter in der App-Sprache, *Wort* = Hiligaynon. */
+export const unterschied = (g: Gruppe) => tx(g.de, g.en)
+
+/** Hinweis, wenn statt des gesuchten Worts ein ebenso passendes kam. */
+export function andersRichtig(gegeben: string, gesucht: string, g?: Gruppe): string {
+  const satz =
+    g?.art === 'nah'
+      ? tx(`*${gegeben}* passt fast – gemeint war *${gesucht}*.`, `*${gegeben}* is close – *${gesucht}* was meant.`)
+      : tx(`*${gegeben}* stimmt auch. Es gibt außerdem *${gesucht}*.`, `*${gegeben}* is right too. There is also *${gesucht}*.`)
+  if (!g) return satz
+  // Bei Gleichbedeutenden genügt der erste Satz der Erklärung, der ganze Vergleich steht beim Wort selbst
+  return `${satz} ${g.art === 'gleich' ? unterschied(g).split(/(?<=[.!?][“*]?)\s/)[0] : unterschied(g)}`
+}
+
+/** `synonyme: false`, wenn der Aufrufer ähnliche Wörter schon selbst behandelt hat (gebeugte Formen im Satz). */
+export function pruefe(
+  eingabe: string,
+  wort: Wort,
+  richtung: Richtung,
+  { synonyme = true }: { synonyme?: boolean } = {},
+): Pruefung {
   const e = normal(eingabe)
   if (!e) return { ergebnis: 'falsch' }
   const ziele = loesungen(wort, richtung).map(normal).filter(Boolean)
@@ -132,27 +152,26 @@ export function pruefe(eingabe: string, wort: Wort, richtung: Richtung): Pruefun
   // Mehrere Bedeutungen auf einmal getippt („Guten Abend, gute Nacht“): richtig, wenn jede davon stimmt
   const teile = eingabe.split(/[;,/]/).map(normal).filter(Boolean)
   if (teile.length > 1 && teile.every((t) => ziele.includes(t))) return { ergebnis: 'richtig' }
-  // Ein anderes Wort mit derselben Bedeutung (bayaw/hipag, kilat/linti) ist nicht falsch – nur nicht das gesuchte
-  if (richtung === 'de-hil') {
+  // Ein anderes Wort mit derselben Bedeutung (bayaw/hipag, gusto/luyag) ist richtig; mit einer Nuance (sine/pelikula)
+  // „fast“. In beiden Fällen sagt der Hinweis, welches Wort es noch gibt.
+  if (richtung === 'de-hil' && synonyme) {
     const synonym = synonymeVon(wort).find((w) => varianten(w.hil).some((v) => normal(v) === e))
-    if (synonym)
-      return {
-        ergebnis: 'fast',
-        grund: tx(
-          `„${synonym.hil}“ heißt das auch – gesucht war ein anderes Wort`,
-          `“${synonym.hil}” means that too – but another word was asked for`,
-        ),
-      }
+    if (synonym) {
+      const g = beziehung(wort.id, synonym.id)
+      return { ergebnis: g?.art === 'nah' ? 'fast' : 'richtig', grund: andersRichtig(synonym.hil, wort.hil, g) }
+    }
   }
   if (richtung === 'de-hil' && ziele.some((z) => vokaleGleich(z) === vokaleGleich(e)))
     return { ergebnis: 'fast', grund: tx('e/i oder o/u vertauscht', 'e/i or o/u swapped') }
   // „walo“ (acht) statt „wala“ (nichts) ist kein Tippfehler, sondern ein anderes Wort
   const anderes = anderesWort(e, richtung)
+  const verwandt = anderes && richtung === 'de-hil' ? beziehung(wort.id, anderes.id) : undefined
   if (anderes)
     return {
       ergebnis: 'falsch',
-      grund:
-        richtung === 'de-hil'
+      grund: verwandt
+        ? unterschied(verwandt)
+        : richtung === 'de-hil'
           ? tx(`„${anderes.hil}“ heißt „${bedeutung(anderes)}“`, `“${anderes.hil}” means “${bedeutung(anderes)}”`)
           : tx(`Das wäre „${anderes.hil}“`, `That would be “${anderes.hil}”`),
     }
@@ -185,7 +204,7 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
   const teile = bedeutungsTeile
   const eigeneTeile = new Set(teile(wort))
   const andere = alle.filter(
-    (w) => w.id !== wort.id && frage(w) !== frage(wort) && !teile(w).some((t) => eigeneTeile.has(t)),
+    (w) => w.id !== wort.id && frage(w) !== frage(wort) && !beziehung(wort.id, w.id) && !teile(w).some((t) => eigeneTeile.has(t)),
   )
   const sortiert = [
     ...mischen(andere.filter((w) => w.thema === wort.thema)),
@@ -210,13 +229,31 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
   return mischen([{ id: wort.id, text: richtig }, ...ablenker])
 }
 
+/** Gleichbedeutende Wörter, die die Frage allein nicht unterscheidet – außer ein Merkmal verrät, welches gemeint ist. */
+export function gemeint(wort: Wort): { merkmal?: string; nicht: Wort[] } {
+  const m = gruppenVon(wort.id).find((g) => g.merkmal?.[wort.id])?.merkmal?.[wort.id]
+  // Steht es schon in der Bedeutung („arm (spanisches Wort)“), muss es nicht zweimal dastehen
+  if (m) return { merkmal: /spanisch|einheimisch/.test(bedeutung(wort)) ? undefined : tx(m.de, m.en), nicht: [] }
+  return {
+    nicht: synonymeVon(wort).filter(
+      (w) => beziehung(wort.id, w.id)?.art === 'gleich' || gleicheBedeutung(wort, w),
+    ),
+  }
+}
+
 const synonymCache = new Map<string, Wort[]>()
 /** Andere Wörter, die (teilweise) dasselbe bedeuten – z. B. daguob und dalogdog für „Donner“. */
 export function synonymeVon(wort: Wort): Wort[] {
   const schluessel = wort.id
   let liste = synonymCache.get(schluessel)
   if (!liste) {
-    liste = alleWoerter.filter((w) => w.id !== wort.id && gleicheBedeutung(wort, w))
+    const partner = partnerVon(wort.id).map((p) => wortNachId.get(p.id)!)
+    liste = [
+      ...partner,
+      ...alleWoerter.filter(
+        (w) => w.id !== wort.id && !beziehung(wort.id, w.id) && gleicheBedeutung(wort, w),
+      ),
+    ].filter(Boolean)
     synonymCache.set(schluessel, liste)
   }
   return liste
@@ -224,7 +261,7 @@ export function synonymeVon(wort: Wort): Wort[] {
 
 /** Überschneiden sich zwei Wörter in Form oder Bedeutung? Dann taugen sie nicht für dieselbe Zuordnen-Runde. */
 export function verwechselbar(a: Wort, b: Wort): boolean {
-  if (normal(a.hil) === normal(b.hil)) return true
+  if (normal(a.hil) === normal(b.hil) || beziehung(a.id, b.id)) return true
   const teileA = bedeutungsTeile(a)
   return bedeutungsTeile(b).some((t) => teileA.includes(t))
 }

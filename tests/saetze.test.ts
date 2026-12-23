@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import halte from '../data/pfad/halte.json'
 import { bauePfad } from '../src/pfadbau'
 import { mitNachgereichten, pfad } from '../src/lernpfad'
-import { alleSaetze, bausteine, luecke, lueckenOptionen, satzPlan } from '../src/saetze'
+import { beziehung, getrennteGruppen } from '../src/aehnlich'
+import { normal } from '../src/pruefen'
+import { alleSaetze, bausteine, luecke, lueckenErsatz, lueckenOptionen, satzPlan, werteSatz } from '../src/saetze'
 import { kern, pruefeSatz, zerlege } from '../src/satzlogik'
 import { wortNachId } from '../src/vokabeln'
 
@@ -30,11 +32,20 @@ describe('ganze Sätze prüfen', () => {
 })
 
 describe('Lernpfad', () => {
-  it('Lektionen haben höchstens 10 Wörter, kein Wort fehlt oder kommt doppelt', () => {
+  it('Lektionen haben höchstens 11 Wörter (10 und ein verschobenes ähnliches Wort), kein Wort fehlt oder kommt doppelt', () => {
     const ids = pfad.flatMap((e) => e.lektionen.flatMap((l) => l.woerter.map((w) => w.id)))
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids.length).toBe(wortNachId.size)
-    for (const e of pfad) for (const l of e.lektionen) expect(l.woerter.length).toBeLessThanOrEqual(10)
+    for (const e of pfad) for (const l of e.lektionen) expect(l.woerter.length).toBeLessThanOrEqual(11)
+  })
+  it('ähnliche Wörter kommen nicht in derselben Lektion neu, außer am Ende eines Halts', () => {
+    for (const e of pfad)
+      for (const l of e.lektionen.slice(0, -1)) {
+        const ids = new Set(l.woerter.map((w) => w.id))
+        for (const g of getrennteGruppen) expect(g.filter((id) => ids.has(id)).length, g.join('/')).toBeLessThan(2)
+      }
+    const lektionMit = (id: string) => pfad.flatMap((e) => e.lektionen).findIndex((l) => l.woerter.some((w) => w.id === id))
+    expect(lektionMit('luyag')).toBeGreaterThan(lektionMit('gusto'))
   })
   it('neue Wörter verschieben keinen bestehenden Halt', () => {
     const alt = [...wortNachId.values()].filter((w) => halte.some((h) => h.woerter.includes(w.id)))
@@ -83,6 +94,32 @@ describe('Sätze in Lektionen', () => {
         const o = lueckenOptionen(s, w, alle)
         expect(new Set(o.map(kern)).size).toBe(4)
         expect(o).toContain(l.loesung)
+      }
+  })
+  it('ein ähnliches Wort zählt im Satz und in der Lücke als richtig, mit Hinweis', () => {
+    const s = alleSaetze.find((x) => x.id === 's1-ano-ang-luyag-mo')!
+    expect(werteSatz('ano ang luyag mo', s)).toMatchObject({ ergebnis: 'richtig' })
+    expect(werteSatz('ano ang luyag mo', s).grund).toBeUndefined()
+    const p = werteSatz('Ano ang gusto mo?', s)
+    expect(p.ergebnis).toBe('richtig')
+    expect(p.grund).toContain('luyag')
+    expect(lueckenErsatz(s, wortNachId.get('luyag')!).map((e) => e.text)).toContain('gusto')
+    expect(werteSatz('ano ang isda mo', s).ergebnis).toBe('falsch')
+  })
+  it('unter den Antworten steht nie ein zweites Wort, das auch passt', () => {
+    const alle = new Set(wortNachId.keys())
+    const nachForm = Map.groupBy(wortNachId.values(), (w) => normal(w.hil))
+    for (const s of alleSaetze)
+      for (const id of s.woerter) {
+        const w = wortNachId.get(id)!
+        const l = luecke(s, w)
+        if (!l) continue
+        const auch = new Set(lueckenErsatz(s, w).map((e) => normal(e.text)))
+        for (const o of lueckenOptionen(s, w, alle)) {
+          if (o === l.loesung) continue
+          expect(auch.has(normal(o)), `${s.hil}: ${o}`).toBe(false)
+          for (const x of nachForm.get(normal(o)) ?? []) expect(beziehung(x.id, id), `${s.hil}: ${o}`).toBeFalsy()
+        }
       }
   })
   it('aus den Bausteinen lässt sich der Satz legen', () => {

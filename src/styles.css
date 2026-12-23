@@ -2111,66 +2111,164 @@ textarea {
 }
 
 .abschluss-sonne {
-  display: block;
+  position: relative;
   flex: none;
-  width: min(300px, 82%);
-  height: auto;
+  width: 100%;
+  height: clamp(270px, 47dvh, 520px);
+  overflow: hidden;
+  background: #f7bd78;
+}
+.abschluss-sonne svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Die Szene reicht bis an alle Ränder, der Rest bleibt in der gewohnten Spalte */
+.app:has(> .abschluss > .abschluss-sonne) {
+  max-width: none;
+  padding: 0 0 calc(var(--sicher-unten) + 16px);
+}
+.abschluss:has(> .abschluss-sonne) {
+  padding-top: 0;
+  overflow: clip; /* schneidet das Konfetti ab, ohne „Weiter“ am Haften zu hindern */
+}
+.abschluss:has(> .abschluss-sonne) > :not(.abschluss-sonne, .konfetti) {
+  width: calc(100% - 32px);
+  max-width: 540px;
 }
 
-/* Ablauf: Landschaft steht → Himmel hellt auf → Sonne steigt hinter dem Horizont → Strahlen wachsen → Glanz */
-.so-himmel {
-  animation: so-hell 1.6s ease-out both;
+/* „Weiter“ bleibt sichtbar, auch wenn viele neue Wörter darunter stehen */
+.abschluss:has(> .abschluss-sonne) > .abschluss-weiter {
+  position: sticky;
+  bottom: calc(var(--sicher-unten) + 12px);
+  z-index: 2;
+}
+/* Was darunter durchläuft, wird weich ausgeblendet statt hart abgeschnitten */
+.abschluss:has(> .abschluss-sonne) > .abschluss-weiter::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -26px -8px -40px;
+  border-radius: 14px;
+  background: linear-gradient(transparent, var(--sand) 24px);
+  pointer-events: none;
+}
+.abschluss:has(> .abschluss-sonne) > .abschluss-weiter::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 14px;
+  background: inherit;
+}
+@media (max-height: 520px) {
+  .abschluss:has(> .abschluss-sonne) > .abschluss-weiter {
+    position: relative;
+    bottom: 0;
+  }
+  .abschluss:has(> .abschluss-sonne) > .abschluss-weiter::before {
+    display: none;
+  }
+}
+
+/* Ablauf: Morgendämmerung → Sonne steigt, Wolken ziehen auf → Strahlen klappen wie ein Fächer auf → Glanz auf dem Meer */
+.so-frueh {
+  opacity: 0;
+  animation: so-tag 1.9s ease-in-out both;
 }
 .so-scheibe {
   animation: so-steigen 1.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.1s both;
 }
-.so-hof {
+.so-ring {
   transform-origin: 0 0;
-  animation: so-hof 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) 0.75s both;
+  animation: so-ring 1.3s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 .so-strahl {
   transform-origin: 0 0;
-  animation: so-strahl 0.7s cubic-bezier(0.25, 1.35, 0.5, 1) both;
+  animation: so-strahl 0.95s cubic-bezier(0.3, 1.45, 0.5, 1) both;
 }
 .so-kranz {
   transform-origin: 0 0;
-  animation: so-atmen 5s ease-in-out 2.4s infinite;
+  animation: so-atmen 5s ease-in-out 2.8s infinite;
+}
+.so-wolke {
+  animation: so-wolke 2.1s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+.so-voegel {
+  animation: so-voegel 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) 1.1s both;
+}
+.so-krone {
+  animation: so-krone 3.6s ease-in-out infinite alternate;
 }
 .so-glanz path {
   transform-box: fill-box;
   transform-origin: center;
   animation:
     so-glanz 0.8s ease-out both,
-    so-schaukeln 4s ease-in-out 2.4s infinite alternate;
+    so-schaukeln 3.6s ease-in-out 2.6s infinite alternate;
+}
+.so-woge {
+  animation: so-woge 5s ease-in-out infinite alternate;
+}
+.so-woge.gegen {
+  animation-direction: alternate-reverse;
+  animation-duration: 6.4s;
 }
 .so-boot {
   animation: so-boot 4s ease-in-out infinite alternate;
 }
-@keyframes so-hell {
+@keyframes so-tag {
   from {
-    opacity: 0.25;
+    opacity: 1;
   }
 }
 @keyframes so-steigen {
   from {
-    transform: translateY(92px);
+    transform: translateY(150px);
   }
 }
-@keyframes so-hof {
+@keyframes so-ring {
   from {
-    transform: scale(0.45);
+    transform: scale(0.25);
     opacity: 0;
   }
 }
 @keyframes so-strahl {
   from {
-    transform: scale(0.3);
+    transform: rotate(0deg) scale(0.35);
     opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--grad)) scale(1);
   }
 }
 @keyframes so-atmen {
   50% {
     transform: scale(1.035);
+  }
+}
+@keyframes so-wolke {
+  from {
+    transform: translateX(95px); /* aus der Mitte zur Seite: gibt die Sonne frei */
+    opacity: 0.4;
+  }
+}
+@keyframes so-voegel {
+  from {
+    transform: translate(60px, 60px) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes so-krone {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
   }
 }
 @keyframes so-glanz {
@@ -2181,15 +2279,23 @@ textarea {
 }
 @keyframes so-schaukeln {
   to {
-    transform: translateX(3px) scaleX(0.92);
+    transform: translateX(4px) scaleX(0.88);
+  }
+}
+@keyframes so-woge {
+  from {
+    transform: translateX(-9px);
+  }
+  to {
+    transform: translateX(9px);
   }
 }
 @keyframes so-boot {
   from {
-    transform: translateY(-0.8px) rotate(-1deg);
+    transform: translateY(-1.4px) rotate(-1.6deg);
   }
   to {
-    transform: translateY(0.8px) rotate(1deg);
+    transform: translateY(1.4px) rotate(1.4deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2200,6 +2306,7 @@ textarea {
 
 .konfetti {
   position: absolute;
+  z-index: 1;
   inset: 0;
   pointer-events: none;
 }
@@ -3516,16 +3623,106 @@ textarea {
   font-weight: 700;
   color: #0b3d40;
 }
-.g-vorgabe {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0.2rem 0 1rem;
+/* Übersetzungsaufgaben: oben Auftrag und Satz in der Ausgangssprache, darunter das Arbeitsfeld auf Hiligaynon */
+.vorgabe {
+  width: 100%;
+  margin-bottom: 0.6rem;
 }
-.g-vorgabe.klein {
+.aufgabe .vorgabe-auftrag {
+  display: inline-block;
+  padding: 0.25rem 0.8rem;
+  border-radius: 999px;
+  background: #0f5257;
+  color: #fffdf7;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.aufgabe .vorgabe-satz {
+  margin-top: 0.7rem;
+  font-family: var(--anzeige);
+  font-size: clamp(1.5rem, 7vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.22;
+  color: var(--text);
+  text-wrap: balance;
+}
+.arbeitsfeld {
+  width: 100%;
+  padding: 0.8rem 0.9rem 1rem;
+  border: 2px solid #e7dcc5;
+  border-radius: 18px;
+  background: #fffdf7;
+}
+.arbeitsfeld-titel {
+  color: var(--leise);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+/* Vergleich ähnlicher Wörter (Lektion, Wörterbuch) */
+.vergleich {
+  width: 100%;
+  margin-top: 4px;
+  padding: 0.75rem 0.9rem;
+  border-radius: 14px;
+  background: #e9f1ee;
+  color: #24484a;
   font-size: 0.95rem;
-  font-weight: 500;
-  color: #6b675c;
-  margin-top: 0.6rem;
+  line-height: 1.45;
+  text-align: left;
+}
+.vergleich p {
+  margin: 0;
+}
+.vergleich-kopf {
+  margin-bottom: 0.25rem !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.vergleich-kopf b {
+  margin-left: 0.35rem;
+  color: #1b7a7f;
+  font-size: 1rem;
+}
+.vergleich-kopf b.dieses {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.vergleich .vergleich-unsicher {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+/* Prüfmodus: Vergleich und Grenzfall-Hinweis */
+.pruef-paar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.pruef-paar p {
+  flex: 1 1 120px;
+  padding: 0.7rem 0.6rem;
+  border: 2px solid #e7dcc5;
+  border-radius: 14px;
+  background: #fffdf7;
+}
+.pruef-paar b {
+  display: block;
+  font-size: 1.35rem;
+  color: var(--meer);
+}
+.pruef-paar small {
+  color: var(--leise);
+}
+.pruef-frage {
+  font-weight: 700;
+}
+.pruef-aehnlich {
+  padding: 0.4rem 0.8rem;
+  border-radius: 12px;
+  background: #f6ebcc;
+  font-size: 0.9rem;
 }
 .g-ablage,
 .g-vorrat {
@@ -4704,7 +4901,7 @@ textarea.eingabe {
 
 /* Satzaufgaben am Desktop: gleiche große Karte wie bei den Wörtern */
 @media (min-width: 900px) {
-  .lektion:not(.grammatik) .aufgabe:has(.g-satz, .g-vorgabe) {
+  .lektion:not(.grammatik) .aufgabe:has(.g-satz, .vorgabe) {
     flex: 0 0 auto;
     margin-top: 8px;
     padding: 36px;
@@ -4717,11 +4914,8 @@ textarea.eingabe {
   .lektion:not(.grammatik) .g-satz {
     font-size: 2.1rem;
   }
-  .lektion:not(.grammatik) .g-vorgabe:not(.klein) {
-    font-size: 1.8rem;
-  }
-  .lektion:not(.grammatik) .g-vorgabe.klein {
-    font-size: 1.15rem;
+  .lektion .vorgabe-satz {
+    font-size: 2.3rem;
   }
   .lektion:not(.grammatik) .g-stein {
     font-size: 1.2rem;

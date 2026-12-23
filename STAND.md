@@ -1,6 +1,6 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
+Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Nächster konkreter Schritt
 1. **Auf seinem iPhone ansehen lassen** (neuer Stil ist seit 2026-12-23 live): Fahrt, Blättern, Tageszeit, Tempo. Zurück geht es notfalls
@@ -8,7 +8,16 @@ Stand: 2026-12-23. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZ
 2. **iOS-Simulator** (er will ihn später einrichten, Bereich „iOS Simulator“): Xcode 27.3 ist da, es fehlt nur die iOS-Laufzeit. Dann App im
    iPhone-Safari prüfen.
 3. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
-4. Muttersprachler finden und den Prüflink schicken (Profil → Prüflink, `?review`): alle neuen Wörter und Sätze sind ungeprüft.
+4. Prüflink an seine Freundin (Profil → Prüflink, `?review`), zuerst „Similar words – We are unsure“ (125 Fälle, dieselben in
+   `AEHNLICHE-WOERTER.md`). Ergebnisdatei mit `scripts/pruefung-einarbeiten.mjs` einlesen, danach `node scripts/aehnliche-liste.mjs`.
+   Auch die übrigen neuen Wörter und Sätze sind ungeprüft.
+
+## Ähnliche Wörter, Aufgabenaufbau, Sonne (2026-12-24)
+- 214 Gruppen ähnlicher Wörter in `data/aehnlich/gruppen.json` (74 gleich, 104 mit Nuance, 36 leicht zu verwechseln). Bei 119 ist der
+  Unterschied nur teilweise belegt (`niedrig`), 21 haben eine konkrete Frage an die Muttersprachlerin.
+- Getrennt wird nur innerhalb eines Halts und nur nach hinten, damit geschaffte Lektionen geschafft bleiben. In der letzten Lektion eines
+  Halts bleiben deshalb 7 Paare zusammen (dort mit direktem Vergleich); zwei Halte haben Lektionen mit bis zu 11 neue Wörter.
+- Erreicht man einen Halt, erscheint weiter der Stempel statt der Sonne.
 
 ## Neuer Stil: alle Stationen gezeichnet (live seit 2026-12-23)
 Ansehen: http://localhost:5173/strasse-prototyp/neu/ (Linie, Halt und Tageszeit wählbar). Übersicht: `abnahme/index.html`,

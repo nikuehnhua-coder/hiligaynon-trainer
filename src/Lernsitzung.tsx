@@ -1,3 +1,5 @@
+import { Formatiert } from './Formatiert'
+import { Vergleich } from './Vergleich'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Rating, type Grade } from 'ts-fsrs'
 import {
@@ -316,9 +318,9 @@ export default function Lernsitzung({
             ergebnis={pruefung.ergebnis}
             text={
               pruefung.ergebnis === 'richtig'
-                ? undefined
+                ? pruefung.grund
                 : tx(`Du hast „${eingabe.trim()}“ geschrieben`, `You wrote “${eingabe.trim()}”`) +
-                  `${pruefung.grund ? ` (${pruefung.grund})` : ''}.`
+                  `.${pruefung.grund ? ` ${pruefung.grund}${/[.?!]$/.test(pruefung.grund) ? '' : '.'}` : ''}`
             }
           />
         )}
@@ -411,7 +413,11 @@ function Rueckmeldung({ ergebnis, text }: { ergebnis: 'richtig' | 'fast' | 'fals
   return (
     <div className={`rueckmeldung ${ergebnis}`}>
       <strong>{titel}</strong>
-      {text && <span>{text}</span>}
+      {text && (
+        <span>
+          <Formatiert text={text} />
+        </span>
+      )}
     </div>
   )
 }
@@ -439,6 +445,8 @@ function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
           <span className="marke geprueft">{tx('✓ geprüft', '✓ verified')}</span>
         )}
       </div>
+
+      <Vergleich wort={wort} hoechstens={2} />
 
       {wort.stattdessen && (
         <p className="stattdessen">

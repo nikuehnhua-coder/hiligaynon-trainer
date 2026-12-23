@@ -1,6 +1,7 @@
 // Prüfmodus für Muttersprachler: was geprüft wird und wie das Ergebnis aussieht (ohne Oberfläche).
-import { alleSaetze } from './saetze'
-import { alleWoerter } from './vokabeln'
+import { alleGruppen, gruppenVon, type Gruppe } from './aehnlich'
+import { alleSaetze, andereFassungen } from './saetze'
+import { alleWoerter, wortNachId } from './vokabeln'
 
 export type Urteil = 'gut' | 'selten' | 'falsch' | 'unsicher'
 
@@ -10,9 +11,11 @@ export interface Bewertung {
   notiz?: string
 }
 
+export type PruefArt = 'vergleich' | 'wort' | 'satz'
+
 export interface PruefStueck {
   id: string
-  art: 'wort' | 'satz'
+  art: PruefArt
   hil: string
   en: string
   beispiel?: string | null
@@ -20,6 +23,9 @@ export interface PruefStueck {
   quelle: string
   stufe: number
   dringend: boolean // vertrauen „niedrig“: zuerst zeigen
+  woerter?: { hil: string; en: string }[] // Vergleich: die ähnlichen Wörter
+  frage?: string // Vergleich: was wir genau wissen wollen
+  aehnlich?: string // Wort/Satz: Grenzfall mit einem ähnlichen Wort
 }
 
 export interface PruefDatei {
@@ -27,10 +33,27 @@ export interface PruefDatei {
   format: 1
   name: string
   datum: string
-  ergebnisse: ({ id: string; art: 'wort' | 'satz'; hil: string } & Bewertung)[]
+  ergebnisse: ({ id: string; art: PruefArt; hil: string; en?: string } & Bewertung)[]
 }
 
+const hilVon = (id: string) => wortNachId.get(id)?.hil ?? id
+/** Vergleiche stehen in zwei Teilen: 1 = unsicher oder mit offener Frage, 2 = durch die Quellen belegt. */
+export const vergleichOffen = (g: Pick<Gruppe, 'vertrauen' | 'frage'>) => g.vertrauen === 'niedrig' || !!g.frage
+
 export const pruefStuecke: PruefStueck[] = [
+  ...alleGruppen
+    .filter((g) => !g.muttersprachler_geprueft)
+    .map((g): PruefStueck => ({
+      id: `v-${g.id}`,
+      art: 'vergleich',
+      hil: g.woerter.map(hilVon).join(' / '),
+      en: g.en,
+      woerter: g.woerter.map((id) => ({ hil: hilVon(id), en: wortNachId.get(id)?.en ?? '' })),
+      frage: g.frage ?? 'Do you use all of them? Which one is more common today?',
+      quelle: g.quelle,
+      stufe: vergleichOffen(g) ? 1 : 2,
+      dringend: !!g.frage,
+    })),
   ...alleWoerter
     .filter((w) => !w.muttersprachler_geprueft)
     .map((w): PruefStueck => ({
@@ -43,6 +66,11 @@ export const pruefStuecke: PruefStueck[] = [
       quelle: w.quellen.join(' · '),
       stufe: w.stufe,
       dringend: w.vertrauen === 'niedrig',
+      aehnlich: gruppenVon(w.id)
+        .flatMap((g) => g.woerter.filter((x) => x !== w.id))
+        .map(hilVon)
+        .filter((x, i, a) => a.indexOf(x) === i)
+        .join(', '),
     })),
   ...alleSaetze
     .filter((s) => !s.muttersprachler_geprueft)
@@ -54,12 +82,18 @@ export const pruefStuecke: PruefStueck[] = [
       quelle: s.quelle.startsWith('eigener') ? 'written for this app, pattern from a 1971 textbook' : s.quelle,
       stufe: Number(s.halt[0]),
       dringend: s.vertrauen === 'niedrig',
+      get aehnlich() {
+        return andereFassungen(s)
+          .slice(0, 2)
+          .map((f) => f.text)
+          .join(' · ')
+      },
     })),
 ]
 
 /** Offene Stücke einer Auswahl, Dringendes zuerst, sonst in Lernreihenfolge. */
 export function naechste(
-  art: 'wort' | 'satz',
+  art: PruefArt,
   stufe: number,
   fertig: Record<string, Bewertung>,
   spaeter: string[],
@@ -94,7 +128,7 @@ export function alsDatei(stand: PruefStand): PruefDatei {
     datum: new Date().toISOString().slice(0, 10),
     ergebnisse: Object.entries(stand.ergebnisse).flatMap(([id, b]) => {
       const p = nachId.get(id)
-      return p ? [{ id, art: p.art, hil: p.hil, ...b }] : []
+      return p ? [{ id, art: p.art, hil: p.hil, ...(p.art === 'vergleich' ? { en: p.en } : {}), ...b }] : []
     }),
   }
 }

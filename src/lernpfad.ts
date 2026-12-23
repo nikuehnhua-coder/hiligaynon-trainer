@@ -5,6 +5,7 @@
 // fest in data/pfad/halte.json, damit neue Wörter den Fortschritt nie verschieben (siehe pfadbau.ts).
 import festeHalte from '../data/pfad/halte.json'
 import { bauePfad, type FesterHalt } from './pfadbau'
+import { getrennteGruppen } from './aehnlich'
 import { alleWoerter, type Wort } from './vokabeln'
 import { alleGrammatik, type Grammatik } from './grammatikDaten'
 
@@ -78,7 +79,7 @@ export const STUFEN: Record<number, string> = {
 }
 
 function baue(): Einheit[] {
-  const roh = bauePfad(alleWoerter, alleGrammatik, festeHalte as FesterHalt[])
+  const roh = bauePfad(alleWoerter, alleGrammatik, festeHalte as FesterHalt[], getrennteGruppen)
   const halteProThema = new Map<string, number>()
   for (const h of roh) {
     const k = `${h.stufe}-${h.thema}`

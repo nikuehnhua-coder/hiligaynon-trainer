@@ -1,24 +1,62 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
+import type { ServerResponse } from 'node:http'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 /** Vorschau auf diesem Rechner (Dev-Server und `vite preview`, auch im iPhone-Simulator) ohne Ton. Der Build enthält davon nichts. */
 const stummeVorschau = (): Plugin => {
-  const skript = () => `<script>${readFileSync('tests/stumm.browser.js', 'utf8')}</script>`
+  const skript = () =>
+    ['tests/stumm.browser.js', ...(process.env.FERN ? ['tests/simulator/fern.browser.js'] : [])].map((d) => `<script>${readFileSync(d, 'utf8')}</script>`).join('')
   return {
     name: 'stumme-vorschau',
     apply: 'serve',
     transformIndexHtml: () => [{ tag: 'script', children: readFileSync('tests/stumm.browser.js', 'utf8'), injectTo: 'head-prepend' }],
     configurePreviewServer(server) {
+      if (process.env.FERN) fernsteuerung(server)
       server.middlewares.use((anfrage, antwort, weiter) => {
         const pfad = (anfrage.url ?? '/').split('?')[0].slice(server.config.base.length - 1)
+        // Offline-Speicher: andere Kennung als im Build, sonst bliebe eine alte Seite ohne diese Skripte liegen
+        if (pfad === '/sw.js') {
+          const kennung = createHash('md5').update(skript()).update(readFileSync(`${server.config.build.outDir}/index.html`)).digest('hex')
+          antwort.setHeader('Content-Type', 'text/javascript')
+          return antwort.end(readFileSync(`${server.config.build.outDir}/sw.js`, 'utf8').replace(/(url:"index\.html",revision:")[^"]*|(revision:")[^"]*(",url:"index\.html")/, (_, a, b, c) => (a ? a + kennung : b + kennung + c)))
+        }
         if (pfad !== '/' && pfad !== '/index.html') return weiter()
         antwort.setHeader('Content-Type', 'text/html; charset=utf-8')
         antwort.end(readFileSync(`${server.config.build.outDir}/index.html`, 'utf8').replace('<head>', () => `<head>${skript()}`))
       })
     },
   }
+}
+
+/** Fernsteuerung für den iPhone-Simulator (tests/simulator/fern.mjs). Nur mit FERN=1 und nur mit eigenem Kopf, den fremde Seiten nicht senden dürfen. */
+function fernsteuerung(server: Parameters<Extract<Plugin['configurePreviewServer'], (...a: never[]) => unknown>>[0]) {
+  let [auftrag, seite, frager]: [string | null, ServerResponse | null, ServerResponse | null] = [null, null, null]
+  const geben = () => {
+    if (auftrag === null || !seite || seite.destroyed) return
+    seite.end(auftrag)
+    ;[auftrag, seite] = [null, null]
+  }
+  server.middlewares.use('/__fern', (anfrage, antwort) => {
+    if (anfrage.headers['x-fern'] !== '1') return antwort.writeHead(403).end()
+    let text = ''
+    anfrage.on('data', (d) => (text += d))
+    anfrage.on('end', () => {
+      if (anfrage.url === '/auftrag') {
+        seite = antwort
+        geben()
+      } else if (anfrage.url === '/neu') {
+        ;[auftrag, frager] = [text, antwort]
+        geben()
+      } else {
+        frager?.end(text)
+        frager = null
+        antwort.end()
+      }
+    })
+  })
 }
 
 // BASE wird beim Veröffentlichen auf GitHub Pages gesetzt (z. B. /hiligaynon-trainer/).

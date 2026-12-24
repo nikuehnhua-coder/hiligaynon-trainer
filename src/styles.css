@@ -4200,6 +4200,22 @@ textarea {
 
 /* ---------- iPhone: Tastatur, Blätter, Tippflächen, Querformat ---------- */
 
+/* Safari auf dem iPhone färbt die Flächen hinter Uhr und Adresszeile nach dem Hintergrund der Seite und der festen Leiste
+   am Rand (nur, wenn sie deckend ist); der Inhalt liegt auf Sand. In der App vom Homescreen nicht nötig. */
+@media (max-width: 540px) and (pointer: coarse) and (display-mode: browser) {
+  body {
+    background: var(--rand, var(--sand));
+  }
+  .app {
+    background: var(--sand);
+  }
+  .tabs {
+    background: var(--papier);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* Bildschirmtastatur offen: Inhalt endet darüber, damit Eingabe, „Prüfen“ und „Weiter“ sichtbar bleiben */
 html.tastatur-offen .app {
   min-height: calc(100dvh - var(--tastatur));

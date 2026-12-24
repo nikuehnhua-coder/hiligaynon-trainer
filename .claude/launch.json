@@ -31,16 +31,18 @@
     },
     {
       "name": "simulator",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "env",
       "runtimeArgs": [
+        "FERN=1",
+        "npm",
         "run",
         "preview",
         "--",
         "--port",
-        "4190",
+        "4185",
         "--strictPort"
       ],
-      "port": 4190
+      "port": 4185
     }
   ]
 }

@@ -9,6 +9,7 @@ export function randfarbe(flaeche: keyof typeof FLAECHEN | 'himmel') {
   // Der Himmel der Startseite richtet sich nach der Uhrzeit
   const farbe = flaeche === 'himmel' ? lichtUm(stundeJetzt()).himmel[0] : FLAECHEN[flaeche]
   document.documentElement.style.backgroundColor = farbe
+  document.documentElement.style.setProperty('--rand', farbe) // Safari färbt die Leiste oben nach dem Seitenhintergrund (styles.css)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe)
 }
 
@@ -32,7 +33,8 @@ function tastaturBeobachten() {
   if (!sicht || !window.matchMedia('(pointer: coarse)').matches) return
   const html = document.documentElement
   const messen = () => {
-    const hoehe = Math.round(window.innerHeight - sicht.height)
+    // Seit iOS 27 schrumpft innerHeight mit; clientHeight bleibt die Höhe ohne Tastatur
+    const hoehe = Math.round(Math.max(window.innerHeight, html.clientHeight) - sicht.height)
     const offen = hoehe > 120 // kleinere Unterschiede sind Browserleisten
     html.classList.toggle('tastatur-offen', offen)
     html.style.setProperty('--tastatur', offen ? `${hoehe}px` : '0px')

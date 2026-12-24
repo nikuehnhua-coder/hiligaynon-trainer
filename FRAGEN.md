@@ -87,7 +87,8 @@ Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 19, am wichtigsten sind 15 (Stau) und
 18. **Selbst entschieden beim Stau:**
     - Am Stauende steht nicht zufällig jemand, sondern immer jemand mit erhobener Faust, und das letzte Fahrzeug hupt (nur gezeichnet). Zwei Prüfer fanden es vorher zu gemütlich.
     - Unter der Szene steht „Seit 5 Tagen keine Lektion: Der Jeepney hält alle auf. Mach eine, dann geht es weiter.“ Nur aus dem Bild wurde nicht klar, was man tun soll.
-    - Der Stau wächst bis 22 Fahrzeuge. Eine Lektion holt etwa die Hälfte der Wartenden weg, mindestens drei.
+    - Der Stau wächst bis 22 Fahrzeuge mit eigener Geschichte, dazwischen stehen bis zu 50 unauffällige.
+    - Zu eng oder zu voll? Sag „lockerer“ oder „leerer“, beides ist eine Zahl je Stufe. Eine Lektion holt etwa die Hälfte der Wartenden weg, mindestens drei.
     - Ein Tag, an dem du nur wiederholst, hält den Stau einen Tag lang an.
     - „Buang“ heißt im Wörterbuch „verrückt, dumm“. Im Stau ist damit immer die Lage gemeint („So ein Irrsinn!“), nie ein Mensch. Wenn dir das trotzdem zu nah an einer Beleidigung ist, nehme ich es raus.
     - „buang“, „yawa“ (Teufel) und „linti“ (Blitz) stehen seit Langem als normale Wörter in deinen Lektionen. Ich habe sie dort gelassen, weil sonst dein Fortschritt wandern könnte. Aus dem Stau kommt nichts hinzu.

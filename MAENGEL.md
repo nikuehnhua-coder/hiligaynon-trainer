@@ -11,6 +11,7 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Beim Kaltstart vom Homescreen zeigt iOS vor dem Startbild kurz Schwarz oder Weiß; etwa bei jedem zweiten Start folgt beim Wechsel vom Startbild zur Seite ein heller
   Schimmer von rund 0,15 s. Beides liegt vor dem ersten Bild der Seite (im Simulator Bild für Bild gesehen, auf dem echten iPhone nicht geprüft).
 
+- Stau: Beim Weiterfahren nach einer Lektion fahren am Handy nur die Fahrzeuge durchs Bild, die nah genug stehen; ganz hinten verschwinden sie ungesehen.
 - Stau: Nach einer Woche wirkt er eher wie ein Straßenfest als wütend; das ist gewollt, zwei Prüfer verstanden den Ärger aber vor allem durch Satz, Hupe und Faust.
 - Stau: Gegenverkehr zieht hinter wartenden Fahrzeugen vorbei und verdeckt sich kurz mit ihnen; in Standbildern wirkt das wie Gedränge.
 - Stau: Am Handy sind Figuren und Schilder klein, Einzelheiten sieht man erst beim Wischen.

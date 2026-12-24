@@ -112,10 +112,11 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - Neues immer nach `STIL.md` bauen (Gebäude 1–13; Fels, Wasser, Felder, Übergänge, Nacht, Horizont 14–19; Wege, Vorplätze, Wiesen, Brandung, Wolken, Strahler 20–25; Berge und Boote 26–27), Gebäude zuerst im Katalog prüfen,
   nie durch `weich` schicken. Danach `luecken.mjs`, `naehte.mjs` und `verkehr.mjs`.
 - **Stau** (`src/strasse/stau/`, in der App und auf der Testseite): hängt über die Prop `zusatz` in `SzeneNeu.tsx` (Typen in `neu/anschluss.ts`); ohne sie bleibt die Szene, wie sie war.
-  `logik.ts` (Länge, Laune, Reihenfolge aus Ereignissen), `anordnung.ts` (wer steht wo), `rollen.tsx` (22 Figurengruppen), `wagen.tsx`, `figur.tsx`, `reihe.tsx`, `vorne.tsx` (Polizist, Mann an der Haube),
+  `logik.ts` (Länge, Laune, Reihenfolge aus Ereignissen), `anordnung.ts` (wer steht wo, samt Füllfahrzeugen; Zufall hängt nur am einzelnen Fahrzeug, damit nach einer Lektion der Rest derselbe bleibt), `fueller.tsx` (Füllfahrzeuge, Drängler, Läufer, Leinen, Kram), `rollen.tsx` (22 Figurengruppen), `wagen.tsx`, `figur.tsx`, `reihe.tsx`, `vorne.tsx` (Polizist, Mann an der Haube),
   `gegenverkehr.tsx`, `blasen.tsx`, `sprueche.ts`, `fahrt.ts` (Tempo der Kamerafahrt), `StauSzene.tsx` (Regie: Kamerafahrt, Wischen, Vorbeiwinken, Jubel).
   In der App: `ereignisse.ts` liest den Lernstand (nur lesend) und macht daraus Ereignisse, `useStau.ts` entscheidet über Kamerafahrt und Auflösen nach einer Lektion, `AppSzene.tsx` ist die Szene mit eigener
   Fehlergrenze (bei Absturz oder Ladefehler steht dort `SzeneNeu`), `Karte.tsx` die Übersetzung beim Antippen. Die Szene bekommt immer dieselben Rückrufe und wird während einer Fahrt nie neu gezeichnet.
+  Beim Auflösen wird auch gezeichnet, was noch außerhalb des Bildes steht und gleich hindurchfährt (`zieht`). Zeichenreihenfolge überall über `ebene(dy)`.
   Schalter: Einstellungen `stau`, `stau-fahrt`, `stau-derb`. Während das Intro läuft, hält `buehneSperren` (`intro/buehne.ts`) es an, bis die Kamera am Stauende steht.
   Sprüche: `data/stau/sprueche.json`; danach `node scripts/stau-sprueche-schreiben.mjs` für die englische Liste. Sie dürfen nie in `data/*.json` oder `data/saetze/` (Test in `tests/stau.test.ts`).
 - **Alte Szene** (`Szene.tsx`, `gebaeude.tsx`, `vorne.tsx`, `boote.tsx`, `abnutzung.tsx`, `wahrzeichen.tsx`, `wz-*.tsx` direkt in `src/strasse/`): nicht mehr in

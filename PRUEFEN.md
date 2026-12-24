@@ -53,6 +53,7 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 - Bauen und stumm ansehen: `npx vite build --config strasse-prototyp/stau/vite.config.ts`, dann `npx vite preview --config … --port 4292`. Nur `npm run stau` (Port 4290) kann hupen, wenn man den Schalter anmacht.
 - `URL_STAU=http://localhost:4292 node tests/szene/stau.mjs [fahrt|ueberspringen|loesen|blaettern|blasen]`: Bedienung, Blasen, Kamera endet genau in der normalen Ansicht (40 s).
 - `URL_STAU=… node tests/szene/stau-tempo.mjs 1:0 2:6`: Bildrate der Kamerafahrt und der Fahrt mit und ohne Stau. Ganz allein und nur bei ruhigem Mac (`uptime`), sonst misst man die Last.
+- `node tests/szene/stau-streifen.mjs bild.png linie:halt:tage:saat:uhrzeit …`: der ganze Stau als Streifen, zum Ansehen von Abständen und Gedränge.
 - `node strasse-prototyp/stau/bilderreihe.mjs`: alle Stufen an Jaro, Passi und Oton als Bild (`strasse-prototyp/stau/bilder/`, nur lokal).
 - `npx vitest run tests/stau`: Stufen, Reihenfolge, Abstände, Sprüche; Ereignisse aus dem Lernstand, der dabei gleich bleibt (`stau-app.test.ts`).
 - `node tests/ablauf/alle.mjs stau`: in der echten App Kamerafahrt, Lektion und Stopp mit Auflösen, Schalter, Ladefehler, absichtlicher Absturz, Prüfseite.

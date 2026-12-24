@@ -32,8 +32,10 @@ const lesen = (s) =>
 /** Serie, XP, Wörter und Stempel, wie sie im Profil stehen */
 const profil = async (s) => {
   await s.click('.tab:has-text("Profil")')
-  await s.waitForTimeout(700)
-  const t = await s.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' '))
+  const lies = () => s.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' '))
+  // Erst vergleichen, wenn alles nachgeladen ist (bei Last dauert das länger)
+  let [t, gleich] = ['', 0]
+  for (let i = 0; i < 40 && gleich < 4; i++) { await s.waitForTimeout(250); const jetzt = await lies(); gleich = jetzt === t && /WOCHENRÜCKBLICK/i.test(jetzt) ? gleich + 1 : 0; t = jetzt }
   await s.click('.tab:has-text("Lernen")')
   return t
 }

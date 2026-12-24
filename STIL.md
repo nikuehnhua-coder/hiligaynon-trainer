@@ -265,5 +265,10 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 ## 29. Stau (`src/strasse/stau/`)
 - Fahrzeuge aus der festen Palette, höchstens so auffällig wie der Island Queen; andere Jeepneys ohne seine Farben und ohne Wimpel.
 - Jede Rolle erzählt sich in **einer** großen Geste, die auch bei schneller Kamera lesbar ist (Wäscheleine, Hahn am Steuer, Brautpaar). Kleines nur als Zugabe.
-- Ausgestiegene Leute stehen vorn am Straßenrand oder in den Lücken, nie auf Zebrastreifen oder Gegenspur. Bewegung nur als Wechsel zweier Haltungen.
+- **Eng und unordentlich, je länger, desto mehr:** kurzer Stau ordentlich mit Handbreit Abstand, ab vier Tagen höchstens etwa 5 % leerer Asphalt. Überlappen darf nur, wer mindestens 3 Einheiten versetzt steht;
+  wer weiter vorn steht (`dy` größer), verdeckt. Vorderer Rand: Motorräder halb auf dem Gehweg; zwischen den Spuren: Motorräder und Tricycles; auf der Gegenspur höchstens zwei festsitzende Überholer.
+- Füllfahrzeuge (`fueller.tsx`) sind unauffällig: Beulen, Dachgepäck, nie Schrift oder eigene Geschichte. Zwei gleichfarbige Autos stehen nie beieinander.
+- Echte Lücken nur mit Grund (Verkäufer). Vor Wartehäuschen nur Niedriges. Zebrastreifen erst ab mittlerem Stau zugestellt, dann zwängen sich Fußgänger durch; der vor dem Jeepney bleibt frei.
+- Wirklich laufen dürfen wenige: Verkäufer, ein Schimpfender, zwei Kinder. Alle anderen wechseln nur zwischen zwei Haltungen, sonst findet das Auge keine Ruhe.
+- Neben dem Jeepney höchstens zwei Motorräder, unterhalb der Fenster; Name, Fahrgäste und Startknopf bleiben frei.
 - Ärger muss ohne Gesicht erkennbar sein: erhobene Faust, Hupstriche (rot auf weiß), rote Blase. Blasen lassen Tafel, Wahrzeichen und Namen des Jeepneys frei.

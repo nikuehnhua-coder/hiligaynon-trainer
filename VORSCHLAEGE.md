@@ -53,3 +53,7 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
   Suche nichts findet.
 - Hinweis unter dem Grammatik-Heft im Profil klebte am Kartenrand, hat jetzt Abstand.
 - Vorleseprogramme sagen im Wörterbuch an, ob ein Eintrag offen ist.
+
+## Aus dem Stau-Auftrag (2026-12-25)
+- **Intro-Farbregeln nach dem Intro entfernen** (klein, unsichtbar): `html:has(#intro…)` in `src/intro/intro.css` lässt den Browser bei jeder kleinen Änderung die ganze Szene neu berechnen
+  (gemessen 8,6 statt 0,3 ms). Am Intro selbst ändert sich nichts. Nicht gemacht, weil das Intro nicht angefasst werden sollte.

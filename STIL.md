@@ -261,3 +261,9 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Im Strudel bleiben die Tropfen einzeln und laufen erst an der Scheibe zusammen; verkleben sie vorher, sieht es nach Teig aus.
 - Übergang: Die Sonne landet genau auf Sonne oder Mond der Szene (`gestirn` in `himmel.tsx`), Farbe samt Dunst der Tageszeit. Sie steht immer ganz im Bild, auch mittags am Handy.
 - Ladebildschirm (`laden.tsx`): derselbe Island Queen in einfachen Formen. Ändert sich `jeepney.tsx` in Umriss oder Farbe, hier nachziehen.
+
+## 29. Stau (`src/strasse/stau/`, nur Testseite)
+- Fahrzeuge aus der festen Palette, höchstens so auffällig wie der Island Queen; andere Jeepneys ohne seine Farben und ohne Wimpel.
+- Jede Rolle erzählt sich in **einer** großen Geste, die auch bei schneller Kamera lesbar ist (Wäscheleine, Hahn am Steuer, Brautpaar). Kleines nur als Zugabe.
+- Ausgestiegene Leute stehen vorn am Straßenrand oder in den Lücken, nie auf Zebrastreifen oder Gegenspur. Bewegung nur als Wechsel zweier Haltungen.
+- Ärger muss ohne Gesicht erkennbar sein: erhobene Faust, Hupstriche (rot auf weiß), rote Blase. Blasen lassen Tafel, Wahrzeichen und Namen des Jeepneys frei.

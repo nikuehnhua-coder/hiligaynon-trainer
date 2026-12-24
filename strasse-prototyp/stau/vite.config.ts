@@ -30,6 +30,7 @@ export default defineConfig({
     stumm,
     react(),
   ],
+  preview: { allowedHosts: ['.local'] },
   server: { fs: { allow: [`${hier}../..`] } },
   build: { outDir: `${hier}dist`, emptyOutDir: true, chunkSizeWarningLimit: 6000, rollupOptions: { input: [`${hier}index.html`, `${hier}bild.html`, `${hier}katalog.html`] } },
 })

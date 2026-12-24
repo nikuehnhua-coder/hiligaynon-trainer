@@ -36,3 +36,10 @@ Browser in Skripten nur über `tests/stumm.mjs` starten. `verkehr`, `tempo`, `np
 - Ist der Mac durch andere Programme belastet, dauert der Aufbau der Straße länger; `intro.mjs` rechnet diese Zeit heraus und nennt sie.
   Laufen beim ganzen `npm run ablauf` wechselnde Abläufe in Zeitgrenzen (Last über etwa 20, siehe `uptime`), die roten einzeln nacheinander wiederholen:
   `node tests/ablauf/alle.mjs intro`. Bleibt einer allein rot, ist es ein echter Fehler. Nie zwei Durchläufe gleichzeitig starten.
+
+## Stau (Testseite)
+- Bauen und stumm ansehen: `npx vite build --config strasse-prototyp/stau/vite.config.ts`, dann `npx vite preview --config … --port 4292`. Nur `npm run stau` (Port 4290) kann hupen, wenn man den Schalter anmacht.
+- `URL_STAU=http://localhost:4292 node tests/szene/stau.mjs [fahrt|ueberspringen|loesen|blaettern|blasen]`: Bedienung, Blasen, Kamera endet genau in der normalen Ansicht (40 s).
+- `URL_STAU=… node tests/szene/stau-tempo.mjs 1:0 2:6`: Bildrate der Kamerafahrt und der Fahrt mit und ohne Stau. Ganz allein und nur bei ruhigem Mac (`uptime`), sonst misst man die Last.
+- `npx vitest run tests/stau.test.ts`: Stufen, Reihenfolge, Abstände, Sprüche.
+- Immer auch im Simulator ansehen: `overflow-x: clip` plus Verschieben schneidet nur auf iOS oben ab, WebKit in Playwright zeigt das nicht.

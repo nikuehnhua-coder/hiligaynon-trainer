@@ -69,6 +69,9 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Szene** `strasse-prototyp/neu/`: http://localhost:5173/strasse-prototyp/neu/ zeigt dieselbe Szene wie die App.
   `?linie=&halt=&still=&zeit=&nur=1`: `still` = Nummer der Station ab 0, 1.5 = Mitte der Strecke; `zeit` = Stunde.
   `?wz=…&zoom=3` zeigt ein Wahrzeichen ohne Jeepney, `?bogen=…&zoom=2` Einzelteile.
+- **Stau** `strasse-prototyp/stau/` mit eigenem Bau (`vite.config.ts` dort, `npm run stau`, Port 4290). `src/db.ts` ist durch `keine-db.ts` ersetzt: kein Lernstand, kein Abgleich.
+  Alles steht in der Adresse: `?linie=&halt=&stunden=&saat=&licht=tag|abend|nacht&fassung=ruhig|schwungvoll&derb=&stau=&fahrt=&ton=&start=1` (`start=1`: mit Intro).
+  `bild.html` zeigt ein Standbild, `katalog.html` alle Fahrzeuge und Rollen. `window.stauGriff.current` steuert die Szene aus Skripten.
 - **Katalog** http://localhost:5173/katalog/ (Gebäude, mit Graustufen-Schalter) und `/katalog/fahrzeuge/`. Nur im Dev-Modus.
 - **Übersicht aller Stationen** `abnahme/` (Bilder nur lokal, neu mit `node abnahme/aufnehmen.mjs`).
 - `strasse-prototyp/` (ohne `neu/`) ist die alte Szene; `testversion/` baut sie zum Teilen (die Sync-Adresse darf nicht hinein, danach prüfen).
@@ -95,5 +98,9 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   gerade Kanten haben), `data-glatt` (glatte Fläche gewollt), `data-dunkel` (nachts kein Licht), `data-davor` (verdeckt das Licht dahinter).
 - Neues immer nach `STIL.md` bauen (Gebäude 1–13; Fels, Wasser, Felder, Übergänge, Nacht, Horizont 14–19; Wege, Vorplätze, Wiesen, Brandung, Wolken, Strahler 20–25; Berge und Boote 26–27), Gebäude zuerst im Katalog prüfen,
   nie durch `weich` schicken. Danach `luecken.mjs`, `naehte.mjs` und `verkehr.mjs`.
+- **Stau** (`src/strasse/stau/`, nur Testseite): hängt über die Prop `zusatz` in `SzeneNeu.tsx` (Typen in `neu/anschluss.ts`); ohne sie bleibt die Szene, wie sie war.
+  `logik.ts` (Länge, Laune, Reihenfolge aus Ereignissen), `anordnung.ts` (wer steht wo), `rollen.tsx` (22 Figurengruppen), `wagen.tsx`, `figur.tsx`, `reihe.tsx`, `vorne.tsx` (Polizist, Mann an der Haube),
+  `gegenverkehr.tsx`, `blasen.tsx`, `sprueche.ts`, `fahrt.ts` (Tempo der Kamerafahrt), `StauSzene.tsx` (Regie: Kamerafahrt, Wischen, Vorbeiwinken, Jubel).
+  Sprüche: `data/stau/sprueche.json`; danach `node scripts/stau-sprueche-schreiben.mjs` für die englische Liste. Sie dürfen nie in `data/*.json` oder `data/saetze/` (Test in `tests/stau.test.ts`).
 - **Alte Szene** (`Szene.tsx`, `gebaeude.tsx`, `vorne.tsx`, `boote.tsx`, `abnutzung.tsx`, `wahrzeichen.tsx`, `wz-*.tsx` direkt in `src/strasse/`): nicht mehr in
   der App, nicht weiterbauen. Bleibt als Rückweg, bis er den neuen Stil auf dem iPhone bestätigt hat.

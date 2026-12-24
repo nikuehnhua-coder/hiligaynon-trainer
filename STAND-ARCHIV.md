@@ -2,6 +2,15 @@
 
 Nur bei Bedarf lesen. Aktueller Stand: `STAND.md`.
 
+## Prüfseite, Intro-Anfang, Notizen (2026-12-24)
+- **Prüfseite für seine Freundin** (`…/?review`): Antworten gehen nicht mehr verloren, Grammatik-Lektionen als eigener Bereich, mehrere Dateien lassen sich einarbeiten.
+  Link und englische Nachricht hat er bekommen.
+- **Intro, erster Teil neu:** räumlicher Strudel in die Tiefe. B „Kräftiger“ ist eingebaut und von ihm so entschieden; A „Ruhiger“ und die bisherige Fassung stehen auf `/logo/`.
+- Geprüft: Logik-Tests, alle App-Abläufe (drei davon wegen Überlast des Macs einzeln wiederholt, dann grün), Prüfseite live am Handy- und Desktop-Format, 365 Grammatik-Stücke in Safari im Simulator, Teilen-Menü im Simulator. Intro als Bildfolge
+  hochkant und quer, im Simulator (iPhone 17) in Safari und vom Homescreen gefilmt. Flüssig: 17 ms je Bild, auch sechsfach gebremst; Rechenzeit wie bei der alten Fassung.
+- **Nicht geprüft:** echtes iPhone, Android, Messenger-Browser, offline, Abgleich mit seinem Konto. Szene selbst unverändert, deshalb `luecken`, `naehte`, `verkehr`, `tempo` nicht wiederholt.
+- Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
+
 ## Straßen-Szene (neuer Stil live seit 2026-12-23, Qualitätsrunde fertig am 2026-12-24)
 - Alle 76 Stationen der fünf Linien (davon 21 Schulen) und alle Strecken durchgesehen, je Linie von einem frischen Bildprüfer kontrolliert.
   Protokoll je Station in `MAENGEL-ARCHIV.md`, Regeln daraus in `STIL.md` 14–19. Linie 6 (Soccsksargen) hat keine Wörter und deshalb keine Bilder.

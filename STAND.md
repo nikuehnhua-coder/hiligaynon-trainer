@@ -1,15 +1,14 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-24, spät abends. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
+Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
-## Zuletzt gemacht (Auftrag „Prüfseite, Intro-Anfang, Notizen“)
-- **Prüfseite für seine Freundin** (`…/?review`): Antworten gehen nicht mehr verloren, Grammatik-Lektionen als eigener Bereich, mehrere Dateien lassen sich einarbeiten.
-  Link und englische Nachricht hat er bekommen.
-- **Intro, erster Teil neu:** räumlicher Strudel in die Tiefe. B „Kräftiger“ ist eingebaut und von ihm so entschieden; A „Ruhiger“ und die bisherige Fassung stehen auf `/logo/`.
-- Geprüft: Logik-Tests, alle App-Abläufe (drei davon wegen Überlast des Macs einzeln wiederholt, dann grün), Prüfseite live am Handy- und Desktop-Format, 365 Grammatik-Stücke in Safari im Simulator, Teilen-Menü im Simulator. Intro als Bildfolge
-  hochkant und quer, im Simulator (iPhone 17) in Safari und vom Homescreen gefilmt. Flüssig: 17 ms je Bild, auch sechsfach gebremst; Rechenzeit wie bei der alten Fassung.
-- **Nicht geprüft:** echtes iPhone, Android, Messenger-Browser, offline, Abgleich mit seinem Konto. Szene selbst unverändert, deshalb `luecken`, `naehte`, `verkehr`, `tempo` nicht wiederholt.
-- Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
+## Zuletzt gemacht (Auftrag „Stau hinter dem Jeepney“, 2026-12-25)
+- **Nur eine Testseite, nichts davon in der echten App** (auch nicht die neue Verkehrsordnung) und nicht veröffentlicht. Start: `npm run stau`, dann http://localhost:4290/.
+  Liegt auf `szene-qualitaet`, nicht gepusht. Aufbau: `AUFBAU.md`, Prüfen: `PRUEFEN.md`, seine Entscheidungen: `FRAGEN.md` 15 bis 17.
+- Geprüft: Bilder aller Stufen an Jaro, Passi, Oton (Handy, Desktop, Tag, Nacht), Bedienung per Skript, Kamerafahrt als Bildfolge und im Simulator gefilmt (iPhone 17, Safari),
+  Bildrate vierfach gebremst (17 ms je Bild, normale Fahrt mit vollem Stau wie ohne), zwei Prüfer ohne Vorwissen, alle App-Abläufe, `verkehr`, `tempo`.
+- **Nicht geprüft:** echtes iPhone, Testseite als App vom Homescreen, andere Orte als die drei nur stichprobenweise.
+- Lernstand, Wörter und `halte.json` unverändert.
 
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er sie schickt: `node scripts/pruefung-einarbeiten.mjs …`, dann `node scripts/aehnliche-liste.mjs`, `npm run check-data`, und die
@@ -19,10 +18,13 @@ Stand: 2026-12-24, spät abends. Regeln stehen in `CLAUDE.md`, der Aufbau in `AU
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will.
-5. **Angekündigt, aber nur auf seinen Auftrag:** Kamerafahrt durch die Szene nach dem Intro (Anschluss: `nachIntro` in `src/intro/buehne.ts`). Weitere Ideen: `VORSCHLAEGE.md`.
+5. **Stau in die App bringen, erst nach seinem OK.** Zu tun: `StauSzene` statt `SzeneNeu` in `Strassenpfad.tsx`, Ereignisse aus `lektionslog` und `lernlog` (Tag aus dem Eintrag,
+   nie aus Zeitstempeln) an `berechneStau` geben, drei Schalter im Profil, englische Texte, Vorlauf der Kamerafahrt an `spielen({ bereit })` hängen wie in `Seite.tsx`.
+   Dabei `overflow-x: clip` von `.buehne` nach `#root` verlegen (iOS schneidet sonst den Himmel ab) und die `html:has(#intro…)`-Regeln nach dem Intro entfernen (sonst Ruckler).
+6. **Auftrag „Lernen und Wiederholen verbessern“** steht in `AUFTRAG-DANACH.md` und ist freigegeben. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git
-- Gearbeitet wird auf `szene-qualitaet`, gleichauf mit `origin/main`. Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit
+- Gearbeitet wird auf `szene-qualitaet`; der Stau darin ist noch nicht in `origin/main`. Pushen ist unbedenklich, weil die App ihn nicht einbindet (Prüfung: `grep -rl 'SUNRISE TOURS' dist` findet nichts). Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit
   `git push origin HEAD:main` (vorher `git fetch`, nie erzwingen).
 - `neuer-stil`, `lernen-klarheit` und `feinschliff` sind vollständig in `origin/main` enthalten. `feinschliff` liegt in einem zweiten Ordner
   `../hiligaynon-szene` (keine ungesicherten Änderungen); beides kann nach Rückfrage weg.

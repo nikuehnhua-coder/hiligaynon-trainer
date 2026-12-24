@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3 bis 14, am wichtigsten ist 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3 bis 11 und 13 bis 18, am wichtigsten sind 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -77,6 +77,20 @@ Offen sind Punkt 3 bis 14, am wichtigsten ist 9 (Wahrzeichen). Ich habe überall
 14. **Welches Icon?** Eingebaut ist „Sonne über Meer“, ohne die Buchstaben HIL. Die anderen beiden stehen auf der Prüfseite. Sag mir einfach, wenn du ein anderes willst.
 
 **Prüfseite öffnen:** Sag mir „öffne die Prüfseite“, oder starte den Dev-Server und geh auf http://localhost:5173/logo/
+
+## Stau hinter dem Jeepney (25.12., nur Testseite)
+
+15. **Soll der Stau in die App?** Ganz, mit Änderungen oder gar nicht. Er kommt erst nach deinem OK hinein, ebenso die neue Ordnung des Verkehrs.
+16. **Welche Kamerafahrt?** „Ruhiger“ (Standbild 1,5 s, Fahrt 5 s) oder „Schwungvoller“ (1,4 s und 3,8 s). Voreingestellt ist „Ruhiger“.
+17. **Wie derb soll es sein?** Derbe Sprüche sind auf der Testseite an. Schick deiner Freundin vorher die Liste `data/stau/LISTE-ENGLISH.md`: „Pisti“ ist ohne Beleg, „Yudiputa“ hat nur
+    einen Zeitungsartikel als Quelle. Auch „Dali na!“, „Tama na!“, „Hoy!“, „Hala!“, „Grabe!“, „Grabe ang init subong!“, „Indi ko sala.“ und „Matam-is ang tubo.“ sind noch unsicher.
+18. **Selbst entschieden beim Stau:**
+    - Am Stauende steht nicht zufällig jemand, sondern immer jemand mit erhobener Faust, und das letzte Fahrzeug hupt (nur gezeichnet). Zwei Prüfer fanden es vorher zu gemütlich.
+    - Unter der Szene steht „Seit 5 Tagen keine Lektion: Der Jeepney hält alle auf. Mach eine, dann geht es weiter.“ Nur aus dem Bild wurde nicht klar, was man tun soll.
+    - Der Stau wächst bis 22 Fahrzeuge. Eine Lektion holt etwa die Hälfte der Wartenden weg, mindestens drei.
+    - Ein Tag, an dem du nur wiederholst, hält den Stau einen Tag lang an.
+    - „Buang“ heißt im Wörterbuch „verrückt, dumm“. Im Stau ist damit immer die Lage gemeint („So ein Irrsinn!“), nie ein Mensch. Wenn dir das trotzdem zu nah an einer Beleidigung ist, nehme ich es raus.
+    - „buang“, „yawa“ (Teufel) und „linti“ (Blitz) stehen seit Langem als normale Wörter in deinen Lektionen. Ich habe sie dort gelassen, weil sonst dein Fortschritt wandern könnte. Aus dem Stau kommt nichts hinzu.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

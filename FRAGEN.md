@@ -68,8 +68,7 @@ Offen sind Punkt 3 bis 14, am wichtigsten ist 9 (Wahrzeichen). Ich habe überall
 
 ## Icon und Intro (24.12., Teil 3 mit Nachtrag)
 
-12. **Intro ruhiger oder kräftiger?** Eingebaut ist B, der kräftigere Strudel: Er füllt am Anfang mehr vom Bild und zeigt die Tiefe am deutlichsten. A ist ruhiger, mit
-    schmaleren Strömen und mehr Luft dazwischen. Sag einfach „A“, dann tausche ich.
+12. **Intro-Fassung:** beantwortet, B „Kräftiger“ bleibt (24.12.).
 13. **Selbst entschieden:**
     - Das Intro dauert 4,2 Sekunden (bisher 3,9), dazu eine Sekunde Übergang. Kürzer geht jederzeit, Antippen überspringt sofort.
     - Nachts wird die Sonne zum Mond, danach gehen die Lichter an. Sie geht also nicht hinter den Bergen unter.

@@ -5,7 +5,7 @@ Stand: 2026-12-24, spät abends. Regeln stehen in `CLAUDE.md`, der Aufbau in `AU
 ## Zuletzt gemacht (Auftrag „Prüfseite, Intro-Anfang, Notizen“)
 - **Prüfseite für seine Freundin** (`…/?review`): Antworten gehen nicht mehr verloren, Grammatik-Lektionen als eigener Bereich, mehrere Dateien lassen sich einarbeiten.
   Link und englische Nachricht hat er bekommen.
-- **Intro, erster Teil neu:** räumlicher Strudel in die Tiefe. Eingebaut ist B „Kräftiger“; A „Ruhiger“ und die bisherige Fassung stehen auf `/logo/`.
+- **Intro, erster Teil neu:** räumlicher Strudel in die Tiefe. B „Kräftiger“ ist eingebaut und von ihm so entschieden; A „Ruhiger“ und die bisherige Fassung stehen auf `/logo/`.
 - Geprüft: Logik-Tests, alle App-Abläufe (drei davon wegen Überlast des Macs einzeln wiederholt, dann grün), Prüfseite live am Handy- und Desktop-Format, 365 Grammatik-Stücke in Safari im Simulator, Teilen-Menü im Simulator. Intro als Bildfolge
   hochkant und quer, im Simulator (iPhone 17) in Safari und vom Homescreen gefilmt. Flüssig: 17 ms je Bild, auch sechsfach gebremst; Rechenzeit wie bei der alten Fassung.
 - **Nicht geprüft:** echtes iPhone, Android, Messenger-Browser, offline, Abgleich mit seinem Konto. Szene selbst unverändert, deshalb `luecken`, `naehte`, `verkehr`, `tempo` nicht wiederholt.
@@ -14,7 +14,7 @@ Stand: 2026-12-24, spät abends. Regeln stehen in `CLAUDE.md`, der Aufbau in `AU
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er sie schickt: `node scripts/pruefung-einarbeiten.mjs …`, dann `node scripts/aehnliche-liste.mjs`, `npm run check-data`, und die
    Korrekturen aus `data/pruefung/offen.json` von Hand übernehmen (auch in Beispielen und anderen Sätzen), danach dort löschen.
-2. **Seine Rückmeldung zum Intro** (Fassung, Länge) und zum Icon, `FRAGEN.md` 12 bis 14. Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht
+2. **Seine Rückmeldung zum Icon** und zur Länge des Intros, `FRAGEN.md` 13 und 14. Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht
    dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).

@@ -92,18 +92,19 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt', // wann gewechselt wird, entscheidet src/aktualisierung.ts
       injectRegister: null,
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon.svg', 'icon-32.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'Hiligaynon-Trainer',
         short_name: 'Hiligaynon',
         description: 'Hiligaynon (Ilonggo) lernen – wie es heute in Iloilo und Bacolod gesprochen wird',
         lang: 'de',
-        theme_color: '#0f5257',
-        background_color: '#f7f2e8',
+        theme_color: '#0b3f45', // wie der Anfang des Intros, damit der Start aus einem Guss ist
+        background_color: '#0b3f45',
         display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },

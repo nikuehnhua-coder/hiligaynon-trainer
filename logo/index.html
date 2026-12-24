@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Logo-Entwürfe</title>
+    <style>
+      body { margin: 0; padding: 24px; font: 15px/1.4 system-ui; background: #e9e4d8; color: #1f2a2b; }
+      section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+      h1 { font-size: 22px; } h2 { font-size: 18px; margin: 0 0 10px; } h2 small { color: #0f5257; }
+      .gross { width: 100%; max-width: 1024px; }
+      .reihe { display: flex; gap: 14px; align-items: center; padding: 12px; margin-top: 12px; border-radius: 12px; flex-wrap: wrap; }
+      .hell { background: #f4f4f6; } .dunkel { background: #17181b; }
+      .eck { clip-path: url(#superellipse); } .rund { border-radius: 50%; }
+      svg, img { display: block; } .form { overflow: hidden; flex: none; }
+    </style>
+  </head>
+  <body>
+    <h1>Drei Entwürfe für das Logo</h1>
+    <section id="liste"></section>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

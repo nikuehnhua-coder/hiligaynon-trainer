@@ -1,0 +1,6 @@
+/* Bewegungen der Leute im Stau: ruhige Wechsel zwischen zwei Haltungen, kein Dauergezappel */
+.st-a { animation: st-a 2.6s steps(1) infinite; }
+.st-b { animation: st-b 2.6s steps(1) infinite; }
+.t1 { animation-delay: -1.1s; animation-duration: 3.1s; }
+@keyframes st-a { 0%, 56% { visibility: visible } 57%, 100% { visibility: hidden } }
+@keyframes st-b { 0%, 56% { visibility: hidden } 57%, 100% { visibility: visible } }

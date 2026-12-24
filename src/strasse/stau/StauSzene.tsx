@@ -65,6 +65,8 @@ export interface StauSzeneProps extends Omit<SzeneNeuProps, 'zusatz' | 'still'> 
   onLosfahren?: () => void
 }
 
+/** Handy: höchstens eine Blase. In Bildpunkten, denn auf niedrigen Bildschirmen passt mehr Straße ins Bild */
+const schmal = (b: ZusatzBild) => b.breite * b.s < 700
 type Lauf = { ab: () => void }
 export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGriff, onTipp, onFahrt, onLaeuft, onWeg, onLektion, onLosfahren, onAngekommen, ...szene }: StauSzeneProps) {
   const eigener = useRef<SzenenGriff | null>(null)
@@ -143,7 +145,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     const id = setInterval(() => {
       const q = letztes.current
       if (!q || modus.current === 'fahrt' || modus.current === 'loest' || document.hidden || performance.now() < frei) return
-      if (ablage.lesen().length >= (q.b.breite < 520 ? 1 : 3)) return
+      if (ablage.lesen().length >= (schmal(q.b) ? 1 : 3)) return
       const k = kamera.current?.kamera() ?? 0
       const l = sprecher().filter((p) => p.laune >= 1 && Math.abs(p.x - k) < q.b.breite / 2 - 12 && !zuletzt.slice(-2).includes(p.id) && !ablage.lesen().some((a) => a.wer.id === p.id))
       if (!l.length) { zuletzt.shift(); return }
@@ -151,7 +153,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
       sprich(wer, 0)
       zuletzt.push(wer.id)
       // Wenig los: seltener. Nachts schlafen die meisten
-      frei = performance.now() + (q.b.breite < 520 ? 4300 : 1500) + (stufe < 2 ? 3500 : 0) + (q.b.spaet ? 4000 : 0)
+      frei = performance.now() + (schmal(q.b) ? 4300 : 1500) + (stufe < 2 ? 3500 : 0) + (q.b.spaet ? 4000 : 0)
     }, 350)
     return () => { clearInterval(id); ablage.leeren() }
   }, [anzahl, stufe, sprecher, sprich, ablage, kamera])
@@ -165,7 +167,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     const p = q.auf.plaetze[q.auf.plaetze.length - 1]
     return Math.min(m.ziel, p.x + p.l + m.breite / 2 - Math.max(34, m.breite * 0.17))
   }
-  const noetig = () => { const [m, k] = [kamera.current?.bild(), anfang()]; return !!m && k !== null && anzahl > 1 && m.ziel - k > 60 }
+  const noetig = () => { if ((szene.blick ?? szene.position) !== szene.position) return false; const [m, k] = [kamera.current?.bild(), anfang()]; return !!m && k !== null && anzahl > 1 && m.ziel - k > 60 }
   /** Zeichnet die Strecke in kleinen Schritten, damit nichts stockt */
   const zeichnen = async (von: number, bis: number, richtung: 1 | -1, gilt: () => boolean) => {
     const g = kamera.current
@@ -479,7 +481,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     const offen = ablage.lesen().find((a) => a.wer.id === nr)?.spruch
     const spruch = offen ?? spruchFuer({ rolle: wer.rolle, laune: Math.max(0, wer.laune), derb, zuletzt: gesagt.current })
     if (!spruch) return
-    if (!offen) { if ((letztes.current?.b.breite ?? 0) < 520) ablage.leeren(); sprich(wer, 6000, { spruch }) }
+    if (!offen) { if (letztes.current && schmal(letztes.current.b)) ablage.leeren(); sprich(wer, 6000, { spruch }) }
     onTipp?.({ wer: wer.rolle, w: wer.w, spruch })
   }
   return (

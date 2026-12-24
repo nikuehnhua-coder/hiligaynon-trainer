@@ -10,6 +10,7 @@
     "check-data": "node scripts/check-data.mjs",
     "lint": "oxlint --deny-warnings src scripts tests vite.config.ts",
     "test": "vitest run",
+    "stau": "vite build --config strasse-prototyp/stau/vite.config.ts && TON=1 vite preview --config strasse-prototyp/stau/vite.config.ts --port 4290 --strictPort --host",
     "ablauf": "node tests/ablauf/alle.mjs"
   },
   "dependencies": {

@@ -46,16 +46,10 @@
     },
     {
       "name": "stau-test",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "npm",
       "runtimeArgs": [
-        "vite",
-        "preview",
-        "--config",
-        "strasse-prototyp/stau/vite.config.ts",
-        "--port",
-        "4290",
-        "--strictPort",
-        "--host"
+        "run",
+        "stau"
       ],
       "port": 4290
     }

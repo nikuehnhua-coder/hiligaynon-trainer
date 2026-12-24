@@ -49,7 +49,7 @@ export function platzFuer(q: { x: number; y: number }, text: string, s: number, 
   const [b, h] = [breitePx(text) / s, HOEHE_PX / s]
   const spitze = 7 / s
   for (const dy of [0, 7, 14, 21]) for (const dx of [0, 14, -14, 26, -26, 40, -40]) {
-    const x = Math.max(bild[0] + b / 2 + 5, Math.min(bild[1] - b / 2 - 5, q.x + dx))
+    const x = Math.max(bild[0] + b / 2 + 8, Math.min(bild[1] - b / 2 - 13, q.x + dx))
     // die Spitze muss noch zum Kopf zeigen
     if (Math.abs(x - q.x) > b / 2 - 5) continue
     const r: Frei = [x - b / 2, q.y - spitze - h + dy, x + b / 2, q.y - spitze + dy]

@@ -88,6 +88,8 @@ export function Seite() {
   const [unterwegs, setUnterwegs] = useState(q.get('start') === '1')
   const [laeuft, setLaeuft] = useState(false)
   const [weg, setWeg] = useState(false)
+  /** Halt, den man sich ansieht; null = der des Jeepneys */
+  const [blick, setBlick] = useState<number | null>(null)
   const griff = useRef<StauGriff>(null)
   const [schritte, setSchritte] = useState(1)
   // Für Prüfskripte
@@ -148,12 +150,14 @@ export function Seite() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const tun = (f: () => void) => () => { setOffen(false); setKarte(null); setTimeout(f, breit ? 0 : 260) }
-  const station = (l: number, h: number) => { griff.current?.ueberspringen(); setLinie(l); setHalt(h); setWeg(false) }
+  const tun = (f: () => void) => () => { setOffen(false); setKarte(null); setBlick(null); setTimeout(f, blick !== null && blick !== halt ? 900 : breit ? 0 : 260) }
+  const schau = blick ?? halt
+  const blaettern = (i: number) => { griff.current?.ueberspringen(); setWeg(false); setKarte(null); setBlick(i === halt ? null : i) }
+  const station = (l: number, h: number) => { griff.current?.ueberspringen(); setLinie(l); setHalt(h); setBlick(null); setWeg(false) }
   const stufe = stauAn && stau.wagen.length ? stufeVon(Math.max(stau.tage, stau.wagen[0].w)) : 0
   const steht = Math.max(stau.tage, stau.wagen[0]?.w ?? 0)
   const zeile = stufe > 0 ? `Der Jeepney steht ${tageText(steht)}.` : ''
-  const h = halte[halt]
+  const h = halte[schau]
   const lektion = tun(() => griff.current?.lektion())
   const onFahrt = useCallback((l: boolean) => setUnterwegs(l), [])
   const regler = <label className="tb-regler"><span>Zeit ohne Lektion <b>{dauerText(stunden)}</b>{breit && ` · ${stau.wagen.length} Fahrzeuge`}</span><input type="range" min="0" max="504" step="1" value={stunden} onChange={(e) => { setStunden(Number(e.target.value)); setKarte(null) }} /></label>
@@ -163,26 +167,28 @@ export function Seite() {
     <div className="app mit-tabs st-seite">
       <main className={`strassen-pfad ${unterwegs ? 'st-unterwegs' : ''}`}>
         <div className="buehne">
-          <Szene key={linie} linie={linie} halte={halte} position={halt} zeit={ZEITEN[licht]} untenFrei={12} stau={stau} an={stauAn} derb={derb} ton={ton} griff={griff}
+          <Szene key={linie} linie={linie} halte={halte} position={halt} blick={schau} zeit={ZEITEN[licht]} untenFrei={12} stau={stau} an={stauAn} derb={derb} ton={ton} griff={griff}
             onTipp={setKarte} onFahrt={onFahrt} onLaeuft={setLaeuft} onWeg={setWeg}
             onLektion={onLektion} onLosfahren={onLosfahren} />
-          {stauAn && stau.wagen.length > 1 && !laeuft && !unterwegs && (weg
+          {stauAn && stau.wagen.length > 1 && !laeuft && !unterwegs && (schau !== halt
+            ? <button type="button" className="st-ansehen" onClick={() => blaettern(halt)}>Zum Jeepney</button>
+            : weg
             ? <button type="button" className="st-ansehen" onClick={() => griff.current?.zumJeepney()}>Zum Jeepney</button>
             : <button type="button" className="st-ansehen" onClick={() => void griff.current?.fahrt(fassung)}>Stau ansehen</button>)}
         </div>
         <div className="st-unterzeile" aria-hidden={!unterwegs}>{zeile && hinweis}<span>Tippen zum Überspringen</span></div>
         {breit ? (
-          <Fahrplan linien={orte.map((o) => ({ stufe: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} stufe={linie} halte={halte} wahl={halt} jeep={halt} zustand="aktuell" stand={{ serie: 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={(i) => station(linie, i)} onOeffnen={lektion} onWiederholen={() => {}} />
+          <Fahrplan linien={orte.map((o) => ({ stufe: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} stufe={linie} halte={halte} wahl={schau} jeep={halt} zustand={schau < halt ? 'fertig' : schau === halt ? 'aktuell' : 'gesperrt'} stand={{ serie: 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={blaettern} onOeffnen={lektion} onWiederholen={() => {}} />
         ) : (
           <>
             <nav className="linien-wahl" aria-label="Linien">{orte.map((o) => <button key={o.l} type="button" className={`linien-chip ${o.l === linie ? 'aktiv' : ''}`} onClick={() => station(o.l, 0)}><span className="linien-nummer">{o.l}</span><span className="linien-chip-text"><strong>{linieVon(o.l).name}</strong><small>{o.l === linie ? halt : 0}/{o.halte.length}</small></span></button>)}</nav>
             <div className="pfad-raster">
-              <section className="halt-info" key={`${linie}-${halt}`}>
-                <div className="halt-kopfzeile"><p className="halt-kicker">Linie {linie} · Halt {h.nummer} von {h.vonInsgesamt}</p></div>
+              <section className="halt-info" key={`${linie}-${schau}`}>
+                <div className="halt-kopfzeile"><p className="halt-kicker">Linie {linie} · Halt {h.nummer} von {h.vonInsgesamt}</p><div className="halt-blaettern"><button type="button" onClick={() => blaettern(schau - 1)} disabled={schau === 0} aria-label="Voriger Halt">‹</button><button type="button" onClick={() => blaettern(schau + 1)} disabled={schau >= halte.length - 1} aria-label="Nächster Halt">›</button></div></div>
                 <h1 className="halt-titel">{h.ort} <span>– {h.thema}</span></h1>
                 {zeile ? hinweis : <p className="halt-leise">{h.woerter} Wörter</p>}
                 <div className="halt-fortschritt"><div className="balken" aria-hidden="true"><span style={{ width: `${(h.geschafft / Math.max(1, h.lektionen)) * 100}%` }} /></div><span className="zahl">{h.geschafft}/{h.lektionen} Lektionen</span></div>
-                <button className="haupt" type="button" onClick={lektion}>Lektion starten</button>
+                <button className="haupt" type="button" disabled={schau !== halt} onClick={lektion}>{schau < halt ? 'Geschafft' : schau === halt ? 'Lektion starten' : 'Noch gesperrt'}</button>
               </section>
             </div>
           </>
@@ -192,9 +198,8 @@ export function Seite() {
       {offen && !breit && <div className="tb-grund" onClick={() => setOffen(false)} />}
       <nav className={`tb ${offen ? 'offen' : ''} ${unterwegs ? 'weg' : ''}`} aria-label="Testbedienung">
         {!breit && <button type="button" className="tb-griff" aria-expanded={offen} onClick={() => setOffen(!offen)}><strong>Testbedienung</strong><span>{dauerText(stunden)} · {stau.wagen.length} {stau.wagen.length === 1 ? 'Fahrzeug' : 'Fahrzeuge'}</span></button>}
-        {!breit && regler}
         <div className="tb-innen">
-          {breit && regler}
+          {regler}
           <div className="tb-knoepfe">
             <button type="button" onClick={tun(() => void griff.current?.fahrt(fassung))} disabled={!stauAn || stau.wagen.length < 2}>Kamerafahrt abspielen</button>
             <button type="button" onClick={() => location.assign(adresse(true))}>App-Start mit Intro</button>

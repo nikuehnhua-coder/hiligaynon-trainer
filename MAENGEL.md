@@ -1,4 +1,4 @@
-# Mängelliste der Qualitätsrunde (Auftrag C)
+# Mängelliste der Qualitätsrunde (abgeschlossen am 2026-12-24)
 
 Je Station: was auf den Nahaufnahmen zu sehen ist (**l** links, **W** Wahrzeichen ohne Jeepney, **r** rechts, **v** Vordergrund),
 was gefunden wurde und was daraus geworden ist. Aufnahmen in 1600 × 560, 1208 × 330 und iPhone-Größe, Nahaufnahmen 2,5-fach.
@@ -13,6 +13,7 @@ Am Ende jeder Linie hat ein Prüfer ohne Vorwissen die Bilder durchgesehen; sein
 - Schaumlinie am Fluss brach stumpf ab (P) → läuft zum Strand und Kai hin spitz aus.
 - Dieselben Leute und Spielgeräte wiederholten sich im selben Bild (P) → andere Reihenfolge, Schaukel, Wippe und Rutsche im Wechsel.
 - Schmetterlinge waren fast so breit wie ein Mensch (P) → klein und über den Blumen. Möwen verkleinert; auf dem Wasser schwimmen sie jetzt, statt zu stehen (P).
+- Neben Häfen stand oft eine große Pflanze genau vor dem Übergang → dort bleibt der Vordergrund frei.
 - **Bewusst so gelassen:** Auf den Strecken fahren Bäume und Laternen des Vordergrunds kurz vor dem Jeepney vorbei (P). An den Haltestellen bleibt er frei.
 - **Bewusst so gelassen:** Zwischen zwei Stationen stehen je nach Fensterbreite andere Füllhäuser (P). Der Abstand der Stationen hängt von der Breite ab.
 

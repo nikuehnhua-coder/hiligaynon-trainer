@@ -1,10 +1,10 @@
-# Stil-Leitfaden für die Gebäude
+# Stil-Leitfaden für die Straßen-Szene
 
-Gilt für alle neuen Gebäude und später für die Wahrzeichen. Grundlage: die Kurzgesagt-Szenenbilder von Nikolas und die
+Gilt für alles in `src/strasse/neu/`: Gebäude und Wahrzeichen (1–13), Natur, Wasser, Felder, Übergänge und Licht (14–19). Grundlage: die Kurzgesagt-Szenenbilder von Nikolas und die
 Fotos in `referenzen/fotos/` (Quellen: `referenzen/QUELLEN.md`). Fotos sind Vorlage für Formen, Details und Materialien;
 nichts wird abgepaust oder 1:1 nachgebaut, keine echten Marken, Personen oder Schriftzüge.
 
-## 1. Warum es bisher nach Paint aussieht
+## 1. Warum die alte Szene nach Paint aussah (diese Fehler nicht wiederholen)
 1. **Ein Bauplan für alles:** gleiche Kästen, gleiches Fensterraster, nur Farbe und Laden wechseln.
 2. **Aufgeblähte Formen:** Die Szene legt um jede Form automatisch 1 Einheit Rand in derselben Farbe (`weich`). Eine Leiste
    von 1 Einheit wird dadurch doppelt so dick, Ecken werden rund und schwammig.
@@ -110,10 +110,10 @@ Schrauben und Gittern, abgeplatzter Putz an Ecken, verblasste Farbe auf der Sonn
 Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 
 ## 12. Technik
-- Jedes Gebäude ist eine eigene Datei in `src/strasse/bauten/`, gemeinsame Bauteile (Fenster, Gitter, Baluster, Dachbelag)
-  liegen daneben. Bauteile dürfen sich wiederholen, Kompositionen nicht.
+- Gebäude liegen in `src/strasse/neu/` (Häuser, Läden, Wahrzeichen je Linie), gemeinsame Bauteile (Fenster, Gitter, Baluster,
+  Dachbelag) in `src/strasse/bauten/teile.tsx` und `neu/bauteile-wz.tsx`. Bauteile dürfen sich wiederholen, Kompositionen nicht.
 - Muster immer als **ein** zusammengefasster Pfad, nicht als hundert Einzelteile. Richtwert: höchstens 250 Elemente je Gebäude.
-- Vor dem Einbau (Phase 4) werden Gebäude einmal vorgezeichnet und zwischengespeichert, damit die Fahrt flüssig bleibt.
+- Vor und nach größeren Änderungen `tests/szene/tempo.mjs` laufen lassen. Wird die Fahrt zäh: vorzeichnen und zwischenspeichern.
 
 ## 13. Prüfliste je Gebäude
 - [ ] Silhouette unverwechselbar, auch neben den Nachbarn
@@ -161,6 +161,7 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Brücken, Gleise, Förderbänder und Seile enden nie in der Luft: Damm, Gebüsch, Luke oder Anker.
 - Weg am Wahrzeichen und sein Stück bis zur Straße: gleiche Breite und Farbe, ohne Versatz (`weg` an der Station).
 - Plätze, Sportplätze und Beete enden an den Seiten versetzt, nie an einer geraden Linie.
+- An Hafenecken bleibt der Vordergrund frei (`RandZelle` in `SzeneNeu.tsx`): Der Übergang muss ohne Verdeckung gut aussehen.
 
 ## 18. Licht nach Uhrzeit
 - Alles bekommt denselben Filter `--bild`: Häuser, Verkehr, Jeepney, Haltestelle. Nur die Tafel mit dem Ortsnamen bleibt

@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Gesammelt in der Nacht auf den 2026-12-23. Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 2 bis 5 sind noch offen, neue sind nicht dazugekommen. Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 1. ~~Soll der neue Stil in die App?~~ Ja, eingebaut am 2026-12-23.
 2. **Frei gestaltete Wahrzeichen:** Für diese Orte kenne ich kein sicheres Vorbild oder habe das Motiv frei gewählt. Fällt dir eins auf,

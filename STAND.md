@@ -1,32 +1,46 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
-
-## Qualitätsrunde Straßen-Szene abgeschlossen (2026-12-24)
-- Online: alle fünf Linien, alle Prüfungen grün. Protokoll je Station in `MAENGEL.md`, Regeln in `STIL.md` 14–19.
-- Tempo: Fahrt unverändert flüssig (17 ms je Bild, am Rechner gemessen), Laden der Szene 0,2–0,3 s langsamer. Auf dem iPhone ungeprüft.
-- Vorher/Nachher-Bilder: `abnahme/bilder/vergleich/` (nur auf diesem Rechner, nicht im Repo).
-- **Womit ich noch nicht zufrieden bin**: Becken in Sigma wirkt wie eine Schale; Picknick-Insel San Dionisio ist ein rundes Oval im Reisfeld;
-  Säulenhalle Bacolod leuchtet nachts flächig; Schienen der kleinen Werft (San Dionisio–Estancia) zu steil; Mann mit Ziege rechts
-  vom Jeepney an mehreren Landstationen; Palmen teils genau hinter Strommasten; Mangobaum in Panay zieht beim Losfahren über den Zebrastreifen;
-  Flutlicht und Leuchtturm ohne sichtbaren Lichtkegel.
+Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `STIL.md`. Alles Fertige ist online, nichts ist angefangen.
 
 ## Nächster konkreter Schritt
-1. **Auf seinem iPhone ansehen lassen** (neuer Stil ist seit 2026-12-23 live): Fahrt, Blättern, Tageszeit, Tempo. Zurück geht es notfalls
-   mit einem Revert auf den Stand vor `50c4f98`. Seine Antworten zu `FRAGEN.md` einarbeiten.
-2. **iOS-Simulator** (er will ihn später einrichten, Bereich „iOS Simulator“): Xcode 27.3 ist da, es fehlt nur die iOS-Laufzeit. Dann App im
-   iPhone-Safari prüfen.
-3. Auf seinem iPhone prüfen lassen: neue Lektionen, Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich.
-4. Prüflink an seine Freundin (Profil → Prüflink, `?review`), zuerst „Similar words – We are unsure“ (125 Fälle, dieselben in
+1. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Fahrt, Blättern, Wellen, Nachtlicht, Tempo; dazu neue Lektionen,
+   Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen (Liste unten).
+2. **Seine Antworten zu `FRAGEN.md`** einarbeiten (vier offene Fragen).
+3. **iOS-Simulator** (er will ihn später einrichten, Bereich „iOS Simulator“): Xcode 27.3 ist da, es fehlt nur die iOS-Laufzeit.
+   Dann im iPhone-Safari prüfen, stumm und nur mit der lokalen Adresse.
+4. **Prüflink an seine Freundin** (Profil → Prüflink, `?review`), zuerst „Similar words – We are unsure“ (125 Fälle, dieselben in
    `AEHNLICHE-WOERTER.md`). Ergebnisdatei mit `scripts/pruefung-einarbeiten.mjs` einlesen, danach `node scripts/aehnliche-liste.mjs`.
    Auch die übrigen neuen Wörter und Sätze sind ungeprüft.
+5. Ideen für die App: `VORSCHLAEGE.md` (nach Wirkung sortiert, nur auf seinen Wunsch bauen).
 
-## Qualitätsrunde Straßen-Szene (Auftrag C, läuft seit 2026-12-24)
-- Funde und Behebungen je Station: `MAENGEL.md`. Neue Regeln für Fels, Wasser, Felder, Übergänge und Nachtlicht: `STIL.md` 14–19.
-- **Fertig**: Startknopf und Nahtlinien, neue Wellen und Ufer, Himmel und Landschaft je Linie, Nachtlicht, Sigma, **Linien 1 und 2**.
-- **Linien 3, 4 und 5 fertig und online.**
-- Prüfungen: `luecken.mjs [linie]` (jetzt mit flachen und breiten Größen, Browserzoom, vollem Vordergrund, Standfestigkeit),
-  `naehte.mjs`, `start.mjs`, `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt). Verkehr, Tempo und `npm run ablauf` immer allein laufen lassen.
+## Git
+- Gearbeitet wird auf `szene-qualitaet`, gleichauf mit `origin/main`. Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit
+  `git push origin HEAD:main` (vorher `git fetch`, nie erzwingen).
+- `neuer-stil`, `lernen-klarheit` und `feinschliff` sind vollständig in `origin/main` enthalten. `feinschliff` liegt in einem zweiten Ordner
+  `../hiligaynon-szene` (keine ungesicherten Änderungen); beides kann nach Rückfrage weg.
+
+## Straßen-Szene (neuer Stil live seit 2026-12-23, Qualitätsrunde fertig am 2026-12-24)
+- Alle 76 Stationen der fünf Linien (davon 21 Schulen) und alle Strecken durchgesehen, je Linie von einem frischen Bildprüfer kontrolliert.
+  Protokoll je Station in `MAENGEL.md`, Regeln daraus in `STIL.md` 14–19. Linie 6 (Soccsksargen) hat keine Wörter und deshalb keine Bilder.
+- Neu in der Runde: Startknopf am MacBook ohne Scrollen, durchgehende Wellen, natürliche Uferübergänge, fünf neue Wahrzeichen auf Linie 5,
+  Wasserfall Sigma, Flüsse in Bago und Dao, Himmel und Landschaft je Linie, eigenes Nachtlicht mit Nachtszenen.
+- **Tempo** (am Mac, iPhone-Größe mit vierfach gebremstem Prozessor): Fahrt unverändert flüssig, 17 ms je Bild, je Fahrt ein Hänger von
+  50–70 ms. Laden 1,3–1,5 s, das ist 0,2–0,3 s langsamer als vorher. Die Szene hat 8.000–10.000 Teile: vor mehr Animation zwischenspeichern.
+- Vorher/Nachher-Bilder: `abnahme/bilder/vergleich/` (nur auf diesem Rechner).
+
+**Womit ich noch nicht zufrieden bin**
+- Sigma: Becken wirkt von vorn wie eine Schale. San Dionisio: Picknick-Insel ist ein glattes Oval im Reisfeld.
+- San Dionisio–Estancia: Schienen der kleinen Werft zu steil. Roxas City: Strandstände sehr nah am Wasser.
+- Nachts: Säulenhalle in Bacolod leuchtet flächig; Leuchtturm und Flutlicht leuchten ohne sichtbaren Strahl.
+- Mann mit Ziege steht an mehreren Landstationen rechts vom Jeepney; Palmen teils genau hinter Strommasten.
+- Panay: Beim Losfahren zieht der Mangobaum kurz über den Zebrastreifen.
+- Ladenfassaden stammen aus einem Baukasten, ähnliche Häuser kommen vor. Der Jeepney verdeckt im Stand den Eingang vieler Wahrzeichen.
+
+**Alte Szene löschen (erst nach seinem OK vom iPhone)**
+- Weg können `Szene.tsx`, `gebaeude.tsx`, `vorne.tsx`, `boote.tsx`, `abnutzung.tsx`, `wahrzeichen.tsx`, `wz-*.tsx` in `src/strasse/`, dazu die alten Testseiten.
+- Bleiben müssen `farben.ts`, `figuren.tsx`, `abgas.tsx`, `szenen.ts`, `strassenzug.ts`, `orte.json`, `wahrzeichen-namen.ts`, `strasse.css`, `bauten/`: Die App
+  oder die neue Szene benutzt sie. `strassenzug.ts` holt sich noch Typen aus `gebaeude.tsx`, das vorher lösen.
+- Zurück zum alten Stil ginge notfalls mit einem Revert auf den Stand vor `50c4f98`.
 
 ## Ähnliche Wörter, Aufgabenaufbau, Sonne (2026-12-24)
 - 214 Gruppen ähnlicher Wörter in `data/aehnlich/gruppen.json` (74 gleich, 104 mit Nuance, 36 leicht zu verwechseln). Bei 119 ist der
@@ -34,72 +48,6 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZ
 - Getrennt wird nur innerhalb eines Halts und nur nach hinten, damit geschaffte Lektionen geschafft bleiben. In der letzten Lektion eines
   Halts bleiben deshalb 7 Paare zusammen (dort mit direktem Vergleich); zwei Halte haben Lektionen mit bis zu 11 neue Wörter.
 - Erreicht man einen Halt, erscheint weiter der Stempel statt der Sonne.
-
-## Feinschliff der Straßen-Szene (2026-12-24)
-**Gebaut**
-- **La Carlota**: Zuckerbahn mit Tiefe, Zuckerrohr- und Reisfelder vorn neu (`zuckerbahn.tsx`, `rohr.tsx`).
-- **Strände** folgen überall der Küstenlinie; Wellen laufen heran, Schaum, nasser Sand, versetzt; am Kai nur Schwappen
-  (`strand.tsx`, `wellen.tsx`). „Bewegung reduzieren“ zeigt ein ruhiges Bild.
-- **Tricycles** nach Fotos aus Iloilo (`tricycle.tsx`, ansehen: http://localhost:5173/katalog/fahrzeuge/): vier Bauarten, Farbvarianten,
-  in der Provinz einfacher und älter. Verkehr (`verkehr.tsx`) entsteht und verschwindet nur außerhalb des Bildes, Räder drehen zum Tempo.
-- **Kleine Geschichten** (`geschichten.tsx`): 13 Szenen vorn (Karaoke, Eiswagen, Picknick, Hängematte, Waschtag, Brettspiel, Grill …),
-  dazu Basketballspiel, Reispflanzer, Teichfloß, Badende, Blumenpflücker. Kais mit wechselnder Fracht, Kuttern und Möwen.
-
-**Prüfungen** (Testserver muss laufen, nie neben `npm run ablauf`)
-- `node tests/szene/luecken.mjs [linie …]`: alle Stationen und die Mitte jeder Fahrt, Desktop und iPhone (294 Ansichten, knapp 1 Minute).
-  Findet Löcher, schnurgerade Schrägen, leere Flächen, harte Kanten. Gegenstände tragen `data-ding`, der Sportplatz `data-glatt`.
-- `node tests/szene/verkehr.mjs`: Fahrzeuge springen nicht, Räder passen zum Tempo.
-
-**Gefundene und reparierte Stellen** (Grund: Sand und Wiese wurden an Grenzen als gerades Dreieck gezeichnet)
-- Linie 1: Jaro–Molo, Molo–Eskwelahan, Eskwelahan–Mandurriao, Eskwelahan–Arevalo, Eskwelahan–Lapuz, zwischen zwei Eskwelahan-Halten.
-- Linie 2: Pavia–Eskwelahan, Eskwelahan–Oton.
-- Linie 3: Cadiz–Sagay, Sagay–Bago, Eskwelahan–Himamaylan, Eskwelahan–Kabankalan, Kabankalan–Sipalay, Sipalay–San Carlos,
-  Eskwelahan–Escalante.
-- Linie 4: Roxas City–Panay, Panay–Eskwelahan, Eskwelahan–Pontevedra, Pilar–Mambusao, Mambusao–Sigma, Sigma–Dao, Dumarao–Tapaz.
-- Linie 5: Pototan–Dingle, Dingle–Barotac Nuevo, Dumangas–Anilao, Anilao–Banate, Banate–Barotac Viejo, Barotac Viejo–Ajuy,
-  Concepcion–Sara, Sara–San Dionisio, San Dionisio–Estancia, Estancia–Carles.
-- Leere Flächen: Victorias, Bago, La Carlota, Kabankalan, San Carlos, Pototan, Barotac Nuevo, Dumangas, Estancia, Grasstreifen unter der
-  Straße auf allen Linien. Stumpfe Gehwegenden an jedem Wechsel Stadt–Land.
-
-**Mängelliste je Linie** (erledigt, wenn nicht anders vermerkt)
-- 1 Iloilo City: Parks menschenleer, Sportplatz ohne Spieler, Pflasterplatz leer, Kai gleichförmig.
-- 2 Panay & Guimaras: Wiesen mit einzeln aufgereihten Kleinigkeiten, keine Geschichten.
-- 3 Negros: leere Wiesen (Talisay, Silay, Bergschule), viel leeres Hafenwasser, Wasserbüffel mit eckigem Wasserfleck.
-- 4 Capiz: Teiche und Kanal ohne Menschen, Reisfelder ohne Arbeit.
-- 5 Nord-Iloilo: Sportplatzrand, Blumen- und Reisfeld hörten vorn zu früh auf.
-- Offen: Geschichten wiederholen sich ab etwa der achten Station einer Linie (mit anderen Leuten und Farben); Schatten folgen nicht der Tageszeit.
-
-## Neuer Stil: alle Stationen gezeichnet (live seit 2026-12-23)
-Ansehen: http://localhost:5173/strasse-prototyp/neu/ (Linie, Halt und Tageszeit wählbar). Übersicht: `abnahme/index.html`,
-neu aufnehmen mit `node abnahme/aufnehmen.mjs` (die Bilder selbst liegen nicht im Repo).
-
-**Erledigt**
-- Alle 76 Stationen der fünf Linien, davon 21 Schulen, jede mit eigenem Bild, eigenen Nachbarhäusern und eigener Uferszene.
-- Provinz-Bibliothek mit 53 Bausteinen: Hütten, Holzhäuser, Kapellen, Dorfleben, Felder; regional verschieden (Mango auf Guimaras,
-  Zuckerrohr und Kanlaon auf Negros, Fischteiche und Muscheln in Capiz). Straße in der Provinz schmaler, mit Erdrand.
-- Alle 27 Uferübergänge fließend: Gras, Dünen, Sand, flaches Wasser. Vier verschiedene Hafenecken.
-- Tageszeit nach Geräteuhr, Leben in der Szene, „Bewegung reduzieren“, Ladebildschirm, Vorladen des nächsten Halts.
-- Kleine Verbesserungen in der App (siehe Ende von `VORSCHLAEGE.md`).
-- Geprüft: Typen, lint, Tests, Build, Browser-Abläufe. Fahrt im iPhone-Format mit vierfach gebremstem Prozessor: meist 60 Bilder/s, je Fahrt
-  einzelne Ruckler von 150–250 ms; Start gut 1 s; keine Fehler in der Konsole. Browser-Abläufe nie neben anderen Browser-Skripten laufen
-  lassen: Unter Last schlagen sie mit Zeitüberschreitungen fehl.
-
-**Offen**
-- Nicht auf einem echten iPhone geprüft. Eingebaut und veröffentlicht am 2026-12-23.
-- Die alte Szene (`src/strasse/Szene.tsx`, `wz-linie*.tsx`, `gebaeude.tsx` …) steckt nicht mehr in der App, nur noch in Testseiten und
-  Katalog. Sie bleibt als Rückweg, bis er den neuen Stil auf dem iPhone bestätigt hat; dann löschen.
-- Linie 6 (Soccsksargen) hat keine Wörter und deshalb keine Bilder.
-
-**Wo ich selbst nicht zufrieden bin**
-- Die Schatten fallen immer nach links, auch abends. Himmel und Licht ändern sich, die Schattenrichtung nicht.
-- Ladenfassaden stammen aus einem Baukasten: Zwischen zwei Halten sieht man gelegentlich ähnliche Häuser.
-- Der Jeepney verdeckt im Stand den unteren Teil des Wahrzeichens, Eingänge sind deshalb oft nur beim Fahren zu sehen.
-- Der Hintergrund (Berge, Palmen) ist auf allen Linien ähnlich; nur Negros hat mit dem Kanlaon ein eigenes Merkmal.
-
-**Aufbau** (`src/strasse/neu/`): `stationen.tsx` (Beschreibung einer Station), `ort1–5.tsx` (Stationen je Linie), `wahrzeichen.tsx` und
-`wz1–5.tsx` (Wahrzeichen), `schulen*.tsx`, `bauteile-wz.tsx` (Baukasten), `zeile.tsx` (Reihenhäuser), `stuecke.tsx` (Verzeichnis Provinz),
-`strandmotive.tsx`/`hafenmotive.tsx` (Uferszenen), `ufer.tsx` (Übergänge), `tageszeit.ts`, `vordergrund.tsx` (Dinge und Felder), `SzeneNeu.tsx` (Ebenen, Fahrt).
-Kontaktbogen: `?wz=linie2&zoom=2`, Einzelteile `?bogen=haus`.
 
 ## Fertig und live (2026-12-22)
 - **Neue Lektionen** mit drei Phasen, 8–10 Wörter, 1528 Sätze (482 aus den Lehrbüchern, 1046 selbst gebaut, „niedrig“).
@@ -126,8 +74,6 @@ Kontaktbogen: `?wz=linie2&zoom=2`, Einzelteile `?bogen=haus`.
 - Angefangene (nicht fertige) Halte: Die Wörter sind innerhalb des Halts neu sortiert, deshalb zeigt der Halt weniger
   fertige Lektionen als vorher. Gelernte Wörter bleiben gelernt und werden nicht neu vorgestellt; fertige Halte bleiben fertig.
 - `nutzung: "alltag"` bei den neuen Wörtern ist nur eine Annahme (Quelle ist von 1971), bis jemand sie geprüft hat.
-- Nicht auf echtem iPhone oder im Simulator geprüft (Xcode ist da, aber noch kein iPhone-Simulator: muss er im Bereich „iOS Simulator“ einrichten).
-- Leistung: Die Szene hat 6.000–9.000 SVG-Elemente. Vor mehr Animation vereinfachen.
 - Testversion als Claude-Link (https://claude.ai/artifact/BaRTRKgUru639GAvZ188UL) zeigt den alten Stil.
 
 ## Karte (`karte-prototyp/`): auf Eis seit 2026-12-18

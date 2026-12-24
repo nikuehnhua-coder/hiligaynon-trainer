@@ -50,6 +50,10 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   stumm; im Simulator nur deren lokale Adresse öffnen, nicht die veröffentlichte App. Ton prüfen heißt: nur prüfen, ob er ausgelöst
   wird (`window.tonAusgeloest`). In der echten App bleibt der Ton an.
 - Eigene Testbrowser nach dem Prüfen beenden, keine im Hintergrund laufen lassen.
+- **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
+  `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
+  `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
+  nach Liste). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo` und `npm run ablauf` immer ganz allein.
 - Lerntage: jeder Eintrag speichert seinen Tag selbst (`src/lerntag.ts`, Wechsel um 4 Uhr), damit Zeitzonen
   die Serie nicht zerstören. Nie wieder aus Zeitstempeln berechnen.
 - In `useLiveQuery` nie in die Datenbank schreiben. App-Updates laden nie während einer Lektion neu.
@@ -94,88 +98,77 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
-- **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene im neuen Stil in `src/strasse/neu/`, wird getrennt nachgeladen):
+- **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
   oben die Szene der gewählten Linie (nur rund um den gezeigten Halt gezeichnet, sonst zu zäh), darunter
   Linienauswahl, Infos zum Halt (Blättern ‹ ›, Schilder antippbar), Wiederholen-Karte, Statusleiste,
   Einstufungstest. „Lektion starten“ öffnet das bisherige Halt-Blatt mit den Abfrage-Schaltern.
   Nach einer geschafften Lektion fährt der Jeepney zum nächsten Halt. Der alte senkrechte Pfad (`Pfad.tsx`,
   `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
 
-## Prototypen (nicht live)
-- **Straßen-Ansicht** `strasse-prototyp/`: Testseite ohne Datenbank, Bilder aus `src/strasse/`. Aufruf:
-  http://localhost:5173/strasse-prototyp/?halt=Jaro. `testversion/` baut sie zum Teilen (Sync-Adresse darf
-  nicht hinein; nach dem Bauen prüfen).
-- **Neuer Stil** `strasse-prototyp/neu/` (live seit 2026-12-23): Testseite mit wählbarer Tageszeit, http://localhost:5173/strasse-prototyp/neu/
-  (`?linie=&halt=&still=&zeit=&nur=1`). Dieselbe Szene wie in der App, Aufbau in `STAND.md`. Name des Wahrzeichens in `wahrzeichen-namen.ts`. Neue Station: Eintrag in `ortN.tsx`,
-  Wahrzeichen in `wzN.tsx`. Jede Station braucht eigene Nachbarn und eine eigene Uferszene, nichts kopieren. Masten und Bäume stehen vor den
-  Häusern, nie in Lücken. Nach jeder Änderung `node tests/szene/luecken.mjs` und `verkehr.mjs` (Server 5173; anderer Port: `URL_SZENE`); Gegenstände vorn
-  brauchen `data-ding`. Geschichten vorn in `geschichten.tsx`, Fahrzeuge: http://localhost:5173/katalog/fahrzeuge/. Schrift am Wahrzeichen nicht tiefer als y ≈ -45, sonst verdeckt sie der Jeepney. Übersicht: `abnahme/`.
-- **Gebäude-Katalog** `katalog/`: http://localhost:5173/katalog/ (nur Dev-Modus). Jedes Gebäude groß und in Szenengröße, mit
-  Graustufen-Schalter. Neue Gebäude immer nach `STIL.md` bauen und hier zuerst prüfen; neue nie durch `weich` schicken.
-  Neue Gebäude liegen in `src/strasse/bauten/`, Bauteile (Schatten, Fenster, Pflanzen …) in `teile.tsx`.
+## Testseiten und Prototypen (nicht live)
+- **Szene** `strasse-prototyp/neu/`: http://localhost:5173/strasse-prototyp/neu/ zeigt dieselbe Szene wie die App.
+  `?linie=&halt=&still=&zeit=&nur=1`: `still` = Nummer der Station ab 0, 1.5 = Mitte der Strecke; `zeit` = Stunde.
+  `?wz=…&zoom=3` zeigt ein Wahrzeichen ohne Jeepney, `?bogen=…&zoom=2` Einzelteile.
+- **Katalog** http://localhost:5173/katalog/ (Gebäude, mit Graustufen-Schalter) und `/katalog/fahrzeuge/`. Nur im Dev-Modus.
+- **Übersicht aller Stationen** `abnahme/` (Bilder nur lokal, neu mit `node abnahme/aufnehmen.mjs`).
+- `strasse-prototyp/` (ohne `neu/`) ist die alte Szene; `testversion/` baut sie zum Teilen (die Sync-Adresse darf nicht hinein, danach prüfen).
 - **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von
   „matt“).
 
-## Straßen-Ansicht: Entscheidungen
+## Straßen-Szene: Aufbau (`src/strasse/neu/`)
+- **Station** = Eintrag in `ort1.tsx` … `ort5.tsx` (Felder in `stationen.tsx`: Wahrzeichen, Nachbarn, Platz, Weg, Motiv, Vordergrund).
+  Zone, Küste und Zufallswert pro Ort stehen in `src/strasse/orte.json`, der Name des Wahrzeichens in `wahrzeichen-namen.ts`.
+  Schulen: `schulen.tsx`, `schulen2.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`.
+- **Häuserzeile**: `zeile.tsx`, `laeden.tsx`, `provinz.tsx`, `land.tsx`, `dorfleben.tsx`, `stuecke.tsx` (Verzeichnis), dazu
+  `src/strasse/bauten/` mit den Bauteilen in `teile.tsx`.
+- **Vorn**: `vordergrund.tsx`, `feldszenen.tsx`, `geschichten.tsx`, `vorngruppen.tsx`, `rand.tsx` (Pflanzen am Bildrand); Ufer in `ufer.tsx`,
+  `kaiecke.tsx`, `strandmotive.tsx`, `hafenmotive.tsx`; Wellen in `wellen.tsx`, Fels in `fels.tsx`.
+- **Himmel und Licht**: `himmel.tsx`, `ferne.tsx` (Landschaft je Linie), `tageszeit.ts` (Geräteuhr), `nachtlicht.tsx`, `spaet.tsx`
+  (`NurTag`/`NurNacht`). **Bewegung**: `SzeneNeu.tsx` (Ebenen, Fahrt), `verkehr.tsx`, `jeepney.tsx`, `tricycle.tsx`.
+- **Markierungen für die Prüfskripte**: `data-fuss` (steht mit dem Nullpunkt auf), `data-frei` (davon ausgenommen), `data-ding` (Gegenstand, darf
+  gerade Kanten haben), `data-glatt` (glatte Fläche gewollt), `data-dunkel` (nachts kein Licht), `data-davor` (verdeckt das Licht dahinter).
+- Neues immer nach `STIL.md` bauen (Gebäude 1–13; Fels, Wasser, Felder, Übergänge, Nacht, Horizont 14–19), Gebäude zuerst im Katalog prüfen,
+  nie durch `weich` schicken. Danach `luecken.mjs`, `naehte.mjs` und `verkehr.mjs`.
+- **Alte Szene** (`Szene.tsx`, `gebaeude.tsx`, `vorne.tsx`, `boote.tsx`, `abnutzung.tsx`, `wahrzeichen.tsx`, `wz-*.tsx` direkt in `src/strasse/`): nicht mehr in
+  der App, nicht weiterbauen. Bleibt als Rückweg, bis er den neuen Stil auf dem iPhone bestätigt hat.
+
+## Straßen-Szene: Entscheidungen von Nikolas
 - Layout Variante A: Szene oben als Bühne, Lektionsinfo darunter. Gerader Übergang zum Infobereich, keine Welle.
 - Ebenen mit Parallax: Himmel → Berge → Hinterland → blasse zweite Häuserreihe → vordere Häuserzeile mit
   Wahrzeichen → Straße mit Jeepney, Haltestellen, Strommasten → unterer Rand → dunkle Pflanzen vorn.
-- Nachbarhalte an den Bildrändern angeschnitten; gesperrte grau. Startschild nur am Linienanfang.
+- Gesperrte Nachbarhalte grau. Startschild nur am Linienanfang.
 - **Jeepney bewusst so groß**: Hauptfigur, steht im Mittelpunkt. Alles andere untereinander stimmig (Haus <
   Kirche/Mall; Menschen, Tricycles, Bäume, Masten, Schilder passend). Das **Wahrzeichen ist klar das größte
-  und wichtigste Gebäude** der Szene.
-- **Küste nur an echten Küstenorten** (Strand, Meer, Bangka). Sonst unten Straßenrand: Rinne, Bürgersteig,
-  Bordstein, Gras, Zaun/Mäuerchen, Verkehrsschilder. Feld `ufer` in `orte.json`: `"kai"` (Hafen: City Proper,
-  Lapuz, Bacolod, Cadiz, San Carlos, General Santos), `"fluss"` (Mandurriao, Bago, Dao), sonst Strand.
-  Zone, Küste und fester Zufallswert pro Ort stehen in `src/strasse/orte.json` (nach echter Geografie;
-  unsichere Fälle haben ein Feld `unsicher`; er hat die Küsten-Entscheidungen bestätigt).
-- **Wasser und Boote nur unten im Vordergrund, nie hinter den Gebäuden.** Bei Meeres-Motiven steht der
-  Landteil in der Häuserzeile (`wz-linie*.tsx`), der Wasserteil vorn (`vorne.tsx`: Frachter, Fähre, Roca
-  Encantada, Sandbank, Mangrovensteg …; `tiefe` senkt dort die Kamera). Ausnahme: Wasserfall in Sigma, Brunnen.
-- **Boote** (`boote.tsx`): am Kai 1–2 Kutter; Bangka (schmaler Rumpf, Ausleger auf beiden Seiten, bunt) nur in
-  Vorort/Provinz, **nie in der Großstadt**.
-- **Straßenabnutzung dezent** (nah an der Asphaltfarbe, weiche Kanten) und durchgehend bis über die Ränder;
-  Risse an Gebäuden bleiben deutlich.
+  und wichtigste Gebäude** der Szene. Schrift am Wahrzeichen nicht tiefer als y ≈ -45, sonst verdeckt sie der Jeepney.
+- **Küste nur an echten Küstenorten.** Sonst unten Straßenrand mit Wiese, Feld, Park oder Teich. Feld `ufer` in `orte.json`: `"kai"`
+  (Hafen) oder `"fluss"`, sonst Strand. Er hat die Küsten-Entscheidungen bestätigt; unsichere Fälle haben ein Feld `unsicher`.
+- **Wasser und Boote nur unten im Vordergrund, nie hinter den Gebäuden.** Ausnahmen: Wasserfall in Sigma, Brunnen, der Fluss
+  unter den Brücken in Bago und Dao, Teiche in der Häuserzeile. Bangka **nie in der Großstadt**.
 - Zonen: **Stadt** dicht, mehrstöckig; **Vorort** 1–2 Stockwerke, Gärten, Lücken; **Provinz** viele Lücken,
   Nipa-/Bahay-Kubo-Hütten, Bambus, Reisfelder, Carabao, kleine Kapelle, vereinzelt Sari-Sari-Stores.
-- Bebauung aus einem Baukasten (`gebaeude.tsx`, `strassenzug.ts`): pro Halt aus Zone + Küste + Wahrzeichen +
-  festem Zufallswert. Jeder Halt sieht anders aus, aber jedes Mal gleich. **Benachbarte Gebäude wiederholen
-  sich nie.** Wünsche pro Ort (bestimmte Läden neben dem Wahrzeichen) in `szenen.ts`.
+- Jeder Halt sieht anders aus, aber jedes Mal gleich. **Benachbarte Gebäude wiederholen sich nie**; jede Station hat eigene Nachbarn und
+  eine eigene Uferszene, nichts kopieren. Ein Laden oder eine Feldszene höchstens einmal pro Linie. Masten und Bäume stehen vor den Häusern, nie in Lücken.
+- **Nichts Wichtiges verdecken**: Zebrastreifen, Haltestelle, Jeepney und Übergänge am Ufer bleiben frei. Hinter dem Wartehäuschen keine Schrift.
+- **Alles hat Grund und Ziel**: Jedes Ding steht auf etwas, Wege kommen irgendwo an, nichts endet abrupt.
 - Typische Details: Sari-Sari, Carinderia, Botika, Pfandhaus, Bahay na Bato, Tricycles mit Wartehäuschen,
   Basketballkorb, Wäsche, Fiesta-Wimpel, Hunde, Leute auf Bänken.
 - **Keine echten Marken oder Logos** (keine echte Mall, keine Fast-Food-Kette); erfundene, typisch klingende Namen.
 - Stil nach seinen Referenzbildern: flach, Kurzgesagt-artig, hohe Detaildichte und viele Objekte, weiche
-  Formen. Wahrzeichen dürfen frei gestaltet sein (ihm sagen, wenn kein echtes Vorbild).
-- **Farben (Runde 5): satt statt pastell**, Ausnahme von „matt“ wie bei der Karte. Feste Palette in
-  `farben.ts` (8 Familien je licht/grund/schatten, Schatten dunkler und gesättigter, nie grau); keine neuen
-  Einzelfarben, sondern Palette nutzen. Wände bewusst im Wechsel warm/kühl/ruhig (`faerben`), Rot nur als
-  Akzent. Er hat die gedeckt-satte Variante gewählt (näher an den App-Farben).
-- **Licht von oben rechts** (Sonne): rechte Seitenflächen und Flanken hell, links Schattenkante.
+  Formen. Detaildichte nicht wieder verringern. Wahrzeichen dürfen frei gestaltet sein (ihm sagen, wenn kein echtes Vorbild).
+- **Farben: satt statt pastell**, Ausnahme von „matt“ wie bei der Karte. Feste Palette in `src/strasse/farben.ts` (8 Familien je
+  licht/grund/schatten, Schatten dunkler und gesättigter, nie grau); keine neuen Einzelfarben. Wände im Wechsel warm/kühl/ruhig, Rot nur als Akzent.
+- **Licht von oben rechts** (Sonne): rechte Flächen hell, links Schattenkante; morgens und abends lange Schatten.
 - **Helligkeitsebenen**: Himmel/Berge hell und kühl, hintere Reihe dunstige Silhouette, vordere Zeile am
   sattesten, Straße ruhig, Vordergrund dunkler. Prüfen mit Graustufen-Screenshot.
-- **Aufgeräumt**: Detailhierarchie (`detailsVerteilen`: nah am Halt reich, zum Rand ruhig, nie alle Extras
-  an einer Fassade); Schrift unter ~6 Einheiten wird zum Symbol; wenige Masten, zwei Leitungen, eine
-  Wimpelkette pro Fiesta-Halt; Haltestellenschild nie vor Wahrzeichen oder Mall.
-- Jeepney `JEEP_GROESSE = 0.85`; Tuckern dezent und gleichmäßig (zeitbasiert, keine Sprünge).
-- **Abnutzung** (`abnutzung.tsx`) **an allen Halten** (er mag sie): Stärke pro Ort `patina` (0–1) in
-  `orte.json`, sonst `PATINA_STANDARD` (`szenen.ts`, 1). Etwa jedes vierte Gebäude und die Mall bleiben gepflegt. Wahrzeichen nur Patina (gepflegt, aber alt): Bereich `patina` oder eigenes Bild `alt`
-  im Register; nur Bauwerke bekommen Patina (`patina: true`), Natur/Boote/Märkte nicht, Menschen sind
-  ausgespart. Risse deutlich sichtbar (dunkle Fuge, feine helle Kante),
-  Laufspuren und Risse **nie über Fenster, Glas, Türen, Schilder** (Hindernisse bzw. Farbfilter-Maske).
-- **Vertiefter Stil** für Stein-, Ziegel- und Altbauten: Öffnungen als Nischen mit Schattenseite, Pilaster und
-  Gesimse mit Licht-/Schattenkante, Material angedeutet, aber ruhig (Teile in `wz-teile.tsx`).
-- **Fahrt** ca. 3–4 s, gemütlich und theatralisch (Wippen, Ruckler, Nachfedern); Auspuff sichtbar, Rauch aus
-  `abgas.tsx` (dicht beim Anfahren, wenig beim Rollen, im Stand nur selten ein Wölkchen).
-- Berge: gestaffelte Ketten mit echten Graten, hintere heller und blauer. Szene reicht über den Bildrand
-  (Gummiband), `RAND_OBEN_PX`/`RAND_SEITE_PX` in `Szene.tsx`.
-- Wahrzeichen: alle Orte der Linien 1–5 haben eins (2026-12-22). Register in `wahrzeichen.tsx`, Bilder in
-  `wz-linie1.tsx` … `wz-linie5.tsx`, gemeinsame Teile (Kirchenfassade, Turm, Container) in `wz-teile.tsx`.
-  Motive nach den alten Wahrzeichen im Lernpfad (`src/Landschaft.tsx`). Hohe Teile rechts von x ≈ -100, damit
-  das Haltestellenschild nichts verdeckt. Sipalay hat Abendhimmel (`ABENDHALTE` in `Szene.tsx`).
-  Neuer Ort: Eintrag in `orte.json`, Bild in einer `wz-linie*.tsx`, optional Wünsche in `szenen.ts`.
+- **Aufgeräumt**: nah am Halt reich, zum Rand ruhig, nie alle Extras an einer Fassade; Schrift unter ~6 Einheiten wird zum
+  Symbol; wenige Masten; eine Wimpelkette pro Fiesta-Halt.
+- **Gebrauchsspuren an Gebäuden** mag er deutlich (nie über Fenster, Türen, Schilder), an der **Straße dezent**; ein Teil der Gebäude bleibt gepflegt.
+- **Nachts** andere Szenen als am Tag, alles im selben Nachtlicht, jede Szene mit eigener Lichtquelle. Sipalay hat immer Abendhimmel.
+- **Fahrt** ca. 3–4 s, gemütlich und theatralisch (Wippen, Ruckler, Nachfedern), Tuckern dezent und gleichmäßig, sichtbarer Auspuffrauch.
+- Wird die Szene zu schwer: vorrendern und zwischenspeichern statt Details streichen.
 
 ## Design-Vorlieben (gelten für die ganze App)
 - Eigenes Design, kein Duolingo-Klon. Lektionen mit 8–10 neuen Wörtern und Sätzen (seit 2026-12-22; vorher ~14).

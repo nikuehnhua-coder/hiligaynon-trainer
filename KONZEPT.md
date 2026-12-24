@@ -1,6 +1,6 @@
 # Konzept: Lektionen mit Sätzen, Tab „Vokabeln“, mehr Wörter
 
-Stand 2026-12-22. **Umgesetzt** (OK von Nikolas am 2026-12-22). Abweichungen: 585 statt 300 neue Wörter, Linie Nord-Iloilo
+Stand 2026-12-22, nur noch zum Nachlesen; was heute gilt, steht in `CLAUDE.md`. **Umgesetzt** (OK von Nikolas am 2026-12-22). Abweichungen: 585 statt 300 neue Wörter, Linie Nord-Iloilo
 mit 13 statt 7 Halten, neue Wörter nicht in alte Halte einsortiert, damit bestehender Fortschritt nichts verliert.
 
 ## 1. Neue Lektionen

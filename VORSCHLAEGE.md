@@ -1,6 +1,6 @@
 # Vorschläge für die App
 
-Stand: 2026-12-23, nach einem Durchgang durch alle Tabs und Lektionen (iPhone und Desktop). Nach Wirkung sortiert.
+Stand: 2026-12-24. Entstanden am 2026-12-23 nach einem Durchgang durch alle Tabs und Lektionen (iPhone und Desktop). Nach Wirkung sortiert.
 Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nichts davon ist gebaut, außer dem Abschnitt „Schon umgesetzt“.
 
 ## 1. Zuerst: größter Gewinn beim Lernen
@@ -29,7 +29,7 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
 
 ## 3. Design, das noch nicht stimmig ist
 
-1. **Übrige Bilder nachziehen** (mittel). Neben der neuen Straße wirken Lektionsende (`Sonne`), Stempel und Icons ruhiger und schlichter.
+1. **Übrige Bilder nachziehen** (mittel). Neben der neuen Straße wirken Stempel und Icons schlichter. Die Sonne am Lektionsende ist seit 2026-12-24 neu.
 2. **Fehlerfarbe** (klein): „Nicht ganz“ ist ein leuchtendes Orangerot (#c2410c). Deine Vorgabe ist matt; das Weinrot #9b2f3a passt besser.
 3. **Profil ist auf dem iPhone sehr lang** (klein). Einstellungen, Abgleich und Sicherung stehen unter 55 Stempeln und 21 Grammatikzeilen.
    Vorschlag: nur die aktuelle Linie aufgeklappt, Einstellungen über ein Zahnrad oben rechts.
@@ -44,7 +44,7 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
 2. **Auf einem echten iPhone messen** (klein, braucht dich): Alle Messungen stammen vom Mac mit gebremstem Prozessor.
 3. **Erinnerung an die Sicherung** (klein): Wer sich nicht anmeldet, hat den Lernstand nur auf einem Gerät. Einmal im Monat sanft erinnern.
 
-## Schon umgesetzt (nur auf dem Zweig `neuer-stil`, nicht live)
+## Schon umgesetzt (live)
 
 - Die neue Straßen-Szene lädt getrennt von der Oberfläche: „Lektion starten“ ist schneller da als vorher.
 - Wörterbuch findet Wörter auch bei anderer Schreibweise: „tobig“ findet „tubig“, „kanon“ findet „kan-on“. Greift nur, wenn die normale

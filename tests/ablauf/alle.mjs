@@ -7,6 +7,7 @@ const s = await server(4180)
 const ablaeufe = [
   ['neu.mjs'],
   ['szene.mjs'],
+  ['intro.mjs'],
   ['modi.mjs', 'Multiple Choice'],
   ['modi.mjs', 'Tippen'],
   ['rest.mjs', 'grammatik'],

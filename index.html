@@ -12,9 +12,28 @@
     <link rel="icon" href="/icon.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>Hiligaynon-Trainer</title>
+    <!-- Erste Fläche beim Öffnen: Farbe des Intros (src/intro/), sonst Sand. Einmal je Öffnen, nicht nach einem Update, nicht im Prüfmodus. -->
+    <style>
+      html { background: #0b3f45; }
+      html.ohne-intro { background: #f7f2e8; }
+      .ohne-intro #intro { display: none; }
+      #intro { position: fixed; inset: 0; z-index: 1000; background: #0b3f45; }
+      #intro .intro-name { opacity: 0; }
+    </style>
+    <script>
+      ;(function () {
+        var weg = /[?&]review\b/.test(location.search)
+        try {
+          weg = weg || sessionStorage.getItem('intro') === '1'
+          sessionStorage.setItem('intro', '1')
+        } catch (e) {}
+        if (weg) document.documentElement.classList.add('ohne-intro')
+      })()
+    </script>
   </head>
   <body>
+    <div id="intro" aria-hidden="true"><p class="intro-name">Hiligaynon</p></div>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/start.ts"></script>
   </body>
 </html>

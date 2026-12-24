@@ -29,6 +29,7 @@ export interface Uferhalt {
   saat: number
   vorn?: Vorn[]
   feld?: Feldart
+  szene?: number
   motiv?: (x: number) => ReactNode
   /** Hier kreuzt ein Fluss die Straße: Das Wasser reicht zwischen diesen Stellen bis an die Straßenbrücke */
   furt?: [number, number]

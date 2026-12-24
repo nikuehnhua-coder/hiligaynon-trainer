@@ -247,7 +247,7 @@ export function Holzhaus({ b = 72, saat, f = P.petrol.licht, dach = BLECH, hoch 
         </>
       ) : (
         <>
-          <Fl d={re(l - 1, -u, w + 2, u)} f={INNEN} />
+          <g data-dunkel=""><Fl d={re(l - 1, -u, w + 2, u)} f={INNEN} /></g>
           <Fl d={reihe(5, (i) => re(l + (i * (w - 5)) / 4, -u, 5, u)).join('')} f={BETON.licht} />
           <Fl d={reihe(5, (i) => re(l + (i * (w - 5)) / 4, -u, 1.6, u)).join('')} f={BETON.schatten} />
         </>
@@ -261,7 +261,7 @@ export function Holzhaus({ b = 72, saat, f = P.petrol.licht, dach = BLECH, hoch 
       <Fl d={re(r - vr + 6, o + 6, 10, wand - 6)} f={HOLZ.schatten} />
       <Fl d={re(r - vr + 7.4, o + 7.6, 7.2, 8) + re(r - vr + 7.4, o + 17, 7.2, 9)} f={HOLZ.grund} />
       <Fl d={re(r - 11, o + 9, 7, 8)} f={INNEN_W} />
-      <Mensch x={r - 8} y={-u} g={0.86} hemd={[P.ocker.licht, P.rot.licht, P.blau.licht][saat % 3]} hose={P.holz.schatten} pose="sitzt" saat={saat} spiegel haar={saat % 2 ? 'lang' : 'kurz'} />
+      {saat % 4 !== 3 && <Mensch x={r - 8 - (saat % 4) * 3} y={-u} g={0.86} hemd={[P.ocker.licht, P.rot.licht, P.blau.licht, P.gruen.licht, N.weiss][(saat * 3) % 5]} hose={[P.holz.schatten, P.blau.schatten][saat % 2]} pose={(['sitzt', 'steht', 'winkt'] as const)[saat % 4]} saat={saat} spiegel haar={(['kurz', 'zopf', 'hut', 'lang', 'kappe'] as const)[(saat * 2) % 5]} />}
       <Baluster x={r - vr} y={-u - 10} b={vr} h={10} s={stufen(N.weiss)} schritt={3.4} />
       <Fl d={re(r - vr, o, 2.4, wand) + re(r - 2.4, o, 2.4, wand)} f={N.weiss} />
       <Fl d={re(r - vr, o, 0.9, wand) + re(r - 2.4, o, 0.9, wand)} f={P.creme.schatten} />
@@ -597,7 +597,7 @@ export function Sporthalle({ b = 150, saat, f = P.blau.grund }: { b?: number; sa
   const kurve = (d: number) => reihe(25, (i) => { const x = l + (w * i) / 24; return `${i ? 'L' : 'M'}${z(x)} ${z(bogen(x) + d)}` }).join('')
   const zurueck = (d: number) => reihe(25, (i) => { const x = l + w - (w * i) / 24; return `L${z(x)} ${z(bogen(x) + d)}` }).join('')
   const korb = (v: number) => (
-    <g transform={`translate(${v * (w / 2 - 13)} -4) scale(${-v} 1)`}>
+    <g transform={`translate(${v * (w / 2 - 13)} -4) scale(${-v * 1.25} 1.3)`}>
       <Fl d={re(-3, -30, 2, 30)} f={BLECH.licht} />
       <Li d="M-2 -28h7" f={BLECH.kante} b={1.2} />
       <Fl d="M4 -36l3 1v12l-3 -1z" f={N.weiss} />
@@ -629,7 +629,7 @@ export function Sporthalle({ b = 150, saat, f = P.blau.grund }: { b?: number; sa
       <Mensch x={-34} y={-2} hemd={P.rot.licht} hose={P.rot.schatten} pose="winkt" saat={saat} />
       <Mensch x={-19} y={-3.4} hemd={P.ocker.licht} hose={P.blau.schatten} pose="geht" saat={saat + 1} />
       <Mensch x={28} y={-2} hemd={P.ocker.licht} hose={P.blau.schatten} pose="geht" spiegel saat={saat + 2} />
-      <circle cx="-26" cy="-29" r="2.5" fill={P.terra.licht} />
+      <circle cx="-24" cy="-33" r="2.5" fill={P.terra.licht} />
       <path d="M-28.4 -29.6q2.4 1.4 4.8 0M-26 -31.4v5" fill="none" stroke={P.terra.schatten} strokeWidth="0.4" />
       {/* Dach mit Fachwerkbogen */}
       <Fl d={`${kurve(0)}${zurueck(9)}z`} f={INNEN} o={0.55} />

@@ -1,5 +1,6 @@
 // Landschaft der Provinz: Felder, Kanal, Haine, Teiche. Jedes Stück ist `b` breit, Fußlinie y = 0 (Straßenrand), Felder
 // ziehen sich bis etwa −40 nach hinten. Mitte bei x = 0, Licht von oben rechts (Regeln: STIL.md).
+import { NurTag } from './spaet'
 import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BETON, blatt, Fl, HOLZ, INNEN, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
@@ -140,7 +141,7 @@ export function Reisfeld({ b, art, saat = 1, leute, frei }: { b: number; art: 'j
         </g>
       ))}
       {leute && (
-        <>
+        <NurTag>
           {[-0.28, -0.08, 0.22].map((q, i) => (
             <g key={q} transform={`translate(${z(b * q)} ${i === 2 ? -17 : -5}) scale(${i === 2 ? 0.8 : 0.95})`}>
               {/* gebückt beim Pflanzen */}
@@ -151,7 +152,7 @@ export function Reisfeld({ b, art, saat = 1, leute, frei }: { b: number; art: 'j
               <path d="M3.6 -12.4l5.4 -3.4l1 1.2z" fill={BAMBUS.kante} />
             </g>
           ))}
-        </>
+        </NurTag>
       )}
       {!leute && saat % 2 === 0 && <g transform={`translate(${z(b * 0.18)} -4)`}><Reiher spiegel={saat % 4 === 0} g={0.9} /></g>}
       {!leute && saat % 3 === 0 && <g transform={`translate(${z(-b * 0.24)} -18)`}><Reiher g={0.68} /></g>}
@@ -170,6 +171,8 @@ export function Kanal({ b, saat = 1 }: { b: number; saat?: number }) {
       <Fl d={`M${z(-w * 0.62)} 0L${z(-w * 0.2)} -38h${z(w * 0.05)}L${z(-w * 0.46)} 0z`} f={BETON.tief} />
       <Fl d={`M${z(w * 0.55)} 0L${z(w * 0.12)} -38h${z(w * 0.02)}L${z(w * 0.62)} 0z`} f={BETON.kante} />
       <Fl d={reihe(6, (i) => re(-w * 0.2 + zufall(i + saat) * w * 0.24, -4 - i * 5, w * (0.24 - i * 0.03), 0.8)).join('')} f={TEICH.kante} />
+      {/* vorn läuft das Wasser in einen gemauerten Durchlass unter der Straße */}
+      <Fl d={`M${z(-w * 0.84)} 3v-6q0 -2.400 2.400 -2.400h${z(w * 1.68 - 4.8)}q2.400 0 2.400 2.400v6z`} f={BETON.grund} /><Fl d={`M${z(-w * 0.84)} -3q0 -2.400 2.400 -2.400h${z(w * 1.68 - 4.8)}q2.400 0 2.400 2.400v0.400h${z(-w * 1.68)}z`} f={BETON.kante} /><Fl d={`M${z(-w * 0.4)} 3q0 -6 ${z(w * 0.4)} -6t${z(w * 0.4)} 6z`} f={TEICH.tief} /><Fl d={`M${z(-w * 0.34)} 3q${z(w * 0.34)} -3 ${z(w * 0.68)} 0z`} f={TEICH.licht} />
       {/* Brücke */}
       <Fl d={`M${z(-w * 0.72)} -19q${z(w * 0.7)} -7 ${z(w * 1.36)} 0v3q${z(-w * 0.66)} -7 ${z(-w * 1.36)} 0z`} f={saat % 2 ? HOLZ.licht : BETON.licht} />
       <Fl d={`M${z(-w * 0.72)} -16q${z(w * 0.7)} -7 ${z(w * 1.36)} 0v2.6q${z(-w * 0.66)} -7 ${z(-w * 1.36)} 0z`} f={saat % 2 ? HOLZ.schatten : BETON.tief} />
@@ -282,8 +285,8 @@ export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; 
       </g>
       <Fl d={reihe(13, (i) => re(b * 0.12 + i * 2.1, -14 - (i % 2), 0.9, 9 + (i % 3))).join('')} f={BAMBUS.schatten} />
       <Li d={`M${z(b * 0.12)} -11.4h26`} f={BAMBUS.licht} b={0.8} />
-      <g transform={`translate(${z(b * 0.34)} -5)`}><Reiher spiegel /></g>
-      <g transform={`translate(${z(-b * 0.4)} -16)`}><Reiher g={0.7} /></g>
+      <g transform={`translate(${z(b * 0.34)} -5)`}><Reiher spiegel g={0.66} /></g>
+      <g transform={`translate(${z(-b * 0.4)} -16)`}><Reiher g={0.46} /></g>
       {huette && (
         <g transform={`translate(${z(-b * 0.02)} -25) scale(0.86)`}>
           <Li d="M-13 6v-15M13 6v-15M-4 6v-15M5 6v-15M-13 -2l9 -7M13 -2l-8 -7" f={BAMBUS.schatten} b={1.4} />
@@ -344,7 +347,7 @@ export function Gemuesegarten({ b, saat = 1 }: { b: number; saat?: number }) {
         <circle cx="0" cy="-17.4" r="3" fill={P.creme.schatten} />
         <path d="M-5.4 -18.6l5.6 -4.8l5.4 4.8z" fill={BAMBUS.licht} />
       </g>
-      <Mensch x={b * 0.08} y={-1} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" last="korb" saat={saat} />
+      <NurTag><Mensch x={b * 0.08} y={-1} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" last="korb" saat={saat} /></NurTag>
       <Bambuszaun x0={-b / 2} x1={-b / 2 + b * 0.36} h={10} saat={saat} />
     </g>
   )

@@ -76,7 +76,7 @@ export const kokosplatz = (s: number): ReactNode => (
   </g>
 )
 /** Kilometerstein am Wegrand, eingewachsen: Steine, Farn, Blumen */
-export const steinecke = (s: number): ReactNode => (
+export const steinecke = (s: number): ReactNode => (s % 3 === 1 ? stubben(s) : s % 3 === 2 ? kruege(s) : (
   <g>
     <g transform="translate(-15 -1)"><Busch b={26} h={13} saat={s} s={LAUB_KUEHL} bluete={[P.rot.licht, N.weiss, P.ocker.licht][s % 3]} /></g>
     <Fl d="M-7 0h15l-3 2h-14z" f="#2c3a3a" o={0.25} /><Fl d="M-6 0v-13q0 -5 6 -5t6 5v13z" f={P.ocker.licht} /><Fl d="M-6 0v-13q0 -5 6 -5q-3 1.400 -3 5v13z" f={P.ocker.grund} /><Fl d="M-6 -7h12v7h-12z" f={STEIN.kante} />
@@ -85,18 +85,47 @@ export const steinecke = (s: number): ReactNode => (
     <Fl d={reihe(5, (k) => reihe(6, (j) => { const t = (j + 1) / 7; const v = k - 2; const [x, y] = [26 + v * 7 * t, 1 - 13 * t + v * v * 1.5 * t * t]; return blattAuf(x, y, 210 + v * 9, 3.400 * (1 - t * 0.6), 0.8) + blattAuf(x, y, 330 + v * 9, 3.400 * (1 - t * 0.6), 0.8) }).join('')).join('')} f={LAUB.schatten} />
     <Fl d={graeser(-34, 36, 3.6, 8, s, 0.7)} f={GRAS.schatten} /><Fl d={graeser(-32, 34, 4, 6, s + 4, 0.5)} f={GRAS.licht} />
   </g>
+))
+/** Alter Baumstumpf mit Pilzen, Trieben und einem Huhn darauf */
+const stubben = (s: number): ReactNode => (
+  <g>
+    <Fl d="M-24 2q24 -5 48 0q-24 5 -48 0z" f="#2c3a3a" o={0.25} />
+    <Fl d="M-19 3q7 -3 8 -14q11 -4 22 0q1 11 8 13q-19 5 -38 1z" f={HOLZ.schatten} /><Fl d="M-2 -13q8 -1 13 2q1 11 8 13q-10 3 -20 2.500q2 -8 -1 -17.500z" f={HOLZ.grund} /><ellipse cx="0" cy="-11.500" rx="11" ry="3" fill={HOLZ.kante} /><ellipse cx="0.500" cy="-11.500" rx="6.500" ry="1.600" fill="none" stroke={HOLZ.schatten} strokeWidth="0.700" />
+    <Fl d="M-14 -3q0 -3 4 -3t4 3zM-17 1q0 -2.400 3 -2.400t3 2.400z" f={P.creme.licht} /><g transform="translate(1 -11) scale(0.900)"><Huhn f={s % 2 ? P.terra.grund : N.weiss} /></g>
+    <Fl d={reihe(6, (i) => blattAuf(15, 0, 215 + i * 22, 13 - (i % 2) * 3, 2)).join('')} f={LAUB.licht} /><Fl d={reihe(4, (i) => blattAuf(-20, 2, 225 + i * 28, 10, 1.800)).join('')} f={LAUB_KUEHL.grund} />
+    <Fl d={graeser(-32, 32, 4, 7, s, 0.8)} f={GRAS.schatten} /><Fl d={graeser(-30, 30, 4.600, 5, s + 4, 0.5)} f={GRAS.licht} />
+  </g>
 )
+/** Tonkrüge, einer liegt, einer ist bepflanzt */
+const kruege = (s: number): ReactNode => {
+  const krug = (x: number, y: number, g: number, r = 0) => <g key={x} transform={`translate(${x} ${y}) rotate(${r}) scale(${g})`}><Fl d="M-4.500 0q-7 -6 -4 -12q2 -3.500 4.500 -5v-3h8v3q2.500 1.500 4.500 5q3 6 -4 12z" f={P.terra.grund} /><Fl d="M-4.500 0q-7 -6 -4 -12q2 -3.500 4.500 -5q-2.500 8 1.500 17z" f={P.terra.schatten} /><Fl d="M-5 -21.500h10v2h-10z" f={P.terra.licht} /><Fl d="M-8.600 -11h17v1.500h-17z" f={P.creme.grund} o={0.7} /></g>
+  return (
+    <g>
+      <Fl d="M-32 2q32 -4 62 0q-30 4 -62 0z" f="#2c3a3a" o={0.25} />
+      <Fl d={reihe(7, (i) => blattAuf(-16, -17, 212 + i * 19, 14 - (i % 2) * 4, 2.200)).join('')} f={LAUB.grund} /><Fl d={reihe(5, (i) => blattAuf(-16, -17, 226 + i * 22, 10, 1.600)).join('')} f={LAUB.licht} />
+      {krug(-16, 2, 0.95)}{krug(2, 3, 0.7)}{krug(28, 1, 0.75, -78)}
+      <Fl d={graeser(-34, 36, 4, 7, s, 0.7)} f={GRAS.schatten} /><Fl d={graeser(-30, 34, 4.600, 5, s + 4, 0.5)} f={GRAS.licht} />
+    </g>
+  )
+}
 /** Zaun mit Leben: Tor zum Feld, Kletterpflanze oder trocknende Matten */
 export const zaunecke = (s: number): ReactNode => (
   <g>
     <Fl d={graeser(-60, 60, 1, 7, s, 0.6)} f={GRAS.schatten} />
-    <Bambuszaun x0={-58} x1={s % 3 === 0 ? -14 : 14} h={14} saat={s} kreuz={s % 2 === 0} />
-    {s % 3 === 0 ? (
+    <Bambuszaun x0={-58} x1={s % 4 === 0 ? -14 : 14} h={14} saat={s} kreuz={s % 2 === 0} />
+    {s % 4 === 0 ? (
       <>
         <Trittboden b={44} saat={s} y={3} /><Li d="M-14 1v-19M16 1v-19" f={HOLZ.schatten} b={2.200} /><Li d="M16 -15l-19 3v11l19 -2M-3 -7l19 -2M-3 -2l19 -12" f={BAMBUS.licht} b={1.400} />
         <Bambuszaun x0={16} x1={54} h={13} saat={s + 2} /><Mensch x={2} y={3} hemd={HEMD[s % 5]} hose={P.holz.schatten} haar="hut" last="korb" pose="geht" saat={s} />
       </>
-    ) : s % 3 === 1 ? (
+    ) : s % 4 === 3 ? (
+      <>
+        {/* Fischernetz trocknet, Körbe und Schwimmer */}
+        <Fl d="M-54 -15q12 5 24 0t24 1l3 11q-14 5 -27 2t-26 2z" f={P.petrol.licht} o={0.45} /><Li d={reihe(12, (i) => `M${-54 + i * 4.4} -14l5 11M${-50 + i * 4.4} -14l-5 11`).join('')} f={P.petrol.schatten} b={0.6} />
+        <Fl d={reihe(8, (i) => { const [x, y] = [-52 + i * 6.6, -14 + Math.abs(Math.sin(i * 0.9)) * 2]; return `M${z(x - 1.6)} ${z(y)}a1.600 1.600 0 1 0 3.200 0a1.600 1.600 0 1 0 -3.200 0z` }).join('')} f={P.ocker.licht} />
+        <Fl d="M22 2l-2.500 -9h14l-2.500 9zM38 3l-2 -7h12l-2 7z" f={BAMBUS.schatten} /><Fl d="M19 -8.500h15v1.900h-15zM35.500 -5h13v1.700h-13z" f={BAMBUS.kante} /><Li d="M21 -4h11M37 -0.500h9" f={BAMBUS.licht} b={0.8} />
+      </>
+    ) : s % 4 === 1 ? (
       <>
         {[-50, -30, -8].map((x, i) => <g key={x}><Fl d={`M${x} -13.500h16v11q-8 2 -16 0z`} f={[P.rot.licht, P.blau.licht, P.ocker.licht][(i + s) % 3]} /><Fl d={`M${x + 3} -13.500h2.400v12h-2.400zM${x + 9} -13.500h2.400v12.200h-2.400z`} f={N.weiss} /></g>)}
         <g transform="translate(30 3)"><Hund f={P.holz.licht} liegt /></g><g transform="translate(50 0)"><Busch b={24} h={13} saat={s} s={LAUB_WARM} /></g>

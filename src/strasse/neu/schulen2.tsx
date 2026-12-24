@@ -14,7 +14,7 @@ import { Mangrove } from './ufer'
 
 const C = stufen(ton(P.creme.licht, 0, 0.7))
 export const Kind = ({ x, y = 5, i = 0, pose = 'steht', spiegel, halb }: { halb?: boolean; x: number; y?: number; i?: number; pose?: 'steht' | 'geht' | 'winkt' | 'sitzt'; spiegel?: boolean }) => (
-  <Mensch x={x} y={y} g={0.74 + (i % 3) * 0.05} hemd={N.weiss} hose={i % 2 ? P.blau.schatten : P.rot.schatten} haar={(['kurz', 'zopf', 'lang', 'kappe'] as const)[i % 4]} pose={pose} last={pose === 'geht' && i % 2 === 0 ? 'tasche' : undefined} saat={i} spiegel={spiegel} halb={halb} />
+  <NurTag><Mensch x={x} y={y} g={0.74 + (i % 3) * 0.05} hemd={N.weiss} hose={i % 2 ? P.blau.schatten : P.rot.schatten} haar={(['kurz', 'zopf', 'lang', 'kappe'] as const)[i % 4]} pose={pose} last={pose === 'geht' && i % 2 === 0 ? 'tasche' : undefined} saat={i} spiegel={spiegel} halb={halb} /></NurTag>
 )
 
 /** Dreistöckige Oberschule mit bemaltem Mittelrisalit und Basketballkorb davor */
@@ -283,11 +283,11 @@ export function Glockenschule() {
       <Portal x={-2} b={18} h={37} s={k} auf={s.grund} d={k} />
       <g transform="translate(-24 -52)"><Blechdach b={170} h={34} first={52} s={k} saat={5} rost={0.12} wb={148} /></g>
       <Dreieck x={-2} y={-51} b={44} h={24} s={s} /><circle cx="-2" cy="-60" r="4" fill={GOLD.grund} />
-      <Band x={-58} y={-63} t="BELL TOWN SCHOOL" g={5.8} s={stufen(P.rot.schatten)} />
+      <Band x={-53} y={-63} t="BELL TOWN SCHOOL" g={5} s={stufen(P.rot.schatten)} />
       {/* Glockenstuhl */}
       <Fl d="M64 0h56l-5 -9H69z" f={Q.grund} /><Fl d="M69 -9h46v1.6h-46z" f={Q.kante} />
       <Fl d={re(71, -78, 5, 69) + re(108, -78, 5, 69)} f={HOLZ.grund} /><Fl d={re(74.6, -78, 1.4, 69) + re(111.6, -78, 1.4, 69)} f={HOLZ.kante} /><Fl d={re(66, -80, 52, 5)} f={HOLZ.licht} /><Li d="M76 -62l12 -13M108 -62l-12 -13" f={HOLZ.schatten} b={2} />
-      <g transform="translate(92 -86)"><Nipadach b={72} h={28} first={8} saat={6} frisch wb={44} /></g>
+      <g transform="translate(92 -78)"><Nipadach b={74} h={30} first={8} saat={6} frisch wb={44} /></g>
       <Glocke x={92} y={-70} g={2.1} /><Li d="M92 -36v16" f={BAMBUS.licht} b={1.4} />
       <Kind x={96} y={-8} i={1} pose="winkt" /><Kind x={-40} i={3} pose="geht" /><Kind x={-54} i={0} pose="geht" /><Kind x={-112} i={2} /><g transform="translate(56 3)"><Busch b={24} h={13} saat={4} bluete={P.rot.licht} /></g><g transform="translate(-124 2)"><Busch b={28} h={18} saat={8} bluete={P.ocker.licht} /></g>
     </g>

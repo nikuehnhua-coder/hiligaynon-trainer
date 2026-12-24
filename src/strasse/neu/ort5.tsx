@@ -2,7 +2,8 @@
 import { lampenboot, lkwFaehre } from './hafenmotive'
 import { fangtag, kajaks, netzkaefige, zwillingsinseln } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { AjuyTeiche, AnilaoKirche, BanateKirche, BarotacPferd, BarotacViejo, CarlesLeuchtturm, ConcepcionTurm, DingleHoehle, DumangasHafen, EstanciaHalle, PototanLichter, Regenbaum, SaraRathaus } from './wz5'
+import { AnilaoKirche, BanateKirche, BarotacViejo, CarlesLeuchtturm, ConcepcionTurm, DumangasHafen, EstanciaHalle, PototanLichter, Regenbaum, SaraRathaus } from './wz5'
+import { AjuyTeiche, BarotacPferd, DingleHoehle } from './wz5b'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
 export const ORTE_5: Record<string, Ortsbild> = {
@@ -15,7 +16,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [land('gemuese', 4), land('kuboE', 5)], rechts: [land('bambus', 6), land('stand', 7), land('holzA', 8)],
   },
   'Barotac Nuevo': {
-    wz: { links: -140, rechts: 146, bild: <BarotacPferd /> }, dx: 34, platz: 'garten', feld: 'blumen',
+    wz: { links: -140, rechts: 146, bild: <BarotacPferd /> }, dx: 34, platz: 'garten', feld: 'blumen', szene: 1,
     links: [haus(60, 'kleider', ['band'], 'schrift', 'blau', 'ocker', 113, { name: 'Goal Sports' }), { art: 'mauer', b: 44, saat: 4 }], rechts: [land('runde', 5), haus(56, 'garkueche', ['erker'], 'walm', 'creme', 'petrol', 114, { name: 'Team Canteen' })],
   },
   Dumangas: {
@@ -23,7 +24,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'petrol', 115, { name: 'Truck Parts' })], rechts: [haus(60, 'garkueche', [], 'blech', 'mint', 'rot', 116, { name: 'Driver Stop' }), land('halle', 6)],
   },
   Anilao: {
-    wz: { links: -146, rechts: 150, bild: <AnilaoKirche /> }, dx: 32, platz: 'garten', feld: 'reis', vorn: ['bank', 'rabatte', 'baum', 'spielplatz'],
+    wz: { links: -146, rechts: 150, bild: <AnilaoKirche /> }, dx: 32, platz: 'garten', feld: 'reis', szene: 2, vorn: ['bank', 'rabatte', 'baum', 'spielplatz'],
     links: [haus(58, 'baeckerei', ['wohnen'], 'volute', 'terra', 'gruen', 117, { name: 'Morning Bread', text: '1938' }), land('mango', 5)], rechts: [land('holzB', 6), land('hacienda', 7)],
   },
   Banate: {
@@ -31,11 +32,11 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [land('fischerB', 4), haus(58, 'zu', ['balkone'], 'walm', 'petrol', 'ocker', 118)], rechts: [land('fischgestell', 5), land('fischerC', 6)],
   },
   'Barotac Viejo': {
-    wz: { links: -136, rechts: 134, bild: <BarotacViejo /> }, dx: 24, platz: 'plaza', feld: 'reif',
+    wz: { links: -136, rechts: 134, bild: <BarotacViejo /> }, dx: 24, platz: 'plaza', feld: 'reif', szene: 2,
     links: [ARTDECO, land('bananen', 4)], rechts: [land('kapelleB', 5), haus(60, 'botika', ['loggia'], 'baluster', 'sand', 'rot', 119, { name: 'Old Town Botika' })],
   },
   Ajuy: {
-    wz: { links: -152, rechts: 154, bild: <AjuyTeiche /> }, dx: 38, platz: 'wiese', motiv: netzkaefige,
+    wz: { links: -152, rechts: 154, bild: <AjuyTeiche /> }, dx: 38, platz: 'gras', weg: [37, 57], motiv: netzkaefige,
     links: [land('teichHuette', 4), land('fischerA', 6)], rechts: [land('teich', 5), land('payag', 7)],
   },
   Concepcion: {
@@ -47,7 +48,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(60, 'handy', ['bogen'], 'schrift', 'rose', 'blau', 120, { name: 'Phone Hub' }), haus(54, 'wohnen', ['erker'], 'walm', 'gelb', 'holz', 121)], rechts: [BATO, land('hall', 5)],
   },
   'San Dionisio': {
-    wz: { links: -142, rechts: 146, bild: <Regenbaum /> }, dx: 36, platz: 'wiese', feld: 'reis',
+    wz: { links: -142, rechts: 146, bild: <Regenbaum /> }, dx: 36, platz: 'wiese', feld: 'reis', szene: 3,
     links: [land('kuboA', 5), land('ziegen', 6)], rechts: [land('pumpe', 7), land('kuboD', 8), land('haehne', 4)],
   },
   Estancia: {
@@ -55,7 +56,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'petrol', 'ocker', 122, { name: 'Ropes & Ice' })], rechts: [haus(62, 'garkueche', ['balkone'], 'terrasse', 'ocker', 'blau', 123, { name: 'Fresh Catch' }), land('fischgestell', 7)],
   },
   Carles: {
-    wz: { links: -140, rechts: 146, bild: <CarlesLeuchtturm /> }, dx: 34, platz: 'wiese', motiv: zwillingsinseln, horizont: 'insel',
+    wz: { links: -140, rechts: 146, bild: <CarlesLeuchtturm /> }, dx: 34, platz: 'gras', weg: [84, 105], motiv: zwillingsinseln, horizont: 'insel',
     links: [land('fischerC', 5), land('palmen', 6)], rechts: [land('bootsbock', 8), land('kuboC', 7)],
   },
 }

@@ -46,17 +46,21 @@ const Wegfuss = ({ k: [l, r], sand, unten }: { k: number[]; sand: boolean; unten
 }
 
 type Ding = (k: number, linie: number, prov: number) => ReactNode
+/** Kind treibt einen alten Reifen vor sich her */
+const reifen = (k: number) => <g><Mensch x={-9} g={0.72} hemd={[P.gruen.licht, P.ocker.licht][k % 2]} hose={P.blau.schatten} pose="geht" saat={k} haar="kappe" /><Li d="M-5 -9l9 2" f={BAMBUS.licht} b={1} /><circle cx="8" cy="-5.500" r="4.800" fill="none" stroke={N.dunkel} strokeWidth="2.200" /><Fl d="M-1 0.400h18l-4 1.200h-11z" f="#2c3a3a" o={0.2} /></g>
+/** Zwei Kinder lassen einen Drachen steigen */
+const drachen = (k: number) => <g><Mensch x={-7} g={0.72} hemd={P.blau.licht} hose={P.holz.schatten} pose="winkt" saat={k} haar="zopf" /><Mensch x={-20} g={0.6} hemd={P.rot.licht} hose={P.blau.schatten} saat={k + 1} /><Li d="M-3 -16Q8 -24 13 -46" f={N.weiss} b={0.5} /><Fl d="M13 -58l6 7l-6 8l-6 -8z" f={P.rot.licht} /><Fl d="M13 -58l6 7l-6 8z" f={P.ocker.licht} /><Li d="M13 -43q3 4 0 7t1 7" f={P.rot.grund} b={0.9} /></g>
 const fahrbar = new Set(['tri', 'motor', 'carabao', 'kokos'])
 const DINGE: Record<string, Ding> = {
   tri: (k, linie, prov) => <g transform={`scale(${FAHRZEUG_GROESSE})`}><Tricycle art={tricycleArt(linie, k + 3, prov)} saat={k + 3} fahrer={k % 3 === 0} gast={k % 3 === 0} links={k % 4 === 1} /></g>,
-  frau: (k) => <Mensch hemd={[P.ocker.licht, P.rot.licht, P.petrol.licht][k % 3]} hose={P.blau.schatten} pose="geht" haar="lang" last="tasche" saat={k} />,
+  frau: (k) => <Mensch hemd={[P.ocker.licht, P.rot.licht, P.petrol.licht, P.gruen.licht, P.blau.licht][k % 5]} hose={[P.blau.schatten, P.holz.schatten, P.petrol.schatten][k % 3]} pose={k % 4 === 3 ? 'winkt' : 'geht'} haar={(['lang', 'hut', 'zopf', 'kurz'] as const)[k % 4]} last={(['tasche', 'korb', 'tasche', undefined] as const)[k % 4]} saat={k} spiegel={k % 3 === 1} />,
   karren: (k) => <Karren f={[P.rot.grund, P.petrol.grund, P.blau.grund][k % 3]} />,
   hundmann: (k) => <g><Hund liegt={k % 2 === 0} f={[P.ocker.grund, P.creme.schatten, P.holz.grund][k % 3]} /><g transform="translate(24 0)"><Mensch hemd={[P.petrol.licht, P.blau.licht, P.terra.licht][k % 3]} hose={P.holz.schatten} haar="kappe" saat={k} spiegel={k % 2 === 0} /></g></g>,
   rad: (k) => <Fahrrad f={[P.rot.grund, P.blau.grund, P.gruen.grund][k % 3]} />,
   schirm: (k) => <Mensch hemd={[P.rot.licht, P.blau.licht][k % 2]} hose={P.petrol.schatten} haar="zopf" last="schirm" pose="geht" saat={k} spiegel={k % 2 === 1} />,
   bank: (k) => <g><Bank />{k % 2 === 0 && <Mensch x={4} y={2} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" saat={k} />}</g>,
   tonne: (k) => <Tonne f={[P.gruen.grund, P.blau.grund][k % 2]} />,
-  kinder: (k) => <g><Mensch x={-8} g={0.72} hemd={P.rot.licht} hose={P.blau.schatten} pose="winkt" saat={k} /><Mensch x={8} g={0.66} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="geht" saat={k + 1} spiegel /><circle cx="0" cy="-2.4" r="2.4" fill={N.weiss} /></g>,
+  kinder: (k) => k % 3 === 1 ? reifen(k) : k % 3 === 2 ? drachen(k) : <g><Mensch x={-8} g={0.72} hemd={P.rot.licht} hose={P.blau.schatten} pose="winkt" saat={k} /><Mensch x={8} g={0.66} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="geht" saat={k + 1} spiegel /><circle cx="0" cy="-2.4" r="2.4" fill={N.weiss} /></g>,
   motor: (k) => <g data-dunkel=""><g transform={`scale(${k % 2 ? FAHRZEUG_GROESSE : -FAHRZEUG_GROESSE} ${FAHRZEUG_GROESSE})`}><path d="M-22 0.600q20 -2.400 44 0l-6 2.600h-32z" fill="#2c3a3a" opacity="0.26" /><Krad f={[P.rot.grund, P.blau.grund, P.gruen.schatten][k % 3]} saat={k} fahrer={false} /></g></g>,
   huehner: (k) => <g><Huhn f={k % 2 ? N.weiss : P.terra.grund} /><g transform="translate(20 2)"><Huhn hahn f={P.ocker.grund} spiegel /></g></g>,
   ziege: (k) => <Ziege spiegel={k % 2 === 0} />,

@@ -37,6 +37,8 @@ export interface Ortsbild {
   vorn?: Vorn[]
   /** durchgehendes Feld im Vordergrund (Land, ohne Meer) */
   feld?: Feldart
+  /** eigene Leute-Szene im Feld (feldszenen.tsx), damit sich Felder nicht wiederholen */
+  szene?: number
   horizont?: Horizont
   /** Zeigt tagsüber den Sonnenuntergang */
   abend?: boolean
@@ -85,6 +87,7 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
       platz: b.platz ?? (zone === 'provinz' ? 'wiese' : ufer === 'kai' ? 'hafen' : 'garten'),
       tiefe: b.tiefe ?? (ufer === 'kai' ? 34 : ufer ? 20 : 0),
       motiv: b.motiv ?? auto,
+      szene: b.szene,
       feld: b.feld ?? (ufer === null && zone === 'provinz' ? FELDER[(saat + i) % 3] : undefined),
     }
   })

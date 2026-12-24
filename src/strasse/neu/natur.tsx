@@ -1,3 +1,4 @@
+import { NurTag } from './spaet'
 // Bäume, Palmen, Büsche und Menschen im neuen Stil (Regeln: STIL.md): Laub als gelappte Flächen in vier
 // Tonstufen, dunkel unten links, hell oben rechts. Alles ohne Konturen und ohne `weich`.
 import { mische, P, ton } from '../farben'
@@ -179,7 +180,7 @@ export function graeser(von: number, bis: number, y: number, h: number, saat: nu
 
 /* ---------------- Menschen und Hunde ---------------- */
 
-const HAUT = ['#a36a46', '#8f5c3c', '#b57c54']
+export const HAUT = ['#a36a46', '#8f5c3c', '#b57c54']
 const HAAR = '#2a2320'
 
 /** Mensch, etwa 23 hoch. `haar`: kurz, lang, zopf, kappe, hut. `last`: Korb auf dem Kopf, Tasche oder Schirm. */
@@ -245,19 +246,19 @@ export function Mensch({ x = 0, y = 0, hemd, hose, pose = 'steht', haar = 'kurz'
         </>
       )}
       {last === 'korb' && (
-        <>
+        <NurTag>
           <Fl d="M-4.6 -28.4h9.6l-1.2 3.6h-7.2z" f={P.ocker.grund} />
           <Fl d="M-4.6 -28.4h2.4l0.4 3.6h-1.6zM-4.6 -28.4h9.6v0.8h-9.6z" f={P.ocker.schatten} />
           <Fl d="M-3.6 -28.4q0.4 -2 2 -1.8q1.4 -1.4 2.6 0q2 -0.6 2.8 1.8z" f={P.gruen.licht} />
-        </>
+        </NurTag>
       )}
       {last === 'tasche' && <Fl d="M2.4 -10.8h3.8l0.5 5h-4.6zM3 -10.8q1.2 -2.4 2.4 0h-0.6q-0.6 -1.2 -1.2 0z" f={P.ocker.grund} />}
       {last === 'schirm' && (
-        <>
+        <NurTag>
           <Fl d="M3.4 -13v-17h0.6v17z" f={HOLZ.schatten} />
           <Fl d="M-5.4 -26.6q1.6 -5.6 9.2 -6q7.4 0.4 9 6q-2.2 -1.4 -4.4 0q-2.2 -1.4 -4.6 0q-2.4 -1.4 -4.8 0q-2.2 -1.4 -4.4 0z" f={P.rot.licht} />
           <Fl d="M-5.4 -26.6q1.6 -5.6 9.2 -6q-4 2 -4.8 6q-2.2 -1.4 -4.4 0z" f={P.rot.schatten} />
-        </>
+        </NurTag>
       )}
     </g>
   )

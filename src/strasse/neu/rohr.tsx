@@ -7,6 +7,7 @@ import { graeser, GRAS, LAUB, Mensch } from './natur'
 import { NurTag } from './spaet'
 import { ERDE } from './strasse'
 import { vorn } from './raster'
+import { Entenschar, Garbenschlitten } from './feldszenen'
 
 export const ROHR = stufen(mische(P.gruen.licht, P.ocker.licht, 0.3))
 const HALM = stufen(mische(P.ocker.licht, P.gruen.licht, 0.42))
@@ -119,7 +120,7 @@ const Schnitter = ({ x, y, hemd, saat, v = 1 }: { x: number; y: number; hemd: st
   <NurTag><g transform={`translate(${x} ${y}) scale(${v} 1)`}><Mensch hemd={hemd} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat} /><Li d="M5 -22l1.500 -3" f={HOLZ.dunkel} b={1.6} /><Fl d="M5.600 -24.600l5.600 -7.400l1.600 1.800l-5 6.800z" f={N.weiss} /><Fl d="M5.600 -24.600l5.600 -7.400l0.500 0.600l-5.200 7.400z" f={EISEN.licht} /></g></NurTag>
 )
 
-interface FeldProps { hx: number; saat: number; a: number; e: number; x0: number; x1: number; u: number; da: (x: number) => number }
+interface FeldProps { /** eigene Szene des Ortes: 1 Garbenschlitten, 2 Entenschar, sonst Vogelscheuche */ szene?: number; hx: number; saat: number; a: number; e: number; x0: number; x1: number; u: number; da: (x: number) => number }
 /** Rohrfeld im Vordergrund: hohe Reihen, in der Mitte eine frisch geerntete Lichtung mit Karren und Leuten, davor ein Graben */
 export function Rohrfeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
   const [l, r] = [hx - 96 - (saat % 3) * 14, hx + 118 - (saat % 2) * 20]
@@ -205,11 +206,12 @@ const Vogelscheuche = ({ x, y, f }: { x: number; y: number; f: string }) => {
   )
 }
 /** Reifer Reis im Vordergrund: Büschel mit Ähren in Reihen, dazwischen Dämme, Vogelscheuche und Leute bei der Ernte */
-export function Reiffeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
+export function Reiffeld({ hx, saat, a, e, x0, x1, u, da, szene }: FeldProps) {
   const boden = (d: number) => (x: number) => u - (u - 9 - d - Math.sin(x * 0.021 + saat) * 2) * Math.min(1, da(x) * 1.15)
   const flaeche = (d: number) => { const n = Math.ceil((x1 - x0) / 7); return `M${z(x0)} ${u}` + reihe(n + 1, (i) => { const x = x0 + ((x1 - x0) * i) / n; return `L${z(x)} ${z(boden(d)(x))}` }).join('') + `L${z(x1)} ${u}z` }
   // abgeerntetes Stück rechts vom Halt
-  const [l, r] = [hx + 10 - (saat % 2) * 130, hx + 128 - (saat % 2) * 130]
+  const w = szene ? 32 : 0
+  const [l, r] = [hx + 10 - w - (saat % 2) * 130, hx + 128 + w - (saat % 2) * 130]
   const damm = (n: number) => hx - 330 + n * 226 + (saat % 5) * 8
   const amDamm = (x: number, y: number) => [0, 1, 2, 3].some((n) => Math.abs(x - (damm(n) - (y - 10) * 0.5)) < 7)
   const leer = (x: number, y = 14) => x > l - (y - 14) * 0.12 && x < r + (y - 14) * 0.12
@@ -230,9 +232,9 @@ export function Reiffeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
           <Fl d={reihe(60, (i) => sichel(l - 4 + zufall(saat + i * 1.7) * (r - l + 8), 15 + zufall(i * 4.3 + saat) * (u - 16), 55 + zufall(i) * 75, 8, 0.6, 0.06)).join('')} f={REIS.licht} />
           {reihe(Math.ceil((u - 10) / 7), (k) => 15 + k * 6 + k * k * 0.24).filter((y) => y < u + 6).map((y, k) => { const [g, b] = [0.85 + (y - 14) / 70, r - l + (y - 14) * 0.24]; const s = 6.4 * g; const n = Math.floor(b / s); const x = (i: number) => l - (y - 14) * 0.12 + (i + 0.5 + (k % 2) * 0.5) * s; return <g key={k}><Fl d={reihe(n, (i) => fleck(x(i), y + 0.8, 5.4 * g, 1.3 * g, i, 6)).join('')} f={REIS.tief} o={0.6} /><Fl d={reihe(n, (i) => [-20, -7, 8, 21].map((w, q) => sichel(x(i) + (q - 1.5) * 0.9 * g, y + 1, w, (4 + zufall(i * 3 + q + k) * 2.4) * g, 0.8 * g, 0)).join('')).join('')} f={REIS.schatten} /><Fl d={reihe(n, (i) => [-13, 2, 15].map((w, q) => sichel(x(i) + (q - 0.7) * 1.1 * g, y + 1.2, w, (3.6 + zufall(i * 5 + q + k) * 2) * g, 0.7 * g, 0)).join('')).join('')} f={REIS.kante} /></g> })}
           <Fl d={reihe(9, (i) => { const x = l + zufall(saat * 3 + i * 5.1) * (r - l); return graeser(x - 4, x + 5, 20 + zufall(i * 2.9 + saat) * (u - 22), 5, i, 1) }).join('')} f={GRAS.licht} />
-          {[[0.3, 26], [0.52, 19], [0.86, 33]].map(([q, y], i) => <g key={i} transform={`translate(${z(l + (r - l) * q)} ${y})`}><Fl d="M-9 1q9 3 18 0l-6 1.600h-8z" f="#2c3a3a" o={0.25} /><Fl d="M-3 -5l-7 -9q9 -5 20 0l-7 9l5 6q-8 2 -16 0z" f={REIS.grund} /><Fl d="M-3 -5l-7 -9q4 -2.200 8 -2.800l1 11.800l-3 7l-1 -1z" f={REIS.schatten} /><Fl d="M1 -5l3 -12q3.600 0.600 6 2l-7 9z" f={REIS.kante} /><Fl d={re(-3.6, -6, 7.2, 2)} f={P.terra.grund} /></g>)}
-          <NurTag><Mensch x={l + 18} y={27} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" pose="geht" saat={saat} />
-          <Mensch x={l + (r - l) * 0.68} y={24} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat + 1} spiegel /></NurTag>
+          {(szene ? [] : [[0.3, 26], [0.52, 19], [0.86, 33]]).map(([q, y], i) => <g key={i} transform={`translate(${z(l + (r - l) * q)} ${y})`}><Fl d="M-9 1q9 3 18 0l-6 1.600h-8z" f="#2c3a3a" o={0.25} /><Fl d="M-3 -5l-7 -9q9 -5 20 0l-7 9l5 6q-8 2 -16 0z" f={REIS.grund} /><Fl d="M-3 -5l-7 -9q4 -2.200 8 -2.800l1 11.800l-3 7l-1 -1z" f={REIS.schatten} /><Fl d="M1 -5l3 -12q3.600 0.600 6 2l-7 9z" f={REIS.kante} /><Fl d={re(-3.6, -6, 7.2, 2)} f={P.terra.grund} /></g>)}
+          {szene ? <NurTag><g transform={`translate(${z((l + r) / 2)} 27)`}>{szene === 1 ? <Garbenschlitten saat={saat} /> : <Entenschar saat={saat} />}</g></NurTag> : <NurTag><Mensch x={l + 18} y={27} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" pose="geht" saat={saat} />
+          <Mensch x={l + (r - l) * 0.68} y={24} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat + 1} spiegel /></NurTag>}
         </g>
       )}
       {reihen.map(([y, s, k, h], i) => (
@@ -242,7 +244,7 @@ export function Reiffeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
           <Aehren p={pflanzen(x0 - 6, x1 + 6, s, saat + i * 3, (x) => boden(y - 6)(x), hoch(y, h))} s={REIF[k]} g={h} />
         </g>
       ))}
-      {nah(hx - 100) && <Vogelscheuche x={hx - 104 + (saat % 2) * 200} y={28} f={[P.blau.grund, P.rot.grund, P.petrol.grund][saat % 3]} />}
+      {!szene && nah(hx - 100) && <Vogelscheuche x={hx - 104 + (saat % 2) * 200} y={28} f={[P.blau.grund, P.rot.grund, P.petrol.grund][saat % 3]} />}
       <Fl d={reihe(4, (i) => { const [x, y] = [hx - 60 + i * 17 + (saat % 2) * 90, 3 - (i % 2) * 5]; return `M${x - 4} ${y}q2.600 -2 4 1.400q1.600 -3 4.400 -1.200q-3 0 -4.400 3q-1.400 -2.600 -4 -3.200z` }).join('')} f={HOLZ.tief} />
     </g>
   )

@@ -104,7 +104,7 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   let nachtstrand = linie
-  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, furt: o.furt, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
+  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, szene: o.szene, furt: o.furt, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
   return { linie, spaet, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 

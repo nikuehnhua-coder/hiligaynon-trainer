@@ -1,5 +1,6 @@
 // Die Schulen am Weg („Eskwelahan“): zwölf Grundentwürfe, je nach Ort in anderer Form, Farbe und Umgebung.
 // Schlüssel: Linie.laufende Nummer der Schule auf der Linie.
+import { NurTag } from './spaet'
 import type { ReactNode } from 'react'
 import { flussSchule } from './motive'
 import { mische, N, P, ton } from '../farben'
@@ -18,7 +19,7 @@ import { ARTDECO, BETON as BETONHAUS, haus, land } from './zeile'
 
 /** Schulkind: weißes Hemd, dunkle Hose oder Rock, Ranzen */
 const Kind = ({ x, y = 5, i = 0, pose = 'steht', spiegel, halb }: { halb?: boolean; x: number; y?: number; i?: number; pose?: 'steht' | 'geht' | 'winkt' | 'sitzt'; spiegel?: boolean }) => (
-  <Mensch x={x} y={y} g={0.74 + (i % 3) * 0.05} hemd={N.weiss} hose={i % 2 ? P.blau.schatten : P.rot.schatten} haar={(['kurz', 'zopf', 'lang', 'kappe'] as const)[i % 4]} pose={pose} last={pose === 'geht' && i % 2 === 0 ? 'tasche' : undefined} saat={i} spiegel={spiegel} halb={halb} />
+  <NurTag><Mensch x={x} y={y} g={0.74 + (i % 3) * 0.05} hemd={N.weiss} hose={i % 2 ? P.blau.schatten : P.rot.schatten} haar={(['kurz', 'zopf', 'lang', 'kappe'] as const)[i % 4]} pose={pose} last={pose === 'geht' && i % 2 === 0 ? 'tasche' : undefined} saat={i} spiegel={spiegel} halb={halb} /></NurTag>
 )
 const Lehrer = ({ x, y = 5, f = P.ocker.licht, i = 1 }: { x: number; y?: number; f?: string; i?: number }) => <Mensch x={x} y={y} hemd={f} hose={P.petrol.schatten} haar={i % 2 ? 'lang' : 'kurz'} saat={i} pose="winkt" />
 const Tafel = ({ x, y, b = 34, h = 17, t = 'A B C' }: { x: number; y: number; b?: number; h?: number; t?: string }) => (
@@ -312,7 +313,7 @@ const spiel: Ortsbild['vorn'] = ['spielplatz', 'bank', 'beet', 'raeder']
 
 export const SCHULEN: Record<string, Ortsbild> = {
   // Linie 1: Stadt
-  '1.1': bild(132, <Kolleg f={ton(P.creme.grund, -0.01, 0.9)} a={P.rot.grund} name="COLLEGE" saat={3} />, { feld: 'blumen', platz: 'plaza', links: [haus(58, 'baeckerei', ['wohnen'], 'volute', 'blau', 'rot', 44, { name: 'Snack House', text: '1940' })], rechts: [haus(64, 'eisenwaren', ['band', 'band'], 'terrasse', 'gelb', 'petrol', 45, { name: 'School Supplies' })] }),
+  '1.1': bild(132, <Kolleg f={ton(P.creme.grund, -0.01, 0.9)} a={P.rot.grund} name="COLLEGE" saat={3} />, { feld: 'blumen', szene: 2, platz: 'plaza', links: [haus(58, 'baeckerei', ['wohnen'], 'volute', 'blau', 'rot', 44, { name: 'Snack House', text: '1940' })], rechts: [haus(64, 'eisenwaren', ['band', 'band'], 'terrasse', 'gelb', 'petrol', 45, { name: 'School Supplies' })] }),
   '1.2': bild(100, <Betonschule f={mische(P.blau.licht, P.creme.grund, 0.3)} a={P.rot.grund} name="CENTRAL SCHOOL" saat={5} />, { feld: 'platz', platz: 'plaza', vorn: spiel, links: [{ art: 'mauer', b: 48, saat: 7 }], rechts: [haus(60, 'garkueche', ['balkone'], 'blech', 'mint', 'terra', 46, { name: 'Tapsi Corner' })] }),
   '1.3': bild(140, <Buecherei f={mische(P.petrol.licht, P.creme.grund, 0.45)} a={P.petrol.grund} name="CITY LIBRARY" saat={4} />, { feld: 'see', links: [ARTDECO], rechts: [{ art: 'garten', b: 44, saat: 6 }] }),
   '1.4': bild(134, <Kunstschule name="ART & MUSIC" saat={6} a={P.ocker.grund} />, { motiv: flussSchule, platz: 'plaza', links: [BETONHAUS], rechts: [haus(62, 'kleider', ['loggia'], 'walm', 'rose', 'petrol', 47, { name: 'Dance Wear' })] }),

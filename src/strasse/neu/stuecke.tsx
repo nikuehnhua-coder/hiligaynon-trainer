@@ -1,4 +1,5 @@
 // Verzeichnis aller ländlichen Stücke für die Häuserzeile: Name → Breite und Bild. Neue Stücke hier eintragen.
+import { NurTag } from './spaet'
 import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BLECH, Fl, HOLZ, Li, re, reihe, stufen, z } from '../bauten/teile'
@@ -35,7 +36,7 @@ export function Fischgestell({ b = 52, saat = 1 }: { b?: number; saat?: number }
           <Fl d={`M${-b / 2 + 3} -9h${b - 8}v1.1h${-b + 8}z`} f={BAMBUS.tief} />
         </g>
       ))}
-      <Mensch x={b / 2 - 5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" saat={saat} spiegel />
+      <NurTag><Mensch x={saat % 2 ? b / 2 - 5 : -b / 2 + 4} y={2} hemd={[P.rot.licht, P.blau.licht, P.ocker.licht, P.petrol.licht][saat % 4]} hose={P.petrol.schatten} haar={(['hut', 'zopf', 'kappe'] as const)[saat % 3]} last={saat % 2 ? 'korb' : undefined} pose={saat % 2 ? 'steht' : 'winkt'} saat={saat} spiegel={saat % 2 === 1} /></NurTag>
     </g>
   )
 }
@@ -51,7 +52,7 @@ export function Netzgestell({ b = 48, saat = 1 }: { b?: number; saat?: number })
       <path d={`M${-e} -25q${e / 2} 4 ${e} 0q${e / 2} 4 ${e} 0q0 13 -4 19q-${e * 0.5} -5 -${e * 0.9} 1q-${e * 0.5} -6 -${e} -1q-3 -8 -${e * 0.1 + 0} -19z`} fill={f.licht} opacity="0.72" />
       <Li d={reihe(5, (i) => `M${-e + 1} ${-21 + i * 3.6}q${e / 2} 4 ${e} 0t${e - 2} 0`).join('') + reihe(9, (i) => `M${z(-e + 2 + (i * (2 * e - 4)) / 8)} -24l${i % 2 ? 1.6 : -1.6} 17`).join('')} f={f.schatten} b={0.4} />
       <Fl d={reihe(7, (i) => re(-e + 1 + (i * (2 * e - 4)) / 6, -25.4 + (i % 2) * 1.6, 2.4, 2.4)).join('')} f={P.ocker.licht} />
-      <Mensch x={e * 0.5} y={2} hemd={P.ocker.licht} hose={P.blau.schatten} pose="sitzt" spiegel saat={saat} haar="kappe" />
+      <NurTag><Mensch x={e * 0.5} y={2} hemd={P.ocker.licht} hose={P.blau.schatten} pose="sitzt" spiegel saat={saat} haar="kappe" /></NurTag>
     </g>
   )
 }

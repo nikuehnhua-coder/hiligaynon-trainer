@@ -21,14 +21,14 @@ export const ORTE_4: Record<string, Ortsbild> = {
   },
   Pilar: {
     wz: { links: -140, rechts: 136, bild: <PilarBucht /> }, dx: 32, motiv: hebenetz, platz: 'sand',
-    links: [land('netze', 3), land('fischerA', 4)], rechts: [land('fischgestell', 5), land('teichHuette', 7)],
+    links: [land('netze', 3), land('fischerA', 4)], rechts: [land('fischgestell', 5), land('bootsbock', 7)],
   },
   Mambusao: {
-    wz: { links: -136, rechts: 146, bild: <MambusaoBambus /> }, dx: 32, platz: 'erde', feld: 'teich',
+    wz: { links: -136, rechts: 146, bild: <MambusaoBambus /> }, dx: 32, platz: 'erde', feld: 'teich', szene: 1,
     links: [land('kuboC', 4), land('bambus', 6)], rechts: [land('bambus', 9), land('sari', 5), land('kuboF', 7)],
   },
   Sigma: {
-    wz: { links: -132, rechts: 144, bild: <SigmaWasserfall />, bewegt: <SigmaStroemung /> }, dx: 30, platz: 'gras', feld: 'kanal',
+    wz: { links: -132, rechts: 144, bild: <SigmaWasserfall />, bewegt: <SigmaStroemung /> }, dx: 30, platz: 'gras', weg: [-68, -47], feld: 'kanal',
     links: [land('bananen', 4), land('payag', 5)], rechts: [land('kuboE', 6), land('gemuese', 7)],
   },
   Dao: {
@@ -36,11 +36,11 @@ export const ORTE_4: Record<string, Ortsbild> = {
     links: [land('hall', 5), land('mango', 4)], rechts: [land('holzB', 6), land('weide', 8)],
   },
   Dumarao: {
-    wz: { links: -154, rechts: 156, bild: <DumaraoHuegel /> }, dx: 38, platz: 'gras', weg: [122, 142], feld: 'reif',
+    wz: { links: -154, rechts: 156, bild: <DumaraoHuegel /> }, dx: 38, platz: 'gras', weg: [122, 142], feld: 'reif', szene: 1,
     links: [land('ziegen', 4), land('holzC', 5)], rechts: [land('kuboA', 6), land('runde', 7)],
   },
   Tapaz: {
-    wz: { links: -160, rechts: 152, bild: <TapazHaus /> }, dx: 40, platz: 'erde', feld: 'reis', horizont: 'terrassen',
-    links: [land('kuboD', 5), land('haehne', 6)], rechts: [land('reisReif', 7), land('kuboB', 8)],
+    wz: { links: -160, rechts: 152, bild: <TapazHaus /> }, dx: 40, platz: 'erde', feld: 'reis', szene: 1, horizont: 'terrassen',
+    links: [land('kuboD', 5), land('haehne', 6)], rechts: [land('plane', 7), land('kuboB', 8)],
   },
 }

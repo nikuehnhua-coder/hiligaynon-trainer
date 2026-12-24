@@ -1,4 +1,5 @@
 // Dorfleben: Tiere, Zäune, Wäsche, Stände, Geräte, Bambus. Fußpunkt y = 0, Licht von oben rechts (Regeln: STIL.md).
+import { NurTag } from './spaet'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BETON, blatt, BLECH, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, Text, Topf, z, zufall } from '../bauten/teile'
 import { Baum, graeser, GRAS, LAUB, LAUB_WARM, Mensch } from './natur'
@@ -34,7 +35,7 @@ export function Carabao({ grast, reiter, spiegel }: { grast?: boolean; reiter?: 
         <path d="M0 -3.4Q-4 -11 -14 -9.4Q-6 -11.4 -0.6 -7.4Q1.4 -5.4 1.6 -3.4z" fill={ton(P.holz.schatten, 0, 0.6)} />
       </g>
       {!grast && <Li d="M30 -14q2 8 -3 14" f={BAMBUS.schatten} b={0.6} />}
-      {reiter && <Mensch x={-3} y={-14} hemd={P.rot.licht} hose={P.blau.schatten} pose="sitzt" haar="hut" saat={1} g={0.86} />}
+      {reiter && <g data-frei=""><Mensch x={-3} y={-14} hemd={P.rot.licht} hose={P.blau.schatten} pose="sitzt" haar="hut" saat={1} g={0.86} /></g>}
     </g>
   )
 }
@@ -240,7 +241,7 @@ export function Wasserpumpe({ saat = 1 }: { saat?: number }) {
       <Fl d="M2.6 -6.6h2l-0.2 5.4h-0.9zM2.4 -7.4h7v1h-7z" f={P.blau.schatten} />
       <Fl d="M13 -9q0 -1.6 1.6 -1.6h4q1.6 0 1.6 1.6v9h-7.2z" f={P.ocker.licht} />
       <Fl d="M13 -9q0 -1.6 1.6 -1.6h0.8v10.6h-2.4zM15.6 -12h2.4v1.4h-2.4z" f={P.ocker.schatten} />
-      <Mensch x={-14} y={0} hemd={P.rot.licht} hose={P.blau.schatten} g={0.78} haar="zopf" saat={saat} pose="winkt" />
+      <NurTag><Mensch x={-14} y={0} hemd={[P.rot.licht, P.ocker.licht, P.blau.licht][saat % 3]} hose={P.blau.schatten} g={0.78} haar={saat % 2 ? 'zopf' : 'kurz'} saat={saat} pose="winkt" /></NurTag>
     </g>
   )
 }
@@ -324,10 +325,10 @@ export function Reisplane({ b = 76, saat = 1 }: { b?: number; saat?: number }) {
       <Li d={reihe(4, (i) => `M${z(-b / 2 + 9 - i * 0.7)} ${z(-3.6 + i * 1.3)}q${z(b * 0.2)} ${i % 2 ? 0.7 : -0.7} ${z(b * 0.4)} 0t${z(b * 0.4)} 0`).join('')} f={REIS.schatten} b={0.5} />
       <Fl d={reihe(6, (i) => `M${z(-b / 2 + 12 + i * (b - 24) / 6)} ${z(-3.6 + (i % 3) * 1.6)}h${z(b * 0.09)}v0.6h${z(-b * 0.09)}z`).join('')} f={REIS.kante} />
       <Fl d={`M${z(b * 0.24)} -4q3 -5 6 0z`} f={REIS.licht} />
-      <g transform={`translate(${z(-b * 0.16)} -1)`}>
+      <NurTag><g transform={`translate(${z(-b * 0.16)} -1)`}>
         <Mensch hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" saat={saat} pose="geht" />
         <Li d="M4 -13L15 2M11.6 2.6l6 -2" f={HOLZ.licht} b={1} rund />
-      </g>
+      </g></NurTag>
       <Fl d={`M${z(b / 2 - 14)} -1q-1 -7 2 -7.6h4q3 1 2 7.6z`} f={P.creme.schatten} />
       <Fl d={`M${z(b / 2 - 14)} -1q-1 -7 2 -7.6q-0.4 4 0.6 7.6z`} f={ton(P.creme.schatten, -0.12)} />
     </g>

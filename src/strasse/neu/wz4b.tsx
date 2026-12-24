@@ -94,7 +94,7 @@ export function RoxasKrabbe() {
       <Boden l={-112} r={114} />
       <g transform="translate(-122 0)"><Palme h={108} neig={-12} saat={2} /></g><g transform="translate(126 0)"><Palme h={120} neig={12} saat={5} /></g>
       {/* offene Halle mit Wellendach */}
-      <Fl d={re(-94, -66, 190, 66)} f={INNEN_W} /><Fl d={re(-94, -66, 190, 20)} f={INNEN} o={0.6} />
+      <g data-dunkel=""><Fl d={re(-94, -66, 190, 66)} f={INNEN_W} /><Fl d={re(-94, -66, 190, 20)} f={INNEN} o={0.6} /></g>
       {reihe(5, (i) => <g key={i}><Fl d={re(-86 + i * 37, -46, 28, 20)} f={mische(P.petrol.schatten, N.dunkel, 0.3)} /><Fl d={reihe(4, (q) => `M${-83 + i * 37 + q * 6.6} ${-38 + (q % 2) * 5}q3 -2.6 5 0l1.6 -1.2v2.4l-1.6 -1q-2 2 -5 -0.2z`).join('')} f={[P.ocker.licht, P.rot.licht, N.weiss][i % 3]} /></g>)}
       {reihe(6, (i) => <g key={i}><Li d={`M${-78 + i * 31} -66v12`} f={EISEN.licht} b={0.8} /><circle cx={-78 + i * 31} cy="-52" r="2.8" fill={LAMPE} /></g>)}
       <Fl d={reihe(6, (i) => re(-97 + i * 38, -68, 6, 68)).join('')} f={W.licht} /><Fl d={reihe(6, (i) => re(-97 + i * 38, -68, 2, 68)).join('')} f={W.schatten} />
@@ -150,7 +150,7 @@ export function DaoBruecke() {
       <path d={bohle(3)} fill="none" stroke={HOLZ.tief} strokeWidth="3.600" /><path d={bohle(0)} fill="none" stroke={HOLZ.licht} strokeWidth="4" strokeDasharray="5 1.300" /><path d={bohle(-14)} fill="none" stroke={BAMBUS.licht} strokeWidth="1.300" /><path d={bohle(-8)} fill="none" stroke={BAMBUS.schatten} strokeWidth="0.800" />
       <Mensch x={-38} y={y(-38) - 1} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={3} /><Mensch x={10} y={y(10) - 1} hemd={P.rot.licht} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={5} /><Mensch x={34} y={y(34) - 1} g={0.8} hemd={P.petrol.licht} hose={P.blau.schatten} pose="geht" saat={7} /><Mensch x={-126} y={-14} g={0.95} hemd={P.blau.licht} hose={P.holz.schatten} haar="kappe" pose="geht" saat={9} />
       {/* Einbaum im Fluss, Reiher im Flachen, Bananen am Hang */}
-      <NurTag><g transform="translate(10 2) scale(0.720)"><Mensch x={12} y={-3} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" saat={8} /><Li d="M20 -30l13 38" f={HOLZ.licht} b={1.500} /><Fl d="M-40 -9q8 4 40 4t40 -4q-6 11 -14 11h-50q-10 0 -16 -11z" f={P.holz.grund} /><Fl d="M-40 -9q8 4 40 4t40 -4l-1.500 2.600q-8 4 -38.500 4t-38.500 -4z" f={P.holz.licht} /><Wasserlinie von={-26} bis={26} f={P.holz.grund} tiefe={6} /></g></NurTag>
+      <NurTag><g transform="translate(10 2) scale(0.720)"><Mensch x={12} y={-3} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={8} /><Li d="M15.500 -33l11 41" f={HOLZ.licht} b={1.500} /><Fl d="M-40 -9q8 4 40 4t40 -4q-6 11 -14 11h-50q-10 0 -16 -11z" f={P.holz.grund} /><Fl d="M-40 -9q8 4 40 4t40 -4l-1.500 2.600q-8 4 -38.500 4t-38.500 -4z" f={P.holz.licht} /><Wasserlinie von={-26} bis={26} f={P.holz.grund} tiefe={6} /></g></NurTag>
       <g transform="translate(-52 20)"><Reiher /></g><g transform="translate(-152 2)"><Banane h={42} saat={5} /></g><g transform="translate(118 6)"><Busch b={28} h={14} saat={3} bluete={P.ocker.licht} /></g>
       <Brueckengelaender l={-96} r={126} />
     </g>
@@ -168,6 +168,7 @@ export function DumaraoHuegel() {
       <g transform="translate(24 -92)"><Palme h={80} neig={-8} saat={4} /></g><g transform="translate(108 -84)"><Baum h={60} b={52} saat={8} frei /></g>
       {/* höchster Hügel mit ebener Kuppe */}
       {huegel('M-60 6C-34 -34 -10 -72 14 -90Q24 -97 38 -97L88 -96Q102 -95 114 -82C134 -58 156 -26 172 6z', 'M-60 6C-34 -34 -10 -72 14 -90Q24 -97 38 -97Q16 -70 6 -44Q-6 -18 -4 6z', 'M88 -96Q102 -95 114 -82C134 -58 156 -26 172 6H138C130 -34 112 -70 88 -96z', LAUB, <Fl d={halme([[2, -62], [-14, -40], [22, -72], [34, -44], [118, -56], [130, -36], [112, -28], [18, -26]], 3)} f={LAUB.kante} />)}
+      <Li d="M-22 -44Q0 -54 26 -52M-34 -26Q-4 -38 34 -34M-44 -8Q-6 -20 40 -16M14 -76Q26 -80 42 -79M104 -66Q118 -64 128 -56M108 -46Q126 -44 144 -34M106 -26Q124 -26 134 -20" f={LAUB.schatten} b={1.800} rund /><Li d="M-20 -45.600Q0 -55.600 24 -53.600M-32 -27.600Q-4 -39.600 32 -35.600M-42 -9.600Q-6 -21.600 38 -17.600M110 -47.600Q126 -45.600 142 -36" f={LAUB.kante} b={0.8} rund />{([[-6, -30, 26, 13, 3], [30, -58, 22, 11, 6], [128, -40, 24, 12, 9], [22, -10, 28, 14, 12]] as const).map(([x, y, b, h, k]) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={b} h={h} saat={k} s={k % 2 ? LAUB_KUEHL : LAUB} /></g>)}<Felsblock x={6} y={-60} b={15} h={8} saat={5} moos={0.6} /><Felsblock x={112} y={-32} b={18} h={9} saat={8} moos={0.6} />
       <Trampelpfad saat={5} p={[[80, -96, 6], [92, -82, 7], [60, -64, 8], [92, -44, 10], [80, -20, 12], [90, 6, 16], [98, 39, 21]]} />
       <g transform="translate(60 -96) scale(1.080)"><Kubo b={58} pfahl={11} wand={21} dach={30} first={10} veranda="rechts" blumen={P.rot.licht} saat={5} /></g>
       <Fl d={graeser(22, 98, -94, 5, 5, 1)} f={LAUB.kante} />
@@ -178,7 +179,7 @@ export function DumaraoHuegel() {
       <g transform="translate(-92 -60)"><Baum h={88} b={98} saat={3} frei /></g>
       {huegel('M-172 8Q-164 -34 -140 -52Q-126 -62 -108 -62L-54 -61Q-38 -60 -26 -46Q-6 -22 12 8z', 'M-172 8Q-164 -34 -140 -52Q-126 -62 -108 -62Q-130 -34 -132 8z', 'M-54 -61Q-38 -60 -26 -46Q-6 -22 12 8H-14Q-30 -36 -54 -61z', LAUB, <Fl d={halme([[-120, -38], [-88, -44], [-60, -40], [-36, -34]], 21)} f={LAUB.kante} />)}
       <Fl d={graeser(-116, -48, -59, 5, 9, 1)} f={LAUB.kante} />
-      <Mensch x={-76} y={-60} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={2} /><Rind x={-54} y={-60} g={0.86} f={P.terra.licht} frisst />
+      <NurTag><Mensch x={-76} y={-60} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={2} /></NurTag><Rind x={-54} y={-60} g={0.86} f={P.terra.licht} frisst />
       {/* untere Weide mit Zaun */}
       {huegel('M-166 10Q-160 -16 -142 -23Q-130 -27 -112 -27L-44 -25Q-22 -23 -8 -8Q0 0 4 10z', 'M-166 10Q-160 -16 -142 -23Q-130 -27 -112 -27Q-134 -12 -138 10z', 'M-44 -25Q-22 -23 -8 -8Q0 0 4 10H-18Q-28 -12 -44 -25z', GRAS)}
       <Rind x={-90} y={-25} g={0.92} f={P.creme.schatten} v={-1} /><Rind x={-48} y={-23} g={0.8} f={P.holz.licht} />
@@ -187,7 +188,7 @@ export function DumaraoHuegel() {
       <Rind x={-8} y={9} g={1.04} f={P.creme.grund} v={-1} frisst />
       <Fl d={graeser(-172, -96, 9, 7, 3, 1) + graeser(-60, 12, 11, 7, 6, 0.8) + graeser(20, 70, 8, 7, 8, 0.8) + graeser(128, 194, 11, 8, 9, 1)} f={GRAS.schatten} />
       {/* Leute auf dem Weg, Busch am Fuß */}
-      <Mensch x={80} y={-18} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="geht" saat={6} /><Mensch x={68} y={-60} g={0.86} hemd={P.blau.licht} hose={P.holz.schatten} last="korb" pose="geht" saat={7} /><g transform="translate(154 9)"><Busch b={34} h={17} saat={4} bluete={P.ocker.licht} /></g>
+      <NurTag><Mensch x={80} y={-18} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="geht" saat={6} /><Mensch x={68} y={-60} g={0.86} hemd={P.blau.licht} hose={P.holz.schatten} last="korb" pose="geht" saat={7} /></NurTag><g transform="translate(154 9)"><Busch b={34} h={17} saat={4} bluete={P.ocker.licht} /></g>
     </g>
   )
 }

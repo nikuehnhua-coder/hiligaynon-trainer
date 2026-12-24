@@ -10,7 +10,7 @@ const form = 'var(--ts-form)'
 const akzent = 'var(--ts-akzent)'
 const grund = 'var(--ts-grund)'
 
-/** A „Straße“: flächige Formen aus der Szene. Jeepney von der Seite, zwei Karten, Buch mit Lesezeichen, Person mit Strohhut. */
+/** A „Straße“: flächige Formen aus der Szene. Jeepney von der Seite, zwei Karten, Buch mit A und Lesezeichen, Person mit Strohhut. */
 const strasse: SymbolSatz = {
   lernen: (
     <>
@@ -37,8 +37,9 @@ const strasse: SymbolSatz = {
     <>
       <path d="M6.8 2.8h11.4c.9 0 1.6.7 1.6 1.6v15.2c0 .9-.7 1.6-1.6 1.6H6.8a2.8 2.8 0 0 1-2.8-2.8V5.6a2.8 2.8 0 0 1 2.8-2.8Z" fill={form} />
       <path d="M7 16.8h11.2v2.2H7a1.1 1.1 0 0 1 0-2.2Z" fill={grund} />
+      <path d="M6.7 13.4 9.4 6.2l2.7 7.2M7.7 11.1h3.4" fill="none" stroke={grund} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       <g className="ts-beweg">
-        <path d="M12.4 2.8h4v8.6l-2-1.7-2 1.7Z" fill={akzent} />
+        <path d="M14.2 2.8h3.6v7.8L16 9.1l-1.8 1.5Z" fill={akzent} />
       </g>
     </>
   ),

@@ -3,9 +3,22 @@
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
 ## Reihenfolge der offenen Aufträge (vom 2026-12-25, jeden vollständig abschließen und veröffentlichen, dann den nächsten)
-1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **läuft** → 3. `AUFTRAG-STAU.md` Stau in die App (OK liegt vor) → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
+1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **fertig** → 3. `AUFTRAG-STAU.md` Stau in die App (OK liegt vor): **als Nächstes, noch kein Code dafür geschrieben** → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
 
-## Zuletzt gemacht (Auftrag „Lernen und Wiederholen verbessern“, 2026-12-25)
+## Plan für den Einbau des Staus (durchdacht, noch nicht gebaut)
+- `StauSzene` lädt neben `SzeneNeu`; fehlt sie oder stürzt sie ab, zeichnet eine eigene Fehlergrenze die normale `SzeneNeu`. Bei ausgeschaltetem Stau bleibt nur die neue Ordnung im Verkehr.
+- Ereignisse (nur lesen): `lektionslog` ganz, `lernlog` erst ab dem letzten geschafften Halt. `halt` = erste Lektion eines Halts, nach der alle seine Wörter Karten haben (`erstelltAm`), oder
+  die erste Grammatik (`g:`). Wiederholungen zählen nur an Tagen ohne Lektion. Fehler in der Abfrage abfangen, sonst stürzt die Startseite ab.
+- Nach einer Lektion: zuerst den Stau von kurz vor der Lektion zeigen, dann `lektion()` bzw. bei einer Fahrt `stopp()` (ersetzt die 900 ms Wartezeit), mit Zeitgrenze.
+- Kamerafahrt: Intro wartet über eine Sperre in `intro/buehne.ts`, bis `vorbereiten()` fertig ist; „heute schon gezeigt“ in `localStorage`. Die Szene darf dabei nicht neu gezeichnet werden (`memo`).
+- Karte und Stile aus `strasse-prototyp/stau/` (`Seite.tsx`, `seite.css`) nach `src/strasse/stau/` holen, `WER` und `GROB` auch auf Englisch.
+
+## Davor (Auftrag „Bedienung“, 2026-12-25)
+- Übersichtskarte am Desktop, vier Symbole in der unteren Leiste, natives Federn am Handy. Entscheidungen: `FRAGEN.md` 20. Ein Prüfer ohne Vorwissen hat alle vier Symbole richtig gedeutet;
+  danach bekam das Wörterbuch ein A und der Hut mehr Kontrast.
+- **Nicht geprüft:** wie sich das Scrollen auf dem echten iPhone anfühlt.
+
+## Davor (Auftrag „Lernen und Wiederholen verbessern“, 2026-12-25)
 - Hinweise bei Fehlern, Set „Verwechsle ich oft“, Sätze für sichere Wörter, „5 Minuten“, Pausentag, Wochenrückblick, Zahnrad im Profil, Quellen hinter Knopf, neue Symbole und
   Stempel. Aufbau: `AUFBAU.md`, eigene Entscheidungen: `FRAGEN.md` 19.
 - Geprüft: Update von der alten Live-Fassung auf derselben Adresse (Karten, Protokolle, XP, Stempel unverändert; die Serie kann durch den Pausentag länger werden), Woche, Zeitzonen

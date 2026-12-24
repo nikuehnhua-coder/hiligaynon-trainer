@@ -72,7 +72,13 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Nach einer geschafften Lektion fährt der Jeepney zum nächsten Halt. Der alte senkrechte Pfad (`Pfad.tsx`,
   `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
 
+- **Untere Leiste** (`TabKnopf.tsx`, `TabSymbole.tsx`): drei Symbolsätze, eingebaut ist `GEWAEHLT`. Farben über `--ts-form/--ts-akzent/--ts-grund/--ts-fuell`, Bewegung `.ts-beweg`.
+- **Dehnen am Rand (iOS)**: `overscroll-behavior: none contain` (senkrecht federn, aber kein Neuladen durch Ziehen). iOS zeigt dabei den Hintergrund von html und body, deshalb haben beide
+  `--rand`; die Farbe setzt `randfarbe` in `geraet.ts`, auf der Startseite meldet die Szene ihre Oberkante über `himmelsrand`. Unten deckt `body::after` (feste Sandfläche) ab.
+  `body::before` ist schon der Schatten hinter der Uhr: nicht überschreiben.
+
 ## Testseiten und Prototypen (nicht live)
+- **Symbole der unteren Leiste** http://localhost:5173/logo/symbole.html: alle drei Sätze in echter Größe, Handy und Desktop.
 - **Szene** `strasse-prototyp/neu/`: http://localhost:5173/strasse-prototyp/neu/ zeigt dieselbe Szene wie die App.
   `?linie=&halt=&still=&zeit=&nur=1`: `still` = Nummer der Station ab 0, 1.5 = Mitte der Strecke; `zeit` = Stunde.
   `?wz=…&zoom=3` zeigt ein Wahrzeichen ohne Jeepney, `?bogen=…&zoom=2` Einzelteile.

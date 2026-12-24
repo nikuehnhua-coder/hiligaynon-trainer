@@ -4302,7 +4302,7 @@ textarea.eingabe {
 /* Symbol und Zahl: Die Zahl sitzt an der Ecke und lässt das Symbol frei */
 .tab {
   --ts-form: #66716f;
-  --ts-akzent: #a7aea6;
+  --ts-akzent: #97a098;
   --ts-grund: var(--papier);
   --ts-fuell: transparent;
 }

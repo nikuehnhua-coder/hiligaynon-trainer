@@ -105,6 +105,14 @@ Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 19, am wichtigsten sind 15 (Stau) und
     - **Wochenrückblick:** Die laufende Woche wird mit der Vorwoche nur bis zum gleichen Wochentag verglichen. Lernzeit zählt höchstens eine Minute je Antwort, ältere Wochen sind geschätzt („ca.“).
     - **Stempel** sind jetzt kleine Briefmarken mit Landschaft; jede Linie hat ihre Farben. Deine gesammelten Stempel sind alle noch da.
 
+## Bedienung (25.12.)
+
+20. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Übersichtskarte am Desktop:** „Wiederholen“ ist der große Knopf, daneben klein „5 Min.“. Der Einstufungstest ist ein Textlink darunter („Schon bekannt? Einstufungstest“).
+    - **Symbole unten:** Eingebaut ist Satz A „Straße“: Jeepney, zwei Karten, Buch mit Lesezeichen, Person mit Strohhut. Die beiden anderen Sätze (Kontur, Reise) stehen auf der Prüfseite
+      http://localhost:5173/logo/symbole.html. Sag mir einfach, wenn du einen anderen willst.
+    - **Dehnen am Rand:** Oben kommt der Himmel in der aktuellen Tagesfarbe zum Vorschein, unten Sand. Neu laden durch Herunterziehen gibt es weiterhin nicht.
+
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 
 Intro und Korrekturen kommen mit dem normalen Update. Nur das Icon wechselt erst, wenn du die App neu anlegst. **Dabei löscht das iPhone den Lernstand

@@ -1,7 +1,7 @@
 // Ganz hinten: Wolken und Berge. Jede Linie hat ihre eigene Landschaft, damit man schon am Horizont sieht, wo man ist:
 // 1 Iloilo City flache Küstenebene, 2 Panay schroffe Ketten, 3 Negros breite Vulkanrücken, 4 Capiz runde Kuppen, 5 Nord-Iloilo Kegelberge.
 import { mische, P, ton } from '../farben'
-import { Fl, re, reihe, z, zufall } from '../bauten/teile'
+import { Fl, re, z, zufall } from '../bauten/teile'
 import { rausch } from './kontur'
 import { raster, zug } from './raster'
 
@@ -9,66 +9,6 @@ export const HORIZONT = -156
 export const DUNST = '#cfeae6'
 export const dunst = (f: string, t: number) => mische(f, DUNST, t)
 export const kettenfarbe = (f: string, d: number): [string, string, string, string] => [dunst(ton(f, 0.05), d), dunst(f, d), dunst(ton(f, -0.06), d), dunst(ton(f, 0.03), d + 0.08)]
-
-/* ---------------- Wolken ---------------- */
-
-type Wolkenart = 'haufen' | 'turm' | 'lang' | 'schaefchen' | 'schleier' | 'fetzen'
-/** Ballen [x, y, r] in Anteilen der Breite; y = 0 ist die flache Unterseite */
-function ballen(art: Wolkenart, saat: number): number[][] {
-  const q = (i: number) => zufall(saat * 1.31 + i * 3.7)
-  if (art === 'turm') return [[-0.44, -0.03, 0.12], [-0.28, -0.08, 0.17], [-0.08, -0.14, 0.23], [0.16, -0.12, 0.23], [0.36, -0.05, 0.16], [-0.02, -0.31, 0.2], [0.14, -0.33, 0.17], [0.05 + q(1) * 0.08, -0.46 - q(2) * 0.05, 0.14], [-0.2, -0.24, 0.13]].map(([x, y, r], i) => [x + (q(i) - 0.5) * 0.08, y, r * (0.86 + q(i + 9) * 0.28)])
-  if (art === 'lang') return reihe(14, (i) => { const t = i / 13; const m = 0.35 + q(3) * 0.3; return [t - 0.5 + (q(i) - 0.5) * 0.05, -0.01 - q(i + 4) * 0.035, (0.052 + 0.085 * Math.exp(-(((t - m) / 0.24) ** 2)) + 0.03 * q(i + 9)) * (t < 0.06 || t > 0.94 ? 0.8 : 1)] })
-  if (art === 'fetzen') return [[-0.14, 0, 0.13], [0.06, -0.05, 0.19], [0.24, 0.01, 0.11]].map(([x, y, r], i) => [x, y, r * (0.8 + q(i) * 0.4)])
-  const n = 4 + Math.floor(q(1) * 3)
-  const gipfel = 0.3 + q(2) * 0.4
-  return reihe(n, (i) => { const t = (i + 0.5) / n; const hoch = Math.exp(-(((t - gipfel) / 0.26) ** 2)); return [(t - 0.5) * 0.86 + (q(i + 5) - 0.5) * 0.05, -0.02 - hoch * 0.1, (0.1 + hoch * 0.13) * (0.86 + q(i + 11) * 0.28)] })
-}
-/** langgezogener Streif, an beiden Enden spitz auslaufend und leicht geschwungen */
-const streif = (x: number, y: number, b: number, h: number, bogen = 0) => `M${z(x)} ${z(y)}C${z(x + b * 0.28)} ${z(y - h + bogen * 0.7)} ${z(x + b * 0.66)} ${z(y - h * 0.8 + bogen)} ${z(x + b)} ${z(y + bogen)}C${z(x + b * 0.7)} ${z(y + h * 0.35 + bogen)} ${z(x + b * 0.3)} ${z(y + h * 0.5 + bogen * 0.6)} ${z(x)} ${z(y)}z`
-
-function Wolke({ x, y, b, saat, art }: { x: number; y: number; b: number; saat: number; art: Wolkenart }) {
-  const q = (i: number) => zufall(saat * 2.17 + i * 5.3)
-  if (art === 'schleier')
-    return <g opacity="0.7"><Fl d={reihe(4, (i) => streif(x - b * 0.9 + i * b * 0.24 + q(i) * 20, y + i * 7 - q(i + 3) * 5, b * (0.9 + q(i + 6) * 0.7), 2.6 + q(i + 9) * 2, -7 - i * 2)).join('')} f="var(--wolke-2)" /><Fl d={reihe(3, (i) => streif(x - b * 0.6 + i * b * 0.3, y - 1 + i * 7, b * (0.5 + q(i + 2) * 0.4), 1.8, -6 - i * 2)).join('')} f="var(--wolke-3)" /></g>
-  if (art === 'schaefchen')
-    return <g>{reihe(9, (i) => { const [r, c] = [Math.floor(i / 3), i % 3]; return <Wolke key={i} x={x + (c - 1) * b * 0.34 + r * b * 0.13 + (q(i) - 0.5) * 9} y={y + r * 13 + (q(i + 4) - 0.5) * 6} b={b * (0.24 + q(i + 7) * 0.13)} saat={saat * 11 + i} art="fetzen" /> })}</g>
-  const k = ballen(art, saat).map(([a, c, r]) => [x + a * b, y + c * b, r * b])
-  const kreis = (dx: number, dy: number, f: number) => k.map(([a, c, r]) => `M${z(a + dx * r - r * f)} ${z(c + dy * r)}a${z(r * f)} ${z(r * f)} 0 1 0 ${z(2 * r * f)} 0a${z(r * f)} ${z(r * f)} 0 1 0 ${z(-2 * r * f)} 0z`).join('')
-  const id = `wo-${saat}`
-  const boden = b * (art === 'lang' ? 0.016 : 0.045)
-  const [l, r] = [Math.min(...k.map((o) => o[0])), Math.max(...k.map((o) => o[0]))]
-  return (
-    <g>
-      <clipPath id={id}><path d={re(x - b * 1.2, y - b * 1.2, b * 2.4, b * 1.2 + boden)} /></clipPath>
-      <g clipPath={`url(#${id})`}>
-        <Fl d={kreis(0, 0, 1) + re(l, y - b * (art === 'lang' ? 0.02 : 0.05), r - l, b * 0.12)} f="var(--wolke-1)" />
-        <Fl d={kreis(0.12, -0.1, 0.9)} f="var(--wolke-2)" />
-        <Fl d={kreis(0.24, -0.2, 0.74)} f="var(--wolke-3)" />
-      </g>
-      {/* ausgefranste Unterseite statt Lineal: ein paar flache, spitz endende Schleier */}
-      {b > 44 && <Fl d={streif(l - b * 0.12, y + boden, (r - l) * 0.62, b * 0.028) + streif(l + (r - l) * 0.44, y + boden + b * 0.02, (r - l) * 0.7, b * 0.03)} f="var(--wolke-1)" />}
-    </g>
-  )
-}
-const WOLKEN: Wolkenart[][] = [
-  ['haufen', 'lang', 'fetzen', 'haufen', 'schleier'],
-  ['turm', 'haufen', 'fetzen', 'haufen', 'schleier', 'turm'],
-  ['lang', 'schleier', 'haufen', 'fetzen', 'lang'],
-  ['schaefchen', 'haufen', 'fetzen', 'lang', 'haufen'],
-  ['lang', 'turm', 'fetzen', 'schaefchen', 'haufen'],
-]
-/** Wolken; der Himmel selbst (Farben, Sonne, Mond) liegt darunter und folgt der Uhrzeit */
-export function Wolken({ von, bis, linie }: { von: number; bis: number; linie: number }) {
-  const arten = WOLKEN[(linie - 1) % 5]
-  const wolken = reihe(5, (r) => raster(von, bis, 236 + r * 58, r * 13 + linie * 7, r ? 0.86 : 1, 260).map(({ x, i }) => {
-    const art = r === 4 && linie !== 4 ? 'schleier' : arten[Math.floor(zufall(i * 4.1 + r * 7.7 + linie) * arten.length)]
-    const g = 0.85 + zufall(i * 3 + r + linie * 2) * 0.95
-    return { x, y: HORIZONT - 104 - r * 84 - zufall(i + r * 5 + linie) * 56, b: (art === 'lang' ? 128 : art === 'schaefchen' ? 118 : art === 'fetzen' ? 58 : art === 'schleier' ? 104 : 88) * g, s: i * 9 + r * 31 + linie * 400, art }
-  })).flat()
-  // feine Dunststreifen knapp über den Bergen, spitz auslaufend
-  const tief = raster(von, bis, 230, 1 + linie, 0.8, 240).map(({ x, i }) => { const y = HORIZONT - 64 - zufall(i * 3) * 44; const w = 90 + zufall(i * 5) * 110; return streif(x, y, w, 3.4, 1) + streif(x + w * 0.3, y + 6, w * 0.8, 2.6, -1) }).join('')
-  return <g><Fl d={tief} f="var(--wolke-2)" o={0.6} />{wolken.map((w) => <Wolke key={`${w.s}/${w.y}`} x={w.x} y={w.y} b={w.b} saat={w.s} art={w.art} />)}</g>
-}
 
 /* ---------------- Berge ---------------- */
 

@@ -6,6 +6,7 @@ import { Fenster, Markise } from './fassade'
 import { Busch, graeser, LAUB, Mensch, Palme } from './natur'
 import { Fahrrad, Karren, Laterne } from './strasse'
 import { Bogen, GOLD, Kreuz, Pfeiler, Q, ROT } from './wahrzeichen'
+import { Fahne } from './provinz'
 
 /* ================= Molo: neugotische Kirche mit zwei roten Spitztürmen ================= */
 
@@ -132,7 +133,7 @@ export function LaPazMarket() {
       <Pfeiler x={-45} y={-58} b={8} h={58} s={c} auf={s.grund} /><Pfeiler x={37} y={-58} b={8} h={58} s={c} auf={s.grund} />
       <Portal x={0} b={50} h={50} s={c} auf={s.grund} d={a} />
       <Haube x={0} y={-133} b={8} art="kuppel" d={ROT} q={c} h={8} />
-      <Li d="M0 -146v-15" f={EISEN.grund} b={1} /><path className="weht-fahne" d="M0.4 -161q7 2 14 0v8q-7 2 -14 0z" fill={P.rot.grund} />
+      <Li d="M0 -146v-15" f={EISEN.grund} b={1} /><Fahne x={0.4} y={-161} g={0.85} />
       <Fahnen l={[[-120, -H + 24, 5, 10], [58, -H + 24, 4, 9], [-36, -76, 4, 12]]} auf={s.grund} o={0.3} />
       {/* Garküche davor: Tische, dampfender Kessel, Karren */}
       <g transform="translate(-104 4)"><Fl d={re(-14, -11, 28, 2)} f={HOLZ.licht} /><Fl d={re(-11, -9, 2, 9) + re(9, -9, 2, 9)} f={HOLZ.schatten} /><Mensch x={-17} y={1} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" saat={3} /><Mensch x={18} y={1} hemd={P.rot.licht} hose={P.blau.schatten} pose="sitzt" haar="zopf" saat={4} spiegel /><Fl d="M-8 -11q0 -3 -1 -4h7q-1 1 -1 4zM3 -11q0 -3 -1 -4h7q-1 1 -1 4z" f={P.rot.grund} /></g>
@@ -245,7 +246,7 @@ export function CalleReal() {
       <Baluster x={-50} y={-154} b={110} h={9} s={c} schritt={4.2} />
       <Dreieck x={5} y={-145} b={66} h={30} s={f2} /><Uhr x={5} y={-157} r={7} s={c} wann={[3, 40]} />
       {[-50, 60].map((x) => <g key={x}><Fl d={re(x - 5, -158, 10, 13)} f={c.grund} /><Fl d={re(x - 5, -158, 2.6, 13)} f={c.schatten} /><Fl d={re(x - 6, -159.6, 12, 2)} f={c.kante} /><path d={`M${x - 3} -159.6q-2 -6 3 -9q5 3 3 9z`} fill={ROT.grund} /></g>)}
-      <Li d="M5 -178v-20" f={EISEN.grund} b={1.1} /><path className="weht-fahne" d="M5.4 -198q9 2 18 0v11q-9 2 -18 0z" fill={P.blau.grund} /><path className="weht-fahne" d="M5.4 -192.6q9 2 18 0v5.6q-9 2 -18 0z" fill={P.rot.grund} />
+      <Li d="M5 -178v-20" f={EISEN.grund} b={1.1} /><Fahne x={5.4} y={-198} g={1.1} />
       <Band x={5} y={-60} t="CALLE REAL" g={7} s={stufen(P.rot.schatten)} auf={f2.grund} />
       <Fahnen l={[[-130, -112, 5, 14], [-68, -76, 4, 12], [70, -100, 5, 16], [138, -60, 4, 10], [-46, -136, 4, 16], [50, -86, 4, 12]]} auf={f3.schatten} o={0.26} />
       <Fl d={graeser(-140, -128, -118, 5, 3, 0.8) + graeser(140, 150, -104, 5, 5, 0.8)} f={LAUB.grund} />

@@ -983,6 +983,10 @@
   overflow: visible;
 }
 
+.neu-strahler {
+  filter: sepia(0.4) saturate(1.5) brightness(1.14);
+}
+
 .neu-lichter {
   mix-blend-mode: screen;
 }
@@ -998,6 +1002,10 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 2.4s ease;
+}
+
+.neu-mit-abend .neu-e-himmel path {
+  transition: fill 2.4s ease;
 }
 
 .neu-abend.an {

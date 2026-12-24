@@ -4,12 +4,14 @@
 // ganze Strecke (raster.ts), deshalb passen die Stücke nahtlos aneinander, egal welche gerade geladen sind.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
-import { Berge, type Fernblick, HORIZONT, Kanlaon, Wolken } from './ferne'
+import { Berge, type Fernblick, HORIZONT, Kanlaon } from './ferne'
+import { Wolken } from './wolken'
 import { FERNFENSTER, Hinterhaeuser, Hinterland } from './hintergrund'
 import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
 import { Gluehwuermchen, JeepLicht, LangeSchatten, WasserLicht } from './nachtlicht'
+import { mische } from '../farben'
 import { Himmel, STERN_X } from './himmel'
 import { strandNacht } from './motive'
 import { abendstrand, felsbucht, inselboote, netzkaefige, sandbank, zwillingsinseln } from './strandmotive'
@@ -30,7 +32,7 @@ import { Platz } from './vorplaetze'
 import { WegHinten } from './wege'
 import { fuelleZeile, Zeile, type Gesetzt } from './zeile'
 
-const FAKTOR = { himmel: 0.06, berge: 0.22, hinterland: 0.5, hinterhaeuser: 0.78, mitte: 1, strand: 1.15, vorn: 1.4 }
+const FAKTOR = { himmel: 0.17, berge: 0.22, hinterland: 0.5, hinterhaeuser: 0.78, mitte: 1, strand: 1.15, vorn: 1.4 }
 type EbenenName = keyof typeof FAKTOR
 const RAND_OBEN_PX = 360
 const RAND_SEITE_PX = 160
@@ -166,6 +168,8 @@ interface ZelleProps {
   yo: number
   yu: number
   nacht?: boolean
+  /** nachts von unten angestrahltes Bauwerk (id) mit seinen Rändern und Stärke */
+  strahler?: { id: string; mitte: number; x0: number; x1: number; y: number; staerke: number }
   /** stößt links und rechts an Nachbarn (für die Nahtprüfung) */
   reihe?: boolean
   klasse?: string
@@ -179,9 +183,29 @@ const NAHT = 60
 /** Ebenen rasten im Stand auf dieses Maß ein (gleicher Grund) */
 const RAST = 20
 const naht = (w: { s: number; versatz: number }, x: number) => (Math.round((x * w.s) / NAHT) * NAHT + w.versatz) / w.s
+/** Strahler am Boden: dasselbe Bauwerk noch einmal hell, sichtbar nur in den Lichtkegeln, die nach oben ausklingen */
+function Anstrahlung({ id, mitte, x0, x1, y, staerke, lage, sicht }: { id: string; mitte: number; x0: number; x1: number; y: number; staerke: number; lage: CSSProperties; sicht: string }) {
+  const n = Math.max(3, Math.round((x1 - x0) / 46))
+  const w = (x1 - x0) / n
+  return (
+    <svg className="neu-zelle neu-strahler" style={{ ...lage, opacity: 'var(--lampen)' }} viewBox={sicht} aria-hidden="true">
+      <defs>
+        <radialGradient id={`${id}-k`} cx="0.5" cy="1" r="1" gradientTransform="translate(0.25 0) scale(0.5 1)"><stop offset="0" stopColor="#fff" stopOpacity="0.95" /><stop offset="0.45" stopColor="#fff" stopOpacity="0.62" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`${id}-v`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.14" /><stop offset="1" stopColor="#fff" stopOpacity="0.5" /></linearGradient>
+        <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x={x0 - 40} y={y - 260} width={x1 - x0 + 80} height="270">
+          <g opacity={staerke}>
+            <rect x={x0 - 40} y={y - 230} width={x1 - x0 + 80} height="240" fill={`url(#${id}-v)`} />
+            {Array.from({ length: n }, (_, i) => { const h = 150 + (i % 2) * 44; const b = w * 2.1; return <rect key={i} x={x0 + (i + 0.5) * w - b / 2} y={y - h} width={b} height={h + 6} fill={`url(#${id}-k)`} /> })}
+          </g>
+        </mask>
+      </defs>
+      <g mask={`url(#${id}-m)`}><use href={`#${id}`} x={mitte} y={y} /></g>
+    </svg>
+  )
+}
 /** Ein Abschnitt einer Ebene als eigenes Bild. Nachbarn teilen sich genau dieselbe Kante (`naht`): Mit Überlappung
  *  lägen halbdurchsichtige Flächen dort doppelt, mit krummen Kanten entstünden Haarlinien. */
-function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, reihe, klasse = '', children }: ZelleProps) {
+function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, strahler, reihe, klasse = '', children }: ZelleProps) {
   const px = aufPixel(welt, von0 * welt.s)
   const breitePx = aufPixel(welt, bis0 * welt.s) - px
   const von = px / welt.s
@@ -198,6 +222,7 @@ function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, reihe, klasse = '', 
   return (
     <>
       <svg ref={ref} className={`neu-zelle neu-bild ${klasse}`} data-naht={reihe || undefined} style={lage} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true"><g>{children}</g></svg>
+      {nacht && strahler && <Anstrahlung {...strahler} lage={lage} sicht={`${von} ${yo} ${b} ${h}`} />}
       {nacht && <svg ref={licht} className="neu-zelle neu-lichter" style={{ ...lage, opacity: 'var(--lampen)' }} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true" />}
     </>
   )
@@ -213,7 +238,7 @@ const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: 
   const oben = Math.min(welt.oben - RAND_OBEN_PX / welt.s, name === 'himmel' ? -700 : -420)
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'} reihe>
-      {name === 'himmel' ? <Wolken von={von} bis={bis} linie={welt.linie} />
+      {name === 'himmel' ? <Wolken von={von} bis={bis} linie={welt.linie} oben={welt.oben} />
         : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} linie={welt.linie} />
         : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
         : <Hinterhaeuser von={von} bis={bis} zone={zone} />}
@@ -225,9 +250,9 @@ const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i:
   const o = welt.stationen[i]
   const x = xHalt(welt, i) + WZ_DX
   return (<>
-    <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht}>
+    <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht} strahler={o.strahler ? { id: `wz-${welt.linie}-${i}`, mitte: x, x0: x + o.wz.links + 10, x1: x + o.wz.rechts - 10, y: BODEN + 2, staerke: o.strahler } : undefined}>
       {o.vorplatz ? <g transform={`translate(${x} ${BODEN + 2})`}><Platz p={o.vorplatz} x0={o.wz.links - 34} x1={o.wz.rechts + 34} /></g> : <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.wege && o.platz !== 'plaza' && o.platz !== 'garten' ? 'gras' : o.platz} />}
-      <g transform={`translate(${x} ${BODEN + 2})`}>{o.wege?.map((w, k) => !w.vorn && <WegHinten key={k} w={w} prov={o.prov} />)}{o.wz.bild}{o.wege?.map((w, k) => <g key={k}>{w.vorn && <WegHinten w={w} prov={o.prov} />}{w.neben}</g>)}{o.vorplatz?.bild}</g>
+      <g transform={`translate(${x} ${BODEN + 2})`}>{o.wege?.map((w, k) => !w.vorn && <WegHinten key={k} w={w} prov={o.prov} />)}<g id={`wz-${welt.linie}-${i}`}>{o.wz.bild}</g>{o.wege?.map((w, k) => <g key={k}>{w.vorn && <WegHinten w={w} prov={o.prov} />}{w.neben}</g>)}{o.vorplatz?.bild}</g>
     </Zelle>
     {o.wz.bewegt && <Zelle welt={welt} von={x + o.wz.links} bis={x + o.wz.rechts} yo={-300} yu={BODEN} klasse="neu-stroemung"><g transform={`translate(${x} ${BODEN + 2})`}>{o.wz.bewegt}</g></Zelle>}
   </>  )
@@ -496,7 +521,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const rast = (k: number, f: number) => Math.round(lage(k, f) / RAST) * RAST - lage(k, f)
     const seite = (f: number) => lage(kamera, f) + (still !== undefined ? rast(kamera, f) : rast(i0 * welt.abstand, f) * (1 - (u - i0)) + rast(i1 * welt.abstand, f) * (u - i0))
     const ruht = (v: number) => (q.faehrt ? v : aufPixel(welt, v))
-    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${ruht(seite(f))}px, ${ruht(name === 'vorn' ? 0 : -senkung * s)}px, 0)`
+    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${ruht(seite(f))}px, ${ruht(name === 'vorn' || name === 'himmel' ? 0 : -senkung * s)}px, 0)`
     const j = jeepEbene.current
     if (j) {
       const x = jeep * s + seite(1)
@@ -651,13 +676,17 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const st = stationen[Math.round(ort)]
   // Tiefe Sonne: lange Schatten (morgens und abends, nicht wenn sie schon weg ist)
   const tief = licht.mond > 0.3 ? 0 : Math.min(1, Math.max(0, (0.62 - licht.hoehe) / 0.4)) * (1 - Math.max(0, licht.lampen - 0.45) / 0.45)
+  // An den Abendorten sind auch die Wolken warm
+  const wo = st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? ABEND : licht
   const stil = {
     '--bild': licht.bild.every((v, i) => Math.abs(v - [1, 1, 0][i]) < 0.02) ? 'none' : `brightness(${licht.bild[0].toFixed(2)}) saturate(${licht.bild[1].toFixed(2)}) sepia(${licht.bild[2].toFixed(2)})`,
     '--lampen': licht.lampen.toFixed(2),
     '--tief': (Math.max(0, tief) * 0.24).toFixed(3),
-    '--wolke-1': licht.wolken[0],
-    '--wolke-2': licht.wolken[1],
-    '--wolke-3': licht.wolken[2],
+    '--wolke-0': mische(wo.wolken[0], wo.himmel[1], 0.42),
+    '--wolke-1': wo.wolken[0],
+    '--wolke-2': wo.wolken[1],
+    '--wolke-3': wo.wolken[2],
+    '--wolke-4': mische(wo.wolken[2], wo.sonne, licht.mond > 0.5 ? 0.3 : 0.5),
   } as CSSProperties
   // Nur die Tafel mit dem Ortsnamen bleibt nachts etwas heller, damit sie lesbar ist
   const hell = `brightness(${(1 - (1 - licht.bild[0]) * 0.5).toFixed(2)})`
@@ -665,7 +694,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     <Spaet.Provider value={spaet}>
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
-        <div ref={rahmen} className={`neu-rahmen ${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
+        <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><linearGradient id="neu-raum" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#d9923a" /><stop offset="0.45" stopColor="#b97428" stopOpacity="0.8" /><stop offset="1" stopColor="#8f5518" stopOpacity="0.55" /></linearGradient><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs></svg>
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}

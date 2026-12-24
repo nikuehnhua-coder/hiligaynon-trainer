@@ -211,7 +211,8 @@ export const VORNE: Record<string, Vorderbild> = {
   Jaro: 'blumenmarkt', Molo: 'teichpromenade', '1.1': 'gaertnerei', 'La Paz': 'marktallee', '1.2': 'tribuene', '1.3': 'leseteich',
   Pavia: 'feldlager', '2.1': 'spielplatz', 'Santa Barbara': 'picknickpark', Cabatuan: 'gemuesegarten', '2.2': 'gefluegelhof', Janiuay: 'blumenstand', '2.3': 'pausenhof', '2.4': 'bambuswerkstatt',
   Talisay: 'obstgarten', Silay: 'musikpavillon', '3.2': 'maltisch',
-  '4.1': 'fussballwiese',
+  '4.1': 'fussballwiese', Sigma: 'bananenhain',
+  Pototan: 'tribuene', Sara: 'musikpavillon',
 }
 /** Felder ohne eigenen Eintrag bekommen der Reihe nach eine Szene am Feldrand */
 export const AM_FELDRAND: Vorderbild[] = ['rastbaum', 'feldlager', 'bananenhain', 'ziegenhirt', 'kokoslager', 'bueffelrast', 'gaertnerei']

@@ -4,7 +4,7 @@
 // Dünen, Sand und Wasser von selbst ineinander über. Nur der Kai ist ein festes Bauwerk mit Steinschüttung davor.
 import { Fragment, type ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
-import { BETON, blattAuf, BLECH, EISEN, Fahnen, Fl, fleck, HOLZ, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BETON, blattAuf, BLECH, EISEN, Fahnen, Fl, fleck, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Boje, Kutter, MEER } from './boote'
 import { Felsblock, FELS_NASS } from './fels'
 import { kaiecke } from './kaiecke'
@@ -500,16 +500,16 @@ const HAFENECKE: ((g: number) => ReactNode)[] = [
   (g) => (
     <>
       <Steinwurf saat={11} gischt steine={[...reihe(11, (i): [number, number, number] => [g - 34 + i * 12, 45 + zufall(i) * 3, 8.6 + zufall(i * 2) * 2.4]), ...reihe(9, (i): [number, number, number] => [g - 26 + i * 12.6, 38 + zufall(i + 5) * 2.4, 7 + zufall(i * 4) * 2])]} />
-      <g transform={`translate(${g - 20} 36) scale(1.7)`}>
-        <Fl d={re(-6, -3, 12, 5)} f={BETON.licht} />
-        <Fl d="M-4 -3l1 -22h6l1 22z" f={N.weiss} />
-        <Fl d="M-3.7 -10l0.3 -7h6.8l0.3 7z" f={P.rot.grund} />
-        <Fl d="M-4 -3l1 -22h1.8l-0.8 22z" f={ton(P.creme.schatten, -0.05)} o={0.8} />
-        <Fl d={re(-4.4, -27, 8.8, 2)} f={EISEN.grund} />
-        <Fl d={re(-2.4, -32, 4.8, 5)} f={LAMPE} />
-        <Fl d="M-3.8 -32h7.6l-3.8 -3.6z" f={P.rot.schatten} />
+      {/* Molenturm in Menschenmaß: Tür, Fenster, Umgang mit Geländer */}
+      <g transform={`translate(${g + 80} 39)`}>
+        <Fl d="M-19 2l3 -8h32l3 8z" f={BETON.grund} /><Fl d="M-16 -6h32l0.700 1.800h-33.400z" f={BETON.licht} /><Fl d="M-19 2l3 -8h7l-2 8z" f={BETON.schatten} />
+        <Fl d="M-12 -6l3.500 -66h17l3.500 66z" f={N.weiss} /><Fl d="M-10.900 -27l1.100 -20h19.600l1.100 20z" f={P.rot.grund} /><Fl d="M-9.200 -59l0.700 -13h17l0.700 13z" f={P.rot.grund} />
+        <Fl d="M-12 -6l3.500 -66h4.500l-1.500 66z" f="#26361f" o={0.16} /><Fl d="M12 -6l-3.500 -66h-3l2 66z" f={N.weiss} o={0.3} />
+        <Fl d="M-4 -6v-13q4 -4.500 8 0v13z" f={P.petrol.schatten} /><Fl d="M-2.700 -6v-12q2.700 -3 5.400 0v12z" f={P.petrol.grund} /><Fl d="M-2 -33h4.400v6.500h-4.400zM-2 -54h4.400v6.500h-4.400z" f={INNEN_W} /><Fl d="M-3 -26.500h6.400v1.200h-6.400zM-3 -47.500h6.400v1.200h-6.400z" f={BETON.licht} />
+        <Fl d="M-13 -74h26l-3 4h-20z" f={EISEN.grund} /><Fl d="M-13 -74h26v1.200h-26z" f={EISEN.licht} /><Li d="M-12.500 -74v-6.500h25v6.500M-7.500 -74v-6.500M-2.500 -74v-6.500M2.500 -74v-6.500M7.500 -74v-6.500" f={N.weiss} b={0.900} />
+        <Fl d={re(-6, -87, 12, 13)} f={LAMPE} /><Li d="M-6 -87v13M-2 -87v13M2 -87v13M6 -87v13" f={EISEN.grund} b={0.900} /><Fl d="M-8.500 -87q1.500 -8 8.500 -9q7 1 8.500 9z" f={P.rot.grund} /><Fl d="M1 -96q6 1 7.500 9h-4.500q-0.500 -6 -3 -9z" f={P.rot.licht} /><Li d="M0 -95v-7" f={EISEN.grund} b={1.200} />
       </g>
-      <Moewe x={g + 44} y={30} /><Moewe x={g + 58} y={33} v={-1} />
+      <Moewe x={g - 8} y={30} /><Moewe x={g + 8} y={33} v={-1} />
     </>
   ),
   // Bündel alter Holzpfähle mit Laterne, daran ein Ruderboot

@@ -7,6 +7,7 @@ import { Baum, Busch, graeser, GRAS, LAUB, Mensch, Palme, STAMM } from './natur'
 import { NurNacht, NurTag } from './spaet'
 import { Dachfisch, Leuchtturmfels } from './wz5b'
 import { Bogen, GOLD, Kreuz, Q, ROT, W, ZIEGEL } from './wahrzeichen'
+import { Fahne } from './provinz'
 
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
 const blatt = (x: number, y: number, w: number, l: number, b: number) => blattform(x, y, w + 90, l, b)
@@ -164,7 +165,7 @@ export function SaraRathaus() {
       <Fl d={re(-42, -96, 84, 96)} f={s.licht} /><Fl d={re(-42, -96, 6, 96)} f={s.schatten} /><Fl d={re(-36, -86, 72, 80)} f={s.tief} />{[-27, -6, 15].map((x) => <Glas key={x} x={x} y={-81} b={12} h={23} s={W} auf={s.tief} warm={x === -6} />)}<Baluster x={-34} y={-54} b={68} h={10} s={W} schritt={4} /><Fl d={re(-36, -45, 72, 4)} f={W.licht} /><Portal x={0} b={22} h={36} s={W} auf={s.tief} form="gerade" d={HOLZ} />
       {[-33, -18, 18, 33].map((x) => <g key={x}><Fl d={re(x - 4, -84, 8, 78)} f={W.grund} /><Fl d={re(x - 4, -84, 2.600, 78)} f={W.schatten} /><Fl d={re(x + 2.200, -84, 1.800, 78)} f={W.kante} /><Fl d={re(x - 5.500, -87, 11, 3.600) + re(x - 5.500, -8, 11, 3)} f={W.kante} /></g>)}
       <Balken x={-48} y={-101} b={96} h={13} t={5} s={W} auf={s.licht} /><Band x={0} y={-99.500} t="MUNICIPAL HALL" g={6.800} s={W} f={BLAU.schatten} b={86} />
-      <Turm x={0} y={-101} s={s} q={W} haube="kuppel" d={ROT} hh={26} saat={5} stock={[{ b: 42, h: 34, innen: 'uhr' }, { b: 34, h: 20, innen: 'glas', f: [10, 13] }]} /><g transform="translate(0 -9)"><Li d="M0 -187v-19" f={EISEN.grund} b={1.300} /><path className="weht-fahne" d="M0.600 -204h15v10h-15z" fill={P.blau.grund} /><Fl d="M0.600 -199h15v5h-15z" f={P.rot.grund} /><Fl d="M0.600 -204l6 5l-6 5z" f={N.weiss} /></g>
+      <Turm x={0} y={-101} s={s} q={W} haube="kuppel" d={ROT} hh={26} saat={5} stock={[{ b: 42, h: 34, innen: 'uhr' }, { b: 34, h: 20, innen: 'glas', f: [10, 13] }]} /><g transform="translate(0 -9)"><Li d="M0 -187v-19" f={EISEN.grund} b={1.300} /><Fahne x={0.6} y={-204} /></g>
       <Stufenfuss x={0} b={96} s={Q} n={4} />
       {/* Büste, Fahnen, Beete */}
       {[-60, 60].map((x) => <g key={x}><Li d={`M${x} 2v-58`} f={BLECH.kante} b={1.600} /><path className="weht-fahne" d={`M${x + 0.600} -56q8 2 16 0v11q-8 2 -16 0z`} fill={x < 0 ? P.rot.grund : P.ocker.grund} /></g>)}<g transform="translate(-84 6) scale(0.7)"><Fl d={re(-8, -20, 16, 20)} f={Q.grund} /><Fl d={re(-10, -22, 20, 3)} f={Q.kante} /><Fl d="M-7 -22q0 -7 5 -8q-3 -8 2 -9q6 1 3 9q5 1 5 8z" f={P.holz.schatten} /><Fl d="M0 -38.500q4 1.500 2 7q3 1 4 6h-3q-4 -4 -3 -13z" f={P.holz.licht} /><Fl d="M-3 -35.500h1.600v1h-1.600zM0.800 -35.500h1.600v1h-1.600zM-2 -32.300h3v0.700h-3z" f={N.dunkel} /></g>

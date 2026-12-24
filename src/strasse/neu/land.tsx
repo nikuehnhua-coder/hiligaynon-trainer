@@ -42,28 +42,24 @@ const buendel = (b: number, y: number | ((x: number) => number), h: number, d: n
     return `M${z(x - 0.5)} ${z(v)}L${z(x - h * 0.34)} ${z(v - h * 0.8)}L${z(x - 0.1)} ${z(v - h * 0.5)}L${z(x + 0.2)} ${z(v - h)}L${z(x + 0.5)} ${z(v - h * 0.5)}L${z(x + h * 0.36)} ${z(v - h * 0.76)}L${z(x + 0.6)} ${z(v)}z`
   }).join('')
 }
-/** Feldgrenzen von vorn nach hinten, geschwungen; je weiter hinten, desto flacher */
-const PARZ = [0, -15, -25.5, -33, -39]
-const grenze = (k: number, saat: number) => (x: number) => PARZ[k] + (k ? Math.sin(x * (0.026 + k * 0.006) + saat * 1.7 + k * 2.1) * (3.4 - k * 0.55) + Math.sin(x * 0.07 + saat + k) * 0.7 : 0)
 type Lauf = (x: number) => number
 const band = ([l, r]: readonly [number, number], o: Lauf, u: Lauf) => {
   const n = Math.max(8, Math.round((r - l) / 6))
   const p = (i: number) => l + ((r - l) * i) / n
   return reihe(n + 1, (i) => `${i ? 'L' : 'M'}${z(p(i))} ${z(o(p(i)))}`).join('') + reihe(n + 1, (i) => `L${z(p(n - i))} ${z(u(p(n - i)))}`).join('') + 'z'
 }
-/**
- * Form einer Parzelle: nach hinten schmaler, an beiden Enden rund auslaufend. So endet ein Feld in der Wiese und nicht an
- * einer senkrechten Kante. Gibt Bereich, obere und untere Grenze zurück.
- */
-const parzelle = (b: number, k: number, saat: number, go: Lauf, gu: Lauf): { e: readonly [number, number]; o: Lauf; u: Lauf } => {
-  const e = [-b / 2 + 5 + k * b * 0.035 + zufall(saat + k * 2.3) * 13, b / 2 - 5 - k * b * 0.035 - zufall(saat * 2 + k * 3.1) * 13] as const
-  const v = (x: number) => { const t = Math.max(0, Math.min(1, Math.min(x - e[0], e[1] - x) / (15 - k * 2))); return Math.sqrt(1 - (1 - t) ** 2) }
-  const m = (x: number) => go(x) * 0.42 + gu(x) * 0.58
-  return { e, o: (x) => m(x) + (go(x) - m(x)) * v(x), u: (x) => m(x) + (gu(x) - m(x)) * v(x) }
+/** Flaches Reisfeld: Dämme quer zur Blickrichtung, nach hinten enger; beide Seiten laufen gerade auf denselben Punkt weit hinten zu */
+const REIHEN = [0, -9.5, -16.4, -21.2, -24.6]
+const reihenGrenze = (k: number, saat: number): Lauf => (x) => REIHEN[k] + (k ? (Math.sin(x * 0.021 + saat * 1.7 + k * 2.1) * 0.9 + Math.sin(x * 0.06 + saat + k) * 0.35) * (1 - k * 0.17) : 0)
+const flur = (b: number, go: Lauf, gu: Lauf): { e: readonly [number, number]; o: Lauf; u: Lauf } => {
+  const [yo, yu] = [go(0), gu(0)]
+  const [aussen, innen] = [(b / 2 - 4) * (1 + yu / 88), (b / 2 - 4) * (1 + yo / 88)]
+  const v = (x: number) => Math.max(0, Math.min(1, (aussen - Math.abs(x)) / (aussen - innen)))
+  return { e: [-aussen, aussen], o: (x) => gu(x) + (go(x) - gu(x)) * v(x), u: gu }
 }
 /** Grund unter Feldern und Teichen: Wiese, die zu den Nachbarn hin abfällt */
 const Feldgrund = ({ b, saat, h }: { b: number; saat: number; h: number }) => {
-  const kante = (d: number, f: number): Lauf => (x) => { const t = Math.min(1, (b / 2 - Math.abs(x)) / (b * 0.22)); return -(30 + (h - 30) * t * t * (3 - 2 * t)) * f + d + Math.sin(x * 0.13 + saat) * 1.1 + Math.sin(x * 0.31 + saat * 2) * 0.7 }
+  const kante = (d: number, f: number): Lauf => (x) => { const t = Math.min(1, (b / 2 - Math.abs(x)) / (b * 0.22)); return -(Math.min(30, h * 0.8) + (h - Math.min(30, h * 0.8)) * t * t * (3 - 2 * t)) * f + d + Math.sin(x * 0.13 + saat) * 1.1 + Math.sin(x * 0.31 + saat * 2) * 0.7 }
   const e = [-b / 2, b / 2] as const
   return (
     <g>
@@ -96,11 +92,11 @@ export function Reisfeld({ b, art, saat = 1, leute, frei }: { b: number; art: 'j
   const sorten = { jung: ['jung', 'gruen', 'jung', 'gruen'], gruen: ['gruen', 'jung', 'gruen', 'flut'], reif: ['reif', 'reif', 'gruen', 'reif'], flut: ['flut', 'jung', 'flut', 'gruen'] }[art]
   return (
     <g>
-      {!frei && <Feldgrund b={b} saat={saat} h={43} />}
+      {!frei && <Feldgrund b={b} saat={saat} h={27} />}
       {[3, 2, 1, 0].map((k) => {
         const g = 1 - k * 0.2
-        const [gu, go] = [grenze(k, saat), grenze(k + 1, saat)]
-        const { e, o, u } = parzelle(b, k, saat, (x) => go(x) + 1.4, (x) => gu(x) - (k ? 0 : 3))
+        const [gu, go] = [reihenGrenze(k, saat), reihenGrenze(k + 1, saat)]
+        const { e, o, u } = flur(b, (x) => go(x) + 1.1, (x) => gu(x) - (k ? 0 : 2.6))
         const w = e[1] - e[0]
         const mx = (e[0] + e[1]) / 2
         const m = sorten[k]
@@ -130,9 +126,9 @@ export function Reisfeld({ b, art, saat = 1, leute, frei }: { b: number; art: 'j
           </g>
         )
       })}
-      {!frei && <Raine b={b} saat={saat} />}
+      {!frei && <Raine b={b} saat={saat} h={26} />}
       {art === 'reif' && reihe(Math.max(1, Math.floor(b / 58)), (i) => (
-        <g key={i} transform={`translate(${z(-b / 2 + 24 + i * 58)} ${i % 2 ? -4 : -17}) scale(${i % 2 ? 1 : 0.8})`}>
+        <g key={i} transform={`translate(${z(-b / 2 + 24 + i * 58)} ${i % 2 ? -4 : -11.5}) scale(${i % 2 ? 1 : 0.8})`}>
           <Schatten b={15} />
           <Fl d="M-7 0q1 -7 3.6 -10h6.8q2.6 3 3.6 10z" f={REIS.grund} />
           <Fl d="M-7 0q1 -7 3.6 -10h2.2q-2.4 5 -2.4 10z" f={REIS.schatten} />
@@ -143,7 +139,7 @@ export function Reisfeld({ b, art, saat = 1, leute, frei }: { b: number; art: 'j
       {leute && (
         <NurTag>
           {[-0.28, -0.08, 0.22].map((q, i) => (
-            <g key={q} transform={`translate(${z(b * q)} ${i === 2 ? -17 : -5}) scale(${i === 2 ? 0.8 : 0.95})`}>
+            <g key={q} transform={`translate(${z(b * q)} ${i === 2 ? -11.5 : -4}) scale(${i === 2 ? 0.8 : 0.95})`}>
               {/* gebückt beim Pflanzen */}
               <Fl d="M-2.4 0l0.4 -8h3.4l1 8h-1.8l-1 -5l-0.6 5z" f={[P.blau.schatten, P.petrol.schatten, P.holz.schatten][i]} />
               <path d="M-2.2 -7q-0.6 -5 3.6 -6.4q4 -0.6 6 2l-1.4 3q-3 -1 -4.4 2.4z" fill={[P.rot.licht, P.ocker.licht, P.petrol.licht][i]} />
@@ -155,7 +151,7 @@ export function Reisfeld({ b, art, saat = 1, leute, frei }: { b: number; art: 'j
         </NurTag>
       )}
       {!leute && saat % 2 === 0 && <g transform={`translate(${z(b * 0.18)} -4)`}><Reiher spiegel={saat % 4 === 0} g={0.9} /></g>}
-      {!leute && saat % 3 === 0 && <g transform={`translate(${z(-b * 0.24)} -18)`}><Reiher g={0.68} /></g>}
+      {!leute && saat % 3 === 0 && <g transform={`translate(${z(-b * 0.24)} -12)`}><Reiher g={0.68} /></g>}
     </g>
   )
 }
@@ -260,10 +256,10 @@ export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; 
   const E = stufen(mische(ERDE.grund, P.holz.licht, 0.3))
   return (
     <g>
-      <Feldgrund b={b} saat={saat} h={43} />
+      <Feldgrund b={b} saat={saat} h={27} />
       {([[4, 3, 0.55], [3, 1.4, 0.75], [1.4, 0, 1]] as const).map(([ko, ku, g], k) => {
-        const f = (q: number) => { const [i, t] = [Math.floor(q), q % 1]; const [p, r] = [grenze(i, saat), grenze(Math.min(4, i + 1), saat)]; return (x: number) => p(x) * (1 - t) + r(x) * t }
-        const { e, o, u } = parzelle(b, k === 0 ? 3 : k === 1 ? 1.6 : 0, saat, f(ko), (x) => f(ku)(x) - 3.4 * g)
+        const f = (q: number) => { const [i, t] = [Math.floor(q), q % 1]; const [p, r] = [reihenGrenze(i, saat), reihenGrenze(Math.min(4, i + 1), saat)]; return (x: number) => p(x) * (1 - t) + r(x) * t }
+        const { e, o, u } = flur(b, f(ko), (x) => f(ku)(x) - 2.6 * g)
         const zw = (t: number) => (x: number) => o(x) + (u(x) - o(x)) * t
         const quer = -b * 0.3 + b * 0.7 * zufall(saat + k * 5)
         return (
@@ -280,7 +276,7 @@ export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; 
           </g>
         )
       })}
-      <Raine b={b} saat={saat} />
+      <Raine b={b} saat={saat} h={26} />
       {/* Schleuse und Reuse aus Bambusstäben */}
       <g transform={`translate(${z(-b * 0.22)} -11)`}>
         <Fl d={re(-6, -8, 2.4, 12) + re(4, -8, 2.4, 12) + re(-7, -9.4, 14, 2)} f={BETON.licht} />
@@ -290,9 +286,9 @@ export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; 
       <Fl d={reihe(13, (i) => re(b * 0.12 + i * 2.1, -14 - (i % 2), 0.9, 9 + (i % 3))).join('')} f={BAMBUS.schatten} />
       <Li d={`M${z(b * 0.12)} -11.4h26`} f={BAMBUS.licht} b={0.8} />
       <g transform={`translate(${z(b * 0.34)} -5)`}><Reiher spiegel g={0.66} /></g>
-      <g transform={`translate(${z(-b * 0.4)} -16)`}><Reiher g={0.46} /></g>
+      <g transform={`translate(${z(-b * 0.36)} -12)`}><Reiher g={0.46} /></g>
       {huette && (
-        <g transform={`translate(${z(-b * 0.02)} -25) scale(0.86)`}>
+        <g transform={`translate(${z(-b * 0.02)} -17) scale(0.86)`}>
           <Li d="M-13 6v-15M13 6v-15M-4 6v-15M5 6v-15M-13 -2l9 -7M13 -2l-8 -7" f={BAMBUS.schatten} b={1.4} />
           <Fl d={re(-15, -10, 30, 1.8)} f={BAMBUS.licht} />
           <Fl d={re(-13, -23, 26, 13)} f={BAMBUS.grund} />

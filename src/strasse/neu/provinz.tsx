@@ -429,6 +429,17 @@ export function Kapelle({ saat, f = P.blau.licht, b = 58 }: { saat: number; f?: 
 
 /* ---------------- Öffentliche Gebäude ---------------- */
 
+/** Philippinische Fahne an einem vorhandenen Mast; (x, y) = oberer Befestigungspunkt */
+const Fahne = ({ x, y, g = 1 }: { x: number; y: number; g?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${g})`}>
+    <g className="weht-fahne">
+      <path d="M0 0q5 -1.400 9 0t8 0v5q-4 1.200 -8 0t-9 0z" fill={P.blau.grund} />
+      <path d="M0 5q5 -1.400 9 0t8 0v5q-4 1.200 -8 0t-9 0z" fill={P.rot.grund} />
+      <path d="M0 0l7 5l-7 5z" fill={N.weiss} />
+      <circle cx="2.300" cy="5" r="1.200" fill={P.ocker.licht} />
+    </g>
+  </g>
+)
 const Flagge = ({ x, h }: { x: number; h: number }) => (
   <g transform={`translate(${x} 0)`}>
     <Fl d={re(-4, -3, 8, 3)} f={BETON.licht} />
@@ -443,7 +454,7 @@ const Flagge = ({ x, h }: { x: number; h: number }) => (
     </g>
   </g>
 )
-export { Flagge }
+export { Fahne, Flagge }
 
 /** Barangay Hall: flacher Bau mit Säulenvorhalle, Schriftzug, Lautsprecher, Aushang, Fahne */
 export function BarangayHall({ b = 92, saat, f = P.gruen.grund }: { b?: number; saat: number; f?: string }) {

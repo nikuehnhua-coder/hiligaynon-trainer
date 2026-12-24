@@ -73,12 +73,16 @@ export interface Station extends Ortsbild {
   prov: number
   region: Region
   platz: Platzart
+  /** wie stark das Wahrzeichen nachts von unten angestrahlt wird; 0 = gar nicht (Natur, Felder) */
+  strahler: number
 }
 
 const REGION: Region[] = ['panay', 'panay', 'negros', 'capiz', 'nord']
 const GUIMARAS = ['Jordan', 'Buenavista', 'Nueva Valencia']
 const ORTE: Record<string, Ortsbild> = { ...ORTE_1, ...ORTE_2, ...ORTE_3, ...ORTE_4, ...ORTE_5 }
 const FELDER: Feldart[] = ['reis', 'kanal', 'teich']
+/** Natur, Felder und einfache Hütten bleiben nachts im Mondlicht */
+const OHNE_STRAHLER = ['Pavia', 'Passi', 'Jordan', 'Himamaylan', 'Kabankalan', 'Sipalay', 'Mambusao', 'Sigma', 'Dumarao', 'Dingle', 'Ajuy', 'San Dionisio', 'Dumalag']
 const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }
 
 export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
@@ -98,6 +102,7 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
       wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild, bewegt: b.wz.bewegt && <g transform={`translate(${dx} 0)`}>{b.wz.bewegt}</g> },
       key: `${stufe}/${i}`,
       ort: h.ort,
+      strahler: OHNE_STRAHLER.includes(schluessel) ? 0 : h.grammatik ? (zone === 'provinz' ? 0.5 : 0.8) : 1,
       zone,
       ufer,
       saat: saat + i,

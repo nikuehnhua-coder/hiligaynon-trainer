@@ -22,7 +22,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [haus(56, 'blumen', [], 'walm', 'rose', 'gruen', 64, { name: 'Candles & Flowers' }), land('bambus', 3)], rechts: [land('kapelleG', 6), land('holzB', 3)],
   },
   Passi: {
-    wz: { links: -152, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', wege: [{ art: 'erde', x: 30, b: 16, bu: 30, fuss: 22, schwung: -3, hof: [{ x: 26, b: 104, von: -6, bis: 27 }], spur: true, pfuetze: [0.66, 0.9], saat: 6 }], prov: 0.6, feld: 'rohr',
+    wz: { links: -184, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', wege: [{ art: 'erde', x: 30, b: 16, bu: 30, fuss: 22, schwung: -3, hof: [{ x: 26, b: 104, von: -6, bis: 27 }], spur: true, pfuetze: [0.66, 0.9], saat: 6 }], prov: 0.6, feld: 'rohr',
     links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Oton: {

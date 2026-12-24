@@ -7,7 +7,7 @@ import { Mangobaum, Reisfeld, Zuckerrohr } from './land'
 import { Farn, Felsblock, FELS_HELL, Wurzeln } from './fels'
 import { Banane, Baum, Busch, graeser, GRAS, LAUB, LAUB_WARM, Mensch, Palme } from './natur'
 import { NurNacht, NurTag } from './spaet'
-import { Kubo, Nipadach } from './provinz'
+import { Fahne, Kubo, Nipadach } from './provinz'
 import { ERDE } from './strasse'
 import { Bogen, GOLD, Kreuz, Pfeiler, Q, ROT, W, ZIEGEL } from './wahrzeichen'
 
@@ -20,16 +20,15 @@ const GRAS_WEG = stufen(mische(P.ocker.licht, P.holz.licht, 0.42)) // Weg, gleic
 const MANGO = stufen(mische(P.ocker.licht, '#f0a81c', 0.55))
 
 /* ---------------- Pavia: Reisfelder ---------------- */
-/** Drei Terrassen, die nach hinten kleiner und heller werden; das Haus steht auf einem aufgeschütteten Hügel dazwischen */
+/** Flache Reisfelder bis zum Buschrand; das Haus steht auf einer aufgeschütteten Warft dazwischen */
 export function PaviaReis() {
   const hoch = (x: number, b: number, h: number, y: number) => `M${x - b / 2} ${y}q${b * 0.05} ${-h * 0.7} ${b * 0.2} ${-h * 0.92}q${b * 0.3} ${-h * 0.2} ${b * 0.6} 0q${b * 0.15} ${h * 0.22} ${b * 0.2} ${h * 0.92}z`
   return (
     <g>
-      {/* hinten: flacher Hang mit den oberen Terrassen */}
-      <Fl d={hoch(4, 268, 84, 4)} f={mische(LAUB.grund, N.glas, 0.22)} /><Fl d={hoch(12, 226, 78, 4)} f={mische(LAUB.licht, N.glas, 0.22)} />
-      <g transform="translate(-74 -46)"><Palme h={84} neig={-10} saat={3} /></g><g transform="translate(104 -44)"><Palme h={92} neig={12} saat={7} /></g><g transform="translate(-92 -40)"><Busch b={34} h={17} saat={4} /></g><g transform="translate(92 -42)"><Busch b={42} h={20} saat={6} s={LAUB} /></g>
-      <g transform="translate(6 -56) scale(0.6)" opacity="0.9"><Reisfeld b={300} art="gruen" saat={9} frei /></g>
-      <g transform="translate(-4 -33) scale(0.8)"><Reisfeld b={286} art="gruen" saat={4} frei /></g>
+      {/* hinten: ein flaches Feld, das unter dem Haus hindurch bis zum Buschrand läuft */}
+      <Fl d={hoch(4, 330, 40, 4)} f={mische(LAUB.grund, N.glas, 0.18)} />
+      <g transform="translate(-86 -30)"><Palme h={96} neig={-10} saat={3} /></g><g transform="translate(112 -29)"><Palme h={104} neig={12} saat={7} /></g><g transform="translate(-122 -29)"><Busch b={38} h={18} saat={4} /></g><g transform="translate(132 -28)"><Busch b={44} h={20} saat={6} s={LAUB} /></g>
+      <g transform="translate(2 -13) scale(0.94 0.86)"><Reisfeld b={318} art="gruen" saat={9} frei /></g>
       {/* Hügel unter dem Haus: Erde, Feldsteine, Gras */}
       <Fl d={hoch(4, 158, 27, -8)} f={ERDE.schatten} /><Fl d={hoch(8, 146, 26, -9)} f={ERDE.grund} />
       <Fl d="M-66 -21q8 -13 26 -14q44 -6 88 0q22 1 30 14q-12 -5 -24 -3q-14 4 -28 1q-20 -4 -38 0q-14 3 -28 -1q-14 -2 -26 3z" f={GRAS.grund} /><Fl d="M-56 -27q8 -7 20 -7.600q42 -5 84 0q14 1 22 7q-34 -5 -62 -4q-34 -1 -64 4.600z" f={GRAS.licht} />
@@ -131,17 +130,19 @@ export function Passi() {
   return (
     <g>
       <g transform="translate(-84 0)"><Zuckerrohr b={100} saat={3} h={94} /></g><g transform="translate(6 0)"><Zuckerrohr b={96} saat={6} h={112} /></g><g transform="translate(98 0)"><Zuckerrohr b={92} saat={9} h={100} /></g>
-      <Boden l={-134} r={146} o={0.14} />
+      <Boden l={-172} r={146} o={0.14} />
       {/* Verladeturm aus Holz mit Waage, Schriftband */}
       <Li d="M-40 0L-31 -112M34 0L25 -112" f={HOLZ.grund} b={4.4} /><Li d="M-38 -14L31 -50M32 -14L-35 -50M-35 -54L27 -92M29 -54L-32 -92" f={HOLZ.schatten} b={2} /><Fl d={re(-42, -54, 80, 4) + re(-40, -96, 74, 4)} f={HOLZ.licht} /><Fl d={re(-37, -112, 68, 3)} f={HOLZ.kante} />
       <g transform="translate(-3 -110)"><Nipadach b={104} h={34} first={22} saat={5} wb={62} /></g>
       <Band x={-3} y={-94} t="SUGAR CO-OP" g={7.6} s={ROT} />
-      <Li d="M24 -94h52M72 -94v34" f={EISEN.grund} b={2} /><g transform="translate(72 -46)"><Fl d={reihe(9, (i) => re(-14, -14 + i * 2.6, 28, 2)).join('')} f={R.licht} /><Fl d={reihe(4, (i) => re(-14, -12.6 + i * 5.2, 28, 1)).join('')} f={R.tief} /><Fl d={re(-8, -15, 1.6, 25) + re(6, -15, 1.6, 25)} f={P.rot.grund} /></g>
+      {/* Ausleger: Holzfachwerk mit Strebe, Laufkatze, Kette und Haken */}
+      <Fl d="M22 -99h66v4h-66z" f={HOLZ.grund} /><Fl d="M22 -99h66v1.200h-66z" f={HOLZ.kante} /><Li d="M26 -84L60 -95.500M26 -110L84 -98.500" f={HOLZ.schatten} b={2.600} /><Li d="M42 -106.500v8M58 -103.500v5" f={HOLZ.schatten} b={1.600} />
+      <Fl d="M66 -96h12v4h-12z" f={EISEN.grund} /><circle cx="69" cy="-91" r="2" fill={EISEN.licht} /><circle cx="75" cy="-91" r="2" fill={EISEN.licht} /><Li d="M70.500 -91v18M73.500 -91v18" f={EISEN.grund} b={0.900} /><Fl d="M68 -75h8v4h-8z" f={P.ocker.grund} /><Li d="M72 -71L62 -61M72 -71L82 -61" f={EISEN.grund} b={1.300} /><g transform="translate(72 -46)"><Fl d={reihe(9, (i) => re(-14, -14 + i * 2.6, 28, 2)).join('')} f={R.licht} /><Fl d={reihe(4, (i) => re(-14, -12.6 + i * 5.2, 28, 1)).join('')} f={R.tief} /><Fl d={re(-8, -15, 1.6, 25) + re(6, -15, 1.6, 25)} f={P.rot.grund} /></g>
       <Mensch x={-14} y={-54} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" pose="winkt" saat={2} />
       <g transform="translate(94 3) scale(1.12)"><Lkw f={P.petrol.grund} ladung="rohr" saat={2} /></g>
       {/* Carabaokarren mit Rohr */}
-      <g transform="translate(-86 4)"><g transform="translate(-34 0)"><Fl d={reihe(6, (r) => re(-26, -34 + r * 3.4, 46, 2.6)).join('')} f={R.licht} /><Fl d={reihe(6, (r) => re(-26, -32 + r * 3.4, 46, 0.9)).join('')} f={R.tief} /><Fl d={re(-28, -14, 52, 3)} f={HOLZ.licht} /><Li d="M24 -13L44 -19" f={HOLZ.schatten} b={1.8} /><circle cx="-4" cy="-8" r="8.6" fill={HOLZ.schatten} /><circle cx="-4" cy="-8" r="6.2" fill={HOLZ.licht} /><Li d="M-4 -14v12M-10 -8h12M-8 -12l8 8M0 -12l-8 8" f={HOLZ.schatten} b={1.2} /></g><g transform="translate(26 0)"><Carabao /></g></g>
-      <Mensch x={28} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" saat={5} /><Li d="M34 -10l5 -13" f={EISEN.kante} b={1.6} /><Mensch x={12} y={5} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" last="korb" saat={8} spiegel />
+      <g transform="translate(-116 4)"><g transform="translate(-34 0)"><Fl d={reihe(6, (r) => re(-26, -34 + r * 3.4, 46, 2.6)).join('')} f={R.licht} /><Fl d={reihe(6, (r) => re(-26, -32 + r * 3.4, 46, 0.9)).join('')} f={R.tief} /><Fl d={re(-28, -14, 52, 3)} f={HOLZ.licht} /><Li d="M24 -13L44 -19" f={HOLZ.schatten} b={1.8} /><circle cx="-4" cy="-8" r="8.6" fill={HOLZ.schatten} /><circle cx="-4" cy="-8" r="6.2" fill={HOLZ.licht} /><Li d="M-4 -14v12M-10 -8h12M-8 -12l8 8M0 -12l-8 8" f={HOLZ.schatten} b={1.2} /></g><g transform="translate(26 0)"><Carabao /></g></g>
+      <Mensch x={-16} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" saat={5} /><Li d="M-10 -10l5 -13" f={EISEN.kante} b={1.6} /><Mensch x={9} y={5} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" last="korb" saat={8} spiegel />
       <Fl d={graeser(-140, -122, 0, 9, 2, 0.9) + graeser(136, 152, 0, 9, 4, 0.9)} f={LAUB.licht} />
     </g>
   )
@@ -212,7 +213,7 @@ export function Guimbal() {
     <g>
       <Boden l={-86} r={92} />
       <Turm x={-62} s={s} haube="zinnen" d={ROT} stein={8} saat={4} ecken="quader" stock={[{ b: 46, h: 50, innen: 'schlitz' }, { b: 42, h: 40, innen: 'glas', f: [12, 24] }, { b: 38, h: 36, innen: 'glocke', f: [16, 26] }, { b: 26, h: 22, innen: 'glocke', f: [10, 15] }]} />
-      <Li d="M-62 -168v-16" f={EISEN.grund} b={1.2} /><path className="weht-fahne" d="M-61.6 -184q7 2 14 0v8q-7 2 -14 0z" fill={P.rot.grund} />
+      <Li d="M-62 -168v-16" f={EISEN.grund} b={1.2} /><Fahne x={-61.6} y={-184} g={0.85} />
       <Fassade l={-36} r={78} H={86} g={48} form="stufen" s={s} d={ROT} pfeiler={[-34, -8, 44, 69]} band={46} stein={8} saat={7}>
         {[-0.72, -0.42, 0.42, 0.72].map((t) => <g key={t}><Fl d={re(21 + t * 57 - 3, -86 - (Math.abs(t) > 0.5 ? 23 : 36.5) - 9, 6, 9)} f={Q.grund} /><circle cx={21 + t * 57} cy={-86 - (Math.abs(t) > 0.5 ? 23 : 36.5) - 11} r="3.4" fill={Q.kante} /></g>)}
         <Fl d={spitz(12, -122, 18, 26)} f={Q.licht} /><Fl d={spitz(14, -119, 14, 23)} f={PETROL.schatten} /><Fl d="M17 -97l2.4 -11q1.6 -2.4 3.4 0l2.4 11z" f={N.weiss} />
@@ -331,7 +332,7 @@ export function RocaEncantada() {
       <Fl d={re(-42, -124, 92, 44)} f={mische(P.petrol.licht, P.creme.licht, 0.5)} /><Fl d={reihe(6, (i) => re(-38 + i * 15, -117, 11, 26)).join('')} f={INNEN_W} /><Fl d={reihe(6, (i) => re(-38 + i * 15, -117, 11, 7)).join('')} f={N.glasS} /><Fl d={reihe(3, (i) => re(-38 + i * 30, -110, 5, 19)).join('')} f={P.rot.licht} />
       {reihe(7, (i) => <Saeule key={i} x={-42 + i * 15.3} y={-81} h={43} b={4.2} s={s} />)}<Baluster x={-44} y={-91} b={96} h={9} s={s} schritt={3.6} />
       <Fl d="M-60 -122L-26 -146H34L68 -122v4H-60z" f={ROT.grund} /><Fl d="M-60 -122L-26 -146h9L-34 -122z" f={ROT.schatten} /><Fl d="M34 -146L68 -122H48L26 -146z" f={ROT.licht} /><Fl d="M-60 -122.6h128v2.2h-128z" f={ROT.kante} />
-      <Fl d={re(-14, -162, 36, 17)} f={s.grund} /><Fl d={reihe(4, (i) => re(-11 + i * 8, -159, 6, 11)).join('')} f={N.glasS} /><Haube x={4} y={-161} b={38} art="zelt" d={ROT} q={s} h={19} /><Li d="M4 -179v-13" f={EISEN.grund} b={1.1} /><path className="weht-fahne" d="M4.4 -192q7 2 14 0v8q-7 2 -14 0z" fill={P.blau.grund} />
+      <Fl d={re(-14, -162, 36, 17)} f={s.grund} /><Fl d={reihe(4, (i) => re(-11 + i * 8, -159, 6, 11)).join('')} f={N.glasS} /><Haube x={4} y={-161} b={38} art="zelt" d={ROT} q={s} h={19} /><Li d="M4 -179v-13" f={EISEN.grund} b={1.1} /><Fahne x={4.4} y={-192} g={0.85} />
       {/* Treppe: drei Läufe am Fels entlang, Absätze auf gemauerten Pfeilern, unten eine Steinplatte am Weg */}
       {([[86, -52, 26, 34], [46, -27, 22, 24]] as const).map(([x, y, b, h], i) => <g key={x}><Fl d={re(x + 2, y, b - 4, h)} f={KORALLE.grund} /><Steine felder={[[x + 2, y + 4, b - 4, h - 4]]} saat={i + 3} s={KORALLE} bs={6} hs={3.2} dichte={0.85} fuge={0.5} /><Fl d={re(x + 2, y, 4, h)} f={KORALLE.schatten} /><Fl d={`M${x + b / 2 - 5} ${y + h}v${-h * 0.45}a5 5 0 0 1 10 0v${h * 0.45}z`} f={KORALLE.tief} /></g>)}
       {([[68, -80, 92, -52], [90, -52, 64, -27], [50, -27, 24, 3]] as const).map(([x0, y0, x1, y1], i) => {

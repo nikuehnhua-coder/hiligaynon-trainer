@@ -6,7 +6,7 @@ import { Arkade, Band, Boden, Glas, Haube, Lkw, Portal, Saeule, Stufenfuss, Turm
 import { Bangka } from './boote'
 import { Bambus, Baumrunde, Bambuszaun, Carabao, Huhn, REIS, Reiher } from './dorfleben'
 import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
-import { Kubo, Nipadach } from './provinz'
+import { Fahne, Kubo, Nipadach } from './provinz'
 import { NurTag } from './spaet'
 import { Mangrove } from './ufer'
 import { Brueckengelaender, Flusslauf, Rute, Watt } from './flusslauf'
@@ -308,7 +308,7 @@ export function FaehreTerminal() {
   return (
     <g>
       <Boden l={-118} r={122} />
-      <Turm x={-34} s={s} q={W} haube="zelt" d={BLAU} hh={24} stock={[{ b: 40, h: 70, innen: 'leer' }, { b: 36, h: 40, innen: 'uhr' }, { b: 32, h: 26, innen: 'glas', f: [14, 14] }]} /><Li d="M-34 -160v-16" f={EISEN.grund} b={1.3} /><path className="weht-fahne" d="M-33.4 -176q8 2 16 0v10q-8 2 -16 0z" fill={P.ocker.grund} />
+      <Turm x={-34} s={s} q={W} haube="zelt" d={BLAU} hh={24} stock={[{ b: 40, h: 70, innen: 'leer' }, { b: 36, h: 40, innen: 'uhr' }, { b: 32, h: 26, innen: 'glas', f: [14, 14] }]} /><Li d="M-34 -160v-16" f={EISEN.grund} b={1.3} /><Fahne x={-33.4} y={-176} />
       {/* Halle mit geschwungenem Dach */}
       <Wand x={-14} y={-62} b={126} h={62} s={s} /><Wand x={-110} y={-48} b={58} h={48} s={s} />
       <Fl d={re(-6, -52, 110, 36)} f={EISEN.schatten} />{reihe(6, (i) => <Glas key={i} x={-4 + i * 18} y={-50} b={16} h={32} s={BLAU} nx={2} ny={3} warm={i === 1 || i === 4} />)}<Fl d={re(-14, -16, 126, 3)} f={BLAU.grund} />

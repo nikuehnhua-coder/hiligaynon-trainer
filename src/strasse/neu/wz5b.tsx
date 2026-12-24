@@ -8,7 +8,7 @@ import { Farn, Felsblock, FELS_HELL, FELS_TROCKEN, Wurzeln } from './fels'
 import { rausch } from './kontur'
 import { TEICH } from './land'
 import { Baum, Busch, graeser, GRAS, HAUT, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
-import { Kubo } from './provinz'
+import { Fahne, Kubo } from './provinz'
 import { NurNacht, NurTag } from './spaet'
 import { ROT, W } from './wahrzeichen'
 
@@ -194,7 +194,7 @@ export function AjuyTeiche() {
       <Fl d="M-37 -5.500h9v-4h-9zM33.500 -5.500h9v-4h-9z" f={BETON.licht} /><g data-frei="" transform="translate(3 -68) scale(1.420)"><Kubo b={56} pfahl={5} wand={22} dach={32} first={10} veranda="rechts" blumen={P.rot.licht} saat={7} /></g><NurNacht><Fl d="M-34 -58h5v6.500h-5zM33 -66h5v6.500h-5z" f={LAMPE} /></NurNacht><Li d="M-53 -7L-32 -70M-46 -7L-25 -70" f={BAMBUS.licht} b={1.800} /><Li d={reihe(10, (i) => `M${z(-51.500 + i * 2.050)} ${-12 - i * 6.100}h7`).join('')} f={BAMBUS.kante} b={1.600} />
       {/* unter dem Haus: Futtersäcke, Reusen, Netz an der Strebe */}
       <g transform="translate(6 -9)"><Fl d="M-9 0q-2 -7 1 -9h8q3 2 1 9z" f={P.creme.grund} /><Fl d="M-9 0q-2 -7 1 -9h2q-2 4 -0.500 9z" f={P.creme.schatten} /><Fl d="M3 0q-2 -6 1 -8h8q3 2 1 8z" f={P.creme.licht} /><Fl d="M4.500 -4.500h7v1.300h-7z" f={P.blau.grund} /></g>
-      <Li d="M60 -150v141" f={EISEN.grund} b={1.600} /><path className="weht-fahne" d="M60.600 -150q7 2 14 0v9q-7 2 -14 0z" fill={P.rot.grund} />
+      <Li d="M60 -150v141" f={EISEN.grund} b={1.600} /><Fahne x={60.6} y={-150} g={0.85} />
       {/* Schleuse im Damm links, Schaufelräder rechts */}
       <g transform="translate(-88 1)"><Fl d={re(-10, -14, 4, 19) + re(6, -14, 4, 19)} f={BETON.licht} /><Fl d={re(-10, -14, 1.300, 19) + re(6, -14, 1.300, 19)} f={BETON.schatten} /><Fl d={re(-6, -10, 12, 12)} f={HOLZ.grund} /><Fl d={re(-6, -6, 12, 0.900) + re(-6, -2, 12, 0.900)} f={HOLZ.schatten} /><Fl d={re(-12, -16, 24, 2.600)} f={BETON.kante} /><Li d="M0 -16v-7M-4 -23h8" f={EISEN.licht} b={1.600} /><Fl d="M-7 4q7 -3 14 0q1 4 -7 4.600q-8 -0.600 -7 -4.600z" f={N.weiss} o={0.85} /></g>
       <Schaufelrad x={112} y={-12} g={0.7} /><Schaufelrad x={76} y={-13} g={0.62} />

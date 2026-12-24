@@ -1,4 +1,5 @@
 // Boote im neuen Stil. y = 0 ist die Wasserlinie des Bootes, Bug rechts.
+import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, Spiegel, stufen, Text, z, zufall } from '../bauten/teile'
 import { Mensch } from './natur'
@@ -154,18 +155,39 @@ export function Kutter({ f = P.petrol.grund, art = 0 }: { f?: string; art?: numb
   )
 }
 
+/** Bordkran: Säule mit Führerhaus, Gitterausleger bis (zx, zy), Seil über die Spitze */
+const Bordkran = ({ x, zx, zy, children }: { x: number; zx: number; zy: number; children?: ReactNode }) => {
+  const v = Math.sign(zx - x)
+  const [ax, ay] = [x + v * 6, -62]
+  const l = Math.hypot(zx - ax, zy - ay)
+  const p = (t: number, s: number) => { const w = s * (3.4 - 2.4 * t); return `${z(ax + (zx - ax) * t - ((zy - ay) / l) * w)} ${z(ay + (zy - ay) * t + ((zx - ax) / l) * w)}` }
+  return (
+    <g>
+      <Fl d={re(x - 4, -58, 8, 28)} f={O.grund} /><Fl d={re(x - 4, -58, 2.6, 28)} f={O.schatten} /><Fl d={re(x + 2.4, -58, 1.6, 28)} f={O.licht} /><Fl d={re(x - 7, -59, 14, 3)} f={EISEN.grund} />
+      <Li d={`M${x} -70L${x - v * 3} -84L${zx} ${zy}`} f={EISEN.grund} b={0.9} /><Li d={`M${x - 4} -70L${x - v * 3} -84L${x + 4} -70`} f={O.schatten} b={2} />
+      <Li d={reihe(9, (i) => `${i ? 'L' : 'M'}${p(i / 8, i % 2 ? 1 : -1)}`).join('')} f={O.schatten} b={1.1} /><Li d={`M${p(0, 1)}L${p(1, 1)}M${p(0, -1)}L${p(1, -1)}`} f={O.grund} b={2} />
+      <Fl d={re(x - 8, -72, 16, 13)} f={O.grund} /><Fl d={re(x - 8, -72, 4, 13)} f={O.schatten} /><Fl d={re(x - 9, -73.4, 18, 2)} f={O.licht} /><Fl d={re(v > 0 ? x : x - 6, -69, 6, 6)} f={mische(N.glas, P.petrol.grund, 0.2)} />
+      <circle cx={zx} cy={zy} r="2" fill={EISEN.grund} />
+      {children}
+    </g>
+  )
+}
+
 /** Frachter mit Containern, Deckshaus hinten. Rund 300 lang, Deck bei y = -30. */
 export function Frachter() {
   const s = stufen(P.rot.grund)
   const st = [P.petrol.grund, P.ocker.grund, P.blau.grund, P.terra.grund, P.gruen.grund]
   return (
     <g>
-      <Li d="M20 -30V-84M78 -30V-80M20 -82L-24 -48M78 -78L112 -38" f={O.schatten} b={1.6} />
-      <Li d="M20 -82L46 -70M78 -78L54 -68" f={O.licht} b={1.8} />
+      <Bordkran x={-85} zx={-25.5} zy={-83}>
+        <Li d="M-26.500 -82v18M-24.500 -82v18" f={EISEN.grund} b={0.700} /><Fl d="M-29 -65h7v3.600h-7z" f={P.rot.grund} /><Li d="M-25.500 -62L-41 -56.500M-25.500 -62L-10 -56.500" f={EISEN.grund} b={0.900} />
+        <Container x={-43} y={-41} b={35} f={P.blau.grund} saat={3} h={15.4} />
+      </Bordkran>
+      <Bordkran x={110} zx={36} zy={-70} />
       {reihe(5, (i) => (
         <g key={i}>
-          <Container x={-80 + i * 37} y={-32} b={35} f={st[i]} saat={i} h={15.4} name={i === 2 ? 'VISAYAN' : undefined} />
-          {i !== 3 && <Container x={-80 + i * 37} y={-47.6} b={35} f={st[(i + 2) % 5]} saat={i + 7} h={15.4} />}
+          {i !== 1 && <Container x={-80 + i * 37} y={-32} b={35} f={st[i]} saat={i} h={15.4} name={i === 2 ? 'VISAYAN' : undefined} />}
+          {i !== 1 && <Container x={-80 + i * 37} y={-47.6} b={35} f={st[(i + 2) % 5]} saat={i + 7} h={15.4} />}
         </g>
       ))}
       {/* Deckshaus */}
@@ -217,35 +239,6 @@ export function Frachter() {
       <Li d="M126 -23v9M121.6 -17q4.4 4.6 8.8 0M123.6 -20.6h4.8" f={EISEN.dunkel} b={1.6} rund />
       <Li d="M104 -36.4Q126 -39 149 -52M106 -31v-6M117 -32.4v-6M128 -36v-6.4M139 -40.4v-6.6" f={W.kante} b={1} />
       <Wasserlinie von={-141} bis={125} f={P.rot.schatten} tiefe={13} />
-    </g>
-  )
-}
-
-/** Hafenkran auf der Kaikante; Ausleger nach links über das Schiff. Fuß y = 0, rund 104 hoch. */
-export function Hafenkran() {
-  return (
-    <g>
-      <path d="M-24 1h48l-8 3h-50z" fill="#2c3a3a" opacity="0.2" />
-      <Li d="M-17 0L-10 -34M17 0L10 -34M-15 -11H15M-14 -12L11 -30M14 -12L-11 -30" f={O.schatten} b={2.6} />
-      <Li d="M17.8 0L10.8 -34M-16.2 0L-9.2 -34" f={O.licht} b={1.2} />
-      <Fl d={re(-22, -3.4, 11, 4) + re(11, -3.4, 11, 4)} f={EISEN.schatten} />
-      <Fl d={re(-14, -37, 28, 4)} f={EISEN.grund} />
-      <Li d="M-4 -56L-56 -104M4 -58L-52 -105" f={O.grund} b={2} />
-      <Li d={reihe(8, (i) => `M${z(-9 - i * 6)} ${z(-61 - i * 5.6)}l${i % 2 ? 7 : 3} ${i % 2 ? 1.4 : -4.6}`).join('')} f={O.schatten} b={1} />
-      <Li d="M4 -59L-52 -106" f={O.kante} b={0.8} />
-      <Fl d="M-12 -37v-20h22l10 6v14z" f={O.grund} />
-      <Fl d="M-12 -37v-20h5v20z" f={O.schatten} />
-      <Fl d="M10 -57l10 6v14h-3v-13l-9 -7z" f={O.licht} />
-      <Fl d={re(-9, -53, 12, 9)} f={INNEN} />
-      <Fl d={re(-8, -52, 10, 7.4)} f={mische(N.glas, P.petrol.grund, 0.2)} />
-      <Li d="M8 -56l4 -22L-54 -104M12 -78l6 27" f={EISEN.grund} b={0.9} />
-      {/* Die Last hängt vor dem Kai über dem Schiffsdeck, nicht über der Straße */}
-      <Li d="M-55 -104V-26M-53 -104V-26" f={EISEN.grund} b={0.6} />
-      <Fl d="M-58 -28h8v4h-8z" f={O.schatten} />
-      <Li d="M-54 -24l-15 8M-54 -24l15 8" f={EISEN.grund} b={0.7} />
-      <Container x={-72} y={0} b={36} f={P.blau.grund} saat={3} h={15.4} />
-      <Li d={reihe(5, (i) => `M12 ${-49 + i * 2.6}h5`).join('')} f={O.tief} b={0.8} />
-      <Fahnen l={[[4, -40, 5, 3], [-11, -56, 3, 12]]} auf={P.terra.schatten} o={0.4} />
     </g>
   )
 }

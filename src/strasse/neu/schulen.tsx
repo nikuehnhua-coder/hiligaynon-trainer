@@ -197,7 +197,11 @@ function Wissenschaft({ f, a, name, saat }: { f: string; a: string; name: string
       <Portal x={55} b={22} h={34} s={k} auf={c.grund} />{[36, 74].map((x) => <Glas key={x} x={x - 4} y={-66} b={8} h={18} s={k} nx={1} ny={2} />)}
       <Balken x={16} y={-88} b={78} h={6} t={4} s={k} auf={c.grund} /><Baluster x={20} y={-96} b={70} h={8} s={c} schritt={5} />
       <path d="M22 -96q0 -36 33 -38q33 2 33 38z" fill={k.grund} /><path d="M22 -96q0 -36 33 -38q-20 8 -20 38z" fill={k.schatten} /><path d="M88 -96q0 -36 -33 -38q24 10 23 38z" fill={k.licht} />
-      <path d="M58 -96q0 -26 -3 -38q9 0 15 4q4 14 4 34z" fill={INNEN} /><g transform="translate(64 -108) rotate(-42)"><Fl d="M2 -3.4h16v6.8h-16z" f={N.weiss} /><Fl d="M2 0.6h16v2.8h-16z" f={N.betonS} /><Fl d="M-1 -3.4h3.200v6.8h-3.200z" f={mische(N.betonS, INNEN, 0.45)} /><Fl d="M-4 -3h3.200v6h-3.200z" f={mische(N.betonS, INNEN, 0.75)} /><Fl d="M17 -4.6h5v9.2h-5z" f={EISEN.licht} /></g>
+      {/* offener Spalt: Rippen im Dunkeln, das Rohr steht auf seiner Gabel und schaut oben heraus */}
+      <path d="M45 -97q-2 -24 6 -37q9 -1.500 16 0.400q11 11 12 36.600z" fill={INNEN} /><Fl d="M48 -97q-2 -22 5.500 -35l1.600 0q-7 13 -5 35zM70 -132.500q8 12 8.500 35.500h-1.600q-0.600 -23 -8.300 -35.600z" f={k.schatten} o={0.7} /><Li d="M49 -112h27M51 -123h21" f={mische(k.schatten, INNEN, 0.4)} b={1} />
+      <Fl d="M55 -97l3 -13h4l3 13z" f={EISEN.grund} /><Fl d="M61 -110h1.500l2.500 13h-2z" f={EISEN.licht} />
+      <g transform="translate(60 -110) rotate(-62)"><Fl d="M-9 -3h6v6h-6z" f={EISEN.licht} /><Fl d="M-4 -5h31v10h-31z" f={N.weiss} /><Fl d="M-4 -5h31v3.200h-31z" f={N.betonS} /><Fl d="M-4 -5h2.400v10h-2.400zM9 -5h2.400v10h-2.400z" f={k.grund} /><Fl d="M26 -6.200h5v12.400h-5z" f={EISEN.grund} /><Fl d="M31 -5q2.600 5 0 10z" f={P.petrol.licht} /></g>
+      <Fl d="M41 -98q-3 -24 9 -36.500l3.400 -0.300q-9 13 -7 36.800zM78 -98q-1 -26 -12 -36l3 0.600q12 10 13 35.400z" f={k.kante} /><Fl d={re(42, -101, 39, 4)} f={k.grund} /><Fl d={re(42, -101, 39, 1.2)} f={k.kante} />
       <Fl d={re(20, -98, 70, 2.4)} f={c.kante} />
       <g transform="translate(-116 3)"><Li d="M0 0l-6 -18M0 -18L6 0M0 -18v18" f={HOLZ.schatten} b={1.5} /><g transform="translate(0 -20) rotate(-28)"><Fl d="M-9 -2.4h20v4.8h-20z" f={P.rot.grund} /><Fl d="M-9 -2.4h20v1.2h-20z" f={P.rot.licht} /></g></g>
       <Kind x={-104} i={saat} /><Kind x={-30} i={2} pose="geht" /><Lehrer x={106} f={N.weiss} i={2} /><g transform="translate(120 3)"><Busch b={26} h={14} saat={saat} bluete={P.ocker.licht} /></g>

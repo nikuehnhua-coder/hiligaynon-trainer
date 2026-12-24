@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import { Strassenbruecke } from './flusslauf'
 import { mische, N, P } from '../farben'
 import { BAMBUS, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z } from '../bauten/teile'
-import { Bangka, Frachter, Hafenkran, Kutter, MEER, Pfahlschaum } from './boote'
+import { Container } from './wahrzeichen'
+import { Bangka, Frachter, Kutter, MEER, Pfahlschaum } from './boote'
 import { Fischgestell, Netzgestell } from './stuecke'
 import { graeser, Hund, LAUB, Mensch, Palme } from './natur'
 import { NurNacht } from './spaet'
@@ -29,7 +30,13 @@ export const strandArevalo: Motiv = (x) => (
 )
 export const kaiFrachter: Motiv = (x) => (
   <>
-    <g transform={`translate(${x + 214} -11)`}><Hafenkran /></g>
+    {/* Kai: abgestellte Container, Gabelstapler bringt eine Palette */}
+    <g transform={`translate(${x + 196} -9)`}><Container x={0} y={0} b={36} f={P.terra.grund} saat={2} h={15.4} /><Container x={38} y={0} b={36} f={P.petrol.grund} saat={5} h={15.4} /></g>
+    <g data-fuss="Gabelstapler" transform={`translate(${x + 162} -8)`}>
+      <Fl d="M-22 1q18 -3 38 0q-18 3 -38 0z" f="#26361f" o={0.24} /><Li d="M-7 -4v-19h13l3 14" f={HOLZ.schatten} b={1.600} /><Fl d="M-9 -4v-7h10l3 -4h8v11z" f={O.grund} /><Fl d="M-9 -4v-7h3.500v7z" f={O.schatten} /><Fl d="M4 -15h8v1.500h-8z" f={O.licht} />
+      <Li d="M14 -1v-22M17 -1v-22" f={HOLZ.schatten} b={1.300} /><Fl d="M17 -5h15v1.600h-15z" f={HOLZ.schatten} /><Fl d="M19 -15h12v10h-12z" f={HOLZ.licht} /><Fl d="M19 -15h3.500v10h-3.500zM19 -10.600h12v1h-12z" f={HOLZ.grund} />
+      <circle cx="-4" cy="-3" r="3.600" fill={N.dunkel} /><circle cx="8" cy="-3" r="3.600" fill={N.dunkel} /><circle cx="-4" cy="-3" r="1.500" fill={O.licht} /><circle cx="8" cy="-3" r="1.500" fill={O.licht} />
+    </g>
     <Li d={`M${x - 118} 38Q${x - 126} 12 ${x - 140} -14M${x + 154} 24Q${x + 158} 4 ${x + 128} -14`} f={O.licht} b={1.3} />
     <Mensch x={x + 62} y={-9} hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={0} />
     <g transform={`translate(${x + 26} 66)`}><Frachter /></g>

@@ -79,3 +79,16 @@ Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 3 bis 5 sind noch offen, 
 11. **Welches Icon?** Eingebaut ist „Sonne über Meer“, ohne die Buchstaben HIL. Es ist auch ganz klein noch als Sonne zu erkennen und passt zum Lektionsende.
     Die anderen beiden (Sonne mit Jeepney, Sonne allein) stehen zum Vergleich auf einer Prüfseite nebeneinander (http://localhost:5173/logo/, dafür muss der Dev-Server laufen, ich öffne sie dir gern). Sag mir einfach, wenn du ein anderes willst.
 
+## Anleitung: So kommt das neue Icon auf dein iPhone
+
+Intro und Korrekturen kommen mit dem normalen Update. Nur das Icon wechselt erst, wenn du die App neu anlegst. **Dabei löscht das iPhone den Lernstand
+in der App.** Deshalb der Reihe nach:
+
+1. iPhone: **Profil → Abgleich zwischen Geräten → „Jetzt abgleichen“**. Dort muss „Abgeglichen“ und deine E-Mail-Adresse stehen. Steht dort
+   „Anmelden“, ist nichts gesichert: erst anmelden.
+2. Mac: App mit derselben Anmeldung öffnen. Punkte und Halt müssen gleich sein.
+3. iPhone: **Profil → Lernstand sichern → „Sichern“** und die Datei in „Dateien“ ablegen.
+4. Erst jetzt die App vom Homescreen löschen. Dann die Seite in Safari öffnen, **Teilen → Zum Home-Bildschirm**.
+5. Neu anmelden und warten, bis dein Stand wieder da ist. Falls nicht, die Datei aus Schritt 3 laden.
+
+Stimmt bei 1 oder 2 etwas nicht, die alte App stehen lassen und nachfragen.

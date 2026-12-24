@@ -1,5 +1,7 @@
 # Auftrag: Teil 3 von 3 (2026-12-24) – iPhone-Simulator, App-Logo, Intro
 
+**Abgeschlossen und online.** Der nächste Auftrag ersetzt diese Datei. Offenes steht in `STAND.md` und `MAENGEL.md`.
+
 **Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt committen. Bilder sparsam: nur die betroffene Stelle als kleiner Ausschnitt, mehrere
 verkleinert auf einen Bogen (`bogen.mjs`). Was ein Skript prüfen kann, prüft das Skript. Geprüfte Bilder nicht noch einmal öffnen. Alles stumm, auch im Simulator.
 Im Zweifel selbst entscheiden und in `FRAGEN.md` notieren. Bleibt, weil gelobt: Kirchen, Markt, Reisfeld, Kanlaon und Boote.
@@ -38,7 +40,7 @@ Im Zweifel selbst entscheiden und in `FRAGEN.md` notieren. Bleibt, weil gelobt: 
 - [x] Im Browser (Handy, Desktop) als Bildfolge und im Simulator (Safari und Homescreen) geprüft
 
 ## 4. Abschluss
-- [x] Alle Tests und Prüfskripte laufen (stumm), Lernstand unverändert
+- [x] Tests und Prüfskripte laufen (stumm; Lücken und Nähte nur Linie 2), Lernstand unverändert
 - [x] STAND.md, FRAGEN.md, CLAUDE.md, STIL.md aktualisiert
 - [x] Veröffentlicht
 - [x] Bericht kurz, ohne Fachsprache, ehrlich

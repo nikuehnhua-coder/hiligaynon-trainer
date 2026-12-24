@@ -41,11 +41,13 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
 
 1. **Startgeschwindigkeit** (mittel): Alle 1755 Wörter und Sätze werden beim Start geladen (1,6 MB, übertragen 224 KB). Nur die eigene Linie
    sofort laden, den Rest danach.
-2. **Auf einem echten iPhone messen** (klein, braucht dich): Alle Messungen stammen vom Mac mit gebremstem Prozessor.
-3. **Erinnerung an die Sicherung** (klein): Wer sich nicht anmeldet, hat den Lernstand nur auf einem Gerät. Einmal im Monat sanft erinnern.
+2. **Auf einem echten iPhone messen** (klein, braucht dich): Alle Messungen stammen vom Mac; auch der iPhone-Simulator rechnet mit dessen Leistung.
+3. **Erinnerung an die Sicherung** (klein): Wer sich nicht anmeldet, hat den Lernstand nur auf einem Gerät. Einmal im Monat sanft erinnern. Wer die App
+   vom iPhone-Homescreen löscht, verliert ihn dort ganz.
 
 ## Schon umgesetzt (live)
 
+- Neues Icon und Intro beim Öffnen (2026-12-24).
 - Die neue Straßen-Szene lädt getrennt von der Oberfläche: „Lektion starten“ ist schneller da als vorher.
 - Wörterbuch findet Wörter auch bei anderer Schreibweise: „tobig“ findet „tubig“, „kanon“ findet „kan-on“. Greift nur, wenn die normale
   Suche nichts findet.

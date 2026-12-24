@@ -46,7 +46,7 @@ export interface FigurProps {
   mund?: boolean
   neigung?: number
   kopf?: number
-  nummer?: boolean
+  nummer?: boolean; schlaeft?: boolean
   halb?: boolean
   children?: ReactNode
 }
@@ -61,7 +61,7 @@ export const hand = (pose: Pose, seite: 0 | 1 = 1): [number, number] => {
   return [a.hx, a.hy]
 }
 
-export function Figur({ x = 0, y = 0, g = 1.12, spiegel, saat = 0, hemd: h = hemd(saat), hose: ho = hose(saat), pose = 'haengt', beine = 'steht', haar = 'kurz', kleid, mund, neigung = 0, kopf = 0, nummer, halb, children }: FigurProps) {
+export function Figur({ x = 0, y = 0, g = 1.12, spiegel, saat = 0, hemd: h = hemd(saat), hose: ho = hose(saat), pose = 'haengt', beine = 'steht', haar = 'kurz', kleid, mund, neigung = 0, kopf = 0, nummer, schlaeft, halb, children }: FigurProps) {
   const haut = HAUT[saat % 3]
   const hs = ton(haut, -0.09)
   const s = ton(kleid ?? h, -0.1, 1.05)
@@ -90,7 +90,7 @@ export function Figur({ x = 0, y = 0, g = 1.12, spiegel, saat = 0, hemd: h = hem
           <Fl d="M-3 -10.600q-0.500 -5 0.400 -6.900q0.500 -0.800 1.200 -1.100q-0.800 3 -0.200 8z" f={s} />
           {nummer && <Fl d="M-0.600 -16.200h2v0.900l-1.100 2.600h-1l1 -2.400h-0.900z" f={N.weiss} />}
           <Fl d="M-0.800 -19.600h1.800v1.800h-1.800z" f={hs} />
-          <g transform={kopf ? `rotate(${kopf} 0 -19)` : undefined}><Kopf haut={haut} hs={hs} haar={haar} saat={saat} mund={mund} /></g>
+          <g transform={kopf ? `rotate(${kopf} 0 -19)` : undefined}><Kopf haut={haut} hs={hs} haar={haar} saat={saat} mund={mund} schlaeft={schlaeft} /></g>
           <Arm_ a={ar} x0={2.2} />
           {children}
         </g>

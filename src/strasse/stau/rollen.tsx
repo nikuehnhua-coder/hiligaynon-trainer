@@ -11,7 +11,7 @@ import { Dampf, Eis, Figur, Hahn, hand, HAUT, Hocker, Hupen, Kochtopf, Kopf, Kor
 import { AndererJeep, Auto, Bus, Eiswagen, Insasse, Kanister, Kleinlaster, Melonen, Pickup, Rohrlaster, Saecke, Van } from './wagen'
 
 /** Straßenrand vorn, gemessen von der Rollfläche */
-export const V = 11
+export const V = 8
 export interface Zustand {
   /** Laune 0 gerade angekommen, 1 Blick auf die Uhr, 2 genervt, 3 ausgestiegen, 4 richtet sich ein, 5 wohnt hier */
   l: number

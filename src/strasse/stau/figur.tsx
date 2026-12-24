@@ -68,7 +68,7 @@ export function Figur({ x = 0, y = 0, g = 1.12, spiegel, saat = 0, hemd: h = hem
   const [l, r] = ARME[pose]
   const [al, ar] = [arm(-2.2, -17, l as Arm), arm(2.2, -17, r as Arm)]
   const tief = beine === 'sitzt' ? 0 : beine === 'kniet' ? 5 : 0
-  const Arm_ = ({ a, x0, hinten }: { a: typeof al; x0: number; hinten?: boolean }) => (
+  const zeichneArm = (a: typeof al, x0: number, hinten = false) => (
     <>
       <Li d={`M${z(x0)} -17L${z(a.ex)} ${z(a.ey)}L${z(a.hx)} ${z(a.hy)}`} f={hinten ? hs : haut} b={1.75} rund />
       <Li d={`M${z(x0)} -17L${z(x0 + (a.ex - x0) * 0.72)} ${z(-17 + (a.ey + 17) * 0.72)}`} f={hinten ? s : ton(kleid ?? h, 0.05)} b={2.5} rund />
@@ -84,14 +84,14 @@ export function Figur({ x = 0, y = 0, g = 1.12, spiegel, saat = 0, hemd: h = hem
           : beine === 'kniet' ? <><Fl d="M-2.600 -11h3l-0.400 6h-6v-1.900h3.400z" f={ton(ho, -0.07)} /><Fl d="M-0.500 -11h3.100l2 1.200v4.800h-1.900l-0.200 -3h-3z" f={ho} /></>
           : <><Fl d="M-2.600 -11h5.200l-0.300 10.200h-1.900l-0.400 -7.400l-0.500 7.400h-1.900z" f={ho} /><Fl d="M-2.600 -11h1.700l-0.500 10.200h-1z" f={ton(ho, -0.07)} /><Fl d="M-2.700 -1h2.300v1h-2.600zM0.300 -1h2.300l0.300 1h-2.600z" f={HOLZ.tief} /></>}
         <g transform={neigung ? `rotate(${neigung} 0 -11)` : undefined}>
-          <Arm_ a={al} x0={-2.2} hinten />
+          {zeichneArm(al, -2.2, true)}
           {kleid && !halb && (beine === 'sitzt' ? <Fl d="M-3 -11h6q2.500 0.500 2.600 3l0.800 7h-5l-0.600 -4h-3.800z" f={kleid} /> : <><Fl d="M-2.700 -12h5.400q2.400 6 3.800 11.800q-6.500 1.600 -13 0q1.400 -6 3.800 -11.800z" f={kleid} /><Fl d="M-2.700 -12h1.900q-2 6 -2.500 12.400l-3.200 -0.600q1.400 -6 3.800 -11.800z" f={s} /></>)}
           <Fl d="M-3 -10.600q-0.500 -5 0.400 -6.900q0.900 -1.300 2.600 -1.300t2.600 1.300q0.900 1.900 0.400 6.900z" f={kleid ?? h} />
           <Fl d="M-3 -10.600q-0.500 -5 0.400 -6.900q0.500 -0.800 1.200 -1.100q-0.800 3 -0.200 8z" f={s} />
           {nummer && <Fl d="M-0.600 -16.200h2v0.900l-1.100 2.600h-1l1 -2.400h-0.900z" f={N.weiss} />}
           <Fl d="M-0.800 -19.600h1.800v1.800h-1.800z" f={hs} />
           <g transform={kopf ? `rotate(${kopf} 0 -19)` : undefined}><Kopf haut={haut} hs={hs} haar={haar} saat={saat} mund={mund} schlaeft={schlaeft} /></g>
-          <Arm_ a={ar} x0={2.2} />
+          {zeichneArm(ar, 2.2)}
           {children}
         </g>
       </g>

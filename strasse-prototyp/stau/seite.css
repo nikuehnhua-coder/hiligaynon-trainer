@@ -1,0 +1,76 @@
+/* Testseite für den Stau. Aussehen der App kommt aus src/styles.css und strasse.css */
+.st-seite { --tief: 0px; }
+.st-seite .buehne { transition: transform 1.1s cubic-bezier(0.3, 0, 0.2, 1); }
+.st-seite .strassen-pfad { position: relative; }
+.st-seite .strassen-pfad > :not(.buehne, .st-unterzeile) { transition: opacity 0.6s ease 0.15s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s; }
+/* Kamerafahrt: Bedienung weg, die Szene rückt etwas zur Mitte */
+.st-unterwegs { --tief: 17dvh; }
+.st-unterwegs .buehne { transform: translateY(var(--tief)); }
+.st-seite .st-unterwegs > :not(.buehne, .st-unterzeile) { opacity: 0; transform: translateY(70px); pointer-events: none; transition-duration: 0.3s; transition-delay: 0s; }
+.st-unterzeile { position: absolute; left: 0; right: 0; top: calc(clamp(300px, 50dvh, 600px) + 17dvh + 4px); padding: 0 22px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.st-unterwegs > .st-unterzeile { opacity: 1; transition-delay: 0.2s; }
+.st-unterzeile > span { display: block; margin-top: 10px; font-size: 0.85rem; color: var(--leise); }
+.st-zeile { margin: 0; font-size: 1rem; line-height: 1.35; color: var(--tinte, #22343a); }
+.st-zeile strong { color: #9b2f3a; }
+.st-unterzeile .st-zeile { font-size: 1.12rem; }
+.st-unterzeile .st-zeile strong { display: block; }
+
+.st-ansehen { position: absolute; z-index: 4; left: 12px; bottom: 10px; width: auto; min-height: 0; height: 32px; padding: 0 13px; border: 0; border-radius: 16px; background: rgb(255 250 240 / 0.88); color: #0f5257; font: 700 0.84rem/32px var(--anzeige); cursor: pointer; box-shadow: 0 1px 4px rgb(24 40 48 / 0.18); }
+.st-ansehen::before { content: ''; position: absolute; inset: -8px; }
+
+.st-karte-grund { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+.st-karte { position: relative; box-sizing: border-box; width: min(100%, 460px); padding: 20px 22px calc(var(--sicher-unten) + 22px); border-radius: 22px 22px 0 0; background: var(--papier); box-shadow: 0 -6px 30px rgb(20 40 48 / 0.25); animation: st-karte 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes st-karte { from { transform: translateY(60px); opacity: 0; } }
+.st-karte p { margin: 0; }
+.st-karte h2 { margin: 4px 0 2px; font: 800 1.7rem/1.15 var(--anzeige); }
+.st-karte-wer { padding-right: 40px; font-size: 0.9rem; color: var(--leise); }
+.st-karte-de { font-size: 1.15rem; }
+.st-karte-marken { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px !important; }
+.st-karte-marken:empty { display: none; }
+.st-karte-marken b { padding: 3px 10px; border-radius: 10px; background: #ece4d2; font-size: 0.82rem; }
+.st-karte-marken .g2, .st-karte-marken .g3 { background: #9b2f3a; color: #fff; }
+.st-karte-marken .tl { background: #3b5b8c; color: #fff; }
+.st-karte-hinweis { margin-top: 10px !important; font-size: 0.95rem; color: var(--leise); }
+.st-karte .haupt { margin-top: 14px; }
+.st-karte-zu { position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; border-radius: 20px; background: transparent; font-size: 1.6rem; line-height: 1; color: var(--leise); }
+.st-eintrag { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #f1eadb; font-size: 0.95rem; }
+.st-eintrag strong { font-size: 1.1rem; }
+.st-eintrag .leise { color: var(--leise); font-size: 0.86rem; }
+
+/* Testbedienung: am Handy eine Schublade, am Desktop eine Leiste unten */
+.tb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #22343a; color: #fdf6e8; transition: transform 0.4s ease; }
+.tb.weg { transform: translateY(100%); }
+.tb button, .tb select { width: auto; min-height: 0; margin: 0; border: 0; border-radius: 10px; font: 600 0.92rem/1.2 var(--anzeige); cursor: pointer; }
+.tb-griff { display: flex; justify-content: space-between; align-items: center; width: 100% !important; padding: 13px 18px 8px; background: transparent; color: inherit; }
+.tb-griff span { font-weight: 500; opacity: 0.8; }
+.tb-innen { display: none; }
+.tb.offen .tb-innen { display: flex; }
+.tb > .tb-regler { display: block; padding: 0 18px calc(var(--sicher-unten) + 8px); }
+.tb.offen > .tb-regler { padding-bottom: 6px; }
+.tb-griff strong::after { content: '▴'; margin-left: 8px; opacity: 0.7; }
+.tb.offen .tb-griff strong::after { content: '▾'; }
+.tb-innen { flex-direction: column; gap: 13px; padding: 4px 18px calc(var(--sicher-unten) + 18px); }
+.tb-grund { position: fixed; inset: 0; z-index: 29; }
+.tb-regler span { display: block; font-size: 0.92rem; }
+.tb-regler input { width: 100%; height: 34px; margin: 0; accent-color: #dfae3d; }
+.tb-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tb-knoepfe button { padding: 12px 8px; background: #1b7a7f; color: #fff; }
+.tb-knoepfe button:disabled { opacity: 0.4; }
+.tb-wahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: #15242a; }
+.tb-wahl button { padding: 9px 10px; background: transparent; color: #cfd8d6; }
+.tb-wahl button.an { background: #dfae3d; color: #22343a; }
+.tb select { padding: 11px 12px; background: #fdf6e8; color: #22343a; }
+.tb-schalterreihe { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.tb-schalter { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.92rem; }
+@media (min-width: 900px) {
+  .st-seite { --leiste: 104px; padding-bottom: 116px !important; }
+  .st-unterwegs { --tief: 11dvh; }
+  .st-unterzeile { top: auto; bottom: 34px; }
+  .tb-innen { display: grid; grid-template-columns: 210px auto auto auto; align-items: center; justify-content: center; gap: 8px 16px; padding: 10px 18px; }
+  .tb-knoepfe { display: flex; grid-column: 2 / -1; }
+  .tb-knoepfe button { padding: 10px 13px; }
+  .tb-schalterreihe { display: flex; gap: 14px; grid-column: 1 / -1; justify-content: center; }
+  .tb-schalter { font-size: 0.86rem; }
+  .st-karte { border-radius: 22px; margin-bottom: 130px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-seite *, .tb { transition: none !important; } .st-karte { animation: none; } }

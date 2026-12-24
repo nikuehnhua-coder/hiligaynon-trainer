@@ -1,13 +1,20 @@
-// Die Straßen-Szene mit Stau. Alles hängt am Anschluss der Szene (neu/anschluss.ts); die echte App lädt nichts davon.
-import { useMemo, useRef, useState, type RefObject } from 'react'
+// Die Straßen-Szene mit Stau: Kamerafahrt, Wischen, Sprechblasen und die Auflösung nach einer Lektion oder einem Stopp.
+// Alles hängt am Anschluss der Szene (neu/anschluss.ts); die echte App lädt nichts davon.
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import './stau.css'
-import type { SzenenGriff, Zusatz } from '../neu/anschluss'
+import type { SzenenGriff, Zusatz, ZusatzBild } from '../neu/anschluss'
 import { SzeneNeu, type SzeneNeuProps } from '../neu/SzeneNeu'
 import type { Station } from '../neu/stationen'
-import { aufstellen, type Strecke } from './anordnung'
+import { aufstellen, SPUR_VORN, type Aufstellung, type Strecke } from './anordnung'
+import { blasenAblage, Blasen, platzFuer, sperren, type Sprecher } from './blasen'
+import { FAHRTEN, langsamAb, verlauf, type Fassung } from './fahrt'
 import { Gegenverkehr, type VerkehrsGriff } from './gegenverkehr'
-import { stufeVon, type Stau } from './logik'
-import { Reihe, ReihenLicht, type Phase } from './reihe'
+import { hupen } from './hupe'
+import { abfahrt, stufeVon, type Stau } from './logik'
+import { Konfetti, Reihe, ReihenLicht, type Phase } from './reihe'
+import { ROLLEN, V, type Rolle } from './rollen'
+import { spruchFuer, type Spruch } from './sprueche'
 import { Vorne, type Polizeistand } from './vorne'
 
 /** Längster Stau samt Lücken, damit auch vor dem ersten Halt genug Straße da ist */
@@ -18,35 +25,465 @@ const streckeVon = (stationen: Station[], abstand: number, halt: number): Streck
   zebras: stationen.flatMap((o, i) => (o.zebra !== false && o.prov < 0.5 ? [i * abstand + (o.zebraBei ?? 128)] : [])),
   haeuschen: stationen.map((_, i) => i * abstand + HALT_DX),
 })
-
 /** Der Polizist und der Mann an der Haube stehen neben dem Zebrastreifen, nie darauf */
 const plaetzeVorn = (o: Station) => { const z = o.zebra !== false && o.prov < 0.5 ? (o.zebraBei ?? 128) : 999; return z < 148 ? { x: z + 36, fahrer: Math.min(106, z - 26) } : { x: Math.min(150, z - 33), fahrer: 104 } }
+const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const bilder = (n: number) => new Promise<void>((f) => { const g = (k: number) => (k ? requestAnimationFrame(() => g(k - 1)) : f()); g(n) })
+const pause = (ms: number) => new Promise<void>((f) => setTimeout(f, ms))
 
-export interface StauSzeneProps extends Omit<SzeneNeuProps, 'zusatz' | 'still'> { stau: Stau; an: boolean; /** Kamera für Prüfskripte */ griff?: RefObject<SzenenGriff | null> }
-export function StauSzene({ stau, an, griff: aussen, ...szene }: StauSzeneProps) {
+export interface Getippt { wer: string; w: number; spruch: Spruch }
+export interface StauGriff {
+  /** Passt der Stau nicht ins Bild? */
+  noetig: () => boolean
+  /** Kamera ans Stauende, alles zeichnen, was unterwegs zu sehen ist */
+  vorbereiten: () => Promise<boolean>
+  /** Kamerafahrt ab dem Stauende (ruft bei Bedarf `vorbereiten` selbst) */
+  fahrt: (f: Fassung) => Promise<void>
+  lektion: () => void
+  stopp: () => void
+  ueberspringen: () => void
+  zumJeepney: () => void
+  /** Für Prüfskripte: Fahrt zu einem festen Zeitpunkt (Sekunden) */
+  stand: (f: Fassung, t: number) => void
+}
+export interface StauSzeneProps extends Omit<SzeneNeuProps, 'zusatz' | 'still'> {
+  stau: Stau
+  an: boolean
+  derb?: boolean
+  /** App-Ton an: Dann hupt ein angetipptes Fahrzeug kurz */
+  ton?: boolean
+  griff?: RefObject<StauGriff | null>
+  szenenGriff?: RefObject<SzenenGriff | null>
+  onTipp?: (t: Getippt) => void
+  /** Bedienung weg (true) oder wieder da */
+  onFahrt?: (laeuft: boolean) => void
+  /** Etwas läuft, das sich durch Antippen überspringen lässt */
+  onLaeuft?: (ja: boolean) => void
+  /** Die Kamera steht nicht am Jeepney */
+  onWeg?: (ja: boolean) => void
+  onLektion?: () => void
+  onLosfahren?: () => void
+}
+
+type Lauf = { ab: () => void }
+export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGriff, onTipp, onFahrt, onLaeuft, onWeg, onLektion, onLosfahren, onAngekommen, ...szene }: StauSzeneProps) {
   const eigener = useRef<SzenenGriff | null>(null)
-  const griff = aussen ?? eigener
+  const kamera = szenenGriff ?? eigener
   const verkehr = useRef<VerkehrsGriff | null>(null)
-  const [phase] = useState<Phase>('steht')
-  const [befehl] = useState<Polizeistand>(null)
-  const halt = szene.position
-  const gemerkt = useRef<{ schluessel: string; auf: ReturnType<typeof aufstellen> } | null>(null)
+  const huelle = useRef<HTMLDivElement>(null)
+  const [phase, setPhase] = useState<Phase>('steht')
+  const [befehl, setBefehl] = useState<Polizeistand>(null)
+  /** Kolonne, die dem Jeepney noch hinterherfährt */
+  const [abreise, setAbreise] = useState<{ auf: Aufstellung; halt: number } | null>(null)
+  const halt = abreise?.halt ?? szene.position
+  const [ablage] = useState(blasenAblage)
+  const orte = useRef(new Map<number, { x: number; y: number }>())
+  const letztes = useRef<{ b: ZusatzBild; auf: Aufstellung } | null>(null)
+  const gemerkt = useRef<{ schluessel: string; auf: Aufstellung } | null>(null)
+  const lauf = useRef<Lauf | null>(null)
+  const modus = useRef<'normal' | 'fahrt' | 'frei' | 'loest'>('normal')
+  const gesagt = useRef<string[]>([])
+  const anzahl = an ? stau.wagen.length : 0
+  const stufe = anzahl ? stufeVon(Math.max(stau.tage, stau.wagen[0].w)) : 0
+  const ausschau = anzahl >= 5
+
   const zusatz = useMemo((): Zusatz => {
-    const auf = (b: { stationen: Station[]; abstand: number }) => {
+    const auf = (b: ZusatzBild) => {
+      if (abreise) return abreise.auf
       const schluessel = [b.abstand, halt, an, stau.seed, stau.tage, ...stau.wagen.map((q) => q.id)].join()
       if (gemerkt.current?.schluessel !== schluessel) gemerkt.current = { schluessel, auf: aufstellen(an ? stau : { ...stau, wagen: [] }, streckeVon(b.stationen, b.abstand, halt)) }
+      letztes.current = { b, auf: gemerkt.current.auf }
       return gemerkt.current.auf
     }
-    const stufe = an && stau.wagen.length ? stufeVon(Math.max(stau.tage, stau.wagen[0].w)) : 0
-    const ausschau = stau.wagen.length >= 5
     return {
       vorlauf: VORLAUF,
-      griff,
+      griff: kamera,
       verkehr: (b) => <Gegenverkehr b={b} griff={verkehr} />,
       hinten: (b) => <Reihe auf={auf(b)} b={b} tage={stau.tage} phase={phase} ausschau={ausschau} />,
-      davor: (b) => <Vorne {...plaetzeVorn(b.stationen[halt])} b={b} halt={halt * b.abstand} stufe={stufe} befehl={befehl} haube={stufe >= 3 && phase === 'steht'} />,
+      davor: (b) => <Vorne {...plaetzeVorn(b.stationen[halt])} b={b} halt={halt * b.abstand} stufe={abreise ? 2 : stufe} befehl={befehl} haube={!abreise && stufe >= 3 && phase === 'steht'} />,
       lichter: (b) => <ReihenLicht auf={auf(b)} b={b} tage={stau.tage} phase={phase} ausschau={ausschau} />,
+      vorn: (b) => <><Blasen ablage={ablage} b={b} orte={orte.current} />{phase === 'jubel' && anzahl >= 5 && <Konfetti b={b} viele={anzahl} />}</>,
     }
-  }, [stau, an, halt, phase, befehl, griff])
-  return <SzeneNeu {...szene} zusatz={zusatz} />
+  }, [stau, an, halt, phase, befehl, kamera, abreise, stufe, ausschau, ablage, anzahl])
+
+  /* ---------------- Sprechblasen ---------------- */
+  const sprecher = useCallback((): Sprecher[] => {
+    const q = letztes.current
+    if (!q || !anzahl) return []
+    const l = q.auf.plaetze.map((p, i): Sprecher & { wach: boolean } => {
+      const letzter = ausschau && i === q.auf.plaetze.length - 1
+      const bild = (ROLLEN[p.rolle] as Rolle).bild({ l: letzter ? 0 : p.laune, w: p.w, spaet: q.b.spaet, saat: p.saat })
+      return { id: p.id, rolle: p.rolle, x: p.x + (letzter ? p.r - 14 : bild.mund[0]), y: SPUR_VORN + (letzter ? V - 28 : bild.mund[1]), laune: letzter ? Math.max(2, Math.min(3, stufe)) : p.laune, w: p.w, wach: !q.b.spaet || !!bild.lampen || p.laune <= 1 || i < 1 }
+    }).filter((p) => p.wach)
+    const vorn = plaetzeVorn(q.b.stationen[halt])
+    const mitte = halt * q.b.abstand
+    if (stufe >= 2 && !(q.b.spaet && stufe >= 4)) l.push({ id: 'polizist', rolle: 'polizist', x: mitte + vorn.x, y: SPUR_VORN - 21, laune: Math.min(stufe, 3), w: stau.tage, wach: true })
+    if (stufe >= 3 && !q.b.spaet) l.push({ id: 'fahrer', rolle: 'fahrer', x: mitte + vorn.fahrer, y: SPUR_VORN - 20, laune: stufe, w: stau.wagen[0]?.w ?? 0, wach: true })
+    return l
+  }, [anzahl, ausschau, halt, stufe, stau])
+  const sprich = useCallback((wer: Sprecher, ms: number, o: { mitte?: number; froh?: boolean; laune?: number; spruch?: Spruch } = {}) => {
+    const q = letztes.current
+    if (!q) return
+    const mitte = o.mitte ?? kamera.current?.kamera() ?? 0
+    const bild: [number, number] = [mitte - q.b.breite / 2, mitte + q.b.breite / 2]
+    const spruch = o.spruch ?? spruchFuer({ rolle: wer.rolle, laune: o.laune ?? wer.laune, derb, froh: o.froh, zuletzt: gesagt.current })
+    if (!spruch) return
+    const andere = ablage.lesen().filter((a) => a.wer.id !== wer.id).flatMap((a) => { const p = orte.current.get(a.nr); return p ? [[p.x - 60, p.y - 4, p.x + 60, p.y + 38] as [number, number, number, number]] : [] })
+    const platz = platzFuer(wer, spruch.hil, q.b.s, bild, [...sperren(q.b, HALT_DX), ...andere])
+    if (!platz) return
+    gesagt.current = [...gesagt.current, spruch.id].slice(-9)
+    const naechste = ablage.zeigen(wer, spruch, ms || 2600 + spruch.hil.length * 55)
+    orte.current.set(naechste, platz)
+    return spruch
+  }, [ablage, derb, kamera])
+  useEffect(() => {
+    if (!anzahl) return
+    let frei = performance.now() + 900
+    const zuletzt: string[] = []
+    const id = setInterval(() => {
+      const q = letztes.current
+      if (!q || modus.current === 'fahrt' || modus.current === 'loest' || document.hidden || performance.now() < frei) return
+      if (ablage.lesen().length >= (q.b.breite < 520 ? 1 : 3)) return
+      const k = kamera.current?.kamera() ?? 0
+      const l = sprecher().filter((p) => p.laune >= 1 && Math.abs(p.x - k) < q.b.breite / 2 - 12 && !zuletzt.slice(-2).includes(p.id) && !ablage.lesen().some((a) => a.wer.id === p.id))
+      if (!l.length) { zuletzt.shift(); return }
+      const wer = l[Math.floor(Math.random() * l.length)]
+      sprich(wer, 0)
+      zuletzt.push(wer.id)
+      // Wenig los: seltener. Nachts schlafen die meisten
+      frei = performance.now() + (q.b.breite < 520 ? 4300 : 1500) + (stufe < 2 ? 3500 : 0) + (q.b.spaet ? 4000 : 0)
+    }, 350)
+    return () => { clearInterval(id); ablage.leeren() }
+  }, [anzahl, stufe, sprecher, sprich, ablage, kamera])
+
+  /* ---------------- Kamera ---------------- */
+  const klasse = (n: string, ja: boolean) => huelle.current?.classList.toggle(n, ja)
+  /** Kamerastelle, an der das letzte Fahrzeug gut im Bild steht */
+  const anfang = () => {
+    const [m, q] = [kamera.current?.bild(), letztes.current]
+    if (!m || !q?.auf.plaetze.length) return null
+    const p = q.auf.plaetze[q.auf.plaetze.length - 1]
+    return Math.min(m.ziel, p.x + p.l + m.breite / 2 - Math.max(34, m.breite * 0.17))
+  }
+  const noetig = () => { const [m, k] = [kamera.current?.bild(), anfang()]; return !!m && k !== null && anzahl > 1 && m.ziel - k > 60 }
+  /** Zeichnet die Strecke in kleinen Schritten, damit nichts stockt */
+  const zeichnen = async (von: number, bis: number, richtung: 1 | -1, gilt: () => boolean) => {
+    const g = kamera.current
+    const m = g?.bild()
+    if (!g || !m) return false
+    const [a, b] = [von / m.abstand, bis / m.abstand]
+    for (let t = 0; t < b - a; t += 0.3) {
+      if (!gilt()) return false
+      if (richtung > 0) g.fenster(a, a + t)
+      else g.fenster(b - t, b)
+      await bilder(2)
+    }
+    g.fenster(a, b)
+    await bilder(3)
+    return gilt()
+  }
+  const beenden = () => { lauf.current = null; modus.current = 'normal'; klasse('st-kamera', false); onLaeuft?.(false); onFahrt?.(false); onWeg?.(false) }
+  const heim = () => { kamera.current?.ende(); beenden() }
+
+  const vorbereitet = useRef(false)
+  const vorbereiten = async () => {
+    lauf.current?.ab()
+    const [k, m] = [anfang(), kamera.current?.bild()]
+    if (!m || k === null || !noetig()) return false
+    let gilt = true
+    lauf.current = { ab: () => { gilt = false; vorbereitet.current = false; heim() } }
+    modus.current = 'fahrt'
+    ablage.leeren()
+    kamera.current!.beginne()
+    kamera.current!.zeige(k)
+    klasse('st-kamera', true)
+    verkehr.current?.fuellen(k, m.ziel)
+    const fertig = await zeichnen(k, m.ziel, 1, () => gilt)
+    vorbereitet.current = fertig
+    return fertig
+  }
+  const letzterSprecher = () => { const q = letztes.current; const p = q?.auf.plaetze[q.auf.plaetze.length - 1]; return p && sprecher().find((s) => s.id === p.id) }
+  /** Kurz hinter dem Jeepney: wer im Schlussbild am weitesten vorn steht */
+  const ersterSprecher = (ziel: number, breite: number) => sprecher().filter((s) => s.id !== 'polizist' && s.id !== 'fahrer' && s.laune >= 1 && Math.abs(s.x - ziel) < breite / 2 - 14)[0]
+  const fahrt = async (f: Fassung) => {
+    if (!noetig()) return
+    const zielform = FAHRTEN[f]
+    onLaeuft?.(true)
+    onFahrt?.(true)
+    if (!vorbereitet.current) {
+      if (ruhig() || kamera.current!.kamera() === kamera.current!.bild()?.ziel) {
+        // Vom Jeepney aus: erst zeichnen, dann weich zum Stauende umblenden
+        const el = huelle.current
+        el?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards', id: 'blende' })
+        await pause(270)
+        await vorbereiten()
+        el?.getAnimations().filter((a) => a.id === 'blende').forEach((a) => a.cancel())
+        if (!vorbereitet.current) return
+        el?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 })
+      } else if (!(await vorbereiten())) return
+    }
+    vorbereitet.current = false
+    const [k0, m] = [kamera.current!.kamera(), kamera.current!.bild()!]
+    const wer = letzterSprecher()
+    if (wer) sprich(wer, ruhig() ? 1500 : zielform.standbild * 1000 + 250, { mitte: k0, laune: Math.max(3, stufe) })
+    let [id, gilt] = [0, true]
+    if (ruhig()) {
+      lauf.current = { ab: () => { gilt = false; heim() } }
+      await pause(1600)
+      if (!gilt) return
+      const el = huelle.current
+      const aus = el?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' })
+      await pause(360)
+      if (gilt) heim()
+      aus?.cancel()
+      el?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450 })
+      return
+    }
+    lauf.current = { ab: () => { gilt = false; cancelAnimationFrame(id); ablage.leeren(); heim() } }
+    let [t0, bediena, sagte] = [0, false, false]
+    const ab = langsamAb(zielform)
+    const schritt = (jetzt: number) => {
+      if (!gilt) return
+      t0 ||= jetzt
+      const p = Math.min(1, Math.max(0, ((jetzt - t0) / 1000 - zielform.standbild) / zielform.dauer))
+      kamera.current?.zeige(k0 + (m.ziel - k0) * verlauf(zielform, p)[0])
+      if (p >= 1 - zielform.aus * 0.55 && !bediena) { bediena = true; onFahrt?.(false); klasse('st-kommt', true) }
+      if (p >= ab && !sagte) { sagte = true; const v = ersterSprecher(m.ziel, m.breite); if (v) sprich(v, 3600, { mitte: m.ziel }) }
+      if (p < 1) id = requestAnimationFrame(schritt)
+      else { klasse('st-kommt', false); heim() }
+    }
+    id = requestAnimationFrame(schritt)
+  }
+
+  /* ---------------- Mit dem Finger am Stau entlang ---------------- */
+  const zug = useRef<{ x: number; y: number; k: number; id: number; zieht: boolean; links: number; laeuft: boolean; v: number; t: number; ab: boolean } | null>(null)
+  const gezogen = useRef(0)
+  const grenzen = () => { const [k, m] = [anfang(), kamera.current?.bild()]; return m && k !== null ? { von: k, bis: m.ziel, m } : null }
+  const links = useRef(Infinity)
+  const unten = (e: PointerEvent) => {
+    if (modus.current === 'fahrt' || modus.current === 'loest' || !noetig()) return
+    if (modus.current === 'frei') lauf.current?.ab()
+    zug.current = { x: e.clientX, y: e.clientY, k: kamera.current!.kamera(), id: e.pointerId, zieht: false, links: 0, laeuft: false, v: 0, t: performance.now(), ab: false }
+  }
+  const bewegt = (e: PointerEvent) => {
+    const [z, g] = [zug.current, grenzen()]
+    if (!z || !g || e.pointerId !== z.id) return
+    const dx = e.clientX - z.x
+    if (!z.zieht) {
+      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - z.y)) return
+      z.zieht = true
+      try { huelle.current?.setPointerCapture(z.id) } catch { /* der Finger ist schon weg */ }
+      if (modus.current !== 'frei') { modus.current = 'frei'; kamera.current!.beginne(); links.current = g.bis; void nachziehen(g) } else kamera.current!.ruht(false)
+      ablage.leeren()
+      z.x = e.clientX
+      onWeg?.(true)
+      return
+    }
+    const k = Math.max(g.von, links.current, Math.min(g.bis, z.k - dx / g.m.s))
+    const [t, vor] = [performance.now(), kamera.current!.kamera()]
+    z.v = z.v * 0.6 + ((k - vor) / Math.max(8, t - z.t)) * 0.4
+    z.t = t
+    kamera.current!.zeige(k)
+  }
+  /** Zeichnet nach links weiter, solange der Finger unterwegs ist. Weiter als gezeichnet geht die Kamera nicht: Nichts ist leer */
+  const nachziehen = async (g: { von: number; bis: number; m: { abstand: number } }) => {
+    while (modus.current === 'frei' && links.current > g.von) {
+      const naechst = Math.max(g.von, links.current - g.m.abstand * 0.3)
+      kamera.current?.fenster(naechst / g.m.abstand, g.bis / g.m.abstand)
+      await bilder(2)
+      links.current = naechst
+    }
+  }
+  const oben = () => {
+    const [z, g] = [zug.current, grenzen()]
+    zug.current = null
+    if (!z?.zieht || !g) return
+    gezogen.current = performance.now()
+    let [v, id] = [performance.now() - z.t > 90 ? 0 : Math.max(-2.4, Math.min(2.4, z.v)), 0]
+    let zuletzt = 0
+    lauf.current = { ab: () => cancelAnimationFrame(id) }
+    const aus = (jetzt: number) => {
+      const dt = zuletzt ? Math.min(40, jetzt - zuletzt) : 16
+      zuletzt = jetzt
+      v *= Math.exp(-dt / 320)
+      const k = Math.max(g.von, links.current, Math.min(g.bis, kamera.current!.kamera() + v * dt))
+      kamera.current!.zeige(k)
+      if (Math.abs(v) > 0.012) id = requestAnimationFrame(aus)
+      else if (g.bis - k < 45) gleiten(250)
+      else { lauf.current = { ab: () => {} }; kamera.current!.ruht(true) }
+    }
+    id = requestAnimationFrame(aus)
+  }
+  /** weich zurück zum Jeepney */
+  const gleiten = (ms: number) => {
+    const g = grenzen()
+    if (!g) return heim()
+    const k0 = kamera.current!.kamera()
+    let [id, t0] = [0, 0]
+    kamera.current!.ruht(false)
+    lauf.current = { ab: () => cancelAnimationFrame(id) }
+    const schritt = (jetzt: number) => {
+      t0 ||= jetzt
+      const p = Math.min(1, (jetzt - t0) / ms)
+      kamera.current!.zeige(k0 + (g.bis - k0) * (1 - (1 - p) ** 3))
+      if (p < 1) id = requestAnimationFrame(schritt)
+      else heim()
+    }
+    id = requestAnimationFrame(schritt)
+  }
+
+  /* ---------------- Auflösung ---------------- */
+  const faehrt = (id: string, wege: Keyframe[], o: KeyframeAnimationOptions) => [...(huelle.current?.querySelectorAll<HTMLElement>(`[data-stau="${id}"]`) ?? [])].map((el) => {
+    window.setTimeout(() => { el.dataset.rollt = '1' }, Number(o.delay ?? 0))
+    return el.animate(wege, { fill: 'both', ...o })
+  })
+  const loesen = (fertig: () => void) => {
+    let vorbei = false
+    const uhren: number[] = []
+    const laeufe: Animation[] = []
+    const ende = () => {
+      if (vorbei) return
+      vorbei = true
+      uhren.forEach(clearTimeout)
+      ablage.leeren()
+      flushSync(() => { setPhase('steht'); setBefehl(null); fertig() })
+      laeufe.forEach((a) => a.cancel())
+      huelle.current?.querySelectorAll<HTMLElement>('[data-rollt]').forEach((el) => delete el.dataset.rollt)
+      verkehr.current?.weiter()
+      beenden()
+    }
+    lauf.current = { ab: ende }
+    modus.current = 'loest'
+    ablage.leeren()
+    onLaeuft?.(true)
+    return { ende, laeufe, bei: (ms: number, f: () => void) => uhren.push(window.setTimeout(f, ms)) }
+  }
+  const lektion = () => {
+    if (modus.current !== 'normal') lauf.current?.ab()
+    const q = letztes.current
+    if (!q || !anzahl || ruhig()) return onLektion?.()
+    const { b, auf } = q
+    const n = abfahrt(anzahl)
+    const strecke = streckeVon(b.stationen, b.abstand, halt)
+    const nach = aufstellen({ ...stau, tage: 0, wagen: stau.wagen.slice(n) }, strecke)
+    const { ende, laeufe, bei } = loesen(() => onLektion?.())
+    const mitte = strecke.halt
+    setBefehl('stop')
+    setPhase('einsteigen')
+    const start = Math.max(850, (verkehr.current?.halt(mitte + Math.max(205, b.breite / 2 - 60), mitte - 190) ?? 0) * 1000 + 150)
+    bei(450, () => { const s = sprecher().find((p) => p.id === auf.plaetze[0].id); if (s) sprich(s, 1500, { froh: true, laune: 1 }) })
+    bei(start - 120, () => { flushSync(() => { setPhase('faehrt'); setBefehl('weiter') }) 
+      const summe = auf.plaetze.slice(0, n).reduce((l, p) => l + p.r - p.l + 14, 0)
+      const [v, a] = [Math.max(270, summe / 3.2), 420]
+      let schluss = 0
+      const s = b.s
+      auf.plaetze.slice(0, n).forEach((p, i) => {
+        const weg = mitte + b.breite / 2 + 130 - p.x
+        const dauer = weg / v + v / (2 * a)
+        const x1 = Math.max(p.x, mitte - 205)
+        const glatt = (u: number) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c) }
+        const wege = Array.from({ length: 31 }, (_, j): Keyframe => {
+          const t = (j / 30) * dauer
+          const dx = t < v / a ? (a * t * t) / 2 : v * t - (v * v) / (2 * a)
+          const x = p.x + dx
+          // hinter dem Jeepney ausscheren, an ihm vorbei, davor wieder einscheren
+          const dy = -15 * glatt((x - x1) / 75) * (1 - glatt((x - mitte - 185) / 110))
+          return { transform: `translate3d(${(dx * s).toFixed(1)}px, ${(dy * s).toFixed(1)}px, 0)` }
+        })
+        laeufe.push(...faehrt(p.id, wege, { duration: dauer * 1000, delay: i * 150 }))
+        schluss = Math.max(schluss, dauer * 1000 + i * 150)
+      })
+      auf.plaetze.slice(n).forEach((p, j) => {
+        const dx = (nach.plaetze[j].x - p.x) * s
+        const [delay, duration] = [n * 150 + 500 + j * 90, Math.min(2300, 900 + dx * 1.1)]
+        laeufe.push(...faehrt(p.id, [{ transform: 'translate3d(0, 0, 0)' }, { transform: `translate3d(${dx}px, 0, 0)` }], { duration, delay, easing: 'cubic-bezier(0.45, 0.05, 0.3, 1)' }))
+        schluss = Math.max(schluss, delay + duration)
+      })
+      bei(900, () => { const p = sprecher().find((r) => r.id === 'polizist') ?? { id: 'polizist', rolle: 'polizist', x: mitte + plaetzeVorn(b.stationen[halt]).x, y: SPUR_VORN - 21, laune: 1, w: 0 }; sprich(p, 1700, { froh: true, laune: 1 }) })
+      bei(schluss + 120, ende)
+    })
+  }
+  const stopp = () => {
+    if (modus.current !== 'normal') lauf.current?.ab()
+    const q = letztes.current
+    if (!q || !anzahl || ruhig()) return onLosfahren?.()
+    const { b, auf } = q
+    const uhren: number[] = []
+    let vorbei = false
+    const los = () => {
+      if (vorbei) return
+      vorbei = true
+      uhren.forEach(clearTimeout)
+      cancelAnimationFrame(id)
+      kamera.current?.ende()
+      flushSync(() => { setPhase('faehrt'); setBefehl('weiter'); setAbreise({ auf, halt }) })
+      // Vorn zuerst. Der Jeepney ist schneller: Die Kolonne bleibt zurück und zerstreut sich, bevor er ankommt
+      auf.plaetze.forEach((p, i) => {
+        const [delay, v, a] = [900 + i * 260, 86 - (i % 4) * 5, 75]
+        const dauer = 6
+        const wege = Array.from({ length: 25 }, (_, j): Keyframe => { const t = (j / 24) * dauer; const dx = Math.min(330, t < v / a ? (a * t * t) / 2 : v * t - (v * v) / (2 * a)); return { transform: `translate3d(${(dx * b.s).toFixed(1)}px, 0, 0)` } })
+        faehrt(p.id, wege, { duration: dauer * 1000, delay })
+      })
+      modus.current = 'loest'
+      lauf.current = null
+      onLaeuft?.(false)
+      onLosfahren?.()
+    }
+    lauf.current = { ab: los }
+    modus.current = 'loest'
+    ablage.leeren()
+    onLaeuft?.(true)
+    setPhase('jubel')
+    // Je länger der Stau, desto größer der Jubel; am Handy schaut die Kamera dafür kurz nach hinten
+    const dauer = 900 + Math.min(1500, anzahl * 95)
+    const [viel, mitte] = [b.breite < 520 && anzahl >= 4, halt * b.abstand]
+    let [id, t0] = [0, 0]
+    if (viel) {
+      const weit = Math.min(210, 40 + anzahl * 14)
+      kamera.current!.beginne()
+      const schritt = (jetzt: number) => {
+        t0 ||= jetzt
+        const p = Math.min(1, (jetzt - t0) / dauer)
+        const glatt = (u: number) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c) }
+        kamera.current!.zeige(mitte - weit * glatt(p / 0.36) * (1 - glatt((p - 0.62) / 0.38)))
+        if (p < 1) id = requestAnimationFrame(schritt)
+      }
+      id = requestAnimationFrame(schritt)
+    }
+    const k = mitte - (viel ? 150 : 0)
+    const l = sprecher().filter((p) => Math.abs(p.x - k) < b.breite / 2 - 20 && p.id !== 'fahrer')
+    l.slice(0, b.breite < 520 ? 1 : 3).forEach((p, i) => uhren.push(window.setTimeout(() => sprich(p, dauer - 100 - i * 250, { froh: true, laune: 1, mitte: k }), 120 + i * 250)))
+    uhren.push(window.setTimeout(() => setPhase('einsteigen'), dauer), window.setTimeout(los, dauer + 380))
+  }
+  // Am nächsten Halt ist die Straße frei
+  const angekommen = () => {
+    if (abreise) { setAbreise(null); setPhase('steht'); setBefehl(null); beenden() }
+    onAngekommen?.()
+  }
+
+  const alles = { noetig, vorbereiten, fahrt, lektion, stopp, ueberspringen: () => lauf.current?.ab(), zumJeepney: () => { lauf.current?.ab(); if (modus.current === 'frei') gleiten(700) }, stand: (f: Fassung, t: number) => { const g = grenzen(); if (g) kamera.current?.zeige(g.von + (g.bis - g.von) * verlauf(FAHRTEN[f], (t - FAHRTEN[f].standbild) / FAHRTEN[f].dauer)[0]) } }
+  useImperativeHandle(griff, () => alles)
+  useEffect(() => () => { ablage.leeren() }, [ablage])
+
+  const tippen = (e: React.MouseEvent) => {
+    if (performance.now() - gezogen.current < 250) return
+    if (modus.current === 'fahrt' || modus.current === 'loest') { lauf.current?.ab(); return }
+    const ziel = e.target as Element
+    const blase = ziel.closest<HTMLElement>('[data-blase]')
+    const nr = blase?.dataset.blase ?? ziel.closest<SVGElement>('[data-stau]')?.dataset.stau ?? ziel.closest<SVGElement>('[data-wer]')?.dataset.wer
+    if (!nr) return
+    const wer = sprecher().find((s) => s.id === nr) ?? (() => { const p = letztes.current?.auf.plaetze.find((q) => q.id === nr); return p && { id: p.id, rolle: p.rolle, x: p.x, y: SPUR_VORN - p.h, laune: p.laune, w: p.w } })()
+    if (!wer) return
+    if (!blase && ton && ziel.closest('.st-wagen')) hupen(wer.rolle === 'bus' || wer.rolle === 'rohr' || wer.rolle === 'waesche' || wer.rolle === 'koch' || wer.rolle === 'wasser')
+    const offen = ablage.lesen().find((a) => a.wer.id === nr)?.spruch
+    const spruch = offen ?? spruchFuer({ rolle: wer.rolle, laune: Math.max(0, wer.laune), derb, zuletzt: gesagt.current })
+    if (!spruch) return
+    if (!offen) { if ((letztes.current?.b.breite ?? 0) < 520) ablage.leeren(); sprich(wer, 6000, { spruch }) }
+    onTipp?.({ wer: wer.rolle, w: wer.w, spruch })
+  }
+  return (
+    <div ref={huelle} className={`st-szene ${anzahl > 1 ? 'st-wischbar' : ''}`} onClick={tippen} onPointerDown={unten} onPointerMove={bewegt} onPointerUp={oben} onPointerCancel={oben}>
+      <SzeneNeu {...szene} onAngekommen={angekommen} zusatz={zusatz} />
+    </div>
+  )
 }

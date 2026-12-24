@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f5257" />
+    <title>Stau-Test</title>
+    <style>
+      html { background: #f7f2e8; }
+      html.mit-intro { background: #0b3f45; }
+      #intro { position: fixed; inset: 0; z-index: 1000; background: #0b3f45; box-shadow: 0 0 0 200px #0b3f45; }
+      html:not(.mit-intro) #intro { display: none; }
+      #intro .intro-name { opacity: 0; }
+    </style>
+    <script>if (new URLSearchParams(location.search).get('start') === '1') document.documentElement.classList.add('mit-intro')</script>
+  </head>
+  <body>
+    <div id="intro" aria-hidden="true"><canvas width="600" height="600"></canvas><p class="intro-name">Hiligaynon</p></div>
+    <script>if (!document.documentElement.classList.contains('mit-intro')) document.getElementById('intro').remove()</script>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

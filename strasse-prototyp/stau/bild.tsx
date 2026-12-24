@@ -18,6 +18,6 @@ const griff = { current: null as SzenenGriff | null }
 Object.assign(window, { griff })
 function Seite() {
   const stau = useMemo(() => berechneStau([{ zeit: zahl('seed', 3) * 1e6, art: 'halt', tag: '' }], zahl('seed', 3) * 1e6 + zahl('tage', 8) * TAG), [])
-  return <div style={{ height: '100dvh' }}><StauSzene linie={linie} halte={halte} position={halt} zeit={zahl('zeit', 12)} untenFrei={12} stau={stau} an griff={griff} /></div>
+  return <div style={{ height: '100dvh', position: 'relative' }}><StauSzene linie={linie} halte={halte} position={halt} zeit={zahl('zeit', 12)} untenFrei={12} stau={stau} an szenenGriff={griff} /></div>
 }
 createRoot(document.getElementById('root')!).render(<Seite />)

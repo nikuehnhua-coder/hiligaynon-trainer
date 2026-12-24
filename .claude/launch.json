@@ -43,6 +43,21 @@
         "--strictPort"
       ],
       "port": 4185
+    },
+    {
+      "name": "stau-test",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--config",
+        "strasse-prototyp/stau/vite.config.ts",
+        "--port",
+        "4290",
+        "--strictPort",
+        "--host"
+      ],
+      "port": 4290
     }
   ]
 }

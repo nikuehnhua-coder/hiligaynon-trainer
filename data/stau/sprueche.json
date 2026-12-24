@@ -1,0 +1,739 @@
+{
+ "hinweis": "Sprüche für den Stau (nur Testseite). Kommen nie in Lektionen, Vokabelsets oder Tests. derbheit: 0 harmlos, 1 ruppig, 2 derb, 3 sehr derb. stufe: von–bis Laune (0 gerade da … 5 wohnt hier). wort: Kennung im Wörterbuch der App. wer: nur bei diesen Rollen. sprache tl = Tagalog.",
+ "sprueche": [
+  {
+   "id": "hulat-anay",
+   "hil": "Hulat anay.",
+   "de": "Warte mal.",
+   "en": "Wait.",
+   "stufe": [
+    0,
+    1
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-hulat-anay"
+  },
+  {
+   "id": "tabi-anay",
+   "hil": "Tabi anay.",
+   "de": "Entschuldigung, darf ich vorbei?",
+   "en": "Excuse me, may I pass.",
+   "stufe": [
+    0,
+    2
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-tabi-anay"
+  },
+  {
+   "id": "paagya-ko",
+   "hil": "Paagya ko.",
+   "de": "Lass mich bitte durch.",
+   "en": "Let me pass, please.",
+   "stufe": [
+    1,
+    3
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-paagya-ko"
+  },
+  {
+   "id": "pasensya",
+   "hil": "Pasensya ka lang.",
+   "de": "Hab etwas Geduld.",
+   "en": "Be patient.",
+   "stufe": [
+    0,
+    1
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-pasensya-ka-lang"
+  },
+  {
+   "id": "tapos-ka-na",
+   "hil": "Tapos ka na?",
+   "de": "Bist du fertig?",
+   "en": "Are you through?",
+   "stufe": [
+    0,
+    2
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-tapos-ka-na"
+  },
+  {
+   "id": "ti-ano-na",
+   "hil": "Ti ano na?",
+   "de": "Und jetzt?",
+   "en": "What now?",
+   "stufe": [
+    1,
+    3
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-ti-ano-na"
+  },
+  {
+   "id": "sige-na",
+   "hil": "Sige na.",
+   "de": "Na los, mach ruhig.",
+   "en": "Please do go ahead.",
+   "stufe": [
+    0,
+    2
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-sige-na"
+  },
+  {
+   "id": "sige-dali",
+   "hil": "Sige, dali.",
+   "de": "Los, komm.",
+   "en": "Okay, come on.",
+   "stufe": [
+    1,
+    3
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "dali"
+  },
+  {
+   "id": "wala-tyempo",
+   "hil": "Wala ako tyempo.",
+   "de": "Ich habe keine Zeit.",
+   "en": "I don't have time.",
+   "stufe": [
+    1,
+    3
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-wala-ako-tyempo"
+  },
+  {
+   "id": "tuod",
+   "hil": "Tuod?",
+   "de": "Wirklich?",
+   "en": "Really?",
+   "stufe": [
+    1,
+    3
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-tuod"
+  },
+  {
+   "id": "dugay",
+   "hil": "Dugay …",
+   "de": "Das dauert …",
+   "en": "So long …",
+   "stufe": [
+    1,
+    3
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "dugay",
+   "hinweis": "Wörtlich nur „lange“."
+  },
+  {
+   "id": "dali-na",
+   "hil": "Dali na!",
+   "de": "Schnell jetzt!",
+   "en": "Hurry up now!",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "dali: Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0); mit na wie in „Sige na“ zusammengesetzt",
+   "vertrauen": "niedrig",
+   "wort": "dali"
+  },
+  {
+   "id": "hoy",
+   "hil": "Hoy!",
+   "de": "Hey!",
+   "en": "Hey!",
+   "stufe": [
+    2,
+    5
+   ],
+   "derbheit": 1,
+   "quelle": "Wörterbuch der App; Ausruf auch bei Kaufmann, Visayan-English Dictionary (1934)",
+   "vertrauen": "niedrig",
+   "wort": "hoy",
+   "hinweis": "Ruppig, wenn man damit jemanden anruft."
+  },
+  {
+   "id": "hala",
+   "hil": "Hala!",
+   "de": "Na los! / Oje!",
+   "en": "Come on! / Uh-oh!",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "Wörterbuch der App; Ausruf auch bei Kaufmann, Visayan-English Dictionary (1934)",
+   "vertrauen": "niedrig",
+   "wort": "hala"
+  },
+  {
+   "id": "sus",
+   "hil": "Sus!",
+   "de": "Meine Güte!",
+   "en": "Oh my!",
+   "stufe": [
+    2,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-sus"
+  },
+  {
+   "id": "susmaryosep",
+   "hil": "Susmaryosep!",
+   "de": "Ach du meine Güte!",
+   "en": "My gosh! Oh no!",
+   "stufe": [
+    2,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-susmaryosep",
+   "wer": [
+    "lola"
+   ],
+   "hinweis": "Aus „Jesus, Maria, Josef“. Klingt eher nach Oma als nach Fluch."
+  },
+  {
+   "id": "grabe",
+   "hil": "Grabe!",
+   "de": "Das ist ja heftig!",
+   "en": "That's too much!",
+   "stufe": [
+    2,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Wörterbuch der App",
+   "vertrauen": "niedrig",
+   "wort": "grabe"
+  },
+  {
+   "id": "kalain",
+   "hil": "Kalain!",
+   "de": "Wie schlimm!",
+   "en": "How bad!",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-kalain"
+  },
+  {
+   "id": "kabastos",
+   "hil": "Kabastos!",
+   "de": "Wie unhöflich!",
+   "en": "How rude!",
+   "stufe": [
+    2,
+    5
+   ],
+   "derbheit": 1,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-kabastos",
+   "wer": [
+    "lola"
+   ]
+  },
+  {
+   "id": "kanugon",
+   "hil": "Kanugon!",
+   "de": "Wie schade! So eine Verschwendung!",
+   "en": "What a waste! Pity!",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-kanugon",
+   "wer": [
+    "eis"
+   ]
+  },
+  {
+   "id": "ulihi-na",
+   "hil": "Ulihi na.",
+   "de": "Zu spät.",
+   "en": "Too late.",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-ulihi-na",
+   "wer": [
+    "hochzeit"
+   ]
+  },
+  {
+   "id": "siling-ko",
+   "hil": "Siling ko na, eh.",
+   "de": "Hab ich doch gesagt.",
+   "en": "I already said so. I told you.",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-siling-ko-na-eh"
+  },
+  {
+   "id": "ginakapoy",
+   "hil": "Ginakapoy ako.",
+   "de": "Ich bin müde.",
+   "en": "I am tired.",
+   "stufe": [
+    2,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-ginakapoy-ako"
+  },
+  {
+   "id": "ulo",
+   "hil": "Masakit ang ulo ko.",
+   "de": "Ich habe Kopfschmerzen.",
+   "en": "My head aches.",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-masakit-ang-ulo-ko"
+  },
+  {
+   "id": "init",
+   "hil": "Grabe ang init subong!",
+   "de": "Die Hitze ist heute schlimm!",
+   "en": "The heat is terrible today!",
+   "stufe": [
+    2,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "eigener Satz der App nach einem Muster aus Motus, Hiligaynon Lessons (1971)",
+   "vertrauen": "niedrig",
+   "wort": "init"
+  },
+  {
+   "id": "tama-na",
+   "hil": "Tama na!",
+   "de": "Jetzt reicht's!",
+   "en": "That's enough!",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 1,
+   "quelle": "tama („richtig; genug“): Wörterbuch der App; mit na zusammengesetzt",
+   "vertrauen": "niedrig",
+   "wort": "tama"
+  },
+  {
+   "id": "indi-gusto",
+   "hil": "Indi ko gusto.",
+   "de": "Ich will nicht.",
+   "en": "I don't want to.",
+   "stufe": [
+    3,
+    4
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-indi-ko-gusto"
+  },
+  {
+   "id": "sala",
+   "hil": "Indi ko sala.",
+   "de": "Das ist nicht meine Schuld.",
+   "en": "It is not my fault.",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "eigener Satz der App nach einem Muster aus Motus, Hiligaynon Lessons (1971)",
+   "vertrauen": "niedrig",
+   "wer": [
+    "streit"
+   ]
+  },
+  {
+   "id": "buligi",
+   "hil": "Buligi ko anay.",
+   "de": "Hilf mir bitte mal.",
+   "en": "Please help me.",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-buligi-ko-anay",
+   "wer": [
+    "ziegen",
+    "dachhahn"
+   ]
+  },
+  {
+   "id": "bahala-ka",
+   "hil": "Bahala ka.",
+   "de": "Mach doch, was du willst.",
+   "en": "It's up to you.",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-bahala-ka"
+  },
+  {
+   "id": "bahala-na",
+   "hil": "Bahala na.",
+   "de": "Komme, was wolle.",
+   "en": "Come what may.",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-bahala-na"
+  },
+  {
+   "id": "ari-buhi",
+   "hil": "Ari buhi pa.",
+   "de": "Lebe noch, immerhin.",
+   "en": "Still alive, at least.",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-ari-buhi-pa"
+  },
+  {
+   "id": "nakakaon",
+   "hil": "Nakakaon ka na?",
+   "de": "Hast du schon gegessen?",
+   "en": "Have you eaten?",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-nakakaon-ka-na",
+   "wer": [
+    "koch"
+   ]
+  },
+  {
+   "id": "tubo",
+   "hil": "Matam-is ang tubo.",
+   "de": "Das Zuckerrohr ist süß.",
+   "en": "The sugarcane is sweet.",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "eigener Satz der App nach einem Muster aus Motus, Hiligaynon Lessons (1971)",
+   "vertrauen": "niedrig",
+   "wort": "matam-is",
+   "wer": [
+    "rohr"
+   ]
+  },
+  {
+   "id": "diutay-pa",
+   "hil": "Diutay pa.",
+   "de": "Noch ein bisschen.",
+   "en": "A little more.",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-diutay-pa",
+   "wer": [
+    "friseur",
+    "schach",
+    "karten"
+   ]
+  },
+  {
+   "id": "sige-pa-spiel",
+   "hil": "Sige pa!",
+   "de": "Mach weiter!",
+   "en": "Go on!",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-sige-pa",
+   "wer": [
+    "team",
+    "karaoke",
+    "zumba"
+   ]
+  },
+  {
+   "id": "buang",
+   "hil": "Buang!",
+   "de": "So ein Irrsinn!",
+   "en": "Crazy!",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 2,
+   "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "buang",
+   "hinweis": "Derb. Wörtlich „verrückt“. Hier ist die Lage gemeint, zu einem Menschen gesagt ist es eine Beleidigung."
+  },
+  {
+   "id": "yawa",
+   "hil": "Yawa!",
+   "de": "Verdammt! (wörtlich: Teufel)",
+   "en": "Damn! (literally: devil)",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 3,
+   "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0); als Fluch auch bei Kaufmann (1934) und Wiktionary",
+   "vertrauen": "hoch",
+   "wort": "yawa",
+   "hinweis": "Sehr derb. Vor älteren Leuten besser nicht."
+  },
+  {
+   "id": "linti",
+   "hil": "Linti!",
+   "de": "Donnerwetter! (wörtlich: Blitz)",
+   "en": "Blast it! (literally: lightning)",
+   "stufe": [
+    3,
+    5
+   ],
+   "derbheit": 2,
+   "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0); als Fluch bei Kaufmann, Visayan-English Dictionary (1934)",
+   "vertrauen": "hoch",
+   "wort": "linti",
+   "hinweis": "Derb."
+  },
+  {
+   "id": "lintian",
+   "hil": "Lintian ikaw!",
+   "de": "Der Blitz soll dich treffen!",
+   "en": "May lightning strike you!",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 3,
+   "quelle": "Kaufmann, Visayan-English Dictionary (1934), Stichwort lintì: „Lintián ikáw!“",
+   "vertrauen": "mittel",
+   "wort": "linti",
+   "hinweis": "Sehr derb, eine richtige Verwünschung. Das Wörterbuch ist von 1934, ob man es heute noch so sagt, ist offen."
+  },
+  {
+   "id": "yudiputa",
+   "hil": "Yudiputa!",
+   "de": "Verdammte Scheiße! (wörtlich: Hurensohn)",
+   "en": "Son of a bitch!",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 3,
+   "quelle": "LionhearTV, 31.1.2025 (https://lionheartv.net/?p=786716): derber Hiligaynon-Ausdruck aus spanisch „hijo de puta“. Nur diese eine Quelle, nicht von einer Muttersprachlerin geprüft",
+   "vertrauen": "niedrig",
+   "hinweis": "Sehr derb."
+  },
+  {
+   "id": "pisti",
+   "hil": "Pisti!",
+   "de": "Verflixt! (wörtlich wohl: Pest)",
+   "en": "Damn! (probably: pest)",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 2,
+   "quelle": "keine Quelle für Hiligaynon gefunden, Vorschlag von Nikolas",
+   "vertrauen": "ungeprueft",
+   "hinweis": "Derb. Ohne Beleg, vielleicht eher Cebuano."
+  },
+  {
+   "id": "putang-ina",
+   "hil": "Putang ina mo!",
+   "de": "Verdammter Hurensohn!",
+   "en": "Son of a bitch!",
+   "stufe": [
+    4,
+    5
+   ],
+   "derbheit": 3,
+   "quelle": "Wiktionary, Tagalog-Abschnitt",
+   "vertrauen": "mittel",
+   "hinweis": "Tagalog, nicht Hiligaynon, wird in Iloilo aber verstanden. Sehr derb, eine schwere Beleidigung.",
+   "sprache": "tl"
+  },
+  {
+   "id": "salamat",
+   "hil": "Salamat!",
+   "de": "Danke!",
+   "en": "Thank you!",
+   "stufe": [
+    0,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "hoch",
+   "wort": "salamat",
+   "froh": true
+  },
+  {
+   "id": "mauna",
+   "hil": "Mauna na ako.",
+   "de": "Ich fahr schon mal vor.",
+   "en": "I will go ahead.",
+   "stufe": [
+    0,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-mauna-na-ako",
+   "froh": true
+  },
+  {
+   "id": "wala-kaso",
+   "hil": "Wala kaso.",
+   "de": "Macht nichts, schon gut.",
+   "en": "It's nothing.",
+   "stufe": [
+    0,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-wala-kaso",
+   "froh": true
+  },
+  {
+   "id": "sige-pa",
+   "hil": "Sige pa!",
+   "de": "Mach weiter so!",
+   "en": "Go on!",
+   "stufe": [
+    0,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-sige-pa",
+   "froh": true
+  },
+  {
+   "id": "pauli",
+   "hil": "Pauli na ako.",
+   "de": "Ich fahr jetzt nach Hause.",
+   "en": "I will go home now.",
+   "stufe": [
+    0,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-pauli-na-ako",
+   "froh": true
+  },
+  {
+   "id": "balik-ka",
+   "hil": "Balik ka, ha.",
+   "de": "Komm wieder, ja?",
+   "en": "Come back, please.",
+   "stufe": [
+    0,
+    5
+   ],
+   "derbheit": 0,
+   "quelle": "Motus, Hiligaynon Lessons (1971), über die Redewendungen der App (CC BY-NC-SA 4.0)",
+   "vertrauen": "mittel",
+   "wort": "r-balik-ka-ha",
+   "froh": true
+  }
+ ]
+}

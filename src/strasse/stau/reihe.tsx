@@ -1,7 +1,7 @@
 // Zeichnet die wartenden Fahrzeuge, die Leute davor, Verkäufer in den Lücken, Lichterketten und nachts die Lampen.
 // Jedes Fahrzeug ist ein eigenes Bild; gezeichnet wird nur, was im vorbereiteten Bereich der Szene liegt.
 import { memo, type CSSProperties, type ReactNode } from 'react'
-import { P } from '../farben'
+import { N, P } from '../farben'
 import { Fl, LAMPE, Li, re } from '../bauten/teile'
 import type { ZusatzBild } from '../neu/anschluss'
 import { Hund } from '../neu/natur'
@@ -20,10 +20,20 @@ const kasten = (p: Platz) => ({ x: p.l - 16, y: -p.h - 34, b: p.r - p.l + 44, h:
 export const sichtbar = (x: number, halb: number, b: ZusatzBild) => x + halb > b.fenster[0] * b.abstand - b.breite / 2 - 60 && x - halb < b.fenster[1] * b.abstand + b.breite / 2 + 60
 const istLetzter = (auf: Aufstellung, i: number, ausschau: boolean) => ausschau && i === auf.plaetze.length - 1
 
+/** Der Stopp ist geschafft: Alle springen vor Freude. Braut und Lola sind auch dabei */
+function Jubel({ p }: { p: Platz }) {
+  const [a, b] = [p.l + 16, p.r - 16]
+  const wer = p.rolle === 'hochzeit' ? { kleid: N.weiss, haar: 'braut' as const } : p.rolle === 'lola' ? { kleid: P.rot.licht, haar: 'oma' as const } : { haar: (['kappe', 'lang', 'hut', 'zopf'] as const)[p.saat % 4] }
+  return <>
+    <g className={`st-hopp h${p.saat % 3}`}><Figur x={a} y={V} saat={p.saat} pose="hoch" mund {...wer} /></g>
+    {b - a > 26 && <g className={`st-hopp h${(p.saat + 1) % 3}`}><Figur x={b} y={V} saat={p.saat + 2} pose="hochB" mund haar={(['kurz', 'tuch', 'lang'] as const)[p.saat % 3]} spiegel /></g>}
+    {b - a > 70 && <g className={`st-hopp h${(p.saat + 2) % 3}`}><Figur x={(a + b) / 2} y={V} saat={p.saat + 4} g={0.85} pose="hoch" mund /></g>}
+  </>
+}
 const Wagen = memo(function Wagen({ p, s, oben, spaet, phase, letzter, teil }: { p: Platz; s: number; oben: number; spaet: boolean; phase: Phase; letzter: boolean; teil: 'wagen' | 'leute' }) {
   const bild = bildVon(p, spaet, phase, letzter)
   const k = kasten(p)
-  const inhalt: ReactNode = teil === 'wagen' ? bild.wagen : letzter && phase === 'steht'
+  const inhalt: ReactNode = teil === 'wagen' ? bild.wagen : phase === 'jubel' ? <Jubel p={p} /> : letzter && phase === 'steht'
     ? <><g className="st-a"><Figur x={p.r - 14} y={V} saat={p.saat + 2} pose="huefte" kopf={-8} haar="kappe" /></g><g className="st-b"><Figur x={p.r - 14} y={V - 1.500} saat={p.saat + 2} pose="faust" mund neigung={7} haar="kappe" /></g></>
     : bild.leute
   if (!inhalt) return null
@@ -91,4 +101,14 @@ export function ReihenLicht({ auf, b, tage, phase, ausschau }: ReihenProps) {
     {ketten(auf).flatMap((q, i) => [0.1, 0.3, 0.5, 0.7, 0.9].map((t) => { const [x, y] = auf_der_kette(q, t); return <g key={`${i}${t}`}><circle cx={x} cy={y + 1.500} r="1.600" fill="#ffd98a" />{punkt(x, y + 1.500, 9, 0)}</g> }))}
     {auf.luecken.map((q) => q.nr % 15 < 5 && punkt(q.x - 5, -39, 30, `k${q.nr}`))}
   </svg>}</>
+}
+
+/** Bunte Schnipsel über der Straße, mehr bei einem langen Stau */
+export function Konfetti({ b, viele }: { b: ZusatzBild; viele: number }) {
+  const k = b.kamera()
+  const farben = [P.rot.licht, P.ocker.licht, P.petrol.licht, N.weiss, P.blau.licht]
+  return <>{Array.from({ length: Math.min(70, 18 + viele * 3) }, (_, i) => {
+    const q = (i * 0.618034) % 1
+    return <i key={i} className="st-schnipsel" style={{ left: (k - 60 + (q - 0.5) * b.breite * 1.15) * b.s, top: (-150 - ((i * 37) % 60) - b.oben) * b.s, background: farben[i % 5], animationDelay: `${((i * 53) % 70) / 100}s`, ['--seite' as string]: `${((i * 29) % 40) - 20}px` }} />
+  })}</>
 }

@@ -15,7 +15,6 @@
   .st-korb { animation: st-korb 2.4s steps(14) infinite; }
   .st-note { animation: st-atem 2s steps(6) infinite; }
   .st-winkt { animation: st-winkt 0.5s ease-in-out infinite alternate; }
-  .p-faehrt .neu-rad { animation: neu-rad var(--rad, 0.5s) linear infinite; }
   /* Während die Kamera fährt, bleiben alle in ihrer Haltung: Das spart Rechenzeit und lässt sich besser ansehen */
   .st-kamera .st-reihe *, .st-kamera [data-wer] * { animation-play-state: paused !important; }
 }
@@ -26,3 +25,54 @@
 @keyframes st-ball { from { transform: translateY(0) } to { transform: translateY(9px) } }
 @keyframes st-korb { 0% { transform: translate(18px, 24px) } 50% { transform: translate(8px, -14px) } 75% { transform: translate(-2px, 2px) } 100% { transform: translate(-2px, 40px); } }
 @keyframes st-winkt { from { transform: rotate(-16deg) } to { transform: rotate(20deg) } }
+
+/* Hülle der Szene: senkrecht scrollen bleibt möglich, waagrecht wischt man am Stau entlang */
+.st-szene { position: absolute; inset: 0; }
+.st-szene.st-wischbar { touch-action: pan-y; }
+.st-szene .st-reihe .st-bild, .st-szene [data-wer] { pointer-events: visiblePainted; cursor: pointer; }
+.st-szene .halt-schild { transition: opacity 0.5s ease; }
+/* Während der Kamerafahrt treten die Ortstafeln zurück */
+.st-kamera:not(.st-kommt) .halt-schild { opacity: 0; }
+
+.st-blase {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: #fffaf0;
+  color: #22343a;
+  font: 700 14.5px/31px var(--anzeige);
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 1px 0 rgb(24 40 48 / 0.22), 0 3px 10px rgb(24 40 48 / 0.2);
+  -webkit-tap-highlight-color: transparent;
+}
+/* größere Fläche zum Antippen */
+.st-blase::before { content: ''; position: absolute; inset: -8px -6px -10px; }
+.st-blase::after { content: ''; position: absolute; left: calc(var(--spitze) - 6px); top: calc(100% - 1px); border: 6px solid transparent; border-top: 8px solid #fffaf0; border-bottom: 0; }
+.st-blase.derb { background: #9b2f3a; color: #fff6ea; }
+.st-blase.derb::after { border-top-color: #9b2f3a; }
+.st-blase:focus-visible { outline: 3px solid #dfae3d; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .st-blase { animation: st-blase-rein 0.26s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+  .st-blase.geht { animation: st-blase-raus 0.2s ease-in both; }
+  .p-einsteigen .st-leute { animation: st-einsteigen 0.36s ease-in both; }
+  .st-reihe:not(.p-einsteigen):not(.p-faehrt) .st-leute { animation: st-da 0.3s ease-out both; }
+  [data-rollt] .neu-rad { animation: neu-rad 0.42s linear infinite; }
+  .st-hopp { animation: st-hopp 0.42s cubic-bezier(0.3, 0, 0.7, 1) infinite alternate; }
+  .st-hopp.h1 { animation-duration: 0.36s; animation-delay: -0.1s; }
+  .st-hopp.h2 { animation-duration: 0.48s; animation-delay: -0.25s; }
+  .st-schnipsel { position: absolute; width: 6px; height: 9px; border-radius: 1px; opacity: 0; animation: st-schnipsel 1.7s ease-in both; }
+}
+@keyframes st-blase-rein { from { opacity: 0; transform: scale(0.6); } }
+@keyframes st-blase-raus { to { opacity: 0; transform: scale(0.85); } }
+@keyframes st-einsteigen { to { opacity: 0; transform: translateY(-9px) scale(0.94); } }
+@keyframes st-da { from { opacity: 0; } }
+@keyframes st-hopp { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+@keyframes st-schnipsel { 0% { opacity: 0; transform: translate(0, -20px) rotate(0); } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--seite), 190px) rotate(520deg); } }

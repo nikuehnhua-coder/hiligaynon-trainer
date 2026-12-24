@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 2 bis 5 sind noch offen, neue sind nicht dazugekommen. Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 2 bis 5 sind noch offen, 6 bis 11 sind neu. Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 1. ~~Soll der neue Stil in die App?~~ Ja, eingebaut am 2026-12-23.
 2. **Frei gestaltete Wahrzeichen:** Für diese Orte kenne ich kein sicheres Vorbild oder habe das Motiv frei gewählt. Fällt dir eins auf,
@@ -26,3 +26,49 @@ Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 2 bis 5 sind noch offen, 
    Hütte kommen beim Weiterfahren ganz ins Bild.
 8. **Kirche von Cabatuan:** ohne Baugerüst gezeichnet. Den linken Turm verdeckt auf deinem Foto das Netz, ich habe ihn als Gegenstück zum rechten gezeichnet.
    Der Stand mit der Hühnersuppe vor der alten Kirche ist weg, weil die Kirche direkt am Gehweg steht. Soll er wieder irgendwo hin?
+
+## Wahrzeichen: Welche gibt es vor Ort gar nicht, welche kennt kaum jemand? (24.12., noch nichts ersetzt)
+
+9. **Welche davon soll ich austauschen?** Grundlage ist eine Suche im Netz, keine Ortskenntnis. „Nicht gefunden“ heißt nicht, dass es das nicht gibt.
+
+   **A) Vor Ort nicht gefunden, hier würde ich tauschen**
+
+   | Ort | gezeichnet | mein Gegenvorschlag | Beleg |
+   |---|---|---|---|
+   | Sigma | Wasserfall | Kirche St. John the Baptist mit der über 100 Jahre alten Plaza. Wasserfälle fand ich nur im Nachbarort Jamindan. | [Kirche](https://gcatholic.org/churches/asia-east/58621), [Plaza](https://cmpg.upv.edu.ph/heritage-category/tangible-immovable-heritage/sites/) |
+   | Dao | Hängebrücke | Kirche St. Thomas of Villanova (Bau ab 1865, geschütztes Kulturgut der Gemeinde), daneben ein großer Dao-Baum, nach dem der Ort heißt | [Kirche](https://capturecapiz.github.io/capturecapiz/1-stotomas.html), [Name](https://en.wikipedia.org/wiki/Dao,_Capiz) |
+   | Pilar | Stelzendorf | Balisong-Höhle im Kalkfelsen oder der Strand von Casanayan mit Bambushütten und Fischerbooten | [Höhle](https://capturecapiz.github.io/capturecapiz/1-balisong.html), [Strand](https://www.camella.com.ph/?p=112170) |
+   | Escalante | Bootswerft | Stadtplatz mit dem Denkmal für die Opfer von 1985. Das ist das Bekannteste am Ort, aber ein ernstes Thema (20 Tote). Passt das in die App? | [Bericht](https://www.pna.gov.ph/articles/1184209) |
+   | San Dionisio | alter Regenbaum | Pfarrkirche Santa Monica. Der Beleg ist dünn; über den Ort steht fast nichts im Netz. | [Karte](https://mapcarta.com/15725966) |
+   | Concepcion | Aussichtsturm | Insel Pan de Azucar mit dem spitzen Mount Manaphag (573 m), davor die Sandbank von Bulubadiangan | [Insel](https://en.wikipedia.org/wiki/Pan_de_Azucar_Island_(Iloilo)) |
+
+   **B) Passt zur Gegend, ist aber kein Wahrzeichen, das man wiedererkennt**
+
+   | Ort | gezeichnet | mein Gegenvorschlag | Beleg |
+   |---|---|---|---|
+   | Roxas City | Krabbe und Fischmarkt | Kathedrale an der Plaza mit dem runden Museum Ang Panublion, einem früheren Wasserturm. Der Fischmarkt könnte am Ufer bleiben. | [Museum](https://newsinfo.inquirer.net/?p=109903), [Rundgang](https://roxascity.gov.ph/the-heritage-walk-roxas-citys-9-cultural-gems/) |
+   | Pontevedra | Muschelwerkstatt | Kirche St. Isidore the Farmer | [Ort](https://capturecapiz.github.io/capturecapiz/t-pontevedra.html) |
+   | Mambusao | Bambushain | Kirche St. Catherine of Alexandria, eine der ältesten Pfarreien, heute Wallfahrtsort des Erzbistums | [Bericht](https://alpha.pna.gov.ph/articles/1214215) |
+   | Dumarao | Hügel mit Rindern | Kirche Our Lady of Snows. Sie ist 2009 abgebrannt, ich bräuchte ein aktuelles Foto. | [Kirche](https://gcatholic.org/churches/asia-east/58627), [Brand](https://thenewstoday.info/2009/11/17/fire.razes.dumarao.catholic.church.school.html) |
+   | Passi | Zuckerrohr | Kirche St. William mit dem Garten der Heiligen oder der alte Schornstein der Zuckermühle | [Ort](https://passicity.gov.ph/?p=344), [Kirche](https://theoldchurches.com/?p=1254) |
+   | Himamaylan | Mangroven | die „Kota“, das alte spanische Fort | [Ort](https://en.wikipedia.org/wiki/Himamaylan) |
+   | Kabankalan | Reisernte | Mag-aso-Wasserfälle | [Bericht](https://newsinfo.inquirer.net/623466/kabankalans-2-wonders-of-nature) |
+   | Bago | Flussbrücke | Balay ni Tan Juan, Haus von General Juan Araneta, heute Museum. Die alte Brücke gibt es noch, aber nur als Ruine. | [Stadt](https://bagocity.gov.ph/attractions/), [Haus](https://www.negrosseasonofculture.com/2021/11/balay-ni-tan-juan.html) |
+   | Barotac Viejo | Kirche (frei gezeichnet) | Nagpana-Wasserfall | [Führer](https://faeriequeene.github.io/iloilo-gems-website1.0/) |
+   | Ajuy | Fischteiche | spanischer Leuchtturm auf der Insel Calabazas (1892–1895) | [Ort](https://en.wikipedia.org/wiki/Ajuy,_Iloilo) |
+   | Sara | Rathaus (frei gezeichnet) | altes Wohnhaus Benita Jara. Der Beleg ist dünn. | [Verzeichnis](https://aroundus.com/p/9141149-sara) |
+
+   **C) Bleibt aus meiner Sicht, hier fand ich Belege:** Sagay (den [Wachturm auf der Sandbank Carbin Reef](https://www.lakwatsero.com/destinations/carbin-reef-travel-guide/) gibt es wirklich), Carles
+   ([Leuchtturm auf Gigantes Norte](https://en.wikipedia.org/wiki/Gigantes_Islands)), Tapaz ([Balay Turun-an](https://mb.com.ph/2022/6/1/indigenous-music-workshop-caps-heritage-month-at-national-museum-in-iloilo)), Estancia (großer Fischereihafen).
+   Die Kirchen in Anilao und Banate gibt es, gezeichnet sind sie aber frei. Die übrigen Orte habe ich diesmal nicht einzeln nachgeprüft.
+
+   Mein Vorschlag: mit Sigma, Dao und Pilar anfangen, dann Roxas City und Mambusao. Fotos von dir wären wieder die beste Hilfe.
+
+## Berge und Boote (24.12.)
+
+10. **Wo der Kanlaon zu sehen ist:** auf der ganzen Linie 1, auf Guimaras, in Negros von Bacolod bis Victorias, in Escalante und San Carlos, von Bago bis Kabankalan und an der
+    Küste von Barotac Nuevo bis Concepcion. Größe und Lage sind aus der Entfernung geschätzt, der Berg ist 2465 m hoch. Absichtlich ohne: Cadiz und Sagay (der Mandalagan, 1885 m, steht davor),
+    Sipalay, Sara, San Dionisio, Estancia und Carles (zu weit oder nur Hügel und Inseln). Dass man ihn an klaren Tagen von Iloilo City aus sieht, habe ich nur für Ausbrüche
+    belegt gefunden ([Bericht](https://mb.com.ph/2024/12/9/kanlaon-ash-fall-reaches-guimaras-iloilo-antique)). Hast du ihn damals gesehen, und war er so groß?
+11. **Große Bergkette:** steht nur dort, wo wirklich hohe Berge in der Nähe sind. Die Inselorte im Norden haben deshalb keine.
+

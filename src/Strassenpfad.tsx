@@ -1,6 +1,6 @@
 // Lernen-Tab als Straßen-Ansicht: oben die Szene mit Jeepney und Wahrzeichen, darunter der gewählte Halt.
 // Fortschritt, Stempel und Sperren kommen aus dem Lernpfad (gleiche Regeln wie im alten senkrechten Pfad).
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
 import { belohnungsStand } from './belohnung'
@@ -21,15 +21,60 @@ import { GrammatikBlatt, HaltBlatt, NACHTRAG, Ring, type Zustand } from './Pfad'
 import { wortDatei } from './vokabeln'
 import { motor } from './klang'
 import { Laden } from './strasse/neu/laden'
+import { buehneMelden } from './intro/buehne'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
 import Fahrplan, { useBreit } from './Fahrplan'
 import './strasse/strasse.css'
 
 // Die Bilder kommen getrennt von der Oberfläche; das Laden beginnt sofort, damit nichts wartet
-const szeneHolen = import('./strasse/neu/SzeneNeu')
-szeneHolen.catch(() => {}) // Fehler zeigt die Fehlergrenze beim Zeichnen
+const holen = () => import('./strasse/neu/SzeneNeu')
+// Klemmt das Netz kurz, hilft oft ein zweiter Versuch; danach zeigt SzenenGrenze die einfache Ansicht
+const szeneHolen = holen().catch(() => new Promise((f) => window.setTimeout(f, 1200)).then(holen))
+szeneHolen.catch(() => {})
 const SzeneNeu = lazy(() => szeneHolen.then((m) => ({ default: m.SzeneNeu })))
+
+/** Fehlt die Szene oder geht beim Zeichnen etwas schief, steht dort die einfache Ansicht. Alles darunter läuft weiter. */
+class SzenenGrenze extends Component<{ children: ReactNode; onEinfach: (ja: boolean) => void }, { kaputt: boolean }> {
+  state = { kaputt: false }
+
+  static getDerivedStateFromError() {
+    return { kaputt: true }
+  }
+
+  render() {
+    if (!this.state.kaputt) return this.props.children
+    return (
+      <div className="szene szene-neu">
+        <Laden kaputt onEinfach={this.props.onEinfach} />
+      </div>
+    )
+  }
+}
+
+/** Der Lernstand lässt sich nicht öffnen (Speicher des Browsers hängt): nicht endlos leer bleiben */
+function Klemmt() {
+  const [lange, setLange] = useState(false)
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setLange(true)
+      buehneMelden('einfach')
+    }, 8000)
+    return () => window.clearTimeout(id)
+  }, [])
+  if (!lange) return null
+  return (
+    <main className="lernen">
+      <div className="ende">
+        <p className="ende-gross">{tx('Das dauert gerade ungewöhnlich lange', 'This is taking unusually long')}</p>
+        <p>{tx('Dein Lernstand ist gespeichert. Lade die App einmal neu.', 'Your progress is saved. Please reload the app.')}</p>
+        <button className="haupt" onClick={() => window.location.reload()}>
+          {tx('Neu laden', 'Reload')}
+        </button>
+      </div>
+    </main>
+  )
+}
 
 export default function Strassenpfad({
   onLektion,
@@ -106,7 +151,7 @@ export default function Strassenpfad({
       }
       setGeprueft(aktuellId)
       setzeEinstellung('jeepneyBei', aktuellId)
-    })
+    }).catch(() => !abbruch && setGeprueft(aktuellId))
     return () => {
       abbruch = true
     }
@@ -119,10 +164,18 @@ export default function Strassenpfad({
     return () => window.clearTimeout(t)
   }, [fahrt])
 
+  // Ohne Szene gibt es keine Ankunft: Dann ist der Jeepney gleich da. Auch sonst wartet „Weiter nach …“ nie ewig.
+  const [ohneSzene, setOhneSzene] = useState(false)
+  useEffect(() => {
+    if (!fahrt?.los) return
+    const t = window.setTimeout(() => setFahrt(null), ohneSzene ? 900 : 15_000)
+    return () => window.clearTimeout(t)
+  }, [fahrt?.los, ohneSzene])
+
   // Motorgeräusch zur Fahrt
   const sound = useRef<ReturnType<typeof motor>>(null)
   useEffect(() => {
-    if (!fahrt?.los) return
+    if (!fahrt?.los || ohneSzene) return
     const s = motor()
     sound.current = s
     s?.anlassen()
@@ -135,7 +188,7 @@ export default function Strassenpfad({
         /* schon aus */
       }
     }
-  }, [fahrt?.los])
+  }, [fahrt?.los, ohneSzene])
 
   const stufen = useMemo(() => [...new Set(pfad.map((e) => e.stufe))], [])
 
@@ -149,7 +202,7 @@ export default function Strassenpfad({
     leiste.scrollTo({ left: chip.offsetLeft - (leiste.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
   }, [gezeigteStufe])
 
-  if (!daten) return null
+  if (!daten) return <Klemmt />
   const { gelernt, stand, grammatik } = daten
 
   const fertig = (e: Einheit) => haltFertig(e, gelernt, grammatik)
@@ -212,28 +265,31 @@ export default function Strassenpfad({
     <main className="strassen-pfad">
       <div className="buehne">
         {bereit && (
-          <Suspense
-            fallback={
-              <div className="szene szene-neu">
-                <Laden />
-              </div>
-            }
-          >
-            <SzeneNeu
-              key={stufe}
-              linie={stufe}
-              halte={halte}
-              position={jeepBei}
-              blick={fahrtHier ? jeepBei : iWahl}
-              onHalt={haltWaehlen}
-              onAngekommen={() => {
-                if (!fahrtHier?.los) return
-                sound.current?.bremsen()
-                window.setTimeout(() => setFahrt(null), 400)
-              }}
-              untenFrei={12}
-            />
-          </Suspense>
+          <SzenenGrenze key={stufe} onEinfach={setOhneSzene}>
+            <Suspense
+              fallback={
+                <div className="szene szene-neu">
+                  <Laden onEinfach={setOhneSzene} />
+                </div>
+              }
+            >
+              <SzeneNeu
+                key={stufe}
+                linie={stufe}
+                halte={halte}
+                position={jeepBei}
+                blick={fahrtHier ? jeepBei : iWahl}
+                onHalt={haltWaehlen}
+                onAngekommen={() => {
+                  if (!fahrtHier?.los) return
+                  sound.current?.bremsen()
+                  window.setTimeout(() => setFahrt(null), 400)
+                }}
+                untenFrei={12}
+                onEinfach={setOhneSzene}
+              />
+            </Suspense>
+          </SzenenGrenze>
         )}
       </div>
 

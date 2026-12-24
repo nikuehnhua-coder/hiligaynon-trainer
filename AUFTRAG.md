@@ -1,6 +1,6 @@
 # Auftrag: Teil 3 von 3 (2026-12-24) – iPhone-Simulator, App-Logo, Intro
 
-**Abgeschlossen und online.** Der nächste Auftrag ersetzt diese Datei. Offenes steht in `STAND.md` und `MAENGEL.md`.
+Der erste Teil (Abschnitte 0–4) ist abgeschlossen und online. **In Arbeit: Nachtrag vom 2026-12-24 (Abschnitte 5–10, vollständig angekommen).**
 
 **Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt committen. Bilder sparsam: nur die betroffene Stelle als kleiner Ausschnitt, mehrere
 verkleinert auf einen Bogen (`bogen.mjs`). Was ein Skript prüfen kann, prüft das Skript. Geprüfte Bilder nicht noch einmal öffnen. Alles stumm, auch im Simulator.
@@ -44,3 +44,49 @@ Im Zweifel selbst entscheiden und in `FRAGEN.md` notieren. Bleibt, weil gelobt: 
 - [x] STAND.md, FRAGEN.md, CLAUDE.md, STIL.md aktualisiert
 - [x] Veröffentlicht
 - [x] Bericht kurz, ohne Fachsprache, ehrlich
+
+---
+
+# Nachtrag zu Teil 3: der fehlende zweite Teil (2026-12-24)
+Grundlage bleibt, was schon gebaut ist (Simulator, Logo, Strudel, Sonne, Standbild). Passendes nur prüfen, Fehlendes ergänzen, Abweichendes anpassen.
+Bilder sparsam, alles stumm, regelmäßig Zwischenstände sichern. Kamerafahrt durch die Szene ist **nicht** dran (eigener Auftrag).
+
+## 5. Intro: der fehlende Teil
+- [ ] „Hiligaynon“ ruhig unter der fertigen Sonne, in der Schrift der App
+- [ ] Übergang: Sonne wandert an ihren Platz am Himmel der Szene und wird zur Sonne der Szene, ohne Sprung in Größe, Farbe, Position; die Szene taucht dahinter auf
+- [ ] Stimmt morgens, mittags, abends und nachts (Nacht: aus der Sonne wird der Mond, Lichter gehen an); Hintergrund geht weich in den Himmel der Uhrzeit über
+- [ ] Handy und Desktop; ohne sichtbare Szene ein weicher, einfacher Übergang
+- [ ] Strudel, Sonne, Standbild zusammen 3,5–4,5 s, danach höchstens 1 s Übergang
+- [ ] Antippen oder Taste überspringt sofort, auch im Übergang; danach alles bedienbar
+- [ ] Nur bei Neustart, nicht beim Zurückwechseln oder Tab-Wechsel
+- [ ] Laden im Hintergrund, Standbild läuft bei langem Laden ruhig weiter, Zeichnen der Szene ruckelt nicht hinein
+- [ ] Kein weißes oder leeres Aufblitzen, auch vom Homescreen
+- [ ] „Bewegung reduzieren“: nur fertige Sonne mit Namen, blendet weich über
+- [ ] Anschluss für eine spätere Kamerafahrt vorbereitet
+
+## 6. Zweite Fassung zum Vergleich
+- [ ] Zweite Fassung mit deutlich anderer Bewegung, gleiche Grundidee
+- [ ] Prüfseite: beide nebeneinander und nacheinander, Knöpfe „nochmal“, halbe Geschwindigkeit, Tageszeit
+- [ ] Die bessere ist in der App
+
+## 7. Eine Sonne für alles
+- [ ] Sonne am Lektionsende hat dieselbe Form, Strahlen, Farben; Meer, Inseln, Boot und Aufklappen bleiben
+- [ ] Logo, Intro, Lektionsende nebeneinander kontrolliert
+
+## 8. Ladebildschirm der Straße
+- [ ] Vereinfachter Island Queen statt Kleinbus, sofort als derselbe erkennbar
+- [ ] Kann nie hängen bleiben (Datei fehlt, kein Internet, Zeichenfehler): nach kurzer Zeit einfache Ansicht zum Weiterlernen
+- [ ] Nie hektisch nach dem Intro: Sonne bleibt stehen, bis die Szene da ist
+
+## 9. Prüfen
+- [ ] Bildfolge Intro + Übergang mit mindestens 20 Bildern, Tag und Nacht
+- [ ] Tempo gebremst gemessen
+- [ ] Homescreen-Start als Video Bild für Bild, Zurückwechseln
+- [ ] Durchgang im Simulator, Safari und Homescreen, kleines und großes iPhone: Lektion bis zum Ende, je Linie mindestens drei Stationen (dabei Pavia, Oton,
+      Cabatuan, Janiuay, Bacolod); Auffälliges behoben
+- [ ] Prüfer ohne Vorwissen sieht Logo und Intro an, Berechtigtes behoben
+
+## 10. Abschluss
+- [ ] Alle Tests und Prüfskripte, Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
+- [ ] STIL.md, STAND.md, CLAUDE.md, FRAGEN.md aktuell, veröffentlicht
+- [ ] Bericht: Neues, Prüfseite öffnen, Icon sicher aufs iPhone, was er am iPhone prüfen soll, was nicht geschafft ist

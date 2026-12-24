@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Intro-Probe</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b3f45; }
+      #intro { position: fixed; inset: 0; z-index: 1000; background: #0b3f45; }
+      #intro .intro-name { opacity: 0; }
+      .leiste { background: #f7f2e8; padding: 20px; min-height: 60vh; flex: none; }
+      .leiste i { display: block; border-radius: 12px; background: #e9e0cb; height: 44px; margin-bottom: 14px; }
+      .leiste i.dunkel { background: #0f5257; height: 54px; }
+    </style>
+  </head>
+  <body>
+    <div id="intro" aria-hidden="true"><p class="intro-name">Hiligaynon</p></div>
+    <div id="root"></div>
+    <script type="module" src="./probe.tsx"></script>
+  </body>
+</html>

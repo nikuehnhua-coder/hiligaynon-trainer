@@ -13,7 +13,8 @@ import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
 import { Gluehwuermchen, JeepLicht, LangeSchatten, WasserLicht } from './nachtlicht'
 import { mische } from '../farben'
-import { Himmel, STERN_X } from './himmel'
+import { gestirn, Himmel, STERN_X } from './himmel'
+import { buehneMelden, nachIntro } from '../../intro/buehne'
 import { strandNacht } from './motive'
 import { abendstrand, felsbucht, inselboote, netzkaefige, sandbank, zwillingsinseln } from './strandmotive'
 import { phaseUm, Spaet, Tagesphase } from './spaet'
@@ -458,6 +459,8 @@ export interface SzeneNeuProps {
   versatz?: number
   /** Uhrzeit in Stunden; ohne Angabe gilt die Uhr des Geräts */
   zeit?: number
+  /** Es dauert zu lange: Die einfache Ansicht ist zu sehen */
+  onEinfach?: (ja: boolean) => void
 }
 
 const leerlauf = (f: () => void) => {
@@ -466,7 +469,7 @@ const leerlauf = (f: () => void) => {
   return () => clearTimeout(id)
 }
 
-export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit }: SzeneNeuProps) {
+export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit, onEinfach }: SzeneNeuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [mass, setMass] = useState<{ b: number; h: number; dichte: number } | null>(null)
   useLayoutEffect(() => {
@@ -510,7 +513,10 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   }, [da])
   useEffect(() => {
     if (!bereit || faehrt || still !== undefined) return
-    return leerlauf(() => setFenster([blick, Math.min(stationen.length - 1, blick + 1)]))
+    // Während des Intros nichts vorausladen, damit der Übergang in die Szene nicht stockt
+    let ab = () => {}
+    const abmelden = nachIntro(() => { ab = leerlauf(() => setFenster([blick, Math.min(stationen.length - 1, blick + 1)])) })
+    return () => { abmelden(); ab() }
   }, [bereit, faehrt, blick, still, stationen])
 
   const ebenen = useRef(new Map<string, [HTMLElement, number]>())
@@ -695,12 +701,34 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [position, welt])
 
-  const js = welt ? JEEP_GROESSE * welt.s : 1
   // Tiefe Sonne: lange Schatten (morgens und abends, nicht wenn sie schon weg ist)
   const tief = licht.mond > 0.3 ? 0 : Math.min(1, Math.max(0, (0.62 - licht.hoehe) / 0.4)) * (1 - Math.max(0, licht.lampen - 0.45) / 0.45)
   // An den Abendorten sind auch die Wolken warm
   const amAbend = licht.lampen < 0.3 && licht.mond < 0.5 && stationen.some((o, k) => o.abend && Math.abs(k - ort) < 0.6)
   const wo = amAbend ? ABEND : licht
+  // Dem Intro sagen, dass die Szene steht und wo ihre Sonne ist
+  useEffect(() => {
+    if (!bereit || !welt || still !== undefined) return
+    const id = requestAnimationFrame(() => buehneMelden({
+      landeplatz() {
+        const el = rahmen.current?.getBoundingClientRect()
+        if (!el) return null
+        const horizont = (HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX
+        const g = gestirn(wo, horizont, welt.breite * welt.s + 2 * RAND_SEITE_PX, welt.s)
+        // Der Dunst der Tageszeit liegt auch über Himmel und Sonne
+        const dunst = (c: string) => mische(mische(c, licht.hauch, licht.dunst), licht.hauch, licht.dunst * 0.5)
+        return { x: el.left + g.x, y: el.top + g.y, r: g.r, farbe: dunst(wo.sonne), mond: wo.mond > 0.5, himmel: [dunst(wo.himmel[0]), dunst(wo.himmel[1]), dunst(wo.himmel[2]), dunst(wo.himmel[3])], oben: el.top + g.oben, horizont: el.top + horizont }
+      },
+      auftauchen(dauer) {
+        const steigen = (el: Element | null | undefined, f: number) => el ? [el.animate([{ translate: `0 ${Math.round(14 + f * 52)}px` }, { translate: '0 0' }], { duration: dauer * 0.8, delay: dauer * 0.2, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' })] : []
+        // Nachts gehen die Lichter erst an, wenn der Mond fast angekommen ist
+        const lichter = [...(rahmen.current?.querySelectorAll('.neu-lichter') ?? [])].map((el) => el.animate([{ opacity: 0 }, {}], { duration: dauer * 0.42, delay: dauer * 0.56, fill: 'backwards', easing: 'ease-in' }))
+        return [...[...ebenen.current].flatMap(([name, [el, f]]) => (name === 'himmel' ? [] : steigen(el, Math.min(1.2, f)))), ...steigen(jeepEbene.current, 1), ...steigen(jeepLicht.current, 1), ...lichter]
+      },
+    }))
+    return () => { cancelAnimationFrame(id); buehneMelden(null) }
+  })
+  const js = welt ? JEEP_GROESSE * welt.s : 1
   // Nachts liegen die Töne eng beieinander, sonst wirken die Ballen wie Seifenblasen
   const eng = licht.mond > 0.5 ? 0.62 : 0
   const stil = {
@@ -748,7 +776,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />
         </div>
       )}
-      <Laden weg={bereit} />
+      <Laden weg={bereit} onEinfach={onEinfach} />
     </div>
     </Tagesphase.Provider></Spaet.Provider>
   )

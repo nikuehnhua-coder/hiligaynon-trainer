@@ -1303,7 +1303,6 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: linear-gradient(#8fd0e2, #ecefd6 70%, #cfd9b8);
   transition: opacity 0.45s ease;
   z-index: 2;
 }
@@ -1313,9 +1312,44 @@
   pointer-events: none;
 }
 
+.neu-laden.sofort {
+  transition: none;
+}
+
+/* Der Jeepney steht mit den Rädern auf der Fahrbahn */
 .neu-laden svg {
-  width: min(46%, 190px);
+  position: absolute;
+  bottom: 17%;
+  width: min(62%, 300px);
   overflow: visible;
+}
+
+.laden-strasse {
+  position: absolute;
+  inset: auto 0 10%;
+  height: 12%;
+  overflow: hidden;
+}
+
+.laden-strasse .strich {
+  position: absolute;
+  inset: 62% -60px auto 0;
+  height: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgb(255 250 235 / 0.7) 0 30px, transparent 30px 60px);
+}
+
+.neu-laden .laden-neu {
+  position: absolute;
+  top: calc(var(--sicher-oben) + 16px);
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(253 248 234 / 0.92);
+  color: #0f5257;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1324,7 +1358,21 @@
   }
 
   .neu-laden .strich {
-    animation: neu-strich 0.7s linear infinite;
+    animation: neu-strich 0.5s linear infinite;
+  }
+
+  .neu-laden .laden-rad {
+    animation: neu-rad 0.9s linear infinite;
+  }
+
+  /* Einfache Ansicht: Er parkt */
+  .neu-laden.ruht .wippt,
+  .neu-laden.ruht .strich,
+  .neu-laden.ruht .laden-rad,
+  .neu-laden.weg .wippt,
+  .neu-laden.weg .strich,
+  .neu-laden.weg .laden-rad {
+    animation: none;
   }
 }
 
@@ -1333,5 +1381,9 @@
 }
 
 @keyframes neu-strich {
-  to { stroke-dashoffset: -36; }
+  to { transform: translateX(-60px); }
+}
+
+@keyframes neu-rad {
+  to { transform: rotate(360deg); }
 }

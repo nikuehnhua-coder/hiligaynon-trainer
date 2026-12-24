@@ -8,19 +8,19 @@ import { ARTDECO, BATO, BETON, haus, KAUFHAUS, land } from './zeile'
 
 export const ORTE_3: Record<string, Ortsbild> = {
   Bacolod: {
-    wz: { links: -132, rechts: 136, bild: <BacolodMasken /> }, dx: 34, motiv: zuckerkahn, tiefe: 44, platz: 'plaza', wimpel: true, horizont: 'kanlaon',
+    wz: { links: -132, rechts: 136, bild: <BacolodMasken /> }, dx: 34, motiv: zuckerkahn, tiefe: 44, platz: 'plaza', wimpel: true,
     links: [ARTDECO, haus(58, 'baeckerei', ['wohnen', 'balkone'], 'baluster', 'rose', 'petrol', 81, { name: 'Sweet Smiles' })], rechts: [KAUFHAUS, BETON],
   },
   Talisay: {
-    wz: { links: -156, rechts: 142, bild: <TalisayRuine /> }, dx: 32, platz: 'garten', horizont: 'kanlaon', zebra: false, vorn: ['rabatte', 'bank', 'wiese', 'rohrbund'],
+    wz: { links: -156, rechts: 142, bild: <TalisayRuine /> }, dx: 32, platz: 'garten', zebra: false, vorn: ['rabatte', 'bank', 'wiese', 'rohrbund'],
     links: [{ art: 'mauer', b: 48, saat: 3 }, land('palmen', 4)], rechts: [land('rohr', 5), haus(60, 'garkueche', ['loggia'], 'walm', 'creme', 'rot', 82, { name: 'Garden Cafe' })],
   },
   Silay: {
-    wz: { links: -150, rechts: 150, bild: <SilayHaus /> }, dx: 36, platz: 'garten', horizont: 'kanlaon',
+    wz: { links: -150, rechts: 150, bild: <SilayHaus /> }, dx: 36, platz: 'garten',
     links: [BATO, haus(58, 'baeckerei', ['erker'], 'volute', 'gelb', 'petrol', 83, { name: 'El Ideal Bakes', text: '1920' })], rechts: [land('hacienda', 5), { art: 'garten', b: 44, saat: 7 }],
   },
   Victorias: {
-    wz: { links: -156, rechts: 142, bild: <Zuckermuehle /> }, dx: 36, platz: 'erde', wege: [{ art: 'erde', x: 36, b: 20, bu: 32, fuss: 44, schwung: 3, hof: [{ x: 30, b: 110, von: -6, bis: 26 }], spur: true, saat: 5 }], horizont: 'kanlaon', prov: 0.5, feld: 'rohr', zebra: false,
+    wz: { links: -156, rechts: 142, bild: <Zuckermuehle /> }, dx: 36, platz: 'erde', wege: [{ art: 'erde', x: 36, b: 20, bu: 32, fuss: 44, schwung: 3, hof: [{ x: 30, b: 110, von: -6, bis: 26 }], spur: true, saat: 5 }], prov: 0.5, feld: 'rohr', zebra: false,
     links: [land('rohrErnte', 3), land('halle', 6)], rechts: [haus(66, 'eisenwaren', ['wohnen'], 'blech', 'sand', 'blau', 84, { name: 'Mill Supply' }), land('holzB', 5)],
   },
   Cadiz: {
@@ -32,7 +32,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('bootsbock', 3), land('sari', 4)], rechts: [land('fischerB', 6), land('netze', 5)],
   },
   Bago: {
-    wz: { links: -142, rechts: 142, bild: <BagoBruecke /> }, dx: 38, platz: 'gras', furt: [-62, 146], motiv: flussBruecke(-62, 146, 7), horizont: 'kanlaon', prov: 0.5, zebra: false,
+    wz: { links: -142, rechts: 142, bild: <BagoBruecke /> }, dx: 38, platz: 'gras', furt: [-62, 146], motiv: flussBruecke(-62, 146, 7), prov: 0.5, zebra: false,
     links: [land('bambus', 5), haus(60, 'garkueche', ['balkone'], 'schrift', 'blau', 'terra', 88, { name: 'River Grill' })], rechts: [land('weide', 6), land('hacienda', 8)],
   },
   'La Carlota': {
@@ -44,7 +44,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('fischerC', 3), land('netze', 6)], rechts: [land('teichHuette', 5), haus(60, 'botika', ['wohnen'], 'walm', 'rose', 'gruen', 89, { name: 'Bayfront Botika' })],
   },
   Kabankalan: {
-    wz: { links: -150, rechts: 146, bild: <KabankalanErnte /> }, dx: 32, platz: 'wiese', wege: [{ art: 'trampel', x: 60, y: 3, b: 13, bu: 21, fuss: 46, schwung: -5, spur: true, saat: 7 }], horizont: 'kanlaon', prov: 0.65, feld: 'reif',
+    wz: { links: -150, rechts: 146, bild: <KabankalanErnte /> }, dx: 32, platz: 'wiese', wege: [{ art: 'trampel', x: 60, y: 3, b: 13, bu: 21, fuss: 46, schwung: -5, spur: true, saat: 7 }], prov: 0.65, feld: 'reif',
     links: [land('muehle', 5), land('plane', 3)], rechts: [land('kuboD', 6), land('pumpe', 4), haus(58, 'zu', ['loggia'], 'baluster', 'gelb', 'rot', 90)],
   },
   Sipalay: {

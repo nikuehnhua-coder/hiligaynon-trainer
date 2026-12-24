@@ -1057,6 +1057,29 @@
   }
 }
 
+/* Große Bergkette und Kanlaon: eigene Ebenen, die sich nur verschieben, strecken und überblenden */
+.neu-fernsicht > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.neu-fernsicht > div > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+/* Morgens und abends leuchten die Hänge zur Sonne hin */
+.neu-glut {
+  opacity: var(--glut);
+}
+
 /* Verkehr und kleine Lebendigkeit: nur, wenn das Gerät Bewegung erlaubt */
 .neu-leben {
   position: absolute;

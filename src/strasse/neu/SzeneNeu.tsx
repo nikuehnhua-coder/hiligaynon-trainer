@@ -2,9 +2,10 @@
 // liegen; beim Fahren wird nur der Anker verschoben. Gezeichnet sind immer nur die Zellen rund um den aktuellen Halt,
 // die der nächsten Station werden nach der Ankunft in Ruhe vorgeladen. Alles in den Zellen folgt festen Rastern über die
 // ganze Strecke (raster.ts), deshalb passen die Stücke nahtlos aneinander, egal welche gerade geladen sind.
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
-import { Berge, type Fernblick, HORIZONT, Kanlaon } from './ferne'
+import { Berge, type Fernblick, HORIZONT } from './ferne'
+import { Fernsicht, gipfel, type FernsichtGriff } from './fernsicht'
 import { Wolken } from './wolken'
 import { FERNFENSTER, Hinterhaeuser, Hinterland } from './hintergrund'
 import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
@@ -249,11 +250,11 @@ const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: 
   const f = FAKTOR[name]
   const [von, bis] = [naht(welt, i * ZELLE), naht(welt, (i + 1) * ZELLE)]
   const zone = (x: number) => welt.zone(x / f)
-  const fern = welt.stationen.flatMap((o, k): Fernblick[] => (o.horizont ? [{ x: k * welt.abstand * f + (o.horizont === 'kanlaon' ? 62 : 40), art: o.horizont }] : []))
+  const fern = welt.stationen.flatMap((o, k): Fernblick[] => (o.horizont ? [{ x: k * welt.abstand * f + 40, art: o.horizont }] : []))
   const oben = Math.min(welt.oben - RAND_OBEN_PX / welt.s, name === 'himmel' ? -700 : -420)
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'} reihe>
-      {name === 'himmel' ? <Wolken von={von} bis={bis} linie={welt.linie} oben={welt.oben} />
+      {name === 'himmel' ? <Wolken von={von} bis={bis} linie={welt.linie} oben={welt.oben} frei={gipfel(welt.stationen.map((o) => o.ort), welt.breite < 520).flatMap((g, k): [number, number][] => (g ? [[k * welt.abstand * f + g[0], g[1]]] : []))} />
         : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} linie={welt.linie} />
         : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
         : <Hinterhaeuser von={von} bis={bis} zone={zone} />}
@@ -365,8 +366,9 @@ type Anmelden = (name: string, faktor: number) => (el: HTMLElement | null) => vo
 const von_bis = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i)
 
 /** `fenster` = Kamerabereich in Halten, dessen Abschnitte gezeichnet sind */
-const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht, still, tief = false }: { welt: Welt; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean; tief?: boolean }) {
+const Kulisse = memo(function Kulisse({ welt, fernsicht, fenster, anmelden, teil, nacht, still, tief = false }: { welt: Welt; fernsicht?: Ref<FernsichtGriff>; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean; tief?: boolean }) {
   const n = welt.stationen.length
+  const orte = useMemo(() => welt.stationen.map((o) => o.ort), [welt])
   const bereich = (f: number): [number, number] => [fenster[0] * welt.abstand * f - welt.rand, fenster[1] * welt.abstand * f + welt.rand]
   const ebene = (name: EbenenName, kinder: ReactNode) => <div key={name} ref={anmelden(name, FAKTOR[name])} className={`neu-ebene neu-e-${name}`}>{kinder}</div>
   const [a, b] = bereich(1)
@@ -388,6 +390,7 @@ const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht, st
   return (
     <>
       {hinten('himmel')}
+      <Fernsicht ref={fernsicht} orte={orte} breite={welt.breite} abstand={welt.abstand} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} handy={welt.breite < 520} />
       {hinten('berge')}
       {hinten('hinterland')}
       {hinten('hinterhaeuser')}
@@ -521,6 +524,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   useEffect(() => () => abgas.current?.stopp(), [])
   const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, unterbrochen: false })
   const rahmen = useRef<HTMLDivElement>(null)
+  const fernsicht = useRef<FernsichtGriff>(null)
   const kameraJetzt = useCallback(() => zustand.current.kamera, [])
   const [neu, setNeu] = useState(0)
 
@@ -540,6 +544,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const seite = (f: number) => lage(kamera, f) + (still !== undefined ? rast(kamera, f) : rast(i0 * welt.abstand, f) * (1 - (u - i0)) + rast(i1 * welt.abstand, f) * (u - i0))
     const ruht = (v: number) => (q.faehrt ? v : aufPixel(welt, v))
     for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${ruht(seite(f))}px, ${ruht(name === 'vorn' || name === 'himmel' ? 0 : -senkung * s)}px, 0)`
+    fernsicht.current?.zeige(u, RAND_SEITE_PX)
     const j = jeepEbene.current
     if (j) {
       const x = jeep * s + seite(1)
@@ -701,6 +706,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const stil = {
     '--bild': licht.bild.every((v, i) => Math.abs(v - [1, 1, 0][i]) < 0.02) ? 'none' : `brightness(${licht.bild[0].toFixed(2)}) saturate(${licht.bild[1].toFixed(2)}) sepia(${licht.bild[2].toFixed(2)})`,
     '--lampen': licht.lampen.toFixed(2),
+    '--glut': (licht.mond > 0.5 ? 0 : Math.max(0, Math.min(1, (0.6 - licht.hoehe) / 0.45)) * 0.62).toFixed(2),
     '--tief': (Math.max(0, tief) * 0.24).toFixed(3),
     '--wolke-0': mische(wo.wolken[0], wo.himmel[1], 0.42),
     '--wolke-1': mische(wo.wolken[0], wo.wolken[1], eng * 0.6),
@@ -719,11 +725,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
           <div className={`neu-abend ${amAbend ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />}</div>
-          {/* Der Kanlaon ist einmalig: Er wandert über die ganze Linie nur langsam mit */}
-          {stationen.some((o) => o.horizont === 'kanlaon') && (
-            <div ref={anmelden('kanlaon', 0.012)} className="neu-ebene"><svg className="neu-bild" style={{ position: 'absolute', overflow: 'visible', left: 0, top: RAND_OBEN_PX, filter: 'var(--bild)' }} width={1} height={1} aria-hidden="true"><g transform={`scale(${welt.s}) translate(0 ${-welt.oben})`}><Kanlaon x={(welt.breite < 420 ? 96 : 168)} /></g></svg></div>
-          )}
-          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" key={`h${spaet}`} nacht={nacht} still={still !== undefined} tief={tief > 0.04} />
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} fernsicht={fernsicht} teil="hinten" key={`h${spaet}`} nacht={nacht} still={still !== undefined} tief={tief > 0.04} />
           <div className={`neu-hauch neu-abend ${amAbend ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
           <Schilder key={`s${spaet}`} teil="haus" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} />
           {/* Alles, was fährt und geht: vor Häusern, Gehweg und Schildern, hinter dem Jeepney und dem Ufer */}

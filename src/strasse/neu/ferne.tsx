@@ -1,5 +1,6 @@
 // Ganz hinten: Wolken und Berge. Jede Linie hat ihre eigene Landschaft, damit man schon am Horizont sieht, wo man ist:
-// 1 Iloilo City flache Küstenebene, 2 Panay schroffe Ketten, 3 Negros breite Vulkanrücken, 4 Capiz runde Kuppen, 5 Nord-Iloilo Kegelberge.
+// 1 Iloilo City flache Küstenebene, 2 Panay lange Grate, 3 Negros breite Vulkanrücken, 4 Capiz runde Kuppen, 5 Nord-Iloilo kurze Grate.
+// Die hohe Kette dahinter und der Kanlaon stehen in fernsicht.tsx.
 import { mische, P, ton } from '../farben'
 import { Fl, re, z, zufall } from '../bauten/teile'
 import { rausch } from './kontur'
@@ -13,41 +14,12 @@ export const kettenfarbe = (f: string, d: number): [string, string, string, stri
 /* ---------------- Berge ---------------- */
 
 type Farben4 = [string, string, string, string]
-/** Bergkette aus Flächen: rechte Hänge in der Sonne, linke im Schatten, Rippen laufen vom Grat herab */
-function Kette({ von, bis, basis, hoehe, schritt, saat, f }: { von: number; bis: number; basis: number; hoehe: number; schritt: number; saat: number; f: Farben4 }) {
-  const r = (k: number) => zufall(k * 1.73 + saat * 9.1)
-  const g = (i: number) => ({ x: (i + (r(i) - 0.5) * 0.5) * schritt, y: basis - hoehe * (0.42 + r(i * 3 + 1) * 0.58) })
-  const tal = (i: number) => ({ x: g(i).x + (g(i + 1).x - g(i).x) * (0.36 + r(i * 5) * 0.28), y: basis - hoehe * (0.22 + r(i * 7 + 2) * 0.28) })
-  const zack = (a: { x: number; y: number }, b: { x: number; y: number }, k: number) => {
-    const p = [0.3, 0.62].map((t, j) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * (t + (r(k + j * 11) - 0.5) * 0.22) }))
-    return p.map((q) => `L${z(q.x)} ${z(q.y)}`).join('') + `L${z(b.x)} ${z(b.y)}`
-  }
-  const [i0, i1] = [Math.floor(von / schritt) - 2, Math.ceil(bis / schritt) + 2]
-  let grat = `M${z(g(i0).x)} ${basis}L${z(g(i0).x)} ${z(g(i0).y)}`
-  let [licht, schatten, rippen] = ['', '', '']
-  for (let i = i0; i < i1; i++) {
-    const [a, t, d] = [g(i), tal(i), g(i + 1)]
-    const ab = zack(a, t, i * 13)
-    grat += ab + zack(t, d, i * 17)
-    const ha = basis - a.y
-    const hd = basis - d.y
-    licht += `M${z(a.x)} ${z(a.y)}${ab}L${z(t.x + 6)} ${basis}L${z(a.x + schritt * 0.06)} ${basis}L${z(a.x + schritt * 0.1)} ${z(basis - ha * 0.4)}L${z(a.x - 3)} ${z(a.y + ha * 0.3)}z`
-    schatten += `M${z(d.x)} ${z(d.y)}L${z(d.x - schritt * 0.09)} ${z(d.y + hd * 0.34)}L${z(d.x - schritt * 0.03)} ${z(basis - hd * 0.2)}L${z(d.x - schritt * 0.12)} ${basis}L${z(d.x - schritt * 0.24)} ${basis}L${z(d.x - schritt * 0.2)} ${z(d.y + hd * 0.62)}z`
-    rippen += `M${z(a.x + schritt * 0.16)} ${z(a.y + (t.y - a.y) * 0.55)}l${z(schritt * 0.05)} ${z(hoehe * 0.2)}l${z(-schritt * 0.03)} ${z(hoehe * 0.16)}l${z(-schritt * 0.03)} ${z(-hoehe * 0.2)}z`
-  }
-  return (
-    <g>
-      <path d={`${grat}V${basis + 6}H${z(g(i0).x)}z`} fill={f[1]} />
-      <Fl d={licht} f={f[0]} /><Fl d={schatten} f={f[2]} /><Fl d={rippen} f={f[1]} />
-      <Fl d={re(von - 4, basis - 3, bis - von + 8, 60)} f={f[3]} />
-    </g>
-  )
-}
-
-type Form = 'sanft' | 'schild' | 'kuppen' | 'kegel'
+type Form = 'sanft' | 'schild' | 'kuppen' | 'grat'
 /** Höhenprofil 0–1 der weichen Bergformen */
 function profil(form: Form, l: number, saat: number): (x: number) => number {
   if (form === 'sanft') return (x) => 0.18 + 0.62 * rausch(x, l, saat) + 0.2 * rausch(x, l * 0.36, saat + 3)
+  // Grat: lange, zusammenhängende Rücken mit breiten Gipfeln und kleinen Schultern
+  if (form === 'grat') return (x) => { const n = rausch(x, l, saat); return 0.2 + 0.5 * (n * 0.6 + (1 - Math.abs(2 * n - 1)) * 0.4) + 0.22 * rausch(x, l * 0.38, saat + 4) + 0.08 * rausch(x, l * 0.12, saat + 6) }
   const grund = (x: number) => 0.1 + 0.12 * rausch(x, l * 0.7, saat + 5)
   return (x) => {
     const i0 = Math.floor(x / l)
@@ -55,10 +27,10 @@ function profil(form: Form, l: number, saat: number): (x: number) => number {
     for (let i = i0 - 2; i <= i0 + 2; i++) {
       const q = (k: number) => zufall(i * 3.7 + saat * 5.1 + k * 1.9)
       const [m, g] = [(i + 0.5 + (q(1) - 0.5) * 0.6) * l, 0.38 + q(2) * 0.62]
-      const d = Math.abs(x - m) / (l * (form === 'kuppen' ? 0.36 + q(3) * 0.26 : form === 'kegel' ? 0.42 + q(3) * 0.34 : 0.72 + q(3) * 0.4))
+      const d = Math.abs(x - m) / (l * (form === 'kuppen' ? 0.46 + q(3) * 0.3 : 0.72 + q(3) * 0.4))
       if (d >= 1) continue
-      // Kuppe: steile runde Flanken; Kegel: hohl geschwungen mit schmaler Spitze; Schild: flacher, breiter Vulkanrücken
-      const f = form === 'kuppen' ? Math.pow(1 - d * d, 0.62) : form === 'kegel' ? Math.min(0.96, Math.pow(1 - d, 1.55)) : Math.min(0.93, Math.pow(1 - d, 1.12))
+      // Kuppe: runde Flanken; Schild: flacher, breiter Rücken
+      const f = form === 'kuppen' ? Math.pow(1 - d * d, 0.62) : Math.min(0.93, Math.pow(1 - d, 1.12))
       h = Math.max(h, 0.1 + g * 0.9 * f + (form === 'kuppen' ? 0 : (rausch(x, l * 0.09, saat + 9) - 0.5) * 0.045))
     }
     return h
@@ -68,7 +40,7 @@ function profil(form: Form, l: number, saat: number): (x: number) => number {
 function Ruecken({ von, bis, basis, hoehe, l, saat, f, form }: { von: number; bis: number; basis: number; hoehe: number; l: number; saat: number; f: Farben4; form: Form }) {
   const h = profil(form, l, saat)
   const y = (x: number) => basis - hoehe * h(x)
-  const d = form === 'kegel' ? 3 : form === 'kuppen' ? 3 : 4
+  const d = form === 'sanft' ? 4 : 3
   const [a, e] = [Math.floor(von / d) * d - 60, Math.ceil(bis / d) * d + 60]
   /** Fläche zwischen Grat und dem um v verschobenen, abgesenkten Grat, wo dieser tiefer liegt */
   const sichel = (v: number, ab: number) => {
@@ -98,23 +70,6 @@ function Nebel({ von, bis, y, saat, dichte = 0.72 }: { von: number; bis: number;
   )
 }
 
-/** Vulkan Kanlaon: breiter Kegel mit eingesunkenem Krater, Lavarinnen und kleiner Dampffahne */
-export function Kanlaon({ x }: { x: number }) {
-  const [, g, s, u] = kettenfarbe(mische(P.blau.licht, P.petrol.licht, 0.35), 0.52)
-  const l = dunst(ton(mische(P.blau.licht, P.petrol.licht, 0.35), 0.08), 0.5)
-  const y = HORIZONT + 34
-  return (
-    <g transform={`translate(${z(x)} ${y})`}>
-      <path d="M8 -178q-10 -14 4 -22q-4 -16 14 -17q8 -12 24 -6q16 -4 18 8q-18 -2 -24 8q-16 -2 -18 12q-12 2 -14 17z" fill="var(--wolke-3)" opacity="0.75" />
-      <path d="M-230 0Q-120 -34 -66 -108L-24 -170L-12 -176L-4 -170L10 -172L20 -178L32 -168Q74 -84 126 -48Q176 -16 250 0z" fill={g} />
-      <path d="M20 -178L32 -168Q74 -84 126 -48Q176 -16 250 0H120Q60 -50 40 -104L24 -140L28 -160z" fill={l} />
-      <path d="M-24 -170L-12 -176L-4 -170L-10 -150L-30 -112L-38 -70L-70 -36L-120 0H-230Q-120 -34 -66 -108z" fill={s} />
-      <path d="M-4 -170L10 -172L20 -178L15 -166L4 -163z" fill={u} />
-      <path d="M4 -160l8 30l-6 26l12 34l-4 40l-14 -36l4 -30l-10 -34zM44 -112l14 26l4 34l20 30l-28 -22l-10 -36zM-46 -92l4 30l-18 34l4 -34z" fill={s} opacity="0.8" />
-      <path d="M-250 4Q-150 -22 -90 -14Q0 -34 96 -16Q170 -20 270 4z" fill={u} opacity="0.8" />
-    </g>
-  )
-}
 /** Insel am Horizont (Guimaras, Gigantes): flacher Rücken über dem Dunst */
 function Insel({ x, s = 1 }: { x: number; s?: number }) {
   const [l, g, d] = kettenfarbe(mische(P.gruen.licht, P.petrol.licht, 0.45), 0.36)
@@ -127,41 +82,30 @@ function Insel({ x, s = 1 }: { x: number; s?: number }) {
   )
 }
 
-export type Horizont = 'kanlaon' | 'insel' | 'muehle' | 'terrassen'
+export type Horizont = 'insel' | 'muehle' | 'terrassen'
 export interface Fernblick { x: number; art: Horizont }
 
 export function Berge({ von, bis, fern, linie }: { von: number; bis: number; fern: Fernblick[]; linie: number }) {
   const w = { von, bis }
   const H = HORIZONT
-  const blau = mische(P.petrol.licht, P.blau.licht, 0.5)
   const mitte = mische(P.petrol.licht, P.gruen.licht, 0.25)
   const gruen = mische(P.petrol.licht, P.gruen.licht, 0.6)
   const F = kettenfarbe
   return (
     <g>
       {linie === 1 ? <>
-        <Ruecken {...w} form="sanft" basis={H + 26} hoehe={96} l={270} saat={4} f={F(blau, 0.76)} />
-        <Nebel {...w} y={H + 2} saat={5} />
-        <Ruecken {...w} form="sanft" basis={H + 36} hoehe={52} l={190} saat={9} f={F(mitte, 0.58)} />
+        <Ruecken {...w} form="sanft" basis={H + 32} hoehe={50} l={230} saat={4} f={F(mitte, 0.6)} />
       </> : linie === 3 ? <>
-        <Ruecken {...w} form="schild" basis={H + 28} hoehe={112} l={420} saat={6} f={F(blau, 0.72)} />
-        <Nebel {...w} y={H - 4} saat={11} />
-        <Ruecken {...w} form="schild" basis={H + 36} hoehe={62} l={250} saat={13} f={F(mitte, 0.56)} />
+        <Ruecken {...w} form="schild" basis={H + 32} hoehe={64} l={300} saat={13} f={F(mitte, 0.58)} />
       </> : linie === 4 ? <>
-        <Ruecken {...w} form="sanft" basis={H + 26} hoehe={88} l={250} saat={21} f={F(blau, 0.74)} />
-        <Nebel {...w} y={H + 1} saat={14} dichte={0.8} />
-        <Ruecken {...w} form="kuppen" basis={H + 34} hoehe={104} l={104} saat={8} f={F(mitte, 0.57)} />
+        <Ruecken {...w} form="kuppen" basis={H + 34} hoehe={72} l={132} saat={8} f={F(mitte, 0.57)} />
       </> : linie === 5 ? <>
-        <Ruecken {...w} form="kegel" basis={H + 26} hoehe={138} l={250} saat={3} f={F(blau, 0.73)} />
-        <Nebel {...w} y={H - 2} saat={17} dichte={0.8} />
-        <Ruecken {...w} form="kegel" basis={H + 34} hoehe={74} l={168} saat={12} f={F(mitte, 0.57)} />
+        <Ruecken {...w} form="grat" basis={H + 34} hoehe={72} l={210} saat={12} f={F(mitte, 0.57)} />
       </> : <>
-        <Kette {...w} basis={H + 26} hoehe={142} schritt={176} saat={4} f={F(blau, 0.72)} />
-        <Nebel {...w} y={H - 12} saat={2} dichte={0.76} />
-        <Kette {...w} basis={H + 32} hoehe={90} schritt={126} saat={9} f={F(mitte, 0.56)} />
+        <Ruecken {...w} form="grat" basis={H + 32} hoehe={92} l={280} saat={9} f={F(mitte, 0.58)} />
       </>}
       <Nebel {...w} y={H + 12} saat={linie * 5 + 1} dichte={0.7} />
-      {linie === 2 ? <Kette {...w} basis={H + 44} hoehe={58} schritt={104} saat={15} f={F(gruen, 0.42)} /> : <Ruecken {...w} form={linie === 4 ? 'kuppen' : 'sanft'} basis={H + 44} hoehe={linie === 1 ? 36 : 50} l={linie === 4 ? 86 : 130} saat={15 + linie} f={F(gruen, 0.43)} />}
+      <Ruecken {...w} form={linie === 4 ? 'kuppen' : 'sanft'} basis={H + 44} hoehe={linie === 1 ? 36 : 50} l={linie === 4 ? 104 : 130} saat={15 + linie} f={F(gruen, 0.43)} />
       {fern.filter((f) => f.art === 'insel' && f.x > von - 160 && f.x < bis + 160).map((f) => <Insel key={f.x} x={f.x} />)}
     </g>
   )

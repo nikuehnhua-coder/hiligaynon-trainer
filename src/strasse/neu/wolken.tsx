@@ -113,11 +113,10 @@ const BREIT = { haufen: 150, turm: 132, bank: 196, doppel: 164, keil: 152, flach
 const mod = (a: number, n: number) => ((a % n) + n) % n
 
 /** `oben` = oberster sichtbarer Punkt: Jede Wolke bleibt ganz darunter */
-export function Wolken({ von, bis, linie, oben }: { von: number; bis: number; linie: number; oben: number }) {
+export function Wolken({ von, bis, linie, oben, frei = [] }: { von: number; bis: number; linie: number; oben: number; /** Gipfel, um die herum keine Wolke steht */ frei?: [number, number][] }) {
   const folge = FOLGE[(linie - 1) % 5]
   const im = (schritt: number, rand: number) => reihe(Math.ceil((bis - von + 2 * rand) / schritt) + 1, (k) => Math.floor((von - rand) / schritt) + k)
-  // Auf Linie 3 bleibt der Gipfel des Kanlaon frei
-  const spanne = HORIZONT - (linie === 3 ? 150 : 96) - (oben + 14)
+  const spanne = HORIZONT - 120 - (oben + 14)
   // Über den Bergen klein und blass, dann die großen in wechselnder Höhe
   const fern = im(118, 90).filter((i) => zufall(i * 3.3 + linie * 5) > 0.3).map((i) => ({ i, x: i * 118 + zufall(i * 5.1 + linie) * 60, y: HORIZONT - 66 - zufall(i * 7.7 + linie) * 40, b: 34 + zufall(i * 2.9 + linie) * 34, art: (['bank', 'haufen', 'flach', 'doppel', 'keil'] as const)[mod(i * 3 + linie, 5)] }))
   const nah = im(172, 260).map((i) => {
@@ -127,12 +126,18 @@ export function Wolken({ von, bis, linie, oben }: { von: number; bis: number; li
     const h = art === 'schaefchen' || art === 'schleier' ? 12 : HOCH[art] * b
     const stufe = [0.62, 0.12, 0.84, 0.34][mod(i, 4)] + (zufall(i * 6.1 + linie) - 0.5) * 0.2 + (art === 'flach' || art === 'schaefchen' ? 0.4 : 0) // dünne Wolken nicht quer vor Sonne und Mond
     return { i, art, b, x: i * 172 + (zufall(i * 4.3 + linie * 3) - 0.5) * 54, y: oben + 14 + h + Math.max(0, Math.min(1, stufe)) * Math.max(0, spanne - h) }
+  }).flatMap((w) => {
+    // Am Gipfel des Kanlaon: Wolke höher hängen, und wo kein Platz ist, weglassen
+    const g = frei.find(([x, y]) => w.x < x + 96 && w.x + w.b > x - 78 && w.y > y - 46)
+    if (!g) return [w]
+    const h = w.art === 'schaefchen' || w.art === 'schleier' ? 12 : HOCH[w.art] * w.b
+    return g[1] - 50 - h > oben + 8 ? [{ ...w, y: g[1] - 50 }] : []
   })
   // nur, was wirklich in diesen Abschnitt ragt: sonst stünde jede Wolke mehrfach da
   const drin = (w: { x: number; b: number }) => w.x + w.b * 1.65 > von && w.x - w.b * 0.45 < bis
   return (
     <g>
-      <g opacity="0.62">{fern.filter(drin).map((w) => <Wolke key={w.i} x={w.x} y={w.y} b={w.b} saat={w.i * 13 + linie * 71 + 5} art={w.art} />)}</g>
+      <g opacity="0.62">{fern.filter(drin).filter((w) => !frei.some(([x, y]) => w.x < x + 90 && w.x + w.b > x - 70 && w.y - w.b * 0.4 < y + 70)).map((w) => <Wolke key={w.i} x={w.x} y={w.y} b={w.b} saat={w.i * 13 + linie * 71 + 5} art={w.art} />)}</g>
       {nah.filter(drin).map((w) => { const p = { x: w.x, y: w.y, b: w.b, saat: w.i * 9 + linie * 400 }; return w.art === 'schaefchen' ? <Schaefchen key={w.i} {...p} /> : w.art === 'schleier' ? <Schleier key={w.i} {...p} /> : <Wolke key={w.i} {...p} art={w.art} /> })}
     </g>
   )

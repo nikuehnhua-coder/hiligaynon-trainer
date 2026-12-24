@@ -44,8 +44,8 @@ type SpeicherErgebnis = 'geteilt' | 'heruntergeladen' | 'abgebrochen'
 
 export const backupSpeichern = async () => teilenOderLaden(await backupDatei(), 'Hiligaynon-Fortschritt')
 
-export const dateiSpeichern = (inhalt: string, name: string) =>
-  teilenOderLaden(new File([inhalt], name, { type: 'application/json' }), name)
+export const dateiSpeichern = (inhalt: string, name: string, type = 'application/json') =>
+  teilenOderLaden(new File([inhalt], name, { type }), name)
 
 /** Auf dem Handy über das Teilen-Menü (AirDrop, Dateien, iCloud Drive), am Computer als Download. */
 async function teilenOderLaden(datei: File, titel: string): Promise<SpeicherErgebnis> {

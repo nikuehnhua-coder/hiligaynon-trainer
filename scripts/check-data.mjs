@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { bauePfad } from '../src/pfadbau.ts'
 import { unbekannteTeile, zerlege } from '../src/satzlogik.ts'
 
-const dir = new URL('../data/', import.meta.url).pathname
+const dir = process.env.DATEN ?? new URL('../data/', import.meta.url).pathname
 const NUTZUNG = ['alltag', 'formell', 'veraltet', 'ersetzt']
 const VERTRAUEN = ['hoch', 'mittel', 'niedrig']
 const PFLICHT = ['id', 'hil', 'en', 'de', 'thema', 'stufe', 'nutzung', 'quellen', 'vertrauen', 'muttersprachler_geprueft']
@@ -38,7 +38,7 @@ for (const datei of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) 
     if (!Number.isInteger(w.stufe) || w.stufe < 1 || w.stufe > 6) fehler.push(`${ort}: stufe muss 1–6 sein`)
     if (w.nutzung === 'ersetzt' && !w.stattdessen) fehler.push(`${ort}: nutzung "ersetzt" braucht "stattdessen"`)
     if (!Array.isArray(w.quellen)) fehler.push(`${ort}: quellen muss eine Liste sein`)
-    else if (w.quellen.length === 0 && w.vertrauen !== 'niedrig') fehler.push(`${ort}: ohne Quelle muss vertrauen "niedrig" sein`)
+    else if (w.quellen.length === 0 && w.vertrauen !== 'niedrig' && !w.muttersprachler_geprueft) fehler.push(`${ort}: ohne Quelle muss vertrauen "niedrig" sein`)
   })
 }
 
@@ -129,7 +129,7 @@ for (const datei of readdirSync(join(dir, 'saetze')).filter((f) => f.startsWith(
     ids.set(s.id, datei)
     if (!VERTRAUEN.includes(s.vertrauen)) fehler.push(`${ort}: vertrauen "${s.vertrauen}" nicht erlaubt`)
     if (![1, 2, 3].includes(s.schwierigkeit)) fehler.push(`${ort}: schwierigkeit muss 1–3 sein`)
-    if (s.quelle.startsWith('eigener') && s.vertrauen !== 'niedrig') fehler.push(`${ort}: selbst gebaut, vertrauen muss "niedrig" sein`)
+    if (s.quelle.startsWith('eigener') && s.vertrauen !== 'niedrig' && !s.muttersprachler_geprueft) fehler.push(`${ort}: selbst gebaut, vertrauen muss "niedrig" sein`)
     const text = zerlege(s.hil).map((t) => t.text.toLowerCase()).join(' ')
     if (satzTexte.has(text)) fehler.push(`${ort}: gleicher Satz wie ${satzTexte.get(text)}`)
     satzTexte.set(text, s.id)

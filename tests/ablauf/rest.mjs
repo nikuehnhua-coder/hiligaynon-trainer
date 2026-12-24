@@ -1,6 +1,6 @@
 // Grammatik-Halt, Einstufungstest, Wiederholen, Sicherung im Profil
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { grammatik, idsVon, laden, laufen, loese, sicherung, weiter, woerter } from './gemeinsam.mjs'
@@ -182,19 +182,29 @@ const ablaeufe = {
   },
   // Prüfmodus für Muttersprachler: beurteilen, Korrektur eintragen, Datei bekommen und einarbeiten
   async pruefen({ seite, bild, pruefe, url, geraet }) {
+    const stand = () => seite.evaluate(() => JSON.parse(localStorage.getItem('pruefung')))
+    const teil = (gruppe, n = 1) => seite.click(`.vk-gruppe:has(h2:text-is("${gruppe}")) .set-zeile:nth-child(${n})`)
+    const zahl = (gruppe, n = 1) => seite.textContent(`.vk-gruppe:has(h2:text-is("${gruppe}")) .set-zeile:nth-child(${n}) .set-zahl`)
+    // Stand aus der ersten Fassung der Seite: ohne Text und Zeitpunkt. Er muss weiter zählen
     await seite.goto(`${url}?review`)
     await seite.waitForSelector('.pruefmodus')
+    const leer = await zahl('Similar words')
+    await seite.evaluate(() => localStorage.setItem('pruefung', JSON.stringify({ name: 'Test', ergebnisse: { 'v-wollen': { urteil: 'gut' } } })))
+    await seite.reload()
+    await seite.waitForSelector('.pruefmodus')
+    pruefe(leer.startsWith('0/') && (await zahl('Similar words')) === leer.replace('0/', '1/'), `alter Stand zählt nicht: ${await zahl('Similar words')}`)
     await bild('1-start', { fullPage: true })
-    await seite.fill('.pruef-name input', 'Test')
-    // Ähnliche Wörter stehen ganz oben
-    await seite.click('.vk-gruppe:has-text("Similar words") .set-zeile')
+    const deutsch = /\b(und|Lektion|Zusatz|Vokabelliste|abgerufen|Nord-Iloilo)\b/
+    pruefe(!deutsch.test(await seite.textContent('.pruefmodus')), 'Deutsches auf der Startseite')
+    pruefe((await seite.$$('.vk-gruppe:has(h2:text-is("Grammar lessons")) .set-zeile')).length === 21, 'Grammatik-Halte fehlen')
+    await teil('Similar words')
     await seite.waitForSelector('.pruef-paar')
     await seite.waitForTimeout(350)
     await bild('2-vergleich')
-    pruefe((await seite.textContent('.pruef-paar')).includes('luyag'), 'gusto/luyag steht nicht zuerst')
-    await seite.click('.u-gut')
+    pruefe(!(await seite.textContent('.pruef-paar')).includes('luyag'), 'Beantwortetes kommt noch einmal')
     await seite.click('.schliessen')
-    await seite.click('.vk-gruppe:has(h2:text-is("Sentences")) .set-zeile')
+    // Sätze: richtig, falsch mit Korrektur, zurück und ansehen, unsicher, halb getippt schließen
+    await teil('Sentences')
     await seite.waitForTimeout(350)
     await bild('2-satz')
     const erster = await seite.textContent('.aufgabe .hil')
@@ -205,23 +215,107 @@ const ablaeufe = {
     await seite.waitForTimeout(400)
     await bild('3-korrektur')
     await seite.click('.lektion-fuss .haupt')
+    await seite.click('.modus-chip')
+    pruefe((await seite.inputValue('.lektion-fuss .eingabe')) === 'Maayo guid', 'Korrektur ist nach „Previous“ weg')
+    await seite.click('.lektion-fuss .haupt')
     await seite.click('.u-unsicher')
+    await seite.click('.u-selten')
+    await seite.fill('.lektion-fuss .eingabe', 'halb getippt')
+    await seite.reload() // als wäre das Handy ausgegangen
+    await seite.waitForSelector('.pruefmodus')
+    pruefe((await zahl('Sentences')).startsWith('4/'), `nach dem Neuladen: ${await zahl('Sentences')}`)
+    pruefe(Object.values((await stand()).ergebnisse).some((b) => b.besser === 'halb getippt'), 'Halb getippte Korrektur verloren')
+    // Zweiter Tab darf nichts überschreiben
+    const zweite = await seite.context().newPage()
+    await zweite.goto(`${url}?review`)
+    await zweite.waitForSelector('.pruefmodus')
+    await teil('Words')
+    await seite.click('.u-gut')
+    await zweite.click('.vk-gruppe:has(h2:text-is("Words")) .set-zeile:nth-child(2)')
+    await zweite.click('.u-gut')
+    await zweite.waitForTimeout(100)
+    await zweite.close()
+    await seite.click('.u-gut')
     await seite.click('.schliessen')
-    await seite.reload()
-    await seite.waitForSelector('.set-zahl:has-text("3/")')
-    if (geraet !== 'iphone') {
-      const [d] = await Promise.all([seite.waitForEvent('download'), seite.click('.pruefmodus > .haupt')])
-      const e = JSON.parse(readFileSync(await d.path(), 'utf8'))
-      pruefe(e.ergebnisse.length === 4 && e.ergebnisse[0].id === 'v-wollen' && e.ergebnisse[1].hil === erster && e.ergebnisse[2].besser === 'Maayo guid', JSON.stringify(e))
-      const kopie = mkdtempSync(join(tmpdir(), 'pruefung-'))
-      cpSync(new URL('../../data/', import.meta.url).pathname, kopie, { recursive: true })
-      execFileSync('node', ['scripts/pruefung-einarbeiten.mjs', await d.path()], { env: { ...process.env, DATEN: `${kopie}/` } })
-      const s = JSON.parse(readFileSync(join(kopie, 'saetze/linie1.json'), 'utf8')).find((x) => x.hil === erster)
-      pruefe(s.muttersprachler_geprueft && s.vertrauen === 'hoch', 'Prüfung nicht eingearbeitet')
-      const g = JSON.parse(readFileSync(join(kopie, 'aehnlich/gruppen.json'), 'utf8')).find((x) => x.id === 'wollen')
-      pruefe(g.muttersprachler_geprueft && g.vertrauen === 'hoch', 'Vergleich nicht eingearbeitet')
-      pruefe(JSON.parse(readFileSync(join(kopie, 'pruefung/offen.json'), 'utf8')).length === 1, 'Korrektur fehlt')
+    pruefe((await zahl('Words')).startsWith('2/') && (await zahl('Words', 2)).startsWith('1/'), 'Zwei Tabs überschreiben sich')
+    // Grammatik: Erklärkarte mit Tabelle, Beispiel, Übung
+    await teil('Grammar lessons', 2)
+    await seite.waitForSelector('.pruef-karte')
+    await seite.waitForTimeout(350)
+    await bild('4-grammatik-karte', { fullPage: true })
+    let [karten, uebungen, saetze, n] = [0, 0, 0, 0]
+    for (; n < 80 && !(await seite.$('.spiel-ende')); n++) {
+      const art = (await seite.$('.pruef-karte')) ? 'karte' : (await seite.textContent('.aufgabe .pruef-quelle')) === 'Exercise' ? 'uebung' : 'satz'
+      if (art === 'karte' && ++karten === 4) {
+        await seite.waitForTimeout(400)
+        await bild('4-grammatik-tabelle', { fullPage: true })
+      }
+      if (art === 'uebung' && ++uebungen === 1) {
+        await seite.waitForTimeout(400)
+        await bild('5-grammatik-uebung')
+      }
+      if (art === 'satz' && ++saetze === 1) {
+        await seite.waitForTimeout(400)
+        await bild('5-grammatik-satz')
+      }
+      const [unten, hoch] = await seite.evaluate(() => [document.querySelector('.pruef-urteile').getBoundingClientRect().bottom + scrollY, document.documentElement.scrollHeight])
+      if (unten > hoch + 1) pruefe(false, `Antworten bei Stück ${n} nicht erreichbar`)
+      if (deutsch.test(await seite.textContent('.aufgabe'))) pruefe(false, `Deutsches bei Stück ${n}`)
+      await seite.click('.u-gut')
+      await seite.waitForTimeout(30)
     }
+    pruefe(karten === 5 && uebungen === 1 && saetze > 13, `Grammatik: ${karten} Karten, ${uebungen} Übungen, ${saetze} Sätze`)
+    await seite.click('.spiel-ende .haupt')
+    pruefe((await zahl('Grammar lessons', 2)) === `${n}/${n}`, `Grammatik-Stand ${await zahl('Grammar lessons', 2)}`)
+    await seite.waitForSelector('.pruef-offen')
+    await seite.waitForTimeout(300)
+    await bild('6-senden')
+    // Verschicken: am Handy über das Teilen-Menü, sonst als Download
+    let text
+    if (geraet === 'iphone') {
+      await seite.evaluate(() => {
+        navigator.canShare = () => true
+        navigator.share = async ({ files }) => {
+          if (!window.zweimal) { window.zweimal = true; throw new DOMException('', 'AbortError') }
+          window.geteilt = { name: files[0].name, type: files[0].type, text: await files[0].text() }
+        }
+      })
+      await seite.click('.pruef-regeln .haupt')
+      pruefe(await seite.$('.pruef-offen'), 'Abgebrochenes Teilen gilt als gesendet')
+      await seite.click('.pruef-regeln .haupt')
+      await seite.waitForFunction(() => window.geteilt)
+      const g = await seite.evaluate(() => window.geteilt)
+      pruefe(g.name.endsWith('.txt') && g.type.startsWith('text/plain'), `Android teilt das nicht: ${g.name} ${g.type}`)
+      text = g.text
+    } else {
+      const [d] = await Promise.all([seite.waitForEvent('download'), seite.click('.pruef-regeln .haupt')])
+      text = readFileSync(await d.path(), 'utf8')
+    }
+    await seite.waitForSelector('.pruef-regeln .meldung')
+    pruefe(!(await seite.$('.pruef-offen')), 'Nach dem Senden steht noch „not sent yet“ da')
+    const e = JSON.parse(text)
+    pruefe(e.ergebnisse.length === 1 + 4 + 3 + n && e.ergebnisse.every((x) => x.hil) && e.ergebnisse[1].hil === erster && e.ergebnisse[2].besser === 'Maayo guid', `Datei: ${e.ergebnisse.length} Antworten`)
+    // Einarbeiten, danach müssen die Daten weiter in Ordnung sein
+    const ordner = mkdtempSync(join(tmpdir(), 'pruefung-'))
+    const kopie = join(ordner, 'data')
+    cpSync(new URL('../../data/', import.meta.url).pathname, kopie, { recursive: true })
+    const datei = join(ordner, 'antworten.txt')
+    writeFileSync(datei, text)
+    execFileSync('node', ['scripts/pruefung-einarbeiten.mjs', datei], { env: { ...process.env, DATEN: `${kopie}/` } })
+    execFileSync('node', ['scripts/check-data.mjs'], { env: { ...process.env, DATEN: `${kopie}/` } })
+    const lies = (f) => JSON.parse(readFileSync(join(kopie, f), 'utf8'))
+    pruefe(lies('saetze/linie1.json').find((x) => x.hil === erster).muttersprachler_geprueft, 'Prüfung nicht eingearbeitet')
+    pruefe(lies('aehnlich/gruppen.json').find((x) => x.id === 'wollen').muttersprachler_geprueft, 'Vergleich nicht eingearbeitet')
+    pruefe(lies('grammatik/g2-fragen.json').muttersprachler_geprueft, 'Grammatik nicht eingearbeitet')
+    pruefe(lies('pruefung/offen.json').length === 2, 'Korrekturen fehlen')
+    // Alles weg: aus der Datei zurückholen und weitermachen
+    await seite.evaluate(() => localStorage.clear())
+    await seite.reload()
+    await seite.waitForSelector('.pruefmodus')
+    pruefe((await zahl('Sentences')).startsWith('0/'), 'Leeren hat nicht geklappt')
+    await seite.setInputFiles('.pruef-notfall input', datei)
+    await seite.waitForFunction(() => document.querySelector('.pruef-regeln .meldung')?.textContent.includes('back'))
+    pruefe((await zahl('Sentences')).startsWith('4/') && (await zahl('Grammar lessons', 2)) === `${n}/${n}`, 'Zurückholen unvollständig')
   },
   async sicherung({ seite, bild, pruefe }) {
     // Laden, während das Profil offen ist: neue Stempel entstehen, ohne dass das Profil abstürzt

@@ -4889,6 +4889,71 @@ textarea.eingabe {
   margin-top: 10px;
   line-height: 1.5;
 }
+.pruef-regeln {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #f6ebcc;
+  line-height: 1.45;
+}
+.pruef-regeln h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.pruef-regeln ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+.pruef-regeln p {
+  margin: 0;
+}
+.pruef-offen {
+  font-weight: 700;
+  color: var(--rot);
+}
+.pruef-warnung {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--rot);
+  color: white;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.pruef-notfall {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.pruef-karte {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  line-height: 1.5;
+}
+.pruef-karte > * {
+  margin: 0;
+}
+.pruef-karte h2 {
+  font-size: 1.35rem;
+}
+.pruef-karte dl > div {
+  display: grid;
+  grid-template-columns: minmax(6em, 0.8fr) 1.2fr;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--linie);
+}
+.pruef-karte dt {
+  font-weight: 700;
+}
+.pruef-karte dd {
+  margin: 0;
+}
 .pruef-name {
   display: grid;
   gap: 6px;
@@ -4916,6 +4981,10 @@ textarea.eingabe {
 }
 .pruef-urteil small {
   color: var(--leise);
+}
+.pruef-urteil.gewaehlt {
+  outline: 3px solid #dfae3d;
+  outline-offset: 2px;
 }
 .pruef-urteil.u-gut {
   background: var(--meer);

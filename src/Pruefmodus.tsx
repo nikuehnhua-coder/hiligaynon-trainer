@@ -1,20 +1,29 @@
 // Prüfmodus für Muttersprachler, erreichbar über den Link …/?review (ohne Anmeldung, auf Englisch).
 // Ergebnisse bleiben auf dem Gerät und werden als Datei verschickt; scripts/pruefung-einarbeiten.mjs liest sie ein.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { aktualisierungPausieren } from './aktualisierung'
 import { dateiSpeichern } from './backup'
 import { Formatiert } from './Formatiert'
+import { alleGrammatik } from './grammatikDaten'
 import {
   alsDatei,
+  antwort,
+  ausDatei,
+  beantwortet,
   naechste,
   pruefStuecke,
   standLaden,
   standSpeichern,
+  teil,
+  ungesendet,
+  type Auswahl,
   type Bewertung,
   type PruefArt,
   type PruefStand,
+  type PruefStueck,
   type Urteil,
 } from './pruefdaten'
-import { linieVon } from './route'
+import { LINIEN, linieVon } from './route'
 import { Segmente } from './Schalter'
 
 const URTEILE: { wert: Urteil; text: string; klein: string }[] = [
@@ -31,59 +40,144 @@ const URTEILE_VERGLEICH: typeof URTEILE = [
   { wert: 'falsch', text: 'Not quite', klein: 'The difference is another one' },
   { wert: 'unsicher', text: 'Not sure', klein: 'Skip this one' },
 ]
-const urteileFuer = (art: PruefArt) => (art === 'vergleich' ? URTEILE_VERGLEICH : URTEILE)
-const ARTEN: Record<PruefArt, string> = { vergleich: 'Similar words', satz: 'Sentences', wort: 'Words' }
-const teilName = (art: PruefArt, stufe: number) =>
-  art !== 'vergleich'
-    ? `Level ${stufe} · ${linieVon(stufe).name}`
-    : stufe === 1
-      ? 'We are unsure – please help'
-      : 'Backed by the dictionary'
+// Erklärkarten der Grammatik: Stimmt die Regel?
+const URTEILE_KARTE: typeof URTEILE = [
+  { wert: 'gut', text: 'Yes, that’s right', klein: 'This is how it works' },
+  { wert: 'selten', text: 'Only partly', klein: 'Something is missing or old' },
+  { wert: 'falsch', text: 'Wrong', klein: 'It does not work like this' },
+  { wert: 'unsicher', text: 'Not sure', klein: 'Skip this one' },
+]
+const urteileFuer = (p: PruefStueck) => (p.art === 'vergleich' ? URTEILE_VERGLEICH : p.grammatik?.karte ? URTEILE_KARTE : URTEILE)
+const frageFuer = (p: PruefStueck) =>
+  p.art === 'vergleich' ? 'What is the difference?' : p.grammatik?.karte ? 'What is different?' : 'We rather say …'
+const ARTEN: Record<PruefArt, string> = { vergleich: 'Similar words', satz: 'Sentences', wort: 'Words', grammatik: 'Grammar lessons' }
+const teilName = ({ art, stufe, halt }: Auswahl) => {
+  if (art === 'grammatik') return alleGrammatik.find((g) => g.id === halt)?.titel.en ?? ''
+  if (art === 'vergleich') return stufe === 1 ? 'We are unsure – please help' : 'Backed by the dictionary'
+  return `Level ${stufe} · ${LINIEN[stufe]?.nameEn ?? linieVon(stufe).name}`
+}
+// Browser in Messenger, Instagram und ähnlichen Apps: eigener Speicher, der leicht verloren geht, und Dateien verschicken klappt dort oft nicht
+const inAndererApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok|Viber|; wv\)/i.test(navigator.userAgent)
+
+// Die Quellen stehen auf Deutsch in den Daten
+const QUELLWOERTER: Record<string, string> = {
+  Zusatzlektionen: 'Extra lessons', Zusatzlektion: 'Extra lesson', Zusatz: 'extra', Vokabelliste: 'word list', Lektionen: 'Lessons', Lektion: 'Lesson',
+  Einheit: 'Unit', Anhang: 'Appendix', Abschnitt: 'Section', und: 'and', abgerufen: 'seen', als: 'as', Gegenwort: 'opposite', genannt: 'named', zu: 'of', 'S.': 'p.',
+}
+const englisch = (q: string) =>
+  q.replace(/„[^“]*“|[A-Za-zäöüß]+\.?/g, (w) => QUELLWOERTER[w] ?? w).replace(/ ?\(CC BY[^)]*\)/g, '')
+
+const anzahl = (n: number) => `${n} ${n === 1 ? 'answer' : 'answers'}`
 
 export default function Pruefmodus() {
   const [stand, setStand] = useState<PruefStand>(standLaden)
-  const [auswahl, setAuswahl] = useState<{ art: PruefArt; stufe: number } | null>(null)
+  const [auswahl, setAuswahl] = useState<Auswahl | null>(null)
   const [meldung, setMeldung] = useState('')
+  const [voll, setVoll] = useState(false)
+  const datei = useRef<HTMLInputElement>(null)
 
+  // Vor jeder Änderung frisch lesen: Ist die Seite in zwei Tabs offen, überschreibt sonst einer die Antworten des anderen
   const aendern = useCallback((neu: (s: PruefStand) => PruefStand) => {
-    setStand((s) => {
-      const n = neu(s)
+    const n = neu(standLaden())
+    try {
       standSpeichern(n)
-      return n
-    })
+      setVoll(false)
+    } catch {
+      setVoll(true)
+    }
+    setStand(n)
   }, [])
+  useEffect(() => {
+    const andererTab = () => setStand(standLaden())
+    window.addEventListener('storage', andererTab)
+    // Bittet den Browser, die Antworten nicht von sich aus wegzuräumen
+    navigator.storage?.persist?.().catch(() => {})
+    return () => window.removeEventListener('storage', andererTab)
+  }, [])
+  const onUrteil = useCallback(
+    (id: string, b: Bewertung | null) =>
+      aendern((s) => {
+        const ergebnisse = { ...s.ergebnisse }
+        if (b) ergebnisse[id] = b
+        else delete ergebnisse[id]
+        return { ...s, ergebnisse }
+      }),
+    [aendern],
+  )
 
   const fertig = Object.keys(stand.ergebnisse).length
-  const stufen = useMemo(() => [...new Set(pruefStuecke.map((p) => p.stufe))].sort((a, b) => a - b), [])
+  const offen = ungesendet(stand)
+  const gruppen = useMemo(() => {
+    const teile = (art: PruefArt): Auswahl[] =>
+      art === 'grammatik'
+        ? alleGrammatik.map((g) => ({ art, stufe: g.stufe, halt: g.id }))
+        : [...new Set(pruefStuecke.filter((p) => p.art === art).map((p) => p.stufe))].sort((a, b) => a - b).map((stufe) => ({ art, stufe }))
+    return (['vergleich', 'satz', 'wort', 'grammatik'] as const).map((art) => ({ art, teile: teile(art) }))
+  }, [])
 
   async function senden() {
-    const r = await dateiSpeichern(
-      JSON.stringify(alsDatei(stand), null, 1),
-      `hiligaynon-review-${stand.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'anonymous'}.json`,
+    const jetzt = new Date()
+    const name = stand.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'anonymous'
+    const zeit = `${jetzt.toISOString().slice(0, 10)}-${String(jetzt.getHours()).padStart(2, '0')}${String(jetzt.getMinutes()).padStart(2, '0')}`
+    // Als .txt: Android teilt keine .json-Dateien
+    const r = await dateiSpeichern(JSON.stringify(alsDatei(standLaden()), null, 1), `hiligaynon-review-${name}-${zeit}.txt`, 'text/plain')
+    if (r === 'abgebrochen') return
+    aendern((s) => ({ ...s, gesendet: jetzt.toISOString() }))
+    setMeldung(
+      r === 'geteilt'
+        ? 'Shared. Salamat gid!'
+        : 'The file is in your Downloads. Please send it to the person who gave you the link – it is not sent yet.',
     )
-    if (r === 'geteilt') setMeldung('Shared. Salamat gid!')
-    if (r === 'heruntergeladen')
-      setMeldung('Saved to your Downloads – please send this file to the person who gave you the link.')
   }
+  async function kopieren() {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(alsDatei(standLaden())))
+      aendern((s) => ({ ...s, gesendet: new Date().toISOString() }))
+      setMeldung('Copied. Please paste it into a message to the person who gave you the link.')
+    } catch {
+      setMeldung('Copying did not work in this browser.')
+    }
+  }
+  async function zurueckholen(f: File | undefined) {
+    if (!f) return
+    try {
+      const inhalt = await f.text()
+      aendern((s) => ausDatei(inhalt, s))
+      setMeldung('Your answers are back.')
+    } catch {
+      setMeldung('This is not a file from this page.')
+    }
+  }
+
+  const warnung = voll && (
+    <p className="pruef-warnung" role="alert">
+      This browser cannot save your answers. Please leave private mode, or open the link in another browser.
+    </p>
+  )
 
   if (auswahl)
     return (
-      <Pruefen
-        key={`${auswahl.art}${auswahl.stufe}`}
-        {...auswahl}
-        stand={stand}
-        onUrteil={(id, b) =>
-          aendern((s) => {
-            const ergebnisse = { ...s.ergebnisse }
-            if (b) ergebnisse[id] = b
-            else delete ergebnisse[id]
-            return { ...s, ergebnisse }
-          })
-        }
-        onEnde={() => setAuswahl(null)}
-      />
+      <>
+        {warnung}
+        <Pruefen
+          key={`${auswahl.art}${auswahl.stufe}${auswahl.halt}`}
+          wahl={auswahl}
+          stand={stand}
+          onUrteil={onUrteil}
+          onEnde={() => {
+            setMeldung('')
+            setAuswahl(null)
+            window.scrollTo(0, 0)
+          }}
+        />
+      </>
     )
 
+  const sendeknopf = (
+    <button className="haupt" disabled={!fertig} onClick={senden}>
+      Send my {fertig ? anzahl(fertig) : 'answers'}
+    </button>
+  )
   return (
     <main className="pruefmodus">
       <div className="leiste">
@@ -94,32 +188,63 @@ export default function Pruefmodus() {
       <header className="set-kopf">
         <h2>Do we really say it like this?</h2>
         <p>
-          This app teaches everyday Hiligaynon. Most words come from books printed in 1971, so some may be outdated or
-          wrong. You see one word or sentence at a time – just tap what fits. Stop whenever you like, your answers are
-          kept on this device.
+          This app teaches everyday Hiligaynon. Most of it comes from books printed in 1971, so some may be outdated or
+          wrong. You see one thing at a time – just tap what fits. Stop whenever you like.
         </p>
       </header>
+      {warnung}
+      {inAndererApp && (
+        <p className="pruef-warnung" role="alert">
+          You opened this inside another app (like Messenger). Please open the link in Chrome or Safari instead, otherwise your
+          answers can get lost.
+        </p>
+      )}
+      <section className="pruef-regeln">
+        <h3>Two things, please</h3>
+        <ol>
+          <li>
+            <b>Send your answers after every session</b> with the button below. Each file has all your answers so far.
+          </li>
+          <li>
+            <b>Always use the same device and the same browser.</b> Your answers are only saved there.
+          </li>
+        </ol>
+        {offen > 0 && (
+          <>
+            <p className="pruef-offen">{anzahl(offen)} not sent yet</p>
+            {sendeknopf}
+          </>
+        )}
+        {meldung && (
+          <p className="meldung" role="status">
+            {meldung}
+          </p>
+        )}
+      </section>
       <label className="pruef-name">
         Your name (optional)
         <input
           className="eingabe"
           value={stand.name}
-          onChange={(e) => aendern((s) => ({ ...s, name: e.target.value }))}
+          onChange={(e) => {
+            const name = e.target.value
+            aendern((s) => ({ ...s, name }))
+          }}
           autoComplete="off"
         />
       </label>
-      {(['vergleich', 'satz', 'wort'] as const).map((art) => (
+      {gruppen.map(({ art, teile }) => (
         <section key={art} className="vk-gruppe">
           <h2 className="abschnitt">{ARTEN[art]}</h2>
           <div className="gruppe">
-            {stufen.map((stufe) => {
-              const alle = pruefStuecke.filter((p) => p.art === art && p.stufe === stufe)
-              const erledigt = alle.filter((p) => stand.ergebnisse[p.id]).length
+            {teile.map((wahl) => {
+              const alle = teil(wahl, stand.ergebnisse)
+              const erledigt = alle.filter((p) => beantwortet(p, stand.ergebnisse[p.id])).length
               if (!alle.length) return null
               return (
-                <button key={stufe} className="zeile set-zeile" onClick={() => setAuswahl({ art, stufe })}>
+                <button key={`${wahl.stufe}${wahl.halt}`} className="zeile set-zeile" onClick={() => setAuswahl(wahl)}>
                   <span className="zeile-text">
-                    <strong>{teilName(art, stufe)}</strong>
+                    <strong>{teilName(wahl)}</strong>
                     <span className="set-balken">
                       <i className="b-sicher" style={{ width: `${(100 * erledigt) / alle.length}%` }} />
                     </span>
@@ -134,71 +259,90 @@ export default function Pruefmodus() {
           </div>
         </section>
       ))}
-      <button className="haupt" disabled={!fertig} onClick={senden}>
-        Send my {fertig || ''} {fertig === 1 ? 'answer' : 'answers'}
-      </button>
-      {meldung && <p className="meldung">{meldung}</p>}
+      {offen === 0 && sendeknopf}
       <p className="hinweis">
         “Send” creates a small file. Nothing is sent automatically, and nobody sees your answers before you share it.
       </p>
+      <div className="pruef-notfall">
+        <button className="neben" disabled={!fertig} onClick={kopieren}>
+          Sending does not work? Copy as text
+        </button>
+        <button className="neben" onClick={() => datei.current?.click()}>
+          Answers gone? Load your last file
+        </button>
+        <input
+          ref={datei}
+          type="file"
+          accept=".txt,.json,text/plain,application/json"
+          hidden
+          onChange={(e) => {
+            zurueckholen(e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+      </div>
     </main>
   )
 }
 
 function Pruefen({
-  art,
-  stufe,
+  wahl,
   stand,
   onUrteil,
   onEnde,
 }: {
-  art: PruefArt
-  stufe: number
+  wahl: Auswahl
   stand: PruefStand
   onUrteil: (id: string, b: Bewertung | null) => void
   onEnde: () => void
 }) {
   // Reihenfolge beim Öffnen festlegen, damit beim Antworten nichts springt
-  const [liste] = useState(() => naechste(art, stufe, stand.ergebnisse, []))
+  const [liste] = useState(() => naechste(wahl, stand.ergebnisse))
   const [nr, setNr] = useState(0)
   const [urteil, setUrteil] = useState<Urteil | null>(null)
   const [besser, setBesser] = useState('')
   const p = liste[nr]
+  const bisher = p && stand.ergebnisse[p.id]
 
-  const weiter = useCallback(
-    (u: Urteil, text = '') => {
-      onUrteil(p.id, { urteil: u, ...(text.trim() ? { besser: text.trim() } : {}) })
-      setUrteil(null)
-      setBesser('')
-      setNr((n) => n + 1)
-    },
-    [onUrteil, p],
-  )
-  const waehle = useCallback(
-    (u: Urteil) => {
-      if (u === 'gut' || u === 'unsicher') weiter(u)
-      else setUrteil(u)
-    },
-    [weiter],
-  )
-  const zurueck = () => {
+  // Kein Neuladen durch ein Update, solange jemand antwortet
+  useEffect(() => {
+    aktualisierungPausieren(true)
+    return () => aktualisierungPausieren(false)
+  }, [])
+
+  const zeigen = (n: number) => {
+    const b = liste[n] && stand.ergebnisse[liste[n].id]
+    const korrektur = b && beantwortet(liste[n], b) && (b.urteil === 'falsch' || b.urteil === 'selten')
+    setUrteil(korrektur ? b.urteil : null)
+    setBesser(korrektur ? (b.besser ?? '') : '')
+    setNr(n)
+  }
+  // Jede Antwort wird sofort gespeichert, auch eine erst halb getippte Korrektur
+  const speichern = (u: Urteil, text = '') => onUrteil(p.id, antwort(p, u, text))
+  const waehle = (u: Urteil) => {
+    speichern(u)
+    if (u === 'gut' || u === 'unsicher') zeigen(nr + 1)
+    else setUrteil(u)
+  }
+  const abbrechen = () => {
+    onUrteil(p.id, null)
     setUrteil(null)
     setBesser('')
-    if (nr > 0) {
-      onUrteil(liste[nr - 1].id, null)
-      setNr(nr - 1)
-    }
   }
 
+  const taste = useRef<(e: KeyboardEvent) => void>(() => {})
   useEffect(() => {
-    const taste = (e: KeyboardEvent) => {
-      if (!p || urteil || e.target instanceof HTMLInputElement) return
-      const u = urteileFuer(art)[Number(e.key) - 1]
+    taste.current = (e) => {
+      if (!p || urteil || e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return
+      const u = urteileFuer(p)[Number(e.key) - 1]
       if (u) waehle(u.wert)
     }
-    window.addEventListener('keydown', taste)
-    return () => window.removeEventListener('keydown', taste)
-  }, [art, p, urteil, waehle])
+  })
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => taste.current(e)
+    window.addEventListener('keydown', f)
+    return () => window.removeEventListener('keydown', f)
+  }, [])
 
   return (
     <main className="lektion pruefen">
@@ -215,11 +359,12 @@ function Pruefen({
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
-          {ARTEN[art]} · {teilName(art, stufe)}
+          {wahl.art === 'grammatik' ? '' : `${ARTEN[wahl.art]} · `}
+          {teilName(wahl)}
         </p>
         {nr > 0 && (
-          <button className="modus-chip" onClick={zurueck}>
-            ‹ Undo last
+          <button className="modus-chip" onClick={() => zeigen(nr - 1)}>
+            ‹ Previous
           </button>
         )}
       </div>
@@ -241,15 +386,22 @@ function Pruefen({
                 </p>
                 <p className="pruef-frage">{p.frage}</p>
               </>
+            ) : p.grammatik ? (
+              <GrammatikStueckAnsicht p={p} />
             ) : (
               <>
-                <p className={`hil ${art === 'satz' ? 'g-satz' : 'gross'}`}>{p.hil}</p>
+                <p className={`hil ${p.art === 'satz' ? 'g-satz' : 'gross'}`}>{p.hil}</p>
                 <p className="mittel">{p.en}</p>
               </>
             )}
             {p.aehnlich && (
               <p className="pruef-aehnlich">
-                {art === 'satz' ? 'Similar word – we also accept:' : 'Similar to:'} <b className="hil">{p.aehnlich}</b>
+                {p.art === 'satz' ? 'Similar word – we also accept:' : 'Similar to:'} <b className="hil">{p.aehnlich}</b>
+              </p>
+            )}
+            {p.stattdessen && (
+              <p className="pruef-aehnlich">
+                We tell learners that people usually say: <b className="hil">{p.stattdessen}</b>
               </p>
             )}
             {p.beispiel && (
@@ -258,28 +410,34 @@ function Pruefen({
                 {p.beispielEn && <p className="en">{p.beispielEn}</p>}
               </div>
             )}
-            <p className="pruef-quelle">{p.quelle || 'no source'}</p>
+            <p className="pruef-quelle">{englisch(p.quelle) || 'no source'}</p>
           </section>
           {urteil ? (
             <form
               className="lektion-fuss"
               onSubmit={(e) => {
                 e.preventDefault()
-                weiter(urteil, besser)
+                zeigen(nr + 1)
               }}
             >
               <Segmente
-                werte={urteileFuer(art).slice(1, 3).map((u) => ({ wert: u.wert, text: u.text }))}
+                werte={urteileFuer(p).slice(1, 3).map((u) => ({ wert: u.wert, text: u.text }))}
                 aktiv={urteil}
-                onWahl={setUrteil}
+                onWahl={(u) => {
+                  setUrteil(u)
+                  speichern(u, besser)
+                }}
               />
               <input
                 className="eingabe"
                 autoFocus
                 value={besser}
-                onChange={(e) => setBesser(e.target.value)}
-                placeholder={art === 'vergleich' ? 'What is the difference? (optional)' : 'We rather say … (optional)'}
-                aria-label={art === 'vergleich' ? 'What is the difference?' : 'We rather say'}
+                onChange={(e) => {
+                  setBesser(e.target.value)
+                  speichern(urteil, e.target.value)
+                }}
+                placeholder={`${frageFuer(p)} (optional)`}
+                aria-label={frageFuer(p)}
                 autoCapitalize="off"
                 autoCorrect="off"
                 autoComplete="off"
@@ -288,15 +446,17 @@ function Pruefen({
               <button className="haupt" type="submit">
                 Save and continue
               </button>
-              <button className="neben" type="button" onClick={() => setUrteil(null)}>
+              <button className="neben" type="button" onClick={abbrechen}>
                 Back
               </button>
             </form>
           ) : (
             <div className="lektion-fuss">
               <div className="pruef-urteile">
-                {urteileFuer(art).map((u) => (
-                  <button key={u.wert} className={`pruef-urteil u-${u.wert}`} onClick={() => waehle(u.wert)}>
+                {urteileFuer(p).map((u) => (
+                  <button
+                    key={u.wert}
+                    className={`pruef-urteil u-${u.wert}${bisher && beantwortet(p, bisher) && bisher.urteil === u.wert ? ' gewaehlt' : ''}`} onClick={() => waehle(u.wert)}>
                     <strong>{u.text}</strong>
                     <small>{u.klein}</small>
                   </button>
@@ -308,12 +468,70 @@ function Pruefen({
       ) : (
         <section className="spiel-ende">
           <p className="ende-gross">Salamat gid!</p>
-          <p>Everything in this part is checked.</p>
+          <p>Everything in this part is checked. Please don’t forget to send your answers.</p>
           <button className="haupt" onClick={onEnde}>
             Back to overview
           </button>
         </section>
       )}
     </main>
+  )
+}
+
+function GrammatikStueckAnsicht({ p }: { p: PruefStueck }) {
+  const g = p.grammatik!
+  if (g.karte)
+    return (
+      <div className="pruef-karte">
+        <h2>{g.hil}</h2>
+        <p>
+          <Formatiert text={g.karte.text} />
+        </p>
+        {g.karte.tabelle.length > 0 && (
+          <dl>
+            {g.karte.tabelle.map(([hil, en]) => (
+              <div key={hil + en}>
+                <dt className="hil">{hil}</dt>
+                <dd>{en}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {g.karte.beispiele.map((b) => (
+          <div key={b.hil} className="beispiel">
+            <p className="hil">{b.hil}</p>
+            <p className="en">{b.en}</p>
+          </div>
+        ))}
+        {g.karte.tipp && (
+          <p className="pruef-aehnlich">
+            <Formatiert text={g.karte.tipp} />
+          </p>
+        )}
+        <p className="pruef-frage">Is this explanation right?</p>
+      </div>
+    )
+  return (
+    <>
+      <p className="pruef-quelle">{g.frage ? 'Exercise' : g.zu ? `Example for “${g.zu}”` : 'Sentence from an exercise'}</p>
+      {g.frage ? (
+        <>
+          <p className="mittel">
+            <Formatiert text={g.frage} />
+          </p>
+          <p className="hil g-satz">{g.hil}</p>
+        </>
+      ) : (
+        <>
+          <p className="hil g-satz">{g.hil}</p>
+          <p className="mittel">{g.en}</p>
+        </>
+      )}
+      {g.hinweise.map((h) => (
+        <p key={h} className="pruef-aehnlich">
+          <Formatiert text={h} />
+        </p>
+      ))}
+    </>
   )
 }

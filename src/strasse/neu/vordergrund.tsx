@@ -32,6 +32,25 @@ const Mauer = ({ b, saat, h = 9 }: { b: number; saat: number; h?: number }) => (
 )
 const tupfen = (b: number, n: number, saat: number, h0: number, h1: number, r: number) => reihe(n, (i) => { const [x, y] = [(zufall(saat + i * 3.1) - 0.5) * b, -h0 - zufall(saat + i * 1.7) * (h1 - h0)]; return `M${z(x - r)} ${z(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z` }).join('')
 
+const kind = (x: number, y: number, s: number, pose?: 'winkt' | 'sitzt' | 'geht', spiegel?: boolean) => <Mensch x={x} y={y} g={0.68} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, N.weiss][s % 4]} hose={[P.blau.schatten, P.holz.schatten, P.petrol.schatten][s % 3]} haar={(['kurz', 'zopf', 'kappe', 'lang'] as const)[s % 4]} pose={pose} saat={s} spiegel={spiegel} />
+/** Wippe mit zwei Kindern, daneben ein Sandhaufen mit Eimer */
+const wippe = (s: number) => (
+  <g>
+    <Fl d="M-36 1h74l-5 3h-74z" f={ERDE.licht} /><Fl d="M-9 1l6 -11h4l6 11z" f={P.rot.grund} /><Fl d="M-9 1l6 -11h1.6l-5 11z" f={P.rot.schatten} />
+    <Li d="M-31 -4L29 -16" f={P.ocker.grund} b={2.6} rund /><Li d="M-31 -4.900L29 -16.900" f={P.ocker.licht} b={0.9} rund /><Li d="M-23 -6v-6M21 -15v-6" f={P.blau.grund} b={1.4} rund />
+    {kind(-28, 1, s, 'sitzt')}{kind(26, -11, s + 1, 'sitzt', true)}
+  </g>
+)
+/** Rutsche mit Leiter und Podest */
+const rutsche = (s: number) => (
+  <g>
+    <Fl d="M-34 1h74l-5 3h-74z" f={ERDE.licht} />
+    <Li d="M-24 1V-33M-10 1V-33" f={P.gruen.grund} b={2} /><Li d="M-24 -5h14M-24 -11h14M-24 -17h14" f={P.gruen.licht} b={1.4} /><Fl d="M-27 -23h20v2.400h-20z" f={P.ocker.grund} /><Li d="M-24 -29h14" f={P.gruen.licht} b={1.2} />
+    <path d="M-8 -23q13 3 20 13q5 8.500 17 8v3.600q-16 1.600 -21.500 -8.600q-5 -9 -15.500 -12.600z" fill={P.rot.licht} /><path d="M-8 -23q13 3 20 13q5 8.500 17 8v1.300q-14 0.700 -19 -8.300q-6 -9.500 -18 -12.600z" fill={P.rot.grund} />
+    {kind(-15, -23, s, 'winkt')}{kind(35, 2, s + 2, 'geht', true)}
+  </g>
+)
+
 const DINGE = {
   /* Stadt und Vorort */
   hecke: { b: 96, bild: (s) => <g><g transform="translate(-20 -8)"><Busch b={46} h={15} saat={s} bluete={[P.rot.licht, N.weiss, P.ocker.licht][s % 3]} /></g><g transform="translate(20 -7)"><Busch b={40} h={13} saat={s + 5} s={LAUB_KUEHL} /></g><Mauer b={86} saat={s} /></g> },
@@ -46,7 +65,7 @@ const DINGE = {
   schild: { b: 20, y: 2, hoch: true, bild: (s) => <Verkehrsschild art={(['kinder', 'tempo', 'park'] as const)[s % 3]} /> },
   rabatte: { b: 84, bild: (s) => <g>{reihe(5, (i) => <Fl key={i} d={reihe(7, (k) => blattAuf(-34 + i * 17, 2, 206 + k * 21, 15 - Math.abs(k - 3) * 1.4, 2.6)).join('')} f={(i + s) % 2 ? LAUB_KUEHL.schatten : LAUB.schatten} />)}{reihe(5, (i) => <Fl key={i} d={reihe(4, (k) => blattAuf(-33.4 + i * 17, 2, 226 + k * 29, 12, 1.6)).join('')} f={(i + s) % 2 ? LAUB_KUEHL.licht : LAUB_WARM.licht} />)}<Li d={reihe(9, (i) => `M${-40 + i * 9} 2a4.5 4.4 0 0 1 9 0`).join('')} f={N.weiss} b={1.2} /></g> },
   hund: { b: 40, bild: (s) => <g><Hund liegt={s % 2 === 0} f={[P.ocker.grund, P.holz.licht][s % 2]} /><Fl d={graeser(-18, 18, 3, 6, s, 0.5)} f={GRAS.schatten} /></g> },
-  spielplatz: { b: 74, hoch: true, y: 15, bild: (s) => <g><Fl d="M-34 1h70l-5 3h-70z" f={ERDE.licht} /><Li d="M-26 1l7 -36l7 36M14 1l7 -36l7 36M-20 -34H22" f={P.blau.grund} b={2} /><Li d="M-7 -34l-3 24M-1 -34l-3 24M9 -34v24M15 -34v24" f={EISEN.licht} b={0.6} /><Fl d="M-11 -10h8v1.8h-8zM8 -10h8v1.8h-8z" f={P.rot.grund} /><Mensch x={-7} y={-3} g={0.72} hemd={P.ocker.licht} hose={P.blau.schatten} pose="sitzt" saat={s} /></g> },
+  spielplatz: { b: 74, hoch: true, y: 15, bild: (s) => (s % 3 === 1 ? wippe(s) : s % 3 === 2 ? rutsche(s) : <g><Fl d="M-34 1h70l-5 3h-70z" f={ERDE.licht} /><Li d="M-26 1l7 -36l7 36M14 1l7 -36l7 36M-20 -34H22" f={P.blau.grund} b={2} /><Li d="M-7 -34l-3 24M-1 -34l-3 24M9 -34v24M15 -34v24" f={EISEN.licht} b={0.6} /><Fl d="M-11 -10h8v1.8h-8zM8 -10h8v1.8h-8z" f={P.rot.grund} /><Mensch x={-7} y={-3} g={0.72} hemd={P.ocker.licht} hose={P.blau.schatten} pose="sitzt" saat={s} /></g>) },
   /* Provinz */
   zaun: { b: 90, bild: (s) => <g><Bambuszaun x0={-42} x1={42} h={14} saat={s} kreuz={s % 2 === 0} /><g transform="translate(26 -4)"><Busch b={24} h={14} saat={s} bluete={P.rot.licht} /></g></g> },
   reisrand: { b: 134, y: 20, bild: (s) => <g><Fl d="M-64 -4q4 -13 26 -14q30 -4 58 -1q32 0 43 11q4 9 -14 12q-46 5 -92 1q-20 -2 -21 -9z" f={mische(ERDE.grund, GRAS.schatten, 0.4)} /><Fl d="M-60 -4q5 -10 24 -11q28 -4 56 -1q28 0 38 9q3 6 -12 8q-44 4.6 -88 1q-17 -1.6 -18 -6z" f={mische(TEICH.licht, N.glas, 0.4)} /><Fl d="M-60 -4q5 -10 24 -11q28 -4 56 -1q28 0 38 9q-14 -6 -38 -6.6q-30 -2 -56 1q-16 1 -24 8.6z" f={mische(TEICH.grund, LAUB_KUEHL.licht, 0.4)} />{[0, 1, 2].map((r) => <Fl key={r} d={reihe([11, 13, 11][r], (i) => { const x = [-42, -51, -42][r] + i * 8.4; return graeser(x, x + 3, -7 + r * 4.6, 6.6 + r, s + i + r, 1) }).join('')} f={[LAUB_WARM.licht, GRAS.licht, GRAS.kante][r]} />)}<g transform="translate(34 -6)"><Reiher g={0.9} spiegel={s % 2 === 0} /></g><Fl d={graeser(-58, 56, 5.4, 6, s + 5, 0.5)} f={GRAS.schatten} /></g> },
@@ -288,7 +307,7 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flae
         <Fl d={flaeche(oben(4))} f={S.licht} /><Fl d={flaeche(oben(6))} f={S.schatten} /><Fl d={flaeche(oben(8))} f={TEICH.schatten} /><Fl d={flaeche(oben(11))} f={TEICH.grund} /><Fl d={flaeche(oben(17), oben(21))} f={TEICH.licht} />
         {st(16, 2).map((q) => <Fl key={q.i} d={re(q.x, oben(4)(q.x), 0.9, 2.4)} f={S.tief} />)}
         <Stillwasser von={x0} bis={x1} u={u} kante={oben(4)} s={TEICH} art="see" saat={h.saat} />
-        {st(310, 9).map((q) => { const y = Math.max(...[-12, 0, 12, 34].map((d) => oben(21)(q.x + d))) + 2; return <g key={q.i}>{[0, 13, 23].map((d, k) => <g key={d} transform={`translate(${z(q.x + d)} ${z(y + (k % 2) * 3)}) scale(${k ? 0.72 : 1})`}><Fl d="M-7 -1q1 -4 6 -4q3 0 4 -4q1 -2 3.4 -1.4l2.6 1.4l-2.6 0.6q0 8 -7 8.4q-5 0 -6.4 -1z" f={k ? P.ocker.licht : N.weiss} /><Fl d="M7.4 -9.6l3.4 1l-3.2 0.8z" f={P.terra.grund} /><circle cx="5.6" cy="-9" r="0.6" fill={N.dunkel} /></g>)}</g> })}
+        {st(470, 9).map((q) => { const y = Math.max(...[-12, 0, 12, 34].map((d) => oben(21)(q.x + d))) + 2; return <g key={q.i}>{[0, 13, 23].map((d, k) => <g key={d} transform={`translate(${z(q.x + d)} ${z(y + (k % 2) * 3)}) scale(${k ? 0.72 : 1})`}><Fl d="M-7 -1q1 -4 6 -4q3 0 4 -4q1 -2 3.4 -1.4l2.6 1.4l-2.6 0.6q0 8 -7 8.4q-5 0 -6.4 -1z" f={k ? P.ocker.licht : N.weiss} /><Fl d="M7.4 -9.6l3.4 1l-3.2 0.8z" f={P.terra.grund} /><circle cx="5.6" cy="-9" r="0.6" fill={N.dunkel} /></g>)}</g> })}
       </>
     )
   }

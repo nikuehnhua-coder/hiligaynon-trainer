@@ -12,6 +12,13 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZ
    `AEHNLICHE-WOERTER.md`). Ergebnisdatei mit `scripts/pruefung-einarbeiten.mjs` einlesen, danach `node scripts/aehnliche-liste.mjs`.
    Auch die übrigen neuen Wörter und Sätze sind ungeprüft.
 
+## Qualitätsrunde Straßen-Szene (Auftrag C, läuft seit 2026-12-24)
+- Funde und Behebungen je Station: `MAENGEL.md`. Neue Regeln für Fels, Wasser, Felder, Übergänge und Nachtlicht: `STIL.md` 14–19.
+- **Fertig**: Startknopf und Nahtlinien, neue Wellen und Ufer, Himmel und Landschaft je Linie, Nachtlicht, Sigma, **Linie 1**.
+- **In Arbeit**: Linie 2 (Funde des Bildprüfers beheben). **Offen**: Linien 3, 4, 5, danach Tempo-Vergleich, Vorher/Nachher, Restliste.
+- Prüfungen: `luecken.mjs [linie]` (jetzt mit flachen und breiten Größen, Browserzoom, vollem Vordergrund, Standfestigkeit),
+  `naehte.mjs`, `start.mjs`, `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt). Verkehr, Tempo und `npm run ablauf` immer allein laufen lassen.
+
 ## Ähnliche Wörter, Aufgabenaufbau, Sonne (2026-12-24)
 - 214 Gruppen ähnlicher Wörter in `data/aehnlich/gruppen.json` (74 gleich, 104 mit Nuance, 36 leicht zu verwechseln). Bei 119 ist der
   Unterschied nur teilweise belegt (`niedrig`), 21 haben eine konkrete Frage an die Muttersprachlerin.

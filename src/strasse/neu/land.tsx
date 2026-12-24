@@ -228,7 +228,7 @@ export function Mangoplantage({ b, saat = 1 }: { b: number; saat?: number }) {
   )
   return (
     <g>
-      <Wiese x0={-b / 2} x1={b / 2} h={38} saat={saat} />
+      <Wiese x0={-b / 2 - 12} x1={b / 2 + 12} h={38} saat={saat} />
       {reihe(n + 1, (i) => <g key={i} transform={`translate(${z(-b / 2 + (i * b) / n)} -27)`}><Baum h={74} b={56} saat={saat + i * 3} s={LAUB_KUEHL} frucht={P.ocker.licht} /></g>)}
       {reihe(n, (i) => (
         <g key={i} transform={`translate(${z(-b / 2 + ((i + 0.5) * b) / n)} -5)`}>

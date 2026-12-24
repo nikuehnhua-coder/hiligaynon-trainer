@@ -1,6 +1,6 @@
 # Auftrag vom 2026-12-24 (abends): Prüfseite, Intro-Anfang, Notizen
 
-Vollständig angekommen. Abhaken erst, wenn das Ergebnis im Bild gesehen oder im Test gelaufen ist. Alles stumm, Bilder sparsam.
+**Erledigt und veröffentlicht am 2026-12-24.** Vollständig angekommen. Abhaken erst, wenn das Ergebnis im Bild gesehen oder im Test gelaufen ist. Alles stumm, Bilder sparsam.
 
 ## 1. Zuerst: Prüfseite für seine Freundin (`…/?review`)
 - [x] Handy und Desktop: öffnen, antworten, schließen, wieder öffnen, weitermachen, Datei verschicken
@@ -21,10 +21,10 @@ Strahlen, Standbild, Name und Übergang bleiben. Bisher: Tropfen entstehen im Kr
 - [x] Fließend, elegant, tropfenartig; Lichtringe ziehen mit in die Ferne; schwungvoll, nicht schwindlig; Gesamtdauer wie bisher
 - [x] Bildfolge hochkant und quer; schon das erste Bild zeigt etwas Großes, das hereinkommt; kein Bild wirkt flach (Rest: unterste Ströme am Handy kurz einfarbig, siehe `MAENGEL.md`)
 - [x] So flüssig wie bisher; Überspringen und „Bewegung reduzieren“ gehen
-- [ ] Prüfseite: eine ruhigere und eine kräftigere Fassung (größere Ströme, mehr Tiefe), die alte bleibt; bessere eingebaut und veröffentlicht
+- [x] Prüfseite: eine ruhigere und eine kräftigere Fassung (größere Ströme, mehr Tiefe), die alte bleibt; bessere eingebaut und veröffentlicht
 
 ## 3. Notizen
-- [ ] Alle MD-Dateien aktuell, nach /clear ohne Nachfragen weiterarbeiten
+- [x] Alle MD-Dateien aktuell, nach /clear ohne Nachfragen weiterarbeiten
 - [x] CLAUDE.md, feste Regel: MD-Dateien nach jedem größeren Auftrag unaufgefordert aktualisieren, Veraltetes ersetzen oder kürzen; CLAUDE.md kurz und nur dauerhafte
       Regeln, Stand in STAND.md, altes Protokoll ins Archiv
-- [ ] Abschlusssatz ab jetzt: „Alles gesichert, Notizen aktuell, du kannst jetzt clear machen.“ Nur wenn es stimmt, sonst nennen, was offen ist
+- [x] Abschlusssatz ab jetzt: „Alles gesichert, Notizen aktuell, du kannst jetzt clear machen.“ Nur wenn es stimmt, sonst nennen, was offen ist

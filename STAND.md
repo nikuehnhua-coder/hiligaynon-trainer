@@ -8,8 +8,7 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `
 1. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Fahrt, Blättern, Wellen, Nachtlicht, Tempo; dazu neue Lektionen,
    Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen (Liste unten).
 2. **Seine Antworten zu `FRAGEN.md`** einarbeiten, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will (17 Vorschläge mit Beleg).
-3. **iOS-Simulator** (er will ihn später einrichten, Bereich „iOS Simulator“): Xcode 27.3 ist da, es fehlt nur die iOS-Laufzeit.
-   Dann im iPhone-Safari prüfen, stumm und nur mit der lokalen Adresse.
+3. **iOS-Simulator** ist eingerichtet (Xcode 27.3, iOS 27.3, Gerät „iPhone 17“). Ablauf in `CLAUDE.md`, Abschnitt Technik.
 4. **Prüflink an seine Freundin** (Profil → Prüflink, `?review`), zuerst „Similar words – We are unsure“ (125 Fälle, dieselben in
    `AEHNLICHE-WOERTER.md`). Ergebnisdatei mit `scripts/pruefung-einarbeiten.mjs` einlesen, danach `node scripts/aehnliche-liste.mjs`.
    Auch die übrigen neuen Wörter und Sätze sind ungeprüft.

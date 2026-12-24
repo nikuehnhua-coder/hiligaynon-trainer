@@ -194,16 +194,30 @@ const Gespann = ({ f, bunt, saat }: { f: string; bunt: string[]; saat: number })
 const [ROSA, GELB, WEISS] = [P.rot.licht, P.ocker.licht, N.weiss]
 /** Seil mit Wimpeln zwischen Bambuspfosten, dahinter die Zuschauer */
 const Absperrung = ({ von, bis }: { von: number; bis: number }) => { const n = Math.round((bis - von) / 44); const w = (bis - von) / n; return <><Fl d={reihe(n + 1, (i) => re(von + i * w - 0.900, -13, 1.800, 14)).join('')} f={BAMBUS.schatten} /><Li d={reihe(n, (i) => `M${z(von + i * w)} -11.500q${z(w / 2)} 5 ${z(w)} 0`).join('')} f={EISEN.licht} b={0.600} />{[ROSA, GELB, P.petrol.licht].map((f, k) => <Fl key={f} d={reihe(n * 5, (i) => { if (i % 3 !== k) return ''; const t = (i % 5 + 0.500) / 5; const x = von + (Math.floor(i / 5) + t) * w; const y = -11.500 + 10 * t * (1 - t); return `M${z(x - 2.600)} ${z(y)}h5.200l-2.600 5z` }).join('')} f={f} />)}</> }
-/** Zieltor steht schräg über der Bahn: hinterer Pfosten am oberen Rand, vorderer am unteren, dazwischen das Banner */
-const Torpfosten = () => <><Fl d="M-5 1h11l-3 2h-9z" f={SCH} o={0.2} /><Li d="M0 2v-46" f={BAMBUS.schatten} b={2.200} /><Li d="M0.500 2v-46" f={BAMBUS.kante} b={0.700} /><Fl d={reihe(5, (i) => blattAuf(0, -44, 200 + i * 35, 11, 3.600)).join('')} f={LAUB.grund} /></>
-const Zieltor = () => <><Fl d="M-6 1h13l-3 2.500h-11z" f={SCH} o={0.2} /><Li d="M0 2v-50" f={BAMBUS.schatten} b={2.600} /><Li d="M0.600 2v-50" f={BAMBUS.kante} b={0.800} /><g transform="translate(-20 -56) skewY(35)"><Fl d={re(-21, -5.500, 42, 11)} f={P.rot.grund} /><Fl d={re(-21, -5.500, 42, 1.200)} f={P.rot.licht} /><Text x={0} y={2.700} g={7} f={N.weiss} t="FINISH" /><Fl d={reihe(9, (i) => `M${z(-21 + i * 4.660)} 5.500h4.660l-2.330 4.500z`).join('')} f={GELB} /></g><Fl d={reihe(5, (i) => blattAuf(0, -48, 200 + i * 35, 12, 4)).join('')} f={LAUB.grund} /></>
+/** Zieltor: Die Bahn biegt hier zum Betrachter ab, deshalb steht das Tor gerade von vorn darüber, ein Pfosten je Seite, dazwischen die Ziellinie */
+const Zieltor = () => (
+  <>
+    <Fl d={reihe(14, (i) => re(-35 + i * 5, i % 2 ? 0.600 : -1.800, 5, 2.400)).join('')} f={N.weiss} o={0.85} />
+    <Fl d="M-44 1.200h11l-4 2.600h-10zM32 1.200h11l-4 2.600h-10z" f={SCH} o={0.24} />
+    <Li d="M-37 2v-49M37 2v-49" f={BAMBUS.schatten} b={2.800} />
+    <Li d="M-36.300 2v-49M37.700 2v-49" f={BAMBUS.kante} b={0.900} />
+    <Li d="M-38 -8h2.600M-38 -20h2.600M36 -8h2.600M36 -20h2.600M36 -31h2.600M-38 -31h2.600" f={BAMBUS.schatten} b={0.800} />
+    <Li d="M-41 -46h82" f={BAMBUS.schatten} b={2.200} />
+    <Fl d={re(-33, -46, 66, 12.500)} f={P.rot.grund} />
+    <Fl d={re(-33, -46, 66, 1.400)} f={P.rot.licht} />
+    <Fl d={re(-33, -46, 2.600, 12.500)} f={P.rot.schatten} />
+    <Text x={0} y={-36.800} g={9} f={N.weiss} t="FINISH" />
+    <Fl d={reihe(11, (i) => `M${z(-33 + i * 6)} -33.500h6l-3 5z`).join('')} f={GELB} />
+    <Fl d={reihe(5, (i) => blattAuf(-37, -46, 200 + i * 35, 12, 4) + blattAuf(37, -46, 200 + i * 35, 12, 4)).join('')} f={LAUB.grund} />
+  </>
+)
 const carroza: Vorderszene = (s) => [
-  B(-10, 24, 330, <><Hof b={560} h={30} saat={s} /><Li d="M-262 -3q120 -4 250 -1t262 -1M-255 6q140 -3 250 0t250 -1" f={ERDE.schatten} b={1} /></>),
+  B(-10, 24, 330, <><Pfad saat={s} p={[[60, 0, 30], [110, -3, 28], [160, -5, 28], [192, 2, 40], [203, 14, 62], [205, 32, 74], [205, 54, 84]]} /><Fl d={fleck(196, 5, 84, 24, s + 3, 16)} f={ERDE.grund} /><Fl d={fleck(204, 24, 58, 20, s + 5, 14)} f={ERDE.licht} o={0.6} /><Hof b={400} h={30} saat={s} /><Li d="M-190 -3q95 -4 190 -1q90 1 150 -4q56 -3 68 42M-186 6q90 -3 180 0q100 2 140 -2q44 -3 54 34" f={ERDE.schatten} b={1} /></>),
   T(-60, 3, 230, <Absperrung von={-236} bis={132} />), T(-60, 2, 230, <NurTag>{([[-232, 1], [-216, 4], [-198, 0], [-184, 3], [-116, 5], [-100, 2], [-52, 4], [-36, 0], [-18, 1], [54, 5], [72, 3], [88, 0], [110, 2]] as const).map(([x, i], k) => L(x + 60, k % 2 ? -1 : 0, i, { pose: k % 3 === 0 ? 'winkt' : 'steht', spiegel: k % 4 === 1, g: k % 5 === 2 ? 0.72 : 0.94 }))}</NurTag>),
-  T(166, 5, 24, <Torpfosten />), T(206, 33, 40, <Zieltor />),
+  T(192, 41, 50, <Zieltor />),
   T(-122, 17, 100, <NurTag><Gespann f={P.petrol.licht} bunt={[ROSA, WEISS, GELB]} saat={s + 1} /></NurTag>, 0.92),
   T(48, 34, 110, <NurTag><Gespann f={P.ocker.licht} bunt={[P.rot.grund, WEISS, ROSA]} saat={s + 4} /></NurTag>),
-  T(236, 20, 30, <NurTag>{L(-6, 0, 5, { pose: 'winkt', spiegel: true })}{L(10, 2, 1, { spiegel: true })}</NurTag>),
+  T(262, 24, 30, <NurTag>{L(-6, 0, 5, { pose: 'winkt', spiegel: true })}{L(10, 2, 1, { spiegel: true })}</NurTag>),
   T(-190, 26, 60, <NurNacht><Schlitten f={P.petrol.licht} bunt={[ROSA, WEISS, GELB]} saat={s} fahrer={false} /></NurNacht>),
 ]
 

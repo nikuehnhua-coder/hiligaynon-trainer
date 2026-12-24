@@ -12,7 +12,7 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Während der Fahrt ziehen Bäume und Laternen des Vordergrunds kurz vor Jeepney und Zebrastreifen vorbei; im Stand ist beides frei.
 - Zwischen zwei Stationen stehen je nach Fensterbreite andere Füllhäuser. Füllhäuser mit Wäscheleine können zweimal im breiten Bild stehen.
 - Bäume vorn sind kleiner als hinten, sonst verdecken sie die Straße. Wolken können Sonne und Mond streifen.
-- Rechts vom Zieltor in Pavia endet die Rennbahn als Auslauf in der Wiese. Die Dreieckszelte mit Hähnen (Kampfhähne) kommen in mehreren Orten vor, das ist typisch.
+- Die Dreieckszelte mit Hähnen (Kampfhähne) kommen in mehreren Orten vor, das ist typisch.
 - An drei Stellen steht eine Palme genau hinter einem Strommast; einzelne Leitungen hängen vor Fassaden.
 
 ## Worauf beim Prüfen achten (häufigste Funde)
@@ -23,5 +23,5 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Dasselbe Motiv, derselbe Laden oder dieselbe Figur zweimal im Bild oder zweimal auf einer Linie.
 - Fahrzeuge und Tiere vor Ständen, Türen, Zebrastreifen. Zäune, Stege, Wege ohne Ziel.
 - Große Dinge an Fassaden (Masken, Schilder, Figuren) brauchen einen sichtbaren Halt: Ständer, Rahmen oder Seil.
-- Tore und Bögen stehen über dem Weg, ein Pfosten je Seite, nicht dahinter. Zebrastreifen führen nie auf ein Gestell.
+- Tore und Bögen stehen über dem Weg, ein Pfosten je Seite, nicht dahinter, und immer gerade von vorn: Quert der Weg das Bild, biegt er unter dem Tor zum Betrachter ab (Pavia), nie das Tor schräg zeichnen. Zebrastreifen führen nie auf ein Gestell.
 - Boote ohne Licht in der Nacht. Büsche, die senkrecht übereinander stehen, wirken gestapelt.

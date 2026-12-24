@@ -8,11 +8,11 @@ Im Zweifel selbst entscheiden und in `FRAGEN.md` notieren. Bleibt, weil gelobt: 
 
 ## 0. Vorab
 - [x] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md, AUFTRAG.md gelesen
-- [ ] Pavia: „FINISH“-Tor gerade und glaubwürdig über die Bahn
+- [x] Pavia: „FINISH“-Tor gerade und glaubwürdig über die Bahn
 
 ## 1. iPhone-Simulator
-- [ ] Startet er? Notiz in STAND.md korrigieren (Laufzeit iOS 27.3 ist da)
-- [ ] Eigener Teststand, nur lokale Adresse, nicht angemeldet, stumm
+- [x] Startet er? Notiz in STAND.md korrigieren (Laufzeit iOS 27.3 ist da)
+- [x] Eigener Teststand, nur lokale Adresse, nicht angemeldet, stumm
 - [ ] Durchgang mit dem alten Stand in Safari: Startbildschirm, Statusleiste, untere Leiste, Zoomsperre, Fahrt
 - [ ] Komplette Lektion, Tastatur beim Tippen
 - [ ] Drehen, Wechsel in eine andere App und zurück

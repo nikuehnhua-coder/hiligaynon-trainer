@@ -28,6 +28,19 @@
         "--strictPort"
       ],
       "port": 5180
+    },
+    {
+      "name": "simulator",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--",
+        "--port",
+        "4190",
+        "--strictPort"
+      ],
+      "port": 4190
     }
   ]
 }

@@ -37,7 +37,7 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
   /** wirklich im Bild (nicht nur angefordert) */
   const steht = useRef<Bereich>(bereich)
   const wunsch = useRef<Bereich | null>(null)
-  const [q] = useState(() => ({ ab: () => {}, eilig: false, kamera: () => ort, haelt: false, gestoppt: false }))
+  const [q] = useState(() => ({ ab: () => {}, eilig: false, kamera: () => ort, haelt: false, gestoppt: false, raeumt: false }))
   useLayoutEffect(() => { steht.current = bereich })
 
   const [werkzeug] = useState(() => {
@@ -46,6 +46,7 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       const [w, [a, b]] = [wunsch.current, steht.current]
       if (!w || q.gestoppt) return
       const tun = (neu: Bereich) => {
+        q.raeumt = false
         const los = () => startTransition(() => setBereich(neu))
         if (q.eilig) { const id = requestAnimationFrame(los); q.ab = () => cancelAnimationFrame(id) } else q.ab = leerlauf(los)
       }
@@ -60,7 +61,7 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       }
       if (q.haelt || (a >= w[0] - 0.001 && b <= w[1] + 0.001)) return
       // Aufräumen hat Zeit: Wer gerade blättert, kommt vielleicht gleich zurück
-      const id = setTimeout(() => { q.ab = leerlauf(() => startTransition(() => setBereich(a < w[0] - 0.001 ? [Math.min(w[0], a + 1), b] : [a, Math.max(w[1], b - 1)]))) }, 900)
+      const id = setTimeout(() => { q.raeumt = true; q.ab = leerlauf(() => startTransition(() => setBereich(a < w[0] - 0.001 ? [Math.min(w[0], a + PORTION), b] : [a, Math.max(w[1], b - PORTION)]))) }, q.raeumt ? 40 : 900)
       q.ab = () => clearTimeout(id)
     }
     return {
@@ -68,7 +69,7 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       weiter,
       setze: setBereich,
       /** Diesen Bereich bald zeichnen; `eilig`: jetzt gleich, denn die Kamera ist unterwegs */
-      wuensche(w: Bereich, eilig = false) { wunsch.current = w; q.eilig = eilig; weiter() },
+      wuensche(w: Bereich, eilig = false) { wunsch.current = w; q.eilig = eilig; q.raeumt = false; weiter() },
       /** Die Kamerafahrt am Stau bestimmt selbst, was gezeichnet ist */
       stoppen(ja: boolean) { q.gestoppt = ja; if (ja) q.ab(); else weiter() },
       kamera(f: () => number, haelt: boolean) { q.kamera = f; q.haelt = haelt },

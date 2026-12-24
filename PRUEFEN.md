@@ -38,6 +38,8 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 - **Strand:** `node tests/szene/strand.mjs [bilderordner] [linie:halt,…]` (1 Minute): steht an Land etwas unter der höchsten Welle? Alle Strandhalte, tags und nachts; mit Ordner je ein Bild mit der Welle als roter Linie.
 - **Wischen:** `node tests/ablauf/alle.mjs wischen` (Finger, Maus, Trackpad, Stau, Linienwechsel, leere Stellen), `node tests/szene/blaettern.mjs [pfeile|wischen] [0|1|2]` (Bildrate über fünf Halte, viermal
   gebremst, 0 ohne Stau, 1 langer Stau, 2 langer Stau nachts; allein laufen lassen). Stand 25.12.: längster Hänger 83 ms, vorher bis 750 ms.
+- **Bildrate in Safari:** `node tests/simulator/fern.mjs @tests/simulator/blaettern.js 60` (Homepage offen, 20 s; je Fassung mindestens dreimal, die Werte schwanken). Chrome und Safari haben
+  verschiedene Schwächen: Eine Verbesserung in dem einen kann den anderen langsamer machen, deshalb immer beide messen, alt gegen neu.
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
   `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
   `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder

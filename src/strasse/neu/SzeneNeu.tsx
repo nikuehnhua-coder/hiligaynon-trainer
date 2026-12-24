@@ -389,12 +389,19 @@ const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }
 type Anmelden = (name: string, faktor: number) => (el: HTMLElement | null) => void
 const von_bis = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i)
 
+/** Unsichtbare Linie über die ganze Länge einer Ebene. Ohne sie wächst und schrumpft die Ebene mit jedem Abschnitt, und Safari zeichnet
+ *  dann jedes Mal alles neu, was darauf liegt (am 25.12. gemessen: 110 bis 290 ms Stillstand beim Wegräumen eines Halts). Nur für die
+ *  beiden vollsten Ebenen: Überall eingesetzt, malt Safari dafür während der Bewegung mehr nach. */
+const Weite = ({ welt, f }: { welt: Welt; f: number }) => {
+  const [a, b] = [-(Math.max(0, -welt.abschnitte.reduce((m, t) => Math.min(m, t.von), 0)) * Math.max(1, f) + welt.breite) * welt.s, ((welt.stationen.length - 1) * welt.abstand * f + welt.rand + welt.breite) * welt.s]
+  return <div className="neu-weite" aria-hidden="true" style={{ left: Math.round(a), width: Math.round(b - a) }} />
+}
 /** `fenster` = Kamerabereich in Halten, dessen Abschnitte gezeichnet sind */
 const Kulisse = memo(function Kulisse({ welt, fernsicht, fenster, anmelden, teil, nacht, still, tief = false }: { welt: Welt; fernsicht?: Ref<FernsichtGriff>; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean; tief?: boolean }) {
   const n = welt.stationen.length
   const orte = useMemo(() => welt.stationen.map((o) => o.ort), [welt])
   const bereich = (f: number): [number, number] => [fenster[0] * welt.abstand * f - welt.rand, fenster[1] * welt.abstand * f + welt.rand]
-  const ebene = (name: EbenenName, kinder: ReactNode) => <div key={name} ref={anmelden(name, FAKTOR[name])} className={`neu-ebene neu-e-${name}`}>{kinder}</div>
+  const ebene = (name: EbenenName, kinder: ReactNode) => <div key={name} ref={anmelden(name, FAKTOR[name])} className={`neu-ebene neu-e-${name}`}>{(name === 'mitte' || name === 'strand') && <Weite welt={welt} f={FAKTOR[name]} />}{kinder}</div>
   const [a, b] = bereich(1)
   if (teil === 'vorn') {
     const [sa, sb] = bereich(FAKTOR.strand)

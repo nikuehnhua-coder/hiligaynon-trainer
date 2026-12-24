@@ -1085,6 +1085,12 @@
   will-change: transform;
 }
 
+.neu-weite {
+  position: absolute;
+  top: 0;
+  height: 1px;
+}
+
 .neu-zelle {
   position: absolute;
   display: block;

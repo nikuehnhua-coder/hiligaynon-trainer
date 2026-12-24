@@ -12,7 +12,10 @@ import { NASS, SANDF } from './strand'
 import type { Verlauf } from './ufer'
 
 const TAKT = 5.4 // Sekunden zwischen zwei Wellen
-const LAUF = 13 // so weit (Einheiten) läuft eine normale Welle den Sand hinauf
+const LAUF = 9.5 // so weit (Einheiten) läuft eine normale Welle den Sand hinauf
+/** Höher als das (Einheiten) läuft auch die größte Welle nie: Bis dahin bleibt der Sand frei (tests/szene/strand.mjs) */
+export const HOECHSTENS = 9
+const gedeckelt = (h: number) => HOECHSTENS * Math.tanh(h / HOECHSTENS)
 const ANLAUF = 6.2 // Sekunden, die eine Welle von draußen bis zum Strand braucht
 const DRAUSSEN = 52 // dort entsteht sie
 const HAUT = mische(MEER.licht, N.glas, 0.62)
@@ -112,9 +115,9 @@ function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: numb
         if (tau > -0.5 && tau < 5) neu = Math.max(neu, (1 - glatt((tau - 0.7) / 3.6)) * Math.min(1, k))
         if (tau > 0 && seit < 0) rauf = Math.max(rauf, -seit)
       })
-      hoehe[i] = summe ** 0.2 * LAUF * p[i].strand
-      nass[i] = Math.max(hoehe[i], weit1 * LAUF * p[i].strand)
-      feucht[i] = Math.max(nass[i], weit2 * LAUF * p[i].strand)
+      hoehe[i] = gedeckelt(summe ** 0.2 * LAUF) * p[i].strand
+      nass[i] = Math.max(hoehe[i], gedeckelt(weit1 * LAUF) * p[i].strand)
+      feucht[i] = Math.max(nass[i], gedeckelt(weit2 * LAUF) * p[i].strand)
       frisch[i] = neu
       hinauf[i] = Math.min(1, rauf * 2)
     }
@@ -234,6 +237,8 @@ export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, frei,
       return { x, y, schilf: v.sand(x) < 0.1 && [-300, -250, -200, -150, -100, -50, 50, 100, 150, 200, 250, 300].some((d) => kai(x + d)), kai: amKai, fluss: v.fluss(x), strand: glatt((v.sand(x) - 0.42) / 0.4) * (1 - Math.min(1, amKai * 1.6)) * (1 - Math.min(1, nahKai * 1.15)) * Math.max(0.3, 1 - steil * 1.4) * (y < unten + 6 ? 1 : 0) * glatt((y + 7) / 7), tief: 0 }
     })
     if (!p.some((q) => q.y < unten + 4)) return
+    // Für die Prüfung: höchster Wasserstand mit Schaumkante, je Stelle [x, y, Landkante]
+    Object.assign(el, { hoechststand: () => p.filter((q) => q.strand > 0.05).map((q) => [q.x, q.y - HOECHSTENS * q.strand - 0.6, q.y]) })
     // Mehr als doppelte Dichte sieht man bei weichen Flächen nicht, sie kostet nur
     const q = Math.min(2, dichte)
     el.width = Math.round(lage.width * q)

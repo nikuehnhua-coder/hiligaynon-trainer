@@ -210,6 +210,9 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Schaum ist eine weiche Fläche, die mit der Welle ausläuft, mit wenigen Löchern und Inseln. Keine Ringe, keine Kringel.
 - Weiter draußen nur Wellenkämme: gebogener Rücken mit heller Oberkante und Schatten darunter, keine losen Striche.
 - Strandmotive brauchen Platz: Bucht verbreitern (`bucht`), nichts liegt quer durch ein Spielfeld.
+- **Abstand zum Wasser**: Menschen, Feuer, Stände, Liegen und Boote an Land stehen immer über der höchsten Welle. Die Landkante am Strand liegt bei `STRAND` (15), keine Welle läuft höher als
+  `HOECHSTENS` (9). An Land heißt also Fuß bei y ≤ 3 (gezogene Boote y ≤ -8, ihr Ausleger reicht tiefer), im Wasser heißt y ≥ 22. Dazwischen steht nichts außer Watvögeln.
+  Stege beginnen auf trockenem Sand. Prüfen: `node tests/szene/strand.mjs`. Was zu Recht nass wird (Leute auf dem Steg), bekommt `data-nass`.
 
 ## 24. Wolken (`wolken.tsx`)
 - Umriss aus überlappenden Ballen, am Gipfel groß, an den Enden klein. **Kein Ballen hängt frei**, weder seitlich noch obenauf.
@@ -250,17 +253,17 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Boote an Land: `trocken`, sie bewegen sich nicht. Zwischen zwei Booten so viel Platz, dass sie sich auch geneigt nicht berühren.
 - Prüfen als Bildfolge: `node tests/szene/boote.mjs ziel.png 2:9 4:0 --zeit=21`. Während der Fahrt pausiert die Bewegung, damit nichts springt.
 
-## 28. Sonne: Icon und Intro (`src/intro/sonnenform.ts`)
-- Eine Form für alles: Scheibe mit acht Bündeln zu je drei Strahlen, Maße in `MASS`. Icon, Intro und stehendes Bild nie einzeln nachzeichnen.
-- Drei Tonstufen Gold, Licht von oben rechts, Schatten in dunklerem Gold, nie grau. Morgenrot in klaren Ringen, kein weicher Verlauf.
-- Das Icon muss bei 32 Punkten noch als Sonne lesbar sein: keine Schrift, keine kleinen Zutaten. Zuschneidbare Fassung mit Rand für runde Masken.
-- Intro: goldene, flüssige Ströme mit Licht, Schatten und Spiegelband, vorn riesig und angeschnitten, durch Perspektive kleiner bis zum Kern. Nichts entsteht im Bild,
-  alles kommt von außen. Kein flacher Kreis aus Strichen, keine starren Balken, kein Konfetti, kein Ladekringel.
-- Auch die Sonne am Lektionsende kommt aus `sonnenform.ts` (`strahlbilder`, `scheibe`). Strahlen öffnen sich überall wie ein Fächer: oben zuerst, dann nach beiden Seiten.
+## 28. Sonne: Icon, Intro und Ladebild (`src/intro/sonnenform.ts`)
+- Eine Form für alles: Scheibe mit acht Bündeln zu je drei Strahlen, Maße in `MASS`. Intro, Ladebild und Lektionsende nie einzeln nachzeichnen.
+- **Klingen statt Schläuche**: gerade Kanten, spitze Enden, ein Knick im Strahl, 3–4 flache Tonstufen Gold (`TOENE`), Licht von oben rechts. Kein Glanzfleck, kein weicher Verlauf,
+  kein stumpfer Fuß. Auf der Scheibe nur eine Schattensichel, sonst wirkt sie wie eine Kugel.
+- Das Icon in der App hat noch die alte, weiche Form (`src/intro/alt/`), bis er einen der vier Entwürfe wählt. Es muss bei 32 Punkten noch als Sonne lesbar sein: keine Schrift.
+- Intro: Klingen fliegen von außen herein, vorn riesig und angeschnitten, durch Perspektive kleiner bis zum Kern. Nichts entsteht im Bild. Kein flacher Kreis aus Strichen, kein Konfetti.
+- Strahlen öffnen sich überall wie ein Fächer: oben zuerst, dann nach beiden Seiten.
 - Farbwechsel im Intro nie mit harter Kante: Petrol → Ocker → Weinrot aus der Scheibe heraus, am Ende Rot → Orange → Himmel der Uhrzeit.
-- Im Strudel bleiben die Tropfen einzeln und laufen erst an der Scheibe zusammen; verkleben sie vorher, sieht es nach Teig aus.
 - Übergang: Die Sonne landet genau auf Sonne oder Mond der Szene (`gestirn` in `himmel.tsx`), Farbe samt Dunst der Tageszeit. Sie steht immer ganz im Bild, auch mittags am Handy.
-- Ladebildschirm (`laden.tsx`): derselbe Island Queen in einfachen Formen. Ändert sich `jeepney.tsx` in Umriss oder Farbe, hier nachziehen.
+- **Ladebild** (`laden.tsx`): darf nie wie die Szene aussehen. Einfarbig dunkles Türkis, dieselbe Sonne, ein Strahlenbündel je geschafftem Ladeschritt, immer etwas in Bewegung.
+  Nie zwei verschiedene Ladebilder nacheinander: Nach dem Intro zeigt dessen stehende Sonne den Fortschritt.
 
 ## 29. Stau (`src/strasse/stau/`)
 - Fahrzeuge aus der festen Palette, höchstens so auffällig wie der Island Queen; andere Jeepneys ohne seine Farben und ohne Wimpel.

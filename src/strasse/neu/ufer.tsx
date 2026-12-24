@@ -40,6 +40,8 @@ export interface Uferhalt {
   bucht?: [number, number, number]
 }
 const LINIE = 6
+/** Landkante am Strand: So tief, dass auch die höchste Welle unter Leuten, Feuern und Booten an Land bleibt (`HOECHSTENS` in wellen.tsx) */
+const STRAND = 15
 const O = stufen(P.ocker.grund)
 const FELS = stufen(mische(P.creme.schatten, N.asphalt, 0.5))
 
@@ -164,7 +166,7 @@ export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
     }
     return v
   }
-  const hoehe = (h: Uferhalt) => (h.ufer === null ? unten + 18 : h.ufer === 'strand' ? LINIE - 1 : h.ufer === 'fluss' ? 13 : -16)
+  const hoehe = (h: Uferhalt) => (h.ufer === null ? unten + 18 : h.ufer === 'strand' ? STRAND : h.ufer === 'fluss' ? 13 : -16)
   const zumKai = (a: Uferhalt, b: Uferhalt): [number, number] => (b.ufer === 'kai' ? [-250, -58] : a.ufer === 'kai' ? [58, 250] : [-WEITE, WEITE])
   const kante = (x: number) => {
     const y = misch(x, hoehe, zumKai)

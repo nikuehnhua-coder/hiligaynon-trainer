@@ -7,7 +7,7 @@ import { Reiher } from './dorfleben'
 import { Felsinsel } from './fels'
 import { kontur, rausch2 } from './kontur'
 import { Kistentraeger } from './markt'
-import type { Motiv } from './motive'
+import { Feuer, type Motiv } from './motive'
 import { graeser, LAUB, Mensch, Palme } from './natur'
 import { NurNacht, NurTag } from './spaet'
 import { Fischgestell, Netzgestell } from './stuecke'
@@ -27,7 +27,7 @@ export const Segel = ({ f, a, b }: { f: string; a: string; b: string }) => (
 )
 
 /** Regatta mit bunten Segeln */
-export const regatta: Motiv = (x) => <>{bei(x - 128, 26, <Segel f={P.blau.grund} a={P.ocker.licht} b={P.rot.licht} />, 0.8)}{bei(x + 26, 42, <Segel f={P.rot.grund} a={N.weiss} b={P.petrol.licht} />)}{bei(x + 168, 28, <Segel f={P.gruen.schatten} a={P.rot.licht} b={N.weiss} />, 0.74)}{M(x - 40, -3, 1, { pose: 'winkt' })}{M(x - 54, -3, 4)}</>
+export const regatta: Motiv = (x) => <>{bei(x - 128, 33, <Segel f={P.blau.grund} a={P.ocker.licht} b={P.rot.licht} />, 0.8)}{bei(x + 26, 42, <Segel f={P.rot.grund} a={N.weiss} b={P.petrol.licht} />)}{bei(x + 168, 33, <Segel f={P.gruen.schatten} a={P.rot.licht} b={N.weiss} />, 0.74)}{M(x - 40, -3, 1, { pose: 'winkt' })}{M(x - 54, -3, 4)}</>
 /** Fische trocknen in langen Reihen */
 export const trockenplatz: Motiv = (x) => <>{bei(x - 150, -3, <Fischgestell b={56} saat={3} />)}{bei(x - 78, 1, <Fischgestell b={50} saat={6} />)}{bei(x + 128, -2, <Fischgestell b={60} saat={9} />)}{M(x - 112, 2, 0, { last: 'korb' })}{M(x + 76, -2, 3, { last: 'korb', pose: 'geht' })}{bei(x + 36, 38, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />)}</>
 /** Offene Fischkiste mit Eis */
@@ -36,11 +36,11 @@ const Fischkiste = ({ f = P.petrol.licht }: { f?: string }) => { const s = stufe
 export const fischfang: Motiv = (x) => (
   <>
     {bei(x - 158, -4, <Fischgestell b={54} saat={3} />)}
-    {bei(x - 92, 14, <Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={0} name="MARITES"><Fl d="M-14 -9q4 -7 12 -6t13 6z" f={P.gruen.schatten} /><Fl d="M-9 -10q4 -4 9 -3t8 3z" f={P.gruen.grund} /></Bangka>, 0.92)}
+    {bei(x - 92, 24, <Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={0} name="MARITES"><Fl d="M-14 -9q4 -7 12 -6t13 6z" f={P.gruen.schatten} /><Fl d="M-9 -10q4 -4 9 -3t8 3z" f={P.gruen.grund} /></Bangka>, 0.92)}
     {bei(x - 26, -3, <Fischkiste />)}{bei(x - 9, -2, <Fischkiste f={P.rot.licht} />)}{bei(x - 18, -10, <Fischkiste f={P.blau.licht} />)}
     {M(x - 42, 0, 1, { spiegel: true })}{bei(x + 20, -8, <Kistentraeger x={0} y={0} saat={2} />, 0.88)}{bei(x + 70, -2, <Kistentraeger x={0} y={0} saat={1} f={P.rot.licht} spiegel />, 0.88)}
     {bei(x + 62, 40, <Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={2} name="ESTRELLA" fahrt />)}
-    {bei(x + 178, 22, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />, 0.7)}
+    {bei(x + 178, 30, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />, 0.7)}
     {bei(x + 208, -5, <Netzgestell b={48} saat={4} />)}{M(x + 176, -3, 3, { spiegel: true })}
   </>
 )
@@ -62,14 +62,14 @@ export const sandburg: Motiv = (x) => {
   )
 }
 /** Drei Boote auf den Sand gezogen, eins wird gestrichen */
-export const bootsreihe: Motiv = (x) => <>{bei(x - 158, -1, <Gezogen f={P.rot.grund} s={N.weiss} />)}{bei(x + 84, 0, <Gezogen f={P.ocker.licht} s={P.blau.grund} />)}{bei(x + 200, -1, <Gezogen f={P.blau.grund} s={P.rot.licht} />)}{M(x - 96, 0, 0, { pose: 'winkt' })}<g transform={`translate(${x - 84} 0)`}><Fl d="M-3 0v-6h6v6z" f={P.petrol.grund} /><Fl d="M-3 -6h6v1.4h-6z" f={P.petrol.licht} /></g>{bei(x - 14, 42, <Bangka f={P.petrol.grund} leute={2} name="STELLA" />)}</>
+export const bootsreihe: Motiv = (x) => <>{bei(x - 158, -11, <Gezogen f={P.rot.grund} s={N.weiss} />)}{bei(x + 84, -10, <Gezogen f={P.ocker.licht} s={P.blau.grund} />)}{bei(x + 200, -11, <Gezogen f={P.blau.grund} s={P.rot.licht} />)}{M(x - 96, 0, 0, { pose: 'winkt' })}<g transform={`translate(${x - 84} 0)`}><Fl d="M-3 0v-6h6v6z" f={P.petrol.grund} /><Fl d="M-3 -6h6v1.4h-6z" f={P.petrol.licht} /></g>{bei(x - 14, 42, <Bangka f={P.petrol.grund} leute={2} name="STELLA" />)}</>
 /** Ein neues Boot wird über Rollhölzer ins Wasser geschoben */
 export const stapellauf: Motiv = (x) => (
   <>
-    <Fl d={reihe(5, (i) => `M${x - 66 + i * 26} ${7 + i * 1.6}a3 3 0 1 0 0.1 0z`).join('')} f={HOLZ.schatten} />
-    <g transform={`translate(${x + 4} 8) rotate(5)`}><Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={0} name="NEW HOPE" /></g><Li d={`M${x - 40} -13q34 9 84 4`} f={P.petrol.licht} b={0.9} /><Fl d={reihe(8, (i) => `M${x - 36 + i * 10} ${-11.6 + Math.sin(i / 2.4) * 3}l5 0.6l-3 5z`).join('')} f={P.ocker.licht} />
-    {[0, 1, 2].map((i) => <g key={i}>{M(x - 74 - i * 13, 4 - (i % 2) * 4, i, { pose: 'geht' })}</g>)}{M(x - 24, -6, 3, { pose: 'winkt' })}{M(x + 72, 22, 4, { pose: 'winkt', spiegel: true })}<Fl d={`M${x + 58} 21q14 -3 28 0l-4 5h-20z`} f={MEER.grund} /><Fl d={`M${x + 56} 20.6q15 -3 31 0q-15 -0.6 -31 0z`} f={N.weiss} o={0.8} />
-    {bei(x + 158, -1, <Gezogen f={P.gruen.schatten} s={N.weiss} />)}{M(x + 126, 0, 1, { last: 'korb' })}
+    <Fl d={reihe(5, (i) => `M${x - 66 + i * 26} ${11 + i * 1.6}a3 3 0 1 0 0.1 0z`).join('')} f={HOLZ.schatten} />
+    <g transform={`translate(${x + 6} 12) rotate(5)`}><Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={0} name="NEW HOPE" /></g><Li d={`M${x - 38} -9q34 9 84 4`} f={P.petrol.licht} b={0.9} /><Fl d={reihe(8, (i) => `M${x - 34 + i * 10} ${-7.6 + Math.sin(i / 2.4) * 3}l5 0.6l-3 5z`).join('')} f={P.ocker.licht} />
+    {[0, 1, 2].map((i) => <g key={i}>{M(x - 72 - i * 13, 2 - (i % 2) * 4, i, { pose: 'geht' })}</g>)}{M(x - 24, -6, 3, { pose: 'winkt' })}{M(x + 72, 22, 4, { pose: 'winkt', spiegel: true })}<Fl d={`M${x + 58} 21q14 -3 28 0l-4 5h-20z`} f={MEER.grund} /><Fl d={`M${x + 56} 20.6q15 -3 31 0q-15 -0.6 -31 0z`} f={N.weiss} o={0.8} />
+    {bei(x + 158, -9, <Gezogen f={P.gruen.schatten} s={N.weiss} />)}{M(x + 126, 0, 1, { last: 'korb' })}
   </>
 )
 /** Volleyball auf einem breiten Strandstück: Feld mit Linien, Netz zwischen den Mannschaften, Zuschauer unter Schirmen */
@@ -109,8 +109,9 @@ export const netzzug: Motiv = (x) => (
 /** Anleger: Bambussteg, überdachtes Fährboot */
 export const anleger = (name: string, f: string = P.petrol.grund): Motiv => (x) => (
   <>
-    <Fl d={reihe(7, (i) => re(x - 132 + i * 14, 4, 2.4, 22 - i)).join('')} f={HOLZ.schatten} /><Pfahlschaum an={reihe(7, (i) => [x - 130.800 + i * 14, 25 - i])} b={2.600} /><Fl d={`M${x - 128} 1l7 -15h15l-5 15z`} f={BAMBUS.grund} /><Li d={reihe(4, (i) => `M${z(x - 126.4 + i * 1.7)} ${-2.6 - i * 3.4}h16`).join('')} f={BAMBUS.tief} b={0.8} /><Fl d={`M${x - 140} 0h98l8 5h-104z`} f={BAMBUS.licht} /><Fl d={re(x - 138, 5, 104, 2.4)} f={BAMBUS.tief} /><Li d={reihe(12, (i) => `M${x - 134 + i * 8.4} 0l1 5`).join('')} f={BAMBUS.schatten} b={0.7} /><Li d={`M${x - 136} -12h8M${x - 110} -12h68` + reihe(5, (i) => `M${x - 134 + i * 22} 1v-13`).join('')} f={BAMBUS.schatten} b={1.2} />
-    {M(x - 116, 3, 1, { last: 'tasche' })}{M(x - 98, 3, 0, { last: 'korb', pose: 'geht' })}{M(x - 58, 3, 4, { pose: 'winkt' })}
+    {/* Der Steg beginnt auf dem trockenen Sand und steht mit den Pfählen im Wasser */}
+    <g data-nass transform="translate(0 9)"><Fl d={reihe(7, (i) => re(x - 132 + i * 14, 4, 2.4, 22 - i)).join('')} f={HOLZ.schatten} /><Pfahlschaum an={reihe(7, (i) => [x - 130.800 + i * 14, 25 - i])} b={2.600} /><Fl d={`M${x - 128} 1l7 -15h15l-5 15z`} f={BAMBUS.grund} /><Li d={reihe(4, (i) => `M${z(x - 126.4 + i * 1.7)} ${-2.6 - i * 3.4}h16`).join('')} f={BAMBUS.tief} b={0.8} /><Fl d={`M${x - 140} 0h98l8 5h-104z`} f={BAMBUS.licht} /><Fl d={re(x - 138, 5, 104, 2.4)} f={BAMBUS.tief} /><Li d={reihe(12, (i) => `M${x - 134 + i * 8.4} 0l1 5`).join('')} f={BAMBUS.schatten} b={0.7} /><Li d={`M${x - 136} -12h8M${x - 110} -12h68` + reihe(5, (i) => `M${x - 134 + i * 22} 1v-13`).join('')} f={BAMBUS.schatten} b={1.2} />
+    <g data-nass>{M(x - 116, 3, 1, { last: 'tasche' })}{M(x - 98, 3, 0, { last: 'korb', pose: 'geht' })}{M(x - 58, 3, 4, { pose: 'winkt' })}</g></g>
     {bei(x + 34, 42, <Bangka f={f} dach leute={3} name={name} />, 1.25)}{bei(x + 178, 30, <Boje />)}{bei(x + 144, -1, <Netzgestell b={40} saat={4} />)}
   </>
 )
@@ -194,17 +195,17 @@ const k3 = (i: number) => [N.weiss, P.rot.licht, P.ocker.licht][i]
 export const mangrovensteg = (saat: number): Motiv => (x) => (
   <>
     {bei(x - 170, 16, <Mangrove saat={saat} g={1} />)}{bei(x + 176, 17, <Mangrove saat={saat + 3} g={1.05} />)}{bei(x + 104, 24, <Mangrove saat={saat + 5} g={0.72} />)}
-    <Fl d={reihe(8, (i) => re(x - 136 + i * 24, 6, 2.6, 22)).join('')} f={HOLZ.schatten} /><Pfahlschaum an={reihe(8, (i) => [x - 134.700 + i * 24, 27])} b={2.600} /><Fl d={`M${x - 62} 3l7 -17h16l-5 17z`} f={HOLZ.grund} /><Li d={reihe(5, (i) => `M${z(x - 60.6 + i * 1.4)} ${-0.8 - i * 3.2}h17`).join('')} f={HOLZ.tief} b={0.8} /><Fl d={re(x - 142, 2, 182, 3.4)} f={HOLZ.licht} /><Fl d={re(x - 142, 5.4, 182, 1.6)} f={HOLZ.tief} /><Li d={`M${x - 142} -9h80M${x - 43} -9h83` + reihe(8, (i) => `M${x - 138 + i * 25} 2v-11`).join('')} f={HOLZ.grund} b={1.3} />
-    {M(x - 96, 2, saat, { pose: 'geht' })}{M(x - 80, 2, saat + 1, { pose: 'geht' })}{M(x + 26, 2, saat + 2, { pose: 'winkt' })}{bei(x + 62, 24, <Reiher spiegel />)}
+    <g data-nass transform="translate(0 9)"><Fl d={reihe(8, (i) => re(x - 136 + i * 24, 6, 2.6, 22)).join('')} f={HOLZ.schatten} /><Pfahlschaum an={reihe(8, (i) => [x - 134.700 + i * 24, 27])} b={2.600} /><Fl d={`M${x - 62} 3l7 -17h16l-5 17z`} f={HOLZ.grund} /><Li d={reihe(5, (i) => `M${z(x - 60.6 + i * 1.4)} ${-0.8 - i * 3.2}h17`).join('')} f={HOLZ.tief} b={0.8} /><Fl d={re(x - 142, 2, 182, 3.4)} f={HOLZ.licht} /><Fl d={re(x - 142, 5.4, 182, 1.6)} f={HOLZ.tief} /><Li d={`M${x - 142} -9h80M${x - 43} -9h83` + reihe(8, (i) => `M${x - 138 + i * 25} 2v-11`).join('')} f={HOLZ.grund} b={1.3} />
+    <g data-nass>{M(x - 96, 2, saat, { pose: 'geht' })}{M(x - 80, 2, saat + 1, { pose: 'geht' })}{M(x + 26, 2, saat + 2, { pose: 'winkt' })}</g></g>{bei(x + 62, 24, <Reiher spiegel />)}
     {bei(x - 20, 42, <Schwimmend art="klein" von={-24} bis={24} f={P.rot.grund} tiefe={5}><Fl d="M-32 -5q8 3 32 3t32 -3q-5 9 -13 9h-38q-8 0 -13 -9z" f={P.rot.grund} /><Fl d="M-32 -5q8 3 32 3t32 -3l-1 2q-8 2.6 -31 2.6t-31 -2.6z" f={P.rot.licht} /><Mensch x={-8} y={3} hemd={P.ocker.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={saat} /><Li d="M2 -12l20 18" f={HOLZ.licht} b={1.4} /></Schwimmend>)}
   </>
 )
 /** Abends am Strand: Liegen, Palmen, Lagerfeuer */
 export const abendstrand: Motiv = (x) => (
   <>
-    {bei(x - 216, -4, <Palme h={74} neig={-16} saat={2} />)}{bei(x + 214, -5, <Palme h={66} neig={14} saat={5} />)}
+    {bei(x - 216, -4, <Palme h={74} neig={-16} saat={2} />)}{bei(x + 214, -9, <Palme h={66} neig={14} saat={5} />)}
     {[-128, -100].map((d) => <g key={d} transform={`translate(${x + d} 0)`}><Fl d="M-10 -4h15l7 -7l1.6 1.2l-7 8h-16.6z" f={HOLZ.licht} /><Li d="M-7 -2.4v3M5 -2.4v3" f={HOLZ.schatten} b={1.2} /></g>)}{M(x - 128, -3, 1, { pose: 'sitzt' })}
-    {bei(x + 112, 0, <><Fl d="M-8 1l12 -4l2 1.6l-12 4zM8 1l-12 -4l-2 1.6l12 4z" f={HOLZ.schatten} /><Fl d="M-5 -2q-3 -7 2 -11q0 3 2 4q0 -6 4 -9q-1 6 3 9q2 4 -1 7z" f={P.terra.licht} /><Fl d="M-2 -2q-1 -4 1.6 -7q1 4 3 4.6q1 1.4 0 2.4z" f={P.ocker.licht} /></>)}{M(x + 92, 1, 0, { pose: 'sitzt' })}{M(x + 134, 1, 3, { pose: 'sitzt', spiegel: true })}
+    {bei(x + 112, 0, <Feuer />, 0.9)}{M(x + 92, 1, 0, { pose: 'sitzt' })}{M(x + 134, 1, 3, { pose: 'sitzt', spiegel: true })}
     {bei(x + 16, 38, <Segel f={P.rot.grund} a={P.ocker.licht} b={P.terra.licht} />)}
   </>
 )
@@ -240,7 +241,7 @@ function Riffgrund({ x }: { x: number }) {
 export const riff: Motiv = (x) => (
   <>
     <Riffgrund x={x} />
-    {bei(x - 74, 26, <Bangka f={N.weiss} streifen={P.rot.grund} dach leute={2} />)}<g transform={`translate(${x - 28} 0)`}><Li d="M0 14v-22" f={EISEN.grund} b={1} /><path className="weht-fahne" d="M0.4 -8h13v9h-13z" fill={P.rot.grund} /><Fl d="M0.4 -8h3l10 7v2h-3l-10 -7z" f={N.weiss} /></g>
+    {bei(x - 74, 26, <Bangka f={N.weiss} streifen={P.rot.grund} dach leute={2} />)}<g data-nass transform={`translate(${x - 28} 0)`}><Li d="M0 14v-22" f={EISEN.grund} b={1} /><path className="weht-fahne" d="M0.4 -8h13v9h-13z" fill={P.rot.grund} /><Fl d="M0.4 -8h3l10 7v2h-3l-10 -7z" f={N.weiss} /></g>
     {bei(x + 146, 28, <Boje />)}{M(x + 96, -4, 1, { pose: 'winkt' })}<Fl d={graeser(x + 120, x + 150, -14, 9, 4, 0.8)} f={LAUB.grund} />
   </>
 )
@@ -260,7 +261,7 @@ export const netzkaefige: Motiv = (x) => {
     <>
       {kaefig(-150, 26, 54, 0)}{kaefig(-90, 26, 54, 1)}{kaefig(-122, 41, 60, 1)}{bei(x - 156, 63, <Boje f={P.ocker.grund} />, 0.9)}{kaefig(38, 24, 52, 1)}{kaefig(96, 24, 52, 0)}
       {bei(x - 38, 33, <><Fl d={reihe(4, (i) => re(-25 + i * 13, -1, 10, 6)).join('')} f={P.blau.grund} /><Fl d={re(-29, -4, 58, 4)} f={HOLZ.licht} /><Fl d={re(-29, -1, 58, 1.600)} f={HOLZ.tief} /><Fl d={re(-17, -22, 30, 18)} f={BAMBUS.grund} /><Fl d={re(-17, -22, 4, 18)} f={BAMBUS.schatten} /><Fl d={re(-7, -17, 9, 13)} f={HOLZ.dunkel} /><NurNacht><Fl d={re(-7, -17, 9, 13)} f={INNEN_W} /><Fl d={re(17, -17, 4.500, 6)} f={LAMPE} /></NurNacht><Fl d="M-24 -20L-14 -33H10L20 -20z" f={mische(P.ocker.schatten, P.holz.licht, 0.5)} /><Fl d="M10 -33L20 -20H9L3 -33z" f={mische(P.ocker.licht, P.holz.licht, 0.5)} />{M(21, -4, 1, { g: 0.76 })}</>)}
-      {M(x + 60, 20, 3, { pose: 'winkt', g: 0.76 })}{bei(x + 158, 38, <Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={1}><NurNacht><Fl d="M36 -24h6v7h-6zM38.500 -17h1.200v10h-1.200z" f={LAMPE} /></NurNacht></Bangka>, 0.84)}{bei(x + 6, -2, <Netzgestell b={50} saat={8} />)}{M(x + 128, -3, 0, { last: 'korb', pose: 'geht' })}{bei(x - 172, -1, <Reiher />)}
+      <g data-nass>{M(x + 60, 20, 3, { pose: 'winkt', g: 0.76 })}</g>{bei(x + 158, 38, <Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={1}><NurNacht><Fl d="M36 -24h6v7h-6zM38.500 -17h1.200v10h-1.200z" f={LAMPE} /></NurNacht></Bangka>, 0.84)}{bei(x + 6, -2, <Netzgestell b={50} saat={8} />)}{M(x + 128, -3, 0, { last: 'korb', pose: 'geht' })}{bei(x - 172, -1, <Reiher />)}
     </>
   )
 }

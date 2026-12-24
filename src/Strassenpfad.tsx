@@ -1,5 +1,6 @@
 // Lernen-Tab als Straßen-Ansicht: oben die Szene mit Jeepney und Wahrzeichen, darunter der gewählte Halt.
 // Fortschritt, Stempel und Sperren kommen aus dem Lernpfad (gleiche Regeln wie im alten senkrechten Pfad).
+import { geschafft } from './intro/ladestand'
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
@@ -160,6 +161,7 @@ export default function Strassenpfad({
   const [geprueft, setGeprueft] = useState<string | null>(null)
 
   // Fertige Halte als Stempel merken – sie bleiben, auch wenn später neue Wörter dazukommen
+  useEffect(() => { if (daten) geschafft('lernstand') }, [daten])
   useEffect(() => {
     if (!daten) return
     ;(async () => {

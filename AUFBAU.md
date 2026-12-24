@@ -45,11 +45,12 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Stile** für all das: `wiederholen.css` (nach `styles.css` geladen). Symbole (`Symbole.tsx`) sind flach mit Licht rechts oben, Stempel (`Jeepney.tsx`) kleine Marken mit Landschaft je Linie.
 - **Lektionsende**: Sonne geht über dem Meer auf und füllt den ganzen oberen Bildschirmteil (`Sonne.tsx`, Stil der Straßen-Szene, von ihm
   gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
-- **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Ströme fliegen dicht an der Kamera vorbei, ziehen als Korkenzieher in die Tiefe und verschmelzen zur
-  Sonne, dann Strahlen und Name (4,2 s); danach wandert die Sonne in 1 s an ihren Platz in der Szene, nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste
-  überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner läuft; braucht sie länger, lebt das Standbild weiter.
-  - `stroeme.ts`: der Strudel, echte räumliche Schläuche mit Perspektive. Jeder Strom ist eine Zeile in `ZUEGE` (wann, von welcher Seite, Abstand, Dicke, Länge).
-  - `zeichner.ts`: Hintergrund, Scheibe, Strahlen, Übergang. Fassungen `kraft`, `ruhig`, `alt`; eingebaut ist `FASSUNG`. Ab der fertigen Scheibe sind alle gleich.
+- **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Klingen fliegen dicht an der Kamera vorbei in die Tiefe und werden zur Sonne, dann Strahlen und Name (Zeiten in `ZEIT`, zusammen
+  knapp 3 s); danach wandert die Sonne in 0,7 s an ihren Platz in der Szene, nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste
+  überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner läuft.
+  - `zeichner.ts`: Hintergrund, Klingen, Scheibe, Strahlen, Übergang. Die bisherige Fassung liegt in `alt/`, nur für die Prüfseite und das jetzige Icon.
+  - `ladestand.ts`: wie weit die App wirklich ist, acht Schritte. Dateien melden sich über die Ladeliste des Browsers, `lernstand`, `strasse` und `fertig` meldet die App mit `geschafft`.
+    Intro (stehendes Bild, nach 350 ms „Lädt …“) und Ladebild (`src/strasse/neu/laden.tsx`) zeigen denselben Stand. Unter 350 ms ist nichts zu sehen, ab 5 s ein freundlicher Satz.
   - `buehne.ts`: Brücke zur Szene (`buehneMelden` sagt, wo Sonne und Horizont sind; `nachIntro` ist der Anschluss für eine spätere Kamerafahrt).
   - Vom Homescreen (`.vom-home` in `index.html`) ist `#intro` normaler Inhalt statt `fixed`: iOS schneidet feste Flächen beim Start eine halbe Sekunde lang unten ab,
     obwohl alle gemeldeten Höhen stimmen. Nur im Film zu sehen, nie an Zahlen.
@@ -59,7 +60,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Anmeldung. Antworten liegen im Browser (`localStorage`, Schlüssel `pruefung`), jede mit Text und Zeitpunkt. Jede Änderung liest den Stand frisch, damit zwei Tabs sich
   nicht überschreiben. Verschickt wird immer alles, als `.txt` (Android teilt keine `.json`). Ändert sich ein Text nach ihrer Antwort, kommt das Stück noch einmal.
   Einarbeiten: `data/pruefung/antworten.json` merkt sich die neueste Antwort je Stück, `offen.json` sammelt Korrekturen; erledigte dort löschen.
-- **Nie hängen bleiben**: Kommt die Szene nicht (Datei fehlt, Zeichenfehler, länger als 7 s), parkt der Jeepney in einer einfachen Ansicht (`laden.tsx`, `SzenenGrenze` in
+- **Nie hängen bleiben**: Kommt die Szene nicht (Datei fehlt, Zeichenfehler, länger als 7 s), kommt eine einfache Ansicht (`laden.tsx`, `SzenenGrenze` in
   `Strassenpfad.tsx`) und man kann weiterlernen. Kommt die ganze App nicht, zeigt `notausgang.ts` einen Knopf zum Neuladen. Test: `tests/ablauf/notfall.mjs`.
 - **Logo** „Sonne über Meer“ (`logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder.
   Sonne von Logo, Intro und Lektionsende kommt aus `src/intro/sonnenform.ts`.
@@ -72,6 +73,11 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Nach einer geschafften Lektion fährt der Jeepney zum nächsten Halt. Der alte senkrechte Pfad (`Pfad.tsx`,
   `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
 
+- **Wischen** (`src/strasse/neu/wischen.ts`): Finger, Maus und Trackpad bewegen dieselbe Kamera wie die Pfeile und die Fahrt am Stau entlang; `zielHalt` entscheidet, wie viele Halte ein Wisch weit
+  geht. Senkrechtes Scrollen bleibt beim Browser (`touch-action: pan-y`), nach einem Wisch wird der Klick verschluckt. Während der Jeepney fährt, ist Wischen aus (`fest`).
+- **Portionen** (`portionen.ts`): `useBereich` zeichnet um den gezeigten Halt herum in Viertelhalten nach, beide Nachbarn stehen bereit, Entferntes fliegt nach 0,9 s raus; `nachUndNach` rechnet
+  das Lampenlicht in Häppchen von 6 ms. Nie eine ganze Szene auf einmal nachladen, das gab Hänger bis 0,75 s. Messen: `tests/szene/blaettern.mjs`.
+- **Linienwechsel** (`Linienwechsel` in `Strassenpfad.tsx`): Die alte Linie bleibt stehen, bis die neue fertig gezeichnet ist (`onBereit`).
 - **Untere Leiste** (`TabKnopf.tsx`, `TabSymbole.tsx`): drei Symbolsätze, eingebaut ist `GEWAEHLT`. Farben über `--ts-form/--ts-akzent/--ts-grund/--ts-fuell`, Bewegung `.ts-beweg`.
 - **Dehnen am Rand (iOS)**: `overscroll-behavior: none contain` (senkrecht federn, aber kein Neuladen durch Ziehen). iOS zeigt dabei den Hintergrund von html und body, deshalb haben beide
   `--rand`; die Farbe setzt `randfarbe` in `geraet.ts`, auf der Startseite meldet die Szene ihre Oberkante über `himmelsrand`. Unten deckt `body::after` (feste Sandfläche) ab.

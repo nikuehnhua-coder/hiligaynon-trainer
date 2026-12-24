@@ -63,9 +63,9 @@ export const strand = (saat: number): Motiv => (x) => {
   return (
     <>
       {v === 0 && <><g transform={`translate(${x - 130} -2)`}><Fischgestell b={50} saat={saat} /></g><Mensch x={x + 92} y={-4} hemd={P.rot.licht} hose={P.blau.schatten} g={0.84} haar="hut" last="korb" pose="geht" saat={saat} /><g transform={`translate(${x + 24} 34)`}><Bangka f={f(0)} leute={1} /></g></>}
-      {v === 1 && <><g transform={`translate(${x + 142} -1)`}><Netzgestell b={50} saat={saat} /></g><g transform={`translate(${x - 96} 3) scale(0.86)`}><Bangka f={f(1)} leute={0} trocken /></g><g transform={`translate(${x + 40} 40)`}><Bangka f={f(3)} leute={2} dach /></g></>}
+      {v === 1 && <><g transform={`translate(${x + 142} -1)`}><Netzgestell b={50} saat={saat} /></g><g transform={`translate(${x - 96} -7) scale(0.86)`}><Bangka f={f(1)} leute={0} trocken /></g><g transform={`translate(${x + 40} 40)`}><Bangka f={f(3)} leute={2} dach /></g></>}
       {v === 2 && <><Schirm x={x - 128} y={-4} f={P.rot.grund} /><Schirm x={x + 150} y={-5} f={P.blau.grund} /><Mensch x={x - 82} y={-3} g={0.8} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="zopf" pose="winkt" saat={saat} /><g transform={`translate(${x - 6} 36)`}><Bangka f={f(2)} leute={3} dach name="STELLA" /></g></>}
-      {v === 3 && <><g transform={`translate(${x - 160} -6)`}><Palme h={78} neig={-24} saat={saat} /><Fl d={graeser(-12, 12, 1, 8, saat, 0.8)} f={LAUB.grund} /></g><g transform={`translate(${x + 118} 0) scale(0.9)`}><Bangka f={f(4)} leute={0} trocken /></g><Mensch x={x - 104} y={-2} g={0.82} hemd={P.blau.licht} hose={P.holz.schatten} saat={saat} pose="geht" /><Mensch x={x - 90} y={-1} g={0.66} hemd={P.rot.licht} hose={P.petrol.schatten} saat={saat + 1} pose="winkt" /><g transform={`translate(${x - 40} 40) scale(0.94)`}><Bangka f={f(0)} leute={1} /></g></>}
+      {v === 3 && <><g transform={`translate(${x - 160} -6)`}><Palme h={78} neig={-24} saat={saat} /><Fl d={graeser(-12, 12, 1, 8, saat, 0.8)} f={LAUB.grund} /></g><g transform={`translate(${x + 118} -8) scale(0.9)`}><Bangka f={f(4)} leute={0} trocken /></g><Mensch x={x - 104} y={-2} g={0.82} hemd={P.blau.licht} hose={P.holz.schatten} saat={saat} pose="geht" /><Mensch x={x - 90} y={-1} g={0.66} hemd={P.rot.licht} hose={P.petrol.schatten} saat={saat + 1} pose="winkt" /><g transform={`translate(${x - 40} 40) scale(0.94)`}><Bangka f={f(0)} leute={1} /></g></>}
       {v === 4 && <><g transform={`translate(${x - 124} -2)`}><Netzgestell b={46} saat={saat} /></g><g transform={`translate(${x + 138} -2)`}><Fischgestell b={44} saat={saat + 1} /></g><g transform={`translate(${x + 10} 30) scale(0.9)`}><Bangka f={f(5)} leute={2} /></g></>}
     </>
   )
@@ -145,9 +145,11 @@ export const flussBruecke = (l: number, r: number, saat: number): Motiv => (x) =
 const Laternenboot = ({ f, leute = 1 }: { f: string; leute?: number }) => (
   <Bangka f={f} leute={leute}><Li d="M34 -8v-22M34 -29l9 -3" f={BAMBUS.schatten} b={1.4} /><Li d="M43 -32v4" f={EISEN.schatten} b={0.8} /><Fl d="M40 -28h6v6.500h-6z" f={LAMPE} /><Fl d="M39 -29h8v1.500h-8zM39.500 -21.500h7v1.400h-7z" f={EISEN.schatten} /></Bangka>
 )
+/** Brennendes Feuer auf gekreuzten Scheiten: Die Flammen leuchten auch nachts */
+export const Feuer = () => <><Fl d="M-9 2l16 -4l1 2l-15 4zM-7 -2l16 4l-1 2l-16 -4z" f={HOLZ.schatten} /><Fl d="M-6 0q-3 -7 1 -11q1 3 2 3q-1 -6 4 -10q0 5 3 7q1 -2 1 -4q4 5 1 15z" f={P.terra.licht} /><Fl d="M-3 0q-2 -5 1 -7q1 -4 3 -6q0 4 2 6q3 3 0 7z" f={LAMPE} /></>
 const Lagerfeuer = ({ saat }: { saat: number }) => (
   <g>
-    <Fl d="M-9 2l16 -4l1 2l-15 4zM-7 -2l16 4l-1 2l-16 -4z" f={HOLZ.schatten} /><Fl d="M-6 0q-3 -7 1 -11q1 3 2 3q-1 -6 4 -10q0 5 3 7q1 -2 1 -4q4 5 1 15z" f={P.terra.licht} /><Fl d="M-3 0q-2 -5 1 -7q1 -4 3 -6q0 4 2 6q3 3 0 7z" f={LAMPE} />
+    <Feuer />
     {[[-30, false], [-18, false], [22, true], [35, true]].map(([x, s], i) => <Mensch key={i} x={x as number} y={3 + (i % 2)} hemd={FARBEN[(saat + i * 2) % 6]} hose={P.blau.schatten} pose="sitzt" haar={(['lang', 'kurz', 'kappe', 'zopf'] as const)[(i + saat) % 4]} saat={saat + i} spiegel={s as boolean} />)}
     <g transform="translate(24 -8) rotate(-24)"><Fl d="M-5 0q0 -4 4 -3.500q2 0.500 3.500 -0.500q4 0 4 4t-4 4q-1.500 -1 -3.500 -0.500q-4 0.500 -4 -3.500z" f={HOLZ.licht} /><Fl d="M-15 -0.800h12v1.600h-12z" f={HOLZ.schatten} /><circle cx="1" cy="0" r="1.200" fill={HOLZ.dunkel} /></g>
   </g>
@@ -161,10 +163,10 @@ export const strandNacht = (saat: number): Motiv => (x) => {
   const an = (dx: number, y: number, kind: ReactNode, g = 1) => <g transform={`translate(${x + dx} ${y}) scale(${g})`}>{kind}</g>
   return (
     <>
-      {v === 0 && <>{an(128, -3, <Lagerfeuer saat={saat} />)}{an(-110, -1, <Bangka f={f(1)} leute={0} trocken />, 0.82)}{an(-52, -2, <Liegehund f={P.ocker.grund} />)}{an(8, 40, <Laternenboot f={f(0)} />)}{an(212, 30, <Laternenboot f={f(3)} />, 0.72)}</>}
+      {v === 0 && <>{an(128, -3, <Lagerfeuer saat={saat} />)}{an(-110, -10, <Bangka f={f(1)} leute={0} trocken />, 0.82)}{an(-52, -2, <Liegehund f={P.ocker.grund} />)}{an(8, 40, <Laternenboot f={f(0)} />)}{an(212, 30, <Laternenboot f={f(3)} />, 0.72)}</>}
       {v === 1 && <>{an(-122, -4, <Netzgestell b={50} saat={saat} />)}{an(150, 0, <Lichterkette b={78} h={23} />)}{an(150, 1, <><Fl d="M-17 -9h34v2h-34zM-14 -7h2v8h-2zM12 -7h2v8h-2z" f={HOLZ.schatten} /><Fl d="M-29 1l1 -7h8l1 7zM20 1l1 -7h8l1 7z" f={P.rot.schatten} /><Fl d="M-29 -8h10v2.200h-10zM20 -8h10v2.200h-10z" f={P.rot.licht} /><Fl d="M-13 -10.500q4 -2.600 8 0l-1 1.500h-6zM4 -10.500q4 -2.600 8 0l-1 1.500h-6z" f={N.weiss} /><Fl d="M-1.500 -14h3v5h-3z" f={P.petrol.licht} /><Mensch x={-24} hemd={f(2)} hose={P.blau.schatten} pose="sitzt" saat={saat} /><Mensch x={25} hemd={f(4)} hose={P.holz.schatten} pose="sitzt" haar="lang" saat={saat + 1} spiegel /></>)}{an(-40, 38, <Laternenboot f={f(1)} leute={2} />)}{an(74, 52, <Laternenboot f={f(5)} />, 0.8)}</>}
-      {v === 2 && <>{an(-134, -3, <Lagerfeuer saat={saat + 1} />)}{an(112, -2, <Bangka f={f(4)} leute={0} trocken />, 0.86)}{an(176, -3, <Liegehund f={P.creme.schatten} />)}{an(26, 34, <Laternenboot f={f(2)} />)}{an(-206, 44, <Laternenboot f={f(0)} />, 0.78)}</>}
-      {v === 3 && <>{an(118, -4, <><Mensch x={-5} hemd={f(1)} hose={P.blau.schatten} pose="sitzt" saat={saat} /><Mensch x={6} hemd={f(3)} hose={P.petrol.schatten} pose="sitzt" haar="lang" saat={saat + 1} /></>)}{an(-126, -2, <Bangka f={f(0)} leute={0} trocken />, 0.8)}{an(-82, 1, <Liegehund f={P.holz.grund} />)}{an(-24, 42, <Laternenboot f={f(3)} />, 0.94)}{an(64, 28, <Laternenboot f={f(5)} />, 0.62)}{an(186, 46, <Laternenboot f={f(2)} />, 0.9)}</>}
+      {v === 2 && <>{an(-134, -3, <Lagerfeuer saat={saat + 1} />)}{an(112, -10, <Bangka f={f(4)} leute={0} trocken />, 0.86)}{an(176, -3, <Liegehund f={P.creme.schatten} />)}{an(26, 34, <Laternenboot f={f(2)} />)}{an(-206, 44, <Laternenboot f={f(0)} />, 0.78)}</>}
+      {v === 3 && <>{an(118, -4, <><Mensch x={-5} hemd={f(1)} hose={P.blau.schatten} pose="sitzt" saat={saat} /><Mensch x={6} hemd={f(3)} hose={P.petrol.schatten} pose="sitzt" haar="lang" saat={saat + 1} /></>)}{an(-126, -10, <Bangka f={f(0)} leute={0} trocken />, 0.8)}{an(-82, 1, <Liegehund f={P.holz.grund} />)}{an(-24, 42, <Laternenboot f={f(3)} />, 0.94)}{an(64, 28, <Laternenboot f={f(5)} />, 0.62)}{an(186, 46, <Laternenboot f={f(2)} />, 0.9)}</>}
     </>
   )
 }

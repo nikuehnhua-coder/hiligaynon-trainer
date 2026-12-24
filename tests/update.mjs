@@ -17,8 +17,8 @@ const server = createServer((a, r) => {
   if (!existsSync(f)) return r.writeHead(404).end()
   r.writeHead(200, { 'content-type': TYP[extname(f)] ?? 'application/octet-stream', 'cache-control': 'no-cache' })
   createReadStream(f).pipe(r)
-}).listen(4297)
-const url = 'http://localhost:4297/'
+}).listen(Number(process.env.PORT ?? 4297))
+const url = `http://localhost:${process.env.PORT ?? 4297}/`
 const browser = await chromium.launch()
 const lesen = (s) =>
   s.evaluate(async () => {
@@ -32,7 +32,7 @@ const lesen = (s) =>
 /** Serie, XP, Wörter und Stempel, wie sie im Profil stehen */
 const profil = async (s) => {
   await s.click('.tab:has-text("Profil")')
-  const lies = () => s.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' '))
+  const lies = () => s.evaluate(() => (document.querySelector('main')?.innerText ?? '').replace(/\s+/g, ' '))
   // Erst vergleichen, wenn alles nachgeladen ist (bei Last dauert das länger)
   let [t, gleich] = ['', 0]
   for (let i = 0; i < 40 && gleich < 4; i++) { await s.waitForTimeout(250); const jetzt = await lies(); gleich = jetzt === t && /WOCHENRÜCKBLICK/i.test(jetzt) ? gleich + 1 : 0; t = jetzt }
@@ -108,7 +108,16 @@ await Promise.all(
     console.log(`Pause ${pause}: ${vorher.karten.length} Karten, ${vorher.lernlog.length} Antworten, ${vorher.lektionslog.length} Lektionen gleich; offline ${vor} Fahrzeuge vor der Lektion, ${await wagen()} danach`)
     await k.close()
   }),
-).catch((e) => { schlecht++; console.log('✗', e.message.split('\n').slice(0, 4).join(' ')) })
+).catch(async (e) => {
+  schlecht++
+  console.log('✗', e.message.split('\n').slice(0, 4).join(' '))
+  // Was war zu sehen? Hängt die App oder war nur der Rechner überlastet?
+  for (const { pause, s } of auf) {
+    if (s.isClosed()) continue
+    await s.screenshot({ path: `tests/ablauf/bilder/update-${pause}.png` }).catch(() => {})
+    console.log(`  Pause ${pause}: Bild tests/ablauf/bilder/update-${pause}.png,`, await s.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160)).catch(() => 'Seite antwortet nicht'))
+  }
+})
 await browser.close()
 server.closeAllConnections()
 server.close()

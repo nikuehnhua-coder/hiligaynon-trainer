@@ -721,10 +721,11 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
         return { x: el.left + g.x, y: el.top + g.y, r: g.r, farbe: dunst(wo.sonne), mond: wo.mond > 0.5, himmel: [dunst(wo.himmel[0]), dunst(wo.himmel[1]), dunst(wo.himmel[2]), dunst(wo.himmel[3])], oben: el.top + g.oben, horizont: el.top + horizont }
       },
       auftauchen(dauer) {
+        // Strand und Vordergrund stehen von Anfang an: Safari malt sie beim Verschieben neu, dann klafft unter der Straße kurz eine Lücke
         const steigen = (el: Element | null | undefined, f: number) => el ? [el.animate([{ translate: `0 ${Math.round(14 + f * 52)}px` }, { translate: '0 0' }], { duration: dauer * 0.8, delay: dauer * 0.2, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' })] : []
         // Nachts gehen die Lichter erst an, wenn der Mond fast angekommen ist
         const lichter = [...(rahmen.current?.querySelectorAll('.neu-lichter') ?? [])].map((el) => el.animate([{ opacity: 0 }, {}], { duration: dauer * 0.42, delay: dauer * 0.56, fill: 'backwards', easing: 'ease-in' }))
-        return [...[...ebenen.current].flatMap(([name, [el, f]]) => (name === 'himmel' ? [] : steigen(el, Math.min(1.2, f)))), ...steigen(jeepEbene.current, 1), ...steigen(jeepLicht.current, 1), ...lichter]
+        return [...[...ebenen.current].flatMap(([name, [el, f]]) => (name === 'himmel' || name === 'strand' || name === 'vorn' ? [] : steigen(el, Math.min(1.2, f)))), ...steigen(jeepEbene.current, 1), ...steigen(jeepLicht.current, 1), ...lichter]
       },
     }))
     return () => { cancelAnimationFrame(id); buehneMelden(null) }

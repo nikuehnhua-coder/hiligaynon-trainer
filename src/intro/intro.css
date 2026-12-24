@@ -12,6 +12,13 @@
   box-shadow: 0 0 0 200px #7b2632;
   background-color: #7b2632; /* Safari färbt die Leiste hinter der Uhr danach */
 }
+/* Außerhalb der Fläche (iOS misst beim Start kurz zu klein) und in den Leisten von Safari ist die Farbe des body zu sehen */
+html:has(#intro:not(.oeffnet, .weg)) body {
+  background: #0b3f45;
+}
+html:has(#intro.morgen:not(.oeffnet, .weg)) body {
+  background: #7b2632;
+}
 #intro canvas,
 #intro svg {
   position: absolute;

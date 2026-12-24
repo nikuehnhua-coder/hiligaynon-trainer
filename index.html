@@ -32,6 +32,7 @@
       html.ohne-intro { background: #f7f2e8; }
       .ohne-intro #intro { display: none; }
       #intro { position: fixed; inset: 0; z-index: 1000; background: #0b3f45; box-shadow: 0 0 0 200px #0b3f45; } /* Schatten: iOS misst die Höhe beim Start kurz zu klein */
+      #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
       #intro .intro-name { opacity: 0; }
     </style>
     <script>
@@ -46,7 +47,8 @@
     </script>
   </head>
   <body>
-    <div id="intro" aria-hidden="true"><p class="intro-name">Hiligaynon</p></div>
+    <!-- Die Leinwand steht schon hier: Safari malt eine Seite erst, wenn sie etwas Größeres enthält, und zeigt bis dahin Weiß -->
+    <div id="intro" aria-hidden="true"><canvas width="600" height="600"></canvas><p class="intro-name">Hiligaynon</p></div>
     <div id="root"></div>
     <script type="module" src="/src/start.ts"></script>
   </body>

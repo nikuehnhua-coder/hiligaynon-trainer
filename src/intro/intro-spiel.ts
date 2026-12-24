@@ -11,6 +11,8 @@ export interface Spiel {
   /** Ist die App so weit? null: noch warten, 'einfach': da, aber ohne Szene */
   bereit: () => Buehne | 'einfach' | null
   fertig: () => void
+  /** Das erste Bild ist gemalt (oder es geht nicht): Jetzt darf die App ihre großen Dateien laden */
+  laeuft?: () => void
   ruhig?: boolean
   tempo?: number
   fassung?: Fassung
@@ -20,10 +22,11 @@ export interface Spiel {
 const BEDIENUNG = '.strassen-pfad > :not(.buehne)'
 
 /** Gibt `ueberspringen` und `stopp` zurück */
-export function spielen(flaeche: HTMLElement, { bereit, fertig, ruhig = false, tempo = 1, fassung }: Spiel) {
+export function spielen(flaeche: HTMLElement, { bereit, fertig, laeuft, ruhig = false, tempo = 1, fassung }: Spiel) {
   const masse = (): Masse => ({ b: flaeche.clientWidth, h: flaeche.clientHeight, d: Math.min(2, devicePixelRatio || 1) })
-  const leinwand = document.createElement('canvas')
-  flaeche.prepend(leinwand)
+  // In der App steht sie schon in index.html
+  const leinwand = flaeche.querySelector('canvas') ?? document.createElement('canvas')
+  if (!leinwand.isConnected) flaeche.prepend(leinwand)
   const aufraeumen: (() => void)[] = []
   let bewegungen: Animation[] = []
   let [vorbei, ende, oeffnet, uebersprungen, standbild] = [false, false, false, false, ruhig]
@@ -88,6 +91,8 @@ export function spielen(flaeche: HTMLElement, { bereit, fertig, ruhig = false, t
   let beimOeffnen = () => {}
   const melden = (m: Meldung) => {
     if (vorbei) return
+    performance.mark(`intro ${m}`) // zum Nachmessen auf Geräten
+    if (m === 'da' || m === 'geht nicht') laeuft?.()
     if (m === 'geht nicht') stillesBild()
     else if (m === 'ende') ende = true
     else if (m === 'oeffnet') beimOeffnen()
@@ -130,7 +135,7 @@ export function spielen(flaeche: HTMLElement, { bereit, fertig, ruhig = false, t
   } else {
     // Ältere Browser: im Hauptteil zeichnen
     const m = masse()
-    const z = einrichten(leinwand as HTMLCanvasElement, m.b, m.h, m.d, { fassung })
+    const z = einrichten(leinwand, m.b, m.h, m.d, { fassung })
     if (z) {
       const lauf = ablauf(z, { ...m, ruhig, tempo }, melden)
       oeffnen = lauf.oeffnen

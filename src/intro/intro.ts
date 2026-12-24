@@ -3,6 +3,10 @@
 import { buehneHolen, introVorbei } from './buehne.ts'
 import { spielen } from './intro-spiel.ts'
 
+/** Erfüllt, sobald das Intro zu sehen ist, spätestens nach 0,7 Sekunden */
+let los = () => {}
+export const introLaeuft = new Promise<void>((f) => (los = f))
+
 const flaeche = document.getElementById('intro')
 
 if (flaeche && !document.documentElement.classList.contains('ohne-intro')) {
@@ -13,12 +17,17 @@ if (flaeche && !document.documentElement.classList.contains('ohne-intro')) {
     ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches,
     // Steht statt des Lernen-Tabs etwas anderes da (Fehlermeldung), wird nicht auf die Szene gewartet
     bereit: () => buehneHolen() ?? (document.querySelector('.app') && !document.querySelector('.app.mit-tabs') ? 'einfach' : null),
+    laeuft: los,
     fertig() {
       window.removeEventListener('keydown', taste)
       flaeche.remove()
       introVorbei()
     },
   })
+  window.setTimeout(los, 700)
   window.addEventListener('keydown', taste)
   flaeche.addEventListener('pointerdown', ueberspringen)
-} else flaeche?.remove()
+} else {
+  flaeche?.remove()
+  los()
+}

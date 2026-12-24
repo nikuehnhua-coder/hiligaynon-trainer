@@ -225,7 +225,8 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     vorbereitet.current = false
     const [k0, m] = [kamera.current!.kamera(), kamera.current!.bild()!]
     const wer = letzterSprecher()
-    if (wer) sprich(wer, ruhig() ? 1500 : zielform.standbild * 1000 + 250, { mitte: k0, laune: Math.max(3, stufe) })
+    // Die Blase geht, bevor die Kamera Tempo hat: Ihr Verschwinden kostet kurz Rechenzeit
+    if (wer) sprich(wer, ruhig() ? 1500 : zielform.standbild * 1000 - 300, { mitte: k0, laune: Math.max(3, stufe) })
     let [id, gilt] = [0, true]
     if (ruhig()) {
       lauf.current = { ab: () => { gilt = false; heim() } }

@@ -32,7 +32,7 @@ for (const o of orte) {
   await s.waitForTimeout(1500)
   const teile = await s.evaluate(() => document.querySelectorAll('.neu-rahmen *').length)
   await s.evaluate(() => void stauGriff.current.fahrt(new URLSearchParams(location.search).get('fassung')))
-  await s.waitForTimeout(1150)
+  await s.waitForTimeout(1450)
   const kamera = await messen(3700)
   console.log(`${o}: ${teile} Teile, Vorbereitung ${vorbereitung.toFixed(0)} ms\n  Kamerafahrt: ${zeile(kamera)}\n  Stand mit Stau: ${zeile(stand)}`)
   for (const [name, st] of [['ohne Stau', 0], ['mit vollem Stau', 340]]) {

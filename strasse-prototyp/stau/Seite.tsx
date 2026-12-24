@@ -1,6 +1,6 @@
 // Testseite für den Stau: sieht aus wie der Tab „Lernen“, unten statt der Tabs die Testbedienung. Kein echter Lernstand:
 // Zeit und Lektionen sind erfunden und stehen nur in der Adresse der Seite.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Fahrplan from '../../src/Fahrplan'
 import { spielen } from '../../src/intro/intro-spiel'
 import { buehneHolen, introVorbei } from '../../src/intro/buehne'
@@ -14,6 +14,8 @@ import { StauSzene, type Getippt, type StauGriff } from '../../src/strasse/stau/
 import { wortNachId } from '../../src/vokabeln'
 
 const STUNDE = TAG / 24
+// Einblenden der Bedienung darf die Szene nicht neu zeichnen
+const Szene = memo(StauSzene)
 const START = Date.UTC(2026, 10, 2, 9)
 const TEMPO: Record<Fassung, string> = { ruhig: 'Ruhiger', schwungvoll: 'Schwungvoller' }
 const ZEITEN = { tag: 11, abend: 17.6, nacht: 21 }
@@ -29,6 +31,11 @@ function Schalter({ text, wert, setzen }: { text: string; wert: boolean; setzen:
 }
 function Wahl<T extends string>({ name, wert, setzen, werte }: { name: string; wert: T; setzen: (w: T) => void; werte: [T, string][] }) {
   return <div className="tb-wahl" role="group" aria-label={name}>{werte.map(([w, t]) => <button key={w} type="button" className={w === wert ? 'an' : ''} aria-pressed={w === wert} onClick={() => setzen(w)}>{t}</button>)}</div>
+}
+
+/** Nach dem Intro braucht es seine Farbregeln für die Seite (html:has(#intro …)) nicht mehr. Blieben sie, würde jede neue Sprechblase die ganze Szene neu berechnen */
+function introRegelnWeg() {
+  for (const blatt of document.styleSheets) for (let i = blatt.cssRules.length - 1; i >= 0; i--) if ((blatt.cssRules[i] as CSSStyleRule).selectorText?.startsWith('html:has(#intro')) blatt.deleteRule(i)
 }
 
 /** Was jemand gesagt hat: Übersetzung, wie grob, woher */
@@ -95,6 +102,15 @@ export function Seite() {
   const jetzt = ereignisse[ereignisse.length - 1].zeit + stunden * STUNDE
   const stau = useMemo(() => berechneStau(ereignisse, jetzt), [ereignisse, jetzt])
   const lernen = (art: 'lektion' | 'halt') => { const zeit = jetzt + 1000; setVorher([...ereignisse, { zeit, art, tag: lerntag(zeit) }]); setStunden(0) }
+  const nach = useRef({ lektion() {}, los() {} })
+  useEffect(() => {
+    nach.current = {
+      lektion() { lernen('lektion'); setSchritte((n) => n + 1) },
+      los() { lernen('halt'); setSchritte(0); setHalt((i) => Math.min(halte.length - 1, i + 1)) },
+    }
+  })
+  const onLektion = useCallback(() => nach.current.lektion(), [])
+  const onLosfahren = useCallback(() => nach.current.los(), [])
   const neu = () => { setVorher([]); setSaat((s) => s + 1) }
 
   const adresse = (start: boolean) => `?${new URLSearchParams({ linie: `${linie}`, halt: `${halt}`, saat: `${saat}`, stunden: `${stunden}`, licht, fassung, stau: stauAn ? '1' : '0', fahrt: fahrtAn ? '1' : '0', derb: derb ? '1' : '0', ton: ton ? '1' : '0', ...(start ? { start: '1' } : {}) })}`
@@ -103,6 +119,7 @@ export function Seite() {
   // App-Start mit Intro: Die Szene baut sich dahinter auf, mit der Kamera schon am Stauende
   const gestartet = useRef(false)
   useEffect(() => {
+    if (q.get('start') !== '1') introRegelnWeg()
     if (q.get('start') !== '1' || gestartet.current) return
     gestartet.current = true
     const flaeche = document.getElementById('intro')!
@@ -123,6 +140,7 @@ export function Seite() {
         flaeche.remove()
         document.documentElement.classList.remove('mit-intro')
         introVorbei()
+        introRegelnWeg()
         if (mitFahrt) void griff.current?.fahrt(fassung)
       },
     })
@@ -145,10 +163,9 @@ export function Seite() {
     <div className="app mit-tabs st-seite">
       <main className={`strassen-pfad ${unterwegs ? 'st-unterwegs' : ''}`}>
         <div className="buehne">
-          <StauSzene key={linie} linie={linie} halte={halte} position={halt} zeit={ZEITEN[licht]} untenFrei={12} stau={stau} an={stauAn} derb={derb} ton={ton} griff={griff}
+          <Szene key={linie} linie={linie} halte={halte} position={halt} zeit={ZEITEN[licht]} untenFrei={12} stau={stau} an={stauAn} derb={derb} ton={ton} griff={griff}
             onTipp={setKarte} onFahrt={onFahrt} onLaeuft={setLaeuft} onWeg={setWeg}
-            onLektion={() => { lernen('lektion'); setSchritte((n) => n + 1) }}
-            onLosfahren={() => { lernen('halt'); setSchritte(0); setHalt((i) => Math.min(halte.length - 1, i + 1)) }} />
+            onLektion={onLektion} onLosfahren={onLosfahren} />
           {stauAn && stau.wagen.length > 1 && !laeuft && !unterwegs && (weg
             ? <button type="button" className="st-ansehen" onClick={() => griff.current?.zumJeepney()}>Zum Jeepney</button>
             : <button type="button" className="st-ansehen" onClick={() => void griff.current?.fahrt(fassung)}>Stau ansehen</button>)}

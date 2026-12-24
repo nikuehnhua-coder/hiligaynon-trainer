@@ -2,8 +2,8 @@
 export type Fassung = 'ruhig' | 'schwungvoll'
 interface Mass { standbild: number; dauer: number; /** Anteile fürs Anfahren und Auslaufen */ an: number; aus: number }
 export const FAHRTEN: Record<Fassung, Mass> = {
-  ruhig: { standbild: 1.4, dauer: 5, an: 0.32, aus: 0.52 },
-  schwungvoll: { standbild: 1.1, dauer: 3.8, an: 0.2, aus: 0.62 },
+  ruhig: { standbild: 1.5, dauer: 5, an: 0.32, aus: 0.52 },
+  schwungvoll: { standbild: 1.4, dauer: 3.8, an: 0.2, aus: 0.62 },
 }
 /** Weg (0–1) und Tempo (0–1 des Höchsttempos) zum Zeitanteil p: weiches Anfahren, langes Auslaufen, am Ende genau null */
 export function verlauf({ an: a, aus: b }: Mass, p: number): [number, number] {

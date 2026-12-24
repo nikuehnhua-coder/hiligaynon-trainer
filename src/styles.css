@@ -80,16 +80,18 @@ body:has(.szene)::before {
   opacity: 0.6;
 }
 
-/* ---------- Wie eine native App: kein Zoom, kein seitliches Verschieben, kein Gummiband ---------- */
+/* ---------- Wie eine native App: kein Zoom, kein seitliches Verschieben ----------
+   Oben und unten federt die Seite wie auf dem iPhone üblich (das eingebaute Verhalten, nichts nachgebaut).
+   „contain“ statt „auto“: ohne Neuladen durch Herunterziehen. */
 html {
   overflow-x: hidden;
-  overscroll-behavior: none;
+  overscroll-behavior: none contain;
   touch-action: pan-y; /* nur hoch und runter; Wischbereiche erlauben sich pan-x selbst */
 }
 
 body {
   overflow-x: clip;
-  overscroll-behavior: none;
+  overscroll-behavior: none contain;
   touch-action: pan-y;
   background: var(--sand);
   -webkit-user-select: none;
@@ -1016,19 +1018,8 @@ textarea {
   border-radius: 12px;
 }
 
-.tab svg {
-  width: 26px;
-  height: 26px;
-  fill: currentColor;
-  stroke: currentColor;
-}
-
 .tab.aktiv {
   color: var(--meer);
-}
-
-.tab.aktiv svg {
-  filter: drop-shadow(0 2px 0 rgba(252, 209, 22, 0.9));
 }
 
 /* ---------- Statusleiste: Serie, Tagesziel, Wörter ---------- */
@@ -2811,13 +2802,9 @@ textarea {
 }
 
 .tab-schieber .schieber-plaettchen {
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--gelb) 30%, var(--papier));
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gelb) 60%, transparent);
-}
-
-.tab.aktiv svg {
-  filter: none;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--gelb) 17%, var(--papier));
+  box-shadow: none;
 }
 
 /* ---------- Lektion: ruhig in Türkis, Balken mattgelb ---------- */
@@ -4089,6 +4076,18 @@ textarea {
   }
 }
 
+/* Beim Dehnen am Rand sieht man hinter die Seite: oben die Randfarbe (Himmel, Kopfzeile), unten Sand. Die Fläche steht fest. */
+@media (pointer: coarse) {
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 50% 0 0;
+    z-index: -1;
+    background: var(--sand);
+    pointer-events: none;
+  }
+}
+
 /* Bildschirmtastatur offen: Inhalt endet darüber, damit Eingabe, „Prüfen“ und „Weiter“ sichtbar bleiben */
 html.tastatur-offen .app {
   min-height: calc(100dvh - var(--tastatur));
@@ -4306,20 +4305,81 @@ textarea.eingabe {
 }
 
 /* ---------- Tab „Vokabeln“ ---------- */
+/* Symbol und Zahl: Die Zahl sitzt an der Ecke und lässt das Symbol frei */
+.tab {
+  --ts-form: #66716f;
+  --ts-akzent: #a7aea6;
+  --ts-grund: var(--papier);
+  --ts-fuell: transparent;
+}
+.tab.aktiv {
+  --ts-form: var(--meer);
+  --ts-akzent: var(--gelb);
+  --ts-grund: #fbf4e3;
+  --ts-fuell: var(--gelb);
+}
+.tab-bild {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+.tab-symbol {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 .tab-zahl {
   position: absolute;
-  top: 3px;
-  left: calc(50% + 7px);
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
+  top: -7px;
+  left: 23px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
   background: var(--rot);
+  box-shadow: 0 0 0 1.5px var(--papier);
   color: white;
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 16px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kurze Bewegung beim Auswählen: Jeepney federt, Karte fächert auf, Lesezeichen rutscht, Hut lüftet sich */
+.ts-beweg {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.tab.aktiv .ts-lernen .ts-beweg {
+  animation: ts-federn 0.45s ease-out;
+}
+.tab.aktiv .ts-vokabeln .ts-beweg {
+  animation: ts-faechern 0.4s ease-out;
+}
+.tab.aktiv .ts-woerterbuch .ts-beweg {
+  transform-origin: 50% 0;
+  animation: ts-rutschen 0.4s ease-out;
+}
+.tab.aktiv .ts-profil .ts-beweg {
+  animation: ts-lueften 0.45s ease-out;
+}
+@keyframes ts-federn {
+  25% { transform: translateY(1.4px); }
+  55% { transform: translateY(-1.6px); }
+  80% { transform: translateY(0.5px); }
+}
+@keyframes ts-faechern {
+  45% { transform: rotate(9deg) translateX(1px); }
+}
+@keyframes ts-rutschen {
+  40% { transform: scaleY(1.28); }
+  70% { transform: scaleY(0.94); }
+}
+@keyframes ts-lueften {
+  40% { transform: translateY(-2.6px) rotate(-9deg); }
 }
 .vokabeln {
   display: flex;

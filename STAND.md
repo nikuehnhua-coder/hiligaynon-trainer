@@ -3,7 +3,7 @@
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
 ## Reihenfolge der offenen Aufträge (vom 2026-12-25, jeden vollständig abschließen und veröffentlichen, dann den nächsten)
-1. `AUFTRAG.md` Lernen und Wiederholen → 2. `AUFTRAG-DANACH.md` Bedienung → 3. `AUFTRAG-STAU.md` Stau in die App (OK liegt vor) → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
+1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **läuft** → 3. `AUFTRAG-STAU.md` Stau in die App (OK liegt vor) → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
 
 ## Zuletzt gemacht (Auftrag „Lernen und Wiederholen verbessern“, 2026-12-25)
 - Hinweise bei Fehlern, Set „Verwechsle ich oft“, Sätze für sichere Wörter, „5 Minuten“, Pausentag, Wochenrückblick, Zahnrad im Profil, Quellen hinter Knopf, neue Symbole und

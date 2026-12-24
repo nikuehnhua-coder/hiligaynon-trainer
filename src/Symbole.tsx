@@ -1,76 +1,24 @@
 // Eigene kleine Symbole statt Emojis in Leisten und Kacheln.
-import { useId } from 'react'
 type P = { className?: string }
 
-/** Flamme im Jeepney-Stil: rundlich, mit Schattenseite und Glanzlicht, goldener Mitte, hellem Kern
- *  und zwei Funken. Die Konturen sind mit gleichfarbigem Rand weich gerundet. */
-export const Flamme = ({ className = '' }: P) => {
-  const id = useId()
-  const aussen =
-    'M12.6 3.2c.4 2.4-.8 4-2.3 5.5C8.6 10.4 6.7 12.3 6.7 15.2c0 3.2 2.4 5.6 5.5 5.6s5.7-2.5 5.7-5.7c0-2.2-.9-3.7-1.8-4.9-.4 1-1 1.7-1.7 2.1.3-3.4-.5-6.6-1.8-9.1Z'
-  const weich = { strokeWidth: 1.8, strokeLinejoin: 'round' as const }
-  return (
-    <svg className={`symbol flamme ${className}`} viewBox="0 0 24 24" aria-hidden="true">
-      <clipPath id={id}>
-        <path d={aussen} stroke="#000" {...weich} />
-      </clipPath>
-      <path d={aussen} fill="currentColor" stroke="currentColor" {...weich} />
-      <g clipPath={`url(#${id})`}>
-        <path d="M13.4 0h11v24h-11c2.4-2.2 3.2-5.4 1.9-9-.7-1.9-.4-3.6.2-5Z" fill="#000" opacity="0.16" />
-        <ellipse cx="12.2" cy="22.6" rx="6.4" ry="2.6" fill="#000" opacity="0.1" />
-      </g>
-      <path
-        d="M10.8 6.6C9.6 8.1 8 9.8 7.9 12.3"
-        fill="none"
-        stroke="#fff"
-        strokeOpacity="0.4"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-      <path
-        className="fl-mitte"
-        d="M12.3 20.2a3.6 3.6 0 0 1-3.7-3.7c0-2.1 1.6-3.4 2.7-4.8.5 1.2 1.2 1.9 2.1 2.4 1.1.6 2.4 1.5 2.4 2.7a3.6 3.6 0 0 1-3.5 3.4Z"
-        fill="#dfae3d"
-        stroke="#dfae3d"
-        {...weich}
-      />
-      <path
-        className="fl-mitte-schatten"
-        d="M14 14.3c1 .6 1.9 1.4 1.9 2.5a3.5 3.5 0 0 1-3.2 3.4c1.3-1.2 1.9-3.2 1.3-5.9Z"
-        fill="#b8862b"
-        opacity="0.5"
-      />
-      <path
-        className="fl-kern"
-        d="M12.3 20.1a2 2 0 0 1-2-2.1c0-1.1.9-1.8 1.5-2.6.3.7.7 1.1 1.2 1.4.6.4 1.2.8 1.2 1.5a2 2 0 0 1-1.9 1.8Z"
-        fill="#fbecc0"
-        stroke="#fbecc0"
-        strokeWidth="1"
-        strokeLinejoin="round"
-      />
-      <circle className="fl-funke" cx="17.9" cy="4.6" r="1.05" fill="#dfae3d" />
-      <circle className="fl-funke" cx="19.7" cy="7.9" r="0.65" fill="#dfae3d" opacity="0.75" />
-    </svg>
-  )
-}
-
-// Alle Symbole wie in der Straßen-Szene: flache Fläche in `currentColor`, Licht von oben rechts, Schatten links unten.
-const Schatten = ({ d }: { d: string }) => <path d={d} fill="#000" opacity="0.18" />
-const Licht = ({ d, b = 1.3 }: { d: string; b?: number }) => (
-  <path d={d} fill="none" stroke="#fff" strokeOpacity="0.45" strokeWidth={b} strokeLinecap="round" strokeLinejoin="round" />
+/** Flamme: eine Form mit goldener Mitte. Wächst mit der Serie nicht, wird aber grau, solange heute nichts geübt ist. */
+export const Flamme = ({ className = '' }: P) => (
+  <svg className={`symbol flamme ${className}`} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M13 1.6c.5 3.4-1 5.2-3 7.2-2.3 2.3-4.8 4.3-4.8 7.7 0 3.7 3 6.3 6.9 6.3s6.9-2.7 6.9-6.5c0-2.9-1.2-4.9-2.5-6.5-.3 1.3-1 2.2-1.9 2.7.6-4.2.4-8.2-1.6-10.9Z" fill="currentColor" />
+    <path className="fl-mitte" d="M12.1 21c-2.1 0-3.6-1.4-3.6-3.4 0-2.2 1.7-3.4 3-5.3.4 1.6 1.3 2.3 2.2 3 1 .7 1.9 1.3 1.9 2.7 0 1.8-1.5 3-3.5 3Z" fill="#dfae3d" />
+  </svg>
 )
+
+// Alle Symbole wie die der unteren Leiste (TabSymbole.tsx): flache Fläche in `currentColor`, höchstens eine zweite Farbe, kein Glanz.
 const PAPIER = '#fffdf8'
 const GOLD = '#dfae3d'
 
-/** Aufgeschlagenes Buch mit hellen Seiten und Lesebändchen */
+/** Buch mit Lesezeichen, wie in der unteren Leiste */
 export const Buch = ({ className = '' }: P) => (
   <svg className={`symbol ${className}`} viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M2.4 6.2c0-.7.5-1.2 1.2-1.2H12h8.4c.7 0 1.2.5 1.2 1.2v13c0 .7-.5 1.2-1.2 1.2H3.6c-.7 0-1.2-.5-1.2-1.2Z" fill="currentColor" />
-    <Schatten d="M2.4 6.2c0-.7.5-1.2 1.2-1.2H4v15.4h-.4c-.7 0-1.2-.5-1.2-1.2ZM4 18.6h16v1.8H4Z" />
-    <path d="M12 6C10 4.3 7.5 3.7 4.4 3.8v13.4c3.1 0 5.6.5 7.6 2Z" fill="#e9dfc9" />
-    <path d="M12 6c2-1.7 4.5-2.3 7.6-2.2v13.4c-3.1 0-5.6.5-7.6 2Z" fill={PAPIER} />
-    <path d="M6.3 7.5c1.4.1 2.7.4 3.8 1M6.3 10.5c1.4.1 2.7.4 3.8 1M13.9 8.5c1.1-.6 2.4-.9 3.8-1M13.9 11.5c1.1-.6 2.4-.9 3.8-1" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.1" strokeLinecap="round" />
-    <path d="M15.6 14.8v6.4l1.3-1.1 1.3 1.1v-6.8c-.9 0-1.8.2-2.6.4Z" fill="#9b2f3a" />
+    <path d="M6.8 2h11.8c.9 0 1.6.7 1.6 1.6v16.8c0 .9-.7 1.6-1.6 1.6H6.8A2.8 2.8 0 0 1 4 19.2V4.8A2.8 2.8 0 0 1 6.8 2Z" fill="currentColor" />
+    <path d="M7 17.5h11.6v2.3H7a1.15 1.15 0 0 1 0-2.3Z" fill={PAPIER} />
+    <path d="M12.4 2h4.2v9l-2.1-1.8L12.4 11Z" fill={GOLD} />
   </svg>
 )
 
@@ -79,11 +27,7 @@ export const StempelSymbol = ({ className = '' }: P) => (
   <svg className={`symbol ${className}`} viewBox="0 0 24 24" aria-hidden="true">
     <path d="M10.4 7.5h3.2l.9 5h-5Z" fill="#b8793f" />
     <circle cx="12" cy="5.2" r="3.5" fill="#cf9150" />
-    <path d="M9.1 3.3A3.5 3.5 0 0 0 12.5 8.7a4.6 4.6 0 0 1-3.4-5.4Z" fill="#8f5a2c" opacity="0.7" />
-    <Licht d="M12.7 3.2c.9.2 1.5.8 1.7 1.6" />
     <rect x="4.2" y="11.8" width="15.6" height="5.4" rx="1.6" fill="currentColor" />
-    <Schatten d="M5.8 11.8h1.1v5.4H5.8a1.6 1.6 0 0 1-1.6-1.6v-2.2c0-.9.7-1.6 1.6-1.6ZM6.9 15.9h12.8a1.6 1.6 0 0 1-1.5 1.3H6.9Z" />
-    <Licht d="M13.5 13.3h4.6" />
     <rect x="5.2" y="19.2" width="13.6" height="2.2" rx="1.1" fill="currentColor" opacity="0.4" />
   </svg>
 )
@@ -91,8 +35,6 @@ export const StempelSymbol = ({ className = '' }: P) => (
 export const Blitz = ({ className = '' }: P) => (
   <svg className={`symbol ${className}`} viewBox="0 0 24 24" aria-hidden="true">
     <path d="M13.5 2.5 5 13.6h6l-1.2 7.9L19 10h-6.2Z" fill="currentColor" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    <Schatten d="M11.9 4.5 5 13.6h6l-1.2 7.9 1.7-2.2 1.1-7.3H8Z" />
-    <Licht d="M13 4.8l-.9 5.7h4.3" />
   </svg>
 )
 
@@ -117,7 +59,6 @@ export const KartenSymbol = ({ className = '' }: P) => (
       <path d="M18.3 3a2.2 2.2 0 0 1 2.2 2.2v10.6a2.2 2.2 0 0 1-2.2 2.2Z" fill="#fff" opacity="0.3" />
     </g>
     <rect x="3.5" y="4.8" width="11.5" height="15.6" rx="2.2" fill="currentColor" />
-    <Schatten d="M5.7 4.8h.6v15.6h-.6a2.2 2.2 0 0 1-2.2-2.2V7c0-1.2 1-2.2 2.2-2.2Z" />
     <circle cx="9.7" cy="10" r="2.5" fill={PAPIER} />
     <path d="M7.3 15.6h4.8" stroke={PAPIER} strokeWidth="1.7" strokeLinecap="round" />
   </svg>
@@ -127,7 +68,6 @@ export const KartenSymbol = ({ className = '' }: P) => (
 export const TestSymbol = ({ className = '' }: P) => (
   <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">
     <rect x="4" y="3.8" width="16" height="17.6" rx="2.6" fill="currentColor" />
-    <Schatten d="M6.6 3.8h.4v17.6h-.4A2.6 2.6 0 0 1 4 18.8V6.4a2.6 2.6 0 0 1 2.6-2.6Z" />
     <rect x="6.6" y="6.4" width="10.8" height="12.6" rx="1.2" fill={PAPIER} />
     <rect x="8.4" y="2.2" width="7.2" height="4.2" rx="1.5" fill={GOLD} />
     <path d="m8.9 13 2.3 2.3 4-4.5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
@@ -139,7 +79,6 @@ export const UhrSymbol = ({ className = '' }: P) => (
   <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">
     <path d="M9.7 1.6h4.6v2.6H9.7zM18.2 5l1.9 1.8-1.7 1.8-1.9-1.8z" fill="currentColor" />
     <circle cx="12" cy="13.2" r="8.8" fill="currentColor" />
-    <Schatten d="M9 4.9a8.8 8.8 0 1 0 9.5 14.2A9.7 9.7 0 0 1 9 4.9Z" />
     <circle cx="12" cy="13.2" r="6" fill={PAPIER} />
     <path d="M12 13.2V7.2a6 6 0 0 1 5.2 9Z" fill={GOLD} />
     <path d="M12 9.4v3.9l2.5 1.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

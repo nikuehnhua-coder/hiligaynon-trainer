@@ -59,7 +59,7 @@ const ablaeufe = {
     pruefe(true, '')
   },
   async einstufung({ seite, bild, pruefe }) {
-    await seite.click('.einstufung-knopf')
+    await seite.click('.einstufung-knopf, .fp-test')
     await seite.waitForSelector('.einstufung')
     for (let i = 0; i < 40 && !(await seite.$('.einstufung-ende')); i++) {
       const frage = (await seite.textContent('.aufgabe .gross')).trim()

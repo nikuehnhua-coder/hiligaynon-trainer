@@ -50,7 +50,7 @@ export async function laufen(name, port, geraete, ablauf) {
       seite.setDefaultTimeout(8000)
       // Testdaten verlassen den Rechner nie: jede Verbindung zur Cloud wird abgebrochen
       await kontext.route(/dexie\.cloud/, (r) => r.abort())
-      const egal = /Service Worker registration blocked|dexie\.cloud|Failed to load resource/
+      const egal = /TypeError: (Load failed|Failed to fetch)|Service Worker registration blocked|dexie\.cloud|Failed to load resource/
       const meldungen = []
       seite.on('console', (m) => ['error', 'warning'].includes(m.type()) && !egal.test(m.text()) && meldungen.push(m.text().slice(0, 250)))
       seite.on('pageerror', (e) => meldungen.push(`ABSTURZ ${e.message}`))

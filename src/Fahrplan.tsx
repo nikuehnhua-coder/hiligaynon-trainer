@@ -211,7 +211,10 @@ export default function Fahrplan({
               <dt>{tx('XP heute', 'XP today')}</dt>
               <dd>
                 <Ring anteil={Math.min(1, stand.xpHeute / stand.tagesziel)} />
-                {Math.min(stand.xpHeute, stand.tagesziel)}/{stand.tagesziel}
+                <span>
+                  {Math.min(stand.xpHeute, stand.tagesziel)}
+                  <small>/{stand.tagesziel}</small>
+                </span>
               </dd>
             </div>
             <div>
@@ -221,25 +224,37 @@ export default function Fahrplan({
               </dd>
             </div>
           </dl>
-          <div className="fp-neben">
-            <button onClick={onWiederholen} disabled={faellig === 0}>
-              <Wiederholen />{' '}
-              {faellig === 0
-                ? tx('Heute nichts fällig', 'Nothing due today')
-                : tx(
-                    `${faellig} ${faellig === 1 ? 'Wort' : 'Wörter'} wiederholen`,
-                    `Review ${faellig} ${faellig === 1 ? 'word' : 'words'}`,
-                  )}
+          <div className="fp-ueben">
+            <button className="fp-wdh" onClick={onWiederholen} disabled={faellig === 0}>
+              <Wiederholen />
+              <span>
+                <strong>{tx('Wiederholen', 'Review')}</strong>
+                <small>
+                  {faellig === 0
+                    ? tx('heute nichts fällig', 'nothing due today')
+                    : tx(
+                        `${faellig} ${faellig === 1 ? 'Wort' : 'Wörter'} fällig`,
+                        `${faellig} ${faellig === 1 ? 'word' : 'words'} due`,
+                      )}
+                </small>
+              </span>
             </button>
-            <button onClick={onKurz} disabled={faellig === 0}>
-              <UhrSymbol /> {tx('Nur 5 Minuten', 'Just 5 minutes')}
-            </button>
-            {onEinstufung && (
-              <button className="einstufung-knopf" onClick={onEinstufung}>
-                {tx('Einstufungstest', 'Placement test')}
+            {faellig > 0 && (
+              <button
+                className="fp-kurz"
+                onClick={onKurz}
+                aria-label={tx('Nur 5 Minuten wiederholen', 'Review for just 5 minutes')}
+              >
+                <UhrSymbol />
+                <small>{tx('5 Min.', '5 min')}</small>
               </button>
             )}
           </div>
+          {onEinstufung && (
+            <button className="fp-test" onClick={onEinstufung}>
+              {tx('Schon bekannt? Einstufungstest', 'Know these? Placement test')}
+            </button>
+          )}
         </section>
       </div>
     </div>

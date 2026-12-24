@@ -30,7 +30,7 @@ await laufen('verwechslung', 4191, ['iphone', 'd1280'], async ({ seite, bild, pr
   await bild('1-set')
 
   await seite.click('.tab:has-text("Lernen")')
-  await seite.click(geraet === 'iphone' ? '.kurz-knopf' : '.fp-neben button:has-text("5 Minuten")')
+  await seite.click(geraet === 'iphone' ? '.kurz-knopf' : '.fp-kurz')
   await seite.waitForSelector('.paar-karten')
   pruefe((await seite.textContent('.paar-karten')).includes('didto'), 'Vergleich zeigt das Paar nicht')
   pruefe((await seite.textContent('.paar-unterschied')).length > 20, 'Unterschied fehlt')

@@ -157,7 +157,7 @@ export const PLAETZE: Record<string, Platzteil> = {
   },
   Oton: {
     vorplatz: { belag: { art: 'beton', f: BELAG.grau }, saat: 4, bild: <Marktvorplatz /> },
-    laternen: [], zebraBei: 6,
+    laternen: [], zebraBei: 136,
   },
   Tigbauan: {
     vorplatz: {

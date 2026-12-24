@@ -2,12 +2,9 @@
 // Straßen-Szene (feste Palette, drei Tonstufen). Das Licht kommt von der Sonne in der Mitte, darum liegen die hellen
 // Seiten der Inseln innen. Der Ablauf der Animation (so-…) steht in styles.css.
 import type { CSSProperties } from 'react'
+import { GOLD_L, HELL, scheibe, strahlbilder } from './intro/sonnenform'
 import { licht, mische, N, P, schatten, tief } from './strasse/farben'
 
-const GOLD = mische(P.ocker.grund, '#f6c445', 0.62)
-const GOLD_L = licht(GOLD)
-const GOLD_S = mische(GOLD, P.terra.licht, 0.45)
-const HELL = mische(GOLD_L, '#fffaf0', 0.6)
 /** Mitte der Bühne, Horizont, Rand der Zeichnung: gezeichnet wird weit über die Seiten hinaus (Desktop) */
 const [MX, H, UNTEN] = [195, 290, 400]
 const [VON, BIS] = [-1000, 1390]
@@ -15,31 +12,20 @@ const SY = H - 14
 
 const verzug = (s: number) => ({ animationDelay: `${s}s` })
 
-/** Strahl nach oben: schmaler Fuß, breiter Kopf, runde Ecken; rechte Hälfte im Licht. Klappt aus der Mitte auf. */
-function Strahl({ grad, von, bis, b, wann }: { grad: number; von: number; bis: number; b: number; wann: number }) {
-  const halb = (s: number) =>
-    `M0 ${-von}L${s * b * 0.36} ${-von}Q${s * b * 0.5} ${-von} ${s * b * 0.54} ${-von - 5}L${s * b} ${-bis + b * 1.1}Q${s * b} ${-bis + b * 0.3} 0 ${-bis}z`
+/** Dieselbe Sonne wie in Logo und Intro (sonnenform.ts); zu sehen ist, was über dem Horizont steht. Nach Winkel sortiert von der Mitte aus. */
+const R = 72
+const STRAHLEN = strahlbilder({ r: R })
+  .map((s) => ({ ...s, grad: ((s.grad + 180) % 360 + 360) % 360 - 180 }))
+  .filter((s) => Math.abs(s.grad) < 104)
+
+/** Strahl nach oben, klappt aus der Mitte auf: erst die langen, dann die kurzen daneben */
+function Strahl({ grad, haupt, links, rechts, dunkel, hell }: (typeof STRAHLEN)[number]) {
+  const wann = (haupt ? 1.0 : 1.32) + Math.abs(grad) / 280
   return (
     <g className="so-strahl" style={{ '--grad': `${grad}deg`, transform: `rotate(${grad}deg)`, ...verzug(wann) } as CSSProperties}>
-      <path d={halb(-1)} fill={GOLD} />
-      <path d={halb(1)} fill={GOLD_L} />
-      <path d={`M${-b * 0.36} ${-von}H${b * 0.36}L${b * 0.66} ${-von - 15}Q0 ${-von - 22} ${-b * 0.66} ${-von - 15}z`} fill={GOLD_S} opacity="0.22" />
-      <path d={`M${b * 0.62} ${-bis + b * 1.25}L${b * 0.42} ${-von - 24}`} stroke={HELL} strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
+      <path d={links} fill={dunkel} />
+      <path d={rechts} fill={hell} />
     </g>
-  )
-}
-
-/** Scheibe mit weicher Schattensichel links unten und Glanz rechts oben. */
-function Scheibe({ r }: { r: number }) {
-  return (
-    <>
-      <circle r={r + 5} fill={HELL} opacity="0.55" />
-      <circle r={r} fill={GOLD_S} />
-      <circle cx={r * 0.03} cy={-r * 0.035} r={r * 0.95} fill={GOLD} />
-      <circle cx={r * 0.06} cy={-r * 0.07} r={r * 0.82} fill={GOLD_L} />
-      <circle cx={r * 0.09} cy={-r * 0.1} r={r * 0.58} fill={mische(GOLD_L, HELL, 0.4)} />
-      <path d={`M${r * 0.3} ${-r * 0.8}A${r * 0.86} ${r * 0.86} 0 0 1 ${r * 0.82} ${-r * 0.26}`} stroke={HELL} strokeWidth="4" strokeLinecap="round" fill="none" />
-    </>
   )
 }
 
@@ -166,9 +152,6 @@ function Boot() {
   )
 }
 
-// Fünf lange und vier kurze Strahlen, alle ganz über dem Horizont
-const HAUPT = [0, -36, 36, -72, 72]
-const ZWISCHEN = [-18, 18, -54, 54]
 const FERN = mische(P.petrol.grund, '#a9cdd0', 0.52)
 const NAH = mische(P.petrol.grund, '#8fc0bd', 0.2)
 const MEER = [
@@ -221,14 +204,9 @@ export default function Sonne() {
           <g transform={`translate(${MX} ${SY})`}>
             <g className="so-scheibe">
               <g className="so-kranz">
-                {ZWISCHEN.map((g) => (
-                  <Strahl key={g} grad={g} von={80} bis={122} b={8.5} wann={1.45 + Math.abs(g) / 300} />
-                ))}
-                {HAUPT.map((g) => (
-                  <Strahl key={g} grad={g} von={80} bis={160} b={14} wann={1.0 + Math.abs(g) / 260} />
-                ))}
+                {STRAHLEN.map((t) => <Strahl key={t.grad} {...t} />)}
               </g>
-              <Scheibe r={66} />
+              <g dangerouslySetInnerHTML={{ __html: scheibe(R) }} />
             </g>
           </g>
 

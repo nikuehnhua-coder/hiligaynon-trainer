@@ -1,5 +1,5 @@
 // Die philippinische Sonne der App: acht Bündel aus je drei Strahlen. Ein Maß für Logo (logo/varianten.ts) und Intro (intro/zeichner.ts),
-// verwandt mit der Sonne am Ende einer Lektion (Sonne.tsx): schmaler Fuß, breiter runder Kopf, eine Hälfte im Licht.
+// und für die Sonne am Ende einer Lektion (Sonne.tsx): schmaler Fuß, breiter runder Kopf, eine Hälfte im Licht.
 import { licht, mische, P } from '../strasse/farben.ts'
 
 export const GOLD = mische(P.ocker.grund, '#f6c445', 0.62)
@@ -56,18 +56,21 @@ function strahlen(fein: boolean) {
 
 /** Die Sonne als SVG-Text, Mitte bei 0/0 */
 export function sonne(bild: Sonnenbild) {
+  return strahlbilder(bild).map((t) => `<g transform="rotate(${z(t.grad)})"><path d="${t.links}" fill="${t.dunkel}"/><path d="${t.rechts}" fill="${t.hell}"/></g>`).join('') + scheibe(bild.r)
+}
+
+/** Jeder Strahl einzeln (für die Sonne am Lektionsende, deren Strahlen aufklappen): Drehung, beide Hälften und ihre Farben */
+export function strahlbilder(bild: Sonnenbild) {
   const { r, fein = true, dreh = 0, dick = 1 } = bild
-  let s = ''
-  for (const [w, teil] of strahlen(fein)) {
+  return strahlen(fein).map(([w, teil]) => {
     const a = ((w + dreh) * Math.PI) / 180
     const [von, bis, b] = [MASS.von * r, teil.bis * r, teil.b * r * dick]
     // Seite zum Licht hell, abgewandte Seite dunkler; dazu sind Strahlen oben rechts insgesamt heller
     const quer = Math.cos(a) * LICHT[0] + Math.sin(a) * LICHT[1]
     const zu = Math.sin(a) * LICHT[0] - Math.cos(a) * LICHT[1]
     const [l, rr] = [stufe(0.56 - quer * 0.5 + zu * 0.16), stufe(0.56 + quer * 0.5 + zu * 0.16)]
-    s += `<g transform="rotate(${z(w + dreh)})"><path d="${halb(-1, von, bis, b, teil.fuss)}" fill="${l}"/><path d="${halb(1, von, bis, b, teil.fuss)}" fill="${rr}"/></g>`
-  }
-  return s + scheibe(r)
+    return { grad: w + dreh, haupt: teil !== MASS.seite, links: halb(-1, von, bis, b, teil.fuss), rechts: halb(1, von, bis, b, teil.fuss), dunkel: l, hell: rr }
+  })
 }
 
 /** Scheibe: Schattensichel links unten, Glanz rechts oben (wie in Sonne.tsx) */

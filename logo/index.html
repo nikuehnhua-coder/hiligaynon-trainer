@@ -3,21 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Logo-Entwürfe</title>
+    <title>Logo und Intro</title>
     <style>
       body { margin: 0; padding: 24px; font: 15px/1.4 system-ui; background: #e9e4d8; color: #1f2a2b; }
-      section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-      h1 { font-size: 22px; } h2 { font-size: 18px; margin: 0 0 10px; } h2 small { color: #0f5257; }
+      h1 { font-size: 22px; margin: 0 0 14px; } h2 { font-size: 18px; margin: 0 0 10px; } h2 small { color: #0f5257; }
+      section { margin-bottom: 44px; }
+      button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 1px solid #b9b09a; background: #fffaf0; color: inherit; cursor: pointer; }
+      button[aria-pressed='true'] { background: #0f5257; border-color: #0f5257; color: #fff; }
+      .knoepfe { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 16px; } .knoepfe div { display: flex; flex-wrap: wrap; gap: 6px; }
+      .knoepfe .los { background: #dfae3d; border-color: #b98a1f; font-weight: 700; }
+      .buehnen { display: flex; flex-wrap: wrap; gap: 28px; }
+      .rahmen { overflow: hidden; border-radius: 22px; background: #0b3f45; } .rahmen iframe { border: 0; display: block; transform-origin: 0 0; }
+      .drei { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 20px; }
+      .drei > div > div { height: 300px; border-radius: 22px; overflow: hidden; position: relative; background: #7d2433; }
+      .drei .abschluss-sonne { position: absolute; inset: 0; height: 100%; } .drei .abschluss-sonne svg { width: 100%; height: 100%; }
+      #liste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
       .gross { width: 100%; max-width: 1024px; }
       .reihe { display: flex; gap: 14px; align-items: center; padding: 12px; margin-top: 12px; border-radius: 12px; flex-wrap: wrap; }
       .hell { background: #f4f4f6; } .dunkel { background: #17181b; }
-      .eck { clip-path: url(#superellipse); } .rund { border-radius: 50%; }
       svg, img { display: block; } .form { overflow: hidden; flex: none; }
+      @media (max-width: 700px) { body { padding: 14px; } #liste, .drei { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
-    <h1>Drei Entwürfe für das Logo</h1>
-    <section id="liste"></section>
-    <script type="module" src="./main.ts"></script>
+    <section>
+      <h1>Intro: zwei Fassungen</h1>
+      <div class="knoepfe" id="knoepfe"></div>
+      <div class="buehnen" id="buehnen"></div>
+    </section>
+    <section>
+      <h1>Eine Sonne für alles</h1>
+      <div class="drei" id="drei"></div>
+    </section>
+    <section>
+      <h1>Drei Entwürfe für das Logo</h1>
+      <div id="liste"></div>
+    </section>
+    <script type="module" src="./main.tsx"></script>
   </body>
 </html>

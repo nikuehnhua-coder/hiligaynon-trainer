@@ -33,6 +33,14 @@ export interface SzenenGriff {
   /** Gezeichneten Bereich setzen, in Halten */
   fenster: (von: number, bis: number) => void
   bild: () => { s: number; abstand: number; breite: number; ziel: number } | null
+  /** Darf jetzt gewischt werden? Nicht während der Jeepney fährt oder der Zusatz die Kamera führt */
+  wischbar: () => boolean
+  /** Der Finger hält die Straße; ab jetzt `zeige`, zum Schluss `gleite`. `richtung`: 1 = zu späteren Halten */
+  fassen: (richtung: number) => void
+  /** Bereich, in den die Kamera schon darf (Einheiten) */
+  gezeichnet: () => [number, number]
+  /** Weich nach `ziel` gleiten, mit dem Schwung `v` (Einheiten je ms); `halt`: der Halt, der dann gezeigt wird */
+  gleite: (ziel: number, v: number, halt?: number, fertig?: () => void) => void
 }
 export interface Zusatz {
   /** Straße vor dem ersten Halt, in Einheiten */
@@ -48,4 +56,6 @@ export interface Zusatz {
   /** ganz vorn, über Schildern und Ufer */
   vorn?: (b: ZusatzBild) => ReactNode
   griff?: RefObject<SzenenGriff | null>
+  /** Linkes Ende, bis zu dem die Kamera kommt (Einheiten, höchstens 0): Dort steht das Ende des Staus */
+  links?: () => number
 }

@@ -53,7 +53,8 @@
 
 /* Hülle der Szene: senkrecht scrollen bleibt möglich, waagrecht wischt man am Stau entlang */
 .st-szene { position: absolute; inset: 0; }
-.st-szene.st-wischbar { touch-action: pan-y; }
+.st-szene { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) { .st-szene { cursor: grab; } .st-szene:active { cursor: grabbing; } }
 .st-szene .st-reihe .st-bild, .st-szene [data-wer] { pointer-events: visiblePainted; cursor: pointer; }
 .st-szene .halt-schild { transition: opacity 0.5s ease; }
 /* Während der Kamerafahrt treten die Ortstafeln zurück */

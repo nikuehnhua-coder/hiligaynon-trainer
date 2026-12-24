@@ -352,6 +352,23 @@
   overflow-x: clip;
 }
 
+/* Linienwechsel: Die alte Straße liegt obenauf, bis die neue fertig ist */
+.linien-bild {
+  position: absolute;
+  inset: 0;
+}
+.linien-bild > .szene, .linien-bild > .st-szene, .linien-bild .st-szene > .szene {
+  height: 100%;
+}
+.linien-bild.alt {
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+.linien-bild.alt.geht {
+  opacity: 0;
+}
+
 /* ---------- In der App: Lernen-Tab als Straßen-Ansicht ---------- */
 .strassen-pfad {
   display: flex;

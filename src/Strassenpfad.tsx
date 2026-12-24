@@ -42,9 +42,9 @@ const Szene = lazy(async (): Promise<{ default: ComponentType<StauSzeneProps & {
   const [normal, mitStau] = await Promise.all([szeneHolen, stauHolen])
   if (mitStau) return { default: mitStau.AppSzene }
   return {
-    default: function OhneStau({ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onFehler }) {
+    default: function OhneStau({ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, onFehler }) {
       useEffect(onFehler, [onFehler])
-      return <normal.SzeneNeu {...{ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach }} />
+      return <normal.SzeneNeu {...{ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit }} />
     },
   }
 })
@@ -65,6 +65,35 @@ class SzenenGrenze extends Component<{ children: ReactNode; onEinfach: (ja: bool
       </div>
     )
   }
+}
+
+/** Beim Wechsel der Linie bleibt die alte Straße stehen, bis die neue gezeichnet ist. Dauert das länger, erscheint das Ladebild. */
+function Linienwechsel({ stufe, children }: { stufe: number; children: (onBereit: () => void) => ReactNode }) {
+  const [jetzt, setJetzt] = useState(stufe)
+  const [alt, setAlt] = useState<{ stufe: number; bild: ReactNode; geht: boolean } | null>(null)
+  const letztes = useRef<ReactNode>(null)
+  if (jetzt !== stufe) {
+    // Eine Linie, die noch als alte dasteht, wird einfach wieder die gezeigte
+    // oxlint-disable-next-line react/refs -- das zuletzt gezeigte Bild, unverändert weitergereicht
+    setAlt({ stufe: jetzt, bild: letztes.current, geht: false })
+    setJetzt(stufe)
+  }
+  const [bereit] = useState(() => () => setAlt((a) => a && { ...a, geht: true }))
+  const altStufe = alt?.stufe
+  const geht = !!alt?.geht
+  useEffect(() => {
+    if (altStufe === undefined) return
+    const id = window.setTimeout(geht ? () => setAlt(null) : bereit, geht ? 260 : 1500)
+    return () => window.clearTimeout(id)
+  }, [altStufe, geht, bereit])
+  const neu = children(bereit)
+  useEffect(() => { letztes.current = neu })
+  const bilder: [number, ReactNode][] = [...(alt && alt.stufe !== stufe ? [[alt.stufe, alt.bild] as [number, ReactNode]] : []), [stufe, neu]]
+  return bilder.map(([s, bild]) => (
+    <div key={s} className={`linien-bild ${s === stufe ? '' : `alt ${geht ? 'geht' : ''}`}`} inert={s !== stufe}>
+      {bild}
+    </div>
+  ))
 }
 
 /** Der Lernstand lässt sich nicht öffnen (Speicher des Browsers hängt): nicht endlos leer bleiben */
@@ -310,7 +339,8 @@ export default function Strassenpfad({
     >
       <div className="buehne">
         {bereit && stau.da && (
-          <SzenenGrenze key={stufe} onEinfach={setOhneSzene}>
+          <Linienwechsel stufe={stufe}>
+          {(onBereit) => <SzenenGrenze key={stufe} onEinfach={setOhneSzene}>
             <Suspense
               fallback={
                 <div className="szene szene-neu">
@@ -320,6 +350,8 @@ export default function Strassenpfad({
             >
               <Szene
                 key={stufe}
+                onBereit={onBereit}
+                fest={!!fahrtHier}
                 linie={stufe}
                 halte={halte}
                 position={jeepBei}
@@ -336,7 +368,8 @@ export default function Strassenpfad({
                 {...stau.rufe}
               />
             </Suspense>
-          </SzenenGrenze>
+          </SzenenGrenze>}
+          </Linienwechsel>
         )}
         {breit && zeile && !stau.unterwegs && !stau.laeuft && !stau.weg && <p className="st-schild">{zeile}</p>}
         {stau.viele && !stau.laeuft && !stau.unterwegs && !stau.loest && !fahrtHier && !ohneSzene && (

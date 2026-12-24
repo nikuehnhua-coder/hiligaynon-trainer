@@ -1,12 +1,13 @@
 /* oxlint-disable react/no-unstable-nested-components -- das sind Zeichenfunktionen für die Szene, keine Komponenten */
 // Die Straßen-Szene mit Stau: Kamerafahrt, Wischen, Sprechblasen und die Auflösung nach einer Lektion oder einem Stopp.
 // Alles hängt am Anschluss der Szene (neu/anschluss.ts). In der App steckt sie in AppSzene.tsx.
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import './stau.css'
 import type { SzenenGriff, Zusatz, ZusatzBild } from '../neu/anschluss'
 import { SzeneNeu, type SzeneNeuProps } from '../neu/SzeneNeu'
 import type { Station } from '../neu/stationen'
+import { useWischen } from '../neu/wischen'
 import { aufstellen, JEEP_HECK, SPUR_VORN, type Aufstellung, type Strecke } from './anordnung'
 import { blasenAblage, Blasen, platzFuer, sperren, type Frei, type Sprecher } from './blasen'
 import { FAHRTEN, langsamAb, verlauf, type Fassung } from './fahrt'
@@ -51,6 +52,8 @@ export interface StauGriff {
   stand: (f: Fassung, t: number) => void
 }
 export interface StauSzeneProps extends Omit<SzeneNeuProps, 'zusatz' | 'still'> {
+  /** Jetzt nicht wischen (der Jeepney fährt gleich los) */
+  fest?: boolean
   stau: Stau
   an: boolean
   derb?: boolean
@@ -72,7 +75,7 @@ export interface StauSzeneProps extends Omit<SzeneNeuProps, 'zusatz' | 'still'> 
 /** Handy: höchstens eine Blase. In Bildpunkten, denn auf niedrigen Bildschirmen passt mehr Straße ins Bild */
 const schmal = (b: ZusatzBild) => b.breite * b.s < 700
 type Lauf = { ab: () => void }
-export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGriff, onTipp, onFahrt, onLaeuft, onWeg, onLektion, onLosfahren, onAngekommen, ...szene }: StauSzeneProps) {
+export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGriff, onTipp, onFahrt, onLaeuft, onWeg, onLektion, onLosfahren, onAngekommen, fest = false, ...szene }: StauSzeneProps) {
   const eigener = useRef<SzenenGriff | null>(null)
   const kamera = szenenGriff ?? eigener
   const verkehr = useRef<VerkehrsGriff | null>(null)
@@ -88,6 +91,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
   const letztes = useRef<{ b: ZusatzBild; auf: Aufstellung } | null>(null)
   const gemerkt = useRef<{ schluessel: string; auf: Aufstellung } | null>(null)
   const lauf = useRef<Lauf | null>(null)
+  const linksRef = useRef<() => number>(() => 0)
   const modus = useRef<'normal' | 'fahrt' | 'frei' | 'loest'>('normal')
   const gesagt = useRef<string[]>([])
   const anzahl = an ? stau.wagen.length : 0
@@ -104,6 +108,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     }
     return {
       vorlauf: VORLAUF,
+      links: () => linksRef.current(),
       griff: kamera,
       verkehr: (b) => <Gegenverkehr b={b} griff={verkehr} auf={anzahl ? auf(b) : undefined} />,
       hinten: (b) => <Reihe auf={auf(b)} b={b} tage={stau.tage} phase={phase} ausschau={ausschau} mitte={halt * b.abstand} zieht={zieht} />,
@@ -265,81 +270,29 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     id = requestAnimationFrame(schritt)
   }
 
-  /* ---------------- Mit dem Finger am Stau entlang ---------------- */
-  const zug = useRef<{ x: number; y: number; k: number; id: number; zieht: boolean; links: number; laeuft: boolean; v: number; t: number; ab: boolean } | null>(null)
-  const gezogen = useRef(0)
-  const grenzen = () => { const [k, m] = [anfang(), kamera.current?.bild()]; return m && k !== null ? { von: k, bis: m.ziel, m } : null }
-  const links = useRef(Infinity)
-  const unten = (e: PointerEvent) => {
-    if (modus.current === 'fahrt' || modus.current === 'loest' || !noetig()) return
-    if (modus.current === 'frei') lauf.current?.ab()
-    zug.current = { x: e.clientX, y: e.clientY, k: kamera.current!.kamera(), id: e.pointerId, zieht: false, links: 0, laeuft: false, v: 0, t: performance.now(), ab: false }
-  }
-  const bewegt = (e: PointerEvent) => {
-    const [z, g] = [zug.current, grenzen()]
-    if (!z || !g || e.pointerId !== z.id) return
-    const dx = e.clientX - z.x
-    if (!z.zieht) {
-      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - z.y)) return
-      z.zieht = true
-      try { huelle.current?.setPointerCapture(z.id) } catch { /* der Finger ist schon weg */ }
-      if (modus.current !== 'frei') { modus.current = 'frei'; kamera.current!.beginne(); links.current = g.bis; void nachziehen(g) } else kamera.current!.ruht(false)
-      ablage.leeren()
-      z.x = e.clientX
-      onWeg?.(true)
-      return
-    }
-    const k = Math.max(g.von, links.current, Math.min(g.bis, z.k - dx / g.m.s))
-    const [t, vor] = [performance.now(), kamera.current!.kamera()]
-    z.v = z.v * 0.6 + ((k - vor) / Math.max(8, t - z.t)) * 0.4
-    z.t = t
-    kamera.current!.zeige(k)
-  }
-  /** Zeichnet nach links weiter, solange der Finger unterwegs ist. Weiter als gezeichnet geht die Kamera nicht: Nichts ist leer */
-  const nachziehen = async (g: { von: number; bis: number; m: { abstand: number } }) => {
-    while (modus.current === 'frei' && links.current > g.von) {
-      const naechst = Math.max(g.von, links.current - g.m.abstand * 0.3)
-      kamera.current?.fenster(naechst / g.m.abstand, g.bis / g.m.abstand)
-      await bilder(2)
-      links.current = naechst
-    }
-  }
-  const oben = () => {
-    const [z, g] = [zug.current, grenzen()]
-    zug.current = null
-    if (!z?.zieht || !g) return
-    gezogen.current = performance.now()
-    let [v, id] = [performance.now() - z.t > 90 ? 0 : Math.max(-2.4, Math.min(2.4, z.v)), 0]
-    let zuletzt = 0
-    lauf.current = { ab: () => cancelAnimationFrame(id) }
-    const aus = (jetzt: number) => {
-      const dt = zuletzt ? Math.min(40, jetzt - zuletzt) : 16
-      zuletzt = jetzt
-      v *= Math.exp(-dt / 320)
-      const k = Math.max(g.von, links.current, Math.min(g.bis, kamera.current!.kamera() + v * dt))
-      kamera.current!.zeige(k)
-      if (Math.abs(v) > 0.012) id = requestAnimationFrame(aus)
-      else if (g.bis - k < 45) gleiten(250)
-      else { lauf.current = { ab: () => {} }; kamera.current!.ruht(true) }
-    }
-    id = requestAnimationFrame(aus)
-  }
-  /** weich zurück zum Jeepney */
-  const gleiten = (ms: number) => {
-    const g = grenzen()
-    if (!g) return heim()
-    const k0 = kamera.current!.kamera()
-    let [id, t0] = [0, 0]
-    kamera.current!.ruht(false)
-    lauf.current = { ab: () => cancelAnimationFrame(id) }
-    const schritt = (jetzt: number) => {
-      t0 ||= jetzt
-      const p = Math.min(1, (jetzt - t0) / ms)
-      kamera.current!.zeige(k0 + (g.bis - k0) * (1 - (1 - p) ** 3))
-      if (p < 1) id = requestAnimationFrame(schritt)
-      else heim()
-    }
-    id = requestAnimationFrame(schritt)
+  /* ---------------- Durch die Halte und am Stau entlang ---------------- */
+  /** Vor dem ersten Halt geht es nur weiter, wenn dort noch Stau steht */
+  const linksVon = () => { const [k, m] = [anfang(), kamera.current?.bild()]; return m && k !== null && anzahl > 1 && halt === szene.position ? Math.min(0, k) : 0 }
+  linksRef.current = linksVon
+  const blick = szene.blick ?? szene.position
+  const { ebenGewischt, zieher } = useWischen({
+    griff: kamera,
+    huelle,
+    blick,
+    letzter: szene.halte.length - 1,
+    links: linksVon,
+    darf: () => !fest && !abreise && (modus.current === 'normal' || modus.current === 'frei'),
+    onStart: () => { modus.current = 'frei'; ablage.leeren() },
+    onHalt: (i) => { modus.current = 'normal'; onWeg?.(false); szene.onHalt?.(i) },
+    onRuhe: (frei) => { modus.current = frei ? 'frei' : 'normal'; onWeg?.(frei) },
+  })
+  // Mit Pfeil, Schild oder „Zum Jeepney“ woandershin: Das Bild steht dann nicht mehr am Stau
+  useEffect(() => { if (modus.current === 'frei') { modus.current = 'normal'; onWeg?.(false) } }, [blick, onWeg])
+  /** Vom Ende des Staus vor dem ersten Halt zurück zum Halt */
+  const zurueck = () => {
+    const m = kamera.current?.bild()
+    if (!m) return
+    kamera.current!.gleite(m.ziel, 0, blick, () => { modus.current = 'normal'; onWeg?.(false) })
   }
 
   /* ---------------- Auflösung ---------------- */
@@ -500,12 +453,16 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     onAngekommen?.()
   }
 
-  const alles = { bereit: () => !!kamera.current?.bild() && !!letztes.current, noetig, vorbereiten, fahrt, lektion, stopp, ueberspringen: () => lauf.current?.ab(), zumJeepney: () => { lauf.current?.ab(); if (modus.current === 'frei') gleiten(700) }, stand: (f: Fassung, t: number) => { const g = grenzen(); if (g) kamera.current?.zeige(g.von + (g.bis - g.von) * verlauf(FAHRTEN[f], (t - FAHRTEN[f].standbild) / FAHRTEN[f].dauer)[0]) } }
-  useImperativeHandle(griff, () => alles)
+  const alles = { bereit: () => !!kamera.current?.bild() && !!letztes.current, noetig, vorbereiten, fahrt, lektion, stopp, ueberspringen: () => lauf.current?.ab(), zumJeepney: () => { lauf.current?.ab(); if (modus.current === 'frei') zurueck() }, stand: (f: Fassung, t: number) => { const [k, m] = [anfang(), kamera.current?.bild()]; if (m && k !== null) kamera.current?.zeige(k + (m.ziel - k) * verlauf(FAHRTEN[f], (t - FAHRTEN[f].standbild) / FAHRTEN[f].dauer)[0]) } }
+  // Beim Linienwechsel stehen kurz zwei Szenen: Die alte darf den Griff der neuen nicht löschen
+  useEffect(() => {
+    if (!griff) return
+    griff.current = alles
+    return () => { if (griff.current === alles) griff.current = null }
+  })
   useEffect(() => () => { ablage.leeren() }, [ablage])
 
   const tippen = (e: React.MouseEvent) => {
-    if (performance.now() - gezogen.current < 250) return
     if (modus.current === 'fahrt' || modus.current === 'loest') { lauf.current?.ab(); return }
     const ziel = e.target as Element
     const blase = ziel.closest<HTMLElement>('[data-blase]')
@@ -521,7 +478,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     onTipp?.({ wer: wer.rolle, w: wer.w, spruch })
   }
   return (
-    <div ref={huelle} className={`st-szene ${anzahl > 1 ? 'st-wischbar' : ''}`} onClick={tippen} onPointerDown={unten} onPointerMove={bewegt} onPointerUp={oben} onPointerCancel={oben}>
+    <div ref={huelle} className="st-szene" onClickCapture={(e) => { if (ebenGewischt()) e.stopPropagation() }} onClick={tippen} {...zieher}>
       <SzeneNeu {...szene} onAngekommen={angekommen} zusatz={zusatz} />
     </div>
   )

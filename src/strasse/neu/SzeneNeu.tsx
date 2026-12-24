@@ -1,8 +1,8 @@
 // Straßen-Ansicht im neuen Stil. Jede Ebene besteht aus einzelnen Abschnitten (Zellen), die auf einem gemeinsamen Anker
-// liegen; beim Fahren wird nur der Anker verschoben. Gezeichnet sind immer nur die Zellen rund um den aktuellen Halt,
-// die der nächsten Station werden nach der Ankunft in Ruhe vorgeladen. Alles in den Zellen folgt festen Rastern über die
+// liegen; beim Fahren wird nur der Anker verschoben. Gezeichnet sind immer nur die Zellen rund um den gezeigten Halt,
+// die beider Nachbarn kommen in Ruhe und in kleinen Portionen dazu (portionen.ts). Alles in den Zellen folgt festen Rastern über die
 // ganze Strecke (raster.ts), deshalb passen die Stücke nahtlos aneinander, egal welche gerade geladen sind.
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
 import { Berge, type Fernblick, HORIZONT } from './ferne'
 import { Fernsicht, gipfel, type FernsichtGriff } from './fernsicht'
@@ -15,7 +15,7 @@ import { Gluehwuermchen, JeepLicht, LangeSchatten, WasserLicht } from './nachtli
 import { mische } from '../farben'
 import { gestirn, Himmel, STERN_X } from './himmel'
 import { himmelsrand } from '../../geraet'
-import { buehneMelden, type Landeplatz, nachIntro } from '../../intro/buehne'
+import { buehneMelden, type Landeplatz } from '../../intro/buehne'
 import { geschafft } from '../../intro/ladestand'
 import type { Zusatz, ZusatzBild } from './anschluss'
 import { strandNacht } from './motive'
@@ -24,6 +24,7 @@ import { phaseUm, Spaet, Tagesphase } from './spaet'
 import { Jeepney } from './jeepney'
 import { Laden } from './laden'
 import { glatt } from './raster'
+import { nachUndNach, useBereich } from './portionen'
 import { randDing } from './rand'
 import { stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
@@ -125,7 +126,7 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
 
 const LEUCHTET = new Map([[INNEN_W, 1], [SCHEIN, 1], [LAMPE, 1], [INNEN, 0.42], [INNEN_L, 0.34], [FERNFENSTER, 0.5]])
 /** Sucht in einem gezeichneten Abschnitt Fenster und Lampen und legt nachts warmes Licht darüber */
-function lichterAus(svg: SVGSVGElement, saat: number): string {
+function* lichterAus(svg: SVGSVGElement, saat: number): Generator<void, string> {
   const wurzel = svg.querySelector<SVGGElement>(':scope > g')
   const m0 = wurzel?.getCTM()?.inverse()
   if (!wurzel || !m0) return ''
@@ -133,7 +134,9 @@ function lichterAus(svg: SVGSVGElement, saat: number): string {
   // Was vor den Fenstern steht (data-davor), schneidet das Licht dahinter aus
   const davor = [...wurzel.querySelectorAll<SVGGraphicsElement>('[data-davor]')]
   const dahinter = new Map<SVGGraphicsElement, string>()
+  let schau = 0
   for (const el of wurzel.querySelectorAll<SVGGraphicsElement>('path[fill],circle[fill],ellipse[fill]')) {
+    if (++schau % 60 === 0) yield
     const f = el.getAttribute('fill')!
     const anteil = LEUCHTET.get(f)
     if (!anteil || el.hasAttribute('opacity') || el.closest('[data-dunkel]')) continue
@@ -172,6 +175,7 @@ function lichterAus(svg: SVGSVGElement, saat: number): string {
   }
   let k = 0
   for (const [g, licht] of dahinter) {
+    yield
     const q = g.getCTM()
     if (!q) continue
     const t = m0.multiply(q)
@@ -181,6 +185,9 @@ function lichterAus(svg: SVGSVGElement, saat: number): string {
   }
   return aus
 }
+
+/** Das erste Bild wird am Stück gezeichnet, alles Weitere in Portionen */
+const Aufbau = createContext(false)
 
 interface ZelleProps {
   welt: Welt
@@ -237,11 +244,19 @@ function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, strahler, reihe, kla
   const [b, h] = [breitePx / welt.s, yu - yo]
   const ref = useRef<SVGSVGElement>(null)
   const licht = useRef<SVGSVGElement>(null)
+  const gleich = useContext(Aufbau)
   useLayoutEffect(() => {
-    if (nacht && ref.current && licht.current && !licht.current.dataset.fertig) {
-      licht.current.innerHTML = lichterAus(ref.current, Math.round(von))
-      licht.current.dataset.fertig = '1'
-    }
+    const [bild, ziel] = [ref.current, licht.current]
+    if (!nacht || !bild || !ziel || ziel.dataset.fertig) return
+    ziel.dataset.fertig = '1'
+    const lauf = (function* (): Generator<void, void> {
+      const text = yield* lichterAus(bild, Math.round(von))
+      ziel.innerHTML = text
+    })()
+    // Beim Start sofort, sonst in Ruhe: Die Nachbarhalte sind noch nicht im Bild
+    if (gleich) while (!lauf.next().done);
+    else nachUndNach((function* () { while (bild.isConnected && !lauf.next().done) yield })())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nacht, von])
   const lage = { left: px, top: aufPixel(welt, (yo - welt.oben) * welt.s + RAND_OBEN_PX), width: breitePx, height: h * welt.s }
   return (
@@ -447,6 +462,8 @@ function fahrprofil(p: number): [number, number, number] {
   const q = p - (1 - b)
   return [Math.min(1, (a / 2 + (1 - a - b) + q / 2 + (b / (2 * Math.PI)) * Math.sin((Math.PI * q) / b)) / FLAECHE), 0.5 + 0.5 * Math.cos((Math.PI * q) / b), -Math.sin((Math.PI * q) / b) * (a / b)]
 }
+/** Wie straff die Kamera beim Blättern und Wischen einrastet (je ms) */
+const FEDER = 0.0085
 const RAD_VORN = 58
 const RAD_HINTEN = -54
 
@@ -469,17 +486,13 @@ export interface SzeneNeuProps {
   zeit?: number
   /** Es dauert zu lange: Die einfache Ansicht ist zu sehen */
   onEinfach?: (ja: boolean) => void
+  /** Das erste Bild steht */
+  onBereit?: () => void
   /** hängt etwas in die Szene ein (anschluss.ts) */
   zusatz?: Zusatz
 }
 
-const leerlauf = (f: () => void) => {
-  if (typeof requestIdleCallback === 'function') { const id = requestIdleCallback(f, { timeout: 1200 }); return () => cancelIdleCallback(id) }
-  const id = setTimeout(f, 250)
-  return () => clearTimeout(id)
-}
-
-export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit, onEinfach, zusatz }: SzeneNeuProps) {
+export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit, onEinfach, onBereit, zusatz }: SzeneNeuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [mass, setMass] = useState<{ b: number; h: number; dichte: number } | null>(null)
   useLayoutEffect(() => {
@@ -506,17 +519,20 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const vorlauf = zusatz?.vorlauf ?? 0
   const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, linie, stationen, versatz, spaet, vorlauf) : null), [mass, massstab, untenFrei, linie, stationen, versatz, spaet, vorlauf])
 
-  // Welche Abschnitte gezeichnet sind: sofort der aktuelle Halt, im Leerlauf dazu der nächste, beim Fahren beide
   const ort = still ?? blick
-  const [fenster, setFenster] = useState<[number, number]>([ort, ort])
   const [bereit, setBereit] = useState(false)
   const [faehrt, setFaehrt] = useState(false)
-  if (ort < fenster[0] || ort > fenster[1]) {
-    // direkt daneben: altes Fenster behalten; weiter weg: neu anfangen
-    const nah = ort >= fenster[0] - 1 && ort <= fenster[1] + 1
-    setFenster(nah ? [Math.min(ort, fenster[0]), Math.max(ort, fenster[1])] : [ort, ort])
+  const letzter = stationen.length - 1
+  const linksRuf = zusatz?.links
+  const [fenster, zeichner] = useBereich({ ort, links: () => (welt ? Math.min(0, linksRuf?.() ?? 0) / welt.abstand : 0), letzter, an: bereit && !faehrt && still === undefined })
+  // Der Jeepney fährt los: Beide Halte müssen da sein, sofort. Blättern und Wischen warten dagegen auf die Portionen.
+  const [haltVorher, setHaltVorher] = useState(position)
+  if (haltVorher !== position) {
+    setHaltVorher(position)
+    const [von, bis] = [Math.min(haltVorher, position), Math.max(haltVorher, position)]
+    if (von < fenster[0] || bis > fenster[1]) zeichner.setze(bis - von === 1 ? (fenster[0] > bis || fenster[1] < von ? [von, bis] : [Math.min(von, fenster[0]), Math.max(bis, fenster[1])]) : [position, position])
   }
-  const mitZusatz = !!zusatz
+  if (still !== undefined && (still < fenster[0] || still > fenster[1])) zeichner.setze([still, still])
   const da = !!welt
   useEffect(() => {
     if (!da) return
@@ -524,13 +540,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => { geschafft('fertig'); setBereit(true) }) })
     return () => cancelAnimationFrame(id)
   }, [da])
-  useEffect(() => {
-    if (!bereit || faehrt || still !== undefined) return
-    // Während des Intros nichts vorausladen, damit der Übergang in die Szene nicht stockt
-    let ab = () => {}
-    const abmelden = nachIntro(() => { ab = leerlauf(() => setFenster(([a]) => [mitZusatz ? Math.min(a, blick) : blick, Math.min(stationen.length - 1, blick + 1)])) })
-    return () => { abmelden(); ab() }
-  }, [bereit, faehrt, blick, still, stationen, mitZusatz])
+  useEffect(() => { if (bereit) onBereit?.() }, [bereit, onBereit])
 
   const ebenen = useRef(new Map<string, [HTMLElement, number]>())
   const anmelden = useCallback<Anmelden>((name, f) => (el) => { if (el) ebenen.current.set(name, [el, f]) }, [])
@@ -541,7 +551,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const abgas = useRef<Abgas | null>(null)
   if (!abgas.current) abgas.current = new Abgas(() => rauchRef.current)
   useEffect(() => () => abgas.current?.stopp(), [])
-  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false })
+  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false })
+  zeichner.kamera(() => zustand.current.kamera / (welt?.abstand ?? 1), faehrt)
   const rahmen = useRef<HTMLDivElement>(null)
   const fernsicht = useRef<FernsichtGriff>(null)
   const kameraJetzt = useCallback(() => zustand.current.kamera, [])
@@ -583,12 +594,62 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   }
 
   useLayoutEffect(() => {
-    if (!welt || zustand.current.faehrt || zustand.current.frei) return
-    const x = xHalt(welt, zustand.current.halt)
+    const q = zustand.current
+    if (!welt || q.faehrt || q.frei) return
+    // Weiter Sprung: Das alte Bild bleibt stehen, bis das neue gezeichnet ist
+    if (q.sprung) {
+      if (q.blick < fenster[0] || q.blick > fenster[1]) return
+      q.sprung = false
+      zeichner.wuensche([Math.max(0, q.blick - 1), Math.min(letzter, q.blick + 1)])
+      rahmen.current?.animate([{ opacity: 0 }, { opacity: 1 }], 260)
+    }
+    const x = xHalt(welt, q.halt)
     zustand.current.jeep = x + JEEP_DX
     if (still !== undefined) zeichne(still * welt.abstand, still * welt.abstand + JEEP_DX)
     else zeichne(xHalt(welt, zustand.current.blick), x + JEEP_DX)
   })
+
+  /** Gleitet weich nach `ziel` (Einheiten) und nimmt den Schwung `v` (Einheiten je ms) mit. Nie weiter, als gezeichnet ist. */
+  const gleiten = (ziel: number, v: number, fertig?: () => void) => {
+    const q = zustand.current
+    if (!welt) return
+    const { abstand } = welt
+    q.ab?.()
+    q.faehrt = true
+    setFaehrt(true)
+    zeichner.wuensche([Math.min(ziel, q.kamera) / abstand, Math.max(ziel, q.kamera) / abstand], true)
+    let [id, zuletzt, k] = [0, 0, q.kamera]
+    const ende = () => {
+      cancelAnimationFrame(id)
+      q.ab = null
+      q.faehrt = false
+      setFaehrt(false)
+    }
+    q.ab = ende
+    const schritt = (jetzt: number) => {
+      const dt = zuletzt ? Math.min(40, jetzt - zuletzt) : 16
+      zuletzt = jetzt
+      // Feder ohne Nachschwingen, genau gerechnet: gleich weich bei 60 und 120 Bildern
+      const [d, e] = [k - ziel, Math.exp(-FEDER * dt)]
+      const c = v + FEDER * d
+      const neu = ziel + (d + c * dt) * e
+      v = (v - FEDER * c * dt) * e
+      const [a, b] = zeichner.steht.current
+      // Über das Ende der Straße hinaus darf sie nachgeben, in noch nicht Gezeichnetes nicht
+      const erlaubt = Math.max(a <= Math.min(ziel / abstand, 0) + 0.001 ? -Infinity : a * abstand, Math.min(b >= letzter - 0.001 ? Infinity : b * abstand, neu))
+      if (erlaubt !== neu) v = 0
+      k = erlaubt
+      if (Math.abs(k - ziel) < 0.35 && Math.abs(v) < 0.02) {
+        zeichne(ziel, q.jeep)
+        ende()
+        fertig?.()
+        return
+      }
+      zeichne(k, q.jeep)
+      id = requestAnimationFrame(schritt)
+    }
+    id = requestAnimationFrame(schritt)
+  }
 
   const griffRef = zusatz?.griff
   useEffect(() => {
@@ -597,49 +658,51 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     griffRef.current = {
       kamera: () => q.kamera,
       zeige: (k) => zeichne(k, q.jeep),
-      beginne() { q.frei = true; q.faehrt = true; setFaehrt(true) },
+      beginne() { q.ab?.(); zeichner.stoppen(true); q.frei = true; q.faehrt = true; setFaehrt(true) },
       ruht(ja) { q.faehrt = !ja; setFaehrt(!ja) },
-      ende() { q.frei = false; q.faehrt = false; zeichne(xHalt(welt, q.blick), q.jeep); setFaehrt(false) },
-      fenster: (von, bis) => setFenster(([a, b]) => (a === von && b === bis ? [a, b] : [von, bis])),
+      ende() { q.frei = false; q.faehrt = false; zeichne(xHalt(welt, q.blick), q.jeep); setFaehrt(false); zeichner.stoppen(false) },
+      fenster: (von, bis) => zeichner.setze(([a, b]) => (a === von && b === bis ? [a, b] : [von, bis])),
       bild: () => ({ s: welt.s, abstand: welt.abstand, breite: welt.breite, ziel: xHalt(welt, q.blick) }),
+      wischbar: () => !q.frei && !q.sprung && (!q.faehrt || !!q.ab),
+      fassen(richtung) {
+        q.ab?.()
+        q.frei = false
+        q.faehrt = true
+        setFaehrt(true)
+        const k = q.kamera / welt.abstand
+        zeichner.wuensche(richtung > 0 ? [k - 0.2, Math.min(letzter, k + 1.6)] : [Math.max(Math.min(0, linksRuf?.() ?? 0) / welt.abstand, k - 1.6), k + 0.2], true)
+      },
+      gezeichnet: () => { const [a, b] = zeichner.steht.current; return [a * welt.abstand, b * welt.abstand] },
+      gleite(ziel, v, halt, fertig) {
+        if (halt !== undefined) q.blick = halt
+        gleiten(ziel, v, () => {
+          // Neben dem Halt stehen bleiben (am Stau vor dem ersten Halt): Die Kamera gehört ihm dann nicht
+          if (Math.abs(ziel - xHalt(welt, q.blick)) > 1) q.frei = true
+          fertig?.()
+        })
+      },
     }
   })
 
-  // Blättern: Die Kamera schwenkt zum Nachbarhalt, der Jeepney bleibt stehen. Weiter weg wird weich umgeblendet.
+  // Blättern: Die Kamera gleitet zum Nachbarhalt, der Jeepney bleibt stehen. Weiter weg wird weich umgeblendet.
   useEffect(() => {
     const q = zustand.current
     if (!welt || blick === q.blick || position !== q.halt) return
-    const nah = Math.abs(blick - q.blick) === 1
+    const nah = Math.abs(blick - q.kamera / welt.abstand) < 2.3
     q.blick = blick
-    const [k0, k1] = [q.kamera, xHalt(welt, blick)]
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !nah) {
-      zeichne(k1, q.jeep)
-      rahmen.current?.animate([{ opacity: 0 }, { opacity: 1 }], 260)
+      q.ab?.()
+      q.frei = false
+      q.sprung = true
+      zeichner.wuensche([blick, blick], true)
       setNeu((n) => n + 1)
       return
     }
-    q.faehrt = true
-    setFaehrt(true)
-    let [id, t0] = [0, 0]
-    const dauer = Math.min(1000, 420 + Math.abs(k1 - k0) * 0.6)
-    const fertig = () => {
-      q.faehrt = false
-      setFaehrt(false)
-    }
-    const schritt = (jetzt: number) => {
-      t0 ||= jetzt
-      const p = Math.min(1, (jetzt - t0) / dauer)
-      zeichne(k0 + (k1 - k0) * sanft(p), q.jeep)
-      if (p < 1) id = requestAnimationFrame(schritt)
-      else fertig()
-    }
-    id = requestAnimationFrame(schritt)
-    return () => {
-      cancelAnimationFrame(id)
-      fertig()
-    }
+    q.frei = false
+    gleiten(xHalt(welt, blick), 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blick, welt])
+  useEffect(() => () => zustand.current.ab?.(), [welt])
 
   useEffect(() => {
     if (!welt) return
@@ -650,6 +713,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       q.unterbrochen = false
       return
     }
+    q.ab?.()
+    q.sprung = false
     const vonHalt = q.halt
     q.halt = position
     q.blick = position
@@ -789,7 +854,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   // Nur die Tafel mit dem Ortsnamen bleibt nachts etwas heller, damit sie lesbar ist
   const hell = `brightness(${(1 - (1 - licht.bild[0]) * 0.5).toFixed(2)})`
   return (
-    <Spaet.Provider value={spaet}><Tagesphase.Provider value={phaseUm(zeit ?? uhr, spaet)}>
+    <Aufbau.Provider value={!bereit}><Spaet.Provider value={spaet}><Tagesphase.Provider value={phaseUm(zeit ?? uhr, spaet)}>
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
         <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${amAbend ? 'abend-an ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}${still !== undefined ? '' : ' neu-boote'}${faehrt ? ' neu-haelt' : ''}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
@@ -826,6 +891,6 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       )}
       <Laden weg={bereit} onEinfach={onEinfach} ziel={landeplatz} />
     </div>
-    </Tagesphase.Provider></Spaet.Provider>
+    </Tagesphase.Provider></Spaet.Provider></Aufbau.Provider>
   )
 }

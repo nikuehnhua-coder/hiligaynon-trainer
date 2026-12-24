@@ -11,7 +11,7 @@ Fotos (nur Vorlage, nie in App oder Repo): `referenzen/fotos/cabatuan-kirche.jpg
 
 ## 0. Vorab
 - [x] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md, AUFTRAG.md gelesen
-- [ ] Offenes aus Teil 1: Werftschienen San Dionisio, Kühe Dumarao, zwei Masten hinter Sipalay, Vulkanrauch nachts dunkel
+- [x] Offenes aus Teil 1: Werftschienen San Dionisio, Kühe Dumarao, zwei Masten hinter Sipalay, Vulkanrauch nachts dunkel
 - [x] MAENGEL.md auf offene Punkte und Regeln gekürzt, Protokoll in `MAENGEL-ARCHIV.md`
 - [x] Fotos abgelegt und in `referenzen/QUELLEN.md` eingetragen
 
@@ -25,7 +25,7 @@ Fotos (nur Vorlage, nie in App oder Repo): `referenzen/fotos/cabatuan-kirche.jpg
 - [x] Ufer: Boote bringen Fang, jemand trägt Kiste Richtung Markt
 - [x] Schilder nur Englisch/belegt; alles zur Maske entfernt (auch „Goldsmith“)
 - [x] FRAGEN.md: was frei gestaltet ist
-- [ ] Alle Wahrzeichen durchgegangen: gibt es nicht / kennt kaum jemand → je ein belegter Gegenvorschlag in FRAGEN.md (nicht ersetzen)
+- [x] Alle Wahrzeichen durchgegangen: gibt es nicht / kennt kaum jemand → je ein belegter Gegenvorschlag in FRAGEN.md (nicht ersetzen)
 
 ## 2. Pavia
 - [x] Hügel und Terrassen komplett weg
@@ -46,24 +46,24 @@ dunkle Öffnung, oben abgeschrägte Ecken und Glocke im Bogen, flache helle Kupp
 - [x] Ziegel lebendig, flimmert nicht; Vorplatz und Umgebung nach Foto
 
 ## 4. Boote
-- [ ] Weich: Heben, Neigen, Ziehen an der Leine; kleine deutlich und schneller, große langsam; jedes eigener Rhythmus
-- [ ] Wasserlinie wandert, Ringe/Schaum, bewegte Spiegelung, Rumpf taucht ein
-- [ ] Leinen, Fahnen, Netze, Menschen gehen mit; vertäute bleiben am Poller, fahrende haben Bugwelle und Kielwasser
-- [ ] Nichts taucht unter, schwebt, stößt an; als Bildfolge geprüft; Fahrt flüssig
+- [x] Weich: Heben, Neigen, Ziehen an der Leine; kleine deutlich und schneller, große langsam; jedes eigener Rhythmus
+- [x] Wasserlinie wandert, Ringe/Schaum, bewegte Spiegelung, Rumpf taucht ein
+- [x] Leinen, Fahnen, Netze, Menschen gehen mit; vertäute bleiben am Poller, fahrende haben Bugwelle und Kielwasser
+- [x] Nichts taucht unter, schwebt, stößt an; als Bildfolge geprüft; Fahrt flüssig
 
 ## 5. Zweite Bergkette und Kanlaon
-- [ ] Je Station festgelegt, was man sieht (echte Lage und Höhen)
-- [ ] Hintere Kette: höher, breiter, ruhig, Grate, Schluchten, Licht/Schatten, Wolken an Hängen
-- [ ] Vordere Kette ohne „spitze Hüte“ (Linie 2, Kegel in Pavia)
-- [ ] Ebenen verschieden schnell, Übergänge fließend
-- [ ] Kanlaon überall, wo man ihn wirklich sieht; echte Form (Massiv, Flanken, Krater, Dampf); Größe nach Entfernung
-- [ ] Freier Platz für den Gipfel (Tafel, Masten, Häuser, Wolken), Handy und Desktop, besonders Bacolod
-- [ ] Hebt sich ab; morgens/abends leuchtet eine Flanke, nachts Silhouette
+- [x] Je Station festgelegt, was man sieht (echte Lage und Höhen)
+- [x] Hintere Kette: höher, breiter, ruhig, Grate, Schluchten, Licht/Schatten, Wolken an Hängen
+- [x] Vordere Kette ohne „spitze Hüte“ (Linie 2, Kegel in Pavia)
+- [x] Ebenen verschieden schnell, Übergänge fließend
+- [x] Kanlaon überall, wo man ihn wirklich sieht; echte Form (Massiv, Flanken, Krater, Dampf); Größe nach Entfernung
+- [x] Freier Platz für den Gipfel (Tafel, Masten, Häuser, Wolken), Handy und Desktop, besonders Bacolod
+- [x] Hebt sich ab; morgens/abends leuchtet eine Flanke, nachts Silhouette
 
 ## 6. Abschluss
-- [ ] Durchgang über alle fünf Linien auf Bögen, Funde behoben
-- [ ] Prüfer ohne Vorwissen: Oton, Pavia, Cabatuan, Bacolod; Berechtigtes behoben
-- [ ] Alle Tests und Prüfskripte laufen (stumm), Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
-- [ ] STIL.md (Bergketten, Kanlaon, Boote, flache Reisfelder), MAENGEL.md, STAND.md aktualisiert
+- [x] Durchgang über alle fünf Linien auf Bögen, Funde behoben
+- [x] Prüfer ohne Vorwissen: Oton, Pavia, Cabatuan, Bacolod; Berechtigtes behoben
+- [x] Alle Tests und Prüfskripte laufen (stumm), Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
+- [x] STIL.md (Bergketten, Kanlaon, Boote, flache Reisfelder), MAENGEL.md, STAND.md aktualisiert
 - [ ] Veröffentlicht
 - [ ] Bericht kurz, ohne Fachsprache, ehrlich

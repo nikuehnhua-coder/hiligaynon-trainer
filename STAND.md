@@ -3,11 +3,11 @@
 Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `STIL.md`. Alles Fertige ist online, nichts ist angefangen.
 
 ## Nächster konkreter Schritt
-0. **Teil 2 von 3 der Szenen-Runde**: Den Auftrag schickt Nikolas. Zuerst als Checkliste in `AUFTRAG.md` speichern (ersetzt Teil 1), dann `STIL.md`
-   und `MAENGEL.md` lesen. Teil 1 ist fertig und online.
+0. **Teil 3 von 3 der Szenen-Runde**: Den Auftrag schickt Nikolas. Zuerst als Checkliste in `AUFTRAG.md` speichern (ersetzt Teil 2), dann `STIL.md`
+   und `MAENGEL.md` lesen. Teil 2 ist fertig und online.
 1. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Fahrt, Blättern, Wellen, Nachtlicht, Tempo; dazu neue Lektionen,
    Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen (Liste unten).
-2. **Seine Antworten zu `FRAGEN.md`** einarbeiten (vier offene Fragen).
+2. **Seine Antworten zu `FRAGEN.md`** einarbeiten, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will (17 Vorschläge mit Beleg).
 3. **iOS-Simulator** (er will ihn später einrichten, Bereich „iOS Simulator“): Xcode 27.3 ist da, es fehlt nur die iOS-Laufzeit.
    Dann im iPhone-Safari prüfen, stumm und nur mit der lokalen Adresse.
 4. **Prüflink an seine Freundin** (Profil → Prüflink, `?review`), zuerst „Similar words – We are unsure“ (125 Fälle, dieselben in
@@ -23,7 +23,7 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `
 
 ## Straßen-Szene (neuer Stil live seit 2026-12-23, Qualitätsrunde fertig am 2026-12-24)
 - Alle 76 Stationen der fünf Linien (davon 21 Schulen) und alle Strecken durchgesehen, je Linie von einem frischen Bildprüfer kontrolliert.
-  Protokoll je Station in `MAENGEL.md`, Regeln daraus in `STIL.md` 14–19. Linie 6 (Soccsksargen) hat keine Wörter und deshalb keine Bilder.
+  Protokoll je Station in `MAENGEL-ARCHIV.md`, Regeln daraus in `STIL.md` 14–19. Linie 6 (Soccsksargen) hat keine Wörter und deshalb keine Bilder.
 - Neu in der Runde: Startknopf am MacBook ohne Scrollen, durchgehende Wellen, natürliche Uferübergänge, fünf neue Wahrzeichen auf Linie 5,
   Wasserfall Sigma, Flüsse in Bago und Dao, Himmel und Landschaft je Linie, eigenes Nachtlicht mit Nachtszenen.
 - **Tempo** (am Mac, iPhone-Größe mit vierfach gebremstem Prozessor): Fahrt unverändert flüssig, 17 ms je Bild, je Fahrt ein Hänger von
@@ -31,19 +31,25 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `
 - Vorher/Nachher-Bilder: `abnahme/bilder/vergleich/` (nur auf diesem Rechner).
 
 ## Runde „Wege, Mängel Linie 1 und 2, Wolken“ (Teil 1 von 3, 2026-12-24)
-- Neu: Wege aus einem Stück, eigene Vorplätze, eine Szene je Wiese, Brandung, Wolken, angestrahlte Wahrzeichen. Checkliste in `AUFTRAG.md`,
-  Protokoll in `MAENGEL.md`, Regeln in `STIL.md` 20–25. Gilt für alle fünf Linien.
+- Neu: Wege aus einem Stück, eigene Vorplätze, eine Szene je Wiese, Brandung, Wolken, angestrahlte Wahrzeichen. Protokoll in `MAENGEL-ARCHIV.md`,
+  Regeln in `STIL.md` 20–25. Gilt für alle fünf Linien.
 - Tempo im direkten Wechsel mit der vorherigen Fassung gemessen (Linie 1, Tag und Nacht): gleich flüssig, 17 ms je Bild, ein bis zwei kurze
   Hänger je Fahrt. Laden 1,8 statt 1,4–1,7 s. Die Wolken brauchten zuerst 4.000 Teile, zusammengefasst sind es rund 1.000: neue Formen immer in Schichten bündeln.
 - Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
-- Vom Prüfer gemeldet und bewusst gelassen oder noch offen: Liste am Anfang von `MAENGEL.md`.
-- **Teil 2 und 3** hat er angekündigt, der Inhalt kommt von ihm.
+
+## Runde „Wahrzeichen, Boote, Berge“ (Teil 2 von 3, 2026-12-24)
+- Neu: Markt von Oton, Red Church mit flachem Reisfeld und Carroza-Rennen in Pavia, Kirche von Cabatuan (alle nach seinen Fotos), Boote auf der Dünung,
+  große Bergkette und Kanlaon je Ort nach echter Lage. Checkliste in `AUFTRAG.md`, Regeln in `STIL.md` 16, 26 und 27.
+- Alle Halte tags (Desktop) und nachts (Handy) sowie alle Strecken auf Bögen durchgesehen; Oton, Pavia, Cabatuan und Bacolod von einem Prüfer ohne Vorwissen.
+- Prüfungen: 34 Logik-Tests, alle App-Abläufe, 1.176 Ansichten ohne Lücken, 180 ohne Nähte, Verkehr, Startknopf und freie Gipfel in Ordnung.
+- **Tempo** im direkten Vergleich mit der vorherigen Fassung (iPhone-Größe, Prozessor vierfach gebremst): gleich flüssig, 17 ms je Bild, zwei kurze Hänger
+  von 80–120 ms je Fahrt. Laden rund 2 s, 7.000–11.000 Teile. Kurz nach der Ankunft wird der nächste Halt vorbereitet; das hält einmal rund 0,3 s an
+  (gebremst), in der alten Fassung genauso. Oton ist der schwerste Halt.
+- Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
 
 **Womit ich noch nicht zufrieden bin**
-- Zwei Masten stehen hinter Sipalay dicht an einer Hütte; Kühe in Dumarao kleben am steilen Hang; Vulkanrauch ist nachts ein dunkler Fleck.
-- Sigma: Becken ist flacher und hat einen Steinrand, bleibt aber recht rund. San Dionisio: Picknick-Insel ist ein glattes Oval im Reisfeld.
-- San Dionisio–Estancia: Schienen der kleinen Werft zu steil. Roxas City: Strandstände sehr nah am Wasser.
-- Nachts: Säulenhalle in Bacolod leuchtet flächig; Leuchtturm und Flutlicht leuchten ohne sichtbaren Strahl.
+- Offenes aus dieser Runde steht in `MAENGEL.md`.
+- Sigma: Becken ist flacher und hat einen Steinrand, bleibt aber recht rund. Leuchtturm und Flutlicht leuchten ohne sichtbaren Strahl.
 - Mann mit Ziege steht an mehreren Landstationen rechts vom Jeepney; Palmen teils genau hinter Strommasten.
 - Panay: Beim Losfahren zieht der Mangobaum kurz über den Zebrastreifen.
 - Ladenfassaden stammen aus einem Baukasten, ähnliche Häuser kommen vor. Der Jeepney verdeckt im Stand den Eingang vieler Wahrzeichen.
@@ -72,7 +78,7 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `
 ## Wahrzeichen der neuen Orte
 - Nach echtem Vorbild: Pototan (Lichterfest), Dingle (Bulabog-Putian), Barotac Nuevo (Pferd Tamasak, Fußballplatz), Dumangas
   (Fährhafen), Banate (Steinkirche, Aussehen frei), Ajuy (Fischteiche), Carles (Leuchtturm Gigantes Norte), Tapaz (Balay Turun-an).
-- **Frei gestaltet, echtes Motiv gesucht:** Anilao, Barotac Viejo, Concepcion, Sara, San Dionisio, Estancia.
+- **Frei gestaltet oder ohne belegtes Vorbild:** Liste mit Gegenvorschlägen in `FRAGEN.md`, Punkt 9.
 - Lage am Wasser unsicher (Feld `unsicher` in `orte.json`): Anilao, Barotac Viejo, Ajuy, San Dionisio, Banate.
 
 ## Offen

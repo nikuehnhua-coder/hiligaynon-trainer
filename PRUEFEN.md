@@ -2,10 +2,11 @@
 
 Browser in Skripten nur über `tests/stumm.mjs` starten. `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein laufen lassen.
 
-## Prüfseite für die Muttersprachlerin
+## Lernstand
 Realistischer Lernstand für Tests: `tests/daten/lesen.mjs` (`lernstand`, `lernstandDatei`), 26 Tage, 216 Wörter. Der Ablauf `verwechslung` nutzt ihn (Paar, „5 Minuten“, Rückblick).
 Vor Änderungen an gespeicherten Daten den Update-Weg prüfen: Live-Fassung als `git worktree` bauen, Lernstand laden, dann die neue Fassung auf derselben Adresse öffnen und alle Einträge vergleichen.
 
+## Prüfseite für die Muttersprachlerin
 `node tests/ablauf/alle.mjs pruefen` geht den ganzen Weg am Handy und Desktop: antworten, neu laden, zwei Tabs, verschicken, einarbeiten in eine Kopie der Daten,
 `check-data`, zurückholen. `tests/pruefung.test.ts` prüft mehrere Dateien, falsche Reihenfolge und geänderte Meinungen. Eigene Datenkopie: Umgebungsvariable `DATEN`.
 

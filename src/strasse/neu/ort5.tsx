@@ -2,7 +2,8 @@
 import { lampenboot, lkwFaehre } from './hafenmotive'
 import { fangtag, kajaks, netzkaefige, zwillingsinseln } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { AnilaoKirche, BanateKirche, BarotacViejo, CarlesLeuchtturm, ConcepcionTurm, DumangasHafen, EstanciaHalle, PototanLichter, Regenbaum, SaraRathaus } from './wz5'
+import { DumangasHafen, EstanciaHalle } from './hafenbauten2'
+import { AnilaoKirche, BanateKirche, BarotacViejo, CarlesLeuchtturm, ConcepcionTurm, PototanLichter, Regenbaum, SaraRathaus } from './wz5'
 import { AjuyTeiche, BarotacPferd, DingleHoehle } from './wz5b'
 import { ARTDECO, BATO, haus, land } from './zeile'
 

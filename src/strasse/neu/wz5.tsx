@@ -1,11 +1,11 @@
 // Wahrzeichen der Linie 5 (Nord-Iloilo). Formen nach echten Merkmalen, im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
-import { Balken, Baluster, BAMBUS, blatt as blattform, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
-import { Band, Boden, Fassade, Glas, Haube, Lkw, Portal, Rosette, spitz, Spitzfenster, Stufenfuss, Turm, Wand } from './bauteile-wz'
+import { Balken, Baluster, BAMBUS, blatt as blattform, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { Band, Boden, Fassade, Glas, Haube, Portal, Rosette, spitz, Spitzfenster, Stufenfuss, Turm, Wand } from './bauteile-wz'
 import { Haengematte, Huhn } from './dorfleben'
 import { Baum, Busch, graeser, GRAS, LAUB, Mensch, Palme, STAMM } from './natur'
 import { NurNacht, NurTag } from './spaet'
-import { Dachfisch, Leuchtturmfels } from './wz5b'
+import { Leuchtturmfels } from './wz5b'
 import { Bogen, GOLD, Kreuz, Q, ROT, W, ZIEGEL } from './wahrzeichen'
 import { Fahne } from './provinz'
 
@@ -41,27 +41,6 @@ export function PototanLichter() {
         {[[-12, -2], [-6, -2], [6, -2], [12, -2], [-9, -14], [0, -15], [8, -15], [14, -23], [11, -39], [20, -39]].map(([x, y], i) => punkt(x, y, i, 1.2))}
       </g>
       <Mensch x={-6} y={5} hemd={P.petrol.licht} hose={P.blau.schatten} haar="kappe" saat={7} /><Mensch x={4} y={5} g={0.7} hemd={P.rot.licht} hose={P.petrol.schatten} haar="zopf" pose="winkt" saat={8} /><Mensch x={-100} y={5} hemd={N.weiss} hose={P.holz.schatten} haar="lang" saat={9} />
-    </g>
-  )
-}
-
-/* ---------------- Dumangas: Fährhafen mit Bogendach und Kontrollturm ---------------- */
-export function DumangasHafen() {
-  const s = stufen(ton(P.creme.licht, 0, 0.6))
-  const D = stufen(mische(P.gruen.schatten, P.petrol.grund, 0.5))
-  return (
-    <g>
-      <Boden l={-118} r={124} />
-      {/* Kontrollturm */}
-      <Fl d="M70 0l4 -108h24l4 108z" f={s.grund} /><Fl d="M70 0l4 -108h7l-3 108z" f={s.schatten} /><Fl d={reihe(4, (i) => re(82, -96 + i * 24, 8, 12)).join('')} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d="M62 -132h48l-6 24H68z" f={mische(N.glasS, P.petrol.grund, 0.35)} /><Fl d="M62 -132h12l0 24h-6z" f={N.glas} o={0.500} /><Li d="M74 -132l1 24M86 -132v24M98 -132l-1 24" f={D.schatten} b={1.600} /><Fl d={re(64, -110, 44, 5) + re(58, -138, 56, 7)} f={D.grund} /><Fl d={re(58, -138, 56, 1.800)} f={D.kante} /><Li d="M86 -138v-26M78 -154h16M100 -138v-12" f={EISEN.grund} b={1.500} /><circle cx="86" cy="-166" r="2.200" fill={P.rot.licht} /><Fl d="M96 -152q5 -5 9 0l-4 5z" f={BLECH.kante} /><NurNacht><Fl d="M75.500 -131h9.500v20h-8.500zM87 -131h10l-0.800 20h-9.200z" f={INNEN_W} /><circle cx="86" cy="-166" r="2.600" fill={LAMPE} /><Fl d={re(82, -72, 8, 12) + re(82, -24, 8, 12)} f={INNEN_W} /></NurNacht>
-      {/* Halle mit drei Bögen */}
-      <g data-dunkel=""><Fl d={re(-106, -50, 166, 50)} f={INNEN_W} /><Fl d={re(-106, -50, 166, 12)} f={INNEN} o={0.500} /></g>{[-78.500, -23, 32].map((x) => <Fl key={x} d={`M${x - 0.3} -46h0.600v4h-0.600zM${x - 3} -39.500a3 3 0 0 1 6 0z`} f={LAMPE} />)}
-      {reihe(3, (i) => { const x = -106 + i * 55.300; return <g key={i}><Fl d={re(x + 8, -36, 40, 14)} f={mische(P.petrol.schatten, N.dunkel, 0.300)} /><Fl d={reihe(3, (k) => re(x + 11, -34 + k * 4, 34 - k * 6, 1.600)).join('')} f={[P.ocker.licht, P.gruen.licht, P.rot.licht][i]} /><Fl d={`M${x - 4} -48q31.600 -56 63.300 0h-8q-23 -38 -47.300 0z`} f={D.grund} /><Fl d={`M${x - 4} -48q31.600 -56 63.300 0l-2.600 -0.400q-29 -49 -58 0z`} f={D.kante} /><Fl d={`M${x + 4} -48q23.600 -38 47.300 0z`} f={s.licht} /><Fl d={`M${x + 11} -48q16.600 -25 33.300 0z`} f={mische(N.glasS, P.petrol.grund, 0.300)} /><Li d={`M${x + 27.600} -48v-12M${x + 19} -48v-8M${x + 36} -48v-8`} f={s.licht} b={1.300} /></g> })}
-      <Fl d={reihe(4, (i) => re(-109 + i * 55.300, -50, 6, 50)).join('')} f={s.grund} /><Fl d={reihe(4, (i) => re(-109 + i * 55.300, -50, 2, 50)).join('')} f={s.schatten} /><Fl d={re(-114, -52, 178, 6)} f={s.licht} /><Fl d={re(-114, -47, 178, 1.600)} f={s.tief} /><Band x={-23} y={-51} t="PORT OF DUMANGAS" g={8} s={D} />
-      {[-84, -30, 26].map((x, i) => <g key={x}>{reihe(3, (k) => <Mensch key={k} x={x - 8 + k * 10} y={0} g={0.92} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht, N.weiss][(i * 2 + k) % 5]} hose={P.blau.schatten} haar={(['hut', 'lang', 'kurz', 'zopf', 'kappe'] as const)[(i + k) % 5]} last={k === 1 ? 'tasche' : undefined} saat={i * 3 + k} />)}</g>)}
-      {/* Schranke, Wartespur mit Lastern */}
-      <g transform="translate(-100 5)"><Lkw f={P.blau.grund} ladung="kisten" saat={6} /></g><g transform="translate(118 5) scale(0.96)"><Lkw f={P.rot.grund} ladung="plane" saat={2} /></g>
-      <Fl d={re(62, -16, 7, 20)} f={P.ocker.grund} /><Li d="M64 -13L20 -32" f={N.weiss} b={2.600} /><Li d="M55 -17l-6 -2.600M43 -22l-6 -2.600M31 -27.300l-6 -2.600" f={P.rot.grund} b={2.600} /><Fl d={reihe(4, (i) => `M${-46 + i * 16} 6l4 -10h2l4 10z`).join('')} f={P.terra.licht} /><Fl d={reihe(4, (i) => re(-43.600 + i * 16, -0.500, 5.200, 2)).join('')} f={N.weiss} />
     </g>
   )
 }
@@ -198,27 +177,6 @@ export function Regenbaum() {
       <Li d="M96 0v-34M60 0v-32" f={HOLZ.schatten} b={2.400} /><NurTag><g transform="translate(78 -4)"><Haengematte b={36} h={24} /></g></NurTag>
       <NurNacht><path d="M-104 -86Q-78 -62 -50 -82Q-22 -58 6 -76Q34 -56 62 -82Q88 -62 110 -88" fill="none" stroke={EISEN.schatten} strokeWidth="0.8" />{[[-104, -86, -78, -62, -50, -82], [-50, -82, -22, -58, 6, -76], [6, -76, 34, -56, 62, -82], [62, -82, 88, -62, 110, -88]].flatMap(([a, b, c, d, e, f], k) => reihe(5, (i) => { const t = (i + 0.5) / 5; return <circle key={`${k}${i}`} cx={z(a * (1 - t) ** 2 + 2 * c * t * (1 - t) + e * t * t)} cy={z(b * (1 - t) ** 2 + 2 * d * t * (1 - t) + f * t * t + 1.500)} r="1.900" fill={LAMPE} /> }))}<Fl d="M1 -19h6v8h-6z" f={LAMPE} /></NurNacht>
       <NurTag><Mensch x={-88} y={3} g={0.740} hemd={P.blau.licht} hose={P.rot.schatten} pose="winkt" saat={7} /></NurTag><Mensch x={118} y={4} hemd={P.rot.licht} hose={P.blau.schatten} haar="zopf" last="korb" saat={8} /><g transform="translate(-106 5)"><Huhn /></g><g transform="translate(54 6)"><Huhn f={N.weiss} spiegel /></g><Fl d={reihe(16, (i) => re(-110 + zufall(i * 3) * 220, 1 + zufall(i) * 5, 2.400, 1.200)).join('')} f={mische(P.rot.licht, P.creme.licht, 0.400)} />
-    </g>
-  )
-}
-
-/* ---------------- Estancia: Fischhalle mit Riesenfisch und Eishaus ---------------- */
-export function EstanciaHalle() {
-  const s = stufen(mische(P.ocker.licht, P.creme.licht, 0.300))
-  const f = stufen(mische(P.petrol.licht, P.blau.licht, 0.400))
-  return (
-    <g>
-      <Boden l={-120} r={122} />
-      {/* lange Halle mit gestuftem Lüftungsdach */}
-      <g data-dunkel=""><Fl d={re(-106, -56, 214, 56)} f={INNEN_W} /><Fl d={re(-106, -56, 214, 14)} f={INNEN} o={0.600} /></g>{reihe(5, (i) => <g key={i}><Li d={`M${-84.200 + i * 42.600} -56v12`} f={EISEN.licht} b={0.800} /><Fl d={`M${-89.200 + i * 42.600} -41l5 -5l5 5z`} f={P.gruen.grund} /><circle cx={-84.200 + i * 42.600} cy="-39.500" r="2" fill={LAMPE} /></g>)}
-      <Fl d={reihe(6, (i) => re(-109 + i * 42.600, -58, 7, 58)).join('')} f={s.grund} /><Fl d={reihe(6, (i) => re(-109 + i * 42.600, -58, 2.200, 58)).join('')} f={s.schatten} /><Fl d={reihe(6, (i) => re(-109 + i * 42.600, -8, 7, 8)).join('')} f={BLAU.grund} />
-      <Fl d="M-122 -56L-84 -86H84L122 -56z" f={ROT.grund} /><Fl d="M-122 -56L-84 -86h12L-98 -56z" f={ROT.schatten} /><Fl d="M84 -86L122 -56H100L74 -86z" f={ROT.licht} /><Fl d={reihe(19, (i) => { const x = -96 + i * 10.700; return `M${z(x)} -56L${z(x * 0.860)} -86h1L${z(x + 1.200)} -56z` }).join('')} f={ROT.tief} o={0.450} /><Fl d={re(-124, -58, 248, 4)} f={ROT.kante} />
-      <Fl d={re(-62, -98, 124, 13)} f={INNEN_W} /><Fl d={reihe(15, (i) => re(-60 + i * 8.300, -97, 5.600, 11)).join('')} f={s.schatten} /><Fl d="M-78 -97L-52 -116H52L78 -97z" f={ROT.grund} /><Fl d="M52 -116L78 -97H62L44 -116z" f={ROT.licht} /><Fl d={re(-80, -99, 160, 3.400)} f={ROT.kante} />
-      <g transform="translate(0 -115)"><Dachfisch /></g>
-      <Band x={0} y={-81} t="FISH MARKET" g={10} s={BLAU} />
-      {/* Fischkisten, Händler, Handkarren */}
-      {[-84, -42, 1, 44, 86].map((x, i) => <g key={x} transform={`translate(${x} 0)`}><Mensch halb x={(i % 2) * 6 - 3} y={-7} g={0.92} hemd={[P.rot.licht, N.weiss, P.ocker.licht, P.petrol.licht, P.gruen.licht][i]} hose={P.blau.schatten} haar={(['kappe', 'zopf', 'hut', 'lang', 'kurz'] as const)[i]} pose={i === 2 ? 'winkt' : 'steht'} saat={i + 3} /><Fl d="M-16 -13h32v13h-32z" f={[P.blau.licht, P.ocker.grund, P.petrol.licht, P.rot.licht, P.blau.licht][i]} /><Fl d="M-17 -16h34v3.600h-34z" f={N.weiss} /><Fl d={reihe(4, (k) => `M${-13 + k * 7} -17.500q3.400 -3 6 0l1.600 -1.400v2.800l-1.600 -1.200q-2.600 2.400 -6 -0.200z`).join('')} f={[f.grund, P.rot.licht, P.terra.licht, f.schatten, P.ocker.licht][i]} /></g>)}
-      <g transform="translate(-122 5)"><Fl d={re(-14, -14, 28, 3)} f={HOLZ.licht} /><Li d="M14 -13l11 -9" f={HOLZ.schatten} b={1.800} /><circle cx="-4" cy="-6" r="6" fill={EISEN.schatten} /><circle cx="-4" cy="-6" r="3" fill={BLECH.licht} />{[-8, 5].map((x, i) => <g key={x}><Fl d={re(x - 6, -23, 12, 9)} f={[P.ocker.licht, P.blau.licht][i]} /><Fl d={re(x - 6, -23, 12, 2)} f={N.weiss} /></g>)}</g><Mensch x={-98} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="kappe" pose="geht" saat={9} spiegel /><Mensch x={118} y={5} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" last="korb" saat={11} spiegel />
     </g>
   )
 }

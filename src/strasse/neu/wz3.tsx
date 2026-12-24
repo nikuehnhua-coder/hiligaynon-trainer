@@ -2,11 +2,10 @@
 import { mische, N, P, ton } from '../farben'
 import { Baluster, Balken, BAMBUS, BETON, blatt as blattform, BLECH, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
 import type { Stufen } from '../bauten/teile'
-import { Arkade, Band, Boden, Glas, Haube, Lkw, Portal, Saeule, Stufenfuss, Turm, Wand } from './bauteile-wz'
-import { Bangka } from './boote'
-import { Bambus, Baumrunde, Bambuszaun, Carabao, Huhn, REIS, Reiher } from './dorfleben'
+import { Arkade, Band, Boden, Glas, Haube, Lkw, Portal, Saeule, Stufenfuss, Wand } from './bauteile-wz'
+import { Bambus, Baumrunde, Carabao, Huhn, REIS, Reiher } from './dorfleben'
 import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
-import { Fahne, Kubo, Nipadach } from './provinz'
+import { Kubo, Nipadach } from './provinz'
 import { NurTag } from './spaet'
 import { Mangrove } from './ufer'
 import { Brueckengelaender, Flusslauf, Rute, Watt } from './flusslauf'
@@ -16,7 +15,6 @@ import { GOLD, Q, ROT, W, ZIEGEL } from './wahrzeichen'
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
 const blatt = (x: number, y: number, w: number, l: number, b: number) => blattform(x, y, w + 90, l, b)
 const PETROL = stufen(P.petrol.grund)
-const BLAU = stufen(P.blau.grund)
 const GRUEN = stufen(P.gruen.grund)
 const ROHR = stufen(mische(P.gruen.licht, P.ocker.licht, 0.45))
 const RAUCH = ton(N.weiss, -0.01, 0.6)
@@ -140,30 +138,6 @@ export function Zuckermuehle() {
       <Fahnen l={[[-88, -60, 6, 22], [30, -60, 6, 18], [104, -66, 4, 24]]} auf={s.grund} o={0.35} />
       <g transform="translate(-116 5)"><Lkw f={P.ocker.grund} ladung="rohr" saat={3} /></g>
       <Mensch x={-62} y={5} hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" saat={2} /><Mensch x={94} y={5} hemd={P.petrol.licht} hose={P.blau.schatten} haar="kappe" last="korb" saat={5} />
-    </g>
-  )
-}
-
-/* ---------------- Cadiz: Fischerhafen mit blauer Halle und Eisturm ---------------- */
-export function CadizHafen() {
-  const s = stufen(mische(P.blau.licht, P.petrol.licht, 0.35))
-  return (
-    <g>
-      <Boden l={-112} r={116} />
-      {/* Eisturm */}
-      <Wand x={52} y={-128} b={46} h={128} s={W} k={5} /><Fl d={re(52, -128, 46, 16)} f={BLAU.grund} /><Fl d={re(52, -128, 9, 16)} f={BLAU.schatten} /><Band x={75} y={-124} t="ICE" g={11} s={BLAU} /><g transform="translate(75 -92)"><Li d="M0 -13v26M-11 -6.5l22 13M-11 6.5l22 -13M-3.6 -11l3.6 4l3.6 -4M-3.6 11l3.6 -4l3.6 4M-11 -2l5 -1l-1.6 -5M11 -2l-5 -1l1.6 -5M-11 2l5 1l-1.6 5M11 2l-5 1l1.6 5" f={BLAU.licht} b={2} rund /></g>
-      <Glas x={59} y={-66} b={13} h={13} s={EISEN} /><Glas x={78} y={-66} b={13} h={13} s={EISEN} warm /><Fl d={re(48, -132, 54, 5)} f={BLAU.kante} /><Li d="M93 -128v-16M60 -128v-10h10v10" f={EISEN.grund} b={1.6} /><circle cx="93" cy="-146" r="2.6" fill={P.rot.licht} />
-      <Fl d="M52 -44L24 -14v8L52 -34z" f={BLECH.licht} /><Fl d="M52 -44L24 -14v3L52 -41z" f={N.weiss} />
-      {/* Auktionshalle: Tonnendach auf Stahlstützen */}
-      <Fl d={re(-104, -62, 152, 62)} f={INNEN_W} /><Fl d={re(-104, -62, 152, 18)} f={INNEN} o={0.7} /><Fl d={reihe(4, (i) => re(-94 + i * 37, -40, 26, 16)).join('')} f={mische(N.glasS, N.dunkel, 0.35)} />{reihe(5, (i) => <g key={i}><circle cx={-86 + i * 29} cy="-47" r="3" fill={LAMPE} /><Li d={`M${-86 + i * 29} -62v13`} f={EISEN.licht} b={0.7} /></g>)}
-      <Fl d={reihe(5, (i) => re(-105 + i * 37.5, -62, 5, 62)).join('')} f={s.licht} /><Fl d={reihe(5, (i) => re(-105 + i * 37.5, -62, 1.6, 62)).join('')} f={s.schatten} /><Li d={reihe(4, (i) => `M${-100 + i * 37.5} -46l9 -13M${-68 + i * 37.5} -46l-9 -13`).join('')} f={s.grund} b={2.4} />
-      <Fl d="M-114 -62Q-28 -128 58 -62z" f={s.grund} /><Fl d="M-114 -62Q-60 -104 -28 -95Q-70 -86 -92 -62z" f={s.schatten} /><Fl d="M58 -62Q12 -98 -14 -95Q26 -84 40 -62z" f={s.licht} /><Li d={reihe(9, (i) => `M${-100 + i * 18} -62Q${-64 + i * 9} ${-90 - 10 * Math.sin((i / 8) * Math.PI)} ${-28} -95`).join('')} f={s.tief} b={0.7} o={0.6} /><Fl d={re(-116, -65, 176, 5)} f={s.kante} />
-      <Band x={-28} y={-80} t="FISH PORT" g={11} s={BLAU} /><Fl d={re(-33, -108, 2, 14) + re(-24, -108, 2, 14)} f={EISEN.grund} /><Fl d="M-52 -112q18 -16 36 0l11 -9v19l-11 -8q-18 15 -36 -2z" f={P.ocker.licht} /><Fl d="M-52 -112q18 6 36 1l11 -1v10l-11 -8q-18 15 -36 -2z" f={P.ocker.grund} /><circle cx="-43" cy="-113" r="1.7" fill={EISEN.schatten} /><Li d="M-34 -119q4 7 0 13" f={P.ocker.schatten} b={1.2} />
-      {/* Marktstände */}
-      {[-88, -50, -12].map((x, i) => <g key={x} transform={`translate(${x} 0)`}><Fl d="M-15 -28h30l4 8h-38z" f={[P.rot.grund, P.ocker.grund, P.gruen.grund][i]} /><Fl d="M-9 -28h6l-1 8h-7zM3 -28h6l2 8h-7z" f={N.weiss} /><Li d="M-15 -20v20M15 -20v20" f={HOLZ.schatten} b={1.4} /><Fl d="M-14 -11h28v11h-28z" f={P.creme.schatten} /><Fl d="M-15 -13h30v3h-30z" f={N.weiss} /><Fl d={reihe(4, (k) => `M${-12 + k * 6.4} -14q3 -2.6 5 0l1.4 -1.2v2.4l-1.4 -1q-2 2 -5 -0.2z`).join('')} f={[P.petrol.licht, P.rot.licht, P.blau.licht][i]} /><Mensch halb x={0} y={-5.400} g={0.72} hemd={[P.ocker.licht, P.petrol.licht, P.rot.licht][i]} hose={P.blau.schatten} haar={(['hut', 'zopf', 'kappe'] as const)[i]} saat={i + 2} /></g>)}
-      {/* Kisten, Eis */}
-      {[[104, 3], [118, 3], [111, -7]].map(([x, y], i) => <g key={x} transform={`translate(${x} ${y})`}><Fl d="M-7 -10h14v10h-14z" f={[P.blau.licht, P.ocker.grund, P.rot.grund][i]} /><Fl d="M-7 -10h14v2h-14z" f={N.weiss} /><Fl d="M-7 -5h14v1h-14z" f={INNEN} o={0.3} /></g>)}
-      <Mensch x={-112} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="kappe" last="korb" pose="geht" saat={7} /><Mensch x={84} y={5} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" saat={9} spiegel />
     </g>
   )
 }
@@ -305,47 +279,3 @@ export function SipalayAbend() {
   )
 }
 
-/* ---------------- San Carlos: Fährterminal mit Uhrturm ---------------- */
-export function FaehreTerminal() {
-  const s = stufen(ton(P.creme.licht, 0, 0.7))
-  return (
-    <g>
-      <Boden l={-118} r={122} />
-      <Turm x={-34} s={s} q={W} haube="zelt" d={BLAU} hh={24} stock={[{ b: 40, h: 70, innen: 'leer' }, { b: 36, h: 40, innen: 'uhr' }, { b: 32, h: 26, innen: 'glas', f: [14, 14] }]} /><Li d="M-34 -160v-16" f={EISEN.grund} b={1.3} /><Fahne x={-33.4} y={-176} />
-      {/* Halle mit geschwungenem Dach */}
-      <Wand x={-14} y={-62} b={126} h={62} s={s} /><Wand x={-110} y={-48} b={58} h={48} s={s} />
-      <Fl d={re(-6, -52, 110, 36)} f={EISEN.schatten} />{reihe(6, (i) => <Glas key={i} x={-4 + i * 18} y={-50} b={16} h={32} s={BLAU} nx={2} ny={3} warm={i === 1 || i === 4} />)}<Fl d={re(-14, -16, 126, 3)} f={BLAU.grund} />
-      <Fl d="M-26 -62Q40 -106 126 -74v8Q42 -94 -26 -55z" f={BLAU.grund} /><Fl d="M-26 -62Q40 -106 126 -74v2.6Q40 -103 -26 -59.4z" f={BLAU.kante} /><Fl d="M-14 -61Q42 -92 112 -72v10H-14z" f={s.schatten} /><Band x={48} y={-77} t="FERRY TO CEBU" g={9} s={BLAU} />
-      <Fl d={re(-114, -54, 66, 6)} f={BLAU.grund} /><Fl d={re(-114, -54, 66, 1.6)} f={BLAU.kante} />{[-102, -80].map((x, i) => <g key={x}><Fl d={re(x - 1, -38, 18, 20)} f={EISEN.schatten} /><Fl d={re(x, -37, 16, 18)} f={i ? INNEN_W : N.glasS} /><Fl d={re(x - 3, -19, 22, 3)} f={HOLZ.licht} /></g>)}<Band x={-82} y={-46.4} t="TICKETS" g={6} s={stufen(P.ocker.grund)} f={N.dunkel} /><Mensch halb x={-72} y={-11.400} g={0.72} hemd={P.blau.licht} hose={P.blau.schatten} haar="lang" saat={3} />
-      <Fl d={re(-46, -30, 24, 30)} f={BLAU.schatten} /><Fl d={re(-44, -28, 9.6, 28) + re(-33.6, -28, 9.6, 28)} f={N.glasS} /><Fl d="M-52 -34h36v4h-36z" f={BLAU.kante} />
-      {/* Wartende mit Koffern, Rampe, Poller */}
-      {[[-100, 0], [-90, 3], [-62, 1], [-12, 2], [20, 4], [62, 3], [84, 0]].map(([x, i]) => <Mensch key={x} x={x} y={5} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht, N.weiss][i]} hose={[P.blau.schatten, P.holz.schatten][i % 2]} haar={(['hut', 'lang', 'kurz', 'zopf', 'kappe'] as const)[i]} last={i % 2 ? 'tasche' : undefined} pose={i === 3 ? 'geht' : 'steht'} saat={x + 110} />)}
-      {[[-112, P.rot.grund], [-52, P.petrol.grund], [30, P.ocker.grund], [72, P.blau.grund]].map(([x, f]) => <g key={x as number} transform={`translate(${x} 5)`}><Fl d="M-4 -11h8v11h-8z" f={f as string} /><Li d="M-2 -11v-4h4v4M-4 -7.6h8M-4 -4h8" f={EISEN.schatten} b={0.8} /></g>)}
-      <g transform="translate(116 5)"><Li d="M0 0v-40" f={EISEN.grund} b={2} /><Fl d={re(-15, -46, 30, 17)} f={BLAU.schatten} /><Fl d="M-9 -34h18l-3 3.6h-12zM-5 -38h9v3.4h-9zM-1 -41h3v3h-3z" f={N.weiss} /></g>
-      <Topf x={-116} y={3} g={1} art="schwert" saat={4} /><Fahnen l={[[-10, -46, 4, 16], [104, -58, 5, 20], [-108, -40, 4, 16]]} auf={s.grund} o={0.32} />
-    </g>
-  )
-}
-
-/* ---------------- Escalante: Werft für Auslegerboote ---------------- */
-export function BootsWerft() {
-  const D = stufen(mische(P.gruen.schatten, P.petrol.grund, 0.3))
-  return (
-    <g>
-      <Boden l={-124} r={130} />
-      <g transform="translate(120 0)"><Palme h={118} neig={12} saat={3} /></g><g transform="translate(-118 0)"><Palme h={102} neig={-10} saat={6} /></g>
-      {/* offene Halle mit Holzbindern */}
-      <g data-dunkel=""><Fl d={re(-98, -92, 200, 92)} f={INNEN_W} /></g><Fl d={re(-98, -92, 200, 26)} f={INNEN} o={0.6} /><Fl d={reihe(10, (i) => re(-94 + i * 20, -62, 16, 36)).join('')} f={mische(HOLZ.grund, N.dunkel, 0.3)} /><Fl d={reihe(4, (i) => re(-84 + i * 49, -58, 26, 18)).join('')} f={mische(N.glas, LAUB.licht, 0.3)} /><Li d={reihe(4, (i) => `M${-71 + i * 49} -58v18M${-84 + i * 49} -49h26`).join('')} f={HOLZ.schatten} b={1.4} />{reihe(4, (i) => <g key={i}><Li d={`M${-46 + i * 32} -90v14`} f={EISEN.licht} b={0.8} /><circle cx={-46 + i * 32} cy="-74" r="3" fill={LAMPE} /></g>)}
-      <Li d={reihe(5, (i) => `M${-96 + i * 49} 0v-92`).join('')} f={HOLZ.grund} b={5.4} /><Li d={reihe(4, (i) => `M${-94 + i * 49} -72l15 -18M${-49 + i * 49} -72l-15 -18`).join('') + 'M-98 -90h200'} f={HOLZ.licht} b={3} />
-      <Fl d="M-116 -88L-56 -138H62L122 -88z" f={D.grund} /><Fl d="M-116 -88L-56 -138h15L-90 -88z" f={D.schatten} /><Fl d="M62 -138L122 -88H98L48 -138z" f={D.licht} /><Fl d={reihe(19, (i) => { const x = -92 + i * 10.4; return `M${z(x)} -88L${z(x * 0.62)} -138h1L${z(x + 1.2)} -88z` }).join('')} f={D.tief} o={0.5} /><Fl d="M-30 -138l-6 20h22l3 -20zM30 -112l9 24h20l-11 -24z" f={stufen(P.terra.grund).licht} o={0.55} /><Fl d="M-118 -90h242v4h-242z" f={D.kante} /><Fl d="M-57 -140h120v3h-120z" f={D.kante} />
-      <Band x={3} y={-106} t="BOAT BUILDERS" g={10} s={ROT} />
-      {/* fertiges Boot, daneben ein Rumpf im Rohbau */}
-      <g transform="translate(-42 -14) scale(1.1)"><Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={0} name="NORTH STAR" trocken /></g><Fl d="M-84 0l5 -14h5l5 14zM-12 0l5 -14h5l5 14z" f={HOLZ.schatten} />
-      <g transform="translate(68 -12)"><Fl d="M-42 -14q42 12 84 -2q-6 15 -18 16h-46q-14 0 -20 -14z" f={HOLZ.licht} /><Li d={reihe(9, (i) => `M${-32 + i * 8} -10q-3 -10 -1 -15`).join('')} f={HOLZ.kante} b={1.7} /><Li d="M-38 -8q38 9 74 -1M-32 -4q32 6 62 0" f={HOLZ.schatten} b={0.9} /><Fl d="M-28 12l5 -13h4l5 13zM18 12l5 -13h4l5 13z" f={HOLZ.schatten} /></g>
-      <Mensch x={24} y={2} hemd={P.petrol.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={3} /><Li d="M31 -25l5 -6" f={EISEN.licht} b={2.4} /><Mensch x={-96} y={4} hemd={P.ocker.licht} hose={P.holz.schatten} haar="hut" saat={5} /><Fl d="M-89 -14l8 -3l1 3l-8 3z" f={P.rot.licht} /><Mensch x={112} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} saat={6} spiegel />
-      {/* Bretterstapel, Farbeimer */}
-      <Fl d={reihe(4, (i) => re(88 + (i % 2) * 2, -3 - i * 3.6 + 4, 40, 3)).join('')} f={HOLZ.kante} /><Fl d={reihe(4, (i) => re(88 + (i % 2) * 2, -0.8 - i * 3.6 + 4, 40, 0.8)).join('')} f={HOLZ.schatten} />{[-110, -101].map((x, i) => <g key={x}><Fl d={re(x, -5, 7, 9)} f={BLECH.licht} /><Fl d={re(x, -5, 7, 2.4)} f={[P.rot.grund, P.petrol.licht][i]} /></g>)}
-      <g transform="translate(-52 6)"><Bambuszaun x0={-20} x1={2} saat={4} /></g>
-    </g>
-  )
-}

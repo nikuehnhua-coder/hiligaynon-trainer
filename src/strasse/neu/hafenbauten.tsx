@@ -40,7 +40,7 @@ export const Lichtmast = ({ x, y = 0, h, g = 1, s = BLECH }: { x: number; y?: nu
   </g>
 )
 /** Rolltor: Kasten oben, Lamellen, Führungsschienen; `auf` = offener Anteil von unten */
-const Rolltor = ({ x, b, h, s, auf = 0, wand }: { x: number; b: number; h: number; s: Stufen; auf?: number; wand: Stufen }) => {
+export const Rolltor = ({ x, b, h, s, auf = 0, wand }: { x: number; b: number; h: number; s: Stufen; auf?: number; wand: Stufen }) => {
   const zu = h * (1 - auf)
   return (
     <g>
@@ -58,7 +58,7 @@ export const Saecke = ({ x, y = 0, n, r, f = P.creme.grund, saat = 1 }: { x: num
   const l = reihe(r, (k) => reihe(n - (k > 1 ? 1 : 0), (i) => [x + i * 8.6 + (k % 2) * 2.4 + zufall(saat + i + k * 5) * 1.2, y - 2 - k * 4.4] as const)).flat()
   return <><Fl d={re(x - 1, y - 2, n * 8.6 + 3, 1) + reihe(n + 1, (i) => re(x + i * 8, y - 1, 2, 1)).join('')} f={HOLZ.schatten} /><Fl d={l.map(([a, c]) => `M${z(a + 0.6)} ${z(c)}q-1.600 -2.200 0 -4.300h7.400q1.600 2.100 0 4.300z`).join('')} f={s.grund} /><Fl d={l.map(([a, c]) => `M${z(a + 0.6)} ${z(c)}q-1 -1.200 -0.500 -1.600h8.400q0.400 0.600 -0.500 1.600z`).join('')} f={s.schatten} /><Fl d={l.map(([a, c]) => `M${z(a + 1)} ${z(c - 4.3)}h7v0.800h-7z`).join('')} f={s.kante} /></>
 }
-const Stapler = ({ x, y = 0, last }: { x: number; y?: number; last?: ReactNode }) => (
+export const Stapler = ({ x, y = 0, last }: { x: number; y?: number; last?: ReactNode }) => (
   <g transform={`translate(${x} ${y})`}>
     <Fl d="M-12 1q14 -2.600 30 0q-14 2.200 -30 0z" f="#3c3826" o={0.28} />
     <Fl d="M-10 -3.500v-7q0 -2 2 -2h6l3 -3h5v12z" f={O.grund} /><Fl d="M-10 -3.500v-7q0 -2 2 -2h1.600v9z" f={O.schatten} /><Fl d="M-8 -12.500h6l3 -3h5v1h-4.600l-3 3h-6.400z" f={O.kante} /><Li d="M-6 -12v-11h9.400l2.600 12" f={EISEN.grund} b={1.300} />

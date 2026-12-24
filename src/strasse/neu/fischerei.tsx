@@ -3,10 +3,10 @@
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
 import { BAMBUS, BLECH, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, Text, z, zufall } from '../bauten/teile'
-import { Schwimmend } from './boote'
+import { MEER, Schwimmend } from './boote'
 import { Reifen } from './faehren'
 import { Anker, Bordwand, Bullaugen, Fenster, GLAS, Inseln, Lichtspiegel, Marken, Matrose, Reling, Rost, Wasserpass, WEISS as W } from './schiffsteile'
-import { NurNacht } from './spaet'
+import { NurNacht, NurTag } from './spaet'
 
 const O = stufen(P.ocker.grund)
 const R = stufen(P.rot.grund)
@@ -40,7 +40,7 @@ export function Fischdampfer({ name }: { name: string }) {
         <Li d="M-51.500 -70v10" f={EISEN.grund} b={0.8} /><Fl d="M-53 -61q-9 8 -8 17q5 7 10 7t9 -7q0 -10 -9 -17z" f={BLECH.licht} /><Fl d="M-53 -61q-9 8 -8 17q3 4 5 5.500q-3 -13 3 -22.500z" f={BLECH.schatten} /><Fl d={reihe(9, (i) => `M${z(-58 + (i % 3) * 5)} ${z(-52 + Math.floor(i / 3) * 5)}q2 -1.800 4 0q-2 1.800 -4 0z`).join('')} f={N.weiss} /><Li d="M-59 -48l14 8M-60 -43l9 5.500M-56 -55l13 9M-46 -55l-13 9M-44 -48l-14 9" f={NETZ.schatten} b={0.6} />
         {/* Arbeitsdeck: Kisten, sortierende Leute */}
         <Fischkisten l={[[-62, -23, P.petrol.licht], [-49, -23, P.terra.licht], [-30, -23.500, P.blau.licht], [-30, -30, P.ocker.licht], [-17, -23.500, P.terra.licht]]} />
-        <Matrose x={-66} y={-20} i={3} g={0.78} pose="winkt" /><Matrose x={-38} y={-20} i={0} g={0.78} /><Matrose x={-10} y={-20} i={2} g={0.78} spiegel />
+        <Matrose x={-66} y={-20} i={3} g={0.78} pose="winkt" /><Matrose x={-38} y={-20} i={0} g={0.78} /><Matrose x={-22} y={-20} i={2} g={0.78} spiegel />
         {/* Deckshaus mit Tür und Bullaugen, darüber schmaleres Steuerhaus mit schrägen Scheiben */}
         <Fl d="M8 -26V-51H62V-36z" f={W.grund} /><Fl d={re(8, -51, 9, 26)} f={W.schatten} /><Fl d="M56 -51h6v15h-6z" f={W.kante} /><Fl d={re(20, -47, 8, 19)} f={B.grund} /><Fl d={re(20, -47, 2, 19)} f={B.schatten} /><Fl d={re(22.500, -44.500, 4, 5)} f={GLAS} /><Bullaugen l={[[36, -43], [45, -43], [54, -43]]} r={2.500} saat={2} />
         <Fl d={re(4, -53.500, 62, 2.800)} f={R.grund} /><Fl d={re(4, -53.500, 62, 0.9)} f={R.kante} /><Fl d={re(8, -50.700, 54, 1.300)} f={W.tief} />
@@ -81,7 +81,7 @@ export function Basnig({ name }: { name: string }) {
         <>
           {/* vordere Ausleger: gebogene Arme, doppelter Schwimmer */}
           <Li d="M-84 -26Q-98 -20 -94 13M-28 -24Q-42 -18 -38 13M32 -24Q18 -18 22 13M84 -28Q72 -20 76 13" f={BAMBUS.tief} b={3.600} rund /><Li d="M-84 -26.600Q-97.400 -20 -93.400 13M-28 -24.600Q-41.400 -18 -37.400 13M32 -24.600Q18.600 -18 22.600 13M84 -28.600Q72.600 -20 76.600 13" f={BAMBUS.licht} b={1.500} rund />
-          <Li d="M-128 14.600H112q14 -0.500 22 -6" f={BAMBUS.tief} b={4.600} rund /><Li d="M-128 13.600H112q14 -0.500 22 -6" f={BAMBUS.grund} b={3.600} rund /><Li d="M-128 12.700H112" f={BAMBUS.kante} b={1} rund /><Li d={reihe(14, (i) => `M${-118 + i * 17} 12v3.600`).join('')} f={BAMBUS.tief} b={0.8} /><Li d="M-97 11l6 5M-91 11l-6 5M-41 11l6 5M-35 11l-6 5M19 11l6 5M25 11l-6 5M73 11l6 5M79 11l-6 5" f={P.rot.licht} b={1.200} />
+          <Li d="M-124 18.500H108" f={MEER.tief} b={3} o={0.55} rund /><Li d="M-128 14.600H112q14 -0.500 22 -6" f={BAMBUS.tief} b={4.600} rund /><Li d="M-128 13.600H112q14 -0.500 22 -6" f={BAMBUS.grund} b={3.600} rund /><Li d="M-128 12.700H112" f={BAMBUS.kante} b={1} rund /><Li d={reihe(14, (i) => `M${-118 + i * 17} 12v3.600`).join('')} f={BAMBUS.tief} b={0.8} /><Li d="M-97 11l6 5M-91 11l-6 5M-41 11l6 5M-35 11l-6 5M19 11l6 5M25 11l-6 5M73 11l6 5M79 11l-6 5" f={P.rot.licht} b={1.200} /><Li d="M-88 -30l7 6M-81 -30l-7 6M-32 -28l7 6M-25 -28l-7 6M28 -28l7 6M35 -28l-7 6M80 -32l7 6M87 -32l-7 6" f={P.rot.licht} b={1.300} /><Fl d={reihe(15, (i) => { const q = zufall(i * 2.7); const x = -128 + i * 16 + q * 5; const w = 7 + q * 7; return `M${z(x)} 16.800q${z(w * 0.4)} ${z(-1.4 - q)} ${z(w)} 0.200q${z(-w * 0.5)} 1.500 ${z(-w)} -0.200z` }).join('')} f={N.weiss} />
         </>
       }>
         {/* hinterer Ausleger */}
@@ -94,8 +94,8 @@ export function Basnig({ name }: { name: string }) {
         {/* Senknetz, zum Trocknen zwischen den Masten gerafft */}
         <Fl d="M-50 -56Q-18 -40 14 -58V-52Q-18 -28 -50 -48z" f={NETZ.grund} o={0.9} /><Fl d="M-50 -50Q-18 -32 14 -54V-52Q-18 -28 -50 -48z" f={NETZ.schatten} /><Li d={reihe(9, (i) => `M${-48 + i * 7} ${z(-55 + Math.sin((i / 8) * Math.PI) * 7)}l4 ${z(6 + Math.sin((i / 8) * Math.PI) * 4)}`).join('')} f={NETZ.tief} b={0.5} />
         {/* Lampen mit Blechschirm */}
-        <Li d={lampen.map(([x, y]) => `M${x} ${z(y - 6)}v5`).join('')} f={EISEN.grund} b={0.8} /><Fl d={lampen.map(([x, y]) => `M${z(x - 5.4)} ${z(y + 3)}q1 -4.400 3.600 -4.800h3.600q2.600 0.400 3.600 4.800z`).join('')} f={BLECH.licht} /><Fl d={lampen.map(([x, y]) => `M${z(x - 5.4)} ${z(y + 3)}q1 -4.400 3.600 -4.800h1.200q-1.200 1.500 -1.400 4.800z`).join('')} f={BLECH.schatten} />{lampen.map(([x, y]) => <circle key={x} cx={x} cy={z(y + 3.6)} r="2.300" fill={LAMPE} />)}
-        <NurNacht>{lampen.map(([x, y]) => <circle key={x} cx={x} cy={z(y + 4)} r="6" fill={LAMPE} opacity="0.3" />)}</NurNacht>
+        <Li d={lampen.map(([x, y]) => `M${x} ${z(y - 6)}v5`).join('')} f={EISEN.grund} b={0.8} /><Fl d={lampen.map(([x, y]) => `M${z(x - 5.4)} ${z(y + 3)}q1 -4.400 3.600 -4.800h3.600q2.600 0.400 3.600 4.800z`).join('')} f={BLECH.licht} /><Fl d={lampen.map(([x, y]) => `M${z(x - 5.4)} ${z(y + 3)}q1 -4.400 3.600 -4.800h1.200q-1.200 1.500 -1.400 4.800z`).join('')} f={BLECH.schatten} /><NurTag><Fl d={lampen.map(([x, y]) => `M${z(x - 2)} ${z(y + 3)}h4q0.300 2.600 -2 2.800q-2.300 -0.200 -2 -2.800z`).join('')} f={N.glas} /></NurTag>
+        <NurNacht>{lampen.map(([x, y]) => <circle key={x} cx={x} cy={z(y + 3.6)} r="2.300" fill={LAMPE} />)}</NurNacht><NurNacht>{lampen.map(([x, y]) => <circle key={x} cx={x} cy={z(y + 4)} r="6" fill={LAMPE} opacity="0.3" />)}</NurNacht>
         {/* Deckshaus hinten, davor Netz, Eiskiste, Leute */}
         <Fl d={re(-106, -51, 42, 26)} f={W.grund} /><Fl d={re(-106, -51, 8, 26)} f={W.schatten} /><Fl d={re(-68, -51, 4, 26)} f={W.kante} /><Fl d={re(-106, -34, 42, 4)} f={P.terra.licht} /><Fenster l={[[-94, -46, 8, 7], [-82, -46, 8, 7]]} hell={0.9} saat={3} /><Fl d="M-112 -54.500q26 -5 52 0v3q-26 -4 -52 0z" f={R.grund} /><Fl d="M-112 -54.500q26 -5 52 0v1q-26 -4.600 -52 0z" f={R.kante} /><Li d="M-100 -56v-7M-104 -63h8" f={EISEN.grund} b={1} />
         <Netz x={34} y={-21} b={34} h={13} /><Fl d={re(-30, -32, 15, 10)} f={mische(P.blau.licht, N.weiss, 0.4)} /><Fl d={re(-31, -33.400, 17, 2.400)} f={N.weiss} /><Fl d={re(-30, -32, 3, 10)} f={P.blau.licht} />
@@ -124,7 +124,7 @@ export function Zuckerkahn() {
   return (
     <Schwimmend art="mittel" takt={11} von={-100} bis={98} f={P.terra.schatten} tiefe={11}>
       {/* Luken: Plane, offene Ladung, Deckel */}
-      <Fl d="M-96 -26v-7q3 -13 14 -14q16 -5 32 -1q14 1 17 15v7z" f={G.grund} /><Fl d="M-96 -26v-7q3 -13 14 -14l4 -0.900q-9 7 -9 21.900z" f={G.schatten} /><Fl d="M-60 -48.900q8 0.200 12 1.300q13 2 15 14.600q-6 -11 -27 -15.900z" f={G.licht} /><Li d="M-78 -48Q-85 -38 -84 -26M-62 -49Q-60 -38 -62 -26M-47 -47.500Q-40 -38 -41 -26M-95 -36q30 -6 61 0" f={BAMBUS.licht} b={0.9} />
+      <Fl d={reihe(6, (i) => sack(-98 + i * 11.200, -26)).join('')} f={S.grund} /><Fl d={reihe(6, (i) => re(-94.500 + i * 11.200, -30, 4.500, 1.900)).join('')} f={P.rot.licht} /><Fl d="M-99 -31l3 -9l7 -1.500l2 -6l8 -1l2 -4.500h23l2.500 4.500l8 1l2 6l7 1.500l3.500 9l-6 1.500l-6 -2l-7 2.500l-7 -2l-8 2l-7 -2.500l-8 2.500l-7 -2l-7 2z" f={G.grund} /><Fl d="M-99 -31l3 -9l7 -1.500l2 -6l8 -1l-2 8l-5 9.500l-2 1l-5 -3z" f={G.schatten} /><Fl d="M-77 -53h23l2.500 4.500l8 1l-8 1.500l-23 -2z" f={G.licht} /><Li d="M-79 -48.500l-4 18M-66 -53l-1 24M-51.500 -48.500l4 18M-96 -40q31 -4 62 0" f={BAMBUS.licht} b={0.9} />
       <Fl d={saecke.map(([x, y]) => sack(x, y)).join('')} f={S.grund} /><Fl d={saecke.map(([x, y]) => `M${z(x + 0.8)} ${z(y)}q-1.100 -1.600 -0.700 -2.200h11.400q0.400 0.600 -0.700 2.200z`).join('')} f={S.schatten} /><Fl d={saecke.filter((_, i) => i % 3 !== 2).map(([x, y]) => re(x + 3.600, y - 4.200, 4.500, 1.900)).join('')} f={P.rot.licht} />
       <Fl d={re(67, -30, 26, 4)} f={P.blau.schatten} /><Fl d={re(67, -34, 26, 4)} f={P.blau.grund} /><Fl d={re(67, -38, 26, 4)} f={P.blau.licht} /><Fl d={reihe(3, (r) => re(67, -38 + r * 4, 26, 0.800)).join('')} f={stufen(P.blau.grund).kante} />
       <Fl d={re(-98, -26, 194, 6)} f={K.licht} /><Fl d={re(-98, -26, 194, 1.200)} f={K.kante} /><Fl d={reihe(16, (i) => re(-94 + i * 12.300, -25, 1.400, 5)).join('')} f={K.schatten} />
@@ -145,7 +145,7 @@ export function Schlepper() {
   return (
     <Schwimmend art="mittel" takt={12} von={-50} bis={54} f={P.petrol.grund} tiefe={9}>
       <Li d="M-92 -20Q-70 -9 -38 -27" f={BAMBUS.tief} b={2.600} rund /><Li d="M-92 -20.400Q-70 -9.400 -38 -27.400" f={BAMBUS.licht} b={1.300} rund />
-      <Fl d="M-44 -22v-6h12v6z" f={EISEN.grund} /><path d="M-40 -27q-4 -1 -3 -5q3 -3 6 0" fill="none" stroke={O.licht} strokeWidth="2" /><circle cx="-26" cy="-27" r="5" fill={EISEN.schatten} /><circle cx="-26" cy="-27" r="3" fill={BAMBUS.grund} />
+      <Fl d="M-44 -22v-6h12v6z" f={EISEN.grund} /><Fl d="M-42 -28v-5h8v5z" f={O.grund} /><Fl d="M-42 -33h8v1.200h-8z" f={O.kante} /><circle cx="-26" cy="-27" r="5" fill={EISEN.schatten} /><circle cx="-26" cy="-27" r="3" fill={BAMBUS.grund} />
       <Fl d="M-18 -39v-23h7v23zM-9 -39v-23h7v23z" f={R.grund} /><Fl d="M-18 -39v-23h2.600v23zM-9 -39v-23h2.600v23z" f={R.schatten} /><Fl d={re(-18, -57, 7, 3.400) + re(-9, -57, 7, 3.400)} f={W.kante} /><Fl d={re(-18.700, -63.500, 8.400, 2) + re(-9.700, -63.500, 8.400, 2)} f={EISEN.dunkel} />
       <Fl d="M-18 -22V-40H36L40 -24z" f={W.grund} /><Fl d={re(-18, -40, 9, 18)} f={W.schatten} /><Fl d="M31 -40h5l4 16h-5z" f={W.kante} /><Fl d={re(-4, -37, 7, 15)} f={T.grund} /><Fl d={re(-2.500, -35, 4, 4)} f={GLAS} /><Bullaugen l={[[12, -32], [21, -32], [30, -32]]} r={2.400} saat={6} hell={0.8} />
       <Fl d={re(-21, -42, 62, 2.600)} f={O.grund} /><Fl d={re(-21, -42, 62, 0.8)} f={O.kante} />
@@ -172,7 +172,7 @@ export function Ausflugsboot() {
       <Schwimmend art="kutter" von={-74} bis={70} f={P.petrol.grund} tiefe={8}>
         <Fl d={re(-84, -12, 8, 11)} f={EISEN.grund} /><Fl d={re(-84, -12, 8, 2)} f={EISEN.licht} /><Li d="M-80 -2v5" f={EISEN.dunkel} b={2} />
         {gaeste.map((x, i) => <g key={x}><Fl d={re(x - 6, -17, 1.600, 12) + re(x - 6, -11, 9, 1.600)} f={HOLZ.licht} /><Matrose x={x} y={-6} i={i} g={0.86} pose="sitzt" spiegel={i % 3 === 1} /></g>)}
-        <Matrose x={40} y={-7} i={3} g={0.92} /><Li d="M49 -8v-10" f={HOLZ.schatten} b={1.600} /><circle cx="50" cy="-20" r="4" fill="none" stroke={HOLZ.licht} strokeWidth="1.300" /><Li d="M46 -20h8M50 -24v8" f={HOLZ.licht} b={0.8} />
+        <Matrose x={40} y={-7} i={3} g={0.92} /><Fl d="M46 -8v-9l8 -1.500v10.500z" f={HOLZ.grund} /><Fl d="M46 -17l8 -1.500v1.600l-8 1.500z" f={HOLZ.kante} /><circle cx="50" cy="-20" r="4" fill="none" stroke={HOLZ.licht} strokeWidth="1.300" /><Li d="M46 -20h8M50 -24v8" f={HOLZ.licht} b={0.8} />
         {/* Dach mit Fransen, Laternen, Girlande */}
         {[-68, -38, -10, 20, 48].map((x) => <g key={x}><Fl d={re(x - 1, -41, 2, 32)} f={W.grund} /><Fl d={re(x - 1, -41, 0.7, 32)} f={W.schatten} /><Fl d={re(x - 1.700, -30, 3.400, 1.400) + re(x - 1.700, -18, 3.400, 1.400)} f={O.grund} /></g>)}
         <Fl d="M-78 -42Q-12 -53 58 -42l3 1.500H-80z" f={D.grund} /><Fl d="M-78 -42Q-12 -53 58 -42Q-12 -50 -78 -42z" f={D.kante} /><Fl d={reihe(6, (i) => { const x = -66 + i * 22; const y = (q: number) => -42 - 5.300 * (1 - ((q + 10) / 68) ** 2); return `M${x} ${z(y(x))}h11V-41h-11z` }).join('')} f={W.licht} /><Fl d={reihe(17, (i) => `M${z(-80 + i * 8.300)} -41h8.300v1.500q-4.150 5.500 -8.300 0z`).join('')} f={D.grund} /><Fl d={reihe(8, (i) => `M${z(-71.700 + i * 16.600)} -41h8.300v1.500q-4.150 5.500 -8.300 0z`).join('')} f={W.licht} />
@@ -203,7 +203,7 @@ export function Kutter({ f = P.petrol.grund, art = 0, takt, fahrt, children }: {
       {v === 0 && (
         <>
           <Li d="M2 -14V-60M2 -58L-45 -18M2 -58L52 -28M3 -18L30 -44" f={EISEN.grund} b={0.8} /><Li d="M2 -13V-61" f={HOLZ.schatten} b={2.200} /><Li d="M4 -17L30 -43" f={HOLZ.licht} b={1.700} /><Li d="M30 -43v9" f={EISEN.grund} b={0.7} /><circle cx="30" cy="-33" r="1.500" fill={EISEN.grund} /><Fl d="M2 -61l10 2.400l-10 2.400z" f={O.licht} />
-          <Fl d={re(-34, -36, 27, 23)} f={W.grund} /><Fl d={re(-34, -36, 6, 23)} f={W.schatten} /><Fl d={re(-10, -36, 3, 23)} f={W.kante} /><Fenster l={[[-26, -32, 7, 7], [-17, -32, 6, 7]]} hell={0.9} saat={2} /><Fl d={re(-24, -21.500, 5, 8)} f={dach.schatten} /><Fl d={re(-37, -39, 33, 3.200)} f={dach.grund} /><Fl d={re(-37, -39, 33, 0.9)} f={dach.kante} /><Fl d={re(-32, -48, 5, 9)} f={EISEN.grund} /><Fl d={re(-32, -46, 5, 2.400)} f={O.licht} /><Li d="M-14 -39v-8M-18 -45h8" f={EISEN.grund} b={0.9} /><Fl d={re(-23, -41, 7, 2.200)} f={P.terra.licht} />
+          <Fl d={re(-34, -36, 27, 23)} f={W.grund} /><Fl d={re(-34, -36, 6, 23)} f={W.schatten} /><Fl d={re(-10, -36, 3, 23)} f={W.kante} /><Fenster l={[[-20, -32, 10, 7]]} hell={1} saat={2} /><Fl d={re(-31, -33, 8, 20)} f={dach.schatten} /><Fl d={re(-31, -33, 2, 20)} f={dach.tief} /><Fl d={re(-28.500, -30.500, 4, 5)} f={GLAS} /><Fl d={re(-37, -39, 33, 3.200)} f={dach.grund} /><Fl d={re(-37, -39, 33, 0.9)} f={dach.kante} /><Fl d={re(-32, -48, 5, 9)} f={EISEN.grund} /><Fl d={re(-32, -46, 5, 2.400)} f={O.licht} /><Li d="M-14 -39v-8M-18 -45h8" f={EISEN.grund} b={0.9} /><Fl d={re(-23, -41, 7, 2.200)} f={P.terra.licht} />
           <Netz x={9} y={-13} b={24} h={11} s={stufen(P.gruen.grund)} />
           <Matrose x={-1} y={-9} i={4} g={0.86} /><Matrose x={39} y={-17} i={0} g={0.86} />
         </>

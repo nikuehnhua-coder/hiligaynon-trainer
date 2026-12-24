@@ -3,7 +3,8 @@ import { abendstrand, mangrovensteg, riff, stapellauf } from './strandmotive'
 import { kutterflotte, passagierschiff, zuckerkahn } from './hafenmotive'
 import { flussBruecke } from './motive'
 import type { Ortsbild } from './stationen'
-import { BacolodMasken, BagoBruecke, BootsWerft, CadizHafen, FaehreTerminal, HimamaylanMangroven, KabankalanErnte, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn, Zuckermuehle } from './wz3'
+import { BootsWerft, CadizHafen, FaehreTerminal } from './hafenbauten2'
+import { BacolodMasken, BagoBruecke, HimamaylanMangroven, KabankalanErnte, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn, Zuckermuehle } from './wz3'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS, land } from './zeile'
 
 export const ORTE_3: Record<string, Ortsbild> = {

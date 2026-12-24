@@ -22,7 +22,7 @@ export const schnellfaehre: Motiv = (x) => (
   <>
     <Trosse px={x - 158} py={-14} bx={x - 124} by={42} /><Trosse px={x + 164} py={-14} bx={x + 126} by={32} /><Doppelpoller x={x - 158} y={-8} /><Doppelpoller x={x + 164} y={-8} />
     <Gangway x0={x - 126} y0={-10} x1={x - 104} y1={13} />{bei(x, 66, <Schnellfaehre name="ILOILO EXPRESS" />)}
-    {M(x - 134, -9, 1, { last: 'tasche', pose: 'geht' })}{M(x - 116, 0, 3, { pose: 'geht', g: 0.8 })}{M(x + 138, -9, 3, { pose: 'winkt' })}{M(x + 186, -9, 0, { last: 'korb' })}{bei(x + 214, 44, <Boje />)}
+    {M(x - 134, -9, 1, { last: 'tasche', pose: 'geht' })}{M(x - 116, 0, 3, { pose: 'geht', g: 0.76 })}{M(x + 138, -9, 3, { pose: 'winkt' })}{M(x + 186, -9, 0, { last: 'korb' })}{bei(x + 214, 44, <Boje />)}
   </>
 )
 /** Großes Passagierschiff nach Cebu: füllt am Handy das ganze Bild */
@@ -38,7 +38,7 @@ export const lkwFaehre: Motiv = (x) => (
   <>
     <Trosse px={x - 186} py={-14} bx={x - 152} by={40} /><Trosse px={x + 172} py={-14} bx={x + 126} by={34} /><Doppelpoller x={x - 186} y={-8} /><Doppelpoller x={x + 172} y={-8} />
     {bei(x, 66, <Autofaehre name="STRAIT RUNNER" />)}
-    {M(x - 168, -9, 2, { pose: 'winkt' })}{M(x + 150, -9, 4)}{M(x + 194, -9, 1, { last: 'tasche' })}
+    {M(x - 168, -9, 2, { pose: 'winkt' })}{M(x + 190, -9, 4)}{M(x + 206, -9, 1, { last: 'tasche' })}
   </>
 )
 /** Poller, an dem das Tau des Schiffes liegt */
@@ -47,7 +47,7 @@ const Pollerchen = ({ x, y }: { x: number; y: number }) => <g transform={`transl
 export const kutterflotte: Motiv = (x) => (
   <>
     {bei(x - 150, 22, <Kutter f={P.gruen.schatten} art={1} />, 0.84)}{bei(x + 162, 23, <Kutter f={P.ocker.grund} art={2} />, 0.84)}{bei(x + 4, 38, <Kutter f={P.rot.grund} takt={7} />, 1.08)}
-    <Leine px={x - 78} py={-13} bx={x - 42} by={27} art="kutter" takt={7} g={1.08} />
+    <Leine px={x - 78} py={-13} bx={x - 42} by={27} art="kutter" takt={7} g={1.08} /><Pollerchen x={x - 78} y={-9} />
     {[[-104, 0], [-88, 1], [-96, 2]].map(([d, i]) => <Kiste key={d} x={x + d} y={i === 2 ? -18 : -9} f={[P.blau.licht, P.rot.licht, P.ocker.licht][i]} />)}
     <g transform={`translate(${x + 92} -9)`}><Fl d="M-22 0q2 -12 16 -13q18 -2 28 13z" f={mische(P.petrol.licht, P.gruen.licht, 0.4)} /><Li d="M-18 -4q12 -8 34 -1M-12 -9q12 -5 22 2M-8 0l4 -11M4 0l2 -11M14 0l-2 -9" f={P.petrol.schatten} b={0.7} /><Fl d={reihe(5, (i) => re(-15 + i * 8, -7 - (i % 2) * 3, 3, 3)).join('')} f={P.ocker.licht} /></g>
     {M(x - 66, -9, 0, { last: 'korb', pose: 'geht' })}{M(x + 66, -9, 2, { pose: 'sitzt' })}{M(x + 124, -9, 4, { last: 'korb', pose: 'geht', spiegel: true })}

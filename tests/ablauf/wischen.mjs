@@ -27,14 +27,16 @@ const finger = (seite, { x, y = 230, dx, dy = 0, ms, halten = 0, ziel }) => seit
   const el = (ziel && document.querySelector(ziel)) || document.elementFromPoint(x, y)
   if (ziel) { const r = el.getBoundingClientRect(); [x, y] = [r.left + r.width / 2, r.top + r.height / 2] }
   const t0 = performance.now()
-  const los = (art, px, py, zeit) => el.dispatchEvent(Object.defineProperty(new PointerEvent(art, { bubbles: true, cancelable: true, isPrimary: true, pointerId: 7, pointerType: 'touch', button: 0, clientX: px, clientY: py }), 'timeStamp', { value: t0 + zeit }))
+  // Zeichnet die Szene das getroffene Männchen neu, schickt der Browser den Finger an das, was jetzt darunter liegt (mit echten Berührungen nachgeprüft)
+  const an = (px, py) => (el.isConnected ? el : document.elementFromPoint(px, py) ?? document.body)
+  const los = (art, px, py, zeit) => an(px, py).dispatchEvent(Object.defineProperty(new PointerEvent(art, { bubbles: true, cancelable: true, isPrimary: true, pointerId: 7, pointerType: 'touch', button: 0, clientX: px, clientY: py }), 'timeStamp', { value: t0 + zeit }))
   const bild = () => new Promise((f) => requestAnimationFrame(f))
   los('pointerdown', x, y, 0)
   for (let t = 0; t < ms;) { await bild(); t = Math.min(ms, t + 16); los('pointermove', x + (dx * t) / ms, y + (dy * t) / ms, t) }
   const unterwegs = new DOMMatrix(getComputedStyle(document.querySelector('.linien-bild:not(.alt) .neu-e-mitte')).transform).m41
   if (halten) await new Promise((f) => setTimeout(f, halten))
   los('pointerup', x + dx, y + dy, ms + halten + 8)
-  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x + dx, clientY: y + dy }))
+  an(x + dx, y + dy).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x + dx, clientY: y + dy }))
   return unterwegs
 }, { x, y, dx, dy, ms, halten, ziel })
 

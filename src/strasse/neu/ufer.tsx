@@ -558,7 +558,7 @@ const HAFENECKE: ((g: number) => ReactNode)[] = [
 /** Hafenecke je Grenze „Linie/Halt davor“: Mole 0, Pfähle 1, Wrack 2, Schwimmsteg 3, nichts -1 */
 const ECKE_AN: Record<string, number> = { '1/9': 0, '3/1': 3, '3/5': -1, '3/6': 0, '3/15': -1, '3/17': 1, '5/2': -1, '5/3': 1, '5/10': 2, '5/11': 0 }
 /** Liegt weiter vorn als Strand und Kai, deshalb eigene Zeichnung zum Schluss */
-function Hafenecke({ g, art, gras, mangroven }: { g: number; art: number; gras: boolean; mangroven: boolean }) {
+function Hafenecke({ g, art, gras, mangroven, bis }: { g: number; art: number; gras: boolean; mangroven: boolean; bis?: number }) {
   // An der Grasseite reicht das Land weiter hinunter: dort keine Bojen
   const bojen: [number, number, string][] = [[-168, 52, P.rot.grund], [-92, 58, P.ocker.grund], [104, 57, P.rot.grund], [172, 50, P.gruen.schatten]]
   return (
@@ -570,7 +570,7 @@ function Hafenecke({ g, art, gras, mangroven }: { g: number; art: number; gras: 
       {HAFENECKE[art]?.(g)}
       {/* vor der kleinen Werft: Möwen auf dem Wasser */}
       {art < 0 && <><Moewe x={g - 6} y={54} schwimmt /><Moewe x={g + 14} y={50} v={-1} schwimmt /><Moewe x={g + 34} y={56} schwimmt /></>}
-      {bojen.filter(([d], i) => (!gras || d > 0) && (art + i) % 3 !== 2).map(([d, y, f]) => <g key={d} transform={`translate(${g + d} ${y})`}><Boje f={f} g={0.9} /></g>)}
+      {bojen.filter(([d], i) => (!gras || d > 0) && g + d + 8 < (bis ?? 1e9) && (art + i) % 3 !== 2).map(([d, y, f]) => <g key={d} transform={`translate(${g + d} ${y})`}><Boje f={f} g={0.9} /></g>)}
     </g>
   )
 }
@@ -638,7 +638,7 @@ export function Uferlauf({ halte, v, von, bis, unten, teil }: { halte: Uferhalt[
         )
       })}
       {halte.map((h, i) => h.x + (h.weite?.[1] ?? 300) > von && h.x + (h.weite?.[0] ?? -300) < bis && h.motiv && <g key={i} data-ding>{h.motiv(h.x, von, bis)}</g>)}
-      {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <Hafenecke g={q.x} art={ecke(q.i)} gras={q.land !== 'strand'} mangroven={mitMangroven(q.i)} />)}</g>)}
+      {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <Hafenecke g={q.x} art={ecke(q.i)} gras={q.land !== 'strand'} mangroven={mitMangroven(q.i)} bis={halte.flatMap((h) => (h.weite && h.x > q.x ? [h.x + h.weite[0] + 48] : []))[0]} />)}</g>)}
     </g>
   )
 }

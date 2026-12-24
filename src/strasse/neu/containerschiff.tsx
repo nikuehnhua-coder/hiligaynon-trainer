@@ -76,24 +76,24 @@ const Laschen = ({ x, n }: { x: number; n: number }) => <><Fl d={re(x, DECK - 5 
 
 /* ---------------- Bordkran ---------------- */
 function Kran({ x, zx, zy, last }: { x: number; zx: number; zy: number; last?: ReactNode }) {
-  const [ax, ay] = [x + 7, -112]
+  const [ax, ay] = [x + 7, -94]
   const l = Math.hypot(zx - ax, zy - ay)
   const p = (t: number, q: number) => { const w = q * (3.6 - 2.4 * t); return `${z(ax + (zx - ax) * t - ((zy - ay) / l) * w)} ${z(ay + (zy - ay) * t + ((zx - ax) / l) * w)}` }
   const n = Math.round(l / 9)
   return (
     <g>
       <Fl d={re(x - 9, DECK - 7, 18, 7)} f={W.schatten} /><Fl d={re(x - 9, DECK - 7, 18, 1.2)} f={W.kante} />
-      <Fl d={`M${x - 5.500} ${DECK - 7}L${x - 4.500} -104h9L${x + 5.500} ${DECK - 7}z`} f={O.grund} /><Fl d={`M${x - 5.500} ${DECK - 7}L${x - 4.500} -104h3L${x - 1.800} ${DECK - 7}z`} f={O.schatten} /><Fl d={`M${x + 3.400} ${DECK - 7}L${x + 2.800} -104h1.700L${x + 5.500} ${DECK - 7}z`} f={O.kante} />
-      <Li d={reihe(7, (i) => `M${x - 6.8} ${DECK - 11 - i * 7}h2.600`).join('') + `M${x - 6.8} ${DECK - 7}v-46M${x - 5} ${DECK - 7}v-46`} f={EISEN.licht} b={0.6} />
-      <Fl d={re(x - 8, -106, 16, 2.6)} f={EISEN.grund} />
+      <Fl d={`M${x - 5.500} ${DECK - 7}L${x - 4.500} -86h9L${x + 5.500} ${DECK - 7}z`} f={O.grund} /><Fl d={`M${x - 5.500} ${DECK - 7}L${x - 4.500} -86h3L${x - 1.800} ${DECK - 7}z`} f={O.schatten} /><Fl d={`M${x + 3.400} ${DECK - 7}L${x + 2.800} -86h1.700L${x + 5.500} ${DECK - 7}z`} f={O.kante} />
+      <Li d={reihe(4, (i) => `M${x - 6.8} ${DECK - 11 - i * 7}h2.600`).join('') + `M${x - 6.8} ${DECK - 7}v-28M${x - 5} ${DECK - 7}v-28`} f={EISEN.licht} b={0.6} />
+      <Fl d={re(x - 8, -88, 16, 2.6)} f={EISEN.grund} />
       {/* Seile zur Auslegerspitze, Bock */}
-      <Li d={`M${x - 5} -122L${x - 7} -136L${x + 4} -122`} f={O.schatten} b={2} /><Li d={`M${x - 7} -136L${zx} ${zy}M${x - 7} -134.500L${z(ax + (zx - ax) * 0.62)} ${z(ay + (zy - ay) * 0.62)}`} f={EISEN.grund} b={0.7} />
+      <Li d={`M${x - 5} -104L${x - 7} -118L${x + 4} -104`} f={O.schatten} b={2} /><Li d={`M${x - 7} -118L${zx} ${zy}M${x - 7} -116.500L${z(ax + (zx - ax) * 0.62)} ${z(ay + (zy - ay) * 0.62)}`} f={EISEN.grund} b={0.7} />
       <Li d={reihe(n + 1, (i) => `${i ? 'L' : 'M'}${p(i / n, i % 2 ? 1 : -1)}`).join('')} f={O.schatten} b={1} /><Li d={`M${p(0, 1)}L${p(1, 1)}`} f={O.schatten} b={1.900} /><Li d={`M${p(0, -1)}L${p(1, -1)}`} f={O.licht} b={1.900} />
       {/* Führerhaus */}
-      <Fl d={`M${x - 9} -123h15l3 4v13h-18z`} f={O.grund} /><Fl d={re(x - 9, -123, 4.6, 17)} f={O.schatten} /><Fl d={`M${x + 1.500} -120.500h4l2 3v5h-6z`} f={GLAS} /><Fl d={`M${x + 3} -120.500h1.400l-1.600 8h-1.300v-1z`} f={N.glas} o={0.8} /><Fl d={re(x - 10, -124.6, 17, 1.8)} f={O.kante} /><Fl d={reihe(3, (i) => re(x - 7.6, -118 + i * 2.6, 5, 1.1)).join('')} f={O.tief} />
+      <Fl d={`M${x - 9} -105h15l3 4v13h-18z`} f={O.grund} /><Fl d={re(x - 9, -105, 4.6, 17)} f={O.schatten} /><Fl d={`M${x + 1.500} -102.500h4l2 3v5h-6z`} f={GLAS} /><Fl d={`M${x + 3} -102.500h1.400l-1.600 8h-1.300v-1z`} f={N.glas} o={0.8} /><Fl d={re(x - 10, -106.6, 17, 1.8)} f={O.kante} /><Fl d={reihe(3, (i) => re(x - 7.6, -100 + i * 2.6, 5, 1.1)).join('')} f={O.tief} />
       <circle cx={zx} cy={zy} r="2.300" fill={EISEN.grund} /><circle cx={zx} cy={zy} r="0.900" fill={O.licht} />
       {last}
-      <NurNacht><circle cx={x + 9} cy={-103} r="1.700" fill={LAMPE} /><circle cx={x - 8} cy={-103} r="1.400" fill={LAMPE} /><circle cx={zx} cy={zy - 3} r="1.300" fill={P.rot.licht} /></NurNacht>
+      <NurNacht><circle cx={x + 9} cy={-85} r="1.700" fill={LAMPE} /><circle cx={x - 8} cy={-85} r="1.400" fill={LAMPE} /><circle cx={zx} cy={zy - 3} r="1.300" fill={P.rot.licht} /></NurNacht>
     </g>
   )
 }
@@ -166,8 +166,8 @@ export function Containerschiff({ von, bis }: { von: number; bis: number }) {
           {![2, 5].includes(i) && <Laschen x={x + 80.500} n={Math.max(1, Math.min(lagen.length, BUCHTEN[i + 1]?.[1].length ?? 1))} />}
         </g>
       ))}
-      {da(110, 300) && <Kran x={127} zx={291} zy={-104} />}
-      {da(390, 560) && <Kran x={413} zx={500} zy={-148} last={<><Li d="M499 -146v26M501 -146v26" f={EISEN.grund} b={0.7} /><Fl d="M494 -121h12v4h-12z" f={O.grund} /><Li d="M500 -117L482 -110M500 -117L518 -110" f={EISEN.grund} b={0.8} /><Stapel l={[{ x: 480, y: -93, b: 39, f: FARBE[3], n: 3 }]} /></>} />}
+      {da(110, 300) && <Kran x={127} zx={291} zy={-88} />}
+      {da(390, 560) && <Kran x={413} zx={530} zy={-128} last={<><Li d="M529 -126v21M531 -126v21" f={EISEN.grund} b={0.7} /><Fl d="M524 -106h12v4h-12z" f={O.grund} /><Li d="M530 -102L512 -94M530 -102L548 -94" f={EISEN.grund} b={0.8} /><Stapel l={[{ x: 510, y: -77, b: 39, f: FARBE[3], n: 3 }]} /></>} />}
       {/* Arbeiter auf der niedrigen Bucht und auf den Containern */}
       {da(140, 235) && <><Matrose x={190} y={DECK - 5 - H} i={0} pose="winkt" /><Matrose x={206} y={DECK - 5 - H} i={4} /><Matrose x={226.500} y={DECK} i={2} /></>}
       {da(-70, -20) && <Matrose x={-30} y={DECK - 5 - 2 * H} i={1} pose="geht" />}

@@ -1,6 +1,6 @@
-# Auftrag: Teil 2 von 3 (2026-12-24, über Nacht) – neue Wahrzeichen, Boote, Berge, Kanlaon
+# Auftrag: Teil 2 von 3 (2026-12-24) – fertig und online
 
-*Ersetzt Teil 1 (fertig, siehe Git). Nikolas kann nicht antworten: im Zweifel selbst entscheiden, in `FRAGEN.md` notieren, weitermachen.*
+*Alles erledigt. Teil 3 kommt von Nikolas und ersetzt diese Datei.*
 
 **Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt committen. Bilder sparsam: beim Bauen kleiner Ausschnitt, mehrere
 Stationen verkleinert auf einen Bogen (`bogen.mjs`), Handy (390×844) / Desktop (1440×900) / Tag / Nacht gesammelt am Ende eines Punktes, mit und
@@ -65,5 +65,5 @@ dunkle Öffnung, oben abgeschrägte Ecken und Glocke im Bogen, flache helle Kupp
 - [x] Prüfer ohne Vorwissen: Oton, Pavia, Cabatuan, Bacolod; Berechtigtes behoben
 - [x] Alle Tests und Prüfskripte laufen (stumm), Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
 - [x] STIL.md (Bergketten, Kanlaon, Boote, flache Reisfelder), MAENGEL.md, STAND.md aktualisiert
-- [ ] Veröffentlicht
-- [ ] Bericht kurz, ohne Fachsprache, ehrlich
+- [x] Veröffentlicht
+- [x] Bericht kurz, ohne Fachsprache, ehrlich

@@ -106,7 +106,7 @@ export function Sand({ v, von, bis, unten, oben: O0 }: { v: Verlauf; von: number
       <Fl d={streu(170, 9, 1, 0.7, 0.4, 0.7).map((s) => stern(s.x, s.y)).join('')} f={P.terra.licht} />
       <Fl d={streu(54, 21, 1, 0.5, 0.3, 0.8).map((s) => kreis(s.x, s.y, 1.7, 1.2)).join('')} f={mische(P.creme.schatten, N.asphalt, 0.45)} />
       {/* Treibholz mit Schatten */}
-      {streu(360, 14, 1, 0.7, 0.35, 0.6).map((s) => (
+      {streu(360, 14, 1, 0.7, 0.35, 0.6).filter((s) => v.halt(s.x) > 235).map((s) => (
         <g key={s.i} transform={`translate(${z(s.x)} ${z(s.y)}) scale(${s.i % 2 ? 1 : -1} 1)`}>
           <Fl d="M-15 1.4q14 2 34 0.600l-4 1.600q-16 1 -30 -2.200z" f={SANDF.tief} o={0.5} />
           <Fl d="M-14 0q12 -4 26 -1.400l5 -4l-0.600 3.800l4 1.400q-18 1.600 -34.400 1.800z" f={HOLZ.licht} /><Fl d="M-14 0q16 0.400 34 -0.800l0.400 0.600q-18 1.600 -34.400 1.800z" f={HOLZ.schatten} />

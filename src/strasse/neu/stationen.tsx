@@ -17,6 +17,7 @@ import { SCHULEN } from './schulen'
 import type { Platzart } from './strasse'
 import type { Ufer } from './ufer'
 import type { Feldart, Vorn } from './vordergrund'
+import { AM_FELDRAND, VORNE, type Vorderbild } from './wiesenszenen'
 import type { Lampenart, Platzbild } from './vorplaetze'
 import type { Weg } from './wege'
 import type { Region, Teil } from './zeile'
@@ -45,6 +46,8 @@ export interface Ortsbild {
   tiefe?: number
   motiv?: Motiv
   vorn?: Vorn[]
+  /** zusammenhängende Szene vorn auf der Wiese (wiesenszenen.tsx) */
+  vorne?: Vorderbild
   /** durchgehendes Feld im Vordergrund (Land, ohne Meer) */
   feld?: Feldart
   /** eigene Leute-Szene im Feld (feldszenen.tsx), damit sich Felder nicht wiederholen */
@@ -57,6 +60,8 @@ export interface Ortsbild {
   zebra?: boolean
   /** Fluss kreuzt hier die Straße (von, bis; von der Mitte der Station aus), dazu gehören `Flusslauf` und `Strassenbruecke` */
   furt?: [number, number]
+  /** breiterer Strand an dieser Stelle: [von, bis, Tiefe] */
+  bucht?: [number, number, number]
   wimpel?: boolean
 }
 export interface Station extends Ortsbild {
@@ -77,7 +82,7 @@ const FELDER: Feldart[] = ['reis', 'kanal', 'teich']
 const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }
 
 export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
-  let [schule, davor] = [0, '']
+  let [schule, davor, rand] = [0, '', stufe]
   return halte.map((h, i) => {
     if (!h.grammatik) davor = h.ort
     const { zone, ufer, saat } = h.szene
@@ -85,8 +90,11 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
     const b = { ...((h.grammatik ? SCHULEN[schluessel] : ORTE[schluessel]) ?? LEER), ...PLAETZE[schluessel] }
     const auto: Motiv | undefined = ufer === 'strand' ? strand(saat + i) : ufer === 'kai' ? kai(saat + i) : ufer === 'fluss' ? fluss(saat + i) : undefined
     const dx = b.dx ?? (h.grammatik ? 40 : 0)
+    const feld = b.feld ?? (ufer === null && zone === 'provinz' ? FELDER[(saat + i) % 3] : undefined)
     return {
       ...b,
+      // Zuckerrohr und reifer Reis reichen bis an die Straße, davor passt nichts
+      vorne: feld === 'rohr' || feld === 'reif' ? 'nichts' : VORNE[schluessel] ?? (ufer === null ? AM_FELDRAND[rand++ % AM_FELDRAND.length] : undefined),
       wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild, bewegt: b.wz.bewegt && <g transform={`translate(${dx} 0)`}>{b.wz.bewegt}</g> },
       key: `${stufe}/${i}`,
       ort: h.ort,
@@ -99,7 +107,7 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
       tiefe: b.tiefe ?? (ufer === 'kai' ? 34 : ufer ? 20 : 0),
       motiv: b.motiv ?? auto,
       szene: b.szene,
-      feld: b.feld ?? (ufer === null && zone === 'provinz' ? FELDER[(saat + i) % 3] : undefined),
+      feld,
     }
   })
 }

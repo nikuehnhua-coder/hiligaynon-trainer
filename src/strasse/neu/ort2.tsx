@@ -38,7 +38,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [haus(66, 'wohnen', ['erker'], 'walm', 'gruen', 'holz', 68), land('runde', 6)], rechts: [land('holzD', 4), { art: 'garten', b: 46, saat: 8 }, haus(56, 'baeckerei', ['wohnen'], 'baluster', 'rose', 'petrol', 69, { name: 'Butong Bakes' })],
   },
   'Miag-ao': {
-    wz: { links: -136, rechts: 130, bild: <Miagao /> }, dx: 24, motiv: volleyball, platz: 'plaza',
+    wz: { links: -136, rechts: 130, bild: <Miagao /> }, dx: 24, motiv: volleyball, bucht: [-250, 130, 17], platz: 'plaza',
     links: [haus(62, 'kleider', ['loggia'], 'baluster', 'petrol', 'rot', 70, { name: 'Handwoven' }), land('bananen', 4)], rechts: [BATO, land('kuboE', 6)],
   },
   'San Joaquin': {

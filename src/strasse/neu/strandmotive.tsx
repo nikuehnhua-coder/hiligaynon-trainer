@@ -58,18 +58,27 @@ export const stapellauf: Motiv = (x) => (
     {bei(x + 158, -1, <Gezogen f={P.gruen.schatten} s={N.weiss} />)}{M(x + 126, 0, 1, { last: 'korb' })}
   </>
 )
-/** Volleyball und Sonnenschirme */
-export const volleyball: Motiv = (x) => (
-  <>
-    {/* Alles steht weit genug vorn, damit Netz und Schirme nicht auf die Fahrbahn ragen */}
-    <g transform={`translate(${z(x * 0.22)} -1) scale(0.78)`}>
-    <Li d={`M${x - 118} 2v-24M${x - 66} 2v-24`} f={HOLZ.schatten} b={1.6} /><Fl d={re(x - 118, -21, 52, 8)} f={N.weiss} o={0.55} /><Li d={`M${x - 118} -21h52M${x - 118} -17h52M${x - 118} -13h52` + reihe(9, (i) => `M${x - 113 + i * 5.2} -21v8`).join('')} f={N.weiss} b={0.6} />
-    {M(x - 138, 1, 0, { pose: 'winkt', haar: 'kurz' })}{M(x - 150, -2, 3)}{M(x - 46, 1, 2, { pose: 'winkt', spiegel: true })}<circle cx={x - 100} cy="-32" r="2.8" fill={P.ocker.licht} />
-    {[126, 166].map((d, i) => <g key={d} transform={`translate(${x + d} -1)`}><Li d="M0 0v-24" f={HOLZ.licht} b={1.4} /><Fl d="M-17 -20q3 -11 17 -12q14 1 17 12z" f={i ? P.petrol.licht : P.rot.licht} /><Fl d="M-6 -20q0 -9 6 -12q6 3 6 12z" f={N.weiss} /><Fl d="M4 -2h14v1.6h-14zM14 -2l5 -5l1.4 0.8l-4.4 4.8z" f={HOLZ.licht} /></g>)}
-    </g>
-    {bei(x + 30, 40, <Bangka f={P.rot.grund} dach leute={3} name="SUNNY" />)}
-  </>
-)
+/** Volleyball auf einem breiten Strandstück: Feld mit Linien, Netz zwischen den Mannschaften, Zuschauer unter Schirmen */
+export const volleyball: Motiv = (x) => {
+  const [a, b, o, u] = [x - 176, x - 32, -8, 11]
+  return (
+    <>
+      <Fl d={`M${a + 5} ${o}H${b - 5}L${b + 5} ${u}H${a - 5}z`} f={mische(P.ocker.licht, P.creme.licht, 0.5)} o={0.7} />
+      <Li d={`M${a + 5} ${o}H${b - 5}L${b + 5} ${u}H${a - 5}z`} f={P.blau.grund} b={0.9} />
+      {/* Netz läuft von hinten nach vorn über die Feldmitte */}
+      <Fl d={`M${x - 104} ${u + 1}l-6 1.400h-16l8 -2z`} f="#6d5b35" o={0.25} />
+      <Li d={`M${x - 97} ${o}v-22`} f={HOLZ.schatten} b={1.700} />
+      <Fl d={`M${x - 97} ${o - 22}L${x - 111} ${u - 24}v10L${x - 97} ${o - 13}z`} f={N.weiss} o={0.6} />
+      <Li d={reihe(6, (i) => `M${z(x - 97 - i * 2.8)} ${z(o - 22 + i * 3.4)}v${z(9 + i * 0.2)}`).join('')} f={N.weiss} b={0.6} />
+      <Li d={`M${x - 97} ${o - 22}L${x - 111} ${u - 24}M${x - 97} ${o - 13}L${x - 111} ${u - 14}`} f={P.ocker.grund} b={1} />
+      <Li d={`M${x - 111} ${u}v-24`} f={HOLZ.grund} b={1.900} />
+      {M(x - 158, 0, 0, { haar: 'kurz' })}{M(x - 128, 7, 3, { pose: 'winkt' })}{M(x - 80, 1, 2, { pose: 'winkt', spiegel: true })}{M(x - 52, 8, 4, { spiegel: true })}
+      <circle cx={x - 92} cy="-27" r="3" fill={P.ocker.licht} /><path d={`M${x - 94.600} -28q3 -2.400 5.400 0`} stroke={P.blau.grund} strokeWidth="0.800" fill="none" />
+      {[6, 46].map((d, i) => <g key={d} transform={`translate(${x + d} ${i ? 3 : 0})`}><Fl d="M-16 2q18 -4 36 0q-18 3.400 -36 0z" f="#6d5b35" o={0.25} /><Li d="M0 1v-25" f={HOLZ.licht} b={1.500} /><Fl d="M-18 -21q3 -11 18 -12q15 1 18 12q-4.500 -2.600 -9 0q-4.500 -2.600 -9 0q-4.500 -2.600 -9 0q-4.500 -2.600 -9 0z" f={i ? P.petrol.grund : P.rot.grund} /><Fl d="M-9 -21q1 -9 9 -12q8 3 9 12q-4.500 -2.600 -9 0q-4.500 -2.600 -9 0z" f={N.weiss} />{M(9, 2, i + 1, { pose: 'sitzt' })}</g>)}
+      {bei(x + 178, 40, <Bangka f={P.rot.grund} dach leute={3} name="SUNNY" />)}
+    </>
+  )
+}
 /** Alle ziehen gemeinsam das große Netz an Land */
 export const netzzug: Motiv = (x) => (
   <>

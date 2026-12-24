@@ -14,6 +14,7 @@ import { glatt, raster, vorn, zug } from './raster'
 import { Stillwasser } from './wasserpflanzen'
 import { Sand, SANDF } from './strand'
 import { ERDE, MAUER, SAND } from './strasse'
+import { Vorderszenen, type Vorderbild } from './wiesenszenen'
 import { Feldrand, Geschichten, Vordergrund, type Feldart, type Vorn } from './vordergrund'
 
 export type Ufer = 'strand' | 'kai' | 'fluss' | null
@@ -33,6 +34,10 @@ export interface Uferhalt {
   motiv?: (x: number) => ReactNode
   /** Hier kreuzt ein Fluss die Straße: Das Wasser reicht zwischen diesen Stellen bis an die Straßenbrücke */
   furt?: [number, number]
+  /** zusammenhängende Szene vorn auf der Wiese */
+  vorne?: Vorderbild
+  /** Strand springt hier weiter ins Wasser vor: [von, bis, Tiefe] ab dem Halt */
+  bucht?: [number, number, number]
 }
 const LINIE = 6
 const O = stufen(P.ocker.grund)
@@ -127,6 +132,8 @@ export interface Verlauf {
   fluss: (x: number) => number
   rand: (x: number) => number
   prov: (x: number) => number
+  /** Abstand zum nächsten Halt: dort spielt die Uferszene */
+  halt: (x: number) => number
   /** Grenzen zwischen den Halten */
   g: number[]
   art: (i: number) => Ufer
@@ -167,6 +174,7 @@ export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
     const k = g.findIndex((q, i) => Math.abs(x - q) < 260 && (halte[i].ufer === 'kai') !== (halte[i + 1].ufer === 'kai') && (halte[i].ufer === null || halte[i + 1].ufer === null))
     if (k >= 0) natur += ((rausch(x, 31, 6) - 0.5) * 30 + (rausch(x, 12, 3) - 0.5) * 9) * glatt((y - 2) / 16) * glatt((unten + 14 - y) / 16)
     const h = halte[nr(x)]
+    if (h.bucht) { const [l, r, d] = h.bucht; natur += d * glatt((x - h.x - l) / 70) * glatt((h.x + r - x) / 70) }
     if (!h.furt) return natur
     const f = glatt((x - h.x - h.furt[0] + 34) / 34) * glatt((h.x + h.furt[1] + 34 - x) / 34)
     return natur + (-25 - natur) * f
@@ -175,6 +183,7 @@ export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
     g,
     art,
     kante,
+    halt: (x) => Math.abs(x - halte[nr(x)].x),
     // Der Sand reicht weiter ins Gras hinein als das Wasser: erst sandige Stellen, dann Dünen, dann Strand
     sand: (x) => misch(x, (h) => (h.ufer === 'strand' ? 1 : 0), (a, b) => (a.ufer === 'strand' ? (b.ufer === 'kai' ? [-20, 40] : [-WEITE * 0.75, WEITE * 1.15]) : a.ufer === 'kai' ? [-40, 20] : [-WEITE * 1.15, WEITE * 0.75])),
     fluss: (x) => misch(x, (h) => (h.ufer === 'fluss' ? 1 : 0), () => [-WEITE * 1.2, WEITE * 1.2]),
@@ -601,6 +610,7 @@ export function Uferlauf({ halte, v, von, bis, unten, teil }: { halte: Uferhalt[
         <Vordergrund halte={halte} v={v} von={von} bis={bis} />
         <Feldrand halte={halte} v={v} von={von} bis={bis} unten={unten} />
         <Geschichten halte={halte} von={von} bis={bis} />
+        <Vorderszenen halte={halte} v={v} von={von} bis={bis} />
         {grenzen.filter((q) => q.land === null).map((q) => <Steilufer key={`s${q.i}`} kante={v.kante} a={q.spiegel ? q.x + 60 : q.x - 262} e={q.spiegel ? q.x + 262 : q.x - 60} v={q.spiegel ? 1 : -1} saat={q.i * 7 + 3} unten={unten} />)}
         {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, kaiecke(halte[0].ort.split('/')[0], q.i, q.x, q.land !== 'strand'))}</g>)}
         {kais.map((k, i) => <Kai key={i} x0={k.x0} x1={k.x1} von={von} bis={bis} links={k.l} rechts={k.r} mitten={halte.map((h) => h.x)} />)}

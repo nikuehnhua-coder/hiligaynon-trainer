@@ -115,10 +115,18 @@ const grill = (s: number) => (
     <Boden b={126} saat={s} />
   </g>
 )
+/** Picknickdecke liegt flach: Karos laufen perspektivisch mit, die vordere Ecke ist umgeschlagen */
+export const Decke = ({ b = 86, h = 17, f = P.rot.grund }: { b?: number; h?: number; f?: string }) => {
+  const X = (u: number, v: number) => (u - 0.5) * b * (0.8 + v * 0.24) + (0.5 - v) * 7
+  const Y = (u: number, v: number) => -h / 2 + v * h + Math.sin(u * 9 + v * 3) * 0.5
+  const feld = (u0: number, u1: number, v0: number, v1: number) => `M${z(X(u0, v0))} ${z(Y(u0, v0))}L${z(X(u1, v0))} ${z(Y(u1, v0))}L${z(X(u1, v1))} ${z(Y(u1, v1))}L${z(X(u0, v1))} ${z(Y(u0, v1))}z`
+  const s = stufen(f)
+  return <g><Fl d={`M${z(X(0, 1) - 2)} ${h / 2 + 1}q${b / 2} 3 ${b + 6} 0l-6 -3h${-b + 4}z`} f="#26361f" o={0.25} /><Fl d={feld(0, 1, 0, 1)} f={P.creme.licht} /><Fl d={reihe(5, (i) => feld(i / 5 + 0.03, i / 5 + 0.13, 0, 1)).join('') + reihe(3, (i) => feld(0, 1, i / 3 + 0.05, i / 3 + 0.2)).join('')} f={s.licht} o={0.55} /><Fl d={reihe(5, (i) => reihe(3, (k) => feld(i / 5 + 0.03, i / 5 + 0.13, k / 3 + 0.05, k / 3 + 0.2)).join('')).join('')} f={s.grund} /><Fl d={`M${z(X(1, 1))} ${z(Y(1, 1))}l-11 -0.500l8 -5z`} f={s.schatten} /><Li d={`M${z(X(0, 1))} ${z(Y(0, 1))}` + reihe(20, () => `l${z((X(1, 1) - X(0, 1) - 11) / 40)} 1.200l${z((X(1, 1) - X(0, 1) - 11) / 40)} -1.200`).join('')} f={P.creme.schatten} b={0.7} /></g>
+}
 /** Familie beim Picknick auf der Matte */
 const picknick = (s: number) => (
   <g>
-    <Fl d="M-46 5l10 -11h78l9 11z" f={P.rot.licht} /><Fl d={reihe(6, (i) => `M${z(-33 + i * 13.600)} -6h6l${z(0.6 + i * 0.3)} 11h-7.500z`).join('')} f={P.creme.licht} /><Fl d="M-46 5h97v1.200h-97z" f={P.rot.schatten} />
+    <Decke b={98} h={15} />
     <Mensch x={-27} y={1} hemd={hemd(s)} hose={hose(s)} pose="sitzt" saat={s} haar="lang" /><Kind x={-10} y={2} i={s + 1} pose="sitzt" /><Mensch x={34} y={1} hemd={hemd(s + 3)} hose={hose(s + 2)} pose="sitzt" saat={s + 3} spiegel haar="kappe" />
     <Fl d="M1 2v-7h16v7z" f={BAMBUS.grund} /><Fl d="M0 -6h18v2h-18z" f={BAMBUS.kante} /><Li d="M3 -6q6 -9 12 0" f={BAMBUS.schatten} b={1.2} /><Fl d={kreis(5, -7, 2) + kreis(9, -8, 2.200)} f={P.ocker.licht} /><Fl d={kreis(13, -7, 2)} f={P.gruen.licht} />
     <Fl d="M-5 3.500q4 -2 8 0q-4 1.500 -8 0zM20 3.500q4 -2 8 0q-4 1.500 -8 0z" f={N.weiss} /><Kind x={58} y={0} i={s + 4} pose="winkt" spiegel /><g transform="translate(-58 3)"><Hund f={P.creme.schatten} /></g>

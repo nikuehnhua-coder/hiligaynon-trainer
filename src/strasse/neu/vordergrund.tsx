@@ -52,7 +52,7 @@ const rutsche = (s: number) => (
   </g>
 )
 
-const DINGE = {
+export const DINGE = {
   /* Stadt und Vorort */
   hecke: { b: 96, bild: (s) => <g><g transform="translate(-20 -8)"><Busch b={46} h={15} saat={s} bluete={[P.rot.licht, N.weiss, P.ocker.licht][s % 3]} /></g><g transform="translate(20 -7)"><Busch b={40} h={13} saat={s + 5} s={LAUB_KUEHL} /></g><Mauer b={86} saat={s} /></g> },
   bank: { b: 78, bild: (s) => <g><g transform="translate(-28 0)"><Busch b={20} h={13} saat={s} bluete={P.ocker.licht} /></g><Bank b={34} />{s % 2 === 0 && <Mensch x={5} y={2} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" saat={s} haar="lang" />}<g transform="translate(28 1)"><Topf x={0} y={0} g={1.3} saat={s} art="schwert" /></g></g> },
@@ -105,7 +105,7 @@ export type Vorn = keyof typeof DINGE
 const STADT: Vorn[] = ['hecke', 'laterne', 'bank', 'wiese', 'kiosk', 'beet', 'baum', 'raeder', 'rabatte', 'spielplatz', 'hund', 'tonne']
 const VORORT: Vorn[] = ['wiese', 'bank', 'baum', 'hecke', 'hund', 'bananen', 'rabatte', 'huehner', 'beet', 'zaunecke', 'steinecke', 'rastplatz']
 const LAND: Vorn[] = ['reisrand', 'zaunecke', 'wild', 'carabao', 'palme', 'gemuese', 'huehner', 'steinecke', 'bananen', 'ziege', 'kokosplatz', 'reismatte', 'enten', 'holzplatz', 'findlinge', 'reistransport', 'wasserstelle', 'rastplatz', 'bambusstapel']
-type Halt = { spaet?: boolean; szene?: number; x: number; prov: number; saat: number; vorn?: Vorn[]; feld?: Feldart }
+type Halt = { spaet?: boolean; szene?: number; x: number; prov: number; saat: number; vorn?: Vorn[]; feld?: Feldart; /** eigene Vorderszene (wiesenszenen.tsx): dann streut dieser Plan nichts dazu */ vorne?: unknown }
 export type Feldart = 'reis' | 'reif' | 'kanal' | 'teich' | 'rohr' | 'see' | 'blumen' | 'pflaster' | 'platz'
 const STADTFELD: Feldart[] = ['see', 'blumen', 'pflaster', 'platz']
 /** am Rand eines Feldes: nur kleine Dinge direkt an der Straße */
@@ -123,6 +123,7 @@ function plane(halte: Halt[], v: Kante): Gesetzt[] {
   let n = 0
   const erzaehlt = new Map<Geschichte, number>()
   halte.forEach((h, i) => {
+    if (h.vorne) return
     const [a, e] = [i ? v.g[i - 1] : h.x - 560, i < v.g.length ? v.g[i] : h.x + 560]
     const amFeld = !!h.feld && !STADTFELD.includes(h.feld)
     const liste = (amFeld ? AM_FELD : h.prov > 0.6 ? LAND : h.prov > 0.08 ? VORORT : STADT).filter((q) => !h.spaet || !TAGS.has(q))

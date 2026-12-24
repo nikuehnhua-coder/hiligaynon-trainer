@@ -61,51 +61,38 @@ function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: numb
     }
     c.fill()
   }
-  const kreise = (l: [number, number, number, number][]) => { c.beginPath(); for (const [x, y, rx, ry] of l) { c.moveTo(x + rx, y); c.ellipse(x, y, rx, ry, 0, 0, 6.3) } }
 
   /* ---- offenes Wasser: Kämme entstehen, wandern Richtung Strand und vergehen ---- */
   c.globalAlpha = 1
-  const kaemme: [number, number, number, number, number][] = []
-  for (let r = 0; r < 9; r++) {
-    const s = 44 + r * 7
-    const y0 = 12 + r * 8.6 + r * r * 0.35
+  const kaemme: { x: number; y: number; w: number; h: number; q: number }[] = []
+  for (let r = 0; r < 7; r++) {
+    const s = 84 + r * 13
+    const y0 = 13 + r * 10.5 + r * r * 0.5
     if (y0 > unten + 8) break
     for (let i = Math.floor(von / s) - 1; i * s < bis + s; i++) {
-      const dauer = 4.5 + zufall(i * 1.3 + r) * 4
+      const dauer = 6 + zufall(i * 1.3 + r) * 4
       const u = t / dauer + zufall(i * 3.1 + r * 5.3)
       const [e, f] = [Math.floor(u), u - Math.floor(u)]
       const z1 = zufall(i * 2.7 + r * 9.1 + e * 4.3)
-      if (z1 > 0.72) continue
+      if (z1 > 0.62) continue
       const x = (i + zufall(i + e * 2.9 + r)) * s
       const k = Math.min(n - 1, Math.max(0, Math.round((x - p[0].x) / (p[1].x - p[0].x))))
       const q = p[k]
-      const w = (9 + r * 2.2 + z1 * 16) * Math.sin(Math.PI * f)
-      const y = y0 + (z1 - 0.4) * 9 - f * 5 * (1 - q.fluss) * (1 - q.kai)
+      const auf = Math.sin(Math.PI * f)
+      const ruhig = q.kai > 0.5 || q.fluss > 0.5 ? 0.62 : 1
+      const w = (17 + r * 3.4 + z1 * 26) * (0.55 + 0.45 * auf) * ruhig
+      const y = y0 + (z1 - 0.3) * 11 - f * 5 * (1 - q.fluss) * (1 - q.kai)
       const rechts = p[Math.min(n - 1, k + 6)].y
       if (y < Math.max(q.y, rechts) + 9 || y > unten + 3) continue
-      kaemme.push([x + f * (q.fluss > 0.5 ? 16 : 2), y, w, q.kai > 0.5 || q.fluss > 0.5 ? 0.6 : 1, z1])
+      kaemme.push({ x: x + f * (q.fluss > 0.5 ? 16 : 2), y, w, h: (2.1 + r * 0.3) * auf * ruhig, q: z1 })
     }
   }
-  c.fillStyle = MEER.tief
-  c.globalAlpha = 0.34
-  c.beginPath()
-  for (const [x, y, w] of kaemme) { c.moveTo(x - w * 0.5, y + 1.4); c.quadraticCurveTo(x, y + 4.4, x + w * 0.5, y + 1.4); c.quadraticCurveTo(x, y + 2.4, x - w * 0.5, y + 1.4) }
-  c.fill()
-  for (const hell of [true, false]) {
-    c.fillStyle = hell ? N.weiss : mische(MEER.kante, N.glas, 0.5)
-    c.globalAlpha = hell ? 0.95 : 0.8
-    c.beginPath()
-    for (const [x, y, w, d, q] of kaemme) {
-      if ((q < 0.42) !== hell) continue
-      const h = 2.5 * d
-      c.moveTo(x - w * 0.5, y + 0.4)
-      c.quadraticCurveTo(x - w * 0.3, y - h * 0.9, x - w * 0.12, y - h * 0.45)
-      c.quadraticCurveTo(x + w * 0.2, y + h * 0.45, x + w * 0.5, y)
-      c.quadraticCurveTo(x + w * 0.16, y + h * 0.9, x - w * 0.12, y + h * 0.16)
-      c.quadraticCurveTo(x - w * 0.3, y - h * 0.2, x - w * 0.5, y + 0.4)
-    }
-    c.fill()
-  }
+  // Jeder Kamm: dunkles Tal davor, heller Rücken, der sich nach oben wölbt; nur kräftige tragen eine Schaumkrone
+  const buckel = (l: typeof kaemme, o: number, u: number, a = -0.5, b = 0.5) => { c.beginPath(); for (const { x, y, w, h } of l) { c.moveTo(x + a * w, y); c.bezierCurveTo(x + (a + (b - a) * 0.28) * w, y - h * o, x + (a + (b - a) * 0.55) * w, y - h * o * 1.25, x + b * w, y); c.bezierCurveTo(x + (a + (b - a) * 0.62) * w, y - h * u, x + (a + (b - a) * 0.3) * w, y - h * u, x + a * w, y) } c.fill() }
+  c.fillStyle = MEER.tief; c.globalAlpha = 0.3; buckel(kaemme, -0.2, -1.5, -0.42, 0.56)
+  c.fillStyle = MEER.licht; c.globalAlpha = 0.75; buckel(kaemme, 1.3, -0.5)
+  c.fillStyle = mische(MEER.kante, N.glas, 0.45); c.globalAlpha = 0.85; buckel(kaemme, 1.45, 0.75, -0.4, 0.42)
+  c.fillStyle = N.weiss; c.globalAlpha = 0.95; buckel(kaemme.filter((k) => k.q < 0.24), 1.3, 0.55, -0.4, 0.36)
 
   if (strand) {
     /* ---- Wasserstand auf dem Sand ---- */
@@ -155,37 +142,29 @@ function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: numb
       // Brecher: Der Kamm wird weiß, dahinter bleibt Schaum
       const bricht = (i: number) => glatt((0.34 + kr[j][i] * 0.14 - lage(i)) / 0.16) * dick(i)
       flaeche((i) => y(i) - (1.5 + rausch(p[i].x, 6, w % 9) * 2) * bricht(i), (i) => y(i) + (rausch(p[i].x, 8, (w % 9) + 9) * 2.4 - 0.5) * bricht(i), N.weiss, 1, (i) => da2(i) && bricht(i) > 0.03)
-      const tropfen: [number, number, number, number][] = []
-      for (let i = 0; i < n; i++) { const [q, v] = [zufall(p[i].x * 0.71 + w), zufall(p[i].x * 1.93 + w * 3)]; if (q < 0.55 && da2(i) && bricht(i) > 0.25) tropfen.push([p[i].x + v * 3, y(i) + (2.4 + v * 9) * bricht(i), 0.7 + q * 4, 0.35 + v * 0.45]) }
-      c.globalAlpha = 0.6; c.strokeStyle = N.weiss; c.lineWidth = 0.6; kreise(tropfen); c.stroke()
+      // Dahinter bleibt eine weiche Schaumschleppe, die nach außen dünner wird und in Lappen endet
+      const lappen = (i: number, g: number) => glatt((rausch(p[i].x, 27, (((w % 7) + 7) % 7) + g) - 0.34) / 0.4)
+      flaeche((i) => y(i) + 0.4, (i) => y(i) + (2.2 + 5.5 * lappen(i, 130)) * bricht(i), N.weiss, 0.5, (i) => da2(i) && bricht(i) > 0.05)
+      flaeche((i) => y(i) + 1, (i) => y(i) + (3 + 9 * lappen(i, 150)) * bricht(i), N.weiss, 0.24, (i) => da2(i) && bricht(i) > 0.05)
     })
 
     /* ---- Wasserfilm, Schaumnetz, Schaumkante ---- */
     const film = (i: number) => da(i)
     flaeche(kante, (i) => p[i].y + 7, HAUT, 0.72, film)
     flaeche((i) => kante(i) + 1.2 + hoehe[i] * 0.42, (i) => p[i].y + 8, TIEFER, 0.62, film)
-    // Schaumnetz: Maschen wandern mit dem Wasser und werden beim Rücklauf langgezogen und blasser
-    for (let g = 0; g < 3; g++) {
-      const l: [number, number, number, number][] = []
-      for (let i = 0; i < n; i++) {
-        const r = Math.round(p[i].x / 3)
-        const q = zufall(r * 1.9)
-        const h = hoehe[i]
-        if (h < 2.6 || frisch[i] < 0.12 || Math.min(2, Math.floor((1 - frisch[i]) * 3)) !== g) continue
-        // große Maschen überlappen sich zu einem Netz, kleine füllen die Zwickel
-        for (let k = 0; k < 2; k++) {
-          const v = zufall(r * 3.3 + k * 7.7)
-          if (v < (k ? 0.5 : 0.3)) continue
-          const m = k ? 0.5 : 1
-          l.push([p[i].x + q * 3, kante(i) + 1.6 + (h + 1) * (0.06 + zufall(r * 5.1 + k * 2.3) * 0.7), (2.4 + q * 4.2) * m, (0.8 + v * 1.1) * m])
-        }
-      }
-      c.strokeStyle = N.weiss; c.lineWidth = 0.62; c.globalAlpha = [0.9, 0.62, 0.34][g]; kreise(l); c.stroke()
-    }
+    // Schaumteppich: weiche Flächen hinter der Kante, breit beim Auflaufen, beim Rücklauf dünner und in Zungen aufgelöst
+    const zungeB = (i: number, g: number, lang: number) => glatt((rausch(p[i].x, lang, g) - 0.36) / 0.42)
+    const teppich = (tiefe: number, g: number, lang: number, a: number) => flaeche((i) => kante(i) + 0.3, (i) => kante(i) + Math.min(hoehe[i] + 3, 1.2 + (hoehe[i] + 2) * tiefe * zungeB(i, g, lang) * (0.25 + 0.75 * frisch[i])) * Math.min(1, hoehe[i] / 4), N.weiss, a, (i) => da(i) && hoehe[i] > 0.6)
+    teppich(0.85, 91, 46, 0.3)
+    teppich(0.55, 97, 23, 0.42)
+    const insel = (i: number) => glatt((rausch(p[i].x, 31, 103 + (((nr % 5) + 5) % 5)) - 0.52) / 0.3)
+    // einzelne Schauminseln treiben mit dem Rücklauf hinaus
+    flaeche((i) => kante(i) + hoehe[i] * 0.72 + 2.4 - 1.7 * insel(i) * frisch[i], (i) => kante(i) + hoehe[i] * 0.72 + 2.4 + 1.3 * insel(i) * frisch[i], N.weiss, 0.55, (i) => da(i) && hoehe[i] > 3 && insel(i) * frisch[i] > 0.02)
     const rand = (i: number) => (0.75 + 1.7 * hinauf[i] + rausch(p[i].x, 6, 3) * 1.1) * Math.min(1, 0.35 + hoehe[i] / 5) * p[i].strand
     flaeche((i) => kante(i) - rand(i) * 0.35, (i) => kante(i) + rand(i), N.weiss, 1, film)
     // Schatten der Schaumkante auf dem Sand gibt ihr Dicke
     flaeche((i) => kante(i) - rand(i) * 0.35 - 0.5, (i) => kante(i) - rand(i) * 0.35 + 0.1, SANDF.tief, 0.35, (i) => film(i) && hoehe[i] > 1.5)
+    const kreise = (l: [number, number, number, number][]) => { c.beginPath(); for (const [x, y, rx, ry] of l) { c.moveTo(x + rx, y); c.ellipse(x, y, rx, ry, 0, 0, 6.3) } }
     const blasen: [number, number, number, number][] = []
     for (let i = 0; i < n; i += 3) if (hoehe[i] > 3 && hinauf[i] > 0.2) { const q = zufall(p[i].x * 1.7 + nr); blasen.push([p[i].x, kante(i) - 0.8 - q * 1.8, 0.4 + q * 0.4, 0.4 + q * 0.4]) }
     c.globalAlpha = 1; c.fillStyle = N.weiss; kreise(blasen); c.fill()

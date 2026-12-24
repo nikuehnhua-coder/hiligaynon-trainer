@@ -11,7 +11,6 @@ import { Baum, Busch, graeser, GRAS, HAUT, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, 
 import { Kubo } from './provinz'
 import { NurNacht, NurTag } from './spaet'
 import { ROT, W } from './wahrzeichen'
-import { Trampelpfad } from './wz4b'
 
 const ERDE = stufen(mische(P.holz.licht, P.ocker.grund, 0.4))
 type P2 = [number, number]
@@ -189,7 +188,7 @@ export function AjuyTeiche() {
       <Teich u0={-164} u1={-34} y0={0} y1={21} saat={6} /><Teich u0={36} u1={166} y0={0} y1={21} saat={11} />
       {/* Damm in der Mitte, vorn der Weg zur Straße, hinten verbreitert als Hof unter dem Haus */}
       <Fl d="M-54 -11Q-44 -23 2 -24T62 -11Q56 -2 30 0H-24Q-48 -1 -54 -11z" f={mische(ERDE.schatten, GRAS.schatten, 0.35)} /><Fl d="M-51 -12.500Q-42 -22 2 -23T59 -12.500Q52 -5 28 -3.500H-22Q-46 -4 -51 -12.500z" f={mische(ERDE.grund, GRAS.grund, 0.3)} /><Fl d="M-38 -13Q-26 -19 4 -19.500T46 -13Q34 -8 6 -7.500T-38 -13z" f={ERDE.licht} />
-      <Trampelpfad p={[[-34, -10, 9], [-6, 0, 11], [6, 16, 14], [8, 43, 20]]} saat={4} /><Fl d={graeser(-56, -40, -6, 7, 4, 0.8) + graeser(44, 62, -5, 8, 7, 0.8) + graeser(20, 30, 12, 7, 5, 0.8) + graeser(-22, -12, 18, 7, 9, 0.8)} f={GRAS.licht} />
+      <Fl d={graeser(-56, -40, -6, 7, 4, 0.8) + graeser(44, 62, -5, 8, 7, 0.8) + graeser(20, 30, 12, 7, 5, 0.8) + graeser(-22, -12, 18, 7, 9, 0.8)} f={GRAS.licht} />
       {/* Wächterhaus auf hohen Pfählen */}
       <Li d="M-32 -8L-25 -74M38 -8L30 -74" f={HOLZ.grund} b={4.200} /><Li d="M-14 -17v-56M20 -17v-56" f={HOLZ.schatten} b={3.600} /><Li d="M-30 -20L32 -62M36 -20L-28 -62" f={HOLZ.schatten} b={2} /><Li d="M-30.500 -8L-23.500 -74M39.500 -8L31.500 -74" f={HOLZ.kante} b={1} />
       <Fl d="M-37 -5.500h9v-4h-9zM33.500 -5.500h9v-4h-9z" f={BETON.licht} /><g data-frei="" transform="translate(3 -68) scale(1.420)"><Kubo b={56} pfahl={5} wand={22} dach={32} first={10} veranda="rechts" blumen={P.rot.licht} saat={7} /></g><NurNacht><Fl d="M-34 -58h5v6.500h-5zM33 -66h5v6.500h-5z" f={LAMPE} /></NurNacht><Li d="M-53 -7L-32 -70M-46 -7L-25 -70" f={BAMBUS.licht} b={1.800} /><Li d={reihe(10, (i) => `M${z(-51.500 + i * 2.050)} ${-12 - i * 6.100}h7`).join('')} f={BAMBUS.kante} b={1.600} />
@@ -262,7 +261,6 @@ export function Leuchtturmfels() {
       <Farn x={-26} y={-20} g={1} saat={3} v={-0.4} /><Farn x={92} y={-18} g={1} saat={7} v={0.4} /><Farn x={-88} y={-16} g={0.9} saat={5} />
       <g transform="translate(-122 7)"><Busch b={34} h={17} saat={4} s={LAUB_WARM} /></g><g transform="translate(126 7)"><Busch b={36} h={18} saat={6} s={LAUB_KUEHL} bluete={P.rot.licht} /></g><g transform="translate(-20 8)"><Busch b={26} h={12} saat={8} /></g>
       <Felsblock x={-74} y={10} b={20} h={11} saat={33} s={FELS_TROCKEN} moos={0.7} /><Felsblock x={96} y={10} b={18} h={9} saat={37} s={FELS_TROCKEN} moos={0.6} />
-      <Trampelpfad p={[[56, 5, 22], [58, 16, 17], [60, 26, 18], [60, 43, 21]]} saat={6} />
     </g>
   )
 }

@@ -1,17 +1,18 @@
 // Alles auf Gehweg und Straßenrand zwischen den Wahrzeichen: Masten, Bäume, Laternen, Leute, Fahrzeuge.
 // Masten und Bäume stehen vor den Häusern, nie in Lücken. Auf dem Land weniger Kabel, dafür Tiere und Räder.
 import { useContext, type ReactNode } from 'react'
-import { mische, N, P } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { N, P } from '../farben'
+import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, z, zufall } from '../bauten/teile'
 import { Carabao, Huhn, Ziege } from './dorfleben'
 import type { Abschnitt } from './SzeneNeu'
 import { Wartegruppe } from './leute'
-import { Baum, graeser, GRAS, Hund, Mensch } from './natur'
+import { Baum, Hund, Mensch } from './natur'
 import { Spaet } from './spaet'
 import type { Station } from './stationen'
-import { Bank, ERDE, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, pfadEnde, Tonne, Wimpel, Zebra } from './strasse'
+import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Wimpel, Zebra } from './strasse'
 import { STUECKE } from './stuecke'
 import { FAHRZEUG_GROESSE, Krad, Tricycle, tricycleArt } from './tricycle'
+import { Einfahrt, Lampe, type Lampenart } from './vorplaetze'
 import { Wegende } from './wege'
 import { breiteVon, type Gesetzt } from './zeile'
 
@@ -38,17 +39,9 @@ const Kokoskarren = () => (
   </g>
 )
 
-/** gleiche Farbe wie `Trampelpfad` in wz4b.tsx */
-const SANDWEG = stufen(mische(P.ocker.licht, P.holz.licht, 0.42))
+const LAMPEN: Lampenart[] = ['schmiede', 'kugel', 'doppel', 'solar']
 /** Versatz der Wahrzeichen gegen den Halt */
 export const WZ_DX = -4
-/** Der Pfad zum Wahrzeichen läuft über den Grasstreifen bis an die Fahrbahn */
-const Wegfuss = ({ k: [l, r], sand, unten }: { k: number[]; sand: boolean; unten: number }) => {
-  const e = sand ? SANDWEG : ERDE
-  const [o, h, m] = [GEHWEG - 1, unten - GEHWEG + 1, (l + r) / 2]
-  const f = (d: number, w: number) => `M${z(l + d)} ${o}q-1 ${z(h * 0.6)} ${z(-w)} ${z(h)}H${z(r - d + w)}q${z(-w + 1)} ${z(-h * 0.4)} ${z(-w)} ${z(-h)}z`
-  return <g><Fl d={f(sand ? -1.6 : -4.8, sand ? 6 : 9)} f={mische(e.schatten, GRAS.schatten, 0.5)} /><Fl d={f(0, sand ? 5 : 7)} f={e.grund} /><Fl d={f(sand ? 2.4 : (r - l) * 0.26, sand ? 4 : 5)} f={e.licht} /><Fl d={reihe(9, (i) => re(m + (zufall(i + l) - 0.5) * (r - l), o + 1.5 + zufall(i * 3 + l) * (h - 3), 2, 0.9)).join('')} f={e.schatten} /><Fl d={graeser(l - 9, l - 1, o + h * 0.8, 5, 3, 1) + graeser(r + 1, r + 9, o + h * 0.8, 5, 7, 1)} f={GRAS.schatten} /></g>
-}
 
 type Ding = (k: number, linie: number, prov: number) => ReactNode
 /** Kind treibt einen alten Reifen vor sich her */
@@ -109,7 +102,7 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
   const sichtbar = (x: number, r = 90) => x > von - r && x < bis + r
   return (
     <g>
-      {stationen.map((o, i) => o.zebra !== false && o.prov < 0.5 && sichtbar(i * abstand + 128) && <Zebra key={i} x={i * abstand + 128} />)}
+      {stationen.map((o, i) => o.zebra !== false && o.prov < 0.5 && sichtbar(i * abstand + (o.zebraBei ?? 128)) && <Zebra key={i} x={i * abstand + (o.zebraBei ?? 128)} />)}
       {abschnitte.map((t, k) => {
         if (t.bis < von - 40 || t.von > bis + 40) return null
         const l = t.bis - t.von
@@ -150,10 +143,8 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
         return (
           <g key={i}>
             {o.wege?.map((w, k) => <g key={k} transform={`translate(${x + WZ_DX} -110)`}><Wegende w={w} prov={o.prov} id={`wegende-${linie}-${i}-${k}`} /></g>)}
-            {!o.wege && (o.weg || o.platz === 'wiese') && <Wegfuss k={o.weg ? [x + WZ_DX + o.weg[0] + 2.5, x + WZ_DX + o.weg[1] - 2.5] : pfadEnde(x + WZ_DX + o.wz.links - 34, x + WZ_DX + o.wz.rechts + 34)} sand={!!o.weg} unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
-            {o.weg2 && <Wegfuss k={[x + WZ_DX + o.weg2[0] + 2.5, x + WZ_DX + o.weg2[1] - 2.5]} sand unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
-            {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
-            {!land && o.wz.links + 22 < -210 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
+            {o.einfahrt && <g transform={`translate(${x + WZ_DX} ${GEHWEG})`}><Einfahrt l={o.einfahrt[0]} r={o.einfahrt[1]} f={o.vorplatz?.belag.f} /></g>}
+            {(o.laternen ?? (!land && o.zebra !== false ? [{ art: LAMPEN[(i * 5 + linie * 2) % LAMPEN.length], x: o.wz.rechts + 2 }] : [])).map((l, k) => <g key={`l${k}`} transform={`translate(${x + l.x} ${F})`}>{l.art === 'doppel' ? <Laterne /> : <Lampe art={l.art} saat={i + k} />}</g>)}
             <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>
           </g>
         )

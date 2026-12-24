@@ -186,7 +186,7 @@ export function SigmaWasserfall() {
       {([[-86, 6, 34, 20], [-62, 11, 26, 12], [-36, 12, 20, 9], [-12, 13, 22, 8], [14, 12, 18, 9], [66, 11, 24, 13], [88, 7, 32, 21]] as const).map(([x, y, b, h], i) => <Felsblock key={i} x={x} y={y} b={b} h={h} saat={i * 7 + 70} s={i % 2 ? W2 : T} moos={i % 2 ? 0.3 : 0.7} />)}
       <Mensch x={-84} y={-12} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={7} />
       {/* Pfad von der Straße ans Ufer, Rastbank aus Bambus, Schild */}
-      <Trampelpfad saat={9} p={[[-68, 13, 9], [-74, 20, 11], [-88, 31, 14], [-87, 43, 20]]} />
+      <Trampelpfad saat={9} p={[[-68, 13, 9], [-73, 19, 11], [-75, 22, 12]]} />
       {/* Der Bach verschwindet in einem gemauerten Durchlass unter der Straße */}
       <Fl d="M32 42v-9q0 -6 6 -6h36q6 0 6 6v9z" f={FELS_TROCKEN.grund} /><Fl d="M32 33q0 -6 6 -6h36q6 0 6 6l-2 0.500q-1 -3.500 -5 -3.500h-34q-4 0 -5 3.500z" f={FELS_TROCKEN.kante} /><Fl d="M40 42q0 -11 16 -11t16 11z" f={FELS_NASS.tief} /><Fl d="M43 42q2 -4 13 -4t13 4z" f={mische(MEER.licht, N.glas, 0.3)} /><Li d="M36 36h4M34 40h5M73 36h5M72 40h7M46 29v2.500M66 29v2.500M56 27.500v3" f={FELS_TROCKEN.schatten} b={0.8} />
       <Fl d={graeser(-104, -90, 38, 7, 5, 0.8) + graeser(-60, -48, 34, 6, 8, 0.8) + graeser(72, 100, 30, 8, 9, 0.7) + graeser(10, 28, 32, 6, 4, 0.7) + graeser(-100, -74, 40, 5, 12, 0.9) + graeser(-66, -36, 15, 4, 14, 0.7)} f={GRAS.schatten} />

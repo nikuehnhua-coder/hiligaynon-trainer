@@ -27,6 +27,8 @@ export interface Weg {
   /** Rand: weiß gekalkte Steine mit Blumen, Muscheln oder Feldsteine */
   rand?: 'blumensteine' | 'muscheln' | 'feldsteine'
   spur?: boolean
+  /** liegt vor dem Wahrzeichen statt darunter (Damm zwischen Feldern) */
+  vorn?: boolean
   pfuetze?: [t: number, seite: number]
   /** steht neben dem Weg (Beete, Bäume), Fußlinie zwischen 0 und 34 */
   neben?: ReactNode

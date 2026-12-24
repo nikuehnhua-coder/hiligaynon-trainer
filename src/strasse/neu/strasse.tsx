@@ -77,8 +77,8 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
           <Fl d={stellen(13, 2).map((s) => (platte(s, 0) ? re(s.x0, GEHWEG, 13.2, 1.6) + `M${s.x0} ${GEHWEG}l-1.500 4h0.700l1.500 -4z` : '') + (platte(s, 1) ? `M${s.x0 - 1.5} ${GEHWEG + 4}l-1.500 4h0.700l1.500 -4z` + re(s.x0 - 1.4, GEHWEG + 4, 13.2, 0.5) : '')).join('')} f={PFLASTER.schatten} />
           <Fl d={stellen(26, 7, 0.55).map((s) => (gehweg(s.x0 + 6) && gehweg(s.x0 - 14) && gehweg(s.x0 + 22) ? `M${s.x0 - 1.6} ${GEHWEG + 4.4}h12.4l-1.4 3.4h-12.4z` : '')).join('')} f={PFLASTER.licht} />
           <Fl d={stellen(39, 17, 0.5).map((s) => (gehweg(s.x0 + 6) && gehweg(s.x0 - 14) && gehweg(s.x0 + 22) ? `M${s.x0} ${GEHWEG + 1.6}h12.4l-0.8 2.4h-12.4z` : '')).join('')} f={mische(PFLASTER.schatten, PFLASTER.grund, 0.4)} />
-          {/* Gras wächst zwischen den letzten Platten */}
-          <Fl d={stellen(13, 2).filter((s) => p(s.x0 + 6) > 0.27 && p(s.x0 + 6) < 0.72).map((s) => graeser(s.x0 - 2, s.x0 + 5, GEHWEG + 4.4, 4, s.i, 1) + graeser(s.x0 + 5, s.x0 + 13, GEHWEG + 8, 4, s.i + 5, 0.9)).join('')} f={GRAS.schatten} />
+          {/* Gras: einzelne Büschel in den Fugen und an der hinteren Kante, zum Dorf hin häufiger, nie in Reihen */}
+          <Fl d={stellen(13, 2).filter((s) => p(s.x0 + 6) > 0.12 && p(s.x0 + 6) < 0.72).map((s) => { const [r, viel] = [(k: number) => zufall(s.i * 3.7 + k), 0.12 + p(s.x0 + 6) * 0.5]; return (r(1) < viel ? graeser(s.x0 - 1.4, s.x0 + 1.2, GEHWEG + 2.2 + r(2) * 1.8, 2.4 + r(3) * 2, s.i, 1.4) : '') + (r(4) < viel * 0.7 ? graeser(s.x0 - 3 + r(5) * 3, s.x0 + 1, GEHWEG + 6 + r(6) * 1.8, 2 + r(7) * 2.2, s.i + 5, 1.2) : '') + (r(8) < viel ? graeser(s.x0 + r(9) * 6, s.x0 + 3 + r(9) * 9, GEHWEG + 0.6, 3 + r(10) * 2.4, s.i + 9, 0.9) : '') }).join('')} f={GRAS.schatten} />
           {/* Bordstein */}
           <Fl d={stellen(13, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN - 0.6, 13.2, 1.4) : '')).join('')} f={CREME.kante} />
           <Fl d={stellen(13, 1).map((s) => (gehweg(s.x0 + 6) ? re(s.x0, FAHRBAHN + 0.8, 13.2, 3) : '')).join('')} f={BETON.schatten} />
@@ -485,9 +485,6 @@ export type Platzart = 'plaza' | 'garten' | 'hafen' | 'wiese' | 'gras' | 'erde' 
 
 /** `gras` = Wiese ohne Pfad (das Wahrzeichen zeichnet seinen Weg selbst).
  *  Dorfplatz: Gras, festgetretene Erde oder Sand, Rand unregelmäßig; ein geschwungener Pfad führt zum Wahrzeichen */
-/** Wo der Pfad einer Station auf die Straße trifft: linke und rechte Kante */
-export const pfadEnde = (x0: number, x1: number) => { const s = Math.round(x0); const [m, q] = [(x0 + x1) / 2 - 4 + Math.sin(2.6 + s) * 5.4, 22 + zufall(s + 6) * 2]; return [m - q, m + q + zufall(s + 18) * 2] }
-
 function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: 'wiese' | 'gras' | 'erde' | 'sand' }) {
   const SF = stufen(mische(P.ocker.licht, P.creme.grund, 0.42))
   const B = art === 'sand' ? SF : ERDE

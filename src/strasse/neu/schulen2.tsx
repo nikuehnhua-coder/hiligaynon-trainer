@@ -228,7 +228,7 @@ export function Mangrovenschule() {
   return (
     <g>
       <Watt l={-134} r={146} saat={8} />
-      <g transform="translate(-104 2)"><Mangrove saat={3} g={1.1} /></g><g transform="translate(4 3)"><Mangrove saat={5} g={0.7} /></g>
+      <g transform="translate(-104 2)"><Mangrove saat={3} g={1.1} /></g><g transform="translate(-42 3)"><Mangrove saat={5} g={0.62} /></g>
       <Fl d={reihe(6, (i) => re(-80 + i * 19, -28, 3.6, 28)).join('')} f={HOLZ.schatten} /><Li d="M-78 -2l19 -24M-21 -2l-19 -24M-2 -26l19 24" f={HOLZ.grund} b={1.3} />
       <Fl d={re(-88, -31, 114, 4)} f={HOLZ.licht} /><Fl d={re(-88, -27.6, 114, 1.4)} f={HOLZ.tief} />
       <Fl d={re(-78, -66, 92, 35)} f={s.grund} /><Fl d={reihe(9, (i) => re(-78 + i * 10.4, -66, 1, 35)).join('')} f={s.schatten} /><Fl d={re(-78, -66, 5, 35)} f={s.schatten} />
@@ -243,7 +243,9 @@ export function Mangrovenschule() {
       <Fl d={re(60, -46, 48, 3.4) + re(60, -88, 48, 3.4)} f={HOLZ.licht} /><Fl d={re(62, -100, 44, 2) + reihe(7, (i) => re(63 + i * 6.8, -99, 1.3, 12)).join('')} f={HOLZ.kante} /><Li d="M66 -88v-30M102 -88v-30" f={HOLZ.schatten} b={2} />
       <Kind x={77} y={-88} i={1} pose="winkt" /><Kind x={91} y={-88} i={4} /><g transform="translate(84 -116)"><Nipadach b={60} h={24} first={6} saat={3} wb={36} frisch /></g>
       <Li d="M74 0V-44M82 0V-44" f={HOLZ.licht} b={1.4} /><Li d={reihe(7, (i) => `M74 ${-5 - i * 6}h8`).join('')} f={HOLZ.licht} b={1.2} />
-      {/* Kinder pflanzen mit der Lehrerin Setzlinge auf dem Schlick */}<Fl d={reihe(7, (i) => `M${-68 + i * 11} 27v-6l-2.600 -2.400l2.600 0.800l0.800 -3l0.800 3l2.600 -0.800l-2.600 2.400v6z`).join('')} f={LAUB.grund} /><NurTag><Kind x={-94} y={27} i={0} pose="geht" /><Mensch x={-79} y={27} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={2} /></NurTag><g transform="translate(124 3)"><Mangrove saat={8} g={0.85} /></g>
+      {/* Bohlentreppe von der Veranda und Steg über den Schlick bis zum Sandweg */}
+      <Li d="M-6 -28L-9 30M14 -28L17 30" f={HOLZ.schatten} b={2} /><Fl d={reihe(7, (i) => re(-6.500 - i * 0.25, -27 + i * 4.300, 21 + i * 0.5, 2.600)).join('')} f={HOLZ.kante} /><Fl d={reihe(7, (i) => re(-6.500 - i * 0.25, -24.400 + i * 4.300, 21 + i * 0.5, 1.200)).join('')} f={HOLZ.tief} /><Fl d={reihe(8, (i) => re(-8 - i * 0.35, 3.500 + i * 3.500, 24 + i * 0.7, 2.900)).join('')} f={HOLZ.licht} /><Fl d={reihe(8, (i) => re(-8 - i * 0.35, 6.200 + i * 3.500, 24 + i * 0.7, 0.700)).join('')} f={HOLZ.schatten} /><Li d="M-7 -28v-13L-10 -4v13M15 -28v-13L18 -4v13" f={HOLZ.licht} b={1.500} />
+      {/* Kinder pflanzen mit der Lehrerin Setzlinge auf dem Schlick */}<Fl d={reihe(5, (i) => `M${-68 + i * 11} 27v-6l-2.600 -2.400l2.600 0.800l0.800 -3l0.800 3l2.600 -0.800l-2.600 2.400v6z`).join('')} f={LAUB.grund} /><NurTag><Kind x={-94} y={27} i={0} pose="geht" /><Mensch x={-79} y={27} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={2} /></NurTag><g transform="translate(124 3)"><Mangrove saat={8} g={0.85} /></g>
     </g>
   )
 }

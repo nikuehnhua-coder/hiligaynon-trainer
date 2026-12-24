@@ -12,7 +12,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(58, 'blumen', ['loggia'], 'baluster', 'rose', 'gruen', 111, { name: 'Festival Gifts' }), BATO], rechts: [haus(62, 'garkueche', ['balkone'], 'terrasse', 'gelb', 'rot', 112, { name: 'Lights Cafe' }), land('palmen', 5)],
   },
   Dingle: {
-    wz: { links: -138, rechts: 142, bild: <DingleHoehle /> }, dx: 32, platz: 'wiese', feld: 'kanal',
+    wz: { links: -138, rechts: 142, bild: <DingleHoehle /> }, dx: 32, platz: 'wiese', wege: [{ art: 'altstein', x: 32, y: 2, b: 14, bu: 23, fuss: 26, schwung: 5, saat: 6 }], feld: 'kanal',
     links: [land('gemuese', 4), land('kuboE', 5)], rechts: [land('bambus', 6), land('stand', 7), land('holzA', 8)],
   },
   'Barotac Nuevo': {
@@ -28,7 +28,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(58, 'baeckerei', ['wohnen'], 'volute', 'terra', 'gruen', 117, { name: 'Morning Bread', text: '1938' }), land('mango', 5)], rechts: [land('holzB', 6), land('hacienda', 7)],
   },
   Banate: {
-    wz: { links: -138, rechts: 140, bild: <BanateKirche /> }, dx: 22, platz: 'garten', motiv: fangtag, prov: 0.45,
+    wz: { links: -138, rechts: 140, bild: <BanateKirche /> }, dx: 22, platz: 'garten', motiv: fangtag, prov: 0.22,
     links: [land('fischerB', 4), haus(58, 'zu', ['balkone'], 'walm', 'petrol', 'ocker', 118)], rechts: [land('fischgestell', 5), land('fischerC', 6)],
   },
   'Barotac Viejo': {
@@ -36,11 +36,11 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [ARTDECO, land('bananen', 4)], rechts: [land('kapelleB', 5), haus(60, 'botika', ['loggia'], 'baluster', 'sand', 'rot', 119, { name: 'Old Town Botika' })],
   },
   Ajuy: {
-    wz: { links: -152, rechts: 154, bild: <AjuyTeiche /> }, dx: 38, platz: 'gras', weg: [37, 57], motiv: netzkaefige,
+    wz: { links: -152, rechts: 154, bild: <AjuyTeiche /> }, dx: 38, platz: 'gras', wege: [{ art: 'erde', x: 40, y: -9, b: 9, bu: 21, fuss: 44, schwung: 4, vorn: true, saat: 4 }], motiv: netzkaefige,
     links: [land('teichHuette', 4), land('fischerA', 6)], rechts: [land('teich', 5), land('payag', 7)],
   },
   Concepcion: {
-    wz: { links: -142, rechts: 144, bild: <ConcepcionTurm /> }, dx: 32, platz: 'wiese', motiv: kajaks, horizont: 'insel',
+    wz: { links: -142, rechts: 144, bild: <ConcepcionTurm /> }, dx: 32, platz: 'wiese', wege: [{ art: 'trampel', x: 37, y: 2, b: 11, bu: 20, fuss: 42, schwung: -5, rand: 'feldsteine', saat: 20 }], motiv: kajaks, horizont: 'insel',
     links: [land('bootsbock', 5), land('kuboF', 4)], rechts: [land('sari', 6), land('netze', 8)],
   },
   Sara: {
@@ -48,7 +48,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(60, 'handy', ['bogen'], 'schrift', 'rose', 'blau', 120, { name: 'Phone Hub' }), haus(54, 'wohnen', ['erker'], 'walm', 'gelb', 'holz', 121)], rechts: [BATO, land('hall', 5)],
   },
   'San Dionisio': {
-    wz: { links: -142, rechts: 146, bild: <Regenbaum /> }, dx: 36, platz: 'wiese', feld: 'reis', szene: 3,
+    wz: { links: -142, rechts: 146, bild: <Regenbaum /> }, dx: 36, platz: 'wiese', wege: [{ art: 'trampel', x: 36, y: 3, b: 12, bu: 19, fuss: 28, schwung: 6, saat: 21 }], feld: 'reis', szene: 3,
     links: [land('ziegen', 6), land('kuboA', 5)], rechts: [land('pumpe', 7), land('kuboD', 8), land('haehne', 4)],
   },
   Estancia: {
@@ -56,7 +56,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'petrol', 'ocker', 122, { name: 'Ropes & Ice' })], rechts: [haus(62, 'garkueche', ['balkone'], 'terrasse', 'ocker', 'blau', 123, { name: 'Fresh Catch' }), land('bootsbock', 7)],
   },
   Carles: {
-    wz: { links: -140, rechts: 146, bild: <CarlesLeuchtturm /> }, dx: 34, platz: 'gras', weg: [84, 105], motiv: zwillingsinseln, horizont: 'insel',
+    wz: { links: -140, rechts: 146, bild: <CarlesLeuchtturm /> }, dx: 34, platz: 'gras', wege: [{ art: 'trampel', x: 90, y: 4, b: 11, bu: 19, fuss: 94, schwung: 2, rand: 'feldsteine', saat: 6 }], motiv: zwillingsinseln, horizont: 'insel',
     links: [land('palmen', 6), land('fischerC', 5)], rechts: [land('bootsbock', 8), land('kuboC', 7)],
   },
 }

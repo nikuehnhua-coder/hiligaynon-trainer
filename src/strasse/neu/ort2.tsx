@@ -6,7 +6,7 @@ import { ARTDECO, BATO, haus, land } from './zeile'
 
 export const ORTE_2: Record<string, Ortsbild> = {
   Pavia: {
-    wz: { links: -130, rechts: 136, bild: <PaviaReis /> }, dx: 34, platz: 'wiese', prov: 0.55, feld: 'reis',
+    wz: { links: -130, rechts: 136, bild: <PaviaReis /> }, dx: 34, platz: 'wiese', wege: [{ art: 'erde', x: 31, y: -22, b: 6, bu: 20, fuss: 34, schwung: 6, pfuetze: [0.7, -0.8], vorn: true, saat: 3 }], prov: 0.55, feld: 'reis',
     links: [land('muehle', 3), { art: 'garten', b: 46, saat: 5 }], rechts: [land('kuboB', 4), land('bananen', 5), haus(60, 'garkueche', ['wohnen'], 'blech', 'mint', 'rot', 61, { name: 'Rice & Grill' })],
   },
   'Santa Barbara': {
@@ -22,7 +22,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [haus(56, 'blumen', [], 'walm', 'rose', 'gruen', 64, { name: 'Candles & Flowers' }), land('bambus', 3)], rechts: [land('kapelleG', 6), land('holzB', 3)],
   },
   Passi: {
-    wz: { links: -152, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', prov: 0.6, feld: 'rohr',
+    wz: { links: -152, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', wege: [{ art: 'erde', x: 30, b: 16, bu: 30, fuss: 22, schwung: -3, hof: [{ x: 26, b: 104, von: -6, bis: 27 }], spur: true, pfuetze: [0.66, 0.9], saat: 6 }], prov: 0.6, feld: 'rohr',
     links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Oton: {
@@ -42,19 +42,19 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [haus(62, 'kleider', ['loggia'], 'baluster', 'petrol', 'rot', 70, { name: 'Handwoven' }), land('bananen', 4)], rechts: [BATO, land('kuboE', 6)],
   },
   'San Joaquin': {
-    wz: { links: -140, rechts: 112, bild: <CampoSanto /> }, dx: 22, motiv: netzzug, platz: 'wiese',
+    wz: { links: -140, rechts: 112, bild: <CampoSanto /> }, dx: 22, motiv: netzzug, platz: 'wiese', wege: [{ art: 'platten', x: 24, y: -1, b: 30, bu: 31, fuss: 22, schwung: 2, saat: 9 }],
     links: [land('ziegen', 5), land('kuboA', 6)], rechts: [land('netze', 7), land('fischerA', 8), land('palmen', 9)],
   },
   Jordan: {
-    wz: { links: -124, rechts: 140, bild: <JordanMangos /> }, dx: 26, motiv: anleger('GUIMARAS'), platz: 'erde', prov: 0.5, zebra: false,
+    wz: { links: -124, rechts: 140, bild: <JordanMangos /> }, dx: 26, motiv: anleger('GUIMARAS'), platz: 'erde', wege: [{ art: 'erde', x: 26, b: 14, bu: 25, fuss: 32, schwung: 4, hof: [{ x: 28, b: 88, von: -6, bis: 23 }], saat: 8 }], prov: 0.5, zebra: false,
     links: [land('plantage', 3)], rechts: [haus(58, 'garkueche', [], 'walm', 'gelb', 'gruen', 71, { name: 'Mango Shake' }), land('mangostand', 6)],
   },
   Buenavista: {
-    wz: { links: -118, rechts: 122, bild: <RocaEncantada /> }, dx: 20, motiv: inselboote, platz: 'sand', horizont: 'insel',
+    wz: { links: -118, rechts: 122, bild: <RocaEncantada /> }, dx: 20, motiv: inselboote, platz: 'sand', wege: [{ art: 'sand', x: 40, y: 5, b: 11, bu: 23, fuss: 34, schwung: -4, rand: 'feldsteine', saat: 2 }], horizont: 'insel',
     links: [land('bootsbock', 4), land('kuboF', 5)], rechts: [land('fischerC', 6), land('mango', 9)],
   },
   'Nueva Valencia': {
-    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', weg: [36, 65],
+    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', wege: [{ art: 'trampel', x: 46, y: 2, b: 8, bu: 19, fuss: 52, schwung: -5, saat: 5 }],
     links: [land('payag', 3), land('palmen', 6)], rechts: [land('plantage', 7), land('kuboC', 8)],
   },
 }

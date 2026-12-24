@@ -26,6 +26,7 @@ import { stegUmrisse } from './kaiecke'
 import { amKai, Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
 import { Verkehr } from './verkehr'
 import { Brandung } from './wellen'
+import { Platz } from './vorplaetze'
 import { WegHinten } from './wege'
 import { fuelleZeile, Zeile, type Gesetzt } from './zeile'
 
@@ -225,8 +226,8 @@ const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i:
   const x = xHalt(welt, i) + WZ_DX
   return (<>
     <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht}>
-      <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.wege && o.platz !== 'plaza' && o.platz !== 'garten' ? 'gras' : o.platz} />
-      <g transform={`translate(${x} ${BODEN + 2})`}>{o.wege?.map((w, k) => <WegHinten key={k} w={w} prov={o.prov} />)}{o.wz.bild}{o.wege?.map((w, k) => w.neben && <g key={k}>{w.neben}</g>)}</g>
+      {o.vorplatz ? <g transform={`translate(${x} ${BODEN + 2})`}><Platz p={o.vorplatz} x0={o.wz.links - 34} x1={o.wz.rechts + 34} /></g> : <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.wege && o.platz !== 'plaza' && o.platz !== 'garten' ? 'gras' : o.platz} />}
+      <g transform={`translate(${x} ${BODEN + 2})`}>{o.wege?.map((w, k) => !w.vorn && <WegHinten key={k} w={w} prov={o.prov} />)}{o.wz.bild}{o.wege?.map((w, k) => <g key={k}>{w.vorn && <WegHinten w={w} prov={o.prov} />}{w.neben}</g>)}{o.vorplatz?.bild}</g>
     </Zelle>
     {o.wz.bewegt && <Zelle welt={welt} von={x + o.wz.links} bis={x + o.wz.rechts} yo={-300} yu={BODEN} klasse="neu-stroemung"><g transform={`translate(${x} ${BODEN + 2})`}>{o.wz.bewegt}</g></Zelle>}
   </>  )

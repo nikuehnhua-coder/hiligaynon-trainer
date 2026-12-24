@@ -11,11 +11,13 @@ import { ORTE_2 } from './ort2'
 import { ORTE_3 } from './ort3'
 import { ORTE_4 } from './ort4'
 import { ORTE_5 } from './ort5'
+import { PLAETZE } from './plaetze'
 import { Kapelle } from './provinz'
 import { SCHULEN } from './schulen'
 import type { Platzart } from './strasse'
 import type { Ufer } from './ufer'
 import type { Feldart, Vorn } from './vordergrund'
+import type { Lampenart, Platzbild } from './vorplaetze'
 import type { Weg } from './wege'
 import type { Region, Teil } from './zeile'
 
@@ -28,9 +30,14 @@ export interface Ortsbild {
   platz?: Platzart
   /** Weg oder Hof von der Tür bis an die Fahrbahn (wege.tsx) */
   wege?: Weg[]
-  /** alt: Kanten an der Straße */
-  weg?: [number, number]
-  weg2?: [number, number]
+  /** eigenes Pflaster und eigene Möbel (vorplaetze.tsx), statt des schlichten Platzes aus `platz` */
+  vorplatz?: Platzbild
+  /** Zufahrt: abgesenkter Bordstein von–bis (Koordinaten wie bei den Wegen) */
+  einfahrt?: [number, number]
+  /** Laternen am Gehweg; x von der Haltestelle aus */
+  laternen?: { art: Lampenart; x: number }[]
+  /** Lage des Zebrastreifens von der Haltestelle aus */
+  zebraBei?: number
   /** Nachbarn vom Wahrzeichen aus nach außen */
   links?: Teil[]
   rechts?: Teil[]
@@ -74,7 +81,8 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
   return halte.map((h, i) => {
     if (!h.grammatik) davor = h.ort
     const { zone, ufer, saat } = h.szene
-    const b = (h.grammatik ? SCHULEN[`${stufe}.${++schule}`] : ORTE[h.ort]) ?? LEER
+    const schluessel = h.grammatik ? `${stufe}.${++schule}` : h.ort
+    const b = { ...((h.grammatik ? SCHULEN[schluessel] : ORTE[schluessel]) ?? LEER), ...PLAETZE[schluessel] }
     const auto: Motiv | undefined = ufer === 'strand' ? strand(saat + i) : ufer === 'kai' ? kai(saat + i) : ufer === 'fluss' ? fluss(saat + i) : undefined
     const dx = b.dx ?? (h.grammatik ? 40 : 0)
     return {

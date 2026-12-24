@@ -141,7 +141,7 @@ export function DaoBruecke() {
       <Fl d={graeser(-126, -52, OBEN + 3, 8, 3, 1) + graeser(52, 126, OBEN + 3, 8, 6, 1)} f={LAUB.kante} />
       <Fl d={graeser(-114, -58, 11, 9, 12, 0.7) + graeser(62, 120, 13, 9, 15, 0.7)} f={GRAS.schatten} /><Fl d={graeser(-112, -66, 13, 7, 22, 0.8) + graeser(72, 118, 15, 7, 25, 0.8)} f={GRAS.licht} />
       {/* Wege: von den Brückenenden über die Hügel hinunter zur Straße */}
-      <Trampelpfad saat={3} p={[[-84, -61, 7], [-112, -50, 8], [-132, -34, 9], [-124, -14, 11], [-134, 8, 14], [-128, 39, 19]]} /><Trampelpfad saat={8} p={[[84, -61, 7], [114, -48, 8], [140, -32, 9], [132, -12, 11], [146, 10, 14], [148, 39, 19]]} />
+      <Trampelpfad saat={3} p={[[-84, -61, 7], [-112, -50, 8], [-132, -34, 9], [-124, -14, 11], [-134, 11, 14]]} /><Trampelpfad saat={8} p={[[84, -61, 7], [114, -48, 8], [140, -32, 9], [132, -12, 11], [146, 13, 14]]} />
       {anker(-1)}{anker(1)}
       {[-68, 68].map(turm)}
       {/* Tragseile, Hänger, Bohlen */}
@@ -169,7 +169,7 @@ export function DumaraoHuegel() {
       {/* höchster Hügel mit ebener Kuppe */}
       {huegel('M-60 6C-34 -34 -10 -72 14 -90Q24 -97 38 -97L88 -96Q102 -95 114 -82C134 -58 156 -26 172 6z', 'M-60 6C-34 -34 -10 -72 14 -90Q24 -97 38 -97Q16 -70 6 -44Q-6 -18 -4 6z', 'M88 -96Q102 -95 114 -82C134 -58 156 -26 172 6H138C130 -34 112 -70 88 -96z', LAUB, <Fl d={halme([[2, -62], [-14, -40], [22, -72], [34, -44], [118, -56], [130, -36], [112, -28], [18, -26]], 3)} f={LAUB.kante} />)}
       <Li d="M-22 -44Q0 -54 26 -52M-34 -26Q-4 -38 34 -34M-44 -8Q-6 -20 40 -16M14 -76Q26 -80 42 -79M104 -66Q118 -64 128 -56M108 -46Q126 -44 144 -34M106 -26Q124 -26 134 -20" f={LAUB.schatten} b={1.800} rund /><Li d="M-20 -45.600Q0 -55.600 24 -53.600M-32 -27.600Q-4 -39.600 32 -35.600M-42 -9.600Q-6 -21.600 38 -17.600M110 -47.600Q126 -45.600 142 -36" f={LAUB.kante} b={0.8} rund />{([[-6, -30, 26, 13, 3], [30, -58, 22, 11, 6], [128, -40, 24, 12, 9], [22, -10, 28, 14, 12]] as const).map(([x, y, b, h, k]) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={b} h={h} saat={k} s={k % 2 ? LAUB_KUEHL : LAUB} /></g>)}<Felsblock x={6} y={-60} b={15} h={8} saat={5} moos={0.6} /><Felsblock x={112} y={-32} b={18} h={9} saat={8} moos={0.6} />
-      <Trampelpfad saat={5} p={[[80, -96, 6], [92, -82, 7], [60, -64, 8], [92, -44, 10], [80, -20, 12], [90, 6, 16], [98, 39, 21]]} />
+      <Trampelpfad saat={5} p={[[80, -96, 6], [92, -82, 7], [60, -64, 8], [92, -44, 10], [80, -20, 12], [90, 9, 16]]} />
       <g transform="translate(60 -96) scale(1.080)"><Kubo b={58} pfahl={11} wand={21} dach={30} first={10} veranda="rechts" blumen={P.rot.licht} saat={5} /></g>
       <Fl d={graeser(22, 98, -94, 5, 5, 1)} f={LAUB.kante} />
       {/* rechte Schulter */}

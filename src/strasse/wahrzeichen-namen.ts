@@ -10,7 +10,7 @@ const NAMEN: Record<string, string> = {
   Mandurriao: 'Esplanade',
   Lapuz: 'Hafen',
   'City Proper': 'Calle Real',
-  Pavia: 'Reisfelder',
+  Pavia: 'Red Church',
   'Santa Barbara': 'Kirche & Golfplatz',
   Cabatuan: 'Cabatuan Church',
   Janiuay: 'Alter Friedhof',

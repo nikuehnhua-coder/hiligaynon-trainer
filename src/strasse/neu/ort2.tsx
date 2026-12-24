@@ -1,21 +1,23 @@
 // Linie 2: Panay und Guimaras. Wahrzeichen und Nachbarschaft je Station.
 import { anleger, bootsreihe, felsbucht, inselboote, netzzug, reusen, fischfang, volleyball } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { Cabatuan, CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, Passi, PaviaReis, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
+import { CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, Passi, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
+import { CabatuanKirche, PaviaKirche } from './kirchen'
+import { Reisebene } from './reisebene'
 import { OtonMarkt } from './markt'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
 export const ORTE_2: Record<string, Ortsbild> = {
   Pavia: {
-    wz: { links: -130, rechts: 136, bild: <PaviaReis /> }, dx: 34, platz: 'wiese', wege: [{ art: 'erde', x: 31, y: -22, b: 6, bu: 20, fuss: 34, schwung: 6, pfuetze: [0.7, -0.8], vorn: true, saat: 3 }], prov: 0.55, feld: 'reis',
-    links: [land('muehle', 3), { art: 'garten', b: 46, saat: 5 }], rechts: [land('kuboB', 4), land('bananen', 5), haus(60, 'garkueche', ['wohnen'], 'blech', 'mint', 'rot', 61, { name: 'Rice & Grill' })],
+    wz: { links: -112, rechts: 336, bild: <><Reisebene l={122} r={328} /><PaviaKirche /></> }, dx: 12, platz: 'wiese', wege: [{ art: 'beton', x: 0, y: 2, b: 40, bu: 46, fuss: 0, schwung: 0, saat: 3 }], prov: 0.55, belebt: true, strahlt: [-88, 88],
+    links: [land('muehle', 3), { art: 'garten', b: 46, saat: 5 }], rechts: [land('kuboB', 4), haus(60, 'garkueche', ['wohnen'], 'blech', 'mint', 'rot', 61, { name: 'Rice & Grill' })],
   },
   'Santa Barbara': {
     wz: { links: -132, rechts: 184, bild: <SantaBarbara /> }, dx: 34, platz: 'garten', wimpel: true, vorn: ['wiese', 'bank', 'rabatte', 'baum'],
     links: [BATO, land('mango', 5)], rechts: [haus(62, 'baeckerei', ['erker'], 'walm', 'creme', 'gruen', 62, { name: 'Liberty Bakery' }), land('bambus', 6)],
   },
   Cabatuan: {
-    wz: { links: -154, rechts: 126, bild: <Cabatuan /> }, dx: 22, platz: 'plaza', vorn: ['huehner', 'baum', 'bank', 'gemuese'],
+    wz: { links: -154, rechts: 126, bild: <CabatuanKirche /> }, dx: 22, platz: 'plaza', vorn: ['huehner', 'baum', 'bank', 'gemuese'],
     links: [haus(58, 'zu', ['loggia'], 'volute', 'gelb', 'petrol', 63, { name: 'Trading Post', text: '1932' }), land('haehne', 4)], rechts: [land('holzC', 7), land('runde', 5)],
   },
   Janiuay: {
@@ -27,7 +29,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Oton: {
-    wz: { links: -146, rechts: 262, bild: <OtonMarkt /> }, dx: 38, motiv: fischfang, platz: 'plaza', belebt: true,
+    wz: { links: -146, rechts: 262, bild: <OtonMarkt /> }, dx: 38, motiv: fischfang, platz: 'plaza', belebt: true, strahlt: [-136, 180],
     links: [haus(60, 'zu', ['erker'], 'walm', 'creme', 'ocker', 66, { name: 'Rice Dealer' }), { art: 'mauer', b: 44, saat: 5 }], rechts: [ARTDECO, land('palmen', 5)],
   },
   Tigbauan: {

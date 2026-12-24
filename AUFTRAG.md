@@ -28,18 +28,22 @@ Fotos (nur Vorlage, nie in App oder Repo): `referenzen/fotos/cabatuan-kirche.jpg
 - [ ] Alle Wahrzeichen durchgegangen: gibt es nicht / kennt kaum jemand → je ein belegter Gegenvorschlag in FRAGEN.md (nicht ersetzen)
 
 ## 2. Pavia
-- [ ] Hügel und Terrassen komplett weg
-- [ ] a) Red Church (Santa Monica, Pavia; nicht Panay/Capiz) nach Foto: Backstein, helle Zierkanten, drei Bögen, griechische Kreuze; keine Türme/Kuppeln
-- [ ] a) weitere Ansichten gesucht, in QUELLEN.md; neben Cabatuan gestellt: auf den ersten Blick verschieden
-- [ ] b) flaches Reisfeld in die Tiefe auf Straßenhöhe, Perspektive, Dämme laufen zusammen, einzelne Felder spiegeln; hinten Palmen/Bananen/Büsche, Seiten weich
-- [ ] c) Stelzenhütte klein am hinteren Feldrand, Stelzen am Boden mit Schatten, Dammweg von der Straße zur Leiter, Wäsche, Hühner, Rauch, abends Licht
-- [ ] d) Carabao-Carroza-Rennen auf der Wiese vor der Straße, Zuschauer, Wimpel, glaubwürdige Größen; nachts niemand
-- [ ] e) Blickfolge Kirche → Feld/Hütte → Rennen; nichts verdeckt Kirche oder Hütte, Handy und Desktop
+- [x] Hügel und Terrassen komplett weg
+- [x] a) Red Church (Santa Monica, Pavia; nicht Panay/Capiz) nach Foto: Backstein, helle Zierkanten, drei Bögen, griechische Kreuze; keine Türme/Kuppeln
+- [x] a) weitere Ansichten gesucht, in QUELLEN.md; neben Cabatuan gestellt: auf den ersten Blick verschieden
+- [x] b) flaches Reisfeld in die Tiefe auf Straßenhöhe, Perspektive, Dämme laufen zusammen, einzelne Felder spiegeln; hinten Palmen/Bananen/Büsche, Seiten weich
+- [x] c) Stelzenhütte klein am hinteren Feldrand, Stelzen am Boden mit Schatten, Dammweg von der Straße zur Leiter, Wäsche, Hühner, Rauch, abends Licht
+- [x] d) Carabao-Carroza-Rennen auf der Wiese vor der Straße, Zuschauer, Wimpel, glaubwürdige Größen; nachts niemand
+- [x] e) Blickfolge Kirche → Feld/Hütte → Rennen; nichts verdeckt Kirche oder Hütte, Handy und Desktop
 
 ## 3. Kirche von Cabatuan
-- [ ] Merkmale aufgeschrieben (Proportionen, Türme, Kuppeln, Giebel, Säulen, Fenster, Portal, Ziegel, Farben, Alterung)
-- [ ] Neu gebaut, ohne Baugerüst; Foto und Zeichnung nebeneinander verglichen, bis man sie ohne Schild erkennt
-- [ ] Ziegel lebendig, flimmert nicht; Vorplatz und Umgebung nach Foto
+*Merkmale vom Foto:* Fassade so breit wie hoch, zwei Geschosse, grauer Putz mit schwarzen Regenspuren; je vier Doppelpilaster, kräftiges verkröpftes Gesims.
+Unten Rundbogentür aus braunen Brettern, zwei weiße Nischen (rote und blaue Figur). Oben Nische mit schwarz gekleidetem Heiligen, goldenes Relief, rundes Fenster,
+zwei zugemauerte Fenster. Flacher Giebel mit dunklen Kanten und Kreuz. Links und rechts je ein breiter, braunroter Ziegelturm: unten Gitterfenster, darüber
+dunkle Öffnung, oben abgeschrägte Ecken und Glocke im Bogen, flache helle Kuppel, Bewuchs. Steht direkt am Gehweg.
+- [x] Merkmale aufgeschrieben (Proportionen, Türme, Kuppeln, Giebel, Säulen, Fenster, Portal, Ziegel, Farben, Alterung)
+- [x] Neu gebaut, ohne Baugerüst; Foto und Zeichnung nebeneinander verglichen, bis man sie ohne Schild erkennt
+- [x] Ziegel lebendig, flimmert nicht; Vorplatz und Umgebung nach Foto
 
 ## 4. Boote
 - [ ] Weich: Heben, Neigen, Ziehen an der Leine; kleine deutlich und schneller, große langsam; jedes eigener Rhythmus

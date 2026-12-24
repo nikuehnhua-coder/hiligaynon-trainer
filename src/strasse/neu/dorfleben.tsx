@@ -13,14 +13,25 @@ export const JUNGREIS = stufen(ton(P.gruen.licht, 0.03, 1.2, -8))
 
 const FELL = stufen(mische(N.asphaltS, P.holz.schatten, 0.42))
 /** Carabao nach rechts, rund 46 lang: tiefer Rumpf, weit geschwungene Hörner; grast oder steht */
-export function Carabao({ grast, reiter, spiegel }: { grast?: boolean; reiter?: boolean; spiegel?: boolean }) {
+export function Carabao({ grast, reiter, spiegel, rennt }: { grast?: boolean; reiter?: boolean; spiegel?: boolean; /** gestreckte Beine, Kopf vorgereckt */ rennt?: boolean }) {
   const s = FELL
   return (
     <g data-fuss="Carabao" transform={spiegel ? 'scale(-1 1)' : undefined}>
       <Schatten b={48} />
-      <Fl d="M-15 -11l-1.6 11h3.6l2.4 -9zM12 -11l0.4 11h3.4l1 -11z" f={s.dunkel} />
-      <path d="M-22 -19q0 -6 6 -6.6q8 -2 15 -0.6q8 -2.6 13 0.4q5 0.6 7 4.4q1.4 5 -1.6 8.6l-1 1.4q-2 2.4 -5 2.2l-0.4 11h-4l-1.6 -10.4q-8 2.4 -15 0.2l-1.4 4l1 6.2h-4.2l-2.2 -8q-5.6 -4 -5.6 -12.8z" fill={s.grund} />
-      <path d="M-22 -19q0 -6 6 -6.6q-3 5 0.6 11q6 5.4 15.4 4.6q7 0 11 -2.4l-0.6 1.8q-8 3.4 -20 1l-1.4 4l1 6.2h-4.2l-2.2 -8q-5.6 -4 -5.6 -12.8z" fill={s.schatten} />
+      {rennt ? (
+        <>
+          <Fl d="M-14 -12l3 5.500l-6.500 6l2 1.600l8.500 -6.600l-1 -7zM10 -12l7.500 5.500l6.500 -0.500l0.400 -2.800l-5.400 -0.400l-4 -5z" f={s.dunkel} />
+          <Fl d="M-19 -13l-3.500 6.500l-7 3.500l1.400 2.800l8.400 -3.400l6.700 -6.400zM8 -11l1.500 6.500l-5 4l2 2l6.800 -4.600l0.700 -9z" f={s.schatten} />
+          <path d="M-22 -19q0 -6 6 -6.600q8 -2 15 -0.600q8 -2.600 13 0.400q5 0.600 7 4.400q1.400 5 -1.600 8.600q-3 3.600 -9.400 2.800q-8 2.600 -17 0.800q-8 2 -11 -2.200q-2 -3 -2 -7.600z" fill={s.grund} />
+          <path d="M-22 -19q0 -6 6 -6.600q-3 5 0.600 9.600q6 4 15.400 3.600q7 0 13 -3.400q-4 6 -11 6.200q-8 1.600 -11 0.400q-8 2 -11 -2.200q-2 -3 -2 -7.600z" fill={s.schatten} />
+        </>
+      ) : (
+        <>
+          <Fl d="M-15 -11l-1.6 11h3.6l2.4 -9zM12 -11l0.4 11h3.4l1 -11z" f={s.dunkel} />
+          <path d="M-22 -19q0 -6 6 -6.6q8 -2 15 -0.6q8 -2.6 13 0.4q5 0.6 7 4.4q1.4 5 -1.6 8.6l-1 1.4q-2 2.4 -5 2.2l-0.4 11h-4l-1.6 -10.4q-8 2.4 -15 0.2l-1.4 4l1 6.2h-4.2l-2.2 -8q-5.6 -4 -5.6 -12.8z" fill={s.grund} />
+          <path d="M-22 -19q0 -6 6 -6.6q-3 5 0.6 11q6 5.4 15.4 4.6q7 0 11 -2.4l-0.6 1.8q-8 3.4 -20 1l-1.4 4l1 6.2h-4.2l-2.2 -8q-5.6 -4 -5.6 -12.8z" fill={s.schatten} />
+        </>
+      )}
       <path d="M-14 -25.4q8 -2 13 -0.8q8 -2.6 13 0.4l-1 1.4q-6 -2 -12 0q-6 -1.4 -13 -1z" fill={s.licht} />
       <Li d="M-21.6 -20q-3.4 3 -2.6 9.4" f={s.schatten} b={1.2} rund />
       <Fl d="M-24.8 -11.6l1.4 3.4l0.8 -3.2z" f={s.dunkel} />
@@ -34,7 +45,7 @@ export function Carabao({ grast, reiter, spiegel }: { grast?: boolean; reiter?: 
         <path d="M0 -3.4Q-4 -11 -14 -9.4Q-6 -13.6 1 -8.6Q3.4 -6.4 3.6 -3.6z" fill={ton(P.creme.schatten, -0.1, 0.8)} />
         <path d="M0 -3.4Q-4 -11 -14 -9.4Q-6 -11.4 -0.6 -7.4Q1.4 -5.4 1.6 -3.4z" fill={ton(P.holz.schatten, 0, 0.6)} />
       </g>
-      {!grast && <Li d="M30 -14q2 8 -3 14" f={BAMBUS.schatten} b={0.6} />}
+      {!grast && !rennt && <Li d="M30 -14q2 8 -3 14" f={BAMBUS.schatten} b={0.6} />}
       {reiter && <g data-frei=""><Mensch x={-3} y={-14} hemd={P.rot.licht} hose={P.blau.schatten} pose="sitzt" haar="hut" saat={1} g={0.86} /></g>}
     </g>
   )

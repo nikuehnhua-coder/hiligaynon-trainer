@@ -253,7 +253,7 @@ const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i:
   const o = welt.stationen[i]
   const x = xHalt(welt, i) + WZ_DX
   return (<>
-    <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht} strahler={o.strahler ? { id: `wz-${welt.linie}-${i}`, mitte: x, x0: x + o.wz.links + 10, x1: x + o.wz.rechts - 10, y: BODEN + 2, staerke: o.strahler } : undefined}>
+    <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht} strahler={o.strahler ? { id: `wz-${welt.linie}-${i}`, mitte: x, x0: x + (o.strahlt?.[0] ?? o.wz.links + 10), x1: x + (o.strahlt?.[1] ?? o.wz.rechts - 10), y: BODEN + 2, staerke: o.strahler } : undefined}>
       {o.vorplatz ? <g transform={`translate(${x} ${BODEN + 2})`}><Platz p={o.vorplatz} x0={o.wz.links - 34} x1={o.wz.rechts + 34} /></g> : <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.wege && o.platz !== 'plaza' && o.platz !== 'garten' ? 'gras' : o.platz} />}
       <g transform={`translate(${x} ${BODEN + 2})`}>{o.wege?.map((w, k) => !w.vorn && <WegHinten key={k} w={w} prov={o.prov} />)}<g id={`wz-${welt.linie}-${i}`}>{o.wz.bild}</g>{o.wege?.map((w, k) => <g key={k}>{w.vorn && <WegHinten w={w} prov={o.prov} />}{w.neben}</g>)}{o.vorplatz?.bild}</g>
     </Zelle>

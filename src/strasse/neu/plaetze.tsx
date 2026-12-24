@@ -151,11 +151,9 @@ export const PLAETZE: Record<string, Platzteil> = {
     laternen: [{ art: 'schmiede', x: 142 }], zebraBei: 150,
   },
   Cabatuan: {
-    vorplatz: {
-      belag: { art: 'ziegel', f: BELAG.warm }, achse: { art: 'rauten', f: BELAG.hell, a: BELAG.rot, x: 15, b: 25 }, saat: 5,
-      bild: <><Kasten x={-46} y={14} b={54} art="blumen" f={BELAG.ziegel} saat={3} /><Kasten x={78} y={14} b={54} art="blumen" f={BELAG.ziegel} saat={6} /><Baumring x={-86} y={26} h={64} b={48} saat={4} frucht={P.ocker.licht} /><Sitz x={128} y={28} art="stein" /></>,
-    },
-    laternen: [{ art: 'kugel', x: 96 }], zebraBei: 132,
+    // Die Kirche steht direkt am Gehweg der Hauptstraße: grauer Beton, wenig Grün
+    vorplatz: { belag: { art: 'beton', f: BELAG.grau }, saat: 5, bild: <><Sitz x={-92} y={25} art="stein" leute={<Mensch x={-5} y={0} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" pose="sitzt" saat={3} />} /><Sitz x={104} y={26} art="stein" /></> },
+    laternen: [{ art: 'kugel', x: 132 }], zebraBei: 150,
   },
   Oton: {
     vorplatz: { belag: { art: 'beton', f: BELAG.grau }, saat: 4, bild: <Marktvorplatz /> },

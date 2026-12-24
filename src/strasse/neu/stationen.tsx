@@ -65,6 +65,8 @@ export interface Ortsbild {
   wimpel?: boolean
   /** der Platz hat schon genug eigene Leute: keine Wartegruppe am Gehweg */
   belebt?: boolean
+  /** Teil des Wahrzeichens, den die Strahler nachts treffen (ohne `dx`), wenn daneben Feld oder Platz dazugehört */
+  strahlt?: [number, number]
 }
 export interface Station extends Ortsbild {
   key: string
@@ -86,7 +88,7 @@ const FELDER: Feldart[] = ['reis', 'kanal', 'teich']
 /** Hütten, Brücken und Bäume: nur ein paar schwache Lampen */
 const SCHWACH: Record<string, number> = { Bago: 0.26, Dao: 0.26, Oton: 0.62, Passi: 0.6, Jordan: 0.6, Mambusao: 0.55, Ajuy: 0.4, 'San Dionisio': 0.4 }
 /** Natur, Felder und einfache Hütten bleiben nachts im Mondlicht */
-const OHNE_STRAHLER = ['Pavia', 'Himamaylan', 'Kabankalan', 'Sipalay', 'Sigma', 'Dumarao', 'Dingle', 'Dumalag']
+const OHNE_STRAHLER = ['Himamaylan', 'Kabankalan', 'Sipalay', 'Sigma', 'Dumarao', 'Dingle', 'Dumalag']
 const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }
 
 export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
@@ -116,6 +118,7 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
       tiefe: b.tiefe ?? (ufer === 'kai' ? 34 : ufer ? 20 : 0),
       motiv: b.motiv ?? auto,
       szene: b.szene,
+      strahlt: b.strahlt && [b.strahlt[0] + dx, b.strahlt[1] + dx],
       feld,
     }
   })

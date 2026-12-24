@@ -3,7 +3,7 @@
 // am Desktop ±330. y = 0 ist die Straßenkante, der Bildrand liegt bei etwa 55. Wer nur tagsüber da ist, steht in `NurTag`.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { BAMBUS, blattAuf, EISEN, fleck, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, STEIN, stufen, Topf, z, zufall } from '../bauten/teile'
+import { BAMBUS, blattAuf, EISEN, fleck, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, STEIN, stufen, Text, Topf, z, zufall } from '../bauten/teile'
 import { Bambuszaun, Carabao, Huhn, Ziege } from './dorfleben'
 import { Blumenkarren, Ente } from './feldszenen'
 import { Decke, GESCHICHTEN, type Geschichte } from './geschichten'
@@ -160,7 +160,53 @@ const Blumenreihe = ({ b, saat, f }: { b: number; saat: number; f: string }) => 
 
 const musikpavillon: Vorderszene = (s) => [B(0, 0, 330, <Pfad art="kies" saat={s} p={[[-310, 32.6, 8], [-160, 26.6, 14], [0, 28.6, 22], [160, 24.6, 14], [300, 32.6, 8]]} />), T(-206, 4, 70, <Hecke b={110} saat={s} bluete={N.weiss} />), T(160, 5, 50, <Hecke b={70} saat={s + 3} bluete={N.weiss} />), T(-24, 22, 76, <><Fl d="M-46 2h100l-7 4h-92z" f={SCH} o={0.22} /><Fl d={re(-44, -7, 88, 9)} f={STEIN.schatten} /><Fl d={re(-46, -9, 92, 3)} f={STEIN.kante} /><Li d="M-38 -9v-27M38 -9v-27M-19 -9v-29M19 -9v-29" f={N.weiss} b={2.200} /><NurTag>{L(-22, -9, 2, { haar: 'kurz' })}<Fl d="M-27 -22l10 -3l1 6l-9 3z" f={HOLZ.licht} />{L(2, -9, 3, { pose: 'winkt' })}{L(23, -9, 0, { pose: 'sitzt' })}<Fl d="M17 -9v-8h11v8z" f={P.rot.grund} /><Fl d="M16 -18h13v2h-13z" f={P.creme.licht} /></NurTag><Fl d="M-50 -35l24 -15h52l24 15z" f={P.petrol.grund} /><Fl d="M-50 -35l24 -15h14l-12 15z" f={P.petrol.schatten} /><Fl d="M-52 -36h104v3.500h-104z" f={P.creme.licht} /><Fl d="M-4 -50l4 -6l4 6z" f={P.ocker.licht} />{[-30, -10, 10, 30].map((x) => <circle key={x} cx={x} cy="-30" r="1.700" fill={LAMPE} />)}</>), T(76, 34, 50, <NurTag><Kind x={-12} i={2} pose="winkt" />{L(6, 2, 1)}{L(20, 0, 5, { spiegel: true })}</NurTag>), T(-128, 34, 40, <><Bank b={36} /><NurTag>{L(-6, 0, 4, { pose: 'sitzt' })}{L(8, 0, 3, { pose: 'sitzt' })}</NurTag></>), T(250, 22, 50, <Schattenbaum h={58} b={60} saat={s} />), Nacht('staendchen', 96, 34, s)]
 
+/* ---------------- Pavia: Carabao-Carroza-Rennen ---------------- */
+
+/** Bambusschlitten (Carroza): zwei hochgebogene Kufen, Plattform, Bogen mit Blumen und Bändern; Ursprung an der Deichsel vorn */
+const Schlitten = ({ f, bunt, fahrer = true, saat }: { f: string; bunt: string[]; fahrer?: boolean; saat: number }) => {
+  const s = stufen(f)
+  const rund = (t: number): [number, number] => { const w = Math.PI * (1 - t); return [-27 + Math.cos(w) * 12.500, -13 - Math.sin(w) * 21] }
+  return (
+    <g>
+      <Fl d="M-46 1.500h44l-4 2.600h-38z" f={SCH} o={0.26} />
+      <Li d="M-46 -1H-9Q-3 -1.500 1 -7M-44 1.500H-7Q-1 1 3 -5" f={BAMBUS.schatten} b={2} rund /><Li d="M-46 -1.700H-9Q-3 -2.200 1 -7.700" f={BAMBUS.kante} b={0.700} rund />
+      <Li d="M-40 -1v-8M-27 -1v-8M-14 -1v-8" f={BAMBUS.schatten} b={1.600} /><Fl d="M-44 -11.500h34v3.400h-34z" f={s.grund} /><Fl d="M-44 -11.500h34v1h-34z" f={s.kante} /><Fl d={reihe(6, (i) => `M${-44 + i * 5.700} -8.100h5.600l-2.800 3.600z`).join('')} f={bunt[0]} /><Fl d={reihe(3, (i) => `M${-41.200 + i * 11.400} -8.100h5.600l-2.800 3.600z`).join('')} f={bunt[1]} />
+      {/* Bogen aus Palmblättern mit Blumen */}
+      <Li d="M-39.500 -11V-15Q-39 -34 -27 -34T-14.500 -15V-11" f={LAUB.schatten} b={2.600} />
+      <Fl d={reihe(13, (i) => { const [x, y] = rund(i / 12); return blattAuf(x, y, 200 + i * 12, 7, 3) }).join('')} f={LAUB.licht} />
+      {bunt.map((c, k) => <Fl key={c} d={reihe(5, (i) => { const [x, y] = rund((i * 3 + k + 0.5) / 14.500); return `M${z(x - 1.700)} ${z(y)}a1.700 1.700 0 1 0 3.400 0a1.700 1.700 0 1 0 -3.400 0z` }).join('')} f={c} />)}
+      <path className="weht-fahne" d="M-41 -30l-13 -3l3 4l-4 4l14 -0.500z" fill={bunt[0]} /><path className="weht-fahne" d="M-41 -24l-11 0l2.500 3l-3 3.500l11.500 -2z" fill={bunt[1]} />
+      {fahrer && <><g transform="translate(-24 -11.500)"><Mensch x={0} y={0} hemd={f} hose={P.blau.schatten} haar="kappe" pose="geht" saat={saat} /></g><Li d="M-19 -25L6 -20" f={EISEN.schatten} b={0.600} /></>}
+      {/* Deichsel zum Joch */}
+      <Li d="M-11 -9L34 -16" f={BAMBUS.grund} b={1.600} rund /><Li d="M-11 -9.500L34 -16.500" f={BAMBUS.kante} b={0.500} />
+    </g>
+  )
+}
+/** Ein Gespann in voller Fahrt: Büffel vorn, Schlitten dahinter, Staub von Hufen und Kufen */
+const Gespann = ({ f, bunt, saat }: { f: string; bunt: string[]; saat: number }) => (
+  <g>
+    <Fl d={reihe(8, (i) => { const [x, r] = [-50 - i * 6 + zufall(saat + i) * 6, 2.500 + zufall(saat + i * 3) * 3 + i * 0.300]; return `M${z(x - r)} ${z(1 - i * 0.700)}a${z(r)} ${z(r * 0.7)} 0 1 0 ${z(2 * r)} 0a${z(r)} ${z(r * 0.7)} 0 1 0 ${z(-2 * r)} 0z` }).join('')} f={ERDE.licht} o={0.75} />
+    <Schlitten f={f} bunt={bunt} saat={saat} />
+    <g transform="translate(34 1.500)"><Carabao rennt /><Fl d="M4 -27.500l5 -1.500l2 9l-4 1.500z" f={HOLZ.licht} /><Fl d="M-14 -26q9 -2.500 17 -0.500l-1 9q-8 2 -15 0z" f={f} /><Fl d="M-14 -19.500q8 2 15.500 0l-0.500 2.500q-7 2 -15 0z" f={bunt[1]} /></g>
+    <Fl d={reihe(5, (i) => { const [x, r] = [4 + i * 9 + zufall(saat + i * 7) * 5, 1.500 + zufall(saat + i) * 2]; return `M${z(x - r)} 3a${z(r)} ${z(r * 0.7)} 0 1 0 ${z(2 * r)} 0a${z(r)} ${z(r * 0.7)} 0 1 0 ${z(-2 * r)} 0z` }).join('')} f={ERDE.licht} o={0.8} />
+  </g>
+)
+const [ROSA, GELB, WEISS] = [P.rot.licht, P.ocker.licht, N.weiss]
+/** Seil mit Wimpeln zwischen Bambuspfosten, dahinter die Zuschauer */
+const Absperrung = ({ von, bis }: { von: number; bis: number }) => { const n = Math.round((bis - von) / 44); const w = (bis - von) / n; return <><Fl d={reihe(n + 1, (i) => re(von + i * w - 0.900, -13, 1.800, 14)).join('')} f={BAMBUS.schatten} /><Li d={reihe(n, (i) => `M${z(von + i * w)} -11.500q${z(w / 2)} 5 ${z(w)} 0`).join('')} f={EISEN.licht} b={0.600} />{[ROSA, GELB, P.petrol.licht].map((f, k) => <Fl key={f} d={reihe(n * 5, (i) => { if (i % 3 !== k) return ''; const t = (i % 5 + 0.500) / 5; const x = von + (Math.floor(i / 5) + t) * w; const y = -11.500 + 10 * t * (1 - t); return `M${z(x - 2.600)} ${z(y)}h5.200l-2.600 5z` }).join('')} f={f} />)}</> }
+const Zieltor = () => <><Fl d="M-23 1h46l-5 3h-44z" f={SCH} o={0.2} /><Li d="M-20 2v-46M20 2v-46" f={BAMBUS.schatten} b={2.200} /><Li d="M-19.500 2v-46M20.500 2v-46" f={BAMBUS.kante} b={0.700} /><Fl d={re(-23, -44, 46, 11)} f={P.rot.grund} /><Fl d={re(-23, -44, 46, 1.200)} f={P.rot.licht} /><Text x={0} y={-35.700} g={7.500} f={N.weiss} t="FINISH" /><Fl d={reihe(9, (i) => `M${-23 + i * 5.100} -33h5.100l-2.550 4.500z`).join('')} f={GELB} />{[-20, 20].map((x) => <Fl key={x} d={reihe(5, (i) => blattAuf(x, -44, 200 + i * 35, 11, 3.600)).join('')} f={LAUB.grund} />)}</>
+const carroza: Vorderszene = (s) => [
+  B(-10, 24, 330, <><Hof b={560} h={30} saat={s} /><Li d="M-262 -3q120 -4 250 -1t262 -1M-255 6q140 -3 250 0t250 -1" f={ERDE.schatten} b={1} /></>),
+  T(-60, 3, 230, <Absperrung von={-236} bis={132} />), T(-60, 2, 230, <NurTag>{([[-232, 1], [-216, 4], [-198, 0], [-184, 3], [-116, 5], [-100, 2], [-52, 4], [-36, 0], [-18, 1], [54, 5], [72, 3], [88, 0], [110, 2]] as const).map(([x, i], k) => L(x + 60, k % 2 ? -1 : 0, i, { pose: k % 3 === 0 ? 'winkt' : 'steht', spiegel: k % 4 === 1, g: k % 5 === 2 ? 0.72 : 0.94 }))}</NurTag>),
+  T(186, 12, 40, <Zieltor />),
+  T(-122, 17, 100, <NurTag><Gespann f={P.petrol.licht} bunt={[ROSA, WEISS, GELB]} saat={s + 1} /></NurTag>, 0.92),
+  T(48, 34, 110, <NurTag><Gespann f={P.ocker.licht} bunt={[P.rot.grund, WEISS, ROSA]} saat={s + 4} /></NurTag>),
+  T(236, 20, 30, <NurTag>{L(-6, 0, 5, { pose: 'winkt', spiegel: true })}{L(10, 2, 1, { spiegel: true })}</NurTag>),
+  T(-190, 26, 60, <NurNacht><Schlitten f={P.petrol.licht} bunt={[ROSA, WEISS, GELB]} saat={s} fahrer={false} /></NurNacht>),
+]
+
 export const VORDERSZENEN = {
+  carroza,
   /* Stadt */
   blumenmarkt: (s) => [B(0, 0, 330, <Pfad art="kies" saat={s} p={[[-310, 31.2, 9], [-160, 25.2, 13], [-10, 22.2, 17], [140, 27.2, 14], [290, 33.2, 9]]} />), T(-228, 3, 60, <Hecke b={96} saat={s} bluete={P.rot.licht} />), T(300, 4, 50, <Hecke b={70} saat={s + 4} bluete={P.ocker.licht} />),
     T(-172, 20, 50, <Schattenbaum saat={s} />), T(-90, 20, 34, <Stand f={P.rot.grund} ware={[P.rot.licht, N.weiss, P.ocker.licht]} saat={2} />), T(-28, 18, 34, <Stand f={P.petrol.grund} ware={[P.ocker.licht, mische(P.rot.licht, P.blau.licht, 0.5), N.weiss]} saat={5} />), T(114, 25, 60, <NurTag><Blumenkarren saat={s} /></NurTag>), T(4, 34, 24, <NurTag>{L(-6, 0, 3, { last: 'tasche' })}{L(10, 3, 1, { spiegel: true, pose: 'winkt' })}</NurTag>), T(244, 20, 50, <Schattenbaum saat={s + 5} s={LAUB_WARM} />), T(200, 30, 30, <Bank b={34} />), T(-150, 40, 90, <Blumenreihe b={120} saat={s} f={P.rot.licht} />), T(130, 42, 90, <Blumenreihe b={110} saat={s + 2} f={P.ocker.licht} />), Nacht('balut', 90, 27, s)],
@@ -222,7 +268,7 @@ export function Vorderszenen({ halte, v, von, bis }: { halte: Halt[]; v: Kante; 
 /** Welche Szene zu welcher Station gehört; auf einer Linie jede nur einmal */
 export const VORNE: Record<string, Vorderbild> = {
   Jaro: 'blumenmarkt', Molo: 'teichpromenade', '1.1': 'gaertnerei', 'La Paz': 'marktallee', '1.2': 'tribuene', '1.3': 'leseteich',
-  Pavia: 'feldlager', '2.1': 'spielplatz', 'Santa Barbara': 'picknickpark', Cabatuan: 'gemuesegarten', '2.2': 'gefluegelhof', Janiuay: 'blumenstand', '2.3': 'pausenhof', '2.4': 'bambuswerkstatt',
+  Pavia: 'carroza', '2.1': 'spielplatz', 'Santa Barbara': 'picknickpark', Cabatuan: 'gemuesegarten', '2.2': 'gefluegelhof', Janiuay: 'blumenstand', '2.3': 'pausenhof', '2.4': 'bambuswerkstatt',
   Talisay: 'obstgarten', Silay: 'musikpavillon', '3.2': 'maltisch',
   '4.1': 'fussballwiese', Sigma: 'bananenhain', Tapaz: 'rastbaum',
   Pototan: 'tribuene', 'Barotac Nuevo': 'leseteich', Dingle: 'bueffelrast', Anilao: 'feldlager', 'San Dionisio': 'rastbaum', Sara: 'platzkonzert',

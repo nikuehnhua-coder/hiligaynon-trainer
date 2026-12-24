@@ -1,7 +1,6 @@
 // Tricycles nach Fotos aus Iloilo City, Santa Barbara und Bacolod (referenzen/QUELLEN.md): Beiwagen rechts am Motorrad.
 // Gezeichnet wird immer mit Fahrtrichtung rechts, Boden y = 0. Fährt es nach links (`links`), steht das Motorrad vorn und der
 // Beiwagen dahinter. Räder sind eigene Gruppen (.neu-rad), die sich nur in der Fahrt drehen.
-import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
 import { BAMBUS, BLECH, EISEN, fleck, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, Text, z, zufall, type Stufen } from '../bauten/teile'
 
@@ -209,7 +208,7 @@ export const tricycleArt = (linie: number, saat: number, prov: number): Tricycle
   if (linie === 3) return zufall(saat * 1.9) < 0.72 ? 'ente' : 'fluegel'
   return zufall(saat * 2.3) < 0.66 ? 'iloilo' : 'fluegel'
 }
-export function Tricycle({ art = 'iloilo', saat = 1, gast = true, fahrer = true, links = false, licht }: { art?: TricycleArt; saat?: number; gast?: boolean; fahrer?: boolean; links?: boolean; licht?: ReactNode }) {
+export function Tricycle({ art = 'iloilo', saat = 1, gast = true, fahrer = true, links = false }: { art?: TricycleArt; saat?: number; gast?: boolean; fahrer?: boolean; links?: boolean }) {
   const [a, b] = ZWEITFARBE[saat % ZWEITFARBE.length]
   const [s, s2] = [stufen(a), stufen(b)]
   const Wagen = { iloilo: Rundling, fluegel: Kasten, ente: Ente, land: Alt }[art]
@@ -218,7 +217,6 @@ export function Tricycle({ art = 'iloilo', saat = 1, gast = true, fahrer = true,
       {art !== 'land' && art !== 'ente' && <g transform="translate(-11 0)"><Fahrerdach s={s} /></g>}
       {art === 'ente' && <><Li d="M-14 -20l-2 -28M14 -24l2 -24" f={s.schatten} b={1.1} /><Fl d="M-19 -48.500q17 -4 38 0l1 1.600q-20 -3 -40 0z" f={s2.grund} /><Fl d="M-19 -48.500q17 -4 38 0l0.300 0.500q-20 -3.400 -38.600 0.300z" f={s2.kante} /></>}
       <Krad f={links || art !== 'land' ? a : mische(a, P.creme.schatten, 0.3)} saat={saat} fahrer={fahrer} hut={art === 'land'} />
-      {licht}
     </g>
   )
   return (

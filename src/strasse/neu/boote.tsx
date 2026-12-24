@@ -1,6 +1,6 @@
 // Boote im neuen Stil. y = 0 ist die Wasserlinie des Bootes, Bug rechts.
 import { mische, N, P, ton } from '../farben'
-import { BAMBUS, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, Spiegel, stufen, Text, z } from '../bauten/teile'
+import { BAMBUS, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, Spiegel, stufen, Text, z, zufall } from '../bauten/teile'
 import { Mensch } from './natur'
 import { Container } from './wahrzeichen'
 
@@ -10,6 +10,14 @@ const R = stufen(P.rot.grund)
 export const MEER = stufen(mische(P.petrol.grund, '#2e8fa0', 0.62))
 
 /** Spiegelbild und Gischt entlang der Wasserlinie */
+/** Pfähle im Wasser: Schaumkragen, kleines Kielwasser zur Seite, Spiegelung nach unten. Punkte = Fuß des Pfahls an der Wasserlinie */
+export const Pfahlschaum = ({ an, b = 3 }: { an: [number, number][]; b?: number }) => (
+  <g>
+    <Fl d={an.map(([x, y], i) => `M${z(x - b * 0.6)} ${z(y)}h${z(b * 1.2)}l${i % 2 ? 1 : -1} ${z(b * 2)}h${z(-b)}z`).join('')} f={MEER.tief} o={0.4} />
+    <Fl d={an.map(([x, y], i) => { const w = b * (1.5 + zufall(i * 3.7 + x) * 0.7); return `M${z(x - w)} ${z(y + 0.4)}q${z(w * 0.5)} ${z(-b * 0.7)} ${z(w)} ${z(-b * 0.28)}q${z(w * 0.7)} ${z(-b * 0.2)} ${z(w * 1.25)} ${z(b * 0.4)}q${z(-w * 0.6)} ${z(b * 0.55)} ${z(-w * 1.1)} ${z(b * 0.3)}q${z(-w * 0.6)} ${z(b * 0.35)} ${z(-w * 1.15)} ${z(-b * 0.42)}z` }).join('')} f={N.weiss} />
+    <Li d={an.map(([x, y], i) => `M${z(x + b * 2.4)} ${z(y + 0.6)}q${z(b)} -0.700 ${z(b * (1.8 + zufall(i) * 1.6))} 0.200`).join('')} f={N.weiss} b={0.7} o={0.7} rund />
+  </g>
+)
 export const Wasserlinie = ({ von, bis, f, tiefe = 9 }: { von: number; bis: number; f: string; tiefe?: number }) => {
   const n = Math.max(2, Math.round((bis - von) / 11))
   const w = (bis - von) / n
@@ -40,7 +48,7 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
     </g>
   )
   return (
-    <g data-fuss="Bangka">
+    <g data-fuss="Bangka" className={leute > 0 || dach ? 'wiegt' : undefined}>
       {schwimmer(-12.6, -40, 46)}
       {arm(-26, 'M-22 -12.8q-2 -8 -7 -6.4', 1.7)}
       {arm(26, 'M30 -12.8q-2 -8 -7 -6.4', 1.7)}
@@ -78,7 +86,7 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
 export function Kutter({ f = P.petrol.grund }: { f?: string }) {
   const s = stufen(f)
   return (
-    <g data-fuss="Kutter">
+    <g data-fuss="Kutter" className="wiegt">
       <Li d="M-4 -34V-60M-4 -58L-40 -14M-4 -58L42 -17M-4 -48l22 -7" f={EISEN.licht} b={0.9} />
       <Fl d="M-4 -60h9l-2.4 2.4l2.4 2.4h-9z" f={R.grund} />
       <Fl d={re(-20, -34, 27, 21)} f={W.grund} />
@@ -206,13 +214,13 @@ export function Hafenkran() {
 export const Boje = ({ f = P.rot.grund, g = 1 }: { f?: string; g?: number }) => {
   const s = stufen(f)
   return (
-    <g data-fuss="Boje" transform={`scale(${g})`}>
+    <g data-fuss="Boje" transform={`scale(${g})`}><g className="wiegt boje">
       <Fl d="M-5 1q0 -7 2.4 -8h5.2q2.4 1 2.4 8z" f={s.grund} />
       <Fl d="M-5 1q0 -7 2.4 -8h1.6q-1 4 -1 8z" f={s.schatten} />
       <Fl d={re(-4.6, -4, 9.2, 2)} f={N.weiss} />
       <Li d="M-2 -7l2 -8l2 8M-1.2 -11h2.4" f={s.schatten} b={1} />
       <circle cy="-16" r="1.8" fill={LAMPE} />
-      <Fl d="M-9 1.6q3 -2 6 -0.6q3 1.4 6 0q3 -1 5 0.8l-3 1h-11z" f={N.weiss} />
+      </g><Fl d="M-9 1.6q3 -2 6 -0.6q3 1.4 6 0q3 -1 5 0.8l-3 1h-11z" f={N.weiss} />
     </g>
   )
 }

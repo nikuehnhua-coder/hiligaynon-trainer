@@ -1,11 +1,13 @@
 // Alles auf Gehweg und Straßenrand zwischen den Wahrzeichen: Masten, Bäume, Laternen, Leute, Fahrzeuge.
 // Masten und Bäume stehen vor den Häusern, nie in Lücken. Auf dem Land weniger Kabel, dafür Tiere und Räder.
-import type { ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { N, P } from '../farben'
 import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, z, zufall } from '../bauten/teile'
 import { Carabao, Huhn, Ziege } from './dorfleben'
 import type { Abschnitt } from './SzeneNeu'
+import { Wartegruppe } from './leute'
 import { Baum, Hund, Mensch } from './natur'
+import { Spaet } from './spaet'
 import type { Station } from './stationen'
 import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Wimpel, Zebra } from './strasse'
 import { FAHRZEUG_GROESSE, Krad, Tricycle, tricycleArt } from './tricycle'
@@ -55,6 +57,7 @@ const DINGE: Record<string, Ding> = {
 }
 const STADT = ['tri', 'frau', 'karren', 'hundmann', 'rad', 'schirm', 'bank', 'tonne', 'kinder']
 const VORORT = ['frau', 'tri', 'huehner', 'rad', 'karren', 'kinder', 'motor', 'hundmann', 'schirm', 'kokos']
+const NACHT = ['hundmann', 'tri', 'bank', 'motor', 'frau', 'karren', 'rad']
 const LAND = ['bauer', 'huehner', 'motor', 'ziege', 'kinder', 'carabao', 'frau', 'rad', 'kokos', 'tri']
 
 /** Der Schirm eines Karrens würde niedrige Ladenschilder verdecken */
@@ -68,6 +71,7 @@ const hatSchild = (zeile: Gesetzt[], x: number) => zeile.some((g) => {
 
 export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, schildDx, linie }: { linie: number; von: number; bis: number; stationen: Station[]; abschnitte: Abschnitt[]; abstand: number; p: (x: number) => number; schildDx: number }) {
   const F = GEHWEG + 6
+  const spaet = useContext(Spaet)
   const schild = stationen.map((_, i) => i * abstand + schildDx)
   const frei = (x: number, d: number) => schild.every((s) => Math.abs(s - x) > d + 40)
   const sichtbar = (x: number, r = 90) => x > von - r && x < bis + r
@@ -95,7 +99,7 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
             {masten.slice(1).map((x, i) => (stadt(x) && stadt(masten[i]) ? <Leitung key={i} x0={masten[i]} x1={x} y={FAHRBAHN - 0.6} h={150} /> : <Li key={i} d={`M${z(masten[i])} ${GEHWEG - 130}Q${z((x + masten[i]) / 2)} ${GEHWEG - 112} ${z(x)} ${GEHWEG - 130}`} f={EISEN.grund} b={0.6} />))}
             {(stationen[k]?.wimpel || stationen[k - 1]?.wimpel) && masten.length > 1 && <Wimpel x0={masten[0]} x1={masten[1]} y={-168} tief={13} />}
             {stellen.map((x, i) => {
-              const liste = p(x) > 0.6 ? LAND : p(x) > 0.1 ? VORORT : STADT
+              const liste = spaet ? NACHT : p(x) > 0.6 ? LAND : p(x) > 0.1 ? VORORT : STADT
               const wunsch = liste[(saat + i * 3) % liste.length]
               const gewaehlt = fahrbar.has(wunsch) && !frei(x, 66) ? 'frau' : wunsch
               const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt
@@ -107,16 +111,13 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
       {stationen.map((o, i) => {
         const x = i * abstand
         if (!sichtbar(x, 260)) return null
-        const s = o.saat
         const land = o.prov > 0.5
         const rechts = Math.min(116, o.wz.rechts - 8)
         return (
           <g key={i}>
             {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
             {!land && o.wz.links + 26 < -96 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
-            {!land && o.zebra !== false && s % 3 !== 1 && <g transform={`translate(${x + rechts} ${F})`}><Bank /></g>}
-            <Mensch x={x + rechts - 12} y={F + 2} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht][s % 4]} hose={P.petrol.schatten} haar={(['zopf', 'hut', 'lang'] as const)[s % 3]} last={(['schirm', 'korb', 'tasche'] as const)[(s + i) % 3]} saat={s} pose="geht" />
-            <Mensch x={x + rechts + 16} y={F + 2} hemd={[P.blau.licht, P.petrol.licht, P.terra.licht][s % 3]} hose={P.holz.schatten} haar={(['hut', 'kurz', 'kappe'] as const)[(s + i) % 3]} saat={s + 1} spiegel />
+            <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>
           </g>
         )
       })}

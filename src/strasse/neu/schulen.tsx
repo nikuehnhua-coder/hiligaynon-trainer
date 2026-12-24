@@ -1,6 +1,7 @@
 // Die Schulen am Weg („Eskwelahan“): zwölf Grundentwürfe, je nach Ort in anderer Form, Farbe und Umgebung.
 // Schlüssel: Linie.laufende Nummer der Schule auf der Linie.
 import type { ReactNode } from 'react'
+import { flussSchule } from './motive'
 import { mische, N, P, ton } from '../farben'
 import { Balken, Baluster, BAMBUS, BETON, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, Topf, z } from '../bauten/teile'
 import { Arkade, Band, Boden, Dreieck, Glas, Portal, Saeule, Stufenfuss, Turm, Uhr, Wand } from './bauteile-wz'
@@ -314,7 +315,7 @@ export const SCHULEN: Record<string, Ortsbild> = {
   '1.1': bild(132, <Kolleg f={ton(P.creme.grund, -0.01, 0.9)} a={P.rot.grund} name="COLLEGE" saat={3} />, { feld: 'blumen', platz: 'plaza', links: [haus(58, 'baeckerei', ['wohnen'], 'volute', 'blau', 'rot', 44, { name: 'Snack House', text: '1940' })], rechts: [haus(64, 'eisenwaren', ['band', 'band'], 'terrasse', 'gelb', 'petrol', 45, { name: 'School Supplies' })] }),
   '1.2': bild(100, <Betonschule f={mische(P.blau.licht, P.creme.grund, 0.3)} a={P.rot.grund} name="CENTRAL SCHOOL" saat={5} />, { feld: 'platz', platz: 'plaza', vorn: spiel, links: [{ art: 'mauer', b: 48, saat: 7 }], rechts: [haus(60, 'garkueche', ['balkone'], 'blech', 'mint', 'terra', 46, { name: 'Tapsi Corner' })] }),
   '1.3': bild(140, <Buecherei f={mische(P.petrol.licht, P.creme.grund, 0.45)} a={P.petrol.grund} name="CITY LIBRARY" saat={4} />, { feld: 'see', links: [ARTDECO], rechts: [{ art: 'garten', b: 44, saat: 6 }] }),
-  '1.4': bild(134, <Kunstschule name="ART & MUSIC" saat={6} a={P.ocker.grund} />, { platz: 'plaza', links: [BETONHAUS], rechts: [haus(62, 'kleider', ['loggia'], 'walm', 'rose', 'petrol', 47, { name: 'Dance Wear' })] }),
+  '1.4': bild(134, <Kunstschule name="ART & MUSIC" saat={6} a={P.ocker.grund} />, { motiv: flussSchule, platz: 'plaza', links: [BETONHAUS], rechts: [haus(62, 'kleider', ['loggia'], 'walm', 'rose', 'petrol', 47, { name: 'Dance Wear' })] }),
   '1.5': bild(130, <Kindergarten f={mische(P.ocker.licht, P.creme.licht, 0.3)} a={P.petrol.grund} name="DAY CARE CENTER" saat={7} />, { motiv: regatta, vorn: spiel, links: [land('mango', 3)], rechts: [haus(58, 'baeckerei', [], 'walm', 'mint', 'rot', 48, { name: 'Sweet Buns' })] }),
   '1.6': bild(128, <Wissenschaft f={mische(P.terra.licht, P.creme.grund, 0.35)} a={P.blau.grund} name="SCIENCE HIGH" saat={8} />, { motiv: angler(1), platz: 'plaza', rechts: [{ art: 'mauer', b: 46, saat: 5 }] }),
   '1.7': bild(130, <Werkschule f={mische(P.ocker.licht, P.creme.grund, 0.4)} a={P.petrol.grund} name="MARITIME & TECH SCHOOL" saat={9} />, { motiv: kutterflotte, platz: 'hafen', zebra: true }),

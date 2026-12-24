@@ -1015,6 +1015,26 @@
   cursor: pointer;
 }
 
+/* Warmes Abendlicht über Strand und Meer an den Abendorten */
+.neu-abendmeer {
+  background: linear-gradient(rgb(255 190 120 / 0) 8%, rgb(255 178 96 / 0.7) 46%, rgb(255 140 70 / 0.9));
+  mix-blend-mode: soft-light;
+}
+
+.neu-lange-schatten {
+  opacity: var(--tief);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neu-glanz {
+    animation: neu-glitzern 2.6s steps(8) infinite alternate;
+  }
+
+  .neu-glanz.g1 {
+    animation-delay: -2.6s;
+  }
+}
+
 /* Verkehr und kleine Lebendigkeit: nur, wenn das Gerät Bewegung erlaubt */
 .neu-leben {
   position: absolute;
@@ -1028,6 +1048,18 @@
     animation: neu-weht 2.8s steps(4) infinite alternate;
     transform-box: fill-box;
     transform-origin: 50% 0;
+  }
+
+  /* Boote und Bojen auf dem Wasser: leichtes Auf und Ab, grob gestuft, damit das Ufer nicht dauernd neu gezeichnet wird */
+  .neu-lebt .wiegt {
+    animation: neu-wiegt 3.6s steps(9) infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 86%;
+  }
+
+  .neu-lebt .wiegt.boje {
+    animation-name: neu-boje;
+    animation-duration: 2.3s;
   }
 
   .neu-lebt .weht-fahne {
@@ -1088,6 +1120,21 @@
 @keyframes neu-weht {
   from { transform: skewX(-5deg); }
   to { transform: skewX(6deg) scaleY(0.97); }
+}
+
+@keyframes neu-glitzern {
+  from { filter: opacity(0.35); }
+  to { filter: opacity(1); }
+}
+
+@keyframes neu-wiegt {
+  from { transform: translateY(-0.7px) rotate(-0.9deg); }
+  to { transform: translateY(0.8px) rotate(0.9deg); }
+}
+
+@keyframes neu-boje {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(6deg); }
 }
 
 @keyframes neu-fahne {

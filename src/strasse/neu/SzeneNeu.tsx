@@ -4,11 +4,16 @@
 // ganze Strecke (raster.ts), deshalb passen die Stücke nahtlos aneinander, egal welche gerade geladen sind.
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
-import { FERNFENSTER, Berge, Hinterhaeuser, Hinterland, HORIZONT, Wolken, type Fernblick, Kanlaon } from './hintergrund'
+import { Berge, type Fernblick, HORIZONT, Kanlaon, Wolken } from './ferne'
+import { FERNFENSTER, Hinterhaeuser, Hinterland } from './hintergrund'
 import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
-import { Himmel } from './himmel'
+import { Gluehwuermchen, JeepLicht, LangeSchatten, WasserLicht } from './nachtlicht'
+import { Himmel, STERN_X } from './himmel'
+import { strandNacht } from './motive'
+import { abendstrand, felsbucht, inselboote, netzkaefige, sandbank, zwillingsinseln } from './strandmotive'
+import { Spaet } from './spaet'
 import { Jeepney } from './jeepney'
 import { Laden } from './laden'
 import { glatt } from './raster'
@@ -56,6 +61,7 @@ interface Welt {
   /** halbe Breite, die um die Kamera herum gebraucht wird */
   rand: number
   linie: number
+  spaet: boolean
   stationen: Station[]
   abschnitte: Abschnitt[]
   /** 0 = Stadt, 1 = Provinz, in Koordinaten der mittleren Ebene */
@@ -64,9 +70,11 @@ interface Welt {
   ufer: Uferhalt[]
   kueste: Verlauf
 }
+/** Uferbilder, die nachts bleiben (Inseln, Käfige, vertäute Boote); alle anderen Strände bekommen eine Nachtszene */
+const AUCH_NACHTS = new Set<unknown>([zwillingsinseln, netzkaefige, felsbucht, sandbank, abendstrand, inselboote])
 const xHalt = (w: { abstand: number }, i: number) => i * w.abstand
 
-function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: number, untenFrei: number, linie: number, stationen: Station[], versatz: number): Welt {
+function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: number, untenFrei: number, linie: number, stationen: Station[], versatz: number, spaet: boolean): Welt {
   const s = Math.min(Math.max(mass.b / massstab, 0.8), 1.7, (mass.h - untenFrei) / MIN_HOEHE)
   const sicht = (untenFrei + 34) / s
   const breite = mass.b / s
@@ -94,8 +102,9 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
     return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis), ecken: { links: !!l, rechts: !!r } }
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
-  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, motiv: o.motiv }))
-  return { linie, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
+  let nachtstrand = linie
+  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
+  return { linie, spaet, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 
 /* ---------------- Zellen ---------------- */
@@ -186,8 +195,8 @@ const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: 
   const oben = Math.min(welt.oben - RAND_OBEN_PX / welt.s, name === 'himmel' ? -700 : -420)
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'} reihe>
-      {name === 'himmel' ? <Wolken von={von} bis={bis} />
-        : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} />
+      {name === 'himmel' ? <Wolken von={von} bis={bis} linie={welt.linie} />
+        : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} linie={welt.linie} />
         : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
         : <Hinterhaeuser von={von} bis={bis} zone={zone} />}
     </Zelle>
@@ -239,6 +248,35 @@ const WellenZelle = memo(function WellenZelle({ welt, i, still }: { welt: Welt; 
   const lage = { left, width, top: aufPixel(welt, (WELLEN_OBEN - welt.oben) * welt.s + RAND_OBEN_PX), height: aufPixel(welt, (welt.unten + 4 - WELLEN_OBEN) * welt.s) }
   return <Brandung v={welt.kueste} von={left / welt.s} bis={(left + width) / welt.s} unten={welt.unten} s={welt.s} dichte={welt.dichte} lage={lage} oben={WELLEN_OBEN} kai={amKai(welt.ufer, welt.kueste)} still={still} />
 })
+/** Licht auf dem Wasser: nachts Mond und Lampen, an den Abendorten die tiefe Sonne; dazu Glühwürmchen im Gras */
+const GlanzZelle = memo(function GlanzZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
+  const [von, bis] = uferZelle(welt, i)
+  const px = aufPixel(welt, von * welt.s)
+  const breitePx = aufPixel(welt, bis * welt.s) - px
+  const abend = welt.stationen.flatMap((o, k) => (nacht ? !!o.ufer || o.feld === 'teich' || o.feld === 'see' : o.abend) ? [k * welt.abstand * FAKTOR.strand + (STERN_X - 0.5) * welt.breite] : [])
+  const hell = (x: number) => 0.85 - 0.6 * welt.p(x / FAKTOR.strand)
+  const lage = { left: px, top: aufPixel(welt, (WELLEN_OBEN - welt.oben) * welt.s + RAND_OBEN_PX), width: breitePx, height: (welt.unten + 4 - WELLEN_OBEN) * welt.s }
+  return (
+    <>
+      {([0, 1] as const).map((g) => (
+        <svg key={g} className={`neu-zelle neu-glanz g${g}`} style={{ ...lage, opacity: nacht ? 'var(--lampen)' : undefined }} viewBox={`${px / welt.s} ${WELLEN_OBEN} ${breitePx / welt.s} ${welt.unten + 4 - WELLEN_OBEN}`} aria-hidden="true">
+          <g><WasserLicht von={von} bis={bis} unten={welt.unten} v={welt.kueste} hell={nacht ? hell : () => 0} mond={abend} warm={!nacht} gruppe={g} />{nacht && <Gluehwuermchen von={von} bis={bis} unten={welt.unten} v={welt.kueste} p={(x) => welt.p(x / FAKTOR.strand)} gruppe={g} />}</g>
+        </svg>
+      ))}
+    </>
+  )
+})
+/** Lange Schatten bei tiefer Sonne, über Gehweg und Straße */
+const SchattenZelle = memo(function SchattenZelle({ welt, i }: { welt: Welt; i: number }) {
+  const [von, bis] = [naht(welt, (i - 0.5) * welt.abstand), naht(welt, (i + 0.5) * welt.abstand)]
+  const px = aufPixel(welt, von * welt.s)
+  const breitePx = aufPixel(welt, bis * welt.s) - px
+  return (
+    <svg className="neu-zelle" style={{ left: px, top: aufPixel(welt, (GEHWEG - welt.oben) * welt.s + RAND_OBEN_PX), width: breitePx, height: (MAUER + 6 - GEHWEG) * welt.s }} viewBox={`${px / welt.s} ${GEHWEG} ${breitePx / welt.s} ${MAUER + 6 - GEHWEG}`} aria-hidden="true">
+      <LangeSchatten zeilen={welt.abschnitte.flatMap((t) => t.zeile)} stationen={welt.stationen} abstand={welt.abstand} dx={WZ_DX} von={von} bis={bis} />
+    </svg>
+  )
+})
 const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }) {
   const o = welt.stationen[i]
   return (
@@ -264,7 +302,7 @@ type Anmelden = (name: string, faktor: number) => (el: HTMLElement | null) => vo
 const von_bis = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i)
 
 /** `fenster` = Kamerabereich in Halten, dessen Abschnitte gezeichnet sind */
-const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht, still }: { welt: Welt; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean }) {
+const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht, still, tief = false }: { welt: Welt; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean; tief?: boolean }) {
   const n = welt.stationen.length
   const bereich = (f: number): [number, number] => [fenster[0] * welt.abstand * f - welt.rand, fenster[1] * welt.abstand * f + welt.rand]
   const ebene = (name: EbenenName, kinder: ReactNode) => <div key={name} ref={anmelden(name, FAKTOR[name])} className={`neu-ebene neu-e-${name}`}>{kinder}</div>
@@ -274,8 +312,8 @@ const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht, st
     const z = (welt.abstand * FAKTOR.strand) / 2
     return (
       <>
-        {ebene('strand', (['grund', 'wellen', 'davor'] as const).map((teil) => (
-          <div key={teil} className={teil === 'wellen' ? 'neu-wellen' : undefined}>{von_bis(Math.round(sa / z), Math.round(sb / z)).map((i) => (teil === 'wellen' ? <WellenZelle key={i} welt={welt} i={i} still={still} /> : <UferZelle key={i} welt={welt} i={i} nacht={nacht} teil={teil} />))}</div>
+        {ebene('strand', (['grund', 'wellen', 'glanz', 'davor'] as const).map((teil) => (
+          <div key={teil} className={teil === 'wellen' ? 'neu-wellen' : undefined}>{von_bis(Math.round(sa / z), Math.round(sb / z)).map((i) => (teil === 'wellen' ? <WellenZelle key={i} welt={welt} i={i} still={still} /> : teil === 'glanz' ? (nacht || welt.stationen.some((o) => o.abend)) && <GlanzZelle key={i} welt={welt} i={i} nacht={nacht} /> : <UferZelle key={i} welt={welt} i={i} nacht={nacht} teil={teil} />))}</div>
         )))}
         {ebene('vorn', von_bis(Math.max(0, Math.floor(fenster[0]) - 1), Math.min(n - 1, Math.ceil(fenster[1]) + 1)).map((i) => <RandZelle key={i} welt={welt} i={i} />))}
       </>
@@ -295,20 +333,21 @@ const Kulisse = memo(function Kulisse({ welt, fenster, anmelden, teil, nacht, st
           {platz.map(([, , i]) => <PlatzZelle key={`p${i}`} welt={welt} i={i} nacht={nacht} />)}
           {zeilen.map(([, , i]) => <ZeilenZelle key={`z${i}`} welt={welt} i={i} nacht={nacht} />)}
           {von_bis(Math.round(a / welt.abstand), Math.round(b / welt.abstand)).map((i) => <StrassenZelle key={`s${i}`} welt={welt} i={i} nacht={nacht} />)}
+          {tief && <div className="neu-lange-schatten">{von_bis(Math.round(a / welt.abstand), Math.round(b / welt.abstand)).map((i) => <SchattenZelle key={i} welt={welt} i={i} />)}</div>}
         </>
       ))}
     </>
   )
 })
 
-const Schilder = memo(function Schilder({ welt, halte, fenster, anmelden, onHalt }: { welt: Welt; halte: HaltInfo[]; fenster: [number, number]; anmelden: Anmelden; onHalt?: (i: number) => void }) {
+const Schilder = memo(function Schilder({ welt, halte, fenster, anmelden, onHalt, teil, nacht }: { welt: Welt; halte: HaltInfo[]; fenster: [number, number]; anmelden: Anmelden; onHalt?: (i: number) => void; teil: 'haus' | 'tafel'; nacht: boolean }) {
   return (
-    <div ref={anmelden('schilder', 1)} className="neu-ebene neu-szene-schild">
+    <div ref={anmelden(teil, 1)} className="neu-ebene neu-szene-schild">
       {halte.map((h, i) => i >= fenster[0] - 1 && i <= fenster[1] + 1 && (
-        <Zelle key={i} welt={welt} von={xHalt(welt, i) + HALT_DX - 96} bis={xHalt(welt, i) + HALT_DX + 96} yo={GEHWEG - 150} yu={GEHWEG + 16} klasse="neu-schild">
+        <Zelle key={i} welt={welt} von={xHalt(welt, i) + HALT_DX - 96} bis={xHalt(welt, i) + HALT_DX + 96} yo={GEHWEG - 150} yu={GEHWEG + 16} nacht={nacht && teil === 'haus'} klasse={teil === 'tafel' ? 'neu-schild' : ''}>
           <g transform={`translate(${xHalt(welt, i) + HALT_DX} ${GEHWEG + 5})`}>
-            <g className={`halt-schild ${h.zustand} ${onHalt ? 'klickbar' : ''}`} onClick={onHalt ? () => onHalt(i) : undefined}>
-              <Haltestelle ort={h.ort} thema={h.zustand === 'gesperrt' ? undefined : h.thema} stand={`${h.geschafft}/${h.lektionen}`} zustand={h.zustand} leute={h.zustand === 'aktuell'} start={i === 0} />
+            <g className={teil === 'haus' && !onHalt ? undefined : `halt-schild ${teil === 'tafel' ? h.zustand : ''} ${onHalt ? 'klickbar' : ''}`} onClick={onHalt ? () => onHalt(i) : undefined}>
+              <Haltestelle ort={h.ort} thema={h.zustand === 'gesperrt' ? undefined : h.thema} stand={`${h.geschafft}/${h.lektionen}`} zustand={h.zustand} leute={h.zustand === 'aktuell'} start={i === 0} teil={teil} />
             </g>
           </g>
         </Zelle>
@@ -379,11 +418,13 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   }, [zeit])
   const licht = useMemo(() => lichtUm(zeit ?? uhr), [zeit, uhr])
   const nacht = licht.lampen > 0.05
+  /** es ist wirklich dunkel: andere Szenen als am Tag */
+  const spaet = licht.lampen > 0.85
 
   const schluessel = `${linie}|${halte.map((h) => h.ort).join('|')}`
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const stationen = useMemo(() => stationenDer(linie, halte), [schluessel])
-  const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, linie, stationen, versatz) : null), [mass, massstab, untenFrei, linie, stationen, versatz])
+  const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, linie, stationen, versatz, spaet) : null), [mass, massstab, untenFrei, linie, stationen, versatz, spaet])
 
   // Welche Abschnitte gezeichnet sind: sofort der aktuelle Halt, im Leerlauf dazu der nächste, beim Fahren beide
   const ort = still ?? blick
@@ -409,6 +450,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const ebenen = useRef(new Map<string, [HTMLElement, number]>())
   const anmelden = useCallback<Anmelden>((name, f) => (el) => { if (el) ebenen.current.set(name, [el, f]) }, [])
   const jeepEbene = useRef<SVGSVGElement>(null)
+  const jeepLicht = useRef<SVGSVGElement>(null)
   const rauchKamera = useRef<SVGGElement>(null)
   const rauchRef = useRef<SVGGElement>(null)
   const abgas = useRef<Abgas | null>(null)
@@ -442,6 +484,10 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       j.style.transform = `translate3d(${x - 125 * JEEP_GROESSE * s}px, ${y - 126 * JEEP_GROESSE * s}px, 0)`
       q.winkel += ((jeep - q.jeep) / (13 * JEEP_GROESSE)) * (180 / Math.PI)
       j.querySelectorAll<SVGGElement>('.jeep-rad').forEach((r) => r.setAttribute('transform', `rotate(${q.winkel.toFixed(2)} ${r.dataset.cx} ${r.dataset.cy})`))
+      if (jeepLicht.current) {
+        jeepLicht.current.style.transform = j.style.transform
+        jeepLicht.current.querySelector('.jeep-licht-koerper')?.setAttribute('transform', `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`)
+      }
       j.querySelector('.jeep-koerper')?.setAttribute('transform', `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`)
     }
     rauchKamera.current?.setAttribute('transform', `translate(${((seite(1) - RAND_SEITE_PX) / s).toFixed(2)} ${(-welt.oben - senkung).toFixed(2)})`)
@@ -583,20 +629,24 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
 
   const js = welt ? JEEP_GROESSE * welt.s : 1
   const st = stationen[Math.round(ort)]
+  // Tiefe Sonne: lange Schatten (morgens und abends, nicht wenn sie schon weg ist)
+  const tief = licht.mond > 0.3 ? 0 : Math.min(1, Math.max(0, (0.62 - licht.hoehe) / 0.4)) * (1 - Math.max(0, licht.lampen - 0.45) / 0.45)
   const stil = {
     '--bild': licht.bild.every((v, i) => Math.abs(v - [1, 1, 0][i]) < 0.02) ? 'none' : `brightness(${licht.bild[0].toFixed(2)}) saturate(${licht.bild[1].toFixed(2)}) sepia(${licht.bild[2].toFixed(2)})`,
     '--lampen': licht.lampen.toFixed(2),
+    '--tief': (Math.max(0, tief) * 0.24).toFixed(3),
     '--wolke-1': licht.wolken[0],
     '--wolke-2': licht.wolken[1],
     '--wolke-3': licht.wolken[2],
   } as CSSProperties
-  // Schilder und Jeepney bleiben auch nachts gut lesbar
-  const hell = `brightness(${(1 - (1 - licht.bild[0]) * 0.4).toFixed(2)})`
+  // Nur die Tafel mit dem Ortsnamen bleibt nachts etwas heller, damit sie lesbar ist
+  const hell = `brightness(${(1 - (1 - licht.bild[0]) * 0.5).toFixed(2)})`
   return (
+    <Spaet.Provider value={spaet}>
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
         <div ref={rahmen} className={`neu-rahmen ${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
-          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient></defs></svg>
+          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs></svg>
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
           <div className={`neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />}</div>
@@ -604,27 +654,31 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           {stationen.some((o) => o.horizont === 'kanlaon') && (
             <div ref={anmelden('kanlaon', 0.012)} className="neu-ebene"><svg className="neu-bild" style={{ position: 'absolute', overflow: 'visible', left: 0, top: RAND_OBEN_PX, filter: 'var(--bild)' }} width={1} height={1} aria-hidden="true"><g transform={`scale(${welt.s}) translate(0 ${-welt.oben})`}><Kanlaon x={(welt.breite < 420 ? 96 : 168)} /></g></svg></div>
           )}
-          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" nacht={nacht} still={still !== undefined} />
-          <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" key={`h${spaet}`} nacht={nacht} still={still !== undefined} tief={tief > 0.04} />
           <div className={`neu-hauch neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
-          <div style={{ filter: hell }}><Schilder welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
+          <Schilder key={`s${spaet}`} teil="haus" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} />
           {/* Alles, was fährt und geht: vor Häusern, Gehweg und Schildern, hinter dem Jeepney und dem Ufer */}
-          <div ref={anmelden('verkehr', 1)} className="neu-ebene" style={{ filter: hell }}>
+          <div ref={anmelden('verkehr', 1)} className="neu-ebene">
             {still === undefined && bereit && <Verkehr stationen={stationen} linie={linie} abstand={welt.abstand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} nacht={licht.lampen > 0.7} kamera={kameraJetzt} neu={neu} />}
           </div>
           <svg className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
             <g ref={rauchKamera}><AbgasWolken ref={rauchRef} /></g>
           </svg>
-          <svg ref={jeepEbene} className="neu-ebene jeep" style={{ filter: hell }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">
+          <svg ref={jeepEbene} className="neu-ebene jeep" style={{ filter: 'var(--bild)' }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">
             <Jeepney route={(halte[0]?.linie ?? '').toUpperCase()} />
-            {licht.lampen > 0.3 && <g opacity={licht.lampen}><path d="M104 -40L176 -58V4L104 -26z" fill="url(#neu-kegel)" /><circle cx="103" cy="-33" r="15" fill="url(#neu-schein)" /></g>}
-            <defs><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs>
           </svg>
-          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" nacht={nacht} still={still !== undefined} />
+          {/* Dunst der Tageszeit liegt über Häusern, Verkehr und Jeepney gleich; erst darüber kommen seine Lampen */}
+          <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
+          {nacht && <svg ref={jeepLicht} className="neu-ebene jeep neu-lichter" style={{ opacity: licht.lampen }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true"><JeepLicht /></svg>}
+          <div style={{ filter: hell }}><Schilder teil="tafel" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" key={`v${spaet}`} nacht={nacht} still={still !== undefined} />
+          {/* Abendorte: Auch Strand und Meer bekommen das warme Licht des Himmels */}
+          <div className={`neu-hauch neu-abend neu-abendmeer ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ top: (GEHWEG - welt.oben) * welt.s + RAND_OBEN_PX }} />
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />
         </div>
       )}
       <Laden weg={bereit} />
     </div>
+    </Spaet.Provider>
   )
 }

@@ -4,6 +4,7 @@ import { BETON, BLECH, EISEN, Fahnen, Fl, fleck, GlasSchatten, HOLZ, LAMPE, Li, 
 import { Busch, graeser, GRAS, LAUB, Mensch } from './natur'
 import { kontur, rausch2 } from './kontur'
 import { raster, zug } from './raster'
+import { NurNacht } from './spaet'
 
 export const SAND = -22
 export const MAUER = -28
@@ -256,7 +257,7 @@ export function Wimpel({ x0, x1, y, tief = 22 }: { x0: number; x1: number; y: nu
 
 /* ---------------- Haltestelle ---------------- */
 
-export function Haltestelle({ ort, thema, stand, zustand, start, leute }: { ort: string; thema?: string; stand?: string; zustand: 'aktuell' | 'fertig' | 'gesperrt'; start?: boolean; leute?: boolean }) {
+export function Haltestelle({ ort, thema, stand, zustand, start, leute, teil }: { ort: string; thema?: string; stand?: string; zustand: 'aktuell' | 'fertig' | 'gesperrt'; start?: boolean; leute?: boolean; /** nur das Häuschen oder nur die Tafel (sie bleibt nachts lesbar) */ teil?: 'haus' | 'tafel' }) {
   const grau = zustand === 'gesperrt'
   const g = stufen('#c3bbac')
   const D = grau ? g : T
@@ -273,7 +274,8 @@ export function Haltestelle({ ort, thema, stand, zustand, start, leute }: { ort:
   const sb = Math.max(80, ort.length * 9.6 + 24, ...zeilen.map((q) => q.length * 5.4 + 20))
   const [o, h] = [-124 - extra, (thema ? 44 : 32) + extra]
   return (
-    <g data-fuss="Haltestelle">
+    <g data-fuss={teil === 'tafel' ? undefined : 'Haltestelle'}>
+      {teil !== 'tafel' && <>
       <path d="M-32 1.6h64l-10 3.4h-66z" fill={SCHATTEN} opacity="0.2" />
       {/* Wartehäuschen: Glasrückwand, Aushang, Bank, Blechdach mit Tiefe */}
       <Fl d={re(-25, -46, 50, 34)} f={grau ? '#ddd6c8' : mische(N.glas, P.petrol.licht, 0.25)} o={0.82} />
@@ -302,9 +304,12 @@ export function Haltestelle({ ort, thema, stand, zustand, start, leute }: { ort:
       <Fl d={re(-35, -48.6, 70, 2.8)} f={D.tief} />
       <Fl d={re(-35, -48.6, 70, 0.8)} f={rand.licht} />
       <Fl d={re(-25, -45.8, 50, 4)} f={N.dunkel} o={grau ? 0.12 : 0.3} />
-      {/* Schild */}
+      <NurNacht><Fl d={re(-19, -46.4, 9, 1.8) + re(9, -46.4, 9, 1.8)} f={LAMPE} /></NurNacht>
       <Fl d={re(-1.8, -92, 3.6, 36)} f={E.grund} />
       <Fl d={re(0.9, -92, 0.9, 36)} f={E.kante} />
+      </>}
+      {teil !== 'haus' && <>
+      {/* Tafel */}
       <rect x={-sb / 2 - 1.4} y={o + 2.4} width={sb} height={h} rx="8" fill={SCHATTEN} opacity="0.28" />
       <rect x={-sb / 2} y={o} width={sb} height={h} rx="8" fill={rand.schatten} />
       <rect x={-sb / 2} y={o} width={sb} height={h - 1.4} rx="8" fill={rand.grund} />
@@ -331,6 +336,7 @@ export function Haltestelle({ ort, thema, stand, zustand, start, leute }: { ort:
           <path d="M-2.2 -1.8v-1.6a2.2 2.2 0 0 1 4.4 0v1.6" stroke="#978e7e" strokeWidth="1.4" fill="none" />
         </g>
       )}
+      </>}
     </g>
   )
 }

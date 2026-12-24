@@ -4,7 +4,7 @@
 import type { ReactNode } from 'react'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
-import type { Horizont } from './hintergrund'
+import type { Horizont } from './ferne'
 import { fluss, kai, strand, type Motiv } from './motive'
 import { ORTE_1 } from './ort1'
 import { ORTE_2 } from './ort2'

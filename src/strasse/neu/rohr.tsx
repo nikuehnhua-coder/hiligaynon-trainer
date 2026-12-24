@@ -4,6 +4,7 @@ import { mische, N, P } from '../farben'
 import { BAMBUS, EISEN, fleck, Fl, HOLZ, Li, re, reihe, stufen, z, zufall, type Stufen } from '../bauten/teile'
 import { Carabao, REIS } from './dorfleben'
 import { graeser, GRAS, LAUB, Mensch } from './natur'
+import { NurTag } from './spaet'
 import { ERDE } from './strasse'
 import { vorn } from './raster'
 
@@ -94,7 +95,7 @@ export function Zuckerrohr({ b, saat = 1, h = 50, ernte }: { b: number; saat?: n
         <g transform={`translate(${z(b * 0.16)} 2)`}>
           <Fl d="M-26 1h52l-6 2.600h-44z" f="#2c3a3a" o={0.25} />
           <Rohrbund x={-12} y={0} b={24} saat={saat} /><Rohrbund x={13} y={0.6} b={24} saat={saat + 2} /><Rohrbund x={0} y={-7.6} b={24} saat={saat + 4} />
-          <Mensch x={-34} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" saat={saat} pose="geht" /><Li d="M-29 -13l5 -8" f={N.weiss} b={1.3} />
+          <NurTag><Mensch x={-34} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" saat={saat} pose="geht" /><Li d="M-29 -13l5 -8" f={N.weiss} b={1.3} /></NurTag>
         </g>
       )}
     </g>
@@ -103,7 +104,7 @@ export function Zuckerrohr({ b, saat = 1, h = 50, ernte }: { b: number; saat?: n
 
 /** Hochbeiniger Karren mit Zuckerrohr, davor ein Carabao; fährt nach links */
 const Rohrkarren = ({ saat }: { saat: number }) => (
-  <g>
+  <NurTag><g>
     <Fl d="M-34 1q40 -3 78 0q-38 4 -78 0z" f="#2c3a3a" o={0.28} />
     <g transform="translate(-34 0)"><Carabao spiegel /></g>
     <Li d="M-26 -19L18 -13" f={HOLZ.schatten} b={2} /><Li d="M-26 -20L18 -14" f={HOLZ.licht} b={0.8} />
@@ -111,11 +112,11 @@ const Rohrkarren = ({ saat }: { saat: number }) => (
     <Rohrbund x={19} y={-15} b={44} saat={saat} /><Rohrbund x={18} y={-22} b={42} saat={saat + 1} /><Rohrbund x={20} y={-29} b={36} saat={saat + 2} />
     <circle cx="20" cy="-8.500" r="9.500" fill={HOLZ.tief} /><circle cx="20" cy="-8.500" r="7.600" fill={HOLZ.grund} /><circle cx="20" cy="-8.500" r="6.200" fill={ERDE.schatten} /><Li d="M20 -15v13M13.500 -8.500h13M15.400 -13l9.200 9M24.600 -13l-9.200 9" f={HOLZ.licht} b={1.5} /><circle cx="20" cy="-8.500" r="2.200" fill={HOLZ.kante} />
     <Mensch x={-58} y={3} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" pose="geht" spiegel saat={saat} /><Li d="M-62 -12q6 4 11 -1" f={BAMBUS.schatten} b={0.7} />
-  </g>
+  </g></NurTag>
 )
 /** Erntearbeiter mit Haumesser */
 const Schnitter = ({ x, y, hemd, saat, v = 1 }: { x: number; y: number; hemd: string; saat: number; v?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${v} 1)`}><Mensch hemd={hemd} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat} /><Li d="M5 -22l1.500 -3" f={HOLZ.dunkel} b={1.6} /><Fl d="M5.600 -24.600l5.600 -7.400l1.600 1.800l-5 6.800z" f={N.weiss} /><Fl d="M5.600 -24.600l5.600 -7.400l0.500 0.600l-5.200 7.400z" f={EISEN.licht} /></g>
+  <NurTag><g transform={`translate(${x} ${y}) scale(${v} 1)`}><Mensch hemd={hemd} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat} /><Li d="M5 -22l1.500 -3" f={HOLZ.dunkel} b={1.6} /><Fl d="M5.600 -24.600l5.600 -7.400l1.600 1.800l-5 6.800z" f={N.weiss} /><Fl d="M5.600 -24.600l5.600 -7.400l0.500 0.600l-5.200 7.400z" f={EISEN.licht} /></g></NurTag>
 )
 
 interface FeldProps { hx: number; saat: number; a: number; e: number; x0: number; x1: number; u: number; da: (x: number) => number }
@@ -151,7 +152,7 @@ export function Rohrfeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
           {saat % 3 === 1 ? (
             <><g transform={`translate(${z(mitte + 34)} 33)`}><Rohrkarren saat={saat} /></g><Schnitter x={l + 20} y={24} hemd={P.ocker.licht} saat={saat} v={-1} /></>
           ) : saat % 3 === 2 ? (
-            <><Rohrbund x={mitte - 30} y={30} saat={2} /><Rohrbund x={mitte + 4} y={31} saat={4} /><Rohrbund x={mitte - 13} y={23} saat={6} /><Schnitter x={r - 22} y={24} hemd={P.petrol.licht} saat={saat} /><g transform={`translate(${z(mitte + 58)} 30)`}><Carabao grast /></g><Mensch x={mitte - 56} y={33} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={saat} /></>
+            <><Rohrbund x={mitte - 30} y={30} saat={2} /><Rohrbund x={mitte + 4} y={31} saat={4} /><Rohrbund x={mitte - 13} y={23} saat={6} /><Schnitter x={r - 22} y={24} hemd={P.petrol.licht} saat={saat} /><NurTag><g transform={`translate(${z(mitte + 58)} 30)`}><Carabao grast /></g><Mensch x={mitte - 56} y={33} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={saat} /></NurTag></>
           ) : (
             <><g transform={`translate(${z(mitte - 16)} 34)`}><Rohrkarren saat={saat} /></g><Rohrbund x={mitte + 62} y={27} saat={3} /><Rohrbund x={mitte + 66} y={20} b={26} saat={5} /><Schnitter x={r - 12} y={20} hemd={P.blau.licht} saat={saat} /></>
           )}
@@ -226,8 +227,8 @@ export function Reiffeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
           <Fl d={`M${z(l - 6)} 12q60 -3 ${z(r - l + 12)} 0l14 ${u - 12}h${z(l - r - 40)}z`} f={mische(REIS.schatten, ERDE.licht, 0.4)} />
           {vorn(14, u).map((y, k) => <g key={y}><Fl d={reihe(Math.floor((r - l) / 7), (i) => sichel(l + i * 7 + k * 2, y + 1, -14, 4, 0.6, 0) + sichel(l + i * 7 + k * 2, y + 1, 12, 4, 0.6, 0)).join('')} f={REIS.kante} /><Fl d={reihe(Math.floor((r - l) / 7), (i) => re(l + i * 7 + k * 2 - 1.4, y + 0.6, 2.8, 0.8)).join('')} f={REIS.tief} /></g>)}
           {[[0.3, 26], [0.52, 19], [0.86, 33]].map(([q, y], i) => <g key={i} transform={`translate(${z(l + (r - l) * q)} ${y})`}><Fl d="M-9 1q9 3 18 0l-6 1.600h-8z" f="#2c3a3a" o={0.25} /><Fl d="M-3 -5l-7 -9q9 -5 20 0l-7 9l5 6q-8 2 -16 0z" f={REIS.grund} /><Fl d="M-3 -5l-7 -9q4 -2.200 8 -2.800l1 11.800l-3 7l-1 -1z" f={REIS.schatten} /><Fl d="M1 -5l3 -12q3.600 0.600 6 2l-7 9z" f={REIS.kante} /><Fl d={re(-3.6, -6, 7.2, 2)} f={P.terra.grund} /></g>)}
-          <Mensch x={l + 18} y={27} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" pose="geht" saat={saat} />
-          <Mensch x={l + (r - l) * 0.68} y={24} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat + 1} spiegel />
+          <NurTag><Mensch x={l + 18} y={27} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" pose="geht" saat={saat} />
+          <Mensch x={l + (r - l) * 0.68} y={24} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat + 1} spiegel /></NurTag>
         </g>
       )}
       {reihen.map(([y, s, k, h], i) => (

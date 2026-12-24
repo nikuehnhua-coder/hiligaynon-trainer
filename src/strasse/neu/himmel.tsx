@@ -4,11 +4,13 @@ import { mische } from '../farben'
 import { reihe, zufall } from '../bauten/teile'
 import type { Licht } from './tageszeit'
 
+/** Lage von Sonne und Mond als Anteil der Breite */
+export const STERN_X = 0.72
 /** `horizont`: Pixel vom oberen Rand bis zum Horizont; b = Breite in Pixeln, s = Pixel je Einheit */
 export function Himmel({ l, horizont, b, s, name = 'tag' }: { name?: string; l: Licht; horizont: number; b: number; s: number }) {
   const sterne = useMemo(() => reihe(46, (i) => ({ x: zufall(i * 3.7) * 100, y: zufall(i * 5.1) * 82, r: 0.7 + zufall(i * 9) * 1.1 })), [])
   const [f0, f1, f2, f3] = l.himmel
-  const [sx, r] = [b * 0.72, 17 * s]
+  const [sx, r] = [b * STERN_X, 17 * s]
   const sy = horizont - (60 + l.hoehe * 175) * s
   return (
     <svg className="neu-himmel" width="100%" height={horizont + 60 * s} aria-hidden="true">

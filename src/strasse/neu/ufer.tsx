@@ -10,12 +10,15 @@ import { kaiecke } from './kaiecke'
 import { rausch } from './kontur'
 import { graeser, GRAS, Krone, LAUB, LAUB_KUEHL } from './natur'
 import { glatt, raster, vorn, zug } from './raster'
+import { Stillwasser } from './wasserpflanzen'
 import { Sand, SANDF } from './strand'
 import { ERDE, MAUER, SAND } from './strasse'
 import { Feldrand, Geschichten, Vordergrund, type Feldart, type Vorn } from './vordergrund'
 
 export type Ufer = 'strand' | 'kai' | 'fluss' | null
 export interface Uferhalt {
+  /** Nacht: andere kleine Szenen */
+  spaet?: boolean
   ort: string
   /** Mitte in dieser Ebene */
   x: number
@@ -546,6 +549,7 @@ export function Uferlauf({ halte, v, von, bis, unten, teil }: { halte: Uferhalt[
       <g>
         {wasser && <Wasser von={von} bis={bis} unten={unten} ruhig={ruhig} hafentief={(x) => kais.reduce((m, k) => Math.max(m, (k.l ? glatt((x - k.x0 + 190) / 130) : 1) * (k.r ? glatt((k.x1 + 190 - x) / 130) : 1) * (x > k.x0 - 190 && x < k.x1 + 190 ? 1 : 0)), 0)} />}
         <Land v={v} von={von} bis={bis} unten={unten} />
+        {raster(von, bis, 40).some((q) => v.fluss(q.x0) > 0.7) && <Stillwasser von={von} bis={bis} u={unten + 8} kante={(x) => (v.fluss(x) > 0.7 ? v.kante(x) : unten + 40)} s={MEER} art="fluss" saat={3} frei={(x, y) => !halte.some((h) => Math.abs(h.x - x) < (y < 40 ? 240 : 100))} />}
         <Saum v={v} von={von} bis={bis} />
         <Vordergrund halte={halte} v={v} von={von} bis={bis} />
         <Feldrand halte={halte} v={v} von={von} bis={bis} unten={unten} />

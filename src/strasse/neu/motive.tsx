@@ -1,12 +1,13 @@
 // Was an Strand, Fluss und Kai vor der Straße liegt: Boote, Netze, Leute im Sand. Eigene Motive je Ort stehen bei den Stationen.
 import type { ReactNode } from 'react'
-import { N, P } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z } from '../bauten/teile'
-import { Bangka, Frachter, Hafenkran, Kutter } from './boote'
+import { mische, N, P } from '../farben'
+import { BAMBUS, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z } from '../bauten/teile'
+import { Bangka, Frachter, Hafenkran, Kutter, MEER, Pfahlschaum } from './boote'
 import { Fischgestell, Netzgestell } from './stuecke'
-import { graeser, LAUB, Mensch, Palme } from './natur'
+import { graeser, Hund, LAUB, Mensch, Palme } from './natur'
 
 const O = stufen(P.ocker.grund)
+const FELS = stufen(mische(P.creme.schatten, N.asphalt, 0.45))
 export type Motiv = (x: number) => ReactNode
 
 /** Netze zum Trocknen, Kinder im Sand, zwei Bangkas */
@@ -69,26 +70,83 @@ export const kai = (saat: number): Motiv => (x) => (
     <Mensch x={x - 132} y={-9} hemd={P.ocker.licht} hose={P.blau.schatten} pose="winkt" saat={saat + 1} />
   </>
 )
-/** Fluss: Bambusfloß oder Einbaum ohne Ausleger, Angler am Ufer */
-export const fluss = (saat: number): Motiv => (x) => (
+/** Angler auf einem Stein direkt an der Wasserkante; die Schnur endet mit Schwimmer im Wasser */
+const Angler = ({ x, saat, spiegel, steg }: { x: number; saat: number; spiegel?: boolean; steg?: boolean }) => (
+  <g transform={`translate(${x} 14) scale(${spiegel ? -1 : 1} 1)`}>
+    {steg ? <><Fl d="M-22 -2h40l6 5h-52z" f={HOLZ.licht} /><Fl d={reihe(6, (k) => `M${-22 + k * 7} -2h0.800l-1.500 5h-0.800z`).join('') + 'M-28 3h52v2h-52z'} f={HOLZ.schatten} /><Fl d="M-22 5h2.500v8h-2.500zM15 5h2.500v8h-2.500z" f={HOLZ.tief} /><Pfahlschaum an={[[-20.800, 12.500], [16.200, 12.500]]} b={2.400} /></> : <><Fl d="M-14 5l2 -7l8 -4h11l8 5l2 6z" f={FELS.schatten} /><Fl d="M-12 -2l8 -4h11l8 5l-7 1.500h-14z" f={FELS.licht} /><Fl d="M-4 -0.500h12l1 5.500h-11z" f={FELS.grund} /><Fl d="M-19 5q18 -3 39 0q-19 3 -39 0z" f={N.weiss} /></>}
+    <Mensch x={0} y={steg ? 1 : -2} hemd={FARBEN[(saat + 2) % 6]} hose={P.blau.schatten} pose="sitzt" haar={saat % 2 ? 'hut' : 'kappe'} saat={saat} />
+    <Li d="M5 -13L35 -28" f={BAMBUS.licht} b={0.9} /><Li d="M35 -28q3 20 4 43" f={N.weiss} b={0.35} /><circle cx="39" cy="15" r="1.5" fill={P.rot.licht} /><Li d="M34 16.500q5 -1.600 10 0" f={N.weiss} b={0.6} />
+    <g transform={`translate(${steg ? -14 : -21} ${steg ? 1 : 0})`}><Fl d="M-4 0l-0.800 -6h9l-0.800 6z" f={P.blau.licht} /><Fl d="M-5.200 -6.800h9.800v1.200h-9.800z" f={N.weiss} /></g>
+  </g>
+)
+const floss = (saat: number) => (
   <>
-    <g transform={`translate(${x + (saat % 2 ? 40 : -30)} 33)`}>
-      {saat % 2 ? (
-        <>
-          <Fl d="M-36 0h72l2 3.4h-76z" f={BAMBUS.schatten} /><Li d="M-36 -1.4h72M-36 1h73" f={BAMBUS.licht} b={2} /><Fl d={re(-24, -3, 1.8, 6) + re(20, -3, 1.8, 6)} f={HOLZ.schatten} />
-          <Mensch x={14} y={-2} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={saat} /><Li d="M20 -22l10 28" f={BAMBUS.licht} b={1.3} />
-          <Fl d="M-20 -2v-7h9v7zM-9 -2v-5h10v5z" f={HOLZ.licht} />
-        </>
-      ) : (
-        <>
-          <Fl d="M-34 -5q8 3 34 3t34 -3q-5 9 -13 9h-42q-8 0 -13 -9z" f={HOLZ.grund} /><Fl d="M-34 -5q8 3 34 3t34 -3l-1 2q-8 2.6 -33 2.6t-33 -2.6z" f={HOLZ.kante} />
-          <Mensch x={-6} y={3} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" pose="sitzt" saat={saat} /><Li d="M0 -10l16 14" f={HOLZ.licht} b={1.4} />
-        </>
-      )}
-    </g>
-    <Mensch x={x + 128} y={2} hemd={P.ocker.licht} hose={P.blau.schatten} pose="sitzt" haar="kappe" saat={saat} />
-    <Li d={`M${x + 134} -9l26 -10l4 34`} f={EISEN.licht} b={0.6} />
-    {[-150, 170].map((d, i) => <Fl key={d} d={graeser(x + d - 22, x + d + 22, 18, 26, saat + i, 0.5) + reihe(5, (k) => { const q = x + d - 14 + k * 7; return `M${z(q)} -4h1.8v7h-1.8z` }).join('')} f={LAUB.schatten} />)}
-    {[-150, 170].map((d, i) => <Fl key={d} d={graeser(x + d - 20, x + d + 24, 20, 21, saat + i + 5, 0.4)} f={LAUB.licht} />)}
+    <Fl d="M-36 0h72l2 3.4h-76z" f={BAMBUS.schatten} /><Li d="M-36 -1.4h72M-36 1h73" f={BAMBUS.licht} b={2} /><Fl d={re(-24, -3, 1.8, 6) + re(20, -3, 1.8, 6)} f={HOLZ.schatten} />
+    <Mensch x={14} y={-2} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={saat} /><Li d="M20 -22l10 28" f={BAMBUS.licht} b={1.3} />
+    <Fl d="M-20 -2v-7h9v7zM-9 -2v-5h10v5z" f={HOLZ.licht} />
   </>
 )
+const einbaum = (saat: number, f: string, ladung: boolean) => {
+  const s = stufen(f)
+  return (
+    <>
+      <Fl d="M-42 4q42 5 84 0q-42 6 -84 0z" f={MEER.tief} o={0.5} />
+      <Fl d="M-38 -6q9 3.500 38 3.500t38 -3.500q-5 10 -14 10h-48q-9 0 -14 -10z" f={s.grund} /><Fl d="M-38 -6q9 3.500 38 3.500t38 -3.500l-1.200 2.300q-9 3 -36.800 3t-36.800 -3z" f={s.kante} /><Fl d="M-34 -1q10 5 34 5h-24q-7 0 -10 -5z" f={s.schatten} />
+      <Mensch x={-16} y={3} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" pose="sitzt" saat={saat} /><Li d="M-10 -10l12 15" f={HOLZ.licht} b={1.4} />
+      {ladung && <><Fl d={reihe(7, (i) => `M${2 + (i % 4) * 5.4 + (i > 3 ? 2.7 : 0)} ${-4 - (i > 3 ? 4 : 0)}a2.800 2.800 0 1 0 5.600 0a2.800 2.800 0 1 0 -5.600 0z`).join('')} f={P.gruen.grund} /><Fl d={reihe(7, (i) => `M${4 + (i % 4) * 5.4 + (i > 3 ? 2.7 : 0)} ${-5 - (i > 3 ? 4 : 0)}a1.200 1.200 0 1 0 2.400 0a1.200 1.200 0 1 0 -2.400 0z`).join('')} f={P.gruen.licht} /></>}
+    </>
+  )
+}
+const schilfstand = (x: number, saat: number) => <><Fl d={graeser(x - 22, x + 22, 18, 26, saat, 0.5) + reihe(5, (k) => { const q = x - 14 + k * 7; return `M${z(q)} -4h1.8v7h-1.8z` }).join('')} f={LAUB.schatten} /><Fl d={graeser(x - 20, x + 24, 20, 21, saat + 5, 0.4)} f={LAUB.licht} /></>
+/** Fluss in Mandurriao (Promenade): Ausflugsboot mit Sonnendach, Angler auf dem Steg */
+export const flussStadt: Motiv = (x) => (
+  <>
+    <g transform={`translate(${x - 24} 36)`}>
+      <Fl d="M-52 5q52 6 106 0q-54 8 -106 0z" f={MEER.tief} o={0.5} /><Fl d="M-52 -8h100l8 -3q-5 16 -14 16h-84q-8 0 -10 -13z" f={N.weiss} /><Fl d="M-51 -3h103l-3 5h-98z" f={P.petrol.grund} /><Fl d="M-52 -8h12q0 8 8 13h-10q-8 0 -10 -13z" f={N.betonS} />
+      {[-34, -18, -2, 14].map((d, k) => <Mensch key={d} x={d} y={-3} hemd={FARBEN[(k + 1) % 6]} hose={P.blau.schatten} pose="sitzt" haar={(['lang', 'hut', 'kurz', 'zopf'] as const)[k]} saat={k} spiegel={k % 2 === 1} />)}<Mensch x={33} y={-3} hemd={N.weiss} hose={P.blau.schatten} haar="kappe" saat={7} />
+      <Fl d="M-52 -8h100v1.800h-100z" f={P.petrol.schatten} /><Fl d="M-46 -34h1.600v26h-1.600zM-12 -34h1.600v26h-1.600zM22 -34h1.600v26h-1.600z" f={EISEN.licht} /><Fl d="M-54 -34q46 -7 88 0v3q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.400 0z" f={P.rot.grund} /><Fl d="M-54 -34q46 -7 88 0v1q-46 -5 -88 0z" f={P.rot.licht} />
+    </g>
+    <Angler x={x + 158} saat={4} steg />
+    {schilfstand(x - 176, 6)}
+  </>
+)
+/** Fluss auf dem Schulweg nach Mandurriao: Einbaum mit Kokosnüssen */
+export const flussSchule: Motiv = (x) => <><g transform={`translate(${x + 34} 36)`}>{einbaum(3, P.rot.grund, true)}</g><Angler x={x - 128} saat={3} spiegel />{schilfstand(x + 172, 3)}</>
+/** Fluss: Bambusfloß (Bago) oder Einbaum (Dao), Angler am Wasser */
+export const fluss = (saat: number): Motiv => (x) => (
+  <>
+    <g transform={`translate(${x + (saat % 2 ? 40 : -30)} 33)`}>{saat % 2 ? floss(saat) : einbaum(saat, P.holz.grund, false)}</g>
+    <Angler x={x + 142} saat={saat} />
+    {schilfstand(x - 150, saat)}{schilfstand(x + 206, saat + 1)}
+  </>
+)
+
+/* ---------------- Nacht am Strand ---------------- */
+
+/** Fischerboot mit Drucklampe am Ausleger: helle Laterne, Schein auf dem Wasser */
+const Laternenboot = ({ f, leute = 1 }: { f: string; leute?: number }) => (
+  <g><Bangka f={f} leute={leute} /><Li d="M34 -8v-22M34 -29l9 -3" f={BAMBUS.schatten} b={1.4} /><Li d="M43 -32v4" f={EISEN.schatten} b={0.8} /><Fl d="M40 -28h6v6.500h-6z" f={LAMPE} /><Fl d="M39 -29h8v1.500h-8zM39.500 -21.500h7v1.400h-7z" f={EISEN.schatten} /></g>
+)
+const Lagerfeuer = ({ saat }: { saat: number }) => (
+  <g>
+    <Fl d="M-9 2l16 -4l1 2l-15 4zM-7 -2l16 4l-1 2l-16 -4z" f={HOLZ.schatten} /><Fl d="M-6 0q-3 -7 1 -11q1 3 2 3q-1 -6 4 -10q0 5 3 7q1 -2 1 -4q4 5 1 15z" f={P.terra.licht} /><Fl d="M-3 0q-2 -5 1 -7q1 -4 3 -6q0 4 2 6q3 3 0 7z" f={LAMPE} />
+    {[[-30, false], [-18, false], [22, true], [35, true]].map(([x, s], i) => <Mensch key={i} x={x as number} y={3 + (i % 2)} hemd={FARBEN[(saat + i * 2) % 6]} hose={P.blau.schatten} pose="sitzt" haar={(['lang', 'kurz', 'kappe', 'zopf'] as const)[(i + saat) % 4]} saat={saat + i} spiegel={s as boolean} />)}
+    <g transform="translate(24 -8) rotate(-24)"><Fl d="M-5 0q0 -4 4 -3.500q2 0.500 3.500 -0.500q4 0 4 4t-4 4q-1.500 -1 -3.500 -0.500q-4 0.500 -4 -3.500z" f={HOLZ.licht} /><Fl d="M-15 -0.800h12v1.600h-12z" f={HOLZ.schatten} /><circle cx="1" cy="0" r="1.200" fill={HOLZ.dunkel} /></g>
+  </g>
+)
+const Lichterkette = ({ b, h = 26 }: { b: number; h?: number }) => <g><Li d={`M${-b / 2} 2v${-h}M${b / 2} 2v${-h}`} f={BAMBUS.schatten} b={1.8} /><Li d={`M${-b / 2} ${1 - h}Q0 ${10 - h} ${b / 2} ${1 - h}`} f={EISEN.schatten} b={0.6} />{reihe(7, (i) => { const t = (i + 0.5) / 7; return <circle key={i} cx={z((t - 0.5) * b)} cy={z(1 - h + 18 * t * (1 - t) + 2)} r="1.500" fill={LAMPE} /> })}</g>
+const Liegehund = ({ f }: { f: string }) => <Hund liegt f={f} />
+/** Nachts am Strand: Fischer mit Lampen, Lagerfeuer, kleiner Grilltisch, schlafende Hunde. Niemand badet. */
+export const strandNacht = (saat: number): Motiv => (x) => {
+  const v = saat % 4
+  const f = (i: number) => FARBEN[(saat + i) % 6]
+  const an = (dx: number, y: number, kind: ReactNode, g = 1) => <g transform={`translate(${x + dx} ${y}) scale(${g})`}>{kind}</g>
+  return (
+    <>
+      {v === 0 && <>{an(128, -3, <Lagerfeuer saat={saat} />)}{an(-110, -1, <Bangka f={f(1)} leute={0} />, 0.82)}{an(-52, -2, <Liegehund f={P.ocker.grund} />)}{an(8, 40, <Laternenboot f={f(0)} />)}{an(212, 30, <Laternenboot f={f(3)} />, 0.72)}</>}
+      {v === 1 && <>{an(-122, -4, <Netzgestell b={50} saat={saat} />)}{an(150, 0, <Lichterkette b={78} h={23} />)}{an(150, 1, <><Fl d="M-17 -9h34v2h-34zM-14 -7h2v8h-2zM12 -7h2v8h-2z" f={HOLZ.schatten} /><Mensch x={-24} hemd={f(2)} hose={P.blau.schatten} pose="sitzt" saat={saat} /><Mensch x={25} hemd={f(4)} hose={P.holz.schatten} pose="sitzt" haar="lang" saat={saat + 1} spiegel /></>)}{an(-40, 38, <Laternenboot f={f(1)} leute={2} />)}{an(74, 52, <Laternenboot f={f(5)} />, 0.8)}</>}
+      {v === 2 && <>{an(-134, -3, <Lagerfeuer saat={saat + 1} />)}{an(112, -2, <Bangka f={f(4)} leute={0} />, 0.86)}{an(176, -3, <Liegehund f={P.creme.schatten} />)}{an(26, 34, <Laternenboot f={f(2)} />)}{an(-206, 44, <Laternenboot f={f(0)} />, 0.78)}</>}
+      {v === 3 && <>{an(118, -4, <><Mensch x={-5} hemd={f(1)} hose={P.blau.schatten} pose="sitzt" saat={saat} /><Mensch x={6} hemd={f(3)} hose={P.petrol.schatten} pose="sitzt" haar="lang" saat={saat + 1} /></>)}{an(-126, -2, <Bangka f={f(0)} leute={0} />, 0.8)}{an(-82, 1, <Liegehund f={P.holz.grund} />)}{an(-24, 42, <Laternenboot f={f(3)} />, 0.94)}{an(64, 28, <Laternenboot f={f(5)} />, 0.62)}{an(186, 46, <Laternenboot f={f(2)} />, 0.9)}</>}
+    </>
+  )
+}

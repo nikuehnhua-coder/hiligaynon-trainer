@@ -1,5 +1,5 @@
 // Linie 1: Iloilo City. Wahrzeichen und Nachbarschaft je Station.
-import { strandArevalo, kaiFrachter } from './motive'
+import { flussStadt, strandArevalo, kaiFrachter } from './motive'
 import { P } from '../farben'
 import { faehrhafen } from './hafenmotive'
 import type { Ortsbild } from './stationen'
@@ -106,7 +106,7 @@ export const ORTE_1: Record<string, Ortsbild> = {
   },
   Mandurriao: {
     wz: { links: -136, rechts: 146, bild: <MandurriaoEsplanade /> }, dx: 28,
-    platz: 'plaza', zebra: true,
+    motiv: flussStadt, platz: 'plaza', zebra: true,
     links: [
       BETON,
       { art: 'bruecke', b: 46, saat: 3 },

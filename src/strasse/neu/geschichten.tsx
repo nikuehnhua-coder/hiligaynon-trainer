@@ -2,8 +2,9 @@
 // breit und höchstens 45 hoch (ragt nicht in die Fahrbahn), Fußlinie y = 0, Licht von oben rechts. Schilder nur englisch.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { BAMBUS, BLECH, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BAMBUS, BLECH, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Huhn, Ziege } from './dorfleben'
+import { NurNacht } from './spaet'
 import { Baum, Busch, graeser, GRAS, Hund, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch } from './natur'
 
 const HEMD = [P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht, N.weiss, P.terra.licht, P.gruen.licht]
@@ -57,6 +58,7 @@ const karaoke = (s: number) => {
   return (
     <g>
       <Schatten b={110} />
+      <NurNacht><Li d="M-55 1v-46M58 1v-42M-55 -44q56 15 113 4" f={BAMBUS.schatten} b={0.9} />{reihe(9, (i) => <circle key={i} cx={-48 + i * 12.500} cy={-41 + Math.sin(((i + 0.500) / 9) * Math.PI) * 7} r="1.500" fill={LAMPE} />)}</NurNacht>
       <Fl d="M-52 0v-34h22v34z" f={a.grund} /><Fl d="M-52 0v-34h4v34z" f={a.schatten} /><Fl d="M-31.500 0v-34h1.500v34z" f={a.kante} /><Fl d="M-54 -36h26v3h-26z" f={P.rot.grund} /><Fl d="M-49 -31h16v11h-16z" f={N.dunkel} /><Fl d="M-48 -30h14v9h-14z" f={P.petrol.licht} /><Fl d="M-48 -24q4 -4 7 -1t7 -2v6h-14z" f={P.gruen.licht} /><Li d="M-46 -22h10" f={N.weiss} b={1} /><Fl d={kreis(-44.500, -11, 4.400) + kreis(-36, -11, 2.900)} f={N.dunkel} /><Fl d={kreis(-44.500, -11, 2.400) + kreis(-36, -11, 1.400)} f={EISEN.licht} />
       <Mensch x={-14} hemd={hemd(s)} hose={hose(s)} pose="winkt" haar="lang" saat={s} spiegel /><Li d="M-19 -15.500l-2 -2" f={N.dunkel} b={1.800} rund />
       <Fl d="M-34 -39a1.600 1.600 0 1 0 0 0.100zM-20 -31a1.600 1.600 0 1 0 0 0.100z" f={P.ocker.licht} /><Li d="M-34.300 -39v-6l5 -1.500v5.500M-20.300 -31v-5.500" f={P.ocker.licht} b={0.8} />
@@ -103,6 +105,7 @@ const waschtag = (s: number) => (
 const grill = (s: number) => (
   <g>
     <Schatten b={76} />
+    <NurNacht><Li d="M-46 1v-37M16 1v-37M-46 -35q31 11 62 0" f={BAMBUS.schatten} b={0.9} />{reihe(6, (i) => <circle key={i} cx={-41 + i * 10.500} cy={-33 + Math.sin(((i + 0.500) / 6) * Math.PI) * 4.500} r="1.400" fill={LAMPE} />)}<Fl d="M-17 -15h28v1.500h-28z" f={LAMPE} /></NurNacht>
     <Fl d="M-20 -14h34l-2 5h-30z" f={EISEN.grund} /><Fl d="M-20 -14h34v1.500h-34z" f={P.terra.licht} /><Li d="M-15 -9l-3 10M9 -9l3 10M-3 -9v10" f={EISEN.schatten} b={1.4} />
     {reihe(8, (i) => <g key={i}><Fl d={re(-18 + i * 4, -20, 0.8, 8)} f={BAMBUS.licht} /><Fl d={re(-19 + i * 4, -19, 2.8, 4.8)} f={i % 3 === s % 3 ? P.ocker.grund : P.terra.schatten} /></g>)}
     <g className="dampf"><Li d="M-12 -23q-4 -4 0 -8t0 -8M-1 -23q-3 -4 1 -8t-1 -9M8 -23q4 -4 1 -8" f={N.weiss} b={1.8} o={0.6} rund /></g>
@@ -164,9 +167,40 @@ const tauben = (s: number) => (
     <Boden b={132} saat={s} />
   </g>
 )
-export const GESCHICHTEN = { fussball, gummitwist, eiswagen, karaoke, haengematte, brettspiel, waschtag, grill, picknick, werkeln, ziegen, ballons, tauben } satisfies Record<string, (s: number) => ReactNode>
+/** Balut-Verkäufer mit Korb und Laterne, Kundschaft hockt daneben */
+const balut = (s: number) => (
+  <g>
+    <Schatten b={74} />
+    <Fl d="M-15 1l-2 -12h26l-2 12z" f={BAMBUS.grund} /><Fl d="M-15 1l-2 -12h5l1 12z" f={BAMBUS.schatten} /><Fl d="M-18 -12.500h28v2.200h-28z" f={BAMBUS.kante} /><Fl d="M-16 -12.500q3 -5 12 -5t12 5z" f={N.weiss} /><Fl d={kreis(-9, -15, 1.900) + kreis(-4, -16, 1.900) + kreis(1, -15, 1.900)} f={P.creme.licht} />
+    <Li d="M14 1v-26l-5 -3" f={BAMBUS.schatten} b={1.300} /><Fl d="M6 -27h6v7h-6z" f={LAMPE} /><Fl d="M5 -28.500h8v1.700h-8zM5.500 -20h7v1.400h-7z" f={EISEN.schatten} />
+    <Hocker x={-27} f={P.blau.grund} /><Mensch x={-28} y={-1} hemd={hemd(s)} hose={hose(s)} pose="sitzt" haar="hut" saat={s} /><Hocker x={28} f={P.rot.grund} /><Mensch x={29} y={-1} hemd={hemd(s + 2)} hose={hose(s + 1)} pose="sitzt" saat={s + 2} spiegel /><Mensch x={43} y={1} hemd={hemd(s + 4)} hose={hose(s)} haar="kappe" saat={s + 4} spiegel />
+    <Boden b={120} saat={s} />
+  </g>
+)
+/** Nachbarn mit Gitarre um eine Laterne */
+const staendchen = (s: number) => (
+  <g>
+    <Schatten b={96} />
+    <Fl d="M-4 0v-9h8v9z" f={HOLZ.licht} /><Fl d="M-4 0v-9h2.500v9z" f={HOLZ.schatten} /><Fl d="M-2.500 -17h5v7h-5z" f={LAMPE} /><Fl d="M-3.500 -18.500h7v1.700h-7zM-3.500 -10.500h7v1.500h-7z" f={EISEN.schatten} />
+    {[-40, -22, 22, 40].map((x, i) => <g key={x}><Hocker x={x} f={[P.rot.grund, P.gruen.grund, P.blau.grund, P.ocker.grund][i]} /><Mensch x={x} y={-1} hemd={hemd(s + i)} hose={hose(s + i)} pose="sitzt" haar={(['lang', 'kappe', 'kurz', 'zopf'] as const)[(i + s) % 4]} saat={s + i} spiegel={i > 1} /></g>)}
+    <g transform="translate(-19 -10) rotate(-20)"><Fl d="M-1 -4q4 0 4 4t-4 4q-2 -1 -4 -0.500q-4 0 -4 -3.500t4 -3.500q2 0.500 4 -0.500z" f={P.terra.licht} /><Fl d="M2.500 -0.800h13v1.600h-13z" f={HOLZ.schatten} /><circle cx="-1" cy="0" r="1.200" fill={HOLZ.dunkel} /></g>
+    <Boden b={124} saat={s} />
+  </g>
+)
+/** Drei Hunde schlafen auf einem Haufen, eine Katze wacht auf der Kiste */
+const hundeschlaf = (s: number) => (
+  <g>
+    <Schatten b={84} />
+    <g transform="translate(-24 0)"><Hund liegt f={P.ocker.grund} /></g><g transform="translate(-2 4)"><Hund liegt spiegel f={P.holz.licht} /></g><g transform="translate(18 0)"><Hund liegt f={P.creme.schatten} /></g>
+    <Fl d="M38 1v-11h17v11z" f={HOLZ.licht} /><Fl d="M38 1v-11h4v11zM38 -6h17v1h-17z" f={HOLZ.schatten} /><Fl d="M41 -10q0 -6 5 -6.500l0.500 -3.500l2 1.700h1.500l2 -1.700q1.500 5 -0.500 6.500l0.500 3.500z" f={N.dunkel} /><Li d="M42 -10.500q-4 0.500 -4 4" f={N.dunkel} b={1.200} rund /><Fl d="M47.600 -16.500h1v0.800h-1zM50 -16.500h1v0.800h-1z" f={P.ocker.licht} />
+    <Boden b={110} saat={s} />
+  </g>
+)
+export const GESCHICHTEN = { balut, staendchen, hundeschlaf, fussball, gummitwist, eiswagen, karaoke, haengematte, brettspiel, waschtag, grill, picknick, werkeln, ziegen, ballons, tauben } satisfies Record<string, (s: number) => ReactNode>
 export type Geschichte = keyof typeof GESCHICHTEN
 export const STADT_G: Geschichte[] = ['tauben', 'eiswagen', 'brettspiel', 'picknick', 'ballons', 'grill']
+/** nur abends und nachts */
+export const NACHT_G: Geschichte[] = ['grill', 'balut', 'karaoke', 'hundeschlaf', 'staendchen', 'brettspiel']
 export const VORORT_G: Geschichte[] = ['eiswagen', 'fussball', 'grill', 'karaoke', 'brettspiel', 'gummitwist', 'picknick', 'haengematte']
 export const LAND_G: Geschichte[] = ['waschtag', 'haengematte', 'fussball', 'ziegen', 'karaoke', 'werkeln', 'gummitwist', 'grill']
 

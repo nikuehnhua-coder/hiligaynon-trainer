@@ -4,10 +4,11 @@ import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BETON, blattAuf, fleck, EISEN, Fl, HOLZ, INNEN, INNEN_W, Li, re, reihe, STEIN, Steine, stufen, Text, Topf, z, zufall } from '../bauten/teile'
 import { Bambuszaun, Carabao, Huhn, JUNGREIS, REIS, Reiher, Ziege } from './dorfleben'
-import { Badende, Basketball, GESCHICHTEN, LAND_G, Pfluecker, STADT_G, Teichfloss, VORORT_G, type Geschichte } from './geschichten'
+import { Badende, Basketball, GESCHICHTEN, LAND_G, NACHT_G, Pfluecker, STADT_G, Teichfloss, VORORT_G, type Geschichte } from './geschichten'
 import { TEICH } from './land'
 import { Reiffeld, ROHR, Rohrfeld } from './rohr'
 import { glatt, raster, vorn, zug } from './raster'
+import { Stillwasser } from './wasserpflanzen'
 import { Banane, Baum, Busch, graeser, GRAS, Hund, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
 import { findlinge, holzplatz, kokosplatz, rastplatz, reistransport, steinecke, wasserstelle, zaunecke } from './vorngruppen'
 import { Bank, ERDE, Fahrrad, Hydrant, Laterne, Tonne, Verkehrsschild } from './strasse'
@@ -84,11 +85,13 @@ export type Vorn = keyof typeof DINGE
 const STADT: Vorn[] = ['hecke', 'laterne', 'bank', 'wiese', 'kiosk', 'beet', 'baum', 'raeder', 'rabatte', 'spielplatz', 'hund', 'tonne']
 const VORORT: Vorn[] = ['wiese', 'bank', 'baum', 'hecke', 'hund', 'bananen', 'rabatte', 'laterne', 'huehner', 'beet', 'zaunecke', 'steinecke', 'rastplatz']
 const LAND: Vorn[] = ['reisrand', 'zaunecke', 'wild', 'carabao', 'palme', 'gemuese', 'huehner', 'steinecke', 'kanal', 'bananen', 'ziege', 'kokosplatz', 'reismatte', 'enten', 'holzplatz', 'findlinge', 'reistransport', 'wasserstelle', 'rastplatz', 'bambusstapel']
-type Halt = { x: number; prov: number; saat: number; vorn?: Vorn[]; feld?: Feldart }
+type Halt = { spaet?: boolean; x: number; prov: number; saat: number; vorn?: Vorn[]; feld?: Feldart }
 export type Feldart = 'reis' | 'reif' | 'kanal' | 'teich' | 'rohr' | 'see' | 'blumen' | 'pflaster' | 'platz'
 const STADTFELD: Feldart[] = ['see', 'blumen', 'pflaster', 'platz']
 /** am Rand eines Feldes: nur kleine Dinge direkt an der Straße */
 const AM_FELD: Vorn[] = ['steinecke', 'huehner', 'wild', 'findlinge', 'ziege', 'bananen', 'zaunecke']
+/** gibt es nachts nicht: spielende Kinder, Vieh auf der Weide, Arbeit */
+const TAGS = new Set<Vorn>(['spielplatz', 'huehner', 'carabao', 'ziege', 'enten', 'reismatte'])
 type Kante = { kante: (x: number) => number; g: number[]; sand: (x: number) => number }
 interface Gesetzt { name: Vorn | Geschichte; x: number; y: number; saat: number }
 
@@ -101,12 +104,12 @@ function plane(halte: Halt[], v: Kante): Gesetzt[] {
   halte.forEach((h, i) => {
     const [a, e] = [i ? v.g[i - 1] : h.x - 560, i < v.g.length ? v.g[i] : h.x + 560]
     const amFeld = !!h.feld && !STADTFELD.includes(h.feld)
-    const liste = amFeld ? AM_FELD : h.prov > 0.6 ? LAND : h.prov > 0.08 ? VORORT : STADT
-    const eigen = [...(h.vorn ?? [])]
+    const liste = (amFeld ? AM_FELD : h.prov > 0.6 ? LAND : h.prov > 0.08 ? VORORT : STADT).filter((q) => !h.spaet || !TAGS.has(q))
+    const eigen = [...(h.vorn ?? [])].filter((q) => !h.spaet || !TAGS.has(q))
     // Eine kleine Geschichte gut sichtbar neben der Mitte; es kommt immer die, die am längsten nicht dran war
     const plaetze: { x: number; b: number }[] = []
     if (!amFeld) {
-      const vorrat = (h.prov > 0.6 ? LAND_G : h.prov > 0.08 ? VORORT_G : STADT_G).filter((q) => h.feld !== 'pflaster' || q === 'ballons' || q === 'eiswagen' || q === 'brettspiel')
+      const vorrat = h.spaet ? NACHT_G : (h.prov > 0.6 ? LAND_G : h.prov > 0.08 ? VORORT_G : STADT_G).filter((q) => h.feld !== 'pflaster' || q === 'ballons' || q === 'eiswagen' || q === 'brettspiel')
       const orte = [h.x + (h.saat % 2 ? -92 : 92), h.x + (h.saat % 2 ? 300 : -300)]
       const y = h.feld ? 26 : 27
       if (h.feld !== 'see' && h.feld !== 'blumen' && h.feld !== 'platz')
@@ -122,7 +125,7 @@ function plane(halte: Halt[], v: Kante): Gesetzt[] {
     while (x < e - 24) {
       const besetzt = plaetze.find((q) => x > q.x - q.b / 2 - 16 && x < q.x + q.b / 2)
       if (besetzt) { x = besetzt.x + besetzt.b / 2 + 4; continue }
-      const passt = (q: Vorn) => { const d: Ding = DINGE[q]; const m = x + d.b / 2; return x + d.b < e - 4 && !plaetze.some((p) => x + d.b > p.x - p.b / 2 && x < p.x + p.b / 2) && !(d.hoch && Math.abs(m - h.x) < d.b / 2 + 142) }
+      const passt = (q: Vorn) => { const d: Ding = DINGE[q]; const m = x + d.b / 2; return x + d.b < e - 4 && !plaetze.some((p) => x + d.b > p.x - p.b / 2 && x < p.x + p.b / 2) && !(d.hoch && Math.abs(m - h.x) < d.b / 2 + 205) }
       // eigene Wünsche der Station dort, wo man sie an der Haltestelle sieht
       const wunsch = x > h.x - 250 ? eigen.find(passt) : undefined
       // je länger nicht gesehen, desto eher; der Zufall verhindert, dass sich ganze Folgen wiederholen
@@ -172,7 +175,7 @@ const Reispflanzer = ({ x, y, saat }: { x: number; y: number; saat: number }) =>
 /** Geschichten stehen vor den Feldern und dem Pflaster, die Dinge an der Straße dahinter */
 export function Geschichten({ halte, von, bis }: { halte: Halt[]; von: number; bis: number }) {
   const leute = halte.filter((h) => h.x > von - 220 && h.x < bis + 220)
-  return <g>{leute.map((h) => (h.feld === 'teich' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 70 : -80))} 34)`}><Teichfloss saat={h.saat} /></g> : h.feld === 'kanal' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 84 : -76))} 30)`}><Badende saat={h.saat} /></g> : h.feld === 'blumen' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 90 : -84))} 27)`}><Pfluecker saat={h.saat} /></g> : null))}{(PLAENE.get(halte) ?? []).map((q, i) => q.name in GESCHICHTEN && q.x > von - 80 && q.x < bis + 80 && <g key={i} className={halte.some((h) => h.feld === 'pflaster' && Math.abs(h.x - q.x) < 400) ? 'g-stein' : undefined} data-ding transform={`translate(${z(q.x)} ${z(q.y)}) scale(1.2)`}>{GESCHICHTEN[q.name as Geschichte](q.saat)}</g>)}</g>
+  return <g>{leute.map((h) => (h.spaet ? null : h.feld === 'teich' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 70 : -80))} 34)`}><Teichfloss saat={h.saat} /></g> : h.feld === 'kanal' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 84 : -76))} 30)`}><Badende saat={h.saat} /></g> : h.feld === 'blumen' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 90 : -84))} 27)`}><Pfluecker saat={h.saat} /></g> : null))}{(PLAENE.get(halte) ?? []).map((q, i) => q.name in GESCHICHTEN && q.x > von - 80 && q.x < bis + 80 && <g key={i} className={halte.some((h) => h.feld === 'pflaster' && Math.abs(h.x - q.x) < 400) ? 'g-stein' : undefined} data-ding transform={`translate(${z(q.x)} ${z(q.y)}) scale(1.2)`}>{GESCHICHTEN[q.name as Geschichte](q.saat)}</g>)}</g>
 }
 
 /** Feld, Kanal oder Teich läuft als breites Band unter der Straße entlang; an beiden Enden taucht es sanft auf und ab */
@@ -207,7 +210,7 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
                 <Fl d={flaeche(oben(4))} f={w.schatten} />
                 <Fl d={flaeche(oben(7))} f={w.grund} />
                 <Fl d={flaeche(oben(12), oben(16))} f={w.licht} />
-                <Fl d={st(31, 3).map((q) => re(q.x, oben(10 + q.r * 24)(q.x), 9 + q.r * 12, 0.9)).join('')} f={N.weiss} o={0.65} />
+                {h.feld === 'teich' ? <Stillwasser von={x0} bis={x1} u={u} kante={oben()} s={TEICH} art="teich" saat={h.saat} frei={(x) => Math.abs(x - h.x) > 150} /> : <Fl d={st(31, 3).map((q) => re(q.x, oben(10 + q.r * 24)(q.x), 9 + q.r * 12, 0.9)).join('')} f={N.weiss} o={0.65} />}
               </>
             )}
             {h.feld === 'reis' && (
@@ -215,8 +218,8 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
                 {reihe(Math.ceil((u - 12) / 8.4) + 1, (r) => <Fl key={r} d={st(6.4 + r * 0.8, r * 7).map((q) => { const y = oben(10 + r * 8.4)(q.x); const l = 6 + r * 1.3; return [-28, -8, 12, 30].map((k) => blattAuf(q.x, y, 270 + k + (q.r - 0.5) * 12, l * (1 - Math.abs(k) / 110), 1.1)).join('') }).join('')} f={[JUNGREIS.schatten, JUNGREIS.grund, JUNGREIS.licht, JUNGREIS.kante, JUNGREIS.licht, JUNGREIS.kante][r < 6 ? r : 4 + (r % 2)]} />)}
                 {st(236, 5).map((q) => { const y = oben(0)(q.x); return <g key={q.i}><Fl d={`M${z(q.x)} ${z(y)}h7l-26 ${z(u - y)}h-15z`} f={E.schatten} /><Fl d={`M${z(q.x + 1.4)} ${z(y)}h5l-26 ${z(u - y)}h-9z`} f={GRAS.licht} /></g> })}
                 {st(330, 8).map((q) => <g key={q.i} transform={`translate(${z(q.x)} ${z(oben(15)(q.x))})`}><Reiher spiegel={q.r > 0.5} /></g>)}
-                {h.x > von - 160 && h.x < bis + 160 && <Reispflanzer x={h.x + (h.saat % 2 ? 74 : -78)} y={26} saat={h.saat} />}
-                {h.x > von - 300 && h.x < bis + 300 && <g transform={`translate(${z(h.x + (h.saat % 2 ? -110 : 120))} 32)`}><Carabao spiegel={h.saat % 2 === 0} /><Li d={h.saat % 2 ? 'M-22 -14L-44 -10l-6 10M-44 -10l-4 -7' : 'M22 -14L44 -10l6 10M44 -10l4 -7'} f={HOLZ.licht} b={1.6} /><Mensch x={h.saat % 2 ? -56 : 56} y={2} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="geht" saat={h.saat} spiegel={h.saat % 2 === 0} /><Li d="M-34 2q6 -2 12 0M10 3q6 -2 12 0" f={N.weiss} b={0.8} /></g>}
+                {!h.spaet && h.x > von - 160 && h.x < bis + 160 && <Reispflanzer x={h.x + (h.saat % 2 ? 74 : -78)} y={26} saat={h.saat} />}
+                {!h.spaet && h.x > von - 300 && h.x < bis + 300 && <g transform={`translate(${z(h.x + (h.saat % 2 ? -110 : 120))} 32)`}><Carabao spiegel={h.saat % 2 === 0} /><Li d={h.saat % 2 ? 'M-22 -14L-44 -10l-6 10M-44 -10l-4 -7' : 'M22 -14L44 -10l6 10M44 -10l4 -7'} f={HOLZ.licht} b={1.6} /><Mensch x={h.saat % 2 ? -56 : 56} y={2} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="geht" saat={h.saat} spiegel={h.saat % 2 === 0} /><Li d="M-34 2q6 -2 12 0M10 3q6 -2 12 0" f={N.weiss} b={0.8} /></g>}
               </>
             )}
             {h.feld === 'kanal' && (
@@ -234,7 +237,6 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
               <>
                 {st(210, 7).map((q) => { const y = oben(9)(q.x); return <g key={q.i} transform={`translate(${z(q.x)} ${z(y)})`}><Fl d={reihe(20, (k) => re(k * 2.6, -9 + (k % 3), 1.1, 15)).join('')} f={BAMBUS.schatten} /><Li d="M-1 -4h54M-1 1h54" f={BAMBUS.licht} b={0.9} /></g> })}
                 {st(270, 12).map((q) => <g key={q.i} transform={`translate(${z(q.x)} ${z(oben(17)(q.x))})`}><Reiher spiegel={q.r > 0.4} /></g>)}
-                <Fl d={st(58, 15).map((q) => fleck(q.x, oben(24 + q.r * 8)(q.x), 9, 2.4, q.i, 9) + fleck(q.x + 9, oben(27 + q.r * 8)(q.x), 6, 1.8, q.i + 1, 9)).join('')} f={GRAS.licht} />
               </>
             )}
           </g>
@@ -285,8 +287,7 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flae
       <>
         <Fl d={flaeche(oben(4))} f={S.licht} /><Fl d={flaeche(oben(6))} f={S.schatten} /><Fl d={flaeche(oben(8))} f={TEICH.schatten} /><Fl d={flaeche(oben(11))} f={TEICH.grund} /><Fl d={flaeche(oben(17), oben(21))} f={TEICH.licht} />
         {st(16, 2).map((q) => <Fl key={q.i} d={re(q.x, oben(4)(q.x), 0.9, 2.4)} f={S.tief} />)}
-        <Fl d={st(27, 4).map((q) => re(q.x, oben(12 + q.r * 18)(q.x), 8 + q.r * 10, 0.9)).join('')} f={N.weiss} o={0.6} />
-        {st(74, 6).map((q) => { const y = oben(17 + q.r * 10)(q.x); return <g key={q.i}><Fl d={[0, 1, 2].map((k) => `M${z(q.x + k * 11 - 5.4)} ${z(y + (k % 2) * 4)}a5.6 1.9 0 1 0 11 0l-5 0.2l3 -1.7a5.6 1.9 0 0 0 -9 1.5z`).join('')} f={GRAS.licht} /><Fl d={blattAuf(q.x, y, 270, 6, 2.4) + blattAuf(q.x, y, 240, 5.4, 2.4) + blattAuf(q.x, y, 300, 5.4, 2.4)} f={q.r > 0.5 ? P.rot.licht : N.weiss} /></g> })}
+        <Stillwasser von={x0} bis={x1} u={u} kante={oben(4)} s={TEICH} art="see" saat={h.saat} />
         {st(310, 9).map((q) => { const y = oben(21)(q.x); return <g key={q.i}>{[0, 13, 23].map((d, k) => <g key={d} transform={`translate(${z(q.x + d)} ${z(y + (k % 2) * 3)}) scale(${k ? 0.72 : 1})`}><Fl d="M-7 -1q1 -4 6 -4q3 0 4 -4q1 -2 3.4 -1.4l2.6 1.4l-2.6 0.6q0 8 -7 8.4q-5 0 -6.4 -1z" f={k ? P.ocker.licht : N.weiss} /><Fl d="M7.4 -9.6l3.4 1l-3.2 0.8z" f={P.terra.grund} /><circle cx="5.6" cy="-9" r="0.6" fill={N.dunkel} /></g>)}</g> })}
       </>
     )

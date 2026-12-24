@@ -29,17 +29,19 @@ const Bild = memo(function Bild({ q, s, oben, nacht }: { q: Teilnehmer; s: numbe
   const g = FAHRZEUG_GROESSE
   const radius = (q.art === 'rad' ? 7 : 6.9) * g
   const stil = { left: (start - b / 2) * s, top: (q.y - h - oben) * s, zIndex: Math.round(q.y + 400), '--an': `${(q.rechts ? 1 : -1) * weg * s}px`, '--dauer': `${weg / q.v}s`, '--rad': `${((2 * Math.PI * radius) / q.v).toFixed(2)}s` } as CSSProperties
-  const lampe = nacht && <path d="M17 -20.600L62 -30V-4L17 -19z" fill="url(#neu-kegel)" />
+  /** Scheinwerfer liegt als eigenes Bild darüber, damit ihn die Nacht nicht mit abdunkelt */
+  const lampe = nacht && (q.art === 'motor' || q.art === 'tri') && <path d="M17 -20.600L62 -30V-4L17 -19z" fill="url(#neu-kegel)" />
   let bild: ReactNode
-  if (q.art === 'tri') bild = <g transform={`scale(${g})`}><Tricycle art={tricycleArt(q.linie, q.saat, q.prov)} saat={q.saat} gast={zufall(q.saat * 1.7) < 0.85} links={!q.rechts} licht={lampe} /></g>
-  else if (q.art === 'motor') bild = <g transform={`scale(${q.rechts ? g : -g} ${g})`}><path d="M-22 0.600q20 -2.400 44 0l-6 2.600h-32z" fill="#2c3a3a" opacity="0.26" /><Krad f={FARBE[q.saat % 5]} saat={q.saat} hut={q.prov > 0.5 && q.saat % 2 === 0} />{lampe}</g>
+  if (q.art === 'tri') bild = <g transform={`scale(${g})`}><Tricycle art={tricycleArt(q.linie, q.saat, q.prov)} saat={q.saat} gast={zufall(q.saat * 1.7) < 0.85} links={!q.rechts} /></g>
+  else if (q.art === 'motor') bild = <g transform={`scale(${q.rechts ? g : -g} ${g})`}><path d="M-22 0.600q20 -2.400 44 0l-6 2.600h-32z" fill="#2c3a3a" opacity="0.26" /><Krad f={FARBE[q.saat % 5]} saat={q.saat} hut={q.prov > 0.5 && q.saat % 2 === 0} /></g>
   else if (q.art === 'rad') bild = <g transform={`scale(${q.rechts ? g : -g} ${g})`}><FahrradFahrt f={FARBE[(q.saat + 2) % 5]} saat={q.saat} /></g>
   else if (q.art === 'vogel') bild = <>{[[0, -12], [14, -18], [20, -8]].map(([a, c], i) => <g key={i} transform={`translate(${a - 10} ${c})`}><g className="fluegel" style={{ animationDelay: `${-i * 0.4}s` }}><Li d="M-6 -2.6q3.4 -1.6 6 1.8q2.6 -3.4 6 -1.8" f={N.dunkel} b={1.3} rund o={0.62} /></g></g>)}</>
   else {
     const p = { hemd: HEMD[q.saat % 5], hose: HOSE[q.saat % 3], haar: (['lang', 'kappe', 'zopf', 'kurz', 'hut'] as const)[(q.saat * 3) % 5], last: ([undefined, 'tasche', undefined, 'schirm', 'korb'] as const)[(q.saat * 7) % 5], saat: q.saat }
     bild = <g transform={q.rechts ? undefined : 'scale(-1 1)'}><g className="schritt-a"><Mensch {...p} pose="geht" /></g><g className="schritt-b"><Mensch {...p} /></g></g>
   }
-  return <svg className={`neu-leben quer v-${q.art}`} data-verkehr={q.id} style={stil} width={b * s} height={(h + 4) * s} viewBox={`${-b / 2} ${-h} ${b} ${h + 4}`} aria-hidden="true">{bild}</svg>
+  const mass = { width: b * s, height: (h + 4) * s, viewBox: `${-b / 2} ${-h} ${b} ${h + 4}` }
+  return <><svg className={`neu-leben quer v-${q.art}`} data-verkehr={q.id} style={{ ...stil, filter: 'var(--bild)' }} {...mass} aria-hidden="true">{bild}</svg>{lampe && <svg className="neu-leben quer neu-lichter" style={stil} {...mass} aria-hidden="true"><g transform={`scale(${q.rechts ? g : -g} ${g})${q.art === 'tri' ? ' translate(11 -1)' : ''}`}>{lampe}<circle cx="17" cy="-20" r="6" fill="url(#neu-schein)" /></g></svg>}</>
 })
 
 interface Props {

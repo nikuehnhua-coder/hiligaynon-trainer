@@ -19,8 +19,9 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     const z = a0.zoom ?? 1
     // Browserzoom: kleinere Fläche bei entsprechend höherer Pixeldichte, genau wie im echten Browser
     const s = await br.newPage({ viewport: { width: Math.round(a0.b / z), height: Math.round(a0.h / z) }, deviceScaleFactor: z * (a0.scharf ?? 1) })
-    s.setDefaultTimeout(45000)
-    s.on('pageerror', (e) => console.log('FEHLER', e.message))
+    s.setDefaultTimeout(20000)
+    // Fehler im Code: sofort aufhören statt auf ein Bild zu warten, das nie kommt
+    s.on('pageerror', (e) => { console.log('FEHLER', e.message); process.exit(1) })
     await s.goto(`${BASIS}/strasse-prototyp/neu/?linie=${a0.linie}&still=${a0.still}&halt=${Math.floor(a0.still)}&zeit=${a0.zeit ?? 12}&nur=1`)
     await s.waitForSelector('.neu-laden.weg', { state: 'attached' })
     await s.addStyleTag({ content: '.neu-laden{display:none!important} *{animation-play-state:paused!important}' })

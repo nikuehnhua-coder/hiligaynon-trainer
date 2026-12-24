@@ -1,71 +1,65 @@
-# Auftrag: Nächste Runde, Teil 1 von 3 (2026-12-24) – abgeschlossen
+# Auftrag: Teil 2 von 3 (2026-12-24, über Nacht) – neue Wahrzeichen, Boote, Berge, Kanlaon
 
-*Teil 2 und 3 schickt Nikolas noch. Der nächste Auftrag ersetzt diese Datei; was hier offen blieb, steht in `STAND.md` und `MAENGEL.md`.*
+*Ersetzt Teil 1 (fertig, siehe Git). Nikolas kann nicht antworten: im Zweifel selbst entscheiden, in `FRAGEN.md` notieren, weitermachen.*
 
-Wege, Mängel auf Linie 1 und 2, Wolken. **Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt Zwischenstand sichern.
-Beurteilt wird an gerenderten Bildern: vorher/nachher, 390×844 und 1440×900, Tag und Nacht, Vorplätze und Wege **immer auch ohne Jeepney**.
-Bleibt unverändert, weil gelobt: Größe des Jeepneys, Häuserzeilen, Detailgrad der neuen Gebäude.
+**Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt committen. Bilder sparsam: beim Bauen kleiner Ausschnitt, mehrere
+Stationen verkleinert auf einen Bogen (`bogen.mjs`), Handy (390×844) / Desktop (1440×900) / Tag / Nacht gesammelt am Ende eines Punktes, mit und
+ohne Jeepney. Was ein Skript prüfen kann, prüft das Skript. Geprüfte Bilder nicht noch einmal öffnen.
+Bleibt, weil gelobt: Größe des Jeepneys, Häuserzeilen, Detailgrad der neuen Gebäude.
+
+Fotos (nur Vorlage, nie in App oder Repo): `referenzen/fotos/cabatuan-kirche.jpg` (ohne das Baugerüst zeichnen!), `pavia-red-church.jpg`, `oton-public-market.jpg`.
 
 ## 0. Vorab
-- [x] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md gelesen; Offenes bleibt auf der Liste
-- [x] Vorher-Bilder aufgenommen
+- [x] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md, AUFTRAG.md gelesen
+- [ ] Offenes aus Teil 1: Werftschienen San Dionisio, Kühe Dumarao, zwei Masten hinter Sipalay, Vulkanrauch nachts dunkel
+- [ ] MAENGEL.md auf offene Punkte und Regeln gekürzt, Protokoll in `MAENGEL-ARCHIV.md`
+- [ ] Fotos abgelegt und in `referenzen/QUELLEN.md` eingetragen
 
-## 1. Wege zu Schulen und Wahrzeichen (neu bauen, nicht ausbessern)
-Regeln: ein Stück von Tür/Treppe/Tor bis Straßenrand, beginnt mittig vor dem Eingang, wird nach hinten glaubwürdig schmaler. Ränder lösen sich
-auf (Grasbüschel hinein, Erde dünner, kahle Stellen daneben), nirgends durchgehende Randlinie. Mitte heller und festgetreten, Trittmulden, Steinchen,
-Laub, hier und da Pfütze oder Reifenspur. An der Straße breit und weich in den Erdstreifen; bei Gehweg/Bordstein Absenkung, Rampe oder Betonplatte.
-- [x] Elementary School: Betonweg mit Rissen und Blumensteinen (kein Trapez, kein Knick)
-- [x] Farm School: Erdweg zwischen Beeten, beginnt mittig vor der Tür
-- [x] Janiuay: alter, teils überwachsener Steinweg zum Friedhof
-- [x] Diese drei groß mit den alten Fassungen verglichen und wirklich gut
-- [x] San Joaquin: Steinplatten bis zur Treppe
-- [x] Pavia: kein Trapez, keine doppelte Kante
-- [x] National High: Vorplatz bis an die Straße, Einfahrt und Tor, Zebrastreifen führt nicht ins Gras
-- [x] Open Air Class: Trampelpfad unter Bäumen
-- [x] Beach School und Island Kindergarten: Sandweg mit Muschel-/Steinrand
-- [x] Passi, Jordan, Buenavista: Fläche an die Straße angeschlossen, unten nicht gerade abgeschnitten
-- [x] Alle übrigen Stationen der fünf Linien
+## 1. Oton: Public Market statt „Gold Mask Museum“
+- [ ] Vom Foto: Form (Mittelbau mit Bogengiebel, Siegel, Schrift, Flügel), Farben (altrosa, ocker), Balkon mit Pflanzen, Zebrastreifen
+- [ ] Offene Halle: mehrere Standreihen hintereinander, Tiefe, warme Lampen, Schild „OTON PUBLIC MARKET“ gut lesbar, verwittertes Blechdach
+- [ ] Stände unterscheidbar: Fisch auf Fliesen/Eis, Fleisch an Haken, Gemüse/Obst in Körben, Reissäcke mit Preisschild, Trockenfisch, Carinderia
+- [ ] Davor in Gruppen: Schirme, Planen, Tricycles, Träger mit Kisten, Leute mit Tüten, Katze am Fischstand
+- [ ] Eigene Silhouette, klar anders als La Paz Market (Linie 1); darf breiter sein
+- [ ] Tageszeit: morgens voll, mittags ruhiger, abends Glühbirnen, nachts zu (abgedeckte Stände, einzelne Lampen)
+- [ ] Ufer: Boote bringen Fang, jemand trägt Kiste Richtung Markt
+- [ ] Schilder nur Englisch/belegt; alles zur Maske entfernt (auch „Goldsmith“)
+- [ ] FRAGEN.md: was frei gestaltet ist
+- [ ] Alle Wahrzeichen durchgegangen: gibt es nicht / kennt kaum jemand → je ein belegter Gegenvorschlag in FRAGEN.md (nicht ersetzen)
 
-## 2. Wasser und Strand, Linie 1 und 2
-- [x] Keine Rohrkolben am Meer (Guimbal, San Joaquin, Nueva Valencia …), stattdessen Felsen, Treibholz, Mangroven, Palmwedel
-- [x] Leeres abgeschnittenes Ruderboot mit schwebendem Ruder durch verschiedene Vordergrundmotive ersetzt
-- [x] Grauer Felsblock: mehrere Formen, seltener
-- [x] Brandung: weiche Schaumflächen statt gekritzelter Ringe; weiße Striche im tiefen Wasser als Wellenkamm erkennbar
-- [x] Miag-ao: kein Treibholz im Volleyballnetz, mehr Platz oder kleineres Motiv
+## 2. Pavia
+- [ ] Hügel und Terrassen komplett weg
+- [ ] a) Red Church (Santa Monica, Pavia; nicht Panay/Capiz) nach Foto: Backstein, helle Zierkanten, drei Bögen, griechische Kreuze; keine Türme/Kuppeln
+- [ ] a) weitere Ansichten gesucht, in QUELLEN.md; neben Cabatuan gestellt: auf den ersten Blick verschieden
+- [ ] b) flaches Reisfeld in die Tiefe auf Straßenhöhe, Perspektive, Dämme laufen zusammen, einzelne Felder spiegeln; hinten Palmen/Bananen/Büsche, Seiten weich
+- [ ] c) Stelzenhütte klein am hinteren Feldrand, Stelzen am Boden mit Schatten, Dammweg von der Straße zur Leiter, Wäsche, Hühner, Rauch, abends Licht
+- [ ] d) Carabao-Carroza-Rennen auf der Wiese vor der Straße, Zuschauer, Wimpel, glaubwürdige Größen; nachts niemand
+- [ ] e) Blickfolge Kirche → Feld/Hütte → Rennen; nichts verdeckt Kirche oder Hütte, Handy und Desktop
 
-## 3. Vordergrund auf Wiesen, Linie 1 und 2
-- [x] Wenige glaubwürdige Szenen statt Aufkleber (Santa Barbara, Cabatuan, Farm School, Janiuay, Open Air Class), verbunden, mit Ruhe dazwischen
-- [x] Linie 1: jede Station vorn mit eigenem Thema (Kiosk, Schaukel, Bogenkante, Kübel, Räder, Mülleimer+Hydrant, rundes Beet nicht überall)
-- [x] Picknickdecke liegt auf dem Boden, Leute sitzen darauf
-- [x] Janiuay, National High: Gras auf dem vorderen Gehweg unregelmäßig, nur in Fugen und am Rand
+## 3. Kirche von Cabatuan
+- [ ] Merkmale aufgeschrieben (Proportionen, Türme, Kuppeln, Giebel, Säulen, Fenster, Portal, Ziegel, Farben, Alterung)
+- [ ] Neu gebaut, ohne Baugerüst; Foto und Zeichnung nebeneinander verglichen, bis man sie ohne Schild erkennt
+- [ ] Ziegel lebendig, flimmert nicht; Vorplatz und Umgebung nach Foto
 
-## 4. Vorplätze auf Linie 1
-- [x] Jeder Platz eigener Charakter (Pflaster, Bäume, Bänke, Brunnen, Denkmal, Fahnenmast, Schulhof, Marktstände, Farbspuren vor der Kunstschule);
-      besonders Central School, City Library, Art & Music, Calle Real
-- [x] Laterne, Kübel, Zebrastreifen nicht überall gleich, mehr als ein Laternentyp
+## 4. Boote
+- [ ] Weich: Heben, Neigen, Ziehen an der Leine; kleine deutlich und schneller, große langsam; jedes eigener Rhythmus
+- [ ] Wasserlinie wandert, Ringe/Schaum, bewegte Spiegelung, Rumpf taucht ein
+- [ ] Leinen, Fahnen, Netze, Menschen gehen mit; vertäute bleiben am Poller, fahrende haben Bugwelle und Kielwasser
+- [ ] Nichts taucht unter, schwebt, stößt an; als Bildfolge geprüft; Fahrt flüssig
 
-## 5. Einzelne Stationen
-- [x] Lapuz: glaubwürdiger großer Hafenkran am Kai (arbeitet zum Schiff) oder weg; Leuchtturm auf der Mole größer
-- [x] Science High: Fernrohr schaut aus dem offenen Spalt, dunkler Innenraum
-- [x] Calle Real: Flagge mit weißem Dreieck; alle Flaggen geprüft
-- [x] Buenavista: Treppe folgt dem Fels, Absätze und Stützen, kommt unten an einem Weg an
-- [x] San Joaquin: Hügel mit gestapelten Reisfeldern durch flaches Feld ersetzt; Vorlage auf allen Linien gesucht
-- [x] Passi: Lastarm glaubwürdig, Büffel nicht vor dem Turmbein
-- [x] Nachts: Kirchen und wichtige Gebäude mit warmem Licht von unten und beleuchteten Fenstern (z. B. Cabatuan), Umgebung dunkel
+## 5. Zweite Bergkette und Kanlaon
+- [ ] Je Station festgelegt, was man sieht (echte Lage und Höhen)
+- [ ] Hintere Kette: höher, breiter, ruhig, Grate, Schluchten, Licht/Schatten, Wolken an Hängen
+- [ ] Vordere Kette ohne „spitze Hüte“ (Linie 2, Kegel in Pavia)
+- [ ] Ebenen verschieden schnell, Übergänge fließend
+- [ ] Kanlaon überall, wo man ihn wirklich sieht; echte Form (Massiv, Flanken, Krater, Dampf); Größe nach Entfernung
+- [ ] Freier Platz für den Gipfel (Tafel, Masten, Häuser, Wolken), Handy und Desktop, besonders Bacolod
+- [ ] Hebt sich ab; morgens/abends leuchtet eine Flanke, nachts Silhouette
 
-## 6. Wolken
-- [x] Natürliche Unterseite (flacher, weiche unregelmäßige Bögen, leicht schattiert), keine gerade Linie, keine Striche
-- [x] Mehrere Tonstufen, Licht von der Sonnenseite, Schatten in Falten, kleine Ballen, vereinzelt Fetzen; ruhig und klar
-- [x] Mehr Formen, nie zwei gleiche gleichzeitig im Bild, verschiedene Größen/Höhen, hinten kleiner und blasser; seitliche Kugel weg
-- [x] Tageszeit: warm morgens/abends, dunkel mit schwachem Mondlicht nachts
-- [x] Nicht vom oberen Bildrand unschön angeschnitten, verdeckt kein Wahrzeichen
-
-## 7. Abschluss
-- [x] Regeln auf Linie 3 bis 5 übertragen, dort nach denselben Fehlern gesucht
-- [x] Prüfer ohne Vorwissen: „Was sieht unfertig, aufgeklebt oder unlogisch aus?“ – 40 Funde, die meisten behoben, der Rest bewusst gelassen oder offen (`MAENGEL.md`)
-- [x] Alle Tests und Prüfskripte laufen durch
-- [x] Fahrt mindestens so flüssig wie vorher (am Mac mit gebremstem Prozessor gemessen, nicht auf dem iPhone; Laden etwas langsamer)
-- [x] Lernstand unverändert (keine Änderung an Datenbank, `halte.json`, IDs)
-- [x] STIL.md (Wege, Vorplätze, Vordergrund, Brandung, Wolken), MAENGEL.md, STAND.md aktualisiert
-- [x] Veröffentlicht
-- [x] Bericht kurz, ohne Fachsprache, ehrlich
+## 6. Abschluss
+- [ ] Durchgang über alle fünf Linien auf Bögen, Funde behoben
+- [ ] Prüfer ohne Vorwissen: Oton, Pavia, Cabatuan, Bacolod; Berechtigtes behoben
+- [ ] Alle Tests und Prüfskripte laufen (stumm), Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
+- [ ] STIL.md (Bergketten, Kanlaon, Boote, flache Reisfelder), MAENGEL.md, STAND.md aktualisiert
+- [ ] Veröffentlicht
+- [ ] Bericht kurz, ohne Fachsprache, ehrlich

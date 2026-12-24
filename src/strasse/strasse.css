@@ -953,6 +953,10 @@
   .fp-heute {
     padding: 14px;
   }
+  .fp-zahlen {
+    grid-template-columns: 1fr 1.55fr 1fr;
+    margin-inline: -8px;
+  }
   .fp-zahlen dd {
     gap: 4px;
     font-size: 0.95rem;

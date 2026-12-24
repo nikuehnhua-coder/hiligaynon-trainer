@@ -14,6 +14,7 @@ import type { Zone } from '../strassenzug'
 import { Gluehwuermchen, JeepLicht, LangeSchatten, WasserLicht } from './nachtlicht'
 import { mische } from '../farben'
 import { gestirn, Himmel, STERN_X } from './himmel'
+import { himmelsrand } from '../../geraet'
 import { buehneMelden, nachIntro } from '../../intro/buehne'
 import type { Zusatz, ZusatzBild } from './anschluss'
 import { strandNacht } from './motive'
@@ -732,6 +733,17 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const amAbend = licht.lampen < 0.3 && licht.mond < 0.5 && stationen.some((o, k) => o.abend && Math.abs(k - ort) < 0.6)
   const wo = amAbend ? ABEND : licht
   const oberkante = RAND_OBEN_PX + (Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sicher-oben')) || 0)
+  // Der Dunst der Tageszeit liegt auch über Himmel und Sonne
+  const dunst = (c: string) => mische(mische(c, licht.hauch, licht.dunst), licht.hauch, licht.dunst * 0.5)
+  // Farbe der sichtbaren Oberkante für die Fläche dahinter (Uhrleiste, Dehnen am Rand)
+  const rand = welt && (() => {
+    const horizont = (HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX
+    const { oben } = gestirn(wo, horizont, 1, welt.s)
+    return dunst(mische(wo.himmel[0], wo.himmel[1], Math.min(1, Math.max(0, (RAND_OBEN_PX - oben) / (horizont - oben) / 0.42))))
+  })()
+  useEffect(() => {
+    if (rand && still === undefined) himmelsrand(rand)
+  }, [rand, still])
   // Dem Intro sagen, dass die Szene steht und wo ihre Sonne ist
   useEffect(() => {
     if (!bereit || !welt || still !== undefined) return
@@ -741,8 +753,6 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
         if (!el) return null
         const horizont = (HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX
         const g = gestirn(wo, horizont, welt.breite * welt.s + 2 * RAND_SEITE_PX, welt.s, oberkante)
-        // Der Dunst der Tageszeit liegt auch über Himmel und Sonne
-        const dunst = (c: string) => mische(mische(c, licht.hauch, licht.dunst), licht.hauch, licht.dunst * 0.5)
         return { x: el.left + g.x, y: el.top + g.y, r: g.r, farbe: dunst(wo.sonne), mond: wo.mond > 0.5, himmel: [dunst(wo.himmel[0]), dunst(wo.himmel[1]), dunst(wo.himmel[2]), dunst(wo.himmel[3])], oben: el.top + g.oben, horizont: el.top + horizont }
       },
       auftauchen(ganz) {

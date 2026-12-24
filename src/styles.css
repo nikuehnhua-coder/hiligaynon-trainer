@@ -3141,19 +3141,12 @@ textarea {
   filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.07));
 }
 
-/* ---------- Flamme: ohne Serie grau, ohne Funken ---------- */
+/* ---------- Flamme: ohne Serie grau ---------- */
+.status.an .status-wert.serie .flamme {
+  color: var(--rot);
+}
 .status:not(.an) .status-wert.serie .fl-mitte {
   fill: #e2dacb;
-}
-.status:not(.an) .status-wert.serie .fl-kern {
-  fill: #f1ece2;
-}
-.status:not(.an) .status-wert.serie .fl-funke,
-.status:not(.an) .status-wert.serie .fl-mitte-schatten {
-  display: none;
-}
-.kombo:not(.an) .fl-funke {
-  display: none;
 }
 
 /* ---------- Sprache der App ---------- */
@@ -3232,12 +3225,6 @@ textarea {
 .deko {
   width: 88px;
   height: 65px;
-}
-.status:not(.an) .status-wert.serie .fl-mitte {
-  stroke: #e2dacb;
-}
-.status:not(.an) .status-wert.serie .fl-kern {
-  stroke: #f1ece2;
 }
 
 /* ---------- Einstufungstest ---------- */
@@ -4060,15 +4047,18 @@ textarea {
 
 /* ---------- iPhone: Tastatur, Blätter, Tippflächen, Querformat ---------- */
 
-/* Safari auf dem iPhone färbt die Flächen hinter Uhr und Adresszeile nach dem Hintergrund der Seite und der festen Leiste
-   am Rand (nur, wenn sie deckend ist); der Inhalt liegt auf Sand. In der App vom Homescreen nicht nötig. */
-@media (max-width: 540px) and (pointer: coarse) and (display-mode: browser) {
+/* Safari auf dem iPhone färbt die Flächen hinter Uhr und Adresszeile und beim Dehnen am oberen Rand nach dem Hintergrund der
+   Seite (Mischung aus html und body, deshalb beide gleich); der Inhalt liegt auf Sand. */
+@media (max-width: 540px) and (pointer: coarse) {
   body {
     background: var(--rand, var(--sand));
   }
   .app {
     background: var(--sand);
   }
+}
+/* Safari richtet sich dabei auch nach der festen Leiste am Rand, aber nur, wenn sie deckend ist. In der App vom Homescreen nicht nötig. */
+@media (max-width: 540px) and (pointer: coarse) and (display-mode: browser) {
   .tabs {
     background: var(--papier);
     -webkit-backdrop-filter: none;
@@ -4078,13 +4068,17 @@ textarea {
 
 /* Beim Dehnen am Rand sieht man hinter die Seite: oben die Randfarbe (Himmel, Kopfzeile), unten Sand. Die Fläche steht fest. */
 @media (pointer: coarse) {
-  body::before {
+  body::after {
     content: '';
     position: fixed;
     inset: 50% 0 0;
-    z-index: -1;
+    z-index: 0;
     background: var(--sand);
     pointer-events: none;
+  }
+  #root {
+    position: relative;
+    z-index: 1;
   }
 }
 

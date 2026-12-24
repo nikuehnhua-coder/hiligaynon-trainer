@@ -4,10 +4,18 @@ import { lichtUm, stundeJetzt } from './strasse/neu/tageszeit'
 
 const FLAECHEN = { meer: '#0f5257', sand: '#f7f2e8' }
 
+let [himmelOben, jetzt]: [string | null, string] = [null, 'himmel']
+/** Die Szene meldet die Farbe ihrer Oberkante (mit Dunst und Verlauf), damit beim Dehnen keine Stufe zu sehen ist. */
+export function himmelsrand(farbe: string) {
+  himmelOben = farbe
+  if (jetzt === 'himmel') randfarbe('himmel')
+}
+
 /** Farbe am oberen Rand (Statusleiste, Browserleiste), falls iOS die App nicht selbst darunter zeichnet. */
 export function randfarbe(flaeche: keyof typeof FLAECHEN | 'himmel') {
+  jetzt = flaeche
   // Der Himmel der Startseite richtet sich nach der Uhrzeit
-  const farbe = flaeche === 'himmel' ? lichtUm(stundeJetzt()).himmel[0] : FLAECHEN[flaeche]
+  const farbe = flaeche === 'himmel' ? (himmelOben ?? lichtUm(stundeJetzt()).himmel[0]) : FLAECHEN[flaeche]
   document.documentElement.style.backgroundColor = farbe
   document.documentElement.style.setProperty('--rand', farbe) // Safari färbt die Leiste oben nach dem Seitenhintergrund (styles.css)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe)

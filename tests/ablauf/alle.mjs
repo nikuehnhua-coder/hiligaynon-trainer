@@ -21,11 +21,18 @@ const einer = ([datei, ...rest]) =>
     const p = spawn('node', [new URL(datei, import.meta.url).pathname, ...rest], { stdio: 'inherit', env: { ...process.env, URL_APP: s.url } })
     p.on('exit', fertig)
   })
-// höchstens drei gleichzeitig, sonst werden die Animationen zu langsam
+// Der Szenen-Ablauf misst Bewegungen und läuft deshalb allein; danach höchstens zwei gleichzeitig (je bis zu drei Browser)
 let schlecht = 0
 const arbeiter = async () => {
-  for (let a = ablaeufe.shift(); a; a = ablaeufe.shift()) schlecht += (await einer(a)) ? 1 : 0
+  for (let a = ablaeufe.shift(); a; a = ablaeufe.shift()) {
+    // erst warten, dann zählen: `schlecht += await …` merkt sich den alten Stand und überschreibt Fehler der anderen
+    const code = await einer(a)
+    if (code !== 0) schlecht++
+  }
 }
-await Promise.all([arbeiter(), arbeiter(), arbeiter()])
+const szene = ablaeufe.findIndex((a) => a[0] === 'szene.mjs')
+if (szene >= 0 && (await einer(ablaeufe.splice(szene, 1)[0])) !== 0) schlecht++
+await Promise.all([arbeiter(), arbeiter()])
 s.stopp()
+console.log(schlecht ? `✗ ${schlecht} Abläufe mit Fehlern` : 'Alle Abläufe in Ordnung')
 process.exit(schlecht ? 1 : 0)

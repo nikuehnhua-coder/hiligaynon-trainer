@@ -1,6 +1,6 @@
 // Desktop-Startseite: Szene, Fahrplan und Startknopf müssen ab 1200 x 580 ohne Scrollen frei über der Tab-Leiste stehen
 // (Testserver muss laufen): node tests/szene/start.mjs [bilderordner]
-import { chromium, webkit } from 'playwright'
+import { chromium, webkit } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
 const GROESSEN = [[1200, 580], [1208, 600], [1280, 640], [1280, 800], [1440, 820], [1920, 1080], [2560, 1300], [1000, 600]]

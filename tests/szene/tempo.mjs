@@ -1,6 +1,6 @@
 // Misst, wie flüssig die Szene läuft (Testserver muss laufen): node tests/szene/tempo.mjs [linie:halt …]
 // iPhone-Größe mit 4-fach gebremstem Prozessor. Je Stelle: Fahrt zum nächsten Halt und danach 4 s Stand mit Wellen und Verkehr.
-import { chromium } from 'playwright'
+import { chromium } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
 const orte = process.argv.slice(2).length ? process.argv.slice(2) : ['1:0', '2:7', '3:12', '4:6', '5:3']

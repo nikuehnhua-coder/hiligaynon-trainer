@@ -71,3 +71,40 @@ Am Ende jeder Linie hat ein Prüfer ohne Vorwissen die Bilder durchgesehen; sein
 
 **Bewusst so gelassen:** Einzelne Leitungen hängen vor Fassaden, ein Mast verdeckt ab und zu den Rand einer Flagge (P). Fahrräder sind nachts
 nur schwach zu sehen (P). Füllhäuser mit Wäscheleine können zweimal im breiten Bild stehen (P).
+
+## Linie 3 – Negros Occidental
+Übergreifend gefunden und behoben:
+- Kaimauer zu Wiese: Das Ufer war eine schnurgerade Schräge mit braunem Strich (Auftrag, P) → Buchten, Vorsprünge, Steine und Schilf.
+- Wolken der langen Art endeten senkrecht wie abgeschnitten (P) → mehr und überlappende Ballen, runde Enden.
+- Verkäufer und Schüler standen mit den Beinen vor Theke oder Fensterbrett (P) → Halbfiguren.
+- Kisten und Fässer lagen auf Pollern (P) → vor den Halten feste Poller, keine Zufallsfracht.
+- Wellenstriche liefen über den Holzsteg (P) → der Steg bleibt frei.
+- Offene Hallen leuchteten nachts als ganze Fläche (P) → dunkel mit einzelnen Lampen. Besucher und Feldarbeiter fehlen nachts.
+- Holzzaun am Bildrand stand im Fluss (P) → an Flüssen nur Schilf und Steine.
+- Manche Wiesen brachen durch einen Rundungsfehler ab, darunter fehlte der Boden (Mangobaum bei San Carlos stand in der Luft) → auf allen
+  Linien behoben, alle 76 Stationen und Strecken danach durchsucht.
+
+| Station | Nahaufnahmen | Gefunden → behoben |
+|---|---|---|
+| Bacolod | l: Art-déco-Haus, Bäckerei. W: Säulenhalle mit Masken und Tänzern. r: Kaufhaus. v: Kai, Zuckerkahn | Tänzer hatten keine Füße (P) → Rocksaum, Füße, Schatten |
+| Eskwelahan (Public Library) | l: Läden, Mangobaum. W: Bücherei mit Leserin. r: Holzhaus, Apotheke. v: Kai, Ufermauer mit Abfluss | Kai lief als Schräge in die Wiese → siehe oben |
+| Talisay | l: Zuckerrohr, Garden Cafe. W: Ruine der Zuckervilla. r: Roof & Nails, Bäckerei. v: Rabatte, Picknick | Ranke hing frei in der Luft → wächst an der Mauer; Halle leuchtete nachts flächig (P) → Laternen |
+| Silay | l: Holzhäuser. W: Stadthaus mit Capiz-Fenstern. r: Laternen, Läden. v: Wiese mit Bänken | nichts gefunden |
+| Eskwelahan (Mask Workshop) | l: Steinhaus mit Treppe. W: offene Werkstatt mit vier Masken. r: Laterne, Beete. v: Katze, Bank | nachts Kinder am dunklen Tisch (P) → nur tagsüber, Lampen über den Masken |
+| Victorias | l: Mill Supply, Garküche. W: Zuckermühle mit Förderband. r: Birthing Home, Holzhaus. v: Zuckerrohr, Ernte | Förderband endete frei in der Luft (P) → Aufbau mit Luke; Ernte war dieselbe wie in La Carlota (P) → andere Szene |
+| Cadiz | l: Steinhaus. W: Fischhalle mit Eisturm. r: Netzladen. v: drei Kutter, Kai, Bootsrampe | Sand stieß glatt an die Kaimauer (P) → Steinschüttung |
+| Sagay | l: Alma Store, Hütten. W: Aussichtsturm. r: Hütten, Netze. v: Riff, Tauchboot | Riff war ein durchsichtiges Oval → Farbstufen im Wasser; Fernrohr schwebte (P) → Halter |
+| Bago | l: River Grill, Bambus. W: Stahlbrücke. r: Baum, Weide, Villa. v: Straßenbrücke, Fluss, Floß | unter der Brücke war Wiese → Fluss, der unter der Straße nach vorn fließt; rechtes Ende in der Luft (P) → Damm; Büffel halb am Ufer (P) → Reiher; zwei gleiche Häuser (P) → getauscht |
+| Eskwelahan (Riverside) | l: Palmen, Garküche. W: Schule mit Laubengang und Walmdach. r: Fahrrad, Villa. v: Fluss, Ruderboot, Wäscherinnen | wirkte europäisch → philippinische Bauweise; Wäscherinnen saßen in der Luft (P) → auf Steinen |
+| La Carlota | l: Hütte, Halle. W: Dampflok mit Rohrwaggons. r: Villa, Rohrernte. v: Zuckerrohr, Büffel | Halme endeten in der Luft → Reihen bis aus dem Bild; Gleis brach ab (P) → verschwindet im Gebüsch |
+| Eskwelahan (Mountain) | l: Zuckerrohr. W: Holzschule mit Veranda, Baumhaus. r: Schüler auf der Bank. v: Fußball, Rohrfeld | wirkte wie eine Alpenhütte → philippinische Dorfschule; Rohr vorn bestand aus Strichen (P) → echtes Rohr |
+| Himamaylan | l: Hütten, Netze. W: Mangrovenpark mit zwei Türmen. r: Teich, Apotheke. v: Strand, Steg, nachts Lagerfeuer | Fernrohr schwebte, Möwen und Besucher auch nachts (P) → behoben |
+| Eskwelahan (Mangrove) | l: Hütten. W: Schule auf Pfählen. r: Bäume, Boote. v: Watt, Fischzaun | Schüler vor dem Fenster (P) → dahinter |
+| Kabankalan | l: Büffel, Hütte. W: Strohberg, Drescher. r: Hütten. v: Stoppelfeld, Garben | Halme schwebten → Stoppelreihen mit Stroh und Erde; nachts wurde gedroschen (P) → nur tagsüber |
+| Sipalay | l: Palmen, Hütten. W: Bucht mit Strandhaus. r: Strandbar. v: Strand, Bangka | Himmel orange, Meer blau → gemeinsames Abendlicht |
+| San Carlos | l: Läden. W: Fährterminal. r: Lagerhaus. v: Holzbohlwerk, Kai, Fähre | Mann am Schalter stand davor (P) → dahinter |
+| Eskwelahan (Tech School) | l: Palme, Wohnhaus. W: Schule aus Containern. r: Laterne, Laden. v: Fischdampfer | Außentreppe führte an eine Wand (P) → Podest und Tür; Tricycle zu groß (P) → Fahrräder; Mast ragte über die Straße (P) → kürzer |
+| Escalante | l: Hütten. W: Bootswerft. r: Netze, Palmen. v: Strand | Boot an Land hatte eine Wasserlinie (P) → entfernt; Halle leuchtete nachts flächig (P) → einzelne Lampen |
+
+**Bewusst so gelassen:** Der Prüfer vermutete feine senkrechte Linien in der Fahrbahn bei Talisay und Victorias. In sechsfacher
+Vergrößerung ist dort nichts zu sehen. Die Säulenhalle in Bacolod leuchtet nachts etwas flächiger als die übrigen Hallen.

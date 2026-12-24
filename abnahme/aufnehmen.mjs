@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright'
+import { chromium } from '../tests/stumm.mjs'
 
 const hier = dirname(fileURLToPath(import.meta.url))
 const URL_NEU = 'http://localhost:5173/strasse-prototyp/neu/'

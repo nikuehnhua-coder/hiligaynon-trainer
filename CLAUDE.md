@@ -44,6 +44,12 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   mit `npm run check-data`).
 - Prüfen: `npm run lint`, `npm run test` (Logik), `npm run build && npm run ablauf` (Browser-Abläufe auf iPhone und
   Desktop, ca. 1 Minute, Bilder in `tests/ablauf/bilder/`). Nach größeren Änderungen alle laufen lassen.
+- **Tests und Vorschauen sind immer stumm** (Wunsch von Nikolas, 2026-12-24): Klänge und Aussprache dürfen bei automatischen Tests,
+  Prüfskripten und Vorschauen nie zu hören sein, in jedem Browser, auch in WebKit und im iPhone-Simulator. Browser in Skripten nur über
+  `tests/stumm.mjs` starten, nie direkt aus `playwright` (auch in Wegwerf-Skripten). Dev-Server und `vite preview` schalten sich selbst
+  stumm; im Simulator nur deren lokale Adresse öffnen, nicht die veröffentlichte App. Ton prüfen heißt: nur prüfen, ob er ausgelöst
+  wird (`window.tonAusgeloest`). In der echten App bleibt der Ton an.
+- Eigene Testbrowser nach dem Prüfen beenden, keine im Hintergrund laufen lassen.
 - Lerntage: jeder Eintrag speichert seinen Tag selbst (`src/lerntag.ts`, Wechsel um 4 Uhr), damit Zeitzonen
   die Serie nicht zerstören. Nie wieder aus Zeitstempeln berechnen.
 - In `useLiveQuery` nie in die Datenbank schreiben. App-Updates laden nie während einer Lektion neu.

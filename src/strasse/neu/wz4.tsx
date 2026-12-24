@@ -1,48 +1,17 @@
 // Wahrzeichen der Linie 4 (Capiz): Meer, Muscheln, Bambus, Hügelland. Im Einzelnen frei gestaltet.
 import { mische, N, P } from '../farben'
 import { Balken, Baluster, BAMBUS, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, z, zufall } from '../bauten/teile'
-import { Band, Boden, Fassade, Glocke, Portal, Stufenfuss, Turm, Wand } from './bauteile-wz'
+import { Band, Boden, Fassade, Glocke, Portal, Stufenfuss, Turm } from './bauteile-wz'
 import { MEER } from './boote'
 import { Bach, Becken, Farn, Felsblock, FELS_NASS, FELS_TROCKEN, Gischt, ImWasser, Spruehnebel, Stroemung, Wasserstrang, Wurzeln, type Strang } from './fels'
 import { NurTag } from './spaet'
-import { Bambus, Bambuszaun, Carabao, Huhn, Reiher } from './dorfleben'
-import { Banane, Baum, Busch, graeser, GRAS, Krone, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
-import { Flechtwand, Kubo, Nipadach } from './provinz'
-import { Bogen, GOLD, Q, ROT, W } from './wahrzeichen'
+import { Bambus, Carabao, Huhn, Reiher } from './dorfleben'
+import { Baum, Busch, graeser, GRAS, Krone, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
+import { Flechtwand, Nipadach } from './provinz'
+import { Bogen, GOLD, Q, ROT } from './wahrzeichen'
 
 const PETROL = stufen(P.petrol.grund)
 const KORALLE = stufen(mische(P.creme.schatten, P.terra.licht, 0.3))
-const FELS = stufen(mische(N.betonS, P.creme.schatten, 0.45))
-
-/* ---------------- Roxas City: Meeresfrüchte-Pavillon mit großer Krabbe ---------------- */
-export function RoxasKrabbe() {
-  const k = stufen(mische(P.rot.grund, P.terra.grund, 0.45))
-  const s = stufen(mische(P.petrol.licht, P.creme.licht, 0.5))
-  const bein = (v: number, i: number) => { const x0 = v * (22 + i * 4); const y0 = -4 + i * 5; return `M${x0} ${y0}L${v * (44 + i * 5)} ${y0 - 9 + i * 7}L${v * (56 + i * 3)} ${y0 + 8 + i * 6}` }
-  return (
-    <g>
-      <Boden l={-112} r={114} />
-      <g transform="translate(-114 0)"><Palme h={112} neig={-8} saat={2} /></g><g transform="translate(118 0)"><Palme h={128} neig={9} saat={5} /></g>
-      {/* offene Halle mit Wellendach */}
-      <Fl d={re(-94, -66, 190, 66)} f={INNEN_W} /><Fl d={re(-94, -66, 190, 20)} f={INNEN} o={0.6} />
-      {reihe(5, (i) => <g key={i}><Fl d={re(-86 + i * 37, -46, 28, 20)} f={mische(P.petrol.schatten, N.dunkel, 0.3)} /><Fl d={reihe(4, (q) => `M${-83 + i * 37 + q * 6.6} ${-38 + (q % 2) * 5}q3 -2.6 5 0l1.6 -1.2v2.4l-1.6 -1q-2 2 -5 -0.2z`).join('')} f={[P.ocker.licht, P.rot.licht, N.weiss][i % 3]} /></g>)}
-      {reihe(6, (i) => <g key={i}><Li d={`M${-78 + i * 31} -66v12`} f={EISEN.licht} b={0.8} /><circle cx={-78 + i * 31} cy="-52" r="5.4" fill={P.ocker.licht} opacity="0.3" /><circle cx={-78 + i * 31} cy="-52" r="2.8" fill={LAMPE} /></g>)}
-      <Fl d={reihe(6, (i) => re(-97 + i * 38, -68, 6, 68)).join('')} f={W.licht} /><Fl d={reihe(6, (i) => re(-97 + i * 38, -68, 2, 68)).join('')} f={W.schatten} />
-      <Fl d={'M-110 -62' + reihe(6, (i) => `q18.4 -30 36.8 0`.replace('36.8 0', `36.8 ${i % 1}`)).join('') + 'v-3H-110z'} f={s.grund} /><Fl d={reihe(6, (i) => `M${-110 + i * 36.8} -62q18.4 -30 36.8 0h-7q-13 -20 -29.8 0z`).join('')} f={s.kante} /><Fl d={re(-112, -65, 226, 5)} f={PETROL.grund} /><Fl d={re(-112, -65, 226, 1.4)} f={PETROL.kante} />
-      <Band x={0} y={-65.5} t="SEAFOOD CAPITAL" g={9} s={ROT} />
-      {/* Krabbe auf Sockel */}
-      <Fl d={re(-30, -82, 60, 8)} f={W.grund} /><Fl d={re(-34, -84, 68, 3)} f={W.kante} />
-      <g transform="translate(0 -106) scale(1.12)">
-        {[-1, 1].map((v) => <g key={v}><Li d={reihe(3, (i) => bein(v, i)).join('')} f={v < 0 ? k.schatten : k.grund} b={4.6} rund /><Li d={`M${v * 24} -10L${v * 44} -24L${v * 42} -40`} f={v < 0 ? k.schatten : k.grund} b={6.4} rund /><g transform={`translate(${v * 42} -42) scale(${v} 1)`}><Fl d="M-9 2q-9 -16 4 -30q3 10 6 14q3 -8 12 -13q6 16 -6 28q-8 7 -16 1z" f={k.grund} /><Fl d="M1 -14q3 -8 12 -13q6 16 -6 28q2 -10 -6 -15z" f={k.licht} /></g></g>)}
-        <Fl d="M-32 -2q2 -20 32 -21q30 1 32 21q-8 18 -32 19q-24 -1 -32 -19z" f={k.grund} /><Fl d="M-32 -2q2 -20 32 -21q-20 6 -22 22q2 12 12 17.4q-16 -3 -22 -18.400z" f={k.schatten} /><Fl d="M0 -23q30 1 32 21l-5 7q-4 -20 -27 -28z" f={k.kante} /><Fl d="M-26 -8l-8 -4l7 -1zM26 -8l8 -4l-7 -1z" f={k.licht} />
-        <Li d="M-9 -21v-9M9 -21v-9" f={k.schatten} b={2.2} /><circle cx="-9" cy="-32" r="4" fill={N.weiss} /><circle cx="9" cy="-32" r="4" fill={N.weiss} /><circle cx="-8" cy="-31.600" r="1.9" fill={N.dunkel} /><circle cx="10" cy="-31.600" r="1.9" fill={N.dunkel} /><Li d="M-9 5q9 6 18 0" f={k.dunkel} b={1.8} /><Fl d="M-14 -11a2.400 2.400 0 1 0 0.1 0zM15 -9a2 2 0 1 0 0.1 0zM0 -13a1.800 1.800 0 1 0 0.1 0z" f={k.licht} />
-      </g>
-      {/* Stände mit Muscheln, Eis, Grill */}
-      {[-74, -36, 38, 76].map((x, i) => <g key={x} transform={`translate(${x} 0)`}><Fl d="M-15 -14h30l-3 14h-24z" f={[P.petrol.grund, P.ocker.grund, P.blau.grund, P.rot.grund][i]} /><Fl d="M-16 -16h32v3h-32z" f={W.kante} /><Fl d={reihe(6, (q) => `M${-14 + q * 4.7} -16a2.4 2.6 0 0 1 4.8 0z`).join('')} f={[P.creme.licht, k.grund, N.weiss, P.terra.licht][i]} /><Mensch x={2} y={-13} g={0.74} hemd={[P.ocker.licht, N.weiss, P.rot.licht, P.petrol.licht][i]} hose={P.blau.schatten} haar={(['hut', 'kappe', 'zopf', 'lang'] as const)[i]} saat={i + 1} /></g>)}
-      <Mensch x={-100} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="lang" last="tasche" saat={3} /><Mensch x={100} y={5} hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={7} />
-    </g>
-  )
-}
 
 /* ---------------- Panay: Korallensteinkirche mit der größten Glocke ---------------- */
 export function PanayGlocke() {
@@ -208,51 +177,6 @@ export function SigmaWasserfall() {
   )
 }
 export const SigmaStroemung = () => <Stroemung straenge={SIGMA_WASSER} saat={4} />
-
-/* ---------------- Dao: Hängebrücke zwischen zwei Hügeln ---------------- */
-export function DaoBruecke() {
-  const y = (x: number) => -64 + 22 * (1 - (x / 74) ** 2)
-  const pfeiler = (x: number) => <g key={x}><Wand x={x - 13} y={-74} b={26} h={74} s={FELS} k={5} stein={7} saat={x + 90} /><Fl d={re(x - 13, -150, 8, 78) + re(x + 5, -150, 8, 78)} f={P.rot.grund} /><Fl d={re(x - 13, -150, 2.600, 78) + re(x + 5, -150, 2.600, 78)} f={P.rot.schatten} /><Fl d={re(x - 16, -152, 32, 6) + re(x - 13, -124, 26, 4)} f={P.rot.licht} /><Li d={`M${x - 7} -120l14 24M${x + 7} -120l-14 24`} f={P.rot.schatten} b={1.8} /><Fl d={`M${x - 18} -152L${x} -163L${x + 18} -152z`} f={PETROL.grund} /><Fl d={`M${x} -163L${x + 18} -152h-9z`} f={PETROL.licht} /></g>
-  return (
-    <g>
-      <g transform="translate(-116 -30)"><Baum h={98} b={72} saat={6} frei /></g><g transform="translate(120 -32)"><Bambus h={118} b={50} n={9} saat={4} /></g>
-      <Boden l={-136} r={136} o={0.16} />
-      <Fl d="M-146 3q4 -46 34 -60q24 -12 40 -12q-8 34 6 72zM148 3q-4 -46 -34 -60q-24 -12 -40 -12q8 34 -6 72z" f={LAUB.grund} /><Fl d="M-146 3q4 -46 34 -60q-16 26 -12 60z" f={LAUB.schatten} /><Fl d="M148 3q-4 -46 -34 -60q18 26 12 60z" f={LAUB.licht} /><Fl d="M-72 -69q-8 34 6 72h10q-14 -34 -8 -70zM72 -69q8 34 -6 72h-10q14 -34 8 -70z" f={FELS.grund} />
-      <Fl d={graeser(-138, -90, -34, 9, 3, 0.6) + graeser(92, 138, -34, 9, 6, 0.6) + graeser(-120, -84, -8, 9, 8, 0.6)} f={LAUB.kante} />
-      {/* Schlucht mit Bach */}
-      <Fl d="M-58 3q-6 -10 2 -16q56 -9 112 0q8 6 2 16z" f={mische(MEER.licht, N.glas, 0.3)} /><Fl d="M-40 -6q36 -4 66 -1l-4 1.600q-30 -2 -58 1zM-10 0h44l-4 1.600h-40z" f={N.weiss} o={0.75} />
-      {pfeiler(-76)}{pfeiler(76)}
-      {/* Tragseile, Hänger, Bohlen */}
-      <path d="M-134 -58L-76 -148Q0 -34 76 -148L134 -58" fill="none" stroke={EISEN.schatten} strokeWidth="2.6" /><Li d={reihe(15, (i) => { const x = -63 + i * 9; const o = -148 + 2 * 57 * ((x + 76) / 152) * (1 - (x + 76) / 152) * 2; return `M${z(x)} ${z(o)}V${z(y(x))}` }).join('')} f={EISEN.grund} b={1.1} />
-      <path d={'M' + reihe(23, (i) => { const x = -74 + i * 6.727; return `${z(x)} ${z(y(x) + 3)}` }).join('L')} fill="none" stroke={HOLZ.tief} strokeWidth="4" /><path d={'M' + reihe(23, (i) => { const x = -74 + i * 6.727; return `${z(x)} ${z(y(x))}` }).join('L')} fill="none" stroke={HOLZ.licht} strokeWidth="4" strokeDasharray="5 1.300" /><path d={'M' + reihe(23, (i) => { const x = -74 + i * 6.727; return `${z(x)} ${z(y(x) - 14)}` }).join('L')} fill="none" stroke={BAMBUS.licht} strokeWidth="1.400" />
-      <Fl d={re(-134, -66, 60, 4) + re(74, -66, 60, 4)} f={HOLZ.licht} /><Fl d={re(-134, -62, 60, 2) + re(74, -62, 60, 2)} f={HOLZ.tief} />
-      <Mensch x={-42} y={y(-42) - 1} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={3} /><Mensch x={6} y={y(6) - 1} hemd={P.rot.licht} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={5} /><Mensch x={34} y={y(34) - 1} g={0.8} hemd={P.petrol.licht} hose={P.blau.schatten} pose="geht" saat={7} /><Mensch x={-102} y={-66} hemd={P.blau.licht} hose={P.holz.schatten} haar="kappe" pose="geht" saat={9} />
-      <g transform="translate(-14 2)"><Reiher /></g><g transform="translate(106 -14)"><Busch b={32} h={16} saat={3} bluete={P.ocker.licht} /></g><g transform="translate(-104 -6)"><Banane h={44} saat={5} /></g>
-    </g>
-  )
-}
-
-/* ---------------- Dumarao: Hügelland mit Viehweiden ---------------- */
-export function DumaraoHuegel() {
-  const rind = (x: number, y: number, g: number, f: string, v = 1) => { const s = stufen(f); return <g key={x} transform={`translate(${x} ${y}) scale(${g * v} ${g})`}><Fl d="M-14 -4h3v10h-3zM-8 -4h3v10h-3zM6 -4h3v10h-3zM11 -4h3v10h-3z" f={s.schatten} /><Fl d="M-16 -15q8 -3 26 -2q7 1 6 8q-2 8 -9 8h-18q-7 -4 -5 -14z" f={s.grund} /><Fl d="M-16 -15q8 -3 26 -2q3 1 5 3q-18 -2 -31 2z" f={s.licht} /><Fl d="M12 -18q6 -4 11 0l4 5q-1 4 -6 3l-8 -2z" f={s.grund} /><Fl d="M14 -18l-2 -5l5 3zM20 -19l3 -4l0 5z" f={P.creme.licht} /><circle cx="20" cy="-15" r="0.9" fill={N.dunkel} /><Li d="M-16 -14q-4 6 -2 13" f={s.schatten} b={1.3} /></g> }
-  return (
-    <g>
-      <Boden l={-140} r={142} o={0.12} />
-      {/* gestaffelte Hügel, der höchste mit Gipfelhütte */}
-      <Fl d="M-60 3Q-10 -72 40 -100Q56 -106 74 -96Q122 -56 156 3z" f={LAUB.licht} /><Fl d="M-60 3Q-10 -72 40 -100Q18 -56 22 3z" f={LAUB.grund} /><Fl d="M74 -96Q122 -56 156 3h-34Q106 -52 62 -102z" f={stufen(P.gruen.licht).licht} />
-      <Fl d="M-152 3Q-126 -52 -88 -66Q-60 -70 -30 -38Q-8 -14 0 3z" f={LAUB.grund} /><Fl d="M-152 3Q-126 -52 -88 -66Q-106 -36 -108 3z" f={LAUB.schatten} /><Fl d="M-72 -65Q-52 -62 -30 -38Q-8 -14 0 3h-26Q-40 -44 -72 -65z" f={LAUB.licht} />
-      {/* Höhenlinien als Trampelpfade, Weg zum Gipfel */}
-      <Fl d="M34 3q-16 -14 6 -24q30 -9 22 -24q-14 -12 0 -26q10 -10 2 -26h7q12 16 1 28q-10 12 2 24q12 18 -18 30q-18 8 0 18z" f={mische(P.ocker.licht, P.creme.grund, 0.3)} /><Li d="M-124 -24q30 -9 60 -2t44 2M-112 -42q24 -7 58 0M88 -58q18 6 30 20M96 -34q20 4 34 14" f={LAUB.schatten} b={1.2} o={0.7} />
-      <Fl d={reihe(20, (i) => { const x = -140 + i * 15; const h = x < -10 ? 60 * Math.exp(-(((x + 80) / 44) ** 2)) : 92 * Math.exp(-(((x - 58) / 50) ** 2)); return graeser(x, x + 14, -h * zufall(i * 3) * 0.85 - 2, 8, i, 0.6) }).join('')} f={LAUB.kante} />
-      {/* Gipfel: Hütte, Fahne, einzelner Baum */}
-      <g transform="translate(58 -99) scale(1.080)"><Kubo b={58} pfahl={11} wand={21} dach={30} first={10} veranda="rechts" blumen={P.rot.licht} saat={5} /></g><g transform="translate(102 -78)"><Baum h={62} b={50} saat={8} frei /></g><g transform="translate(16 -78)"><Palme h={84} neig={-8} saat={4} /></g>
-      <g transform="translate(-86 -64)"><Baum h={92} b={96} saat={3} frei /></g><Mensch x={-74} y={-60} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={2} />
-      <g transform="translate(-100 -4)"><Bambuszaun x0={-40} x1={96} saat={5} /></g>
-      {rind(-52, -34, 0.9, P.terra.licht)}{rind(-112, -26, 0.95, P.creme.schatten, -1)}{rind(110, -30, 0.86, P.holz.licht)}{rind(-18, -8, 1.050, P.creme.grund, -1)}
-      <Mensch x={48} y={-12} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="geht" saat={6} /><Mensch x={62} y={-46} g={0.86} hemd={P.blau.licht} hose={P.holz.schatten} last="korb" pose="geht" saat={7} /><g transform="translate(130 0)"><Busch b={34} h={17} saat={4} bluete={P.ocker.licht} /></g>
-    </g>
-  )
-}
 
 /* ---------------- Tapaz: großes Versammlungshaus der Berge ---------------- */
 export function TapazHaus() {

@@ -17,7 +17,7 @@ type Wolkenart = 'haufen' | 'turm' | 'lang' | 'schaefchen' | 'schleier' | 'fetze
 function ballen(art: Wolkenart, saat: number): number[][] {
   const q = (i: number) => zufall(saat * 1.31 + i * 3.7)
   if (art === 'turm') return [[-0.44, -0.03, 0.12], [-0.28, -0.08, 0.17], [-0.08, -0.14, 0.23], [0.16, -0.12, 0.23], [0.36, -0.05, 0.16], [-0.02, -0.31, 0.2], [0.14, -0.33, 0.17], [0.05 + q(1) * 0.08, -0.46 - q(2) * 0.05, 0.14], [-0.2, -0.24, 0.13]].map(([x, y, r], i) => [x + (q(i) - 0.5) * 0.08, y, r * (0.86 + q(i + 9) * 0.28)])
-  if (art === 'lang') return reihe(11, (i) => { const t = i / 10; const m = 0.35 + q(3) * 0.3; return [t - 0.5 + (q(i) - 0.5) * 0.05, -0.01 - q(i + 4) * 0.035, (0.05 + 0.085 * Math.exp(-(((t - m) / 0.24) ** 2)) + 0.03 * q(i + 9)) * (t < 0.06 || t > 0.94 ? 0.7 : 1)] })
+  if (art === 'lang') return reihe(14, (i) => { const t = i / 13; const m = 0.35 + q(3) * 0.3; return [t - 0.5 + (q(i) - 0.5) * 0.05, -0.01 - q(i + 4) * 0.035, (0.052 + 0.085 * Math.exp(-(((t - m) / 0.24) ** 2)) + 0.03 * q(i + 9)) * (t < 0.06 || t > 0.94 ? 0.8 : 1)] })
   if (art === 'fetzen') return [[-0.14, 0, 0.13], [0.06, -0.05, 0.19], [0.24, 0.01, 0.11]].map(([x, y, r], i) => [x, y, r * (0.8 + q(i) * 0.4)])
   const n = 4 + Math.floor(q(1) * 3)
   const gipfel = 0.3 + q(2) * 0.4
@@ -35,13 +35,13 @@ function Wolke({ x, y, b, saat, art }: { x: number; y: number; b: number; saat: 
   const k = ballen(art, saat).map(([a, c, r]) => [x + a * b, y + c * b, r * b])
   const kreis = (dx: number, dy: number, f: number) => k.map(([a, c, r]) => `M${z(a + dx * r - r * f)} ${z(c + dy * r)}a${z(r * f)} ${z(r * f)} 0 1 0 ${z(2 * r * f)} 0a${z(r * f)} ${z(r * f)} 0 1 0 ${z(-2 * r * f)} 0z`).join('')
   const id = `wo-${saat}`
-  const boden = b * 0.045
+  const boden = b * (art === 'lang' ? 0.016 : 0.045)
   const [l, r] = [Math.min(...k.map((o) => o[0])), Math.max(...k.map((o) => o[0]))]
   return (
     <g>
       <clipPath id={id}><path d={re(x - b * 1.2, y - b * 1.2, b * 2.4, b * 1.2 + boden)} /></clipPath>
       <g clipPath={`url(#${id})`}>
-        <Fl d={kreis(0, 0, 1) + re(l, y - b * 0.05, r - l, b * 0.12)} f="var(--wolke-1)" />
+        <Fl d={kreis(0, 0, 1) + re(l, y - b * (art === 'lang' ? 0.02 : 0.05), r - l, b * 0.12)} f="var(--wolke-1)" />
         <Fl d={kreis(0.12, -0.1, 0.9)} f="var(--wolke-2)" />
         <Fl d={kreis(0.24, -0.2, 0.74)} f="var(--wolke-3)" />
       </g>

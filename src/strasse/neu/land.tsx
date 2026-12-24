@@ -17,7 +17,7 @@ export function Wiese({ x0, x1, h = 34, saat = 1 }: { x0: number; x1: number; h?
   const n = Math.max(8, Math.ceil((x1 - x0) / 5))
   const d = (x1 - x0) / n
   // an beiden Enden fällt die Wiese rund ab, damit nirgends eine senkrechte Kante steht
-  const kante = (f: number, k: number) => (x: number) => { const t = Math.min(1, Math.min(x - x0, x1 - x) / 20); return -h * f * (0.3 + 0.7 * Math.sqrt(1 - (1 - t) ** 2)) - (Math.sin(x * 0.11 + saat + k) + Math.sin(x * 0.27 + saat * 2 + k)) * 1.3 }
+  const kante = (f: number, k: number) => (x: number) => { const t = Math.max(0, Math.min(1, Math.min(x - x0, x1 - x) / 20)); return -h * f * (0.3 + 0.7 * Math.sqrt(1 - (1 - t) ** 2)) - (Math.sin(x * 0.11 + saat + k) + Math.sin(x * 0.27 + saat * 2 + k)) * 1.3 }
   const lage = (f: number, k: number) => `M${z(x0)} 0` + reihe(n + 1, (i) => `L${z(x0 + i * d)} ${z(kante(f, k)(x0 + i * d))}`).join('') + 'V0z'
   const g = Math.ceil((x1 - x0) / 30)
   const w = (x1 - x0) / g

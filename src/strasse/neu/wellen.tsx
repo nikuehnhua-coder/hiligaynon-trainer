@@ -36,7 +36,7 @@ function zunge(tau: number, k: number) {
   return 1 - Math.pow(u, 1.55)
 }
 
-interface Punkt { x: number; y: number; strand: number; kai: number; fluss: number; tief: number }
+interface Punkt { /** Böschung neben einer Kaimauer: dort wächst Schilf, keine Schaumlinie */ schilf?: boolean; x: number; y: number; strand: number; kai: number; fluss: number; tief: number }
 interface Feld { p: Punkt[]; von: number; bis: number; unten: number }
 
 function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: number) {
@@ -200,7 +200,7 @@ function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: numb
   }
   /* ---- Fluss und Grasufer: kleine Wellen laufen an der Böschung entlang ---- */
   if (p.some((q) => q.strand < 0.5 && q.kai < 0.5 && q.y < unten)) {
-    const da = (i: number) => p[i].strand < 0.6 && p[i].kai < 0.4 && p[i].y < unten + 4 && p[i].y > 8
+    const da = (i: number) => !p[i].schilf && p[i].strand < 0.6 && p[i].kai < 0.4 && p[i].y < unten + 4 && p[i].y > 8
     const h = (i: number) => 0.7 * Math.sin(p[i].x * 0.11 - t * 1.3) + 0.5 * Math.sin(p[i].x * 0.047 + t * 0.7)
     // zum Strand und zum Kai hin läuft die Linie spitz aus
     const m = (i: number) => glatt((0.6 - p[i].strand) / 0.45) * glatt((0.4 - p[i].kai) / 0.3) * glatt((p[i].y - 8) / 5)
@@ -232,10 +232,12 @@ export interface BrandungProps {
   lage: { left: number; top: number; width: number; height: number }
   oben: number
   kai: (x: number) => boolean
+  /** Stege aus dem Ufer: dort bleibt das Bild frei */
+  frei?: number[][][]
   /** Standbild (Prüfseite) */
   still: boolean
 }
-export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, still }: BrandungProps) {
+export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, frei, still }: BrandungProps) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const el = ref.current
@@ -250,7 +252,7 @@ export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, still
       const nahKai = [-130, -110, -90, -70, -50, -30, 30, 50, 70, 90, 110, 130].reduce((a, d) => a + (kai(x + d) ? 1 / 6 : 0), 0)
       // An schrägen Ufern und zum Gras hin laufen die Wellen flacher aus
       const steil = Math.abs(v.kante(x + 9) - v.kante(x - 9)) / 18
-      return { x, y, kai: amKai, fluss: v.fluss(x), strand: glatt((v.sand(x) - 0.42) / 0.4) * (1 - Math.min(1, amKai * 1.6)) * (1 - Math.min(1, nahKai * 1.15)) * Math.max(0.3, 1 - steil * 1.4) * (y < unten + 6 ? 1 : 0) * glatt((y + 7) / 7), tief: 0 }
+      return { x, y, schilf: v.sand(x) < 0.1 && [-300, -250, -200, -150, -100, -50, 50, 100, 150, 200, 250, 300].some((d) => kai(x + d)), kai: amKai, fluss: v.fluss(x), strand: glatt((v.sand(x) - 0.42) / 0.4) * (1 - Math.min(1, amKai * 1.6)) * (1 - Math.min(1, nahKai * 1.15)) * Math.max(0.3, 1 - steil * 1.4) * (y < unten + 6 ? 1 : 0) * glatt((y + 7) / 7), tief: 0 }
     })
     if (!p.some((q) => q.y < unten + 4)) return
     // Mehr als doppelte Dichte sieht man bei weichen Flächen nicht, sie kostet nur
@@ -263,6 +265,11 @@ export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, still
       c.clearRect(0, 0, el.width, el.height)
       c.setTransform(el.width / (bis - von), 0, 0, s * q, (-von * el.width) / (bis - von), -oben * s * q)
       male(c, feld, t)
+      if (!frei?.length) return
+      c.globalCompositeOperation = 'destination-out'
+      c.globalAlpha = 1
+      for (const f of frei) { c.beginPath(); f.forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
+      c.globalCompositeOperation = 'source-over'
     }
     zeichne(RUHIG)
     if (still) {

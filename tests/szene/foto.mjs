@@ -2,7 +2,7 @@
 //   node tests/szene/foto.mjs <zielordner> <liste.json>
 // liste: [{ name, linie, still, b, h, zeit?, zoom? (Browserzoom), scharf? (Pixeldichte), ohne? ['jeep','schild','vorn'], feld? [x, y, b, h] }]
 import { mkdirSync, readFileSync } from 'node:fs'
-import { chromium } from 'playwright'
+import { chromium } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
 const [ziel, liste] = process.argv.slice(2)

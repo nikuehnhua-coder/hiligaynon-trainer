@@ -122,17 +122,24 @@ const slip = (g: number, gras: boolean): ReactNode => {
       <Mensch x={g + 48} y={O0 + 22} hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={3} spiegel /><Mensch x={g - 48} y={O0 + 23} hemd={N.weiss} hose={P.holz.schatten} haar="hut" pose="winkt" saat={7} />
       <g transform={`translate(${g + 62} ${O0 + 21})`}><Fl d="M-4 0v-6h7v6z" f={P.rot.licht} /><Fl d="M4 1v-5h6v5z" f={P.blau.licht} /><Fl d="M-4 -6h7v1.200h-7zM4 -4h6v1h-6z" f={N.weiss} /></g>
       <g transform={`translate(${g - 74} ${O0 + 14})`}><Fl d="M-14 0h30v-2.600h-30zM-12 -2.600h26v-2.600h-26zM-9 -5.200h20v-2.600h-20z" f={HOLZ.licht} /><Fl d="M-14 0h30v-0.900h-30zM-12 -2.600h26v-0.900h-26zM-9 -5.200h20v-0.900h-20z" f={HOLZ.schatten} /></g>
+      {/* Gras wächst über den Rand der Aufschüttung */}
+      <Fl d={reihe(5, (i) => fleck(g - 124 + zufall(i) * 9, O0 + 2 + i * 3.600, 20 + zufall(i * 3) * 9, 6, i + 5, 13)).join('')} f={GRAS.grund} /><Fl d={graeser(g - 130, g - 106, O0 + 7, 7, 3, 1.200) + graeser(g - 126, g - 104, O0 + 14, 7, 8, 1.200)} f={GRAS.schatten} /><Fl d={graeser(g - 128, g - 108, O0 + 11, 6, 5, 1)} f={GRAS.licht} />
       <Fl d={reihe(6, (i) => blattAuf(g - 98 + i * 3, O0 + 14, 230 + i * 16, 11, 1.300)).join('')} f={gras ? GRAS.schatten : LAUB.grund} />
       <Bloecke saat={9} l={[[g - 106, -3, 8], [g - 94, 3, 7], [g - 82, 7, 6]]} />
+      {/* Steinschüttung vor der Stirnseite der Kaimauer: Sand und Beton stoßen nirgends glatt aneinander */}
+      <Bloecke saat={23} l={[[g + 78, O0 + 9, 8], [g + 74, O0 + 18, 9], [g + 80, O0 + 27, 10], [g + 70, O0 + 33, 7]]} />
+      <Fl d={reihe(5, (i) => blattAuf(g + 66 + i * 3, O0 + 14, 232 + i * 17, 9, 1.200)).join('')} f={LAUB.grund} />
     </g>
   )
 }
 const BAU = [rampe, treppe, bohlwerk, boeschung, slip]
 /** Bauweise je Grenze „Linie/Nummer der Grenze“, passend zum Ort */
 const KAIECKE_AN: Record<string, number> = { '1/9': 1, '3/1': 3, '3/5': 4, '3/6': 0, '3/15': 2, '3/17': 1, '5/2': 2, '5/3': 3, '5/10': 4, '5/11': 0 }
+/** Stege, über die keine Wellen gezeichnet werden: Umriss je Grenze (Weltkoordinaten) */
+export const stegUmrisse = (linie: number, g: number[], spiegel: (i: number) => boolean) => g.flatMap((x, i) => (KAIECKE_AN[`${linie}/${i}`] === 2 ? [[[-35, 5], [3, 5], [21, 49], [-53, 49]].map(([a, b]) => [x + (spiegel(i) ? -a : a), b])] : []))
 const HINTEN = [STEIN.schatten, S.schatten, HOLZ.schatten, STEIN.schatten, mische(ERDE.schatten, STEIN.schatten, 0.5)]
 export const kaiecke = (linie: string, i: number, g: number, gras: boolean) => {
   const n = KAIECKE_AN[`${linie}/${i}`] ?? 0
   // schmaler Streifen dahinter: schließt an Gehweg bzw. Straßenrand an, sonst blitzt dort Wasser durch
-  return <g><Fl d={re(g - 98, SAND - 5, 174, 5)} f={HINTEN[n]} />{BAU[n](g, gras)}</g>
+  return <g><Fl d={re(g - 98, SAND - 5, 174, 5)} f={HINTEN[n]} />{BAU[n](g, gras)}<Fl d={graeser(g - 106, g - 86, SAND + 1, 7, n + 2, 1.100)} f={GRAS.schatten} /><Fl d={graeser(g - 104, g - 88, SAND + 1.500, 6, n + 6, 0.900)} f={GRAS.licht} /></g>
 }

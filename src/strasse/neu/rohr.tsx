@@ -149,10 +149,10 @@ export function Rohrfeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
           <Fl d={reihe(34, (i) => fleck(l + 8 + zufall(saat + i) * (r - l - 16), 10 + zufall(i * 3 + saat) * (u - 14), 9 + zufall(i) * 9, 1.8, i, 8)).join('')} f={HALM.schatten} />
           <Fl d={reihe(64, (i) => sichel(l + 6 + zufall(saat + i * 1.3) * (r - l - 12), 9 + zufall(i * 5 + saat) * (u - 12), 60 + zufall(i) * 70, 8, 0.7, 0.05)).join('')} f={HALM.licht} />
           {vorn(9, u).map((y, k) => { const p = stoppeln(y, 9 + k); return <g key={y}><Fl d={p.map((q) => re(q.x, q.y - 4, 1.3, 4) + re(q.x + 2, q.y - 3, 1.2, 3)).join('')} f={HALM.schatten} /><Fl d={p.map((q) => re(q.x, q.y - 4.200, 1.3, 0.8) + re(q.x + 2, q.y - 3.200, 1.2, 0.8)).join('')} f={HALM.kante} /></g> })}
-          {saat % 3 === 1 ? (
+          {(saat % 7) % 3 === 1 ? (
             <><g transform={`translate(${z(mitte + 34)} 33)`}><Rohrkarren saat={saat} /></g><Schnitter x={l + 20} y={24} hemd={P.ocker.licht} saat={saat} v={-1} /></>
-          ) : saat % 3 === 2 ? (
-            <><Rohrbund x={mitte - 30} y={30} saat={2} /><Rohrbund x={mitte + 4} y={31} saat={4} /><Rohrbund x={mitte - 13} y={23} saat={6} /><Schnitter x={r - 22} y={24} hemd={P.petrol.licht} saat={saat} /><NurTag><g transform={`translate(${z(mitte + 58)} 30)`}><Carabao grast /></g><Mensch x={mitte - 56} y={33} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={saat} /></NurTag></>
+          ) : (saat % 7) % 3 === 2 ? (
+            <><Rohrbund x={mitte - 30} y={30} saat={2} /><Rohrbund x={mitte + 4} y={31} saat={4} /><Rohrbund x={mitte - 13} y={23} saat={6} /><Schnitter x={l + 16} y={22} hemd={P.petrol.licht} saat={saat} v={-1} /><NurTag><g transform={`translate(${z(mitte + 58)} 30)`}><Carabao grast /></g><Mensch x={mitte + 12} y={40} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={saat} /></NurTag></>
           ) : (
             <><g transform={`translate(${z(mitte - 16)} 34)`}><Rohrkarren saat={saat} /></g><Rohrbund x={mitte + 62} y={27} saat={3} /><Rohrbund x={mitte + 66} y={20} b={26} saat={5} /><Schnitter x={r - 12} y={20} hemd={P.blau.licht} saat={saat} /></>
           )}
@@ -225,7 +225,11 @@ export function Reiffeld({ hx, saat, a, e, x0, x1, u, da }: FeldProps) {
       {nah((l + r) / 2) && (
         <g>
           <Fl d={`M${z(l - 6)} 12q60 -3 ${z(r - l + 12)} 0l14 ${u - 12}h${z(l - r - 40)}z`} f={mische(REIS.schatten, ERDE.licht, 0.4)} />
-          {vorn(14, u).map((y, k) => <g key={y}><Fl d={reihe(Math.floor((r - l) / 7), (i) => sichel(l + i * 7 + k * 2, y + 1, -14, 4, 0.6, 0) + sichel(l + i * 7 + k * 2, y + 1, 12, 4, 0.6, 0)).join('')} f={REIS.kante} /><Fl d={reihe(Math.floor((r - l) / 7), (i) => re(l + i * 7 + k * 2 - 1.4, y + 0.6, 2.8, 0.8)).join('')} f={REIS.tief} /></g>)}
+{/* Stoppeln in versetzten Reihen, nach vorn größer; dazwischen loses Stroh, dunklere Erde und Grasnester */}
+          <Fl d={reihe(18, (i) => fleck(l + zufall(saat + i * 2.1) * (r - l), 15 + zufall(i * 3.7 + saat) * (u - 16), 20 + zufall(i) * 16, 2.8, i, 9)).join('')} f={mische(REIS.schatten, ERDE.grund, 0.6)} />
+          <Fl d={reihe(60, (i) => sichel(l - 4 + zufall(saat + i * 1.7) * (r - l + 8), 15 + zufall(i * 4.3 + saat) * (u - 16), 55 + zufall(i) * 75, 8, 0.6, 0.06)).join('')} f={REIS.licht} />
+          {reihe(Math.ceil((u - 10) / 7), (k) => 15 + k * 6 + k * k * 0.24).filter((y) => y < u + 6).map((y, k) => { const [g, b] = [0.85 + (y - 14) / 70, r - l + (y - 14) * 0.24]; const s = 6.4 * g; const n = Math.floor(b / s); const x = (i: number) => l - (y - 14) * 0.12 + (i + 0.5 + (k % 2) * 0.5) * s; return <g key={k}><Fl d={reihe(n, (i) => fleck(x(i), y + 0.8, 5.4 * g, 1.3 * g, i, 6)).join('')} f={REIS.tief} o={0.6} /><Fl d={reihe(n, (i) => [-20, -7, 8, 21].map((w, q) => sichel(x(i) + (q - 1.5) * 0.9 * g, y + 1, w, (4 + zufall(i * 3 + q + k) * 2.4) * g, 0.8 * g, 0)).join('')).join('')} f={REIS.schatten} /><Fl d={reihe(n, (i) => [-13, 2, 15].map((w, q) => sichel(x(i) + (q - 0.7) * 1.1 * g, y + 1.2, w, (3.6 + zufall(i * 5 + q + k) * 2) * g, 0.7 * g, 0)).join('')).join('')} f={REIS.kante} /></g> })}
+          <Fl d={reihe(9, (i) => { const x = l + zufall(saat * 3 + i * 5.1) * (r - l); return graeser(x - 4, x + 5, 20 + zufall(i * 2.9 + saat) * (u - 22), 5, i, 1) }).join('')} f={GRAS.licht} />
           {[[0.3, 26], [0.52, 19], [0.86, 33]].map(([q, y], i) => <g key={i} transform={`translate(${z(l + (r - l) * q)} ${y})`}><Fl d="M-9 1q9 3 18 0l-6 1.600h-8z" f="#2c3a3a" o={0.25} /><Fl d="M-3 -5l-7 -9q9 -5 20 0l-7 9l5 6q-8 2 -16 0z" f={REIS.grund} /><Fl d="M-3 -5l-7 -9q4 -2.200 8 -2.800l1 11.800l-3 7l-1 -1z" f={REIS.schatten} /><Fl d="M1 -5l3 -12q3.600 0.600 6 2l-7 9z" f={REIS.kante} /><Fl d={re(-3.6, -6, 7.2, 2)} f={P.terra.grund} /></g>)}
           <NurTag><Mensch x={l + 18} y={27} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" pose="geht" saat={saat} />
           <Mensch x={l + (r - l) * 0.68} y={24} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="winkt" saat={saat + 1} spiegel /></NurTag>

@@ -27,6 +27,7 @@ export interface Ortsbild {
   platz?: Platzart
   /** eigener Weg des Wahrzeichens: Kanten an der Straße (von der Mitte der Station aus) */
   weg?: [number, number]
+  weg2?: [number, number]
   /** Nachbarn vom Wahrzeichen aus nach außen */
   links?: Teil[]
   rechts?: Teil[]
@@ -42,6 +43,8 @@ export interface Ortsbild {
   /** 0 = Stadt, 1 = Provinz; sonst nach Zone */
   prov?: number
   zebra?: boolean
+  /** Fluss kreuzt hier die Straße (von, bis; von der Mitte der Station aus), dazu gehören `Flusslauf` und `Strassenbruecke` */
+  furt?: [number, number]
   wimpel?: boolean
 }
 export interface Station extends Ortsbild {

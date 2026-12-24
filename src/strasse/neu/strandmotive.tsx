@@ -1,10 +1,11 @@
 // Eigene Szene für jeden Strandort: was vor der Straße am Wasser passiert. Mitte x; Sand etwa y −22 bis 4, Wasser ab 6.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
-import { Bangka, Boje, Kutter, MEER, Pfahlschaum } from './boote'
+import { BAMBUS, BETON, blattAuf, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { Bangka, Boje, Kutter, MEER, Pfahlschaum, Wasserlinie } from './boote'
 import { Reiher } from './dorfleben'
 import { Felsinsel } from './fels'
+import { kontur, rausch2 } from './kontur'
 import type { Motiv } from './motive'
 import { graeser, LAUB, Mensch, Palme } from './natur'
 import { NurTag } from './spaet'
@@ -131,6 +132,27 @@ export const fischzaun = (saat: number): Motiv => (x) => (
     {bei(x - 124, 20, <Reiher />)}{bei(x + 20, 44, <Bangka f={saat % 2 ? P.rot.grund : P.gruen.schatten} leute={1} />)}{M(x - 86, -3, saat, { last: 'korb', pose: 'geht' })}
   </>
 )
+/** Hebenetz auf einem Bambusfloß: Zwei gekreuzte Bögen halten das Netz, ein Mann senkt es über den langen Hebel ab */
+export const hebenetz: Motiv = (x) => (
+  <>
+    {bei(x + 10, 42, (
+      <g transform="scale(0.88)">
+        <Fl d="M-56 -4h112l6 8h-124z" f={BAMBUS.schatten} /><Fl d={reihe(5, (i) => re(-58 - i * 0.8, -4 + i * 1.7, 116 + i * 1.6, 1.1)).join('')} f={BAMBUS.licht} /><Li d="M-40 -5v10M-10 -5v10M20 -5v10M46 -5v10" f={HOLZ.schatten} b={1.6} />
+        {/* Bock und Hebel, hinten mit Steinen beschwert */}
+        <Li d="M-14 -4L-4 -40M8 -4L-4 -40M-9 -20h9" f={BAMBUS.schatten} b={2.4} /><Li d="M-52 -20L-4 -39L66 -72" f={BAMBUS.licht} b={2.6} /><Li d="M-50 -20v7" f={EISEN.schatten} b={0.9} /><Fl d="M-57 -13q1 -4 7 -4t7 4q0 5 -7 5t-7 -5z" f={BETON.schatten} /><Fl d="M-55 -14q2 -2.400 6 -2.200q-3 1.400 -3 4z" f={BETON.licht} />
+        {/* Netz an den Bögen */}
+        <Li d="M66 -72Q36 -58 32 -22M66 -72Q96 -58 102 -22" f={BAMBUS.schatten} b={1.6} /><Li d="M66 -72Q56 -50 54 -30M66 -72Q80 -50 82 -30" f={BAMBUS.grund} b={1.3} />
+        <Fl d="M32 -22L54 -30H82L102 -22Q84 -2 66 0Q48 -2 32 -22z" f={N.weiss} o={0.32} /><Li d={reihe(8, (i) => `M${z(36 + i * 8.600)} ${z(-23 - (i > 1 && i < 6 ? 5 : 1.500))}Q${z(50 + i * 4.600)} -10 66 0`).join('') + 'M36 -17Q66 -8 98 -17M43 -10Q66 -3 90 -10M32 -22L54 -30H82L102 -22Q66 -16 32 -22'} f={N.weiss} b={0.7} /><Fl d="M58 -5q4 -3 8 0l3 -2v4l-3 -1.500q-4 2.500 -8 -0.500zM67 -8q3 -2.400 6 0l2 -1.400v3l-2 -1.200q-3 2 -6 -0.400z" f={mische(N.betonS, P.blau.licht, 0.3)} />
+        <NurTag>{M(-36, -4, 0, { pose: 'winkt', haar: 'hut' })}</NurTag><Fl d="M22 -5h13l-2 -8h-9z" f={HOLZ.licht} /><Fl d="M23 -13h11l1 1.600h-13z" f={HOLZ.kante} />
+        <Wasserlinie von={-60} bis={60} f={BAMBUS.schatten} tiefe={7} />
+      </g>
+    ))}
+    {bei(x - 116, 30, <Bangka f={P.gruen.grund} leute={1} />, 0.92)}
+    {/* Fischfalle aus Bambus weiter draußen, Reiher, Körbe am Strand */}
+    <Fl d={reihe(11, (i) => re(x + 132 + i * 4.6, 24 - Math.sin(i / 3.2) * 6, 1.4, 17)).join('')} f={BAMBUS.schatten} /><Li d={`M${x + 131} 28q25 -11 48 0`} f={BAMBUS.licht} b={1.2} /><Pfahlschaum an={reihe(6, (i): [number, number] => [x + 133 + i * 9.200, 40 - Math.sin((i * 2) / 3.200) * 6])} b={1.800} />
+    {bei(x + 156, 21, <Reiher />)}{M(x + 88, -3, 3, { last: 'korb', pose: 'geht' })}
+  </>
+)
 /** Muscheln werden sortiert: große Haufen und Körbe */
 export const muschelplatz: Motiv = (x) => (
   <>
@@ -158,7 +180,7 @@ export const mangrovensteg = (saat: number): Motiv => (x) => (
 /** Abends am Strand: Liegen, Palmen, Lagerfeuer */
 export const abendstrand: Motiv = (x) => (
   <>
-    {bei(x - 172, -4, <Palme h={92} neig={22} saat={2} />)}{bei(x + 178, -5, <Palme h={80} neig={-20} saat={5} />)}
+    {bei(x - 216, -4, <Palme h={74} neig={-16} saat={2} />)}{bei(x + 214, -5, <Palme h={66} neig={14} saat={5} />)}
     {[-128, -100].map((d) => <g key={d} transform={`translate(${x + d} 0)`}><Fl d="M-10 -4h15l7 -7l1.6 1.2l-7 8h-16.6z" f={HOLZ.licht} /><Li d="M-7 -2.4v3M5 -2.4v3" f={HOLZ.schatten} b={1.2} /></g>)}{M(x - 128, -3, 1, { pose: 'sitzt' })}
     {bei(x + 112, 0, <><Fl d="M-8 1l12 -4l2 1.6l-12 4zM8 1l-12 -4l-2 1.6l12 4z" f={HOLZ.schatten} /><Fl d="M-5 -2q-3 -7 2 -11q0 3 2 4q0 -6 4 -9q-1 6 3 9q2 4 -1 7z" f={P.terra.licht} /><Fl d="M-2 -2q-1 -4 1.6 -7q1 4 3 4.6q1 1.4 0 2.4z" f={P.ocker.licht} /></>)}{M(x + 92, 1, 0, { pose: 'sitzt' })}{M(x + 134, 1, 3, { pose: 'sitzt', spiegel: true })}
     {bei(x + 16, 38, <Segel f={P.rot.grund} a={P.ocker.licht} b={P.terra.licht} />)}
@@ -166,12 +188,36 @@ export const abendstrand: Motiv = (x) => (
 )
 /** Ausflugsboote liegen in einer Reihe und warten auf Gäste */
 export const inselboote: Motiv = (x) => <>{bei(x - 150, 28, <Bangka f={P.blau.grund} dach leute={0} name="CORAL" />, 0.84)}{bei(x + 172, 30, <Bangka f={P.gruen.schatten} dach leute={0} name="PEARL" />, 0.86)}{bei(x + 14, 42, <Bangka f={P.rot.grund} dach leute={3} name="ISLA" />, 1.1)}{M(x - 86, -2, 4, { last: 'tasche' })}{M(x - 70, -2, 3, { last: 'tasche' })}{M(x + 88, -2, 0, { pose: 'winkt' })}<Li d={`M${x + 100} 0v-26`} f={HOLZ.schatten} b={1.5} /><Fl d={`M${x + 90} -27h26l5 4l-5 4h-26z`} f={P.ocker.licht} /></>
+/** Riff unter klarem Wasser: helle Sandflächen und Korallenstöcke mit unregelmäßigem Rand, vom Wasser gefärbt, je tiefer desto blasser */
+function Riffgrund({ x }: { x: number }) {
+  const feld = (a: number, y: number) => 1 - Math.abs((a - x - 6) / 196) ** 2.6 - Math.abs((y - 40) / 21) ** 2 * 0.8 + (rausch2(a, y, 44, 9, 5) - 0.5) * 1.3 + (rausch2(a, y, 15, 4.5, 8) - 0.5) * 0.6
+  const insel = (t: number) => kontur(feld, t, x - 230, x + 240, 18, 66, 5, 2.4)
+  const nass = (f: string, t = 0.42) => mische(f, MEER.licht, t)
+  const p = reihe(64, (i) => ({ a: x - 186 + zufall(i * 1.9) * 384, y: 26 + zufall(i * 3.3) * 32, i })).map((q) => ({ ...q, f: feld(q.a, q.y) })).filter((q) => q.f > 0.5).sort((a, b) => a.y - b.y)
+  const art = (k: number) => p.filter((q) => q.i % 4 === k)
+  // Hirnkoralle, Tischkoralle, Fächer, Geweih
+  const form = [
+    (a: number, y: number, g: number) => `M${z(a - 5 * g)} ${z(y)}q0 ${z(-6 * g)} ${z(5.4 * g)} ${z(-6 * g)}t${z(5.4 * g)} ${z(6 * g)}z`,
+    (a: number, y: number, g: number) => `M${z(a - 7 * g)} ${z(y - 4.6 * g)}q${z(7 * g)} ${z(-2.6 * g)} ${z(14 * g)} 0q${z(-3 * g)} ${z(2.4 * g)} ${z(-5.4 * g)} ${z(2 * g)}l${z(-0.6 * g)} ${z(2.6 * g)}h${z(-2.2 * g)}l${z(-0.6 * g)} ${z(-2.6 * g)}q${z(-3 * g)} ${z(0.4 * g)} ${z(-5.2 * g)} ${z(-2 * g)}z`,
+    (a: number, y: number, g: number) => reihe(5, (k) => blattAuf(a, y, 270 + (k - 2) * 22, 8 * g, 2.4 * g)).join(''),
+    (a: number, y: number, g: number) => reihe(4, (k) => blattAuf(a + (k - 1.5) * 1.6 * g, y, 270 + (k - 1.5) * 17, (6 + (k % 2) * 2.6) * g, 1.500 * g)).join(''),
+  ]
+  const farbe = [P.ocker.licht, P.rot.licht, mische(P.blau.licht, P.rot.licht, 0.45), P.terra.licht]
+  return (
+    <g>
+      <Fl d={insel(0.16)} f={mische(MEER.grund, MEER.licht, 0.55)} /><Fl d={insel(0.42)} f={MEER.licht} /><Fl d={insel(0.74)} f={mische(MEER.licht, N.glas, 0.22)} />
+      <Fl d={p.map((q) => `M${z(q.a - 8)} ${z(q.y + 0.6)}q8 -2.600 17 0q-8 2.200 -17 0z`).join('')} f={MEER.grund} o={0.7} />
+      {form.map((f, k) => <Fl key={k} d={art(k).map((q) => f(q.a, q.y, 0.7 + (q.y - 24) / 62)).join('')} f={nass(farbe[k])} />)}
+      <Fl d={art(0).map((q) => { const g = 0.7 + (q.y - 24) / 62; return `M${z(q.a - 1 * g)} ${z(q.y - 5.4 * g)}q${z(4.6 * g)} ${z(0.2 * g)} ${z(5 * g)} ${z(4.4 * g)}q${z(-2 * g)} ${z(-3 * g)} ${z(-5 * g)} ${z(-4.4 * g)}z` }).join('')} f={nass(P.creme.licht, 0.35)} />
+      <Fl d={reihe(9, (i) => `M${z(x - 150 + i * 36 + zufall(i * 5) * 14)} ${z(31 + (i % 4) * 6)}q3.400 -2.800 6 0l2 -1.400v2.800l-2 -1.200q-2.600 2.400 -6 -0.200z`).join('')} f={nass(P.ocker.licht, 0.2)} />
+      <Fl d={reihe(12, (i) => { const [a, y] = [x - 170 + zufall(i * 7.1) * 350, 27 + zufall(i * 2.7) * 28]; return `M${z(a)} ${z(y)}q7 -1.400 15 0q-7 1.200 -15 0z` }).join('')} f={mische(MEER.licht, N.weiss, 0.5)} />
+    </g>
+  )
+}
 /** Riff unter klarem Wasser, Taucherboot mit Flagge */
 export const riff: Motiv = (x) => (
   <>
-    <Fl d={`M${x - 176} 34q20 -12 58 -11t96 6t86 -4t72 12q-20 14 -90 14t-148 -2t-74 -15z`} f={mische(MEER.licht, N.glas, 0.42)} />
-    {reihe(16, (i) => { const [a, y, f] = [x - 158 + i * 19 + zufall(i) * 8, 34 + zufall(i * 3) * 11, [P.rot.licht, P.ocker.licht, P.terra.licht, P.gruen.licht][i % 4]]; return <Fl key={i} d={i % 2 ? `M${z(a)} ${z(y)}q-6 -3 -4 -7q3 -1 4 2q0 -5 3 -5q3 1 1 5q3 -3 5 -1q1 4 -5 6z` : `M${z(a - 6)} ${z(y)}q0 -6 6 -6t6 6z`} f={f} o={0.7} /> })}
-    <Fl d={reihe(7, (i) => `M${z(x - 120 + i * 34)} ${z(30 + (i % 3) * 6)}q3.4 -3 6 0l2 -1.4v2.8l-2 -1.2q-2.6 2.4 -6 -0.2z`).join('')} f={P.ocker.licht} />
+    <Riffgrund x={x} />
     {bei(x - 74, 26, <Bangka f={N.weiss} streifen={P.rot.grund} dach leute={2} />)}<g transform={`translate(${x - 28} 0)`}><Li d="M0 14v-22" f={EISEN.grund} b={1} /><path className="weht-fahne" d="M0.4 -8h13v9h-13z" fill={P.rot.grund} /><Fl d="M0.4 -8h3l10 7v2h-3l-10 -7z" f={N.weiss} /></g>
     {bei(x + 146, 28, <Boje />)}{M(x + 96, -4, 1, { pose: 'winkt' })}<Fl d={graeser(x + 120, x + 150, -14, 9, 4, 0.8)} f={LAUB.grund} />
   </>

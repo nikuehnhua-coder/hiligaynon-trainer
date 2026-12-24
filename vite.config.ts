@@ -1,6 +1,25 @@
-import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/** Vorschau auf diesem Rechner (Dev-Server und `vite preview`, auch im iPhone-Simulator) ohne Ton. Der Build enthält davon nichts. */
+const stummeVorschau = (): Plugin => {
+  const skript = () => `<script>${readFileSync('tests/stumm.browser.js', 'utf8')}</script>`
+  return {
+    name: 'stumme-vorschau',
+    apply: 'serve',
+    transformIndexHtml: () => [{ tag: 'script', children: readFileSync('tests/stumm.browser.js', 'utf8'), injectTo: 'head-prepend' }],
+    configurePreviewServer(server) {
+      server.middlewares.use((anfrage, antwort, weiter) => {
+        const pfad = (anfrage.url ?? '/').split('?')[0].slice(server.config.base.length - 1)
+        if (pfad !== '/' && pfad !== '/index.html') return weiter()
+        antwort.setHeader('Content-Type', 'text/html; charset=utf-8')
+        antwort.end(readFileSync(`${server.config.build.outDir}/index.html`, 'utf8').replace('<head>', () => `<head>${skript()}`))
+      })
+    },
+  }
+}
 
 // BASE wird beim Veröffentlichen auf GitHub Pages gesetzt (z. B. /hiligaynon-trainer/).
 export default defineConfig({
@@ -21,6 +40,7 @@ export default defineConfig({
   },
   base: process.env.BASE ?? '/',
   plugins: [
+    stummeVorschau(),
     react(),
     VitePWA({
       registerType: 'prompt', // wann gewechselt wird, entscheidet src/aktualisierung.ts

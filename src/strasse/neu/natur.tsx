@@ -183,15 +183,15 @@ const HAUT = ['#a36a46', '#8f5c3c', '#b57c54']
 const HAAR = '#2a2320'
 
 /** Mensch, etwa 23 hoch. `haar`: kurz, lang, zopf, kappe, hut. `last`: Korb auf dem Kopf, Tasche oder Schirm. */
-export function Mensch({ x = 0, y = 0, hemd, hose, pose = 'steht', haar = 'kurz', last, saat = 0, spiegel, g = 1 }: { x?: number; y?: number; hemd: string; hose: string; pose?: 'steht' | 'geht' | 'sitzt' | 'winkt'; haar?: 'kurz' | 'lang' | 'zopf' | 'kappe' | 'hut'; last?: 'korb' | 'tasche' | 'schirm'; saat?: number; spiegel?: boolean; g?: number }) {
+export function Mensch({ x = 0, y = 0, hemd, hose, pose = 'steht', haar = 'kurz', last, saat = 0, spiegel, g = 1, halb }: { /** steht hinter Theke oder Fensterbrett: ohne Beine, die Brusthöhe endet bei y − 10.6·g */ halb?: boolean; x?: number; y?: number; hemd: string; hose: string; pose?: 'steht' | 'geht' | 'sitzt' | 'winkt'; haar?: 'kurz' | 'lang' | 'zopf' | 'kappe' | 'hut'; last?: 'korb' | 'tasche' | 'schirm'; saat?: number; spiegel?: boolean; g?: number }) {
   const haut = HAUT[saat % 3]
   const hs = ton(haut, -0.09)
   const s = ton(hemd, -0.1, 1.05)
   const sitzt = pose === 'sitzt'
   return (
-    <g data-fuss="Mensch" data-sitzt={pose === 'sitzt' ? '' : undefined} className="person" transform={`translate(${x} ${y}) scale(${spiegel ? -g : g} ${g})`}>
-      {!sitzt && <path d="M-7.4 0.9q5 -1.7 10.6 -0.3q-4.6 1.7 -10.6 0.3z" fill="#3c3826" opacity="0.24" />}
-      {sitzt ? (
+    <g data-fuss={halb ? undefined : 'Mensch'} data-sitzt={pose === 'sitzt' ? '' : undefined} className="person" transform={`translate(${x} ${y}) scale(${spiegel ? -g : g} ${g})`}>
+      {!sitzt && !halb && <path d="M-7.4 0.9q5 -1.7 10.6 -0.3q-4.6 1.7 -10.6 0.3z" fill="#3c3826" opacity="0.24" />}
+      {halb ? null : sitzt ? (
         <>
           <Fl d="M-2.8 -10.2h6.6q1.2 0.2 1.1 1.6l-0.3 7h-1.9l-0.5 -5.6h-5z" f={hose} />
           <Fl d="M2.5 -1.8h3.4v1.4h-3.4z" f={HOLZ.schatten} />

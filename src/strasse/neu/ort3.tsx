@@ -1,6 +1,7 @@
 // Linie 3: Negros Occidental. Zuckerrohr, Herrenhäuser, Häfen; im Hintergrund der Kanlaon.
 import { abendstrand, mangrovensteg, riff, stapellauf } from './strandmotive'
 import { faehrhafen, kutterflotte, zuckerkahn } from './hafenmotive'
+import { flussBruecke } from './motive'
 import type { Ortsbild } from './stationen'
 import { BacolodMasken, BagoBruecke, BootsWerft, CadizHafen, FaehreTerminal, HimamaylanMangroven, KabankalanErnte, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn, Zuckermuehle } from './wz3'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS, land } from './zeile'
@@ -31,15 +32,15 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('bootsbock', 3), land('sari', 4)], rechts: [land('fischerB', 6), land('netze', 5)],
   },
   Bago: {
-    wz: { links: -142, rechts: 142, bild: <BagoBruecke /> }, dx: 38, platz: 'wiese', horizont: 'kanlaon', prov: 0.5, zebra: false,
-    links: [land('bambus', 5), haus(58, 'zu', ['erker'], 'walm', 'blau', 'holz', 88)], rechts: [land('weide', 6), land('hacienda', 8)],
+    wz: { links: -142, rechts: 142, bild: <BagoBruecke /> }, dx: 38, platz: 'gras', furt: [-62, 146], motiv: flussBruecke(-62, 146, 7), horizont: 'kanlaon', prov: 0.5, zebra: false,
+    links: [land('bambus', 5), haus(60, 'garkueche', ['balkone'], 'schrift', 'blau', 'terra', 88, { name: 'River Grill' })], rechts: [land('weide', 6), land('hacienda', 8)],
   },
   'La Carlota': {
     wz: { links: -156, rechts: 150, bild: <Zuckerbahn /> }, dx: 40, platz: 'erde', horizont: 'muehle', prov: 0.6, feld: 'rohr', zebra: false,
     links: [land('halle', 7), land('rohr', 3)], rechts: [land('hacienda', 3), land('rohrErnte', 6)],
   },
   Himamaylan: {
-    wz: { links: -136, rechts: 140, bild: <HimamaylanMangroven /> }, dx: 30, platz: 'wiese', prov: 0.55, motiv: mangrovensteg(4),
+    wz: { links: -136, rechts: 140, bild: <HimamaylanMangroven /> }, dx: 30, platz: 'gras', weg: [-76, -50], prov: 0.55, motiv: mangrovensteg(4),
     links: [land('fischerC', 3), land('netze', 6)], rechts: [land('teichHuette', 5), haus(60, 'botika', ['wohnen'], 'walm', 'rose', 'gruen', 89, { name: 'Bayfront Botika' })],
   },
   Kabankalan: {

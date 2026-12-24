@@ -2,7 +2,7 @@
 //   node tests/szene/naehte.mjs [linie …]
 // Geprüft wird jede Abschnittsgrenze: Weicht die Pixelspalte dort über viele Zeilen in dieselbe Richtung von beiden
 // Nachbarspalten ab, ist eine Naht zu sehen.
-import { chromium, webkit } from 'playwright'
+import { chromium, webkit } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
 const linien = process.argv.slice(2).length ? process.argv.slice(2).map(Number) : [1, 2, 3, 4, 5]

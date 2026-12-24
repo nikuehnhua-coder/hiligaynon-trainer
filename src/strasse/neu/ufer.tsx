@@ -6,6 +6,7 @@ import { Fragment, type ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BETON, blattAuf, BLECH, EISEN, Fahnen, Fl, fleck, HOLZ, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Boje, Kutter, MEER } from './boote'
+import { Felsblock, FELS_NASS } from './fels'
 import { kaiecke } from './kaiecke'
 import { rausch } from './kontur'
 import { graeser, GRAS, Krone, LAUB, LAUB_KUEHL } from './natur'
@@ -29,6 +30,8 @@ export interface Uferhalt {
   vorn?: Vorn[]
   feld?: Feldart
   motiv?: (x: number) => ReactNode
+  /** Hier kreuzt ein Fluss die Straße: Das Wasser reicht zwischen diesen Stellen bis an die Straßenbrücke */
+  furt?: [number, number]
 }
 const LINIE = 6
 const O = stufen(P.ocker.grund)
@@ -57,7 +60,7 @@ export function Wasser({ von, bis, unten, ruhig, hafentief }: { von: number; bis
   const hafen = l.filter((w) => ruhig(w.x))
   return (
     <g>
-      <Fl d={re(von, -8, b, h)} f={F[0]} />
+      <Fl d={re(von, MAUER + 1, b, h - MAUER - 9)} f={F[0]} />
       {F.slice(1).map((f, i) => <Fl key={i} d={band(2 + t[i + 1] * Math.max(unten, 60) * 0.86, i * 17)} f={f} />)}
       {/* Am Kai ist es gleich tief: Die Wasserfarbe reicht bis an die Mauer und läuft zum Strand hin in Buchten aus */}
       {raster(von, bis, 20).some((s) => hafentief(s.x0) > 0) && [[MEER.licht, 5, 0], [mische(MEER.licht, MEER.grund, 0.55), 9, 0.22], [MEER.grund, 14, 0.45]].map(([f, t0, ab], i) => (
@@ -157,7 +160,14 @@ export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
   const kante = (x: number) => {
     const y = misch(x, hoehe, zumKai)
     const ruhe = y > unten + 10 ? 0 : 1
-    return y + ruhe * (Math.sin(x * 0.031) * 1.8 + Math.sin(x * 0.083) * 0.8)
+    let natur = y + ruhe * (Math.sin(x * 0.031) * 1.8 + Math.sin(x * 0.083) * 0.8)
+    // Kai zu Wiese: kleine Buchten und Vorsprünge statt einer Schräge
+    const k = g.findIndex((q, i) => Math.abs(x - q) < 260 && (halte[i].ufer === 'kai') !== (halte[i + 1].ufer === 'kai') && (halte[i].ufer === null || halte[i + 1].ufer === null))
+    if (k >= 0) natur += ((rausch(x, 31, 6) - 0.5) * 30 + (rausch(x, 12, 3) - 0.5) * 9) * glatt((y - 2) / 16) * glatt((unten + 14 - y) / 16)
+    const h = halte[nr(x)]
+    if (!h.furt) return natur
+    const f = glatt((x - h.x - h.furt[0] + 34) / 34) * glatt((h.x + h.furt[1] + 34 - x) / 34)
+    return natur + (-25 - natur) * f
   }
   return {
     g,
@@ -313,7 +323,7 @@ function Saum({ v, von, bis }: { v: Verlauf; von: number; bis: number }) {
   const E = ERDE
   const st = (schritt: number, saat: number, dichte = 1) => raster(von, bis, schritt, saat, dichte)
   const stadt = (x: number) => v.prov(x) < 0.5
-  const weg = (x: number) => v.rand(x) * Math.min(1, Math.max(0, (0.62 - v.prov(x)) / 0.32))
+  const weg = (x: number) => v.rand(x) * Math.min(1, Math.max(0, (0.49 - v.prov(x)) / 0.22))
   // Am Ende des Gehwegs fehlen nach und nach einzelne Platten, Gras wächst dazwischen (keine Spitze, keine Schräge)
   const da = (s: { x0: number; i: number }, zeile: number) => weg(s.x0 + 8) > 0.24 + rausch(s.x0, 190, 9) * 0.5 + (zufall(s.i * 2.3 + zeile * 5.9) - 0.5) * 0.08
   const alle = st(17, 0)
@@ -381,7 +391,7 @@ const FRACHT: ReactNode[] = [
 ]
 
 /** Kaimauer von x0 bis x1; gezeichnet wird nur, was in [von, bis] liegt */
-function Kai({ x0, x1, von, bis, links, rechts }: { x0: number; x1: number; von: number; bis: number; links: boolean; rechts: boolean }) {
+function Kai({ x0, x1, von, bis, links, rechts, mitten }: { mitten: number[]; x0: number; x1: number; von: number; bis: number; links: boolean; rechts: boolean }) {
   const [a, e] = [Math.max(x0, von), Math.min(x1, bis)]
   if (e <= a) return null
   const b = e - a
@@ -389,6 +399,8 @@ function Kai({ x0, x1, von, bis, links, rechts }: { x0: number; x1: number; von:
   const S = stufen(ton(BETON.grund, 0.03))
   /** Rasterstellen, die mit Abstand `r` ganz auf dem Kai liegen */
   const st = (schritt: number, saat = 0, dichte = 1, r = 6) => raster(von, bis, schritt, saat, dichte, 40).filter((s) => s.x0 > x0 + r && s.x0 < x1 - r)
+  // Vor den Halten steht die Szene des Ortes: dort nur zwei Poller an festen Stellen, keine Zufallsfracht
+  const frei = (x: number) => !mitten.some((m) => Math.abs(x - m) < 215)
   const leiter = (q: number) => Math.round(q / 62) * 62 + 31
   const anLeiter = (x: number) => Math.abs(x - leiter(Math.round((x - 31) / 250) * 250)) < 26
   return (
@@ -428,9 +440,10 @@ function Kai({ x0, x1, von, bis, links, rechts }: { x0: number; x1: number; von:
           <Li d="M3.4 -4v17" f={O.kante} b={0.6} />
         </g>
       ))}
-      {st(74, 0, 0.8, 16).map((s) => <g key={s.i}><Poller x={s.x0 + s.r * 26} y={oben - 3} />{s.i % 3 === 0 && <Poller x={s.x0 + s.r * 26 + 13} y={oben - 3} />}</g>)}
+      {st(74, 0, 0.8, 16).filter((s) => frei(s.x0 + s.r * 26)).map((s) => <g key={s.i}><Poller x={s.x0 + s.r * 26} y={oben - 3} />{s.i % 3 === 0 && <Poller x={s.x0 + s.r * 26 + 13} y={oben - 3} />}</g>)}
+      {mitten.flatMap((m) => [m - 44, m + 30]).filter((x) => x > von - 20 && x < bis + 20 && x > x0 + 10 && x < x1 - 10).map((x) => <Poller key={`m${x}`} x={x} y={oben - 3} />)}
       {/* Fracht und Tau */}
-      {st(122, 0, 0.85, 60).filter((s) => !anLeiter(s.x0 + 34 + s.r * 34)).map((s) => (
+      {st(122, 0, 0.85, 60).filter((s) => !anLeiter(s.x0 + 34 + s.r * 34) && frei(s.x0 + 34 + s.r * 34)).map((s) => (
         <g key={s.i} transform={`translate(${z(s.x0 + 34 + s.r * 34)} ${oben - 4 - (s.i % 2 ? 6 : 0)})`}>
           <Fl d="M-13 1h29l-5 2h-29z" f="#2c3a3a" o={0.22} />
           {FRACHT[((s.i % 5) + 5) % 5]}
@@ -449,6 +462,27 @@ const Moewe = ({ x, y, v = 1, schwimmt }: { x: number; y: number; v?: number; sc
     {!schwimmt && <Li d="M0 -2.6v2.8M1.6 -2.8v2.8" f={O.grund} b={0.6} />}
   </g>
 )
+/** Rundliche Grasnase, die über das Wasser hängt */
+const nase = (x: number, y: number, b: number, h: number) => `M${z(x - b)} ${z(y)}C${z(x - b * 0.9)} ${z(y - h)} ${z(x + b * 0.8)} ${z(y - h * 1.100)} ${z(x + b)} ${z(y - h * 0.1)}C${z(x + b * 1.050)} ${z(y + h * 0.7)} ${z(x + b * 0.3)} ${z(y + h * 0.9)} ${z(x)} ${z(y + h * 0.75)}S${z(x - b * 0.9)} ${z(y + h * 0.9)} ${z(x - b)} ${z(y)}z`
+/** Natürliche Böschung zwischen Kaimauer und Wiese: bewachsene Vorsprünge, Steine im Flachen, Schilf (v = Landseite) */
+function Steilufer({ kante, a, e, v, saat, unten }: { kante: (x: number) => number; a: number; e: number; v: 1 | -1; saat: number; unten: number }) {
+  const p: { x: number; y: number; i: number }[] = []
+  let letzt = -99
+  // gleichmäßig der Linie entlang, nicht der Breite nach: auch das steile Stück bekommt genug Bewuchs
+  for (let x = a; x <= e; x += 1.500) { const y = kante(x); if (y > 0 && y < unten + 14 && Math.abs(y - letzt) + (p.length ? (x - p[p.length - 1].x) * 0.5 : 99) > 6.500) { p.push({ x, y, i: p.length }); letzt = y } }
+  const g = (y: number) => 0.75 + y / 70
+  const q = p.map((s) => ({ ...s, r: zufall(saat + s.i * 2.3), g: g(s.y) }))
+  return (
+    <g>
+      <Fl d={q.map((s) => nase(s.x - v * (1 + s.r * 8) * s.g, s.y + 1.700, (15 + s.r * 5) * s.g, 5.800 * s.g)).join('')} f={mische(SCHLAMM.schatten, GRAS.tief, 0.55)} />
+      <Fl d={q.map((s) => nase(s.x - v * (1 + s.r * 8) * s.g, s.y, (14 + s.r * 5) * s.g, 5 * s.g)).join('')} f={GRAS.schatten} />
+      <Fl d={q.map((s) => fleck(s.x + v * 7 * s.g, s.y - 1.500, 28 * s.g, 8 * s.g, s.i + saat + 4, 11)).join('')} f={GRAS.grund} />
+      {q.filter((s) => s.i % 4 === 1).map((s) => <Felsblock key={s.i} x={s.x - v * (7 + s.r * 7) * s.g} y={s.y + 5 * s.g} b={(11 + s.r * 11) * s.g} h={(6 + s.r * 5) * s.g} saat={saat + s.i} s={FELS_NASS} moos={0.4} />)}
+      <g data-ding="">{[[LAUB_KUEHL.schatten, 6, 21, 1.500, 0], [LAUB.grund, 5, 17, 1.200, 1.500], [GRAS.licht, 4, 13, 1, 3]].map(([f, n, l, b, d], k) => <Fl key={k} d={q.filter((s) => s.i % 3 !== 1).map((s) => reihe(n as number, (j) => blattAuf(s.x - v * 2 * s.g + (j - ((n as number) - 1) / 2) * 3 * s.g + (d as number), s.y + 3 * s.g, 270 + (j - ((n as number) - 1) / 2) * 11 + (zufall(s.i * 3 + j + k) - 0.5) * 16, (l as number) * s.g * (0.7 + zufall(s.i + j * 3 + k) * 0.5), (b as number) * s.g)).join('')).join('')} f={f as string} />)}</g>
+      <Fl d={q.filter((s) => s.i % 3 === 0).map((s) => { const [x, y] = [s.x - v * (15 + s.r * 8) * s.g, s.y + 5]; return `M${z(x - 7)} ${z(y)}q6 -1.800 14 0q-7 1.700 -14 0z` }).join('')} f={N.weiss} o={0.9} />
+    </g>
+  )
+}
 /** Was vor der Hafenecke im Wasser liegt; jede Grenze bekommt etwas anderes */
 const HAFENECKE: ((g: number) => ReactNode)[] = [
   // Mole mit Leuchtfeuer
@@ -565,8 +599,9 @@ export function Uferlauf({ halte, v, von, bis, unten, teil }: { halte: Uferhalt[
         <Vordergrund halte={halte} v={v} von={von} bis={bis} />
         <Feldrand halte={halte} v={v} von={von} bis={bis} unten={unten} />
         <Geschichten halte={halte} von={von} bis={bis} />
+        {grenzen.filter((q) => q.land === null).map((q) => <Steilufer key={`s${q.i}`} kante={v.kante} a={q.spiegel ? q.x + 60 : q.x - 262} e={q.spiegel ? q.x + 262 : q.x - 60} v={q.spiegel ? 1 : -1} saat={q.i * 7 + 3} unten={unten} />)}
         {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, kaiecke(halte[0].ort.split('/')[0], q.i, q.x, q.land !== 'strand'))}</g>)}
-        {kais.map((k, i) => <Kai key={i} x0={k.x0} x1={k.x1} von={von} bis={bis} links={k.l} rechts={k.r} />)}
+        {kais.map((k, i) => <Kai key={i} x0={k.x0} x1={k.x1} von={von} bis={bis} links={k.l} rechts={k.r} mitten={halte.map((h) => h.x)} />)}
       </g>
     )
   return (

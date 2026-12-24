@@ -1,7 +1,7 @@
 // Gemeinsames für die Browser-Abläufe: gebaute App ausliefern, Geräte, Lernstand laden, Aufgaben lösen.
 import { spawn } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs'
-import { chromium, devices, webkit } from 'playwright'
+import { chromium, devices, webkit } from '../stumm.mjs'
 import { DefaultScheduler, Rating } from 'ts-fsrs'
 
 export const BILDER = process.env.BILDER ?? 'tests/ablauf/bilder'

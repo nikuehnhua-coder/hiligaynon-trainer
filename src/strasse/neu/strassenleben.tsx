@@ -141,6 +141,7 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
         return (
           <g key={i}>
             {(o.weg || o.platz === 'wiese') && <Wegfuss k={o.weg ? [x + o.weg[0], x + o.weg[1]] : pfadEnde(x + o.wz.links - 34, x + o.wz.rechts + 34)} sand={!!o.weg} unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
+            {o.weg2 && <Wegfuss k={[x + o.weg2[0], x + o.weg2[1]]} sand unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
             {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
             {!land && o.wz.links + 22 < -210 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
             <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>

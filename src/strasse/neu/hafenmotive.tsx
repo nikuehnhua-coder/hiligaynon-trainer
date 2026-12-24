@@ -6,6 +6,7 @@ import { BAMBUS, EISEN, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufa
 import { Lkw } from './bauteile-wz'
 import { Bangka, Boje, Kutter, MEER, Wasserlinie } from './boote'
 import { Carabao } from './dorfleben'
+import { Felsblock } from './fels'
 import type { Motiv } from './motive'
 import { graeser, LAUB, Mensch } from './natur'
 import { NurNacht } from './spaet'
@@ -67,6 +68,23 @@ export const kutterflotte: Motiv = (x) => (
     {M(x - 66, -9, 0, { last: 'korb', pose: 'geht' })}{M(x + 66, -9, 2, { pose: 'sitzt' })}{M(x + 124, -9, 4, { last: 'korb', pose: 'geht', spiegel: true })}
   </>
 )
+/** Seefahrtsschule: Schulkutter mit Flaggen über die Toppen, Kadetten rudern, einer lernt Knoten am Kai */
+export const schulkutter: Motiv = (x) => (
+  <>
+    {bei(x + 26, 40, <><Kutter f={P.blau.grund} art={1} /><Li d="M-40 -14L-4 -52L46 -20" f={EISEN.licht} b={0.7} /><Fl d={reihe(4, (i) => `M${z(-35 + i * 9)} ${z(-19 - i * 9)}l7 -5l0.500 7z`).join('')} f={P.rot.licht} /><Fl d={reihe(5, (i) => `M${z(2 + i * 9)} ${z(-48 + i * 5.800)}l7 4l-6 3.500z`).join('')} f={P.ocker.licht} /></>, 1.14)}
+    <Tau d={`M${x - 22} 27Q${x - 34} 6 ${x - 46} -12`} />
+    {bei(x - 128, 34, (
+      <g>
+        <Fl d="M-44 -9q12 4 44 4t44 -4q-6 13 -16 13h-54q-11 0 -18 -13z" f={W.grund} /><Fl d="M-44 -9q12 4 44 4t44 -4l-1.400 3q-12 4 -42.600 4t-42.600 -4z" f={P.rot.grund} />
+        {[-24, -4, 16].map((d, i) => <Mensch key={d} x={d} y={-1} g={0.84} hemd={N.weiss} hose={P.blau.schatten} pose="sitzt" haar="kappe" saat={i} />)}<Li d="M-20 -11l-13 17M0 -11l-13 17M20 -11l-13 17" f={HOLZ.licht} b={1.500} /><Wasserlinie von={-31} bis={31} f={N.weiss} tiefe={6} />
+      </g>
+    ))}
+    {/* Rettungsringe, Knotenübung */}
+    <g transform={`translate(${x + 108} -9)`}><Li d="M-16 0v-19M16 0v-19M-18 -17h36" f={HOLZ.schatten} b={1.800} />{[-8, 8].map((d) => <circle key={d} cx={d} cy="-9.500" r="4.400" fill="none" stroke={d < 0 ? P.rot.licht : P.ocker.licht} strokeWidth="2.600" />)}</g>
+    {M(x + 72, -9, 4, { hemd: N.weiss })}{M(x + 142, -9, 2, { hemd: N.weiss, pose: 'winkt', spiegel: true })}{M(x - 74, -9, 1, { hemd: N.weiss, pose: 'geht' })}<path d={`M${x + 77} -17q6 6 4 12`} fill="none" stroke={BAMBUS.licht} strokeWidth="1.200" />
+    {bei(x + 186, 46, <Boje f={P.gruen.grund} />)}
+  </>
+)
 /** Lastkahn mit Zuckersäcken, Schlepper davor */
 export const zuckerkahn: Motiv = (x) => (
   <>
@@ -102,7 +120,7 @@ export const fischdampfer: Motiv = (x) => (
     <Tau d={`M${x - 90} 32Q${x - 104} 8 ${x - 122} -14`} />
     {bei(x, 60, (
       <g>
-        <Li d="M-20 -58v-50M-20 -104L-86 -34M-20 -104L62 -34M-20 -88h-54M-20 -88h60" f={EISEN.grund} b={1.6} />{reihe(8, (i) => <g key={i}><Li d={`M${-72 + i * 16} -88v5`} f={EISEN.licht} b={0.8} /><circle cx={-72 + i * 16} cy="-81" r="3" fill={i === 3 ? P.rot.licht : P.ocker.licht} /></g>)}
+        <Li d="M-20 -52v-36M-20 -86L-86 -34M-20 -86L62 -34M-20 -80h-54M-20 -80h60" f={EISEN.grund} b={1.6} />{reihe(8, (i) => <g key={i}><Li d={`M${-72 + i * 16} -80v5`} f={EISEN.licht} b={0.8} /><circle cx={-72 + i * 16} cy="-73" r="2.800" fill={i === 3 ? P.rot.licht : P.ocker.licht} /></g>)}
         <Fl d={re(-6, -76, 38, 24)} f={W.grund} /><Fl d={re(-6, -76, 10, 24)} f={W.schatten} /><Fl d={re(6, -71, 24, 9)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(-10, -79, 46, 4)} f={P.rot.grund} /><Fl d={re(-28, -52, 74, 22)} f={W.grund} /><Fl d={re(-28, -52, 16, 22)} f={W.schatten} /><Fl d={reihe(4, (i) => `M${-4 + i * 14} -45a3.2 3.2 0 1 0 0.1 0z`).join('')} f={EISEN.schatten} />
         <path d="M-84 -30q2 -16 18 -15q16 -8 30 3q8 2 8 12z" fill={mische(P.petrol.licht, P.gruen.licht, 0.4)} /><Li d="M-80 -34q22 -10 50 0M-72 -42q14 -5 30 2" f={P.petrol.schatten} b={0.7} /><Fl d={reihe(5, (i) => re(-78 + i * 10, -38 - (i % 2) * 4, 3.4, 3.4)).join('')} f={P.ocker.licht} />
         <Fl d="M-96 -30H70q14 -3 26 -14q-4 24 -22 46H-82q-12 -12 -14 -32z" f={P.blau.grund} /><Fl d="M-96 -30h16q1 20 12 32h-14q-12 -12 -14 -32z" f={P.blau.schatten} /><Fl d="M70 -30q14 -3 26 -14q-4 24 -22 46h-12q10 -16 8 -32z" f={P.blau.licht} /><Fl d="M-96 -30H70q14 -3 26 -14l-0.8 5q-12 10 -25 12.6H-95.6z" f={W.kante} /><Fl d="M-92 -8H80q-3 6 -6 10H-82q-7 -4 -10 -10z" f={P.rot.schatten} /><text x="-6" y="-13.6" fontSize="8.6" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.4">LUCKY CATCH</text>
@@ -116,7 +134,7 @@ export const fischdampfer: Motiv = (x) => (
 export const badestelle: Motiv = (x) => (
   <>
     {bei(x - 26, 40, <><Carabao /><Fl d="M-34 -8q34 -7 68 0q7 6 -4 9.500q-30 4 -60 0q-11 -3.500 -4 -9.500z" f={MEER.grund} /><Fl d="M-42 -9q40 -8 82 0q-40 -3 -82 0z" f={N.weiss} o={0.7} /></>)}
-    {[86, 116, 146].map((d, i) => <g key={d}>{M(x + d, 8, i, { pose: 'sitzt' })}<Fl d={`M${x + d + 9} 10q7 -5 14 0q-7 4 -14 0z`} f={[N.weiss, P.rot.licht, P.ocker.licht][i]} /></g>)}<Li d={`M${x + 78} -22h92M${x + 80} -2v-22M${x + 168} -2v-22`} f={BAMBUS.schatten} b={1.4} /><g className="waesche"><Fl d={re(x + 88, -22, 12, 13) + re(x + 134, -22, 11, 11)} f={P.petrol.licht} /><Fl d={re(x + 106, -22, 10, 15)} f={P.ocker.licht} /><Fl d={re(x + 150, -22, 12, 12)} f={P.rot.licht} /></g>
+    {[86, 116, 146].map((d, i) => <g key={d}><Felsblock x={x + d} y={9} b={17} h={9} saat={d} moos={0.3} />{M(x + d, 8, i, { pose: 'sitzt' })}<Fl d={`M${x + d + 9} 10q7 -5 14 0q-7 4 -14 0z`} f={[N.weiss, P.rot.licht, P.ocker.licht][i]} /></g>)}<Li d={`M${x + 78} -22h92M${x + 80} -2v-22M${x + 168} -2v-22`} f={BAMBUS.schatten} b={1.4} /><g className="waesche"><Fl d={re(x + 88, -22, 12, 13) + re(x + 134, -22, 11, 11)} f={P.petrol.licht} /><Fl d={re(x + 106, -22, 10, 15)} f={P.ocker.licht} /><Fl d={re(x + 150, -22, 12, 12)} f={P.rot.licht} /></g>
     {bei(x - 128, 2, <><Fl d="M-26 0q3 -11 18 -12h20q12 4 14 12z" f={stufen(N.betonS).licht} /><Fl d="M-26 0q3 -11 18 -12q-8 5 -8 12z" f={N.betonS} /></>)}{M(x - 134, -9, 4, { pose: 'winkt', g: 0.74 })}{M(x - 112, -9, 1, { pose: 'winkt', g: 0.74, spiegel: true })}
     {[x - 96, x - 74].map((q) => <g key={q}><Fl d={`M${q - 4} 24a4 4 0 0 1 8 0z`} f={P.holz.schatten} /><Fl d={`M${q - 11} 24.6h22l-4 1.6h-14z`} f={N.weiss} o={0.8} /></g>)}
     <Fl d={graeser(x - 186, x - 150, 14, 22, 3, 0.5) + graeser(x + 176, x + 214, 14, 22, 6, 0.5)} f={LAUB.schatten} /><Fl d={reihe(10, (i) => re(x + 60 + zufall(i) * 120, 22 + zufall(i * 3) * 8, 7, 0.9)).join('')} f={N.weiss} o={0.5} />

@@ -141,6 +141,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Meer: eine Wasserkante je Strand (`wellen.tsx`), keine einzelnen Wellenbilder. Pfähle bekommen `Pfahlschaum`,
   Boote eine `Wasserlinie` und die Klasse `wiegt`.
 - Seichtes Wasser, Riffe und Netze liegen als Form im Wasser (Farbstufen), nie als durchsichtiges Oval darauf.
+- Fluss unter einer Brücke: `Flusslauf` hinten, `furt` im Ort und `flussBruecke` vorn mit denselben Grenzen, damit es
+  ein Fluss ist. Das ferne Ufer ist bewachsen. Watt und Schlick: `Watt`.
 
 ## 16. Felder und Vordergrund
 - Reis, Zuckerrohr, Wiesen: Reihen bis unter den Bildrand, die vordersten laufen unten hinaus. Am Boden Erde, Ansätze,
@@ -154,12 +156,16 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Kein Belag endet mit gerader Kante oder Oval: Umrisse aus `kontur`, Mischzone aus Büscheln, Körnung, Steinen.
 - Gras zu Strand über mindestens 200 Einheiten: dichtes Gras, Büschel, Dünengras, trockener, feuchter Sand, Wasser.
 - Wege kommen irgendwo an: Tür, Ufer, Treppe, Brücke. Sonst Vorplatz `gras` (ohne Pfad) und eigener Weg.
+- Wege am Hang: `Trampelpfad`. Kaimauer zu Wiese: `Steilufer` (Buchten, Steine, Schilf), nie eine Schräge.
+- Brücken, Gleise, Förderbänder und Seile enden nie in der Luft: Damm, Gebüsch, Luke oder Anker.
 
 ## 18. Licht nach Uhrzeit
 - Alles bekommt denselben Filter `--bild`: Häuser, Verkehr, Jeepney, Haltestelle. Nur die Tafel mit dem Ortsnamen bleibt
   etwas heller. Licht entsteht durch Lampen (`LAMPE` als Farbe leuchtet nachts von selbst), nicht durch Aufhellen.
 - Nachts andere Szenen: `NurTag` / `NurNacht` und `spaet`. Niemand badet, pflügt oder wäscht nachts.
 - Morgens und abends lange Schatten nach links vorn (`LangeSchatten`). Abendorte färben auch Strand und Meer.
+- Offene Hallen: Innenfläche in `<g data-dunkel="">`, dazu einzelne Lampen. Sonst leuchtet nachts die ganze Wand.
+- Wer hinter Theke oder Fensterbrett steht, ist eine Halbfigur (`halb` an `Mensch` und `Kind`).
 
 ## 19. Horizont
 - Jede Linie hat ihre Landschaft (`ferne.tsx`): 1 flache Küste, 2 schroffe Ketten, 3 Vulkanrücken, 4 runde Kuppen,

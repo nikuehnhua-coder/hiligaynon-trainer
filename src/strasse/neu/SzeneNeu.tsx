@@ -22,6 +22,7 @@ import { stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
 import { Strassenleben } from './strassenleben'
 import { lichtUm, stundeJetzt } from './tageszeit'
+import { stegUmrisse } from './kaiecke'
 import { amKai, Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
 import { Verkehr } from './verkehr'
 import { Brandung } from './wellen'
@@ -103,7 +104,7 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   let nachtstrand = linie
-  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
+  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, furt: o.furt, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
   return { linie, spaet, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 
@@ -261,7 +262,7 @@ const WellenZelle = memo(function WellenZelle({ welt, i, still }: { welt: Welt; 
   const left = aufPixel(welt, von0 * welt.s)
   const width = aufPixel(welt, bis0 * welt.s) - left
   const lage = { left, width, top: aufPixel(welt, (WELLEN_OBEN - welt.oben) * welt.s + RAND_OBEN_PX), height: aufPixel(welt, (welt.unten + 4 - WELLEN_OBEN) * welt.s) }
-  return <Brandung v={welt.kueste} von={left / welt.s} bis={(left + width) / welt.s} unten={welt.unten} s={welt.s} dichte={welt.dichte} lage={lage} oben={WELLEN_OBEN} kai={amKai(welt.ufer, welt.kueste)} still={still} />
+  return <Brandung v={welt.kueste} von={left / welt.s} bis={(left + width) / welt.s} unten={welt.unten} s={welt.s} dichte={welt.dichte} lage={lage} oben={WELLEN_OBEN} kai={amKai(welt.ufer, welt.kueste)} frei={stegUmrisse(welt.linie, welt.kueste.g, (k) => welt.kueste.art(k) === 'kai').filter((f) => f[0][0] > left / welt.s - 90 && f[0][0] < (left + width) / welt.s + 90)} still={still} />
 })
 /** Licht auf dem Wasser: nachts Mond und Lampen, an den Abendorten die tiefe Sonne; dazu Glühwürmchen im Gras */
 const GlanzZelle = memo(function GlanzZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {

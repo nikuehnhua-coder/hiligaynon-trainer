@@ -1,18 +1,20 @@
 // Zehn weitere Schulen, jede nur einmal am Weg: Oberschule, altes Steinhaus, Inselkindergarten, Lesehalle, Maskenwerkstatt,
-// zwei Klassenhäuser mit Laubengang, Bergschule, Mangrovenschule, Containerschule, Glockenschule.
+// Flussschule auf Pfeilern, Bergschule, Mangrovenschule, Containerschule, Glockenschule.
 import { mische, N, P, ton } from '../farben'
-import { Balken, BAMBUS, BETON, Capiz, EISEN, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Topf, z } from '../bauten/teile'
+import { Balken, BAMBUS, BETON, blattAuf, BLECH, Capiz, EISEN, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z } from '../bauten/teile'
 import { Band, Boden, Dreieck, Glas, Glocke, Portal, Saeule, Stufenfuss, Uhr, Wand } from './bauteile-wz'
-import { Bambuszaun, Baumrunde } from './dorfleben'
-import { Busch, Mensch, Palme } from './natur'
+import { Baumrunde } from './dorfleben'
+import { Watt } from './flusslauf'
+import { Busch, LAUB, Mensch, Palme } from './natur'
 import { Blechdach, Flagge, Nipadach } from './provinz'
-import { FAHRZEUG_GROESSE, Tricycle } from './tricycle'
+import { Fahrrad } from './strasse'
 import { Container, GOLD, Q, ROT } from './wahrzeichen'
+import { NurTag } from './spaet'
 import { Mangrove } from './ufer'
 
 const C = stufen(ton(P.creme.licht, 0, 0.7))
-export const Kind = ({ x, y = 5, i = 0, pose = 'steht', spiegel }: { x: number; y?: number; i?: number; pose?: 'steht' | 'geht' | 'winkt' | 'sitzt'; spiegel?: boolean }) => (
-  <Mensch x={x} y={y} g={0.74 + (i % 3) * 0.05} hemd={N.weiss} hose={i % 2 ? P.blau.schatten : P.rot.schatten} haar={(['kurz', 'zopf', 'lang', 'kappe'] as const)[i % 4]} pose={pose} last={pose === 'geht' && i % 2 === 0 ? 'tasche' : undefined} saat={i} spiegel={spiegel} />
+export const Kind = ({ x, y = 5, i = 0, pose = 'steht', spiegel, halb }: { halb?: boolean; x: number; y?: number; i?: number; pose?: 'steht' | 'geht' | 'winkt' | 'sitzt'; spiegel?: boolean }) => (
+  <Mensch x={x} y={y} g={0.74 + (i % 3) * 0.05} hemd={N.weiss} hose={i % 2 ? P.blau.schatten : P.rot.schatten} haar={(['kurz', 'zopf', 'lang', 'kappe'] as const)[i % 4]} pose={pose} last={pose === 'geht' && i % 2 === 0 ? 'tasche' : undefined} saat={i} spiegel={spiegel} halb={halb} />
 )
 
 /** Dreistöckige Oberschule mit bemaltem Mittelrisalit und Basketballkorb davor */
@@ -144,76 +146,93 @@ export function Maskenschule() {
       <Band x={0} y={-85} t="MASK WORKSHOP" g={6.6} s={k} />
       {/* Werkbank mit Farbtöpfen, Federn */}
       <g transform="translate(-114 4)"><Fl d={re(-20, -14, 40, 2.4)} f={HOLZ.licht} /><Fl d={re(-17, -12, 2.4, 12) + re(14, -12, 2.4, 12)} f={HOLZ.schatten} />{[P.rot.licht, P.ocker.licht, P.petrol.licht].map((f, i) => <g key={f}><Fl d={re(-16 + i * 8, -19, 6, 5)} f={f} /><Fl d={re(-16 + i * 8, -19, 6, 1.2)} f={N.weiss} /></g>)}{maske(13, -20, 0.42, N.weiss, P.creme.schatten, 11)}</g>
-      <Kind x={-138} i={1} /><Kind x={-90} i={2} pose="winkt" /><Kind x={104} i={3} pose="geht" /><g transform="translate(122 3)"><Topf x={0} y={0} g={1.5} art="schwert" bluete={P.rot.licht} saat={3} /></g>
+      <NurTag><Kind x={-138} i={1} /><Kind x={-90} i={2} pose="winkt" /><Kind x={104} i={3} pose="geht" /></NurTag>{[-81, -27, 27, 81].map((x) => <circle key={x} cx={x} cy="-53" r="1.900" fill={LAMPE} />)}<g transform="translate(122 3)"><Topf x={0} y={0} g={1.5} art="schwert" bluete={P.rot.licht} saat={3} /></g>
     </g>
   )
 }
 
-/** Zwei Klassenhäuser am Fluss, dazwischen ein überdachter Gang mit Schulglocke */
+/** Schule am Fluss: hoch auf Betonpfeilern über dem Hochwasser, umlaufende Veranda, breites Walmdach; darunter das Schulboot */
 export function Laubengang() {
-  const haus = (x: number, f: string, d: string, i: number) => {
-    const [s, k] = [stufen(f), stufen(d)]
-    return (
-      <g transform={`translate(${x} 0)`}>
-        <Fl d={re(-34, -8, 68, 8)} f={BETON.schatten} /><Fl d={re(-34, -8, 68, 1.4)} f={BETON.kante} />
-        <Fl d={re(-32, -50, 64, 42)} f={s.grund} /><Fl d={reihe(8, (j) => re(-32, -46 + j * 4.6, 64, 0.8)).join('')} f={s.schatten} /><Fl d={re(-32, -50, 4, 42)} f={s.schatten} /><Fl d={re(29, -50, 3, 42)} f={s.licht} />
-        <Fl d="M-38 -49L0 -86L38 -49z" f={s.licht} /><Fl d="M-38 -49L0 -86v8L-28 -49z" f={s.schatten} /><Li d="M-43 -46L0 -88L43 -46" f={k.tief} b={5.4} /><Li d="M-43 -47.6L0 -89.6L43 -47.6" f={k.licht} b={3.6} />
-        <circle cx="0" cy="-64" r="7" fill={C.licht} /><circle cx="0" cy="-64" r="5.2" fill={i ? INNEN_W : N.glasS} /><Li d="M0 -69v10M-5 -64h10" f={C.kante} b={1} />
-        <Glas x={-27} y={-41} b={17} h={20} s={C} nx={2} ny={3} warm={i === 1} auf={s.grund} /><Glas x={10} y={-41} b={17} h={20} s={C} nx={2} ny={3} warm={i === 0} auf={s.grund} /><Portal x={0} y={-8} b={12} h={29} s={C} auf={s.grund} form="gerade" d={k} />
-        {[-18.5, 18.5].map((q) => <Topf key={q} x={q} y={-20.6} g={0.5} bluete={q > 0 ? P.rot.licht : P.ocker.licht} saat={i} />)}
-      </g>
-    )
-  }
+  const [w, d, g] = [stufen(mische(P.ocker.licht, P.creme.licht, 0.45)), stufen(P.blau.grund), stufen(P.petrol.grund)]
+  const F = -26 // Fußboden: hoch über dem Hochwasser
   return (
     <g>
-      <Boden l={-118} r={118} />
-      {haus(-80, mische(P.blau.licht, P.creme.grund, 0.25), P.rot.grund, 0)}{haus(80, mische(P.ocker.licht, P.creme.licht, 0.3), P.petrol.grund, 1)}
-      <Fl d={re(-46, -8, 92, 8)} f={BETON.schatten} /><Fl d={re(-46, -8, 92, 1.4)} f={BETON.kante} />
-      {[-40, -14, 14, 40].map((x) => <Fl key={x} d={re(x - 1.6, -44, 3.2, 36)} f={C.licht} />)}<Li d="M-40 -22h26M14 -22h26M-40 -15h26M14 -15h26" f={C.schatten} b={1.4} />
-      <Fl d="M-50 -44L0 -56L50 -44v5L0 -51L-50 -39z" f={P.terra.grund} /><Fl d="M-50 -44L0 -56L50 -44v1.4L0 -54.6L-50 -42.6z" f={P.terra.licht} />
-      <Li d="M-11 -53v-36M11 -53v-36" f={C.licht} b={3} /><Fl d="M-18 -88L0 -101L18 -88z" f={P.terra.grund} /><Fl d="M0 -101L18 -88h-9z" f={P.terra.licht} /><Glocke x={0} y={-84} g={1} />
-      <Band x={0} y={-39} t="RIVERSIDE SCHOOL" g={5.6} s={stufen(P.blau.schatten)} />
-      <g transform="translate(134 0)"><Flagge x={0} h={78} /></g>
-      <Kind x={-4} y={-6} i={2} pose="winkt" /><Kind x={-26} i={0} pose="geht" /><Kind x={-126} i={1} /><Kind x={-138} i={3} spiegel /><Kind x={52} i={4} pose="geht" /><g transform="translate(-52 3)"><Busch b={20} h={11} saat={3} bluete={N.weiss} /></g><g transform="translate(118 3)"><Busch b={22} h={12} saat={5} bluete={P.rot.licht} /></g>
+      <Boden l={-126} r={120} />
+      {/* offenes Untergeschoss: Betonpfeiler, Bänke, das Schulboot für die Regenzeit */}
+      <Fl d={re(-112, F, 224, 26)} f={INNEN} o={0.42} />
+      <g transform="translate(62 -6)"><Fl d="M-34 -6q9 3 34 3t34 -3q-5 9 -13 9h-42q-8 0 -13 -9z" f={P.rot.grund} /><Fl d="M-34 -6q9 3 34 3t34 -3l-1.200 2.400q-8 2.600 -32.800 2.600t-32.800 -2.600z" f={P.rot.licht} /><Fl d={re(-22, 2, 4, 4) + re(18, 2, 4, 4)} f={HOLZ.schatten} /></g>
+      <Fl d={re(-92, -9, 44, 2.2) + re(-88, -7, 2.4, 7) + re(-54, -7, 2.4, 7)} f={HOLZ.licht} /><Kind x={-80} y={-1} i={3} pose="sitzt" /><Kind x={-64} y={-1} i={0} pose="sitzt" spiegel />
+      {reihe(9, (i) => <g key={i}><Fl d={re(-112 + i * 27, F, 6, 27)} f={BETON.grund} /><Fl d={re(-112 + i * 27, F, 1.8, 27)} f={BETON.schatten} /><Fl d={re(-107.4 + i * 27, F, 1.4, 27) + re(-113.6 + i * 27, -2, 9, 3)} f={BETON.licht} /></g>)}
+      {/* Pegellatte am Eckpfeiler */}
+      <Fl d={re(-112, F + 1, 4, 24)} f={N.weiss} /><Fl d={reihe(4, (i) => re(-112, F + 3 + i * 6, 4, 2.6)).join('')} f={P.rot.grund} />
+      {/* Klassenzimmer hinter der Veranda */}
+      <Wand x={-104} y={-62} b={208} h={36} s={w} /><Fl d={re(-104, F - 11, 208, 11)} f={g.licht} /><Fl d={re(-104, F - 11, 208, 1.200)} f={g.kante} />
+      {[-94, -62, 34, 66].map((x, i) => <g key={x}><Fl d={re(x - 1.6, -57, 29, 20)} f={HOLZ.schatten} /><Fl d={re(x, -55.6, 25.8, 17)} f={i === 1 ? INNEN_W : N.glasS} />{i === 1 && <><circle cx={x + 7} cy="-52" r="1.8" fill={LAMPE} /><Kind x={x + 17} y={-29.700} i={2} halb /></>}{i !== 1 && <Fl d={reihe(6, (q) => re(x, -55 + q * 2.8, 25.8, 1.500)).join('')} f={N.glas} />}<Fl d={re(x + 12, -55.6, 1.6, 17)} f={HOLZ.licht} /><Fl d={re(x - 2.6, -37, 31, 2)} f={HOLZ.kante} /></g>)}
+      <Portal x={-22} y={F} b={14} h={29} s={C} auf={w.grund} form="gerade" d={g} /><Portal x={22} y={F} b={14} h={29} s={C} auf={w.grund} form="gerade" d={g} />
+      <g transform="translate(-8.500 -53)"><Fl d="M0 0h17v13h-17z" f={HOLZ.schatten} /><Fl d="M1.200 1.200h14.600v10.600h-14.600z" f={P.gruen.schatten} /><Li d="M3.500 4.500h8M3.500 7h10M3.500 9.500h6" f={N.weiss} b={0.7} /></g>
+      {/* Veranda: Boden, Geländer, Pfosten */}
+      <Fl d={re(-116, F - 1, 232, 4)} f={HOLZ.licht} /><Fl d={re(-116, F + 2.6, 232, 1.800)} f={HOLZ.tief} />
+      <Fl d={re(-114, F - 13, 100, 1.8) + re(14, F - 13, 100, 1.8)} f={C.licht} /><Fl d={reihe(15, (i) => re(-113 + i * 7, F - 12, 1.300, 11)).join('') + reihe(15, (i) => re(14.6 + i * 7, F - 12, 1.300, 11)).join('')} f={C.grund} />
+      {[-114, -81, -48, -15, 12, 45, 78, 111].map((x) => <g key={x}><Fl d={re(x, -66, 3.4, 40)} f={C.licht} /><Fl d={re(x, -66, 1, 40)} f={C.schatten} /></g>)}
+      <Kind x={-36} y={F} i={1} pose="winkt" /><Kind x={58} y={F} i={4} /><Kind x={70} y={F} i={2} spiegel />
+      {/* breites Walmdach mit Lüftungsaufsatz */}
+      <g transform="translate(0 -64)"><Blechdach b={254} h={30} first={92} s={d} saat={4} rost={0.14} wb={224} /></g>
+      <Fl d={re(-66, -101, 132, 8)} f={INNEN} o={0.7} /><Fl d={reihe(17, (i) => re(-64 + i * 8, -101, 1.6, 8)).join('')} f={C.schatten} /><g transform="translate(0 -100)"><Blechdach b={152} h={15} first={58} s={d} saat={9} rost={0.1} wb={130} /></g>
+      <Band x={0} y={-79} t="RIVERSIDE SCHOOL" g={6.4} s={stufen(P.rot.schatten)} />
+      {/* Treppe in der Mitte */}
+      <Fl d={reihe(7, (i) => re(-15 - i * 1.1, F + 1 + i * 3.8, 30 + i * 2.2, 4)).join('')} f={BETON.grund} /><Fl d={reihe(7, (i) => re(-15 - i * 1.1, F + 1 + i * 3.8, 30 + i * 2.2, 1.200)).join('')} f={BETON.kante} /><Li d={`M-15 ${F - 12}L-23 -11V1M15 ${F - 12}L23 -11V1`} f={C.licht} b={1.8} />
+      {/* Glocke am Pfosten, Fahne */}
+      <Li d="M-128 0v-40h12M-128 -32l8 -8" f={HOLZ.grund} b={2.6} /><Glocke x={-118} y={-36} g={0.7} /><g transform="translate(140 0)"><Flagge x={0} h={86} /></g>
+      <Kind x={4} y={-8} i={2} pose="geht" /><Kind x={36} i={0} pose="geht" /><Kind x={-140} i={1} /><g transform="translate(-40 4)"><Busch b={20} h={10} saat={3} bluete={P.ocker.licht} /></g><g transform="translate(118 4)"><Busch b={24} h={13} saat={5} bluete={P.rot.licht} /></g>
     </g>
   )
 }
 
-/** Bergschule: Terrassenmauer, Holzhaus mit steilem Dach, Baumhaus-Klasse daneben */
+/** Bergschule: Feldsteinterrasse, Klassenzimmer aus Bambusgeflecht mit Blechdach, Regentonne, Baumhaus-Klasse daneben */
 export function Bergschule() {
-  const [h, d] = [stufen(ton(P.holz.licht, 0.02, 0.9)), stufen(P.gruen.schatten)]
+  const [w, d] = [stufen(mische(P.gruen.licht, P.creme.licht, 0.5)), stufen(P.rot.grund)]
+  // geflochtene Bambuswand (Sawali): versetzte Rauten in zwei Tönen
+  const flecht = (x: number, y: number, b: number, h: number) => reihe(Math.floor(h / 3), (r) => reihe(Math.floor(b / 6), (i) => `M${z(x + i * 6 + (r % 2) * 3)} ${z(y + r * 3)}h3l-1 2.600h-3z`).join('')).join('')
+  // Klappläden, mit einem Stab offen gehalten
+  const fenster = (x: number, warm: boolean, wer?: number) => <g key={x}><Fl d={re(x - 1.4, -55, 25.8, 18)} f={HOLZ.schatten} /><Fl d={re(x, -53.6, 23, 15.4)} f={warm ? INNEN_W : INNEN} />{warm && <circle cx={x + 6} cy="-50" r="1.700" fill={LAMPE} />}{wer !== undefined && <Kind x={x + 15} y={z(-38.200 + 10.600 * (0.74 + (wer % 3) * 0.05))} i={wer} halb />}<Li d={`M${x + 11.5} -53.600v15.400`} f={HOLZ.licht} b={1.2} /><Fl d={re(x - 2.6, -38.2, 28.2, 2)} f={HOLZ.kante} /><Fl d={`M${x - 1.4} -55h25.800l3 9.500h-31.800z`} f={BAMBUS.grund} /><Fl d={reihe(6, (i) => `M${z(x + 1 + i * 4.300)} -55h1l${z((i - 2.5) * 0.9)} 9.500h-1z`).join('')} f={BAMBUS.schatten} /><Fl d={`M${x - 4.4} -46.500h31.800v1.400h-31.800z`} f={BAMBUS.kante} /><Li d={`M${x + 2} -38l-2 -7.500M${x + 21} -38l2 -7.500`} f={HOLZ.licht} b={0.900} /></g>
   return (
     <g>
-      <Boden l={-110} r={112} />
-      <Fl d="M-108 0v-20l8 -4h146l8 4V0z" f={Q.grund} /><Fl d={reihe(4, (r) => reihe(14, (i) => { const x = -106 + i * 11.4 + (r % 2) * 5; return x > 44 ? '' : `M${z(x)} ${-20 + r * 5}h${8 + (i % 3)}v3.6h${-8 - (i % 3)}z` }).join('')).join('')} f={Q.licht} /><Fl d={re(-108, -21, 162, 1.6)} f={Q.kante} />
-      <Fl d="M-44 0v-20h26V0z" f={Q.schatten} /><Fl d={reihe(5, (i) => re(-46 - i, -20 + i * 4, 30 + i * 2, 4)).join('')} f={Q.licht} /><Fl d={reihe(5, (i) => re(-46 - i, -20 + i * 4, 30 + i * 2, 1.1)).join('')} f={Q.kante} />
-      <Fl d={re(-86, -58, 112, 37)} f={h.grund} /><Fl d={reihe(9, (i) => re(-86, -56 + i * 4, 112, 0.9)).join('')} f={h.schatten} /><Fl d={re(-86, -58, 5, 37)} f={h.schatten} /><Fl d={reihe(9, (i) => `M-88 ${-56 + i * 4}a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0zM24.4 ${-56 + i * 4}a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0z`).join('')} f={h.licht} />
-      {[-76, -4].map((x, i) => <g key={x}><Glas x={x} y={-50} b={24} h={18} s={C} nx={3} ny={2} warm={i === 0} auf={h.grund} /><Fl d={re(x - 1, -31, 26, 4)} f={d.grund} /><Fl d={reihe(6, (k) => `M${x + 1 + k * 4} -31a2 2 0 0 1 4 0z`).join('')} f={k3(i)} /></g>)}
-      <Portal x={-31} y={-21} b={16} h={30} s={C} auf={h.grund} form="gerade" d={d} />
-      <Fl d="M-98 -56L-62 -106H2L38 -56z" f={d.grund} /><Fl d="M-98 -56L-62 -106h12L-72 -56z" f={d.schatten} /><Fl d="M2 -106L38 -56H20L-8 -106z" f={d.licht} /><Fl d={reihe(7, (r) => { const t = (r + 0.6) / 7.4; const [a, e] = [-98 + 36 * t, 38 - 36 * t]; return reihe(Math.floor((e - a) / 7), (i) => `M${z(a + i * 7 + (r % 2) * 3)} ${z(-56 - 50 * t)}q2.6 2.6 5.2 0z`).join('') }).join('')} f={d.tief} o={0.6} /><Fl d={re(-64, -108, 68, 3) + re(-99, -57, 138, 2)} f={d.kante} />
-      <Fl d={re(-78, -112, 9, 26)} f={Q.grund} /><Fl d={re(-78, -112, 3, 26)} f={Q.schatten} /><Fl d={re(-80, -114, 13, 3)} f={Q.kante} />
-      <Band x={-30} y={-74} t="MOUNTAIN SCHOOL" g={6.4} s={stufen(P.rot.schatten)} />
-      {/* Baumhaus */}
-      <g transform="translate(96 0)"><Baumrunde h={128} b={104} saat={6} /></g>
-      <Fl d={re(74, -46, 46, 3)} f={HOLZ.licht} /><Fl d={re(78, -68, 32, 22)} f={BAMBUS.grund} /><Fl d={reihe(8, (i) => re(78 + i * 4, -68, 1, 22)).join('')} f={BAMBUS.schatten} /><Fl d={re(86, -62, 14, 10)} f={INNEN_W} /><Kind x={93} y={-44} i={1} pose="winkt" /><Fl d="M72 -66L94 -82L116 -66z" f={HOLZ.schatten} /><Fl d="M94 -82L116 -66h-10z" f={HOLZ.licht} /><Li d="M78 -46V0M85 -46V0" f={HOLZ.schatten} b={1.6} /><Li d={reihe(7, (i) => `M78 ${-6 - i * 6}h7`).join('')} f={HOLZ.licht} b={1.4} />
-      <Kind x={62} i={2} /><Kind x={-84} y={-20} i={3} pose="geht" /><Kind x={-60} i={0} pose="geht" /><g transform="translate(-122 3)"><Bambuszaun x0={-16} x1={14} saat={4} kreuz /></g>
+      <Boden l={-118} r={112} />
+      {/* Stützmauer aus Feldsteinen, davor ein Gemüsebeet auf halber Höhe */}
+      <Fl d="M-116 0v-20l8 -4h160l10 4V0z" f={Q.grund} /><Steine felder={[[-114, -20, 172, 20]]} saat={5} s={Q} bs={9} hs={5} dichte={0.7} fuge={0.6} /><Fl d={re(-116, -21.400, 178, 2)} f={Q.kante} />
+      <Fl d="M-112 2v-9h54v9z" f={Q.schatten} /><Fl d="M-112 -7h54v1.500h-54z" f={Q.kante} /><Fl d={reihe(6, (i) => { const x = -106 + i * 9; return [-40, -14, 14, 40].map((a) => blattAuf(x, -6, 270 + a, 8, 3.2)).join('') }).join('')} f={LAUB.grund} /><Fl d={reihe(6, (i) => { const x = -106 + i * 9; return [-26, 4, 28].map((a) => blattAuf(x, -6, 270 + a, 6, 2)).join('') }).join('')} f={LAUB.licht} />
+      <Fl d="M-34 0v-20h26V0z" f={Q.schatten} /><Fl d={reihe(5, (i) => re(-36 - i, -20 + i * 4, 30 + i * 2, 4)).join('')} f={Q.licht} /><Fl d={reihe(5, (i) => re(-36 - i, -20 + i * 4, 30 + i * 2, 1.100)).join('')} f={Q.kante} />
+      {/* unten verputzter Sockel, oben Bambusgeflecht */}
+      <Fl d={re(-100, -60, 142, 24)} f={BAMBUS.grund} /><Fl d={flecht(-99, -59, 140, 23)} f={BAMBUS.licht} /><Fl d={re(-100, -60, 5, 24)} f={BAMBUS.schatten} />
+      <Wand x={-100} y={-37} b={142} h={16} s={w} /><Fl d={re(-100, -38, 142, 1.800)} f={w.kante} />{[-100, -38, -5, 38].map((x) => <Fl key={x} d={re(x, -60, 4, 39)} f={HOLZ.grund} />)}
+      {fenster(-91, false)}{fenster(-63, true, 1)}{fenster(8, false, 4)}
+      <Portal x={-21} y={-21} b={17} h={30} s={C} auf={BAMBUS.grund} form="gerade" d={stufen(P.blau.grund)} />
+      {/* Veranda mit Rundholzpfosten und Wellblechdach */}
+      <g transform="translate(-29 -60)"><Blechdach b={176} h={33} first={72} s={d} saat={6} rost={0.3} wb={146} /></g>
+      {[-110, -74, -40, -2, 34].map((x) => <g key={x}><Fl d={re(x, -58, 3, 37)} f={HOLZ.licht} /><Fl d={re(x, -58, 1, 37)} f={HOLZ.schatten} /></g>)}
+      <Fl d={re(-108, -33, 34, 1.500) + re(-72, -33, 33, 1.500) + re(1, -33, 33, 1.500) + re(-108, -28, 34, 1.200) + re(-72, -28, 33, 1.200) + re(1, -28, 33, 1.200)} f={BAMBUS.licht} />
+      <Band x={-29} y={-74} t="MOUNTAIN SCHOOL" g={6.4} s={stufen(P.gruen.schatten)} />
+      {/* Regenrinne in die Wassertonne */}
+      <Li d="M-116 -57v24" f={BLECH.licht} b={2.2} /><Fl d={re(-125, -32, 17, 12)} f={P.blau.grund} /><Fl d={re(-125, -32, 4, 12)} f={P.blau.schatten} /><Fl d={re(-126, -33.500, 19, 2.200) + re(-125, -27, 17, 1)} f={P.blau.licht} /><Fl d="M-128 -20h22v20h-4v-16h-14v16h-4z" f={HOLZ.schatten} />
+      {/* Baumhaus-Klasse */}
+      <g transform="translate(100 0)"><Baumrunde h={128} b={100} saat={6} /></g>
+      <Fl d={re(78, -46, 46, 3)} f={HOLZ.licht} /><Fl d={re(82, -68, 32, 22)} f={BAMBUS.grund} /><Fl d={flecht(83, -67, 30, 20)} f={BAMBUS.licht} /><Fl d={re(90, -65, 14, 19)} f={HOLZ.schatten} /><Fl d={re(91.4, -63.6, 11.2, 17.6)} f={INNEN_W} /><Kind x={97} y={-45.6} i={1} pose="winkt" /><Fl d="M76 -66L98 -82L120 -66z" f={HOLZ.schatten} /><Fl d="M98 -82L120 -66h-10z" f={HOLZ.licht} /><Li d="M82 -46V0M89 -46V0" f={HOLZ.schatten} b={1.6} /><Li d={reihe(7, (i) => `M82 ${-6 - i * 6}h7`).join('')} f={HOLZ.licht} b={1.4} />
+      <Kind x={68} i={2} /><Kind x={-84} y={-21} i={3} /><Kind x={-52} i={0} pose="geht" />
     </g>
   )
 }
-const k3 = (i: number) => (i ? P.ocker.licht : P.rot.licht)
 
 /** Mangrovenschule: Klassenplattform auf Stelzen mit Aussichtsturm und Hängebrücke */
 export function Mangrovenschule() {
   const s = stufen(mische(P.petrol.licht, P.creme.licht, 0.4))
   return (
     <g>
-      <Boden l={-100} r={110} o={0.16} />
-      <Fl d="M-110 0q8 -9 40 -8h130q38 0 48 8z" f={mische(P.petrol.licht, P.creme.grund, 0.3)} o={0.6} />
+      <Watt l={-134} r={146} saat={8} />
       <g transform="translate(-104 2)"><Mangrove saat={3} g={1.1} /></g><g transform="translate(4 3)"><Mangrove saat={5} g={0.7} /></g>
       <Fl d={reihe(6, (i) => re(-80 + i * 19, -28, 3.6, 28)).join('')} f={HOLZ.schatten} /><Li d="M-78 -2l19 -24M-21 -2l-19 -24M-2 -26l19 24" f={HOLZ.grund} b={1.3} />
       <Fl d={re(-88, -31, 114, 4)} f={HOLZ.licht} /><Fl d={re(-88, -27.6, 114, 1.4)} f={HOLZ.tief} />
       <Fl d={re(-78, -66, 92, 35)} f={s.grund} /><Fl d={reihe(9, (i) => re(-78 + i * 10.4, -66, 1, 35)).join('')} f={s.schatten} /><Fl d={re(-78, -66, 5, 35)} f={s.schatten} />
-      {[-64, -30].map((x, i) => <g key={x}><Fl d={re(x, -60, 24, 18)} f={C.licht} /><Fl d={re(x + 1.6, -58.4, 20.8, 15)} f={i ? INNEN_W : INNEN} />{i === 0 && <Kind x={x + 12} y={-37} i={2} />}<Li d={`M${x + 8} -58v15M${x + 16} -58v15`} f={C.kante} b={1} /></g>)}
+      {[-64, -30].map((x, i) => <g key={x}><Fl d={re(x, -60, 24, 18)} f={C.licht} /><Fl d={re(x + 1.6, -58.4, 20.8, 15)} f={i ? INNEN_W : INNEN} />{i === 0 && <Kind x={x + 12} y={-34.500} i={2} halb />}<Li d={`M${x + 8} -58v15M${x + 16} -58v15`} f={C.kante} b={1} /></g>)}
       <Portal x={4} y={-31} b={13} h={28} s={C} auf={s.grund} form="gerade" d={stufen(P.blau.grund)} />
       <g transform="translate(-32 -66)"><Nipadach b={128} h={38} first={36} saat={7} wb={92} /></g>
       <Band x={-32} y={-76} t="MANGROVE SCHOOL" g={6} s={stufen(P.blau.schatten)} />
@@ -224,7 +243,7 @@ export function Mangrovenschule() {
       <Fl d={re(60, -46, 48, 3.4) + re(60, -88, 48, 3.4)} f={HOLZ.licht} /><Fl d={re(62, -100, 44, 2) + reihe(7, (i) => re(63 + i * 6.8, -99, 1.3, 12)).join('')} f={HOLZ.kante} /><Li d="M66 -88v-30M102 -88v-30" f={HOLZ.schatten} b={2} />
       <Kind x={77} y={-88} i={1} pose="winkt" /><Kind x={91} y={-88} i={4} /><g transform="translate(84 -116)"><Nipadach b={60} h={24} first={6} saat={3} wb={36} frisch /></g>
       <Li d="M74 0V-44M82 0V-44" f={HOLZ.licht} b={1.4} /><Li d={reihe(7, (i) => `M74 ${-5 - i * 6}h8`).join('')} f={HOLZ.licht} b={1.2} />
-      <Kind x={-50} i={0} pose="geht" /><Mensch x={-34} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={2} /><g transform="translate(124 3)"><Mangrove saat={8} g={0.85} /></g>
+      {/* Kinder pflanzen mit der Lehrerin Setzlinge auf dem Schlick */}<Fl d={reihe(7, (i) => `M${-68 + i * 11} 27v-6l-2.600 -2.400l2.600 0.800l0.800 -3l0.800 3l2.600 -0.800l-2.600 2.400v6z`).join('')} f={LAUB.grund} /><NurTag><Kind x={-94} y={27} i={0} pose="geht" /><Mensch x={-79} y={27} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={2} /></NurTag><g transform="translate(124 3)"><Mangrove saat={8} g={0.85} /></g>
     </g>
   )
 }
@@ -237,17 +256,18 @@ export function Containerschule() {
       {([[-96, 0, 84, P.petrol.grund, 3], [-8, 0, 100, P.ocker.grund, 5], [-68, -36, 92, P.rot.grund, 7], [28, -36, 58, P.blau.grund, 9], [-20, -72, 66, P.gruen.grund, 11]] as const).map(([x, y, b, f, i]) => (
         <g key={i}>
           <Container x={x} y={y} b={b} f={f} saat={i} h={35} />
-          {reihe(Math.floor(b / 28), (k) => <g key={k}><Glas x={x + 7 + k * 28} y={y - 27} b={19} h={16} s={C} nx={3} ny={1} warm={(k + i) % 3 === 0} />{(k + i) % 2 === 0 && <Fl d={`M${x + 5 + k * 28} ${y - 28}h23l3 5h-23z`} f={N.weiss} />}</g>)}
+          {reihe(Math.floor(b / 28), (k) => (i === 9 && k === 1 ? null : <g key={k}><Glas x={x + 7 + k * 28} y={y - 27} b={19} h={16} s={C} nx={3} ny={1} warm={(k + i) % 3 === 0} />{(k + i) % 2 === 0 && <Fl d={`M${x + 5 + k * 28} ${y - 28}h23l3 5h-23z`} f={N.weiss} />}</g>))}
         </g>
       ))}
       <Portal x={-22} b={17} h={31} s={C} auf={P.petrol.schatten} form="gerade" d={stufen(P.rot.grund)} />
       {/* Treppe außen, Geländer, Dachgarten */}
-      <Li d="M94 0L60 -36" f={EISEN.licht} b={3} /><Li d={reihe(6, (i) => `M${91 - i * 5.6} ${-4 - i * 6}h7`).join('')} f={EISEN.kante} b={1.4} /><Li d="M98 -12L64 -48" f={N.weiss} b={1.4} />
+      <Fl d={re(63, -64, 14, 28)} f={C.kante} /><Fl d={re(64.500, -62.500, 11, 26.500)} f={P.rot.grund} /><Fl d={re(66.500, -60, 7, 9)} f={N.glasS} /><circle cx="73.600" cy="-48" r="0.900" fill={EISEN.kante} />
+      <Li d="M84 -34V0M62 -34V0" f={EISEN.schatten} b={1.800} /><Fl d={re(59, -36, 28, 3)} f={EISEN.licht} /><Li d="M120 0L86 -35" f={EISEN.licht} b={3} /><Li d={reihe(6, (i) => `M${116 - i * 5.6} ${-5 - i * 5.8}h7`).join('')} f={EISEN.kante} b={1.4} /><Li d="M122 -13L87 -48H59M120 0v-15M104 -17v-13M87 -35v-13M59 -35v-13" f={N.weiss} b={1.3} />
       <Li d="M-68 -72v-11h48M48 -72v-11h38v11M-56 -83v11M-44 -83v11M-32 -83v11M60 -83v11M72 -83v11" f={N.weiss} b={1.3} />
       <Kind x={-50} y={-71} i={1} pose="winkt" /><Kind x={-38} y={-71} i={2} /><Topf x={56} y={-72} g={1} art="schwert" saat={3} /><Topf x={76} y={-72} g={0.9} bluete={P.rot.licht} saat={5} /><Kind x={66} y={-71} i={3} />
       <Fl d="M-24 -109l4 -14h58l-4 14z" f={P.blau.schatten} /><Li d="M-22 -116h58M-8 -123l-4 14M8 -123l-4 14M24 -123l-4 14" f={P.blau.licht} b={0.8} />
       <Band x={13} y={-97} t="TECH SCHOOL" g={7} s={stufen(P.rot.schatten)} />
-      <g transform="translate(-120 6)"><g transform={`scale(${FAHRZEUG_GROESSE})`}><Tricycle saat={5} fahrer={false} gast={false} /></g></g><Kind x={-72} i={0} pose="geht" /><Kind x={110} i={2} pose="geht" spiegel /><g transform="translate(124 4)"><circle cx="0" cy="-5" r="6" fill={P.terra.grund} /><circle cx="0" cy="-5" r="2" fill={INNEN} /><Fl d={re(-7, -5, 14, 5)} f={HOLZ.schatten} /></g>
+      <g transform="translate(-118 6)"><Fahrrad f={P.blau.grund} /></g><g transform="translate(-104 7)"><Fahrrad f={P.rot.grund} /></g><Kind x={-72} i={0} pose="geht" /><Kind x={134} i={2} pose="geht" spiegel /><g transform="translate(103 4)"><circle cx="0" cy="-5" r="6" fill={P.terra.grund} /><circle cx="0" cy="-5" r="2" fill={INNEN} /><Fl d={re(-7, -5, 14, 5)} f={HOLZ.schatten} /></g>
     </g>
   )
 }
@@ -259,7 +279,7 @@ export function Glockenschule() {
     <g>
       <Boden l={-104} r={104} />
       <Wand x={-98} y={-52} b={148} h={52} s={s} /><Fl d={re(-98, -9, 148, 9)} f={k.grund} /><Fl d={re(-98, -9, 148, 1.2)} f={k.kante} />
-      {reihe(4, (i) => { const x = -91 + i * 37; return i === 2 ? null : <g key={i}><Fl d={re(x, -43, 30, 29)} f={HOLZ.grund} /><Capiz x={x + 1.6} y={-41.4} b={i === 1 ? 13 : 26.8} h={26} nx={i === 1 ? 4 : 8} ny={7} s={stufen(N.weiss)} saat={i + 2} luecken={0.04} />{i === 1 && <><Fl d={re(x + 14.6, -41.4, 14, 26)} f={INNEN_W} /><circle cx={x + 21} cy="-35" r="2" fill={LAMPE} /><Kind x={x + 21} y={-11} i={2} /></>}<Fl d={re(x - 1.4, -14.4, 32.8, 2)} f={HOLZ.kante} /></g> })}
+      {reihe(4, (i) => { const x = -91 + i * 37; return i === 2 ? null : <g key={i}><Fl d={re(x, -43, 30, 29)} f={HOLZ.grund} /><Capiz x={x + 1.6} y={-41.4} b={i === 1 ? 13 : 26.8} h={26} nx={i === 1 ? 4 : 8} ny={7} s={stufen(N.weiss)} saat={i + 2} luecken={0.04} />{i === 1 && <><Fl d={re(x + 14.6, -41.4, 14, 26)} f={INNEN_W} /><circle cx={x + 21} cy="-35" r="2" fill={LAMPE} /><Kind x={x + 21} y={-6.500} i={2} halb /></>}<Fl d={re(x - 1.4, -14.4, 32.8, 2)} f={HOLZ.kante} /></g> })}
       <Portal x={-2} b={18} h={37} s={k} auf={s.grund} d={k} />
       <g transform="translate(-24 -52)"><Blechdach b={170} h={34} first={52} s={k} saat={5} rost={0.12} wb={148} /></g>
       <Dreieck x={-2} y={-51} b={44} h={24} s={s} /><circle cx="-2" cy="-60" r="4" fill={GOLD.grund} />

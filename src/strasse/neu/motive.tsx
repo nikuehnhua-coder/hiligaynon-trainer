@@ -1,5 +1,6 @@
 // Was an Strand, Fluss und Kai vor der Straße liegt: Boote, Netze, Leute im Sand. Eigene Motive je Ort stehen bei den Stationen.
 import type { ReactNode } from 'react'
+import { Strassenbruecke } from './flusslauf'
 import { mische, N, P } from '../farben'
 import { BAMBUS, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z } from '../bauten/teile'
 import { Bangka, Frachter, Hafenkran, Kutter, MEER, Pfahlschaum } from './boote'
@@ -120,6 +121,15 @@ export const fluss = (saat: number): Motiv => (x) => (
     <g transform={`translate(${x + (saat % 2 ? 40 : -30)} 33)`}>{saat % 2 ? floss(saat) : einbaum(saat, P.holz.grund, false)}</g>
     <Angler x={x + 142} saat={saat} />
     {schilfstand(x - 150, saat)}{schilfstand(x + 206, saat + 1)}
+  </>
+)
+/** Bago: Der Fluss kommt unter der Straße hervor, Bambusfloß treibt vorbei, Angler am Ufer */
+export const flussBruecke = (l: number, r: number, saat: number): Motiv => (x) => (
+  <>
+    <Strassenbruecke l={x + l} r={x + r} saat={saat} />
+    <g transform={`translate(${x + (saat % 2 ? 24 : -12)} 34)`}>{saat % 2 ? floss(saat) : einbaum(saat, P.holz.grund, true)}</g>
+    <Angler x={x + r + 62} saat={saat} />
+    {schilfstand(x + l - 92, saat)}{schilfstand(x + r + 118, saat + 1)}
   </>
 )
 

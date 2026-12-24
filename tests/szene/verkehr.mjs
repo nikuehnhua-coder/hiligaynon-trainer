@@ -1,7 +1,7 @@
 // Prüft den Verkehr: Fahrzeuge tauchen nie im Bild auf oder verschwinden dort, fahren gleichmäßig weiter (auch während der
 // Jeepney fährt und die Kamera schwenkt), und ihre Räder drehen sich passend zum Tempo.
 // Aufruf bei laufendem Dev-Server: URL_SZENE=http://localhost:5173 node tests/szene/verkehr.mjs [bilderordner]
-import { chromium } from 'playwright'
+import { chromium } from '../stumm.mjs'
 
 const basis = process.env.URL_SZENE ?? 'http://localhost:5173'
 const ordner = process.argv[2]

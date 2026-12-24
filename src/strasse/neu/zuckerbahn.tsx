@@ -3,7 +3,7 @@
 import { mische, N, P, ton } from '../farben'
 import { BETON, BLECH, EISEN, fleck, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, STEIN, stufen, Text, z, zufall } from '../bauten/teile'
 import { Band } from './bauteile-wz'
-import { graeser, GRAS, LAUB, Mensch } from './natur'
+import { Busch, graeser, GRAS, LAUB, LAUB_WARM, Mensch } from './natur'
 import { Blechdach } from './provinz'
 import { ROHR, sichel, Zuckerrohr } from './rohr'
 import { GOLD, ROT } from './wahrzeichen'
@@ -169,6 +169,8 @@ export function Zuckerbahn() {
       <g transform="translate(-150 12)"><Mensch hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" last="korb" saat={2} pose="geht" /></g>
       <g transform="translate(84 12)"><Mensch hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={6} spiegel /></g><g transform="translate(97 13)"><Mensch g={0.7} hemd={P.rot.licht} hose={P.petrol.schatten} haar="zopf" pose="winkt" saat={5} spiegel /></g>
       <g transform="translate(146 6)"><Fl d={re(-1, -26, 2, 26)} f={EISEN.schatten} /><Fl d={re(-4, -34, 8, 8)} f={EISEN.grund} /><circle cx="0" cy="-30" r="2.600" fill={LAMPE} /><Fl d="M-5 -34h10l-5 -4z" f={ROT.schatten} /></g>
+      {/* Das Gleis verschwindet auf beiden Seiten im Gebüsch, statt in der Luft zu enden */}
+      <g transform="translate(-164 10)"><Busch b={54} h={42} saat={5} /></g><g transform="translate(-144 13)"><Busch b={34} h={20} saat={8} s={LAUB_WARM} /></g><g transform="translate(160 10)"><Busch b={56} h={44} saat={11} /></g><g transform="translate(142 13)"><Busch b={32} h={19} saat={14} s={LAUB_WARM} /></g>
     </g>
   )
 }

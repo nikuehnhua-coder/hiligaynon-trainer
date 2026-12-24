@@ -420,7 +420,7 @@ export function EgZu({ b, w, c, a, saat, alt, name, schild }: Laden) {
       <GlasSchatten x={b / 2 - 14.2} y={-29.2} b={9.8} h={29.2} t={5} />
       <Fl d={re(b / 2 - 15, -20, 0.4, 3)} f={N.weiss} />
       {/* Motorrad */}
-      <g transform={`translate(${z(x + ob * 0.5)} 0)`}>
+      <g transform={`translate(${z(x + ob * 0.5)} 0) scale(1.4)`}>
         <Fl d="M-9 0.8q9 -1.6 19 0q-9 1.6 -19 0z" f="#3c3826" o={0.24} />
         {[-6, 7].map((k) => (
           <g key={k}>

@@ -184,3 +184,10 @@ export function Felsinsel({ b, h, saat, hoehle }: { b: number; h: number; saat: 
     </g>
   )
 }
+
+/** Kletterpflanze an einer Mauer: Triebe vom Boden aus, Blätter dicht an beiden Seiten, unten kräftiger */
+export function Ranke({ wege, saat = 1, g = 1 }: { wege: P2[][]; saat?: number; g?: number }) {
+  const punkte = wege.flatMap((w, k) => { const p: { x: number; y: number; r: number; i: number }[] = []; for (let i = 1; i < w.length; i++) { const [a, b] = [w[i - 1], w[i]]; const l = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.round(l / 3.2)); const r = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI; for (let j = 0; j < n; j++) p.push({ x: a[0] + ((b[0] - a[0]) * j) / n, y: a[1] + ((b[1] - a[1]) * j) / n, r, i: k * 100 + i * 20 + j }) } return p })
+  const blaetter = (k: number, l: number) => punkte.filter((q) => zufall(saat + q.i * 1.3 + k) > 0.2).map((q) => { const v = zufall(saat + q.i * 2.7 + k * 5) > 0.5 ? 1 : -1; return blattAuf(q.x + v, q.y, q.r + v * (38 + zufall(q.i + k * 9) * 44), g * l * (0.7 + zufall(q.i * 3 + k) * 0.6), g * 2.6) }).join('')
+  return <g><Fl d={blaetter(1, 9)} f={LAUB.tief} o={0.55} /><Li d={wege.map(zug).join('')} f={STAMM.grund} b={1.3} rund /><Fl d={blaetter(3, 8)} f={LAUB.schatten} /><Fl d={blaetter(7, 7)} f={LAUB.grund} /><Fl d={blaetter(11, 5)} f={LAUB_WARM.licht} /></g>
+}

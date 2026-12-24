@@ -1,7 +1,9 @@
 // Linie 4: Capiz. Fischteiche, Muscheln, Fischerdörfer, dann Hügel und Bambus im Inland.
-import { muschelplatz, fischmarkt, fischzaun } from './strandmotive'
+import { muschelplatz, fischmarkt, hebenetz } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { CapizWerkstatt, DaoBruecke, DumaraoHuegel, MambusaoBambus, PanayGlocke, PilarBucht, RoxasKrabbe, SigmaStroemung, SigmaWasserfall, TapazHaus } from './wz4'
+import { flussBruecke } from './motive'
+import { CapizWerkstatt, MambusaoBambus, PanayGlocke, PilarBucht, SigmaStroemung, SigmaWasserfall, TapazHaus } from './wz4'
+import { DaoBruecke, DumaraoHuegel, RoxasKrabbe } from './wz4b'
 import { ARTDECO, BATO, BETON, haus, land } from './zeile'
 
 export const ORTE_4: Record<string, Ortsbild> = {
@@ -18,7 +20,7 @@ export const ORTE_4: Record<string, Ortsbild> = {
     links: [land('teichHuette', 3), land('holzA', 5)], rechts: [land('fischerC', 6), haus(58, 'zu', ['erker'], 'walm', 'mint', 'holz', 104)],
   },
   Pilar: {
-    wz: { links: -140, rechts: 136, bild: <PilarBucht /> }, dx: 32, motiv: fischzaun(1), platz: 'sand',
+    wz: { links: -140, rechts: 136, bild: <PilarBucht /> }, dx: 32, motiv: hebenetz, platz: 'sand',
     links: [land('netze', 3), land('fischerA', 4)], rechts: [land('fischgestell', 5), land('teichHuette', 7)],
   },
   Mambusao: {
@@ -30,11 +32,11 @@ export const ORTE_4: Record<string, Ortsbild> = {
     links: [land('bananen', 4), land('payag', 5)], rechts: [land('kuboE', 6), land('gemuese', 7)],
   },
   Dao: {
-    wz: { links: -150, rechts: 150, bild: <DaoBruecke /> }, dx: 36, platz: 'wiese',
+    wz: { links: -150, rechts: 150, bild: <DaoBruecke /> }, dx: 36, platz: 'gras', furt: [-62, 146], motiv: flussBruecke(-62, 146, 8), weg: [-106, -86], weg2: [170, 190],
     links: [land('hall', 5), land('mango', 4)], rechts: [land('holzB', 6), land('weide', 8)],
   },
   Dumarao: {
-    wz: { links: -154, rechts: 156, bild: <DumaraoHuegel /> }, dx: 38, platz: 'wiese', feld: 'reif',
+    wz: { links: -154, rechts: 156, bild: <DumaraoHuegel /> }, dx: 38, platz: 'gras', weg: [122, 142], feld: 'reif',
     links: [land('ziegen', 4), land('holzC', 5)], rechts: [land('kuboA', 6), land('runde', 7)],
   },
   Tapaz: {

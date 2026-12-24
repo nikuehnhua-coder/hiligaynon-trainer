@@ -5,7 +5,7 @@
 // Flächen unterhalb der Straße, harte senkrechte Kanten (abgeschnittene Teile, Nähte), ein leerer Streifen am unteren
 // Bildrand („Vordergrund gefüllt“) und Dinge, die schweben („Standfest“): Bausteine mit `data-fuss` stehen mit ihrem
 // Nullpunkt auf; unter diesem Punkt muss Boden, Fels, Steg oder Wasser gezeichnet sein, nicht Himmel oder ferne Hügel.
-import { chromium } from 'playwright'
+import { chromium } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
 const SEITE = `${BASIS}/strasse-prototyp/neu/`

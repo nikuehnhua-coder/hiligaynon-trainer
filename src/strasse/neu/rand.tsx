@@ -85,7 +85,7 @@ const LAND = [farn, null, gumamela, banane, null, zaun, schilf, felsen, null, ag
 const WASSER = [null, felsen, null, boot, null, schilf]
 /** Vordergrund am Rand: laufende Nummer sorgt dafür, dass sich Nachbarn nie gleichen */
 export function randDing(nummer: number, ufer: Ufer | undefined, linie: number): ReactNode {
-  const l = ufer === 'strand' ? WASSER : LAND
+  const l = ufer === 'strand' || ufer === 'fluss' ? WASSER : LAND
   const n = nummer + linie * 3
   return l[((n % l.length) + l.length) % l.length]?.(n) ?? null
 }

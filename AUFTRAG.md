@@ -1,69 +1,44 @@
-# Auftrag: Teil 2 von 3 (2026-12-24) – fertig und online
+# Auftrag: Teil 3 von 3 (2026-12-24) – iPhone-Simulator, App-Logo, Intro
 
-*Alles erledigt. Teil 3 kommt von Nikolas und ersetzt diese Datei.*
+**Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt committen. Bilder sparsam: nur die betroffene Stelle als kleiner Ausschnitt, mehrere
+verkleinert auf einen Bogen (`bogen.mjs`). Was ein Skript prüfen kann, prüft das Skript. Geprüfte Bilder nicht noch einmal öffnen. Alles stumm, auch im Simulator.
+Im Zweifel selbst entscheiden und in `FRAGEN.md` notieren. Bleibt, weil gelobt: Kirchen, Markt, Reisfeld, Kanlaon und Boote.
 
-**Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt committen. Bilder sparsam: beim Bauen kleiner Ausschnitt, mehrere
-Stationen verkleinert auf einen Bogen (`bogen.mjs`), Handy (390×844) / Desktop (1440×900) / Tag / Nacht gesammelt am Ende eines Punktes, mit und
-ohne Jeepney. Was ein Skript prüfen kann, prüft das Skript. Geprüfte Bilder nicht noch einmal öffnen.
-Bleibt, weil gelobt: Größe des Jeepneys, Häuserzeilen, Detailgrad der neuen Gebäude.
-
-Fotos (nur Vorlage, nie in App oder Repo): `referenzen/fotos/cabatuan-kirche.jpg` (ohne das Baugerüst zeichnen!), `pavia-red-church.jpg`, `oton-public-market.jpg`.
+*Der Text des Auftrags brach bei „Darunter erscheint ruhig der App-Name“ ab. Was danach kam, fehlt; eigene Entscheidungen dazu stehen in `FRAGEN.md`.*
 
 ## 0. Vorab
 - [x] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md, AUFTRAG.md gelesen
-- [x] Offenes aus Teil 1: Werftschienen San Dionisio, Kühe Dumarao, zwei Masten hinter Sipalay, Vulkanrauch nachts dunkel
-- [x] MAENGEL.md auf offene Punkte und Regeln gekürzt, Protokoll in `MAENGEL-ARCHIV.md`
-- [x] Fotos abgelegt und in `referenzen/QUELLEN.md` eingetragen
+- [ ] Pavia: „FINISH“-Tor gerade und glaubwürdig über die Bahn
 
-## 1. Oton: Public Market statt „Gold Mask Museum“
-- [x] Vom Foto: Form (Mittelbau mit Bogengiebel, Siegel, Schrift, Flügel), Farben (altrosa, ocker), Balkon mit Pflanzen, Zebrastreifen
-- [x] Offene Halle: mehrere Standreihen hintereinander, Tiefe, warme Lampen, Schild „OTON PUBLIC MARKET“ gut lesbar, verwittertes Blechdach
-- [x] Stände unterscheidbar: Fisch auf Fliesen/Eis, Fleisch an Haken, Gemüse/Obst in Körben, Reissäcke mit Preisschild, Trockenfisch, Carinderia
-- [x] Davor in Gruppen: Schirme, Planen, Tricycles, Träger mit Kisten, Leute mit Tüten, Katze am Fischstand
-- [x] Eigene Silhouette, klar anders als La Paz Market (Linie 1); darf breiter sein
-- [x] Tageszeit: morgens voll, mittags ruhiger, abends Glühbirnen, nachts zu (abgedeckte Stände, einzelne Lampen)
-- [x] Ufer: Boote bringen Fang, jemand trägt Kiste Richtung Markt
-- [x] Schilder nur Englisch/belegt; alles zur Maske entfernt (auch „Goldsmith“)
-- [x] FRAGEN.md: was frei gestaltet ist
-- [x] Alle Wahrzeichen durchgegangen: gibt es nicht / kennt kaum jemand → je ein belegter Gegenvorschlag in FRAGEN.md (nicht ersetzen)
+## 1. iPhone-Simulator
+- [ ] Startet er? Notiz in STAND.md korrigieren (Laufzeit iOS 27.3 ist da)
+- [ ] Eigener Teststand, nur lokale Adresse, nicht angemeldet, stumm
+- [ ] Durchgang mit dem alten Stand in Safari: Startbildschirm, Statusleiste, untere Leiste, Zoomsperre, Fahrt
+- [ ] Komplette Lektion, Tastatur beim Tippen
+- [ ] Drehen, Wechsel in eine andere App und zurück
+- [ ] Dasselbe als App vom Homescreen
+- [ ] Auffälliges behoben
+- [ ] CLAUDE.md: Änderungen an der Handy-Ansicht immer auch im Simulator prüfen (Flüssigkeit auf echtem iPhone ist damit nicht belegt)
 
-## 2. Pavia
-- [x] Hügel und Terrassen komplett weg
-- [x] a) Red Church (Santa Monica, Pavia; nicht Panay/Capiz) nach Foto: Backstein, helle Zierkanten, drei Bögen, griechische Kreuze; keine Türme/Kuppeln
-- [x] a) weitere Ansichten gesucht, in QUELLEN.md; neben Cabatuan gestellt: auf den ersten Blick verschieden
-- [x] b) flaches Reisfeld in die Tiefe auf Straßenhöhe, Perspektive, Dämme laufen zusammen, einzelne Felder spiegeln; hinten Palmen/Bananen/Büsche, Seiten weich
-- [x] c) Stelzenhütte klein am hinteren Feldrand, Stelzen am Boden mit Schatten, Dammweg von der Straße zur Leiter, Wäsche, Hühner, Rauch, abends Licht
-- [x] d) Carabao-Carroza-Rennen auf der Wiese vor der Straße, Zuschauer, Wimpel, glaubwürdige Größen; nachts niemand
-- [x] e) Blickfolge Kirche → Feld/Hütte → Rennen; nichts verdeckt Kirche oder Hütte, Handy und Desktop
+## 2. App-Logo
+- [ ] Drei deutlich verschiedene Varianten (Sonne über Meer, Sonne mit Jeepney-Silhouette, Sonne allein): Licht, Schatten, Tonstufen, warme Farben,
+      philippinische Sonne mit acht Strahlenbündeln, verwandt mit der Sonne am Lektionsende, ganz klein erkennbar, im Zweifel ohne Schrift
+- [ ] Prüfseite: nebeneinander in 1024, 180, 60, 32, rund und abgerundet zugeschnitten
+- [ ] Beste eingebaut, die anderen beiden bleiben auf der Prüfseite
+- [ ] Alle Fassungen neu: Browser-Tab, iPhone-Homescreen, Android samt zuschneidbarer Fassung mit genug Rand, Installations-Icons, Hintergrund- und Themenfarben
+- [ ] Icon auf dem Homescreen des Simulators zwischen anderen Apps, hell und dunkel
+- [ ] Geprüft, ob der Lernstand beim Entfernen und Neu-Hinzufügen sicher ist; Anleitung (zuerst: woran man die vollständige Synchronisierung erkennt)
 
-## 3. Kirche von Cabatuan
-*Merkmale vom Foto:* Fassade so breit wie hoch, zwei Geschosse, grauer Putz mit schwarzen Regenspuren; je vier Doppelpilaster, kräftiges verkröpftes Gesims.
-Unten Rundbogentür aus braunen Brettern, zwei weiße Nischen (rote und blaue Figur). Oben Nische mit schwarz gekleidetem Heiligen, goldenes Relief, rundes Fenster,
-zwei zugemauerte Fenster. Flacher Giebel mit dunklen Kanten und Kreuz. Links und rechts je ein breiter, braunroter Ziegelturm: unten Gitterfenster, darüber
-dunkle Öffnung, oben abgeschrägte Ecken und Glocke im Bogen, flache helle Kuppel, Bewuchs. Steht direkt am Gehweg.
-- [x] Merkmale aufgeschrieben (Proportionen, Türme, Kuppeln, Giebel, Säulen, Fenster, Portal, Ziegel, Farben, Alterung)
-- [x] Neu gebaut, ohne Baugerüst; Foto und Zeichnung nebeneinander verglichen, bis man sie ohne Schild erkennt
-- [x] Ziegel lebendig, flimmert nicht; Vorplatz und Umgebung nach Foto
+## 3. Intro beim Öffnen (keiner der drei abgelehnten Entwürfe)
+- [ ] Anfang: goldgelbe Tropfen im Strudel, ziehen sich beim Beschleunigen lang, werden beim Abbremsen rund, verschmelzen weich und lösen sich.
+      Keine starren Balken, kein Konfetti, kein Ladekringel
+- [ ] Mitte: Strudel wird enger, zuerst die Scheibe, dann acht Strahlenbündel nacheinander weich nach außen, leichtes Nachfedern
+- [ ] Ende: 1–2 s lebendiges Standbild: sanftes Glühen, minimales Atmen, Lichtschimmer; darunter ruhig der App-Name
+- [ ] Eigene Ergänzung: Antippen überspringt, „Bewegung reduzieren“, nur beim echten Öffnen, weicher Übergang in die App, hält das Laden nicht auf
+- [ ] Im Browser (Handy, Desktop) als Bildfolge und im Simulator (Safari und Homescreen) geprüft
 
-## 4. Boote
-- [x] Weich: Heben, Neigen, Ziehen an der Leine; kleine deutlich und schneller, große langsam; jedes eigener Rhythmus
-- [x] Wasserlinie wandert, Ringe/Schaum, bewegte Spiegelung, Rumpf taucht ein
-- [x] Leinen, Fahnen, Netze, Menschen gehen mit; vertäute bleiben am Poller, fahrende haben Bugwelle und Kielwasser
-- [x] Nichts taucht unter, schwebt, stößt an; als Bildfolge geprüft; Fahrt flüssig
-
-## 5. Zweite Bergkette und Kanlaon
-- [x] Je Station festgelegt, was man sieht (echte Lage und Höhen)
-- [x] Hintere Kette: höher, breiter, ruhig, Grate, Schluchten, Licht/Schatten, Wolken an Hängen
-- [x] Vordere Kette ohne „spitze Hüte“ (Linie 2, Kegel in Pavia)
-- [x] Ebenen verschieden schnell, Übergänge fließend
-- [x] Kanlaon überall, wo man ihn wirklich sieht; echte Form (Massiv, Flanken, Krater, Dampf); Größe nach Entfernung
-- [x] Freier Platz für den Gipfel (Tafel, Masten, Häuser, Wolken), Handy und Desktop, besonders Bacolod
-- [x] Hebt sich ab; morgens/abends leuchtet eine Flanke, nachts Silhouette
-
-## 6. Abschluss
-- [x] Durchgang über alle fünf Linien auf Bögen, Funde behoben
-- [x] Prüfer ohne Vorwissen: Oton, Pavia, Cabatuan, Bacolod; Berechtigtes behoben
-- [x] Alle Tests und Prüfskripte laufen (stumm), Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
-- [x] STIL.md (Bergketten, Kanlaon, Boote, flache Reisfelder), MAENGEL.md, STAND.md aktualisiert
-- [x] Veröffentlicht
-- [x] Bericht kurz, ohne Fachsprache, ehrlich
+## 4. Abschluss
+- [ ] Alle Tests und Prüfskripte laufen (stumm), Lernstand unverändert
+- [ ] STAND.md, FRAGEN.md, CLAUDE.md, STIL.md aktualisiert
+- [ ] Veröffentlicht
+- [ ] Bericht kurz, ohne Fachsprache, ehrlich

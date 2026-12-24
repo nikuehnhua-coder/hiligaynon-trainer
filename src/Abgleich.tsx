@@ -78,6 +78,31 @@ export default function Abgleich() {
   )
 }
 
+/** Zustand des Abgleichs als eine Zeile, auf einen Blick im Profil. */
+export function AbgleichZeile({ onClick }: { onClick: () => void }) {
+  const nutzer = useObservable(db.cloud.currentUser)
+  const status = useObservable(db.cloud.syncState)
+  const an = nutzer?.isLoggedIn
+  const abgelaufen = an && nutzer?.license?.status === 'expired'
+  return (
+    <button className="abgleich-zeile" onClick={onClick}>
+      <span className={`punkt ${!an ? 'aus' : abgelaufen ? 'fehler' : punktKlasse(status?.phase)}`} />
+      <span>
+        {!an
+          ? tx('Nur auf diesem Gerät, nicht abgeglichen', 'On this device only, not synced')
+          : abgelaufen
+            ? tx('Abgleich pausiert', 'Sync paused')
+            : status?.phase === 'offline'
+              ? tx('Offline, gleicht später ab', 'Offline, will sync later')
+              : status?.phase === 'error'
+                ? tx('Fehler beim Abgleich', 'Sync error')
+                : statusText(status?.phase)}
+      </span>
+      <span className="pfeil">›</span>
+    </button>
+  )
+}
+
 function punktKlasse(phase?: string) {
   if (phase === 'in-sync') return 'ok'
   if (phase === 'error') return 'fehler'

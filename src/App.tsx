@@ -21,11 +21,12 @@ import { tx, useSpracheGeladen } from './sprache'
 import { randfarbe } from './geraet'
 import { aktualisierungPausieren } from './aktualisierung'
 
+const KURZ_MINUTEN = 5 // „5 Minuten“ für unterwegs
 const TABS = ['pfad', 'vokabeln', 'woerterbuch', 'profil'] as const
 type Tab = (typeof TABS)[number]
 type Vollbild =
   | { art: 'lektion'; lektion: LektionT }
-  | { art: SetModus; set: VokabelSet | null }
+  | { art: SetModus; set: VokabelSet | null; minuten?: number }
   | { art: 'einstufung'; stufe: number }
   | { art: 'grammatik'; grammatik: GrammatikT; nurLesen?: boolean }
   | null
@@ -79,6 +80,7 @@ export default function App() {
           onEinstufung={(stufe) => setVollbild({ art: 'einstufung', stufe })}
           onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik })}
           onWiederholen={() => setVollbild({ art: 'lernen', set: null })}
+          onKurz={() => setVollbild({ art: 'lernen', set: null, minuten: KURZ_MINUTEN })}
           faellig={faellig}
         />
       )}
@@ -134,8 +136,18 @@ export default function App() {
 }
 
 /** Übungsarten aus dem Vokabel-Tab. Ohne Set gibt es nur „Lernen“ (= alles, was fällig ist). */
-function Ueben({ art, set, onEnde }: { art: SetModus; set: VokabelSet | null; onEnde: () => void }) {
-  if (!set || art === 'lernen') return <Lernsitzung set={set} onEnde={onEnde} />
+function Ueben({
+  art,
+  set,
+  minuten,
+  onEnde,
+}: {
+  art: SetModus
+  set: VokabelSet | null
+  minuten?: number
+  onEnde: () => void
+}) {
+  if (!set || art === 'lernen') return <Lernsitzung set={set} minuten={minuten} onEnde={onEnde} />
   if (art === 'karten') return <Karteikarten set={set} onEnde={onEnde} />
   if (art === 'test') return <SetTest set={set} onEnde={onEnde} />
   return <Zuordnen set={set} onEnde={onEnde} />

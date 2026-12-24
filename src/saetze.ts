@@ -1,11 +1,12 @@
 // Sätze aus data/saetze/*.json und ihre Auswahl für eine Lektion. Neue Sätze brauchen keine Codeänderung.
 import type { Lektion } from './lernpfad'
 import { partnerVon, type Gruppe } from './aehnlich'
-import { andersRichtig, bedeutungsTeile, mischen, normal, verwechselbar } from './pruefen'
-import { kern, pruefeSatz, stelleVon, zerlege, type Satz, type SatzPruefung } from './satzlogik'
+import { andersRichtig, bedeutungsTeile, heisst, mischen, normal, statt, verwechselbar } from './pruefen'
+import { kern, pruefeSatz, stelleVon, zerlege, type Satz, type SatzPruefung, type SatzTeil } from './satzlogik'
+import type { Karte } from './db'
 import { alleGrammatik } from './grammatikDaten'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
-import type { WortStand } from './wortstand'
+import { SICHER_TAGE, type WortStand } from './wortstand'
 import { tx } from './sprache'
 
 const dateien = import.meta.glob<Satz[]>('../data/saetze/linie*.json', { eager: true, import: 'default' })
@@ -214,6 +215,41 @@ export function werteSatz(
   }
 }
 
+const GANZER_SATZ_AB_TAGEN = 45
+export type SatzFrage = { art: 'luecke' | 'satz'; satz: Satz }
+/**
+ * Beim Wiederholen: Wörter, die sicher sitzen, kommen in einem Satz dran, erst mit Lücke, bei noch größerem Abstand als
+ * ganzer Satz. Nur Sätze, in denen alle anderen Wörter und die Grammatik bekannt sind. Sonst null = einzelne Karte.
+ */
+export function satzFrage(
+  karte: Karte,
+  stand: WortStand | undefined,
+  bekannt: Set<string>,
+  grammatik: Set<string>,
+): SatzFrage | null {
+  const wort = wortNachId.get(karte.wortId)
+  if (!wort || karte.richtung !== 'de-hil' || !stand?.sicher || stand.schwer) return null
+  // Eben falsch gewesen: Dann ist es bis auf Weiteres wieder eine einzelne Karte
+  if (karte.fsrs.scheduledDays < SICHER_TAGE) return null
+  const saetze = mischen(moeglicheSaetze(bekannt, grammatik).filter((s) => s.woerter.includes(wort.id) && luecke(s, wort)))
+  // Geprüfte und belegte Sätze zuerst
+  const satz = saetze.find((s) => s.vertrauen !== 'niedrig' || s.muttersprachler_geprueft) ?? saetze[0]
+  if (!satz) return null
+  const lang = saetze.filter((s) => zerlege(s.hil).length >= 3)
+  if (karte.fsrs.scheduledDays >= GANZER_SATZ_AB_TAGEN && lang.length)
+    return { art: 'satz', satz: lang.includes(satz) ? satz : lang[0] }
+  return { art: 'luecke', satz }
+}
+
+/** War das gefragte Wort im ganzen Satz richtig, auch wenn der Satz es nicht war? */
+export function wortImSatzRichtig(satz: Satz, wort: Wort, teile: SatzTeil[]): boolean {
+  const s = stelleVon(satz, wort)
+  if (!s) return false
+  const soll = zerlege(satz.hil).slice(s.von, s.von + s.laenge).map((t) => kern(t.text))
+  const ok = teile.filter((t) => t.art === 'ok').map((t) => kern(t.text))
+  return soll.every((k) => ok.includes(k))
+}
+
 /** Steht die Bedeutung eines Worts in der Übersetzung des Satzes? Dann könnte es in die Lücke passen. */
 export function passtZurVorgabe(w: Wort, satz: Satz): boolean {
   let vorgabe = vorgaben.get(satz.id)
@@ -235,6 +271,14 @@ export function wortZurForm(text: string, bekannt: Set<string>): Wort | undefine
   const passend = alleWoerter.filter((w) => w.hil.split(/[;/]/).some((t) => normal(t) === k))
   const gebeugt = [...alleFormen].find(([f]) => normal(f) === k)?.[1]
   return passend.find((w) => bekannt.has(w.id)) ?? passend[0] ?? (gebeugt ? wortNachId.get(gebeugt) : undefined)
+}
+
+/** Was die falsche Antwort in der Lücke heißt; bei gebeugten Formen auch, zu welchem Wort sie gehört. */
+export function stattForm(text: string, gesucht: Wort, bekannt: Set<string>): { wort: Wort; text: string } | undefined {
+  const w = wortZurForm(text, bekannt)
+  if (!w || w.id === gesucht.id) return undefined
+  const grundform = w.hil.split(/[;/]/).some((t) => normal(t) === normal(text))
+  return { wort: w, text: grundform ? statt(gesucht, w) : `${tx(`*${text}* kommt von *${w.hil}*.`, `*${text}* comes from *${w.hil}*.`)} ${heisst(w)}` }
 }
 
 /** Kurzer Beispielsatz zu einem Wort: der eigene, sonst einer aus den Sätzen, am liebsten mit lauter bekannten Wörtern. */

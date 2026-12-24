@@ -3,6 +3,7 @@ import { farbeVon, lektionGeschafft, pfad, type Einheit } from './lernpfad'
 import { linieVon, ortVon } from './route'
 import { stufeName, themaName, tx } from './sprache'
 import { alleWoerter, type Wort } from './vokabeln'
+import type { Paar } from './verwechslung'
 import type { WortStand } from './wortstand'
 
 export type Gruppierung = 'linie' | 'thema' | 'stufe'
@@ -14,6 +15,7 @@ export interface VokabelSet {
   thema?: string
   farbe?: string
   woerter: Wort[]
+  paare?: Paar[] // nur bei „Verwechsle ich oft“
 }
 
 export interface SetGruppe {
@@ -99,6 +101,29 @@ export function schwereWoerter(staende: Map<string, WortStand>): VokabelSet {
     woerter: alleWoerter
       .filter((w) => staende.get(w.id)?.schwer)
       .sort((a, b) => staende.get(b.id)!.nochmal - staende.get(a.id)!.nochmal),
+  }
+}
+
+/** Paare, die man wiederholt vertauscht hat. Sitzt ein Paar, verschwindet es von selbst. */
+export function verwechselteWoerter(paare: Paar[]): VokabelSet {
+  return {
+    id: 'verwechselt',
+    titel: tx('Verwechsle ich oft', 'I often mix these up'),
+    unter: tx('Verschwindet, sobald es sitzt', 'Disappears once you’ve got it'),
+    woerter: [...new Set(paare.flatMap((p) => [p.a, p.b]))],
+    paare,
+  }
+}
+
+/** Alles, was heute dran ist, als Set (am Desktop gleich rechts zu sehen). */
+export function faelligeWoerter(ids: Set<string>, staende: Map<string, WortStand>): VokabelSet {
+  return {
+    id: 'faellig',
+    titel: tx('Fällig heute', 'Due today'),
+    unter: tx('Am längsten überfällige zuerst', 'Longest overdue first'),
+    woerter: alleWoerter
+      .filter((w) => ids.has(w.id))
+      .sort((a, b) => (staende.get(a.id)?.faellig ?? 0) - (staende.get(b.id)?.faellig ?? 0)),
   }
 }
 

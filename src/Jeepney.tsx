@@ -2,6 +2,7 @@
 import type { Einheit } from './lernpfad'
 import { ortVon } from './route'
 import { einheitTitel, tx } from './sprache'
+import { ThemenBild } from './ThemenIcons'
 
 export function Jeepney({ className = '' }: { className?: string }) {
   return (
@@ -29,7 +30,21 @@ export function Jeepney({ className = '' }: { className?: string }) {
   )
 }
 
-/** Leicht schräg aufgedrückter Stempel einer Haltestelle. */
+// Je Linie eine kleine Landschaft in den Farben der Straßen-Szene: Himmel, Berge, Vordergrund, Schriftband
+const LANDSCHAFT: Record<number, { himmel: string; berg: string; land: string; landS: string; band: string; bandS: string }> = {
+  1: { himmel: '#f3d9a4', berg: '#dba98a', land: '#c9764f', landS: '#a85a3a', band: '#9b2f3a', bandS: '#7a2029' },
+  2: { himmel: '#cfe6e4', berg: '#9cc4c0', land: '#5f9a66', landS: '#477c52', band: '#3b5b8c', bandS: '#2b456d' },
+  3: { himmel: '#f6dfb4', berg: '#a9bfae', land: '#8fa84c', landS: '#6f8836', band: '#b8653a', bandS: '#944c27' },
+  4: { himmel: '#d3e8ee', berg: '#a3c3cf', land: '#3f94a0', landS: '#2b7682', band: '#4c7a50', bandS: '#375e3c' },
+  5: { himmel: '#ecd9de', berg: '#c5aec6', land: '#4f8f86', landS: '#38716a', band: '#6d5690', bandS: '#523f70' },
+}
+const BERGE = [
+  'M6 50 24 33l11 9 17-16 20 20 10-7 12 11v14H6Z',
+  'M6 46c12-10 22-9 32 0 10-14 26-16 38-2 6-4 12-4 18 0v20H6Z',
+  'M6 52l22-12 14 6 24-21 28 25v14H6Z',
+]
+
+/** Stempel einer Haltestelle: gezähnte Marke mit kleiner Landschaft, dem Thema und dem Ortsnamen. Leicht schräg aufgeklebt. */
 export function Stempel({
   einheit,
   gesammelt = true,
@@ -40,19 +55,52 @@ export function Stempel({
   className?: string
 }) {
   const ort = ortVon(einheit)
-  const schraeg = ((ort.length * 37 + einheit.nummer * 13) % 17) - 8 // immer gleich, aber verschieden
+  const zahl = ort.length * 37 + einheit.nummer * 13
+  const schraeg = (zahl % 9) - 4 // immer gleich, aber verschieden
+  const f = LANDSCHAFT[einheit.stufe] ?? LANDSCHAFT[1]
+  const thema = einheitTitel(einheit)
+  const passt = (text: string, groesse: number, breite: number) => Math.min(groesse, breite / (text.length * 0.6))
   return (
     <div
-      className={`stempel linie-${einheit.stufe} ${gesammelt ? '' : 'leer'} ${className}`}
+      className={`stempel ${gesammelt ? '' : 'leer'} ${className}`}
       style={{ '--schraeg': `${gesammelt ? schraeg : 0}deg` } as React.CSSProperties}
+      role="img"
+      aria-label={`${ort}, ${thema}${gesammelt ? '' : `, ${tx('noch offen', 'not yet')}`}`}
     >
-      <span className="stempel-linie">
-        {tx('Linie', 'Route')} {einheit.stufe}
-      </span>
-      <strong className={ort.length > 9 ? 'lang' : ''}>{ort}</strong>
-      <span className={`stempel-thema ${einheitTitel(einheit).length > 11 ? 'lang' : ''}`}>
-        {einheitTitel(einheit)}
-      </span>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        {/* Papier mit gezähntem Rand */}
+        <rect className="stempel-papier" x="3" y="3" width="94" height="94" rx="2" />
+        <rect className="stempel-zaehne" x="3" y="3" width="94" height="94" rx="2" />
+        {gesammelt ? (
+          <>
+            <path d="M9 9h82v64H9Z" fill={f.himmel} />
+            <circle cx={70 + (zahl % 3) * 5} cy="22" r="7" fill="#f2b84b" />
+            <svg x="9" y="9" width="82" height="64" viewBox="9 9 82 64">
+              <path d={BERGE[zahl % 3]} fill={f.berg} />
+              <path d="M5 62c14-6 30-7 46-3s30 3 44-2v18H5Z" fill={f.land} />
+              <path d="M5 68c18-3 34-2 50 1 14 2 28 1 40-1v8H5Z" fill={f.landS} />
+            </svg>
+            <ellipse cx="50" cy="68" rx="22" ry="3" fill="#000" opacity="0.16" />
+            <svg className="stempel-bild" x="26" y="19" width="48" height="48" viewBox="0 0 40 40">
+              <ThemenBild thema={einheit.thema} />
+            </svg>
+            <path d="M9 73h82v18H9Z" fill={f.band} />
+            <path d="M9 73h82v1.8H9Z" fill="#dfae3d" />
+            <path d="M9 88.5h82V91H9Z" fill={f.bandS} />
+            <text className="stempel-ort" x="50" y="85.2" fontSize={passt(ort, 11.5, 76)} fill="#fffdf8">
+              {ort}
+            </text>
+          </>
+        ) : (
+          <>
+            <rect className="stempel-leerfeld" x="9" y="9" width="82" height="82" rx="2" />
+            <path className="stempel-ahnung" d={BERGE[zahl % 3]} transform="translate(0 6)" />
+            <text className="stempel-ort" x="50" y="85.2" fontSize={passt(ort, 11.5, 76)}>
+              {ort}
+            </text>
+          </>
+        )}
+      </svg>
     </div>
   )
 }

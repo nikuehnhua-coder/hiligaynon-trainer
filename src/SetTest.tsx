@@ -4,6 +4,7 @@ import { klang } from './klang'
 import { Auswahl, Rueckmeldung, Tippen, type Antwort, type Ausgang } from './Lektion'
 import type { Richtung } from './db'
 import type { VokabelSet } from './sets'
+import { verwechslungMerken } from './verwechslung'
 import { bedeutung, tx } from './sprache'
 import type { Wort } from './vokabeln'
 import { Nachfrage } from './Nachfrage'
@@ -41,7 +42,8 @@ export default function SetTest({ set, onEnde }: { set: VokabelSet; onEnde: () =
   const frage = fragen[nr] as Frage | undefined
 
   const antworten: Antwort = useCallback(
-    (ergebnis, loesung, wortId, grund, aufgegeben) => {
+    (ergebnis, loesung, wortId, grund, aufgegeben, _teile, gegeben) => {
+      if (gegeben && wortId) verwechslungMerken(wortId, gegeben).catch(() => {})
       if (ergebnis === 'falsch') {
         klang.falsch()
         setFalsch((f) => [...f, fragen[nr].wort])

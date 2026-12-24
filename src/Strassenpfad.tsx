@@ -16,7 +16,7 @@ import {
 import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { anzahl, einheitTitel, tx } from './sprache'
 import { halteDerLinie, linieVon } from './route'
-import { Buch, Flamme } from './Symbole'
+import { Buch, Flamme, UhrSymbol } from './Symbole'
 import { GrammatikBlatt, HaltBlatt, NACHTRAG, Ring, type Zustand } from './Pfad'
 import { wortDatei } from './vokabeln'
 import { motor } from './klang'
@@ -81,12 +81,14 @@ export default function Strassenpfad({
   onEinstufung,
   onGrammatik,
   onWiederholen,
+  onKurz,
   faellig,
 }: {
   onLektion: (l: Lektion) => void
   onEinstufung: (stufe: number) => void
   onGrammatik: (g: Grammatik) => void
   onWiederholen: () => void
+  onKurz: () => void
   faellig: number
 }) {
   const breit = useBreit()
@@ -313,6 +315,7 @@ export default function Strassenpfad({
           onOeffnen={() => setOffen(einheit)}
           onEinstufung={einheiten.every(erledigt) ? undefined : () => onEinstufung(stufe)}
           onWiederholen={onWiederholen}
+          onKurz={onKurz}
         />
       ) : (
         <>
@@ -366,6 +369,8 @@ export default function Strassenpfad({
                 vor={iWahl < halte.length - 1 ? () => haltWaehlen(iWahl + 1) : undefined}
                 zumJeepney={iWahl !== jeepBei ? () => haltWaehlen(jeepBei) : undefined}
                 onOeffnen={() => setOffen(einheit)}
+                faellig={faellig}
+                onKurz={onKurz}
               />
             )}
 
@@ -446,6 +451,8 @@ function HaltInfoBereich({
   vor,
   zumJeepney,
   onOeffnen,
+  faellig,
+  onKurz,
 }: {
   halt: HaltInfo
   einheit: Einheit
@@ -456,6 +463,8 @@ function HaltInfoBereich({
   vor?: () => void
   zumJeepney?: () => void
   onOeffnen: () => void
+  faellig: number
+  onKurz: () => void
 }) {
   const w = wahrzeichenVon(halt.ort)
   const knopf = halt.grammatik
@@ -515,9 +524,12 @@ function HaltInfoBereich({
           </span>
         </div>
       )}
-      <button className={`haupt ${zustand === 'gesperrt' ? 'zweit' : ''}`} onClick={onOeffnen}>
-        {knopf}
-      </button>
+      <div className="start-reihe">
+        <button className={`haupt ${zustand === 'gesperrt' ? 'zweit' : ''}`} onClick={onOeffnen}>
+          {knopf}
+        </button>
+        <KurzKnopf faellig={faellig} onClick={onKurz} />
+      </div>
       {zumJeepney ? (
         <button className="halt-danach als-knopf" onClick={zumJeepney}>
           <span>{tx('Zurück zum Jeepney', 'Back to the jeepney')}</span>
@@ -550,5 +562,23 @@ function HaltInfoBereich({
         </p>
       )}
     </section>
+  )
+}
+
+/** „5 Minuten“ für unterwegs: neben dem Hauptknopf, aber klar die Nebenrolle. */
+function KurzKnopf({ faellig, onClick }: { faellig: number; onClick: () => void }) {
+  return (
+    <button
+      className="kurz-knopf"
+      disabled={faellig === 0}
+      onClick={onClick}
+      aria-label={tx('5 Minuten wiederholen, das Wichtigste zuerst', 'Review for 5 minutes, most important first')}
+    >
+      <UhrSymbol />
+      <span>
+        <strong>{tx('5 Minuten', '5 minutes')}</strong>
+        <small>{faellig === 0 ? tx('nichts fällig', 'nothing due') : tx('wiederholen', 'review')}</small>
+      </span>
+    </button>
   )
 }

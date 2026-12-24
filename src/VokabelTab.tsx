@@ -3,20 +3,24 @@ import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Vorlesen } from './Aussprache'
 import { db, holeEinstellung, setzeEinstellung } from './db'
-import { faelligAnzahl } from './lernen'
+import { heutePlan } from './lernen'
+import { useBreit } from './Fahrplan'
 import { Segmente } from './Schalter'
 import {
   baueSets,
   erreichteHalte,
+  faelligeWoerter,
   fortschrittVon,
   schwereWoerter,
+  verwechselteWoerter,
   type Gruppierung,
   type SetFortschritt,
   type VokabelSet,
 } from './sets'
 import { anzahl, bedeutung, tx } from './sprache'
-import { KartenSymbol, TestSymbol, UhrSymbol, Wiederholen } from './Symbole'
+import { KartenSymbol, TauschSymbol, TestSymbol, UhrSymbol, Wiederholen } from './Symbole'
 import { ThemenIcon } from './ThemenIcons'
+import { paareLaden, SITZT_NACH, type Paar } from './verwechslung'
 import { wortStaende, type WortStand } from './wortstand'
 import { bestzeitId } from './Zuordnen'
 
@@ -33,11 +37,14 @@ export default function Vokabeln({
 }) {
   const daten = useLiveQuery(async () => {
     const staende = await wortStaende()
+    const plan = await heutePlan('beide')
     return {
       staende,
       gelernt: new Set(staende.keys()),
       stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
-      faellig: await faelligAnzahl('beide'),
+      faellig: plan.dran.length,
+      heute: new Set(plan.dran.map((k) => k.wortId)),
+      paare: await paareLaden(),
       art: await holeEinstellung<Gruppierung>('set-gruppierung', 'linie'),
       alle: await holeEinstellung('alle-sets', false),
       bestzeiten: new Map(
@@ -58,14 +65,27 @@ export default function Vokabeln({
   )
   const schwer = useMemo(() => (daten ? schwereWoerter(daten.staende) : null), [daten])
 
-  if (!daten || !schwer) return null
-  const offen = setId === 'schwer' ? schwer : gruppen.flatMap((g) => g.sets).find((s) => s.id === setId)
+  const verwechselt = useMemo(() => (daten ? verwechselteWoerter(daten.paare) : null), [daten])
+  const breit = useBreit()
+
+  if (!daten || !schwer || !verwechselt) return null
+  const sets = gruppen.flatMap((g) => g.sets)
+  const gewaehlt = [schwer, verwechselt, ...sets].find((s) => s.id === setId)
+  // Am Desktop ist rechts immer etwas offen: was heute dran ist, sonst verwechselte oder schwere Wörter, sonst das
+  // erste Set, in dem noch etwas neu ist
+  const vorschlag = () =>
+    daten.faellig
+      ? faelligeWoerter(daten.heute, daten.staende)
+      : [verwechselt, schwer].find((s) => s.woerter.length) ??
+        sets.find((s) => fortschrittVon(s.woerter, daten.staende).neu) ??
+        sets[0]
+  const offen = gewaehlt ?? (breit ? vorschlag() : undefined)
   const gelernt = daten.gelernt.size
 
   return (
-    <main className={`vokabeln ${offen ? 'set-offen' : ''}`}>
+    <main className={`vokabeln ${gewaehlt ? 'set-offen' : ''}`}>
       <div className="leiste">
-        {offen ? (
+        {gewaehlt ? (
           <button className="zurueck set-zurueck" onClick={() => onSet(null)}>
             ‹ Sets
           </button>
@@ -79,7 +99,7 @@ export default function Vokabeln({
       <div className="vk-spalten">
         <div className="vk-liste">
           <button
-            className="wiederholen-karte vk-faellig"
+            className={`wiederholen-karte vk-faellig ${offen?.id === 'faellig' ? 'aktiv' : ''}`}
             disabled={daten.faellig === 0}
             onClick={() => onStart('lernen', null)}
           >
@@ -113,6 +133,19 @@ export default function Vokabeln({
             gesperrt={schwer.woerter.length === 0}
             onClick={() => onSet('schwer')}
           />
+          {verwechselt.woerter.length > 0 && (
+            <SetZeile
+              set={verwechselt}
+              symbol={
+                <span className="vk-tausch-symbol">
+                  <TauschSymbol />
+                </span>
+              }
+              unter={anzahl(daten.paare.length, 'Wortpaar', 'Wortpaare', 'pair', 'pairs')}
+              aktiv={offen?.id === 'verwechselt'}
+              onClick={() => onSet('verwechselt')}
+            />
+          )}
 
           <Segmente
             werte={[
@@ -166,8 +199,9 @@ export default function Vokabeln({
               key={offen.id}
               set={offen}
               staende={daten.staende}
+              heute={daten.heute}
               bestzeit={daten.bestzeiten.get(bestzeitId(offen.id))}
-              onStart={(m) => onStart(m, offen)}
+              onStart={(m) => onStart(m, offen.id === 'faellig' && m === 'lernen' ? null : offen)}
             />
           ) : (
             <p className="vk-leer">
@@ -237,22 +271,25 @@ function SetZeile({
 function SetAnsicht({
   set,
   staende,
+  heute,
   bestzeit,
   onStart,
 }: {
   set: VokabelSet
   staende: Map<string, WortStand>
+  heute: Set<string> // Wörter, die heute dran sind
   bestzeit?: number
   onStart: (m: SetModus) => void
 }) {
   const f = fortschrittVon(set.woerter, staende)
-  const faellig = set.woerter.filter((w) => (staende.get(w.id)?.faellig ?? Infinity) <= Date.now()).length
+  const faellig = set.woerter.filter((w) => heute.has(w.id)).length
   const modi: { modus: SetModus; name: string; text: string; symbol: React.ReactNode; aus?: boolean }[] = [
     {
       modus: 'lernen',
       name: tx('Lernen', 'Learn'),
-      text:
-        faellig > 0
+      text: set.paare
+        ? tx('erst vergleichen, dann mischen', 'compare first, then mix')
+        : faellig > 0
           ? tx(`${faellig} fällig`, `${faellig} due`)
           : f.neu > 0
             ? tx(`${f.neu} neu`, `${f.neu} new`)
@@ -286,7 +323,10 @@ function SetAnsicht({
       <header className="set-kopf">
         <h2>{set.titel}</h2>
         <p>
-          {set.unter} · {anzahl(set.woerter.length, 'Wort', 'Wörter', 'word', 'words')}
+          {set.unter} ·{' '}
+          {set.paare
+            ? anzahl(set.paare.length, 'Wortpaar', 'Wortpaare', 'pair', 'pairs')
+            : anzahl(set.woerter.length, 'Wort', 'Wörter', 'word', 'words')}
         </p>
         <SetBalken f={f} />
         <p className="set-legende">
@@ -310,6 +350,7 @@ function SetAnsicht({
           </button>
         ))}
       </div>
+      {set.paare && <PaarListe paare={set.paare} />}
       <h3 className="abschnitt">{tx('Wörter in diesem Set', 'Words in this set')}</h3>
       <ul className="gruppe set-woerter">
         {set.woerter.map((w) => {
@@ -336,5 +377,35 @@ function SetAnsicht({
         })}
       </ul>
     </section>
+  )
+}
+
+/** Die vertauschten Paare und wie weit sie schon sind. */
+function PaarListe({ paare }: { paare: Paar[] }) {
+  return (
+    <>
+      <h3 className="abschnitt">{tx('Diese Paare', 'These pairs')}</h3>
+      <ul className="gruppe paar-liste">
+        {paare.map((p) => (
+          <li key={p.id}>
+            {[p.a, p.b].map((w) => (
+              <span key={w.id}>
+                <b className="set-hil">{w.hil}</b>
+                <small>{bedeutung(w)}</small>
+              </span>
+            ))}
+            <TauschSymbol />
+            <small className="paar-weit">
+              {p.sauber
+                ? tx(
+                    `${p.sauber} von ${SITZT_NACH} Tagen fehlerfrei`,
+                    `${p.sauber} of ${SITZT_NACH} days without a mistake`,
+                  )
+                : tx(`${p.mal}-mal vertauscht`, `mixed up ${p.mal} times`)}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

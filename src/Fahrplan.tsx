@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react'
 import type { Stand } from './belohnung'
 import { linieVon } from './route'
 import { anzahl, tx } from './sprache'
-import { Buch, Flamme, Wiederholen } from './Symbole'
+import { Buch, Flamme, UhrSymbol, Wiederholen } from './Symbole'
 import { Ring, type Zustand } from './Pfad'
 import type { HaltInfo } from './strasse/szenen'
 import { JeepneySeite } from './strasse/figuren'
@@ -39,6 +39,7 @@ export default function Fahrplan({
   onOeffnen,
   onEinstufung,
   onWiederholen,
+  onKurz,
 }: {
   linien: { stufe: number; fertig: number; halte: number }[]
   stufe: number
@@ -56,6 +57,7 @@ export default function Fahrplan({
   onOeffnen: () => void
   onEinstufung?: () => void
   onWiederholen: () => void
+  onKurz: () => void
 }) {
   const von = Math.max(0, Math.min(wahl - 3, halte.length - SICHT))
   const h = halte[wahl]
@@ -228,6 +230,9 @@ export default function Fahrplan({
                     `${faellig} ${faellig === 1 ? 'Wort' : 'Wörter'} wiederholen`,
                     `Review ${faellig} ${faellig === 1 ? 'word' : 'words'}`,
                   )}
+            </button>
+            <button onClick={onKurz} disabled={faellig === 0}>
+              <UhrSymbol /> {tx('Nur 5 Minuten', 'Just 5 minutes')}
             </button>
             {onEinstufung && (
               <button className="einstufung-knopf" onClick={onEinstufung}>

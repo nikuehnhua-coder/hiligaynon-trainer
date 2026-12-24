@@ -505,6 +505,9 @@ const ICONS: Record<string, ReactNode> = {
   ),
 }
 
+/** Nur die Zeichnung (40×40), zum Einsetzen in ein anderes Bild. */
+export const ThemenBild = ({ thema }: { thema: string }) => <>{ICONS[thema] ?? null}</>
+
 export function ThemenIcon({ thema, className = '' }: { thema: string; className?: string }) {
   const icon = ICONS[thema]
   return (

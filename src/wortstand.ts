@@ -9,7 +9,7 @@ export interface WortStand {
 }
 
 const LETZTE = 8
-const SICHER_TAGE = 21
+export const SICHER_TAGE = 21
 
 export async function wortStaende(): Promise<Map<string, WortStand>> {
   const karten = await db.karten.toArray()

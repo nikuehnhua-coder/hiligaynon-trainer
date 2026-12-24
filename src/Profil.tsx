@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { belohnungsStand, STANDARD_TAGESZIEL, TAGESZIELE } from './belohnung'
@@ -7,14 +7,14 @@ import { lektionGeschafft, pfad } from './lernpfad'
 import { linieVon, ortVon, vokabelHalte } from './route'
 import { alleGrammatik, fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { Stempel } from './Jeepney'
-import { Blitz, Buch, Flamme, StempelSymbol } from './Symbole'
+import { Blitz, Buch, Flamme, PausenSymbol, StempelSymbol, ZahnradSymbol } from './Symbole'
 import { SPRACHEN, spracheSetzen, tx, type Sprache } from './sprache'
+import { heutigerLerntag, montagVon } from './lerntag'
 import { Segmente } from './Schalter'
 import { alleWoerter } from './vokabeln'
-import Abgleich from './Abgleich'
+import Abgleich, { AbgleichZeile } from './Abgleich'
+import Wochenrueckblick from './Wochenrueckblick'
 import Sicherung from './Sicherung'
-
-const wochentag = (d: Date) => tx('So Mo Di Mi Do Fr Sa', 'Su Mo Tu We Th Fr Sa').split(' ')[d.getDay()]
 
 export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) => void }) {
   const daten = useLiveQuery(async () => {
@@ -33,19 +33,113 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
       sprache: await holeEinstellung<Sprache>('sprache', 'de'),
+      montag: montagVon(await heutigerLerntag()),
     }
   })
+  const [einstellungen, setEinstellungen] = useState(false)
+  useEffect(() => {
+    window.scrollTo(0, 0) // gibt in neuen Browsern etwas zurück, darf hier nicht durchgereicht werden
+  }, [einstellungen])
   if (!daten) return null
   const { stand } = daten
-  const maxXp = Math.max(stand.tagesziel, ...stand.woche.map((t) => t.xp))
+  const stufen = [...new Set(pfad.map((e) => e.stufe))]
+  // Die Linie, auf der es gerade weitergeht, ist aufgeklappt
+  const aktuell =
+    pfad.find((e) => (e.grammatik ? !daten.grammatik.has(e.grammatik.id) : !daten.gesammelt.has(e.id)))?.stufe ??
+    stufen.at(-1)
+  const pause = stand.pausen.find((p) => montagVon(p) === daten.montag)
+
+  if (einstellungen)
+    return (
+      <main className="profil einstellungen">
+        <div className="leiste">
+          <button className="zurueck" onClick={() => setEinstellungen(false)}>
+            ‹ {tx('Profil', 'Profile')}
+          </button>
+          <span className="leiste-titel">{tx('Einstellungen', 'Settings')}</span>
+          <span />
+        </div>
+      <section className="bereich">
+          <h2 className="abschnitt">{tx('Lernen', 'Learning')}</h2>
+          <div className="gruppe sprachwahl">
+            <div className="sprachwahl-kopf">
+              <Weltkugel />
+              <span>
+                <strong>Sprache · Language</strong>
+                <small>
+                  {tx(
+                    'Die ganze App ist in dieser Sprache, und du lernst Hiligaynon von ihr aus: Bedeutungen, Fragen, Antworten und Wörterbuch.',
+                    'The whole app is in this language, and you learn Hiligaynon from it: meanings, questions, answers and dictionary.',
+                  )}
+                </small>
+              </span>
+            </div>
+            <Segmente
+              werte={SPRACHEN.map((s) => ({ wert: s.wert, text: s.name }))}
+              aktiv={daten.sprache}
+              onWahl={(s: Sprache) => spracheSetzen(s)}
+            />
+            <p className="sprachwahl-fuss">
+              {daten.sprache === 'en' ? 'English → Hiligaynon' : 'Deutsch → Hiligaynon'}
+            </p>
+          </div>
+          <div className="gruppe">
+            <label className="zeile">
+              <span className="zeile-text">
+                {tx('Tagesziel', 'Daily goal')}
+                <small>
+                  {tx(
+                    'Eine Lektion bringt 10–15 XP, jede Wiederholung 1 XP',
+                    'A lesson earns 10–15 XP, each review 1 XP',
+                  )}
+                </small>
+              </span>
+              <select
+                value={daten.tagesziel}
+                onChange={(e) => setzeEinstellung('tagesziel', Number(e.target.value))}
+              >
+                {TAGESZIELE.map((n) => (
+                  <option key={n} value={n}>
+                    {n} XP
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="zeile">
+              <span className="zeile-text">{tx('Töne', 'Sounds')}</span>
+              <input
+                type="checkbox"
+                className="schalter-knopf"
+                checked={daten.toene}
+                onChange={(e) => {
+                  toeneSetzen(e.target.checked)
+                  setzeEinstellung('toene', e.target.checked)
+                }}
+              />
+            </label>
+          </div>
+        </section>
+
+        <Abgleich />
+        <Sicherung />
+        <PruefLink />
+      </main>
+    )
 
   return (
     <main className="profil">
       <div className="leiste">
         <span />
         <span className="leiste-titel">{tx('Profil', 'Profile')}</span>
-        <span />
+        <button
+          className="zahnrad"
+          onClick={() => setEinstellungen(true)}
+          aria-label={tx('Einstellungen, Abgleich und Sicherung', 'Settings, sync and backup')}
+        >
+          <ZahnradSymbol />
+        </button>
       </div>
+      <AbgleichZeile onClick={() => setEinstellungen(true)} />
 
       <section className="bereich">
         <h2 className="abschnitt">{tx('Dein Fortschritt', 'Your progress')}</h2>
@@ -79,52 +173,48 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
             </span>
           </div>
         </div>
+        <p className={`pausentag ${pause ? 'genutzt' : ''}`}>
+          <PausenSymbol />
+          <span>
+            <strong>
+              {pause
+                ? tx(`Pausentag am ${wochentagLang(pause)} eingesetzt`, `Rest day used on ${wochentagLang(pause)}`)
+                : stand.pauseFrei
+                  ? tx('Pausentag diese Woche: noch frei', 'Rest day this week: still available')
+                  : tx('Pausentag diese Woche: schon weg', 'Rest day this week: already used')}
+            </strong>
+            <small>
+              {pause
+                ? tx('Deine Serie läuft weiter. Der Tag zählt nicht mit.', 'Your streak goes on. The day itself doesn’t count.')
+                : tx(
+                    'Ein verpasster Tag pro Woche (Mo–So) beendet deine Serie nicht. Das passiert von selbst.',
+                    'One missed day per week (Mon–Sun) doesn’t end your streak. It works by itself.',
+                  )}
+            </small>
+          </span>
+        </p>
       </section>
 
-      <section className="bereich">
-        <h2 className="abschnitt">{tx('Diese Woche', 'This week')}</h2>
-        <div className="gruppe innen">
-          <div className="woche">
-            {stand.woche.map((t) => (
-              <div key={t.tag} className="woche-tag">
-                <span className="woche-xp">{t.xp || ''}</span>
-                <div className="woche-saeule">
-                  <span
-                    className={t.xp >= stand.tagesziel ? 'voll' : ''}
-                    style={{ height: `${(100 * t.xp) / maxXp}%` }}
-                  />
-                  <i style={{ bottom: `${(100 * stand.tagesziel) / maxXp}%` }} />
-                </div>
-                <span className="woche-name">{wochentag(new Date(`${t.tag}T12:00`))}</span>
-              </div>
-            ))}
-          </div>
-          <p className="hinweis">
-            {tx(
-              'Die Linie zeigt dein Tagesziel. Volle Tage leuchten gelb.',
-              'The line marks your daily goal. Full days glow yellow.',
-            )}
-          </p>
-        </div>
-      </section>
+      <Wochenrueckblick tagesziel={stand.tagesziel} />
 
       <section className="bereich">
         <h2 className="abschnitt">{tx('Stempelheft', 'Stamp book')}</h2>
-        <div className="gruppe innen">
-          {[...new Set(pfad.map((e) => e.stufe))].map((stufe) => {
+        <div className="gruppe klappliste">
+          {stufen.map((stufe) => {
             const halte = vokabelHalte(stufe)
             return (
-              <div key={stufe}>
-                <p className="stempelheft-linie">
-                  {tx('Linie', 'Route')} {stufe} · {linieVon(stufe).name} (
-                  {halte.filter((e) => daten.gesammelt.has(e.id)).length}/{halte.length})
-                </p>
+              <Klappe
+                key={`${stufe}-${stufe === aktuell}`}
+                offen={stufe === aktuell}
+                titel={`${tx('Linie', 'Route')} ${stufe} · ${linieVon(stufe).name}`}
+                zahl={`${halte.filter((e) => daten.gesammelt.has(e.id)).length}/${halte.length}`}
+              >
                 <div className="stempelheft">
                   {halte.map((e) => (
                     <Stempel key={e.id} einheit={e} gesammelt={daten.gesammelt.has(e.id)} />
                   ))}
                 </div>
-              </div>
+              </Klappe>
             )
           })}
           <p className="hinweis">
@@ -138,29 +228,49 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
 
       <section className="bereich">
         <h2 className="abschnitt">{tx('Grammatik-Heft', 'Grammar notebook')}</h2>
-        <div className="gruppe">
-          {alleGrammatik.map((g) => {
-            const offen = daten.grammatik.has(g.id)
+        <div className="gruppe klappliste">
+          {stufen.map((stufe) => {
+            const hier = alleGrammatik.filter((g) => g.stufe === stufe)
+            if (!hier.length) return null
+            const geschafft = hier.filter((g) => daten.grammatik.has(g.id))
+            const kommen = hier.filter((g) => !daten.grammatik.has(g.id))
             return (
-              <button
-                key={g.id}
-                className={`zeile g-heft-zeile ${offen ? '' : 'zu'}`}
-                disabled={!offen}
-                onClick={() => onGrammatik(g)}
+              <Klappe
+                key={`${stufe}-${stufe === aktuell}`}
+                offen={stufe === aktuell}
+                titel={`${tx('Linie', 'Route')} ${stufe} · ${linieVon(stufe).name}`}
+                zahl={`${hier.filter((g) => daten.grammatik.has(g.id)).length}/${hier.length}`}
               >
-                <span className="zeile-text">
-                  <strong>{tx(g.titel.de, g.titel.en)}</strong>
-                  <small>
-                    {offen
-                      ? tx(g.kurz.de, g.kurz.en)
-                      : tx(
-                          `Kommt nach ${ortVon(vokabelHalte(g.stufe)[g.nach_halt - 1])} (Linie ${g.stufe})`,
-                          `Comes after ${ortVon(vokabelHalte(g.stufe)[g.nach_halt - 1])} (route ${g.stufe})`,
-                        )}
-                  </small>
-                </span>
-                <span className="pfeil">{offen ? '›' : ''}</span>
-              </button>
+                  {[...geschafft, ...kommen.slice(0, 1)].map((g) => {
+                    const offen = daten.grammatik.has(g.id)
+                    return (
+                      <button
+                        key={g.id}
+                        className={`zeile g-heft-zeile ${offen ? '' : 'zu'}`}
+                        disabled={!offen}
+                        onClick={() => onGrammatik(g)}
+                      >
+                        <span className="zeile-text">
+                          <strong>{tx(g.titel.de, g.titel.en)}</strong>
+                          <small>
+                            {offen
+                              ? tx(g.kurz.de, g.kurz.en)
+                              : tx(
+                                  `Kommt nach ${ortVon(vokabelHalte(g.stufe)[g.nach_halt - 1])} (Linie ${g.stufe})`,
+                                  `Comes after ${ortVon(vokabelHalte(g.stufe)[g.nach_halt - 1])} (route ${g.stufe})`,
+                                )}
+                          </small>
+                        </span>
+                        <span className="pfeil">{offen ? '›' : ''}</span>
+                      </button>
+                    )
+                  })}
+                {kommen.length > 1 && (
+                  <p className="klappe-rest">
+                    {tx(`Danach noch ${kommen.length - 1} weitere auf dieser Linie`, `Then ${kommen.length - 1} more on this route`)}
+                  </p>
+                )}
+              </Klappe>
             )
           })}
           <p className="hinweis">
@@ -172,71 +282,37 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
         </div>
       </section>
 
-      <section className="bereich">
-        <h2 className="abschnitt">{tx('Einstellungen', 'Settings')}</h2>
-        <div className="gruppe sprachwahl">
-          <div className="sprachwahl-kopf">
-            <Weltkugel />
-            <span>
-              <strong>Sprache · Language</strong>
-              <small>
-                {tx(
-                  'Die ganze App ist in dieser Sprache, und du lernst Hiligaynon von ihr aus: Bedeutungen, Fragen, Antworten und Wörterbuch.',
-                  'The whole app is in this language, and you learn Hiligaynon from it: meanings, questions, answers and dictionary.',
-                )}
-              </small>
-            </span>
-          </div>
-          <Segmente
-            werte={SPRACHEN.map((s) => ({ wert: s.wert, text: s.name }))}
-            aktiv={daten.sprache}
-            onWahl={(s: Sprache) => spracheSetzen(s)}
-          />
-          <p className="sprachwahl-fuss">
-            {daten.sprache === 'en' ? 'English → Hiligaynon' : 'Deutsch → Hiligaynon'}
-          </p>
-        </div>
-        <div className="gruppe">
-          <label className="zeile">
-            <span className="zeile-text">
-              {tx('Tagesziel', 'Daily goal')}
-              <small>
-                {tx(
-                  'Eine Lektion bringt 10–15 XP, jede Wiederholung 1 XP',
-                  'A lesson earns 10–15 XP, each review 1 XP',
-                )}
-              </small>
-            </span>
-            <select
-              value={daten.tagesziel}
-              onChange={(e) => setzeEinstellung('tagesziel', Number(e.target.value))}
-            >
-              {TAGESZIELE.map((n) => (
-                <option key={n} value={n}>
-                  {n} XP
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="zeile">
-            <span className="zeile-text">{tx('Töne', 'Sounds')}</span>
-            <input
-              type="checkbox"
-              className="schalter-knopf"
-              checked={daten.toene}
-              onChange={(e) => {
-                toeneSetzen(e.target.checked)
-                setzeEinstellung('toene', e.target.checked)
-              }}
-            />
-          </label>
-        </div>
-      </section>
-
-      <Abgleich />
-      <Sicherung />
-      <PruefLink />
     </main>
+  )
+}
+
+const wochentagLang = (tag: string) =>
+  new Date(`${tag}T12:00`).toLocaleDateString(tx('de-DE', 'en-GB'), { weekday: 'long' })
+
+/** Abschnitt zum Auf- und Zuklappen; was darin steht, entsteht erst beim Öffnen. */
+function Klappe({
+  titel,
+  zahl,
+  offen: anfangs,
+  children,
+}: {
+  titel: string
+  zahl: string
+  offen: boolean
+  children: React.ReactNode
+}) {
+  const [offen, setOffen] = useState(anfangs)
+  return (
+    <div className={`klappe ${offen ? 'offen' : ''}`}>
+      <button className="klappe-kopf" aria-expanded={offen} onClick={() => setOffen(!offen)}>
+        <strong>{titel}</strong>
+        <span className="set-zahl">{zahl}</span>
+        <span className="pfeil" aria-hidden="true">
+          ›
+        </span>
+      </button>
+      {offen && <div className="klappe-inhalt">{children}</div>}
+    </div>
   )
 }
 

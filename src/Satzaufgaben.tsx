@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Kuerzel, useEnter, WeissNicht, type Antwort } from './Lektion'
 import { andersRichtig, normal, pruefe } from './pruefen'
-import { bausteine, bekannteKerne, ersatzErgebnis, luecke, lueckenErsatz, lueckenOptionen, werteSatz } from './saetze'
+import { bausteine, bekannteKerne, ersatzErgebnis, luecke, lueckenErsatz, lueckenOptionen, stattForm, werteSatz } from './saetze'
 import { Vorgabe } from './Vorgabe'
 import { kern, zerlege, type Satz } from './satzlogik'
 import { tx } from './sprache'
@@ -42,9 +42,10 @@ export function LueckenSatz({
       const ok = o === l.loesung
       setGewaehlt(o)
       setRichtig(ok)
-      onAntwort(ok ? 'richtig' : 'falsch', satz.hil, wort.id)
+      const s = ok ? undefined : stattForm(o, wort, bekannt)
+      onAntwort(ok ? 'richtig' : 'falsch', satz.hil, wort.id, s?.text, false, undefined, s?.wort.id)
     },
-    [zu, l, onAntwort, satz, wort],
+    [zu, l, onAntwort, satz, wort, bekannt],
   )
   const aufgeben = useCallback(() => {
     if (zu) return
@@ -74,6 +75,9 @@ export function LueckenSatz({
       nurGrundform
         ? tx(`Hier braucht das Wort eine Vorsilbe: ${l.loesung}`, `The word needs a prefix here: ${l.loesung}`)
         : p.grund,
+      false,
+      undefined,
+      'anderes' in p ? p.anderes?.id : undefined,
     )
   }
 

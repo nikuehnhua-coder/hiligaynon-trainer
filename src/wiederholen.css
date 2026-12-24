@@ -1,0 +1,515 @@
+/* Lernen und Wiederholen: Fehlerhinweise, verwechselte Paare, „5 Minuten“, Wochenrückblick, Profil, Stempel */
+
+/* ---------- Richtig, fast, falsch: auch ohne Farbe zu unterscheiden ---------- */
+.zeichen {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+  margin-right: 0.4em;
+}
+.wahl.falsch,
+.option.falsch {
+  border-style: dashed;
+}
+.blatt-text .lehre {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.rueckmeldung small {
+  opacity: 0.85;
+}
+
+/* ---------- Paar nebeneinander ---------- */
+.nebeneinander .frage {
+  text-align: center;
+}
+.paar-karten {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+.paar-karten article {
+  background: var(--papier);
+  border: 1.5px solid var(--linie);
+  border-top: 5px solid var(--meer-hell);
+  border-radius: 16px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+.paar-karten article + article {
+  border-top-color: #dfae3d;
+}
+.paar-karten p {
+  margin: 0;
+}
+.paar-karten .mit-ton {
+  justify-content: space-between;
+  gap: 6px;
+}
+.paar-karten .mit-ton .hil {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--meer);
+  overflow-wrap: anywhere;
+}
+.paar-karten mark {
+  background: none;
+  color: var(--rot);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.paar-heisst {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.paar-beispiel {
+  margin-top: auto !important;
+  padding-top: 8px;
+  border-top: 1px solid var(--linie);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.88rem;
+}
+.paar-beispiel b {
+  color: var(--meer);
+}
+.paar-beispiel small {
+  color: var(--leise);
+}
+.paar-unterschied {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #dfae3d 20%, var(--papier));
+  text-align: left;
+  line-height: 1.4;
+}
+
+/* Liste der Paare im Set */
+.paar-liste li {
+  display: grid;
+  grid-template-columns: 1fr 26px 1fr;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 10px 14px;
+}
+.paar-liste li + li {
+  border-top: 1px solid var(--linie);
+}
+.paar-liste li > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.paar-liste li > span:nth-of-type(2) {
+  grid-column: 3;
+}
+.paar-liste .symbol {
+  grid-column: 2;
+  grid-row: 1;
+  width: 24px;
+  height: 24px;
+  color: var(--meer-hell);
+}
+.paar-liste small {
+  color: var(--leise);
+}
+.paar-liste .paar-weit {
+  grid-column: 1 / -1;
+}
+.vk-tausch-symbol {
+  flex: 0 0 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--meer) 14%, var(--papier));
+  color: var(--meer);
+}
+.vk-tausch-symbol .symbol {
+  width: 28px;
+  height: 28px;
+}
+@media (min-width: 900px) {
+  .vk-faellig.aktiv {
+    outline: 3px solid #dfae3d;
+    outline-offset: 2px;
+  }
+}
+
+/* ---------- „5 Minuten“ neben dem Hauptknopf ---------- */
+.start-reihe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: stretch;
+}
+.start-reihe .haupt {
+  width: 100%;
+}
+.kurz-knopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  border: 1.5px solid var(--linie);
+  border-radius: 16px;
+  background: var(--papier);
+  color: var(--meer);
+  text-align: left;
+}
+.kurz-knopf .symbol {
+  width: 26px;
+  height: 26px;
+}
+.kurz-knopf span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.kurz-knopf strong {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.kurz-knopf small {
+  color: var(--leise);
+  font-size: 0.75rem;
+}
+.kurz-knopf:active:not(:disabled) {
+  background: var(--sand);
+}
+.kurz-knopf:disabled {
+  cursor: default;
+}
+.kurz-knopf:disabled .symbol,
+.kurz-knopf:disabled strong {
+  opacity: 0.45;
+}
+@media (min-width: 900px) {
+  .kurz-knopf {
+    display: none; /* steht dort in der Seitenspalte */
+  }
+}
+
+/* ---------- Ergebnis nach dem Wiederholen ---------- */
+.sitzung-zahlen {
+  width: 100%;
+}
+.sitzung-wackelig p {
+  margin: 0 0 8px;
+  color: var(--leise);
+  font-size: 0.9rem;
+}
+.sitzung-wackelig .chips {
+  justify-content: center;
+}
+
+/* ---------- Profil ---------- */
+.zahnrad {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: none;
+  background: none;
+  color: white;
+}
+.zahnrad .symbol {
+  width: 26px;
+  height: 26px;
+}
+.zahnrad-loch {
+  fill: var(--meer);
+}
+.abgleich-zeile {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -8px;
+  padding: 6px 12px;
+  min-height: 36px;
+  border: 1px solid var(--linie);
+  border-radius: 18px;
+  background: var(--papier);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.abgleich-zeile .pfeil {
+  color: var(--leise);
+}
+.pausentag {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--linie);
+  border-radius: 16px;
+  background: var(--papier);
+}
+.pausentag > .symbol {
+  width: 38px;
+  height: 38px;
+  color: var(--meer-hell);
+}
+.pausentag span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pausentag small {
+  color: var(--leise);
+  line-height: 1.35;
+}
+.klappe + .klappe {
+  border-top: 1px solid var(--linie);
+}
+.klappe-kopf {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+.klappe-kopf strong {
+  flex: 1;
+  font-size: 0.95rem;
+}
+.klappe-kopf .pfeil {
+  color: var(--leise);
+  transition: rotate 0.2s;
+}
+.klappe.offen > .klappe-kopf .pfeil {
+  rotate: 90deg;
+}
+.klappe-inhalt .stempelheft {
+  padding: 4px 14px 16px;
+}
+.klappe-inhalt .zeile:first-child {
+  border-top: 1px solid var(--linie);
+}
+.klappliste > .hinweis {
+  padding: 12px 16px;
+  border-top: 1px solid var(--linie);
+}
+
+/* ---------- Wochenrückblick ---------- */
+.rueckblick .woche-saeule .symbol {
+  width: 100%;
+  height: auto;
+  max-height: 30px;
+  align-self: center;
+  color: var(--meer-hell);
+}
+.rueckblick .woche-tag.pause .woche-saeule i {
+  display: none;
+}
+.rueckblick .woche-tag.offen {
+  opacity: 0.5;
+}
+.rueckblick-satz {
+  margin: 0;
+  font-weight: 600;
+  color: var(--meer);
+  line-height: 1.4;
+}
+.rueckblick-zahlen {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.rueckblick-zahlen th,
+.rueckblick-zahlen td {
+  padding: 8px 0;
+  text-align: right;
+  font-weight: 700;
+}
+.rueckblick-zahlen thead th {
+  color: var(--leise);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding-top: 0;
+}
+.rueckblick-zahlen tbody tr {
+  border-top: 1px solid var(--linie);
+}
+.rueckblick-zahlen tbody th {
+  text-align: left;
+  font-weight: 500;
+}
+.rueckblick-zahlen td:last-child {
+  color: var(--leise);
+  font-weight: 500;
+}
+.rueckblick-titel {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+}
+.rueckblick-schwer {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rueckblick-schwer li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--linie);
+}
+.rueckblick-schwer span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rueckblick-schwer small {
+  color: var(--leise);
+}
+.rueckblick-fehler {
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 0.9rem;
+}
+
+/* ---------- Wörterbuch ---------- */
+.wb-anzahl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.wb-legende {
+  display: flex;
+  gap: 12px;
+}
+/* neu: leerer Ring, am Lernen: halb, sicher: voll. So geht es auch ohne Farbe. */
+.woerterbuch .stand {
+  display: inline-block;
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #a99d84;
+}
+.woerterbuch .stand.b-lernen {
+  border-color: #b98a1f;
+  background: linear-gradient(90deg, #dfae3d 50%, transparent 50%);
+}
+.woerterbuch .stand.b-sicher {
+  border-color: var(--meer-hell);
+  background: var(--meer-hell);
+}
+.wb-zeile .stand {
+  align-self: center;
+  margin-right: -4px;
+}
+.wb-quelle {
+  color: var(--leise);
+  font-size: 0.82rem;
+}
+.wb-quelle summary {
+  cursor: pointer;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wb-quelle ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+/* ---------- Stempel: gezähnte Marke mit kleiner Landschaft ---------- */
+.stempel {
+  transform: rotate(var(--schraeg, 0deg));
+  filter: drop-shadow(0 1.5px 1.5px rgba(15, 50, 54, 0.22));
+}
+.stempel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stempel svg svg {
+  width: auto;
+}
+.stempel-papier {
+  fill: #fffaf0;
+}
+/* Zähne: runde Kerben in der Farbe des Untergrunds */
+.stempel-zaehne {
+  fill: none;
+  stroke: var(--stempel-grund, var(--papier));
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 7.833;
+}
+.stempel-ort {
+  text-anchor: middle;
+  font-family: 'Bricolage Grotesque Variable', sans-serif;
+  font-weight: 800;
+}
+.stempel.leer {
+  filter: none;
+}
+.stempel.leer .stempel-papier {
+  fill: #f1eadb;
+}
+.stempel-leerfeld {
+  fill: none;
+  stroke: #cbbfa6;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.stempel-ahnung {
+  fill: #e2d8c3;
+}
+.stempel.leer .stempel-ort {
+  fill: #7d7461;
+}
+.klappe-rest {
+  margin: 0;
+  padding: 10px 16px 14px;
+  color: var(--leise);
+  font-size: 0.85rem;
+}
+
+/* ---------- Satz beim Wiederholen ---------- */
+.im-satz .steuerung {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.start-reihe .haupt {
+  margin: 0;
+}
+.im-satz.beantwortet .lektion-fuss .kuerzel,
+.im-satz.beantwortet .lektion-fuss .weiss-nicht {
+  display: none;
+}
+@media (min-width: 900px) {
+  .profil > .abgleich-zeile {
+    column-span: all;
+    margin: 0 auto 16px;
+  }
+  .profil > .pausentag {
+    break-inside: avoid;
+  }
+}

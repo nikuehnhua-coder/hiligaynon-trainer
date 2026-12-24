@@ -2,6 +2,7 @@
 // Falsche Antworten kommen am Ende noch einmal – wie in den Lektionen.
 import { Nachfrage } from './Nachfrage'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLernUhr } from './lernzeit'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
 import {
   grammatikLogId,
@@ -94,6 +95,9 @@ export default function Grammatik({
   const [aufgaben, setAufgaben] = useState(0)
   const [abschluss, setAbschluss] = useState<{ vorher: Stand; nachher: Stand; xp: number } | null>(null)
   const vorher = useRef<Stand | null>(null)
+  const uhr = useLernUhr()
+  const dauer = useRef(0) // Lernzeit (ms)
+  useEffect(() => uhr.beobachten(), [uhr])
 
   useEffect(() => {
     belohnungsStand().then((s) => (vorher.current = s))
@@ -106,6 +110,7 @@ export default function Grammatik({
   const fertig = ueben && schlange.length === 0
 
   const beantwortet = useCallback((ergebnis: Ergebnis, loesung?: string, aufgegeben?: boolean) => {
+    dauer.current += uhr.abholen()
     setAufgaben((n) => n + 1)
     if (ergebnis === 'falsch') {
       klang.falsch()
@@ -116,15 +121,16 @@ export default function Grammatik({
       setSerie((s) => s + 1)
     }
     setAusgang({ ergebnis, loesung, aufgegeben })
-  }, [])
+  }, [uhr])
 
   const weiter = useCallback(() => {
+    dauer.current += uhr.abholen()
     const falsch = ausgang?.ergebnis === 'falsch'
     setSchlange(([erste, ...rest]) => (falsch && erste ? [...rest, erste] : rest))
     if (!falsch) setErledigt((n) => n + 1)
     setSchritt((n) => n + 1)
     setAusgang(null)
-  }, [ausgang])
+  }, [ausgang, uhr])
 
   // Alles geübt → speichern und feiern (genau einmal)
   const gespeichert = useRef(false)
@@ -133,7 +139,7 @@ export default function Grammatik({
     gespeichert.current = true
     ;(async () => {
       const xp = xpFuerLektion(fehler)
-      await lektionEintragen({ lektionId: grammatikLogId(grammatik), xp, fehler, aufgaben, neueWoerter: 0 })
+      await lektionEintragen({ lektionId: grammatikLogId(grammatik), xp, fehler, aufgaben, neueWoerter: 0, dauer: dauer.current })
       klang.geschafft()
       setAbschluss({
         vorher: vorher.current ?? (await belohnungsStand()),
@@ -144,10 +150,11 @@ export default function Grammatik({
   }, [fertig, abschluss, fehler, aufgaben, grammatik])
 
   const naechsteKarte = useCallback(() => {
+    dauer.current += uhr.abholen()
     if (karte < karten - 1) setKarte((k) => k + 1)
     else if (nurLesen) onEnde()
     else setUeben(true)
-  }, [karte, karten, nurLesen, onEnde])
+  }, [karte, karten, nurLesen, onEnde, uhr])
 
   const [nachfragen, setNachfragen] = useState(false)
   function abbrechen() {

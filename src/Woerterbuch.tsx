@@ -1,5 +1,7 @@
 import { Vergleich } from './Vergleich'
 import { useMemo, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { wortStaende } from './wortstand'
 import { alleWoerter, type Wort } from './vokabeln'
 import { Vorlesen } from './Aussprache'
 import {
@@ -28,6 +30,16 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
   const [suche, setSuche] = useState('')
   const [offen, setOffen] = useState<string | null>(null)
   const sprache = useSprache()
+  const staende = useLiveQuery(wortStaende)
+  const lernstand = (w: Wort) => {
+    const s = staende?.get(w.id)
+    return !s ? 'neu' : s.sicher ? 'sicher' : 'lernen'
+  }
+  const standName = {
+    neu: tx('neu', 'new'),
+    lernen: tx('am Lernen', 'learning'),
+    sicher: tx('sicher', 'solid'),
+  }
   const sortiert = useMemo(
     () =>
       [...alleWoerter].sort((a, b) =>
@@ -119,9 +131,18 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
       </div>
 
       <p className="wb-anzahl">
-        {suche.trim()
-          ? `${gruppen.anzahl} ${tx('Treffer', gruppen.anzahl === 1 ? 'result' : 'results')}`
-          : `${gruppen.anzahl} ${tx('Wörter', 'words')}`}
+        <span>
+          {suche.trim()
+            ? `${gruppen.anzahl} ${tx('Treffer', gruppen.anzahl === 1 ? 'result' : 'results')}`
+            : `${gruppen.anzahl} ${tx('Wörter', 'words')}`}
+        </span>
+        <span className="wb-legende">
+          {(['neu', 'lernen', 'sicher'] as const).map((s) => (
+            <span key={s}>
+              <i className={`stand b-${s}`} /> {standName[s]}
+            </span>
+          ))}
+        </span>
       </p>
 
       {gruppen.liste.map(([buchstabe, woerter]) => (
@@ -132,6 +153,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
               <li key={w.id} className={offen === w.id ? 'wb-eintrag offen' : 'wb-eintrag'}>
                 <div className="wb-reihe">
                   <button className="wb-zeile" aria-expanded={offen === w.id} onClick={() => setOffen(offen === w.id ? null : w.id)}>
+                    <i className={`stand b-${lernstand(w)}`} role="img" aria-label={standName[lernstand(w)]} title={standName[lernstand(w)]} />
                     <span className="wb-de">{bedeutung(w, false, sprache)}</span>
                     <span className="wb-hil">{w.hil}</span>
                   </button>
@@ -195,12 +217,18 @@ function Eintrag({ wort }: { wort: Wort }) {
           {tx('Affixe', 'Affixes')}: {wort.affixe}
         </p>
       )}
-      <p className="wb-klein">
-        {tx('Quellen', 'Sources')}:{' '}
-        {wort.quellen.length
-          ? wort.quellen.join(' · ')
-          : tx('keine – aus allgemeinem Wissen', 'none – from general knowledge')}
-      </p>
+      <details className="wb-quelle">
+        <summary>{tx('Quelle anzeigen', 'Show source')}</summary>
+        {wort.quellen.length ? (
+          <ul>
+            {wort.quellen.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>{tx('Keine, aus allgemeinem Wissen', 'None, from general knowledge')}</p>
+        )}
+      </details>
       {wort.notizen && ausgangssprache() === 'en' && (
         <p className="wb-klein">Research notes (German): {wort.notizen}</p>
       )}

@@ -7,7 +7,7 @@ import { lektionsWoerterSpeichern } from './lernen'
 import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } from './lernpfad'
 import { ortVon } from './route'
 import { Stempel } from './Jeepney'
-import { auswahl, gemeint, pruefe, type Ergebnis } from './pruefen'
+import { auswahl, gemeint, pruefe, statt, type Ergebnis } from './pruefen'
 import { Formatiert } from './Formatiert'
 import { Vergleich } from './Vergleich'
 import { ModusSchalter, useLektionsmodus } from './Schalter'
@@ -19,9 +19,11 @@ import { wortStaende } from './wortstand'
 import type { Satz, SatzTeil } from './satzlogik'
 import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useSprache } from './sprache'
 import Sonne from './Sonne'
-import { Flamme } from './Symbole'
+import { ErgebnisZeichen, Flamme } from './Symbole'
 import { Vorlesen } from './Aussprache'
-import { alleWoerter, type Wort } from './vokabeln'
+import { useLernUhr } from './lernzeit'
+import { verwechslungMerken } from './verwechslung'
+import { alleWoerter, wortNachId, type Wort } from './vokabeln'
 
 /** Drei Phasen: Wörter einführen und mischen → Wort in einen Satz einsetzen → ganze Sätze.
  *  Ob ausgewählt oder getippt wird, entscheidet die Einstellung erst beim Anzeigen – Umschalten wirkt sofort. */
@@ -85,6 +87,8 @@ export type Antwort = (
   grund?: string,
   aufgegeben?: boolean,
   teile?: SatzTeil[],
+  /** Bei „falsch“: das andere echte Wort, das stattdessen kam (Wort-ID) */
+  gegeben?: string,
 ) => void
 
 export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
@@ -109,6 +113,9 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   } | null>(null)
   const vorherRef = useRef<Stand | null>(null)
   const haltVorherFertig = useRef(false)
+  const uhr = useLernUhr()
+  const dauer = useRef(0) // Lernzeit dieser Lektion (ms)
+  useEffect(() => uhr.beobachten(), [uhr])
 
   // Start: welche Wörter sind neu? Danach Ablauf planen.
   useEffect(() => {
@@ -164,15 +171,19 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       grund?: string,
       aufgegeben?: boolean,
       teile?: SatzTeil[],
+      gegeben?: string,
     ) => {
+      dauer.current += uhr.abholen()
+      if (gegeben && wortId) verwechslungMerken(wortId, gegeben).catch(() => {})
       const satz = aufgabe && 'satz' in aufgabe ? aufgabe.satz : undefined
       zaehlen(ergebnis, wortId ?? (satz && `satz:${satz.id}`))
       setAusgang({ ergebnis, loesung, wortId, grund, aufgegeben, teile, satz })
     },
-    [zaehlen, aufgabe],
+    [zaehlen, aufgabe, uhr],
   )
 
   const naechste = useCallback((falsch: boolean) => {
+    dauer.current += uhr.abholen()
     setSchlange(([erste, ...rest]) => {
       // Falsch beantwortete Aufgaben kommen am Ende der Lektion noch einmal
       if (falsch && erste) return [...rest, { ...erste, nochmal: true }]
@@ -181,7 +192,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
     if (!falsch) setErledigt((n) => n + 1)
     setSchritt((n) => n + 1)
     setAusgang(null)
-  }, [])
+  }, [uhr])
 
   const weiter = useCallback(() => naechste(ausgang?.ergebnis === 'falsch'), [naechste, ausgang])
 
@@ -199,6 +210,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
         fehler: fehlerZahl,
         aufgaben: aufgabenGesamt,
         neueWoerter: neu.size,
+        dauer: dauer.current,
       })
       klang.geschafft()
       // Halt jetzt komplett? Dann gibt es den Stempel.
@@ -434,23 +446,29 @@ export function Auswahl({
   wort,
   richtung,
   bekannt,
+  mit,
+  zahl,
   gesperrt,
   onAntwort,
 }: {
   wort: Wort
   richtung: Richtung
   bekannt?: Set<string>
+  mit?: Wort // steht immer mit zur Auswahl (Verwechslungen üben)
+  zahl?: number // wie viele Antworten
   gesperrt: boolean
   onAntwort: Antwort
 }) {
-  const optionen = useMemo(() => auswahl(wort, richtung, alleWoerter), [wort, richtung])
+  const optionen = useMemo(() => auswahl(wort, richtung, alleWoerter, { mit, zahl }), [wort, richtung, mit, zahl])
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
 
   const waehle = useCallback(
     (id: string) => {
       if (gesperrt || gewaehlt) return
       setGewaehlt(id)
-      onAntwort(id === wort.id ? 'richtig' : 'falsch', loesungText(wort, richtung), wort.id)
+      const anderes = id === wort.id ? undefined : wortNachId.get(id)
+      if (anderes) onAntwort('falsch', loesungText(wort, richtung), wort.id, statt(wort, anderes), false, undefined, id)
+      else onAntwort('richtig', loesungText(wort, richtung), wort.id)
     },
     [gesperrt, gewaehlt, onAntwort, wort, richtung],
   )
@@ -528,7 +546,7 @@ export function Tippen({
     e.preventDefault()
     if (gesperrt || !eingabe.trim()) return
     const p = pruefe(eingabe, wort, richtung)
-    onAntwort(p.ergebnis, loesungText(wort, richtung), wort.id, p.grund)
+    onAntwort(p.ergebnis, loesungText(wort, richtung), wort.id, p.grund, false, undefined, p.anderes?.id)
   }
   const aufgeben = () => {
     if (gesperrt) return
@@ -626,6 +644,7 @@ export function Rueckmeldung({
     <div className={`rueckmeldung-blatt ${ausgang.ergebnis}`} ref={blatt}>
       <div className="blatt-text">
         <strong className="mit-ton">
+          <ErgebnisZeichen art={ausgang.ergebnis} />
           {titel}
           {wort && <Vorlesen wort={wort} auto={richtung === 'de-hil'} klein />}
         </strong>
@@ -644,7 +663,7 @@ export function Rueckmeldung({
           </span>
         )}
         {ausgang.grund && (
-          <span className={ausgang.ergebnis === 'falsch' ? 'klein' : 'klein auch-richtig'}>
+          <span className={ausgang.ergebnis === 'falsch' ? 'lehre' : 'klein auch-richtig'}>
             <Formatiert text={ausgang.grund} />
           </span>
         )}
@@ -818,8 +837,8 @@ export function Abschluss({
           {nachher.serie === 1
             ? tx('Deine Serie beginnt heute!', 'Your streak starts today!')
             : tx(
-                `${nachher.serie} Tage in Folge – weiter so!`,
-                `${nachher.serie} days in a row – keep it up!`,
+                `${nachher.serie} ${nachher.pausen.length ? 'Lerntage in deiner Serie' : 'Tage in Folge'} – weiter so!`,
+                `${nachher.serie} ${nachher.pausen.length ? 'study days in your streak' : 'days in a row'} – keep it up!`,
               )}
         </p>
       )}

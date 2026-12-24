@@ -356,9 +356,9 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
       gl.uniform1f(u.mass, r / ort.r)
       const voll = Math.hypot(b, h) / ort.r
       const auf = weich(0.04, 1, ueber)
-      gl.uniform4f(u.ueber, ziel ? weich(0.16, 0.62, ueber) : 0, ziel ? weich(-0.12, 0.8, ueber) * voll * 2.5 - voll * 2.5 * weich(-0.12, 0.8, 0) : 0, ueber > 0 ? 1.02 - 1.4 * auf : 2, ziel ? 1 - weich(0.62, 0.84, ueber) : 1 - weich(0.3, 0.9, ueber))
+      gl.uniform4f(u.ueber, ziel ? weich(0.26, 0.64, ueber) : 0, ziel ? weich(-0.12, 0.8, ueber) * voll * 2.5 - voll * 2.5 * weich(-0.12, 0.8, 0) : 0, ueber > 0 ? 1.02 - 1.4 * auf : 2, ziel ? 1 - weich(0.62, 0.84, ueber) : 1 - weich(0.3, 0.9, ueber))
       bewegung.tropfen(t)
-      strahlenSetzen(bewegung, t, ruhig, ziel ? weich(0.02, 0.54, ueber) : 0)
+      strahlenSetzen(bewegung, t, ruhig, ziel ? weich(-0.02, 0.44, ueber) : 0)
       gl.uniform2f(u.form2, ...bewegung.form(t))
       ringe.forEach((_, i) => {
         // außen zuerst, innen zuletzt; jeder Ring federt nicht, er läuft weich aus

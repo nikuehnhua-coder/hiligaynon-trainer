@@ -41,7 +41,12 @@ await Promise.all([
     await seite.screenshot({ path: `${BILDER}/intro-name.png` })
     const start = Date.now()
     await weg(seite)
-    pruefe(Date.now() - start < 6000, 'Intro geht nicht weg')
+    pruefe(Date.now() - start < 4500, `Intro geht nicht weg (${Date.now() - start} ms nach dem Namen)`)
+    pruefe(await seite.$eval('.szene-neu', () => !document.getAnimations().some((a) => a.effect?.target?.matches?.('.neu-ebene') && a.playState === 'running' && a.effect.getKeyframes()[0].translate)), 'Nach dem Intro bewegt sich noch etwas vom Übergang')
+    // In einen anderen Tab der App und zurück: kein Intro
+    await seite.click('nav button:has-text("Profil")')
+    await seite.click('nav button:has-text("Lernen")')
+    pruefe(!(await seite.$('#intro')), 'Intro erscheint beim Wechseln der Tabs')
     await seite.waitForSelector('.halt-info .haupt')
     await seite.reload()
     await seite.waitForSelector('.halt-info .haupt')
@@ -54,6 +59,17 @@ await Promise.all([
     const start = Date.now()
     await weg(seite)
     pruefe(Date.now() - start < 2500, 'Antippen überspringt das Intro nicht')
+    await seite.click('.halt-info .haupt')
+    await seite.waitForSelector('.blatt')
+  })(),
+  (async () => {
+    // Mitten im Übergang antippen: sofort bedienbar
+    const seite = await oeffnen()
+    await seite.waitForSelector('#intro.oeffnet', { state: 'attached' })
+    await seite.evaluate(() => document.querySelector('#intro')?.dispatchEvent(new Event('pointerdown', { bubbles: true })))
+    const start = Date.now()
+    await weg(seite)
+    pruefe(Date.now() - start < 600, `Antippen im Übergang wirkt erst nach ${Date.now() - start} ms`)
     await seite.click('.halt-info .haupt')
     await seite.waitForSelector('.blatt')
   })(),

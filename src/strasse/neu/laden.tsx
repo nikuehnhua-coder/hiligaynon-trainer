@@ -114,7 +114,7 @@ export function Laden({ weg = false, kaputt = false, onEinfach }: { weg?: boolea
       <svg viewBox="-108 -120 214 126" aria-hidden="true" style={{ filter: `brightness(${1 - l.lampen * 0.28})` }}>
         <Jeepney />
       </svg>
-      {ruht && kaputt && (
+      {ruht && (
         <button className="laden-neu" onClick={() => window.location.reload()}>
           {tx('Straße neu laden', 'Reload the street')}
         </button>

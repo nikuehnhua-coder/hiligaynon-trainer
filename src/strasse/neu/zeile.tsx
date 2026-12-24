@@ -13,7 +13,7 @@ import { BetonSariSari } from '../bauten/BetonSariSari'
 import { EISEN, Fl, Fuss, Li, re, reihe, stufen, Wurf, z, zufall, type Stufen } from '../bauten/teile'
 import type { Zone } from '../strassenzug'
 import { CREME, KrBaluster, KrBlech, KrSchrift, KrTerrasse, KrVolute, KrWalm, OgBalkone, OgBand, OgBogen, OgErker, OgLoggia, OgWohnen, ROST } from './fassade'
-import { EgBaeckerei, EgBlumen, EgBotika, EgEisenwaren, EgGarkueche, EgHandy, EgKleider, EgTor, EgWohnen, EgZu } from './laeden'
+import { EgBaeckerei, EgBlumen, EgBotika, EgEisenwaren, EgGarkueche, EgHandy, EgKleider, EgTor, EgWohnen, EgZu, Schild } from './laeden'
 import { Kaufhaus } from './kaufhaus'
 import { Anbau, Arkade, Blechbruecke, Brandwand, Eckfassade, Gasse, MauerMitTor, Naht, Vordach, type ArkadenFeld } from './verbindungen'
 import { Wiese } from './land'
@@ -114,6 +114,8 @@ export function Haus({ p, alt, ohneEg, ohneSchild }: { p: HausPlan; alt: boolean
       {schildVorn && eg}
       {p.og.length > 0 && !ohneEg && !schildVorn && <Wurf d={re(-p.b / 2, -39.4, p.b, 1.4)} auf={wu.grund} />}
       <Kr b={p.b} y={oben} w={w} c={c} a={a} saat={p.saat} alt={alt} text={p.text} />
+      {/* Ohne Obergeschoss würde der Dachüberstand das Ladenschild verschatten: Es hängt vor der Traufe */}
+      {p.og.length === 0 && !ohneSchild && p.name && <Schild x={-p.b / 2 + 2} y={-38} b={p.b - 4} name={p.name} f={a.grund} auf={w.grund} />}
     </g>
   )
 }
@@ -412,7 +414,7 @@ const FOLGE_LAND: StueckArt[] = ['haus', 'feld', 'baum', 'haus', 'hof', 'haus', 
 const FOLGE_VORORT: (StueckArt | 'reihe')[] = ['reihe', 'baum', 'haus', 'reihe', 'hof', 'haus', 'reihe', 'gross']
 
 /** Füllt [von, bis] lückenlos: Wünsche von beiden Seiten, in der Mitte passende Häuser und ein Verbindungsstück. */
-export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number, region: Region = 'panay', kueste = false, gedaechtnis = new Map<string, number>()): Gesetzt[] {
+export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number, region: Region = 'panay', kueste = false, gedaechtnis = new Map<string, number>(), halte: number[] = []): Gesetzt[] {
   const L: Teil[] = []
   const R: Teil[] = []
   let rest = bis - von
@@ -498,8 +500,36 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
     rest -= b
     x += b
   }
+  // Reihenfolge von links nach rechts; danach zwei Regeln: Einzelstücke höchstens einmal pro Linie und
+  // keine Schrift hinter dem Wartehäuschen (sonst liest man nur „Sweet…“)
   const alle = [...L, ...mitte, ...R.reverse()]
   let a = von
+  const verdeckt = (l: number, r: number) => halte.some((h) => l < h + 46 && r > h - 46)
+  const ruhig = (h: HausPlan, l: number): HausPlan => (verdeckt(l, l + h.b) ? { ...h, name: undefined, text: undefined, kr: h.kr === 'schrift' ? 'baluster' : h.kr, eg: h.eg === 'tor' || h.eg === 'zu' ? 'tor' : 'wohnen' } : h)
+  alle.forEach((teil, i) => {
+    const b = breiteVon(teil)
+    if (teil.art === 'fest' && (teil.bild === 'artdeco' || teil.bild === 'beton')) {
+      const k = `fest:${teil.bild}`
+      if (gedaechtnis.has(k) || verdeckt(a, a + b)) {
+        alle[i] = zufallsHaus(b, ++q + i, zone(a + b / 2) === 'provinz' ? 'vorort' : zone(a + b / 2), laeden, alsHaus(alle[i - 1], 'letztes'), alsHaus(alle[i + 1]), gedaechtnis)
+      } else gedaechtnis.set(k, 0)
+    }
+    // Landstücke mit Schild (Mühle, Laden, Halle …) weichen dort einem Haus ohne Schrift
+    if (teil.art === 'land' && ['muehle', 'sari', 'halle', 'hall', 'gesund', 'mangostand'].includes(teil.stueck) && verdeckt(a + b * 0.2, a + b * 0.8)) {
+      const n = vorrat('haus').find((m) => !['sari', 'rohbau'].includes(m) && !vorhanden.has(m) && STUECKE[m].b <= b + 4) ?? 'runde'
+      vorhanden.add(n)
+      gedaechtnis.set(n, Math.max(0, ...gedaechtnis.values()) + 1)
+      alle[i] = land(n, teil.saat, b)
+    }
+    const t = alle[i]
+    if (t.art === 'haus') alle[i] = ruhig(t, a)
+    else if (t.art === 'block' && t.verbund !== 'arkade') {
+      let l = a
+      alle[i] = { ...t, haeuser: t.haeuser.map((h) => { const n = ruhig(h, l); l += h.b; return n }) }
+    }
+    a += b
+  })
+  a = von
   return alle.map((teil) => {
     const b = breiteVon(teil)
     a += b

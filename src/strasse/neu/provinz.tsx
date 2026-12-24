@@ -521,7 +521,7 @@ export function Gesundheitsstation({ b = 74, saat }: { b?: number; saat: number 
       <Fl d={re(l - 1.5, -h - 13, w + 3, 1.6)} f={s.kante} />
       <Fl d={re(l - 1.5, -h - 0.4, w + 3, 1.4)} f={s.tief} />
       <Fl d={re(l + 5, -h - 10.4, 2.6, 8) + re(l + 2.3, -h - 7.7, 8, 2.6)} f={P.gruen.grund} />
-      <Text x={l + w / 2 + 5} y={-h - 3.8} g={6} f={P.petrol.schatten} t="HEALTH CENTER" />
+      <Text x={l + w / 2 + 5} y={-h - 3.8} g={6} f={P.petrol.schatten} t={['HEALTH CENTER', 'DENTAL CLINIC', 'BIRTHING HOME', 'FAMILY CLINIC'][saat % 4]} />
       {/* Rampe, Bank */}
       <Fl d={`M${l + 24} 0h36l-16 -3.6h-20z`} f={BETON.licht} />
       <Fl d={`M${l + 24} -3.6h20v0.9h-20z`} f={BETON.kante} />

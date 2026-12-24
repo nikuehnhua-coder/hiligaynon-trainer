@@ -99,7 +99,7 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
     const von = l ? platz[i - 1][1] + luft(l) : -rand
     const bis = r ? platz[i][0] - luft(r) : (n - 1) * abstand + rand
     const naechste = r ?? l
-    return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis), ecken: { links: !!l, rechts: !!r } }
+    return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis, stationen.map((_, j) => j * abstand + HALT_DX)), ecken: { links: !!l, rechts: !!r } }
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   let nachtstrand = linie
@@ -116,6 +116,9 @@ function lichterAus(svg: SVGSVGElement, saat: number): string {
   const m0 = wurzel?.getCTM()?.inverse()
   if (!wurzel || !m0) return ''
   let [aus, n] = ['', 0]
+  // Was vor den Fenstern steht (data-davor), schneidet das Licht dahinter aus
+  const davor = [...wurzel.querySelectorAll<SVGGraphicsElement>('[data-davor]')]
+  const dahinter = new Map<SVGGraphicsElement, string>()
   for (const el of wurzel.querySelectorAll<SVGGraphicsElement>('path[fill],circle[fill],ellipse[fill]')) {
     const f = el.getAttribute('fill')!
     const anteil = LEUCHTET.get(f)
@@ -130,12 +133,23 @@ function lichterAus(svg: SVGSVGElement, saat: number): string {
     kopie.setAttribute('fill', farbe)
     kopie.setAttribute('transform', m)
     kopie.removeAttribute('class')
+    const deckt = davor.find((g) => !g.contains(el) && el.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING && g.parentElement?.contains(el))
+    if (deckt) { dahinter.set(deckt, (dahinter.get(deckt) ?? '') + kopie.outerHTML); continue }
     aus += kopie.outerHTML
     if (f === LAMPE) {
       const b = el.getBBox()
       const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2]
       if (b.width < 14) aus += `<circle cx="${(t.a * cx + t.c * cy + t.e).toFixed(1)}" cy="${(t.b * cx + t.d * cy + t.f).toFixed(1)}" r="30" fill="url(#neu-schein)"/>`
     }
+  }
+  let k = 0
+  for (const [g, licht] of dahinter) {
+    const q = g.getCTM()
+    if (!q) continue
+    const t = m0.multiply(q)
+    const id = `davor-${saat}-${k++}`
+    const schwarz = g.innerHTML.replace(/fill="(?!none)[^"]*"/g, 'fill="#000"').replace(/stroke="(?!none)[^"]*"/g, 'stroke="#000"').replace(/ opacity="[^"]*"/g, '')
+    aus += `<mask id="${id}" maskUnits="userSpaceOnUse" x="-20000" y="-600" width="80000" height="1200"><rect x="-20000" y="-600" width="80000" height="1200" fill="#fff"/><g transform="matrix(${[t.a, t.b, t.c, t.d, t.e, t.f].join(' ')})">${schwarz}</g></mask><g mask="url(#${id})">${licht}</g>`
   }
   return aus
 }
@@ -345,10 +359,10 @@ const Schilder = memo(function Schilder({ welt, halte, fenster, anmelden, onHalt
   return (
     <div ref={anmelden(teil, 1)} className="neu-ebene neu-szene-schild">
       {halte.map((h, i) => i >= fenster[0] - 1 && i <= fenster[1] + 1 && (
-        <Zelle key={i} welt={welt} von={xHalt(welt, i) + HALT_DX - 96} bis={xHalt(welt, i) + HALT_DX + 96} yo={GEHWEG - 150} yu={GEHWEG + 16} nacht={nacht && teil === 'haus'} klasse={teil === 'tafel' ? 'neu-schild' : ''}>
+        <Zelle key={i} welt={welt} von={xHalt(welt, i) + HALT_DX - 96} bis={xHalt(welt, i) + HALT_DX + 130} yo={GEHWEG - 150} yu={GEHWEG + 16} nacht={nacht && teil === 'haus'} klasse={teil === 'tafel' ? 'neu-schild' : ''}>
           <g transform={`translate(${xHalt(welt, i) + HALT_DX} ${GEHWEG + 5})`}>
             <g className={teil === 'haus' && !onHalt ? undefined : `halt-schild ${teil === 'tafel' ? h.zustand : ''} ${onHalt ? 'klickbar' : ''}`} onClick={onHalt ? () => onHalt(i) : undefined}>
-              <Haltestelle ort={h.ort} thema={h.zustand === 'gesperrt' ? undefined : h.thema} stand={`${h.geschafft}/${h.lektionen}`} zustand={h.zustand} leute={h.zustand === 'aktuell'} start={i === 0} teil={teil} />
+              <Haltestelle ort={h.ort} thema={h.zustand === 'gesperrt' ? undefined : h.thema} stand={`${h.geschafft}/${h.lektionen}`} zustand={h.zustand} leute={h.zustand === 'aktuell'} start={i === 0} teil={teil} platzLinks={welt.breite / 2 + HALT_DX} />
             </g>
           </g>
         </Zelle>

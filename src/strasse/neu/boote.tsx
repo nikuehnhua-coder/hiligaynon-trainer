@@ -83,26 +83,63 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
 }
 
 /** Kleiner Fischkutter mit Steuerhaus und Netz. Rund 96 lang. */
-export function Kutter({ f = P.petrol.grund }: { f?: string }) {
+export function Kutter({ f = P.petrol.grund, art = 0 }: { f?: string; art?: number }) {
   const s = stufen(f)
+  const v = art % 3
+  const dach = stufen([P.rot.grund, P.petrol.grund, P.ocker.grund][v])
   return (
     <g data-fuss="Kutter" className="wiegt">
-      <Li d="M-4 -34V-60M-4 -58L-40 -14M-4 -58L42 -17M-4 -48l22 -7" f={EISEN.licht} b={0.9} />
-      <Fl d="M-4 -60h9l-2.4 2.4l2.4 2.4h-9z" f={R.grund} />
-      <Fl d={re(-20, -34, 27, 21)} f={W.grund} />
-      <Fl d={re(-20, -34, 6, 21)} f={W.schatten} />
-      <Fl d={re(5, -34, 2, 21)} f={W.kante} />
-      <Fl d={re(-11, -30, 14, 7)} f={mische(N.glasS, P.petrol.grund, 0.4)} />
-      <Spiegel x={-11} y={-30} b={14} h={7} o={0.4} />
-      <Fl d={re(-4.6, -30, 1, 7)} f={W.kante} />
-      <Fl d={re(-23, -36.6, 33, 3)} f={R.grund} />
-      <Fl d={re(-23, -36.6, 33, 0.9)} f={R.kante} />
-      <Fl d={re(-18, -46, 6, 10)} f={EISEN.grund} />
-      <Fl d={re(-18, -43, 6, 2.6)} f={O.licht} />
-      <path d="M10 -13q0 -9 7 -8q7 -4 11 2q5 0 4 6z" fill={P.gruen.schatten} />
-      <path d="M13 -13q2 -7 7 -6q6 -2 8 2q-6 -1 -8 4z" fill={P.gruen.grund} />
-      <Li d="M14 -14l4 -5M19 -13l5 -6M25 -13l3 -4M14 -17l10 3" f={P.gruen.licht} b={0.5} />
-      <Mensch x={-28} y={-8} hemd={P.rot.licht} hose={P.blau.schatten} haar="kappe" saat={2} />
+      {v === 0 && (
+        <>
+          <Li d="M-4 -34V-60M-4 -58L-40 -14M-4 -58L42 -17M-4 -48l22 -7" f={EISEN.licht} b={0.9} />
+          <Fl d="M-4 -60h9l-2.4 2.4l2.4 2.4h-9z" f={R.grund} />
+          <Fl d={re(-20, -34, 27, 21)} f={W.grund} />
+          <Fl d={re(-20, -34, 6, 21)} f={W.schatten} />
+          <Fl d={re(5, -34, 2, 21)} f={W.kante} />
+          <Fl d={re(-11, -30, 14, 7)} f={mische(N.glasS, P.petrol.grund, 0.4)} />
+          <Spiegel x={-11} y={-30} b={14} h={7} o={0.4} />
+          <Fl d={re(-4.6, -30, 1, 7)} f={W.kante} />
+          <Fl d={re(-23, -36.6, 33, 3)} f={dach.grund} />
+          <Fl d={re(-23, -36.6, 33, 0.9)} f={dach.kante} />
+          <Fl d={re(-18, -46, 6, 10)} f={EISEN.grund} />
+          <Fl d={re(-18, -43, 6, 2.6)} f={O.licht} />
+          <path d="M10 -13q0 -9 7 -8q7 -4 11 2q5 0 4 6z" fill={P.gruen.schatten} />
+          <path d="M13 -13q2 -7 7 -6q6 -2 8 2q-6 -1 -8 4z" fill={P.gruen.grund} />
+          <Li d="M14 -14l4 -5M19 -13l5 -6M25 -13l3 -4M14 -17l10 3" f={P.gruen.licht} b={0.5} />
+        </>
+      )}
+      {v === 1 && (
+        <>
+          {/* Lampenboot: Kabine vorn, hinten Eiskisten unter einer Lampenreihe */}
+          <Li d="M-38 -14V-41M8 -34V-52M-38 -41L8 -46L38 -18" f={EISEN.licht} b={0.9} />
+          <Fl d={re(4, -33, 25, 20)} f={W.grund} />
+          <Fl d={re(4, -33, 5, 20)} f={W.schatten} />
+          <Fl d="M29 -33l4 8v12h-4z" f={W.kante} />
+          <Fl d={re(12, -29, 14, 7)} f={mische(N.glasS, P.petrol.grund, 0.4)} />
+          <Spiegel x={12} y={-29} b={14} h={7} o={0.4} />
+          <Fl d={re(1, -36, 34, 3.2)} f={dach.grund} />
+          <Fl d={re(1, -36, 34, 0.9)} f={dach.kante} />
+          <Fl d={re(12, -40, 9, 4) + re(14, -44, 1, 4)} f={EISEN.grund} />
+          {[-31, -21, -11, -1].map((x) => <g key={x}><Fl d={re(x - 0.4, -43.4 - (x + 38) * 0.1, 0.8, 4)} f={EISEN.grund} /><Fl d={`M${x - 2.4} ${-36 - (x + 38) * 0.1}l1.2 -3.400h2.400l1.200 3.400z`} f={EISEN.licht} /><circle cx={x} cy={-35.4 - (x + 38) * 0.1} r="1.5" fill={LAMPE} /></g>)}
+          <Fl d={re(-17, -21, 9, 8) + re(-7, -21, 9, 8)} f={mische(P.blau.licht, N.weiss, 0.35)} />
+          <Fl d={re(-17, -21, 9, 2) + re(-7, -21, 9, 2)} f={N.weiss} />
+          <Fl d={re(-12, -28, 9, 7)} f={P.terra.licht} /><Fl d={re(-12, -28, 9, 1.8)} f={P.terra.grund} />
+        </>
+      )}
+      {v === 2 && (
+        <>
+          {/* Netzboot: Sonnendach mittschiffs, Netzrolle und Bojen achtern */}
+          <Li d="M-14 -14V-37M20 -14V-37M3 -37V-62M3 -60L-42 -15M3 -60L46 -19" f={EISEN.licht} b={0.9} />
+          <Fl d="M3 -62l10 2.600l-10 2.600z" f={P.blau.licht} />
+          <Fl d="M-18 -36q21 -5 42 0v2.400q-21 -4 -42 0z" f={dach.grund} />
+          <Fl d="M-18 -36q21 -5 42 0v0.900q-21 -4.600 -42 0z" f={dach.kante} />
+          <Fl d={re(6, -27, 13, 14)} f={W.grund} /><Fl d={re(6, -27, 3, 14)} f={W.schatten} /><Fl d={re(5, -28.4, 15, 1.8)} f={W.kante} />
+          <Fl d={re(10.4, -24.6, 6, 5)} f={mische(N.glasS, P.petrol.grund, 0.4)} />
+          <circle cx="-9" cy="-18.4" r="5.600" fill={EISEN.grund} /><circle cx="-9" cy="-18.4" r="4.400" fill={P.petrol.licht} /><Li d="M-12.600 -20.600l7 4.400M-12 -16.400l6.400 -3.600M-9 -22.600v8.400" f={P.petrol.schatten} b={0.5} /><circle cx="-9" cy="-18.4" r="1.300" fill={EISEN.dunkel} />
+          <circle cx="24" cy="-15.6" r="2.600" fill={P.terra.licht} /><circle cx="29" cy="-15.800" r="2.600" fill={O.licht} /><circle cx="26.600" cy="-19.400" r="2.600" fill={P.rot.licht} />
+        </>
+      )}
+      <Mensch x={-28} y={-8} hemd={[P.rot.licht, P.ocker.licht, P.blau.licht][v]} hose={P.blau.schatten} haar={v === 1 ? 'hut' : 'kappe'} saat={2 + v} />
       <path d="M-46 -14H34q8 -1 16 -7q-3 14 -13 22H-38q-7 -5 -8 -15z" fill={s.grund} />
       <path d="M-46 -14h12q0 9 6 15h-10q-7 -5 -8 -15z" fill={s.schatten} />
       <path d="M34 -14q8 -1 16 -7q-3 14 -13 22h-8q6 -6 5 -15z" fill={s.licht} />
@@ -202,9 +239,11 @@ export function Hafenkran() {
       <Fl d={re(-9, -53, 12, 9)} f={INNEN} />
       <Fl d={re(-8, -52, 10, 7.4)} f={mische(N.glas, P.petrol.grund, 0.2)} />
       <Li d="M8 -56l4 -22L-54 -104M12 -78l6 27" f={EISEN.grund} b={0.9} />
-      <Li d="M-54 -104V-62" f={EISEN.grund} b={0.9} />
-      <Li d="M-54 -62l-13 10M-54 -62l13 10" f={EISEN.grund} b={0.7} />
-      <Container x={-72} y={-36} b={36} f={P.blau.grund} saat={3} h={15.4} />
+      {/* Die Last hängt vor dem Kai über dem Schiffsdeck, nicht über der Straße */}
+      <Li d="M-55 -104V-26M-53 -104V-26" f={EISEN.grund} b={0.6} />
+      <Fl d="M-58 -28h8v4h-8z" f={O.schatten} />
+      <Li d="M-54 -24l-15 8M-54 -24l15 8" f={EISEN.grund} b={0.7} />
+      <Container x={-72} y={0} b={36} f={P.blau.grund} saat={3} h={15.4} />
       <Li d={reihe(5, (i) => `M12 ${-49 + i * 2.6}h5`).join('')} f={O.tief} b={0.8} />
       <Fahnen l={[[4, -40, 5, 3], [-11, -56, 3, 12]]} auf={P.terra.schatten} o={0.4} />
     </g>

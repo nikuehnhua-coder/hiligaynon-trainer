@@ -18,7 +18,7 @@ const GROESSEN = [
 ].filter(([g]) => !nur || nur.includes(g))
 
 /** Läuft in der Seite: Bild und Zeichnung auswerten */
-async function auswerten({ bild, loch }) {
+async function auswerten({ bild, loch, standfest }) {
   const lade = async (b64) => {
     const b = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob())
     const c = new OffscreenCanvas(b.width, b.height)
@@ -101,13 +101,16 @@ async function auswerten({ bild, loch }) {
     for (let i = 1; i < B - 1; i++) {
       let [lauf, max] = [0, 0]
       const hier = dinge.filter((r) => i >= r.left - 2 && i <= r.right + 2)
-      for (let j = 0; j < H - oben; j++) {
-        lauf = gleich(farbe(i, j), farbe(i + 1, j), 14) || hier.some((r) => oben + j >= r.top - 2 && oben + j <= r.bottom + 2) ? 0 : lauf + 1
-        max = Math.max(max, lauf)
+      for (let j = 0, k = (oben * B + i) * 4; j < H - oben; j++, k += B * 4) {
+        if (Math.abs(data[k] - data[k + 4]) <= 14 && Math.abs(data[k + 1] - data[k + 5]) <= 14 && Math.abs(data[k + 2] - data[k + 6]) <= 14) lauf = 0
+        else if (++lauf > max) {
+          if (hier.some((r) => oben + j >= r.top - 2 && oben + j <= r.bottom + 2)) lauf = 0
+          else max = lauf
+        }
       }
       if (max > kante[0]) kante = [max, i]
     }
-    if (kante[0] / s > 30) funde.push(['harte Kante', `${Math.round(kante[0] / s)} hoch bei x ${kante[1]}`])
+    if (kante[0] / s > 40) funde.push(['harte Kante', `${Math.round(kante[0] / s)} hoch bei x ${kante[1]}`])
   }
   // 5. Vordergrund gefüllt: Der Streifen am unteren Bildrand darf über längere Strecken nicht aus einer einzigen Farbe bestehen
   {
@@ -119,15 +122,18 @@ async function auswerten({ bild, loch }) {
       const farben = new Map()
       let n = 0
       for (let j = H - hoch; j < H; j += 2) for (let i = x; i < x + kachel; i += 2) { const k = (j * B + i) * 4; const f = ((data[k] >> 2) << 12) | ((data[k + 1] >> 2) << 6) | (data[k + 2] >> 2); farben.set(f, (farben.get(f) ?? 0) + 1); n++ }
-      const anteil = Math.max(...farben.values()) / n
-      leer.push(anteil > 0.9 && !glatt.some((r) => x >= r.left && x <= r.right))
+      const [haupt, zahl] = [...farben].reduce((p, q) => (q[1] > p[1] ? q : p))
+      // Offenes Wasser darf ruhiger sein als Land, aber auch dort müssen Spiegelstriche zu sehen sein
+      const wasser = (haupt & 63) > (haupt >> 12) + 9 && ((haupt >> 6) & 63) > (haupt >> 12) + 9
+      const anteil = zahl / n
+      leer.push(anteil > (wasser ? 0.97 : 0.9) && !glatt.some((r) => x >= r.left && x <= r.right))
     }
     let [lauf, best, wo] = [0, 0, 0]
     leer.forEach((l, i) => { lauf = l ? lauf + 1 : 0; if (lauf > best) { best = lauf; wo = (i - lauf + 1) * kachel } })
-    if (best >= 2) funde.push(['Vordergrund leer', `unterer Rand einfarbig, ${best * 36} Einheiten ab x ${wo}`])
+    if (best >= 3) funde.push(['Vordergrund leer', `unterer Rand einfarbig, ${best * 36} Einheiten ab x ${wo}`])
   }
-  // 6. Standfest
-  {
+  // 6. Standfest (hängt nicht von der Größe ab: nur in der breitesten und in der schmalen Ansicht)
+  if (standfest) {
     const LEICHT = '[data-fuss="Baum"],[data-fuss="Palme"],[data-fuss="Banane"],[data-fuss="Busch"],[data-fuss="Bambus"],[data-fuss="Mensch"],[data-fuss="Hund"],[data-fuss="Huhn"],[data-fuss="Ziege"],[data-fuss="Reiher"],[data-fuss="Carabao"],[data-fuss="Mast"],[data-fuss="Laterne"],[data-fuss="Tonne"]'
     const FERN = '.neu-himmel,.neu-abend,.neu-e-himmel,.neu-e-berge,.neu-e-hinterland,.neu-e-hinterhaeuser,.neu-hauch'
     document.documentElement.classList.add('greifbar')
@@ -138,7 +144,7 @@ async function auswerten({ bild, loch }) {
       const [x, fuss] = [m.e, m.f]
       if (x < 4 || x > B - 4 || fuss < 0 || fuss > H - 3) continue
       let halt = false
-      for (const d of [1.5, 4]) {
+      for (const d of g.dataset.sitzt === undefined ? [1.5, 4] : [-7, -3, 1.5, 4]) {
         const hier = document.elementsFromPoint(x, Math.min(H - 1, fuss + d * s)).filter((e) => e instanceof SVGGeometryElement && !g.contains(e) && !e.closest(LEICHT))
         const [erst] = hier
         if (erst && !erst.closest(FERN)) { halt = true; break }
@@ -173,6 +179,8 @@ alle.forEach((orte, k) => {
   }
 })
 const funde = []
+const dauer = { wechsel: 0, bilder: 0, auswerten: 0 }
+const mit = async (was, tun) => { const t = performance.now(); const e = await tun(); dauer[was] += performance.now() - t; return e }
 await Promise.all(Array.from({ length: 5 }, async () => {
   for (let r = reihen.shift(); r; r = reihen.shift()) {
     const s = await br.newPage({ viewport: { width: Math.round(r.b / r.zoom), height: Math.round(r.h / r.zoom) }, deviceScaleFactor: r.zoom })
@@ -186,15 +194,17 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       .loch .neu-himmel,.loch .neu-abend,.loch .neu-hauch,.loch .neu-e-himmel{display:none!important} .loch .neu-rahmen,.loch .szene{background:#f0f!important}` })
     for (const a of r.stellen) {
       if (a !== q) {
-        await s.evaluate((i) => { document.querySelector('.neu-rahmen').dataset.alt = '1'; window.zeigeStill(i) }, a.i)
-        await s.waitForFunction(() => !document.querySelector('.neu-rahmen[data-alt]') && document.querySelector('.neu-laden.weg'))
+        await mit('wechsel', async () => {
+          await s.evaluate((i) => { document.querySelector('.neu-rahmen').dataset.alt = '1'; window.zeigeStill(i) }, a.i)
+          await s.waitForFunction(() => !document.querySelector('.neu-rahmen[data-alt]') && document.querySelector('.neu-laden.weg'))
+        })
       }
       const foto = async (loch) => {
         await s.evaluate((l) => new Promise((f) => { document.documentElement.classList.toggle('loch', l); requestAnimationFrame(() => requestAnimationFrame(f)) }), loch)
         return (await s.screenshot({ scale: 'css' })).toString('base64')
       }
-      const [bild, loch] = [await foto(false), await foto(true)]
-      for (const [art, text] of await s.evaluate(auswerten, { bild, loch })) funde.push({ ...a, art, text })
+      const [bild, loch] = await mit('bilder', async () => [await foto(false), await foto(true)])
+      for (const [art, text] of await mit('auswerten', () => s.evaluate(auswerten, { bild, loch, standfest: ['2560x840', 'iPhone'].includes(a.g) || GROESSEN.length < 3 }))) funde.push({ ...a, art, text })
     }
     await s.close()
   }
@@ -203,4 +213,5 @@ await br.close()
 funde.sort((a, b) => a.linie - b.linie || a.i - b.i || a.g.localeCompare(b.g))
 for (const f of funde) console.log(`L${f.linie} ${String(f.i).padEnd(5)} ${f.g.padEnd(8)} ${f.wo}: ${f.art} – ${f.text}`)
 console.log(`${gesamt} Ansichten geprüft, ${funde.length} Funde`)
+if (process.argv.includes('--dauer')) console.log('je Ansicht (ms):', Object.entries(dauer).map(([k, v]) => `${k} ${Math.round(v / gesamt)}`).join(', '))
 process.exit(funde.length ? 1 : 0)

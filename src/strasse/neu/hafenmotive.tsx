@@ -2,12 +2,13 @@
 // Kaikante liegt bei y etwa -9, Wasser darunter. Große Schiffe brauchen `tiefe` an der Station.
 import type { ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BAMBUS, EISEN, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Lkw } from './bauteile-wz'
 import { Bangka, Boje, Kutter, MEER, Wasserlinie } from './boote'
 import { Carabao } from './dorfleben'
 import type { Motiv } from './motive'
 import { graeser, LAUB, Mensch } from './natur'
+import { NurNacht } from './spaet'
 
 const W = stufen(ton(P.creme.licht, 0, 0.6))
 const bei = (x: number, y: number, kind: ReactNode, g = 1) => <g transform={`translate(${z(x)} ${y})${g === 1 ? '' : ` scale(${g})`}`}>{kind}</g>
@@ -29,6 +30,7 @@ export function Faehre({ name, f = P.blau.grund }: { name: string; f?: string })
       <Fl d="M-108 -28h196q12 -2 22 -11q-3 22 -20 41H-98q-9 -8 -10 -30z" f={s.grund} /><Fl d="M-108 -28h14q0 18 8 30h-12q-9 -8 -10 -30z" f={s.schatten} /><Fl d="M88 -28q12 -2 22 -11q-3 22 -20 41h-10q9 -13 8 -30z" f={s.licht} /><Fl d="M-108 -28h196q12 -2 22 -11l-0.8 4q-9 9 -21 11h-196z" f={W.kante} />
       <Fl d="M-104 -9H100q-2.4 4 -5 7H-101q-2 -3 -3 -7z" f={P.rot.schatten} /><text x="-8" y="-13.4" fontSize="9" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.4">{name}</text>
       {[-70, 64].map((x) => <g key={x}><circle cx={x} cy="-17" r="4" fill="none" stroke={P.ocker.licht} strokeWidth="2" /></g>)}<Fl d={re(-34, -54, 18, 5)} f={P.terra.grund} /><Fl d={re(4, -54, 18, 5)} f={P.terra.grund} />
+      <NurNacht><Fl d={reihe(12, (i) => (i % 5 === 3 ? '' : re(-92 + i * 13.4, -41, 9, 7.4))).join('') + 'M46 -76h22l3 8H46z'} f={INNEN_W} /><Fl d={reihe(4, (i) => re(-78 + i * 30, -73, 4, 1.8)).join('')} f={LAMPE} /><circle cx="58" cy="-101" r="2" fill={LAMPE} /></NurNacht>
       <Wasserlinie von={-104} bis={96} f={f} tiefe={12} />
     </g>
   )
@@ -58,7 +60,7 @@ export const lkwFaehre: Motiv = (x) => {
 /** Drei Kutter nebeneinander, Netze und Kisten am Kai */
 export const kutterflotte: Motiv = (x) => (
   <>
-    {bei(x - 150, 22, <Kutter f={P.gruen.schatten} />, 0.84)}{bei(x + 162, 23, <Kutter f={P.ocker.grund} />, 0.84)}{bei(x + 4, 38, <Kutter f={P.rot.grund} />, 1.08)}
+    {bei(x - 150, 22, <Kutter f={P.gruen.schatten} art={1} />, 0.84)}{bei(x + 162, 23, <Kutter f={P.ocker.grund} art={2} />, 0.84)}{bei(x + 4, 38, <Kutter f={P.rot.grund} />, 1.08)}
     <Tau d={`M${x - 46} 26Q${x - 60} 4 ${x - 78} -13`} />
     {[[-104, 0], [-88, 1], [-96, 2]].map(([d, i]) => <Kiste key={d} x={x + d} y={i === 2 ? -18 : -9} f={[P.blau.licht, P.rot.licht, P.ocker.licht][i]} />)}
     <g transform={`translate(${x + 92} -9)`}><Fl d="M-22 0q2 -12 16 -13q18 -2 28 13z" f={mische(P.petrol.licht, P.gruen.licht, 0.4)} /><Li d="M-18 -4q12 -8 34 -1M-12 -9q12 -5 22 2M-8 0l4 -11M4 0l2 -11M14 0l-2 -9" f={P.petrol.schatten} b={0.7} /><Fl d={reihe(5, (i) => re(-15 + i * 8, -7 - (i % 2) * 3, 3, 3)).join('')} f={P.ocker.licht} /></g>
@@ -88,7 +90,7 @@ export const zuckerkahn: Motiv = (x) => (
 /** Kinder und Alte angeln vom Kai, kleines Ruderboot */
 export const angler = (saat: number): Motiv => (x) => (
   <>
-    {[-146, -108, 104, 148].map((d, i) => <g key={d}>{M(x + d, -8, saat + i, { pose: 'sitzt', g: i % 2 ? 0.78 : 1 })}<Li d={`M${x + d + 6} -20l${22 + (i % 2) * 5} -9`} f={BAMBUS.licht} b={1.2} /><Li d={`M${x + d + 28 + (i % 2) * 5} -29v${46 + i * 3}`} f={N.weiss} b={0.5} /><circle cx={x + d + 28 + (i % 2) * 5} cy={18 + i * 3} r="1.7" fill={P.rot.licht} /></g>)}
+    {[-146, -108, 104, 148].map((d, i) => <g key={d}>{i !== 2 && <><Fl d={`M${x + d - 5} -8v${i % 2 ? -5 : -6.5}h9v${i % 2 ? 5 : 6.5}z`} f={[P.blau.grund, P.rot.grund, P.ocker.grund, P.petrol.grund][i]} /><Fl d={`M${x + d - 5.6} ${i % 2 ? -13.6 : -15}h10.2v1.6h-10.2z`} f={[P.blau.licht, P.rot.licht, P.ocker.licht, P.petrol.licht][i]} /></>}{M(x + d, -8, saat + i + (i > 1 ? 3 : 0), { pose: i === 2 ? 'steht' : 'sitzt', haar: i === 2 ? 'hut' : undefined, g: i % 2 ? 0.78 : 1 })}<Li d={`M${x + d + 6} -20l${22 + (i % 2) * 5} -9`} f={BAMBUS.licht} b={1.2} /><Li d={`M${x + d + 28 + (i % 2) * 5} -29v${46 + i * 3}`} f={N.weiss} b={0.5} /><circle cx={x + d + 28 + (i % 2) * 5} cy={18 + i * 3} r="1.7" fill={P.rot.licht} /></g>)}
     <Fl d={`M${x - 90} -9v-7h8v7z`} f={P.blau.licht} />
     {bei(x - 4, 34, <><Fl d="M-38 -9q10 4 38 4t38 -4q-5 12 -14 12h-48q-9 0 -14 -12z" f={saat % 2 ? P.petrol.grund : P.ocker.grund} /><Fl d="M-38 -9q10 4 38 4t38 -4l-1.4 3q-10 3.4 -36.6 3.4t-36.6 -3.4z" f={N.weiss} />{M(-12, 0, saat + 1, { pose: 'sitzt' })}{M(14, 0, saat + 3, { pose: 'sitzt', spiegel: true })}<Li d="M-4 -12l26 17M4 -12l-28 17" f={HOLZ.licht} b={1.6} /><Wasserlinie von={-26} bis={26} f={P.petrol.grund} tiefe={5} /></>)}
     {bei(x + 196, 34, <Boje f={P.gruen.grund} />)}

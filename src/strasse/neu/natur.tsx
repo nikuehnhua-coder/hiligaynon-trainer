@@ -189,7 +189,7 @@ export function Mensch({ x = 0, y = 0, hemd, hose, pose = 'steht', haar = 'kurz'
   const s = ton(hemd, -0.1, 1.05)
   const sitzt = pose === 'sitzt'
   return (
-    <g data-fuss="Mensch" className="person" transform={`translate(${x} ${y}) scale(${spiegel ? -g : g} ${g})`}>
+    <g data-fuss="Mensch" data-sitzt={pose === 'sitzt' ? '' : undefined} className="person" transform={`translate(${x} ${y}) scale(${spiegel ? -g : g} ${g})`}>
       {!sitzt && <path d="M-7.4 0.9q5 -1.7 10.6 -0.3q-4.6 1.7 -10.6 0.3z" fill="#3c3826" opacity="0.24" />}
       {sitzt ? (
         <>

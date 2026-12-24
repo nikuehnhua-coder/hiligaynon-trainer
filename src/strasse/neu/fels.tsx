@@ -7,12 +7,13 @@ import { mische, N, P } from '../farben'
 import { blattAuf, Fl, Li, reihe, stufen, z, zufall, type Stufen } from '../bauten/teile'
 import { MEER } from './boote'
 import { rausch } from './kontur'
-import { graeser, GRAS, LAUB, LAUB_KUEHL, LAUB_WARM, STAMM } from './natur'
+import { Busch as Buschbild, graeser, GRAS, LAUB, LAUB_KUEHL, LAUB_WARM, STAMM } from './natur'
 
 export const FELS_HELL = stufen(mische(N.betonS, P.creme.schatten, 0.5))
 export const FELS_TROCKEN = stufen(mische(mische(N.betonS, N.asphalt, 0.4), P.creme.schatten, 0.35))
 export const FELS_NASS = stufen(mische(mische(N.asphalt, P.petrol.schatten, 0.42), P.creme.schatten, 0.16))
 const MOOS = LAUB_WARM
+const Busch = ({ x, y, ...p }: { x: number; y: number; b: number; h: number; saat: number; s?: Stufen }) => <g transform={`translate(${z(x)} ${z(y)})`}><Buschbild {...p} /></g>
 const WASSER = stufen(mische(MEER.licht, N.glas, 0.55))
 type P2 = [number, number]
 type P3 = [number, number, number]
@@ -163,3 +164,23 @@ export function Bach({ p, saat = 1 }: { p: Strang; saat?: number }) {
   )
 }
 export { WASSER }
+
+/** Felsinsel im Wasser: gestapelte Blöcke, nasser dunkler Fuß, Bewuchs auf den Absätzen, Schaum ringsum; Wasserlinie y = 0 */
+export function Felsinsel({ b, h, saat, hoehle }: { b: number; h: number; saat: number; hoehle?: boolean }) {
+  const q = (k: number) => zufall(saat * 2.1 + k * 3.7)
+  const v = q(1) > 0.5 ? 1 : -1
+  return (
+    <g>
+      <Felsblock x={v * b * 0.02} y={-h * 0.3} b={b * 0.5} h={h * 0.7} saat={saat} s={FELS_HELL} moos={0.75} />
+      <Busch x={v * b * 0.04} y={-h * 0.9} b={b * 0.36} h={h * 0.24} saat={saat} /><Fl d={graeser(-b * 0.16, b * 0.2, -h * 0.92, h * 0.12, saat, 0.8)} f={GRAS.licht} />
+      <Felsblock x={v * b * 0.24} y={-h * 0.06} b={b * 0.46} h={h * 0.56} saat={saat + 4} s={FELS_HELL} moos={0.6} />
+      <Felsblock x={-v * b * 0.23} y={-h * 0.04} b={b * 0.44} h={h * 0.44} saat={saat + 9} s={FELS_HELL} moos={0.7} />
+      <Farn x={-v * b * 0.2} y={-h * 0.44} g={h / 52} saat={saat} v={-v * 0.4} /><Busch x={v * b * 0.3} y={-h * 0.52} b={b * 0.24} h={h * 0.16} saat={saat + 3} s={LAUB_WARM} />
+      {/* nasser Fuß: dunkler, mit Algenrand */}
+      <Felsblock x={-b * 0.27} y={1} b={b * 0.42} h={h * 0.2} saat={saat + 13} s={FELS_NASS} moos={0.25} /><Felsblock x={b * 0.1} y={2} b={b * 0.5} h={h * 0.17} saat={saat + 17} s={FELS_NASS} moos={0.2} /><Felsblock x={b * 0.38} y={1} b={b * 0.28} h={h * 0.2} saat={saat + 21} s={FELS_NASS} moos={0.25} />
+      {hoehle && <><Fl d={`M${z(-b * 0.12)} 1v${z(-h * 0.2)}q${z(b * 0.02)} ${z(-h * 0.17)} ${z(b * 0.1)} ${z(-h * 0.18)}q${z(b * 0.1)} 0 ${z(b * 0.13)} ${z(h * 0.16)}v${z(h * 0.22)}z`} f={FELS_NASS.tief} /><Fl d={`M${z(-b * 0.07)} 1v${z(-h * 0.17)}q${z(b * 0.02)} ${z(-h * 0.13)} ${z(b * 0.06)} ${z(-h * 0.13)}q${z(b * 0.07)} 0 ${z(b * 0.09)} ${z(h * 0.12)}v${z(h * 0.18)}z`} f={MEER.dunkel} /></>}
+      <Fl d={reihe(9, (i) => { const x = -b * 0.52 + (i * b * 1.04) / 8.5; const w = b * 0.1 + q(i + 40) * b * 0.06; return `M${z(x - w * 0.3)} ${z(1.6 + q(i + 50))}q${z(w * 0.3)} ${z(-2.6 - q(i + 60) * 2)} ${z(w * 0.7)} -0.800t${z(w * 0.6)} 0.900q${z(-w * 0.5)} 2 ${z(-w * 1.3)} -0.100z` }).join('')} f={N.weiss} />
+      <Fl d={`M${z(-b * 0.58)} 3.600q${z(b * 0.3)} -2.400 ${z(b * 0.6)} -0.600t${z(b * 0.58)} 0.400q${z(-b * 0.3)} 2.800 ${z(-b * 0.62)} 2t${z(-b * 0.56)} -1.800z`} f={WASSER.licht} o={0.6} />
+    </g>
+  )
+}

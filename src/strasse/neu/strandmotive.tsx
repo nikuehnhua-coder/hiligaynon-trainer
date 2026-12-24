@@ -4,9 +4,10 @@ import { mische, N, P } from '../farben'
 import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Bangka, Boje, Kutter, MEER, Pfahlschaum } from './boote'
 import { Reiher } from './dorfleben'
-import { Fels } from './bauteile-wz'
+import { Felsinsel } from './fels'
 import type { Motiv } from './motive'
 import { graeser, LAUB, Mensch, Palme } from './natur'
+import { NurTag } from './spaet'
 import { Fischgestell, Netzgestell } from './stuecke'
 import { Mangrove } from './ufer'
 
@@ -59,9 +60,12 @@ export const stapellauf: Motiv = (x) => (
 /** Volleyball und Sonnenschirme */
 export const volleyball: Motiv = (x) => (
   <>
+    {/* Alles steht weit genug vorn, damit Netz und Schirme nicht auf die Fahrbahn ragen */}
+    <g transform={`translate(${z(x * 0.16)} 6) scale(0.84)`}>
     <Li d={`M${x - 118} 2v-24M${x - 66} 2v-24`} f={HOLZ.schatten} b={1.6} /><Fl d={re(x - 118, -21, 52, 8)} f={N.weiss} o={0.55} /><Li d={`M${x - 118} -21h52M${x - 118} -17h52M${x - 118} -13h52` + reihe(9, (i) => `M${x - 113 + i * 5.2} -21v8`).join('')} f={N.weiss} b={0.6} />
     {M(x - 138, 1, 0, { pose: 'winkt', haar: 'kurz' })}{M(x - 150, -2, 3)}{M(x - 46, 1, 2, { pose: 'winkt', spiegel: true })}<circle cx={x - 100} cy="-32" r="2.8" fill={P.ocker.licht} />
     {[126, 166].map((d, i) => <g key={d} transform={`translate(${x + d} -1)`}><Li d="M0 0v-24" f={HOLZ.licht} b={1.4} /><Fl d="M-17 -20q3 -11 17 -12q14 1 17 12z" f={i ? P.petrol.licht : P.rot.licht} /><Fl d="M-6 -20q0 -9 6 -12q6 3 6 12z" f={N.weiss} /><Fl d="M4 -2h14v1.6h-14zM14 -2l5 -5l1.4 0.8l-4.4 4.8z" f={HOLZ.licht} /></g>)}
+    </g>
     {bei(x + 30, 40, <Bangka f={P.rot.grund} dach leute={3} name="SUNNY" />)}
   </>
 )
@@ -70,8 +74,11 @@ export const netzzug: Motiv = (x) => (
   <>
     {reihe(5, (i) => <g key={i}>{M(x - 160 + i * 16, 0, i, { pose: 'geht', spiegel: true })}</g>)}
     <path d={`M${x - 164} -9L${x - 84} -7Q${x - 30} 2 ${x + 6} 24`} fill="none" stroke={BAMBUS.tief} strokeWidth="1.3" />
-    <path d={`M${x + 6} 24q40 -14 80 2q14 16 -6 24q-50 8 -78 -6q-8 -12 4 -20z`} fill={MEER.licht} opacity="0.5" /><Fl d={reihe(13, (i) => { const w = (i / 13) * 2 * Math.PI; return `M${z(x + 44 + Math.cos(w) * 44)} ${z(36 + Math.sin(w) * 13)}a2 1.6 0 1 0 4 0a2 1.6 0 1 0 -4 0z` }).join('')} f={P.rot.licht} />
-    <Fl d={reihe(6, (i) => `M${x + 20 + i * 9} ${34 + (i % 3) * 4}q4 -3 7 0l2 -1.6v3.2l-2 -1.4q-3 2.6 -7 -0.2z`).join('')} f={N.weiss} />
+    {/* Netz: Schwimmerleine im Halbkreis, die Maschen schimmern nur unter Wasser durch */}
+    <Li d={reihe(7, (i) => `M${x + 8 + i * 12} ${25 - Math.sin((i / 6) * Math.PI) * 6}q${(3 - i) * 1.4} 9 ${(3 - i) * 3} ${19 + Math.sin((i / 6) * Math.PI) * 5}`).join('') + [31, 37, 43].map((y, k) => `M${x + 8 + k * 4} ${y}q${36 - k * 4} ${4 + k} ${72 - k * 8} 0`).join('')} f={mische(MEER.grund, MEER.licht, 0.72)} b={0.6} />
+    <Li d={`M${x + 4} 25q42 -15 84 0q8 12 -8 20q-34 9 -68 0q-16 -8 -8 -20`} f={BAMBUS.schatten} b={0.7} />
+    <Fl d={reihe(17, (i) => { const w = (i / 17) * 2 * Math.PI; return `M${z(x + 44 + Math.cos(w) * 45)} ${z(33 + Math.sin(w) * 14)}a2 1.6 0 1 0 4 0a2 1.6 0 1 0 -4 0z` }).join('')} f={P.rot.licht} />
+    <Fl d={reihe(6, (i) => `M${x + 20 + i * 9} ${32 + (i % 3) * 4}q4 -3 7 0l2 -1.6v3.2l-2 -1.4q-3 2.6 -7 -0.2z`).join('')} f={mische(MEER.licht, N.glas, 0.5)} />
     {bei(x + 158, 26, <Bangka f={P.blau.grund} leute={1} />, 0.82)}{M(x + 116, -3, 6, { last: 'korb' })}
   </>
 )
@@ -83,11 +90,27 @@ export const anleger = (name: string, f: string = P.petrol.grund): Motiv => (x) 
     {bei(x + 34, 42, <Bangka f={f} dach leute={3} name={name} />, 1.25)}{bei(x + 178, 30, <Boje />)}{bei(x + 144, -1, <Netzgestell b={40} saat={4} />)}
   </>
 )
+/** Seetang-Ernte: Leinen mit Schwimmern im flachen Wasser, Boot voller Tang, Trockengestell am Strand */
+export const seetang: Motiv = (x) => {
+  const tang = (a: number, y: number, n: number, d: number, l: number, saat: number) => reihe(n, (i) => { const q = zufall(saat + i * 2.3); return `M${z(a + i * d)} ${y}q${z(-2 - q * 2)} ${z(l * 0.5)} ${z(-0.6 + q)} ${z(l * (0.7 + q * 0.4))}q${z(1.6 + q)} ${z(-l * 0.3)} ${z(1 + q)} ${z(-l * 0.75)}z` }).join('')
+  const [rot, gruen] = [mische(P.rot.schatten, P.holz.schatten, 0.45), mische(P.gruen.schatten, P.holz.schatten, 0.3)]
+  return (
+    <>
+      {/* Gestell mit Tang zum Trocknen */}
+      {bei(x - 128, -2, <><Fl d="M-34 1h74l-6 3h-74z" f="#6d5b35" o={0.25} /><Fl d={[-32, -11, 10, 31].map((q) => re(q, -13, 1.6, 14)).join('')} f={BAMBUS.schatten} /><Fl d="M-36 -13h72l4 3h-80z" f={BAMBUS.licht} /><Fl d="M-40 -10h80v1.4h-80z" f={BAMBUS.schatten} /><Fl d={tang(-35, -13, 22, 3.2, 6, 3)} f={rot} /><Fl d={tang(-34, -14, 15, 4.6, 5, 9)} f={gruen} /><Fl d={reihe(9, (i) => `M${-35 + i * 7.8} -12.6q4 -4.4 8.4 0z`).join('')} f={mische(rot, P.rot.licht, 0.3)} /></>)}
+      {M(x - 80, 0, 2, { last: 'korb', spiegel: true })}
+      {/* Leinen mit Schwimmern, der Tang hängt unter der Oberfläche */}
+      {[[20, 0], [31, 9], [43, 20]].map(([y, d]) => <g key={y}><Li d={`M${x - 92 + d} ${y}q46 3 92 0t92 0`} f={mische(MEER.licht, N.glas, 0.5)} b={0.6} /><Fl d={tang(x - 88 + d, y + 1, 30, 6, 5, y)} f={mische(MEER.schatten, gruen, 0.4)} /><Fl d={reihe(12, (i) => `M${z(x - 90 + d + i * 16)} ${y}a2.2 1.8 0 1 0 4.4 0a2.2 1.8 0 1 0 -4.4 0z`).join('')} f={y === 31 ? P.ocker.licht : N.weiss} /></g>)}
+      {bei(x + 142, 34, <><Fl d="M-40 -9q10 4 40 4t40 -4q-5 12 -15 12h-50q-10 0 -15 -12z" f={P.gruen.grund} /><Fl d="M-40 -9q10 4 40 4t40 -4l-1.4 3q-10 3.400 -38.600 3.400t-38.600 -3.400z" f={P.creme.licht} /><Fl d="M-6 -5.500q4 -8 14 -8.500q12 0 16 8q-14 2 -30 0.500z" f={rot} /><Fl d={tang(-4, -9, 9, 3.2, 6, 5)} f={gruen} />{M(-18, 0, 1, { pose: 'sitzt' })}<Fl d="M-36 3q36 -3.400 74 0q-36 3 -74 0z" f={N.weiss} o={0.75} /></>)}
+      {M(x + 92, -4, 5, { pose: 'geht' })}
+    </>
+  )
+}
 /** Felsen im Wasser, Schnorchler, kleine Höhle */
 export const felsbucht: Motiv = (x) => (
   <>
-    {bei(x - 142, 22, <><Fels b={92} h={48} saat={4} /><Fl d="M-8 0v-13q8 -10 17 0v13z" f={MEER.dunkel} /><Fl d="M-52 0q50 -5 104 0l-6 3h-92z" f={N.weiss} o={0.8} /></>)}{bei(x + 158, 32, <><Fels b={58} h={30} saat={9} /><Fl d="M-34 0q34 -4 68 0l-5 2.6h-58z" f={N.weiss} o={0.8} /></>)}
-    {[x - 60, x - 34].map((q, i) => <g key={q}><Fl d={`M${q - 5} 33a5 5 0 0 1 10 0z`} f={P.holz.schatten} /><Fl d={re(q - 5.4, 30, 9, 2.4)} f={P.blau.licht} /><Li d={`M${q + 4.6} 32v-9`} f={i ? P.rot.licht : P.ocker.licht} b={1.4} /><Fl d={`M${q - 11} 33.4h22l-3 1.6h-16z`} f={N.weiss} o={0.8} /></g>)}
+    {bei(x - 142, 24, <Felsinsel b={98} h={47} saat={4} hoehle />)}{bei(x + 158, 32, <Felsinsel b={66} h={34} saat={9} />)}
+    <NurTag>{[x - 60, x - 34].map((q, i) => <g key={q}><Fl d={`M${q - 5} 33a5 5 0 0 1 10 0z`} f={P.holz.schatten} /><Fl d={re(q - 5.4, 30, 9, 2.4)} f={P.blau.licht} /><Li d={`M${q + 4.6} 32v-9`} f={i ? P.rot.licht : P.ocker.licht} b={1.4} /><Fl d={`M${q - 11} 33.4h22l-3 1.6h-16z`} f={N.weiss} o={0.8} /></g>)}</NurTag>
     {bei(x + 58, 44, <Bangka f={P.ocker.licht} streifen={P.petrol.grund} dach leute={1} />)}{M(x + 100, -4, 3, { last: 'schirm' })}
   </>
 )
@@ -190,7 +213,7 @@ export const zwillingsinseln: Motiv = (x) => {
   return (
     <>
       <Fl d={`M${x - 160} 40q40 -11 150 -9q100 -3 158 9q-50 8 -154 8t-154 -8z`} f={mische(MEER.licht, N.glas, 0.6)} /><Fl d={`M${x - 128} 39q36 -9 122 -7q80 -2 118 7q-40 5 -120 5t-120 -5z`} f={sand} /><Fl d={`M${x - 128} 39q36 -9 122 -7q-60 3 -66 11q-36 -1 -56 -4z`} f={mische(P.ocker.licht, P.creme.grund, 0.2)} />
-      {[[-86, 70, 52, 3], [82, 78, 66, 9]].map(([d, b, h, sa]) => <g key={d} transform={`translate(${x + d} 40)`}><g transform={`translate(0 0)`}><Fels b={b} h={h * 0.78} saat={sa} s={stufen(mische(N.betonS, P.creme.schatten, 0.45))} gruen={false} /></g><Fl d={`M${-b * 0.4} ${-h * 0.5}q${b * 0.06} ${-h * 0.42} ${b * 0.34} ${-h * 0.44}q${b * 0.32} ${h * 0.02} ${b * 0.4} ${h * 0.5}q${-b * 0.1} ${-h * 0.08} ${-b * 0.18} ${h * 0.05}q${-b * 0.1} ${-h * 0.13} ${-b * 0.2} ${-h * 0.02}q${-b * 0.12} ${h * 0.12} ${-b * 0.2} 0q${-b * 0.1} ${-h * 0.12} ${-b * 0.16} ${-h * 0.09}z`} f={LAUB.grund} /><Fl d={`M${b * 0.02} ${-h * 0.93}q${b * 0.26} ${h * 0.02} ${b * 0.32} ${h * 0.4}q${-b * 0.22} ${-h * 0.05} ${-b * 0.32} ${-h * 0.4}z`} f={LAUB.licht} /><Fl d={graeser(-b * 0.2, b * 0.2, -h * 0.86, 6, sa, 0.8)} f={LAUB.kante} /></g>)}
+      {bei(x - 86, 38, <Felsinsel b={76} h={54} saat={3} />)}{bei(x + 82, 38, <Felsinsel b={86} h={68} saat={12} />)}
       {bei(x + 24, 39, <Palme h={46} neig={-9} saat={4} />)}{M(x - 12, 40, 1, { pose: 'winkt', g: 0.72 })}{M(x + 2, 41, 3, { g: 0.72 })}{bei(x - 34, 44, <Bangka f={P.petrol.grund} streifen={P.ocker.licht} leute={0} />, 0.62)}
       {bei(x + 168, 22, <Bangka f={P.rot.grund} streifen={N.weiss} dach leute={2} />, 0.74)}{M(x - 150, -4, 0, { pose: 'geht' })}{M(x - 136, -4, 4, { pose: 'geht' })}
     </>

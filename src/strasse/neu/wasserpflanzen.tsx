@@ -49,12 +49,13 @@ export function Hyazinthen({ x, y, g, saat }: { x: number; y: number; g: number;
 export function Stillwasser({ von, bis, u, kante, s, art, saat, frei }: { von: number; bis: number; u: number; kante: (x: number) => number; s: Stufen; art: 'teich' | 'see' | 'fluss'; saat: number; frei?: (x: number, y: number) => boolean }) {
   const offen = (x: number, y: number, r: number) => y > kante(x - r) + 7 && y > kante(x + r) + 7
   const lagen = [0, 1, 2].map((k) => ({ y: 17 + k * 15, f: mische(s.grund, s.schatten, 0.3 + k * 0.3) }))
-  const inseln = raster(von, bis, art === 'fluss' ? 236 : 168, 41 + saat % 7, 0.82, 60).map((q) => ({ ...q, y: 24 + zufall(q.i * 4.7 + saat) * Math.max(10, u - 34) }))
+  const inseln = raster(von, bis, art === 'fluss' ? 236 : art === 'see' ? 104 : 168, 41 + saat % 7, 0.82, 60).map((q) => ({ ...q, y: 24 + zufall(q.i * 4.7 + saat) * Math.max(10, u - 34) }))
   return (
     <g>
       {art !== 'fluss' && lagen.map(({ y, f }, k) => y < u && <Fl key={k} d={`M${z(von)} ${z(u)}` + zug(von, bis, (x) => Math.max(Math.min(u, kante(x) + y - 4), Math.min(u, y + (rausch(x, 53, 11 + k + saat) - 0.5) * 9)), 7) + `V${z(u)}z`} f={f} />)}
       <Fl d={raster(von, bis, 34, 61, 0.85, 30).map((q) => { const y = 14 + zufall(q.i * 3.1) * (u - 14); const w = (8 + q.r * 15) * (0.7 + y / 60); return offen(q.x + w / 2, y, w / 2) ? `M${z(q.x)} ${z(y)}q${z(w / 2)} ${z(-1.1 - y / 60)} ${z(w)} 0q${z(-w / 2)} ${z(0.5 + y / 90)} ${z(-w)} 0z` : '' }).join('')} f={mische(s.licht, s.grund, 0.25)} />
       <Fl d={raster(von, bis, 57, 67, 0.7, 30).map((q) => { const y = 16 + zufall(q.i * 5.3) * (u - 18); const w = 5 + q.r * 11; return offen(q.x + w / 2, y, w / 2) ? `M${z(q.x)} ${z(y)}h${z(w)}l-1.6 0.9h${z(-w)}z` : '' }).join('')} f={mische(s.kante, N.weiss, 0.6)} o={0.8} />
+      <Fl d={raster(von, bis, 11, 79, 0.9, 30).map((q) => { const y = 24 + zufall(q.i * 2.9) * Math.max(4, Math.min(66, u - 24)); const w = 6 + q.r * 12; return y < u + 2 && offen(q.x + w / 2, y, w / 2) ? `M${z(q.x)} ${z(y)}q${z(w / 2)} -1.4 ${z(w)} 0q${z(-w / 2)} 0.5 ${z(-w)} 0z` : '' }).join('')} f={mische(s.licht, s.kante, 0.25)} o={0.75} />
       {/* Ringe, wo Fische schnappen */}
       <Li d={raster(von, bis, 214, 73, 0.8, 30).map((q) => { const y = 24 + zufall(q.i * 7.3) * (u - 32); return offen(q.x, y, 16) ? [5, 10, 15].map((r) => `M${z(q.x - r)} ${z(y)}a${r} ${z(r * 0.3)} 0 1 0 ${2 * r} 0a${r} ${z(r * 0.3)} 0 1 0 ${-2 * r} 0`).join('') : '' }).join('')} f={mische(s.kante, s.licht, 0.4)} b={0.6} />
       {inseln.filter((q) => offen(q.x, q.y, 34) && (frei?.(q.x, q.y) ?? true)).sort((a, b) => a.y - b.y).map((q) => { const g = 0.72 + q.y / 75; return art === 'fluss' ? <Hyazinthen key={q.i} x={q.x} y={q.y} g={g} saat={q.i * 3 + saat} /> : <Seerosen key={q.i} x={q.x} y={q.y} g={g} saat={q.i * 3 + saat} /> })}

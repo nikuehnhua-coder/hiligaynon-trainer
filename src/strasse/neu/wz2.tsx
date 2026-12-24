@@ -1,11 +1,13 @@
 // Wahrzeichen der Linie 2 (Panay und Guimaras). Formen nach echten Merkmalen, im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
 import { Balken, Baluster, BAMBUS, blatt as blattform, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z } from '../bauten/teile'
-import { Band, Boden, Dreieck, Fassade, Fels, Haube, Lkw, Portal, Rosette, Saeule, spitz, Stufenfuss, Turm, Wand } from './bauteile-wz'
-import { Bambuszaun, Baumrunde, Carabao, Huhn, JUNGREIS, Obststand, Reiher } from './dorfleben'
+import { Band, Boden, Dreieck, Fassade, Haube, Lkw, Portal, Rosette, Saeule, spitz, Stufenfuss, Turm, Wand } from './bauteile-wz'
+import { Baumrunde, Carabao, Huhn, JUNGREIS, Obststand, Reiher } from './dorfleben'
 import { Mangobaum, Reisfeld, Zuckerrohr } from './land'
-import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
+import { Farn, Felsblock, FELS_HELL, Wurzeln } from './fels'
+import { Banane, Baum, Busch, graeser, GRAS, LAUB, LAUB_WARM, Mensch, Palme } from './natur'
 import { Kubo, Nipadach } from './provinz'
+import { ERDE } from './strasse'
 import { Bogen, GOLD, Kreuz, Pfeiler, Q, ROT, W, ZIEGEL } from './wahrzeichen'
 
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
@@ -13,20 +15,34 @@ const blatt = (x: number, y: number, w: number, l: number, b: number) => blattfo
 const SAND = stufen(mische(P.ocker.licht, P.creme.grund, 0.42)) // gelber Sandstein
 const KORALLE = stufen(mische(P.creme.schatten, P.terra.licht, 0.22))
 const PETROL = stufen(P.petrol.grund)
+const MANGO = stufen(mische(P.ocker.licht, '#f0a81c', 0.55))
 
 /* ---------------- Pavia: Reisfelder ---------------- */
+/** Drei Terrassen, die nach hinten kleiner und heller werden; das Haus steht auf einem aufgeschütteten Hügel dazwischen */
 export function PaviaReis() {
+  const hoch = (x: number, b: number, h: number, y: number) => `M${x - b / 2} ${y}q${b * 0.05} ${-h * 0.7} ${b * 0.2} ${-h * 0.92}q${b * 0.3} ${-h * 0.2} ${b * 0.6} 0q${b * 0.15} ${h * 0.22} ${b * 0.2} ${h * 0.92}z`
   return (
     <g>
-      <g transform="translate(-66 0)"><Palme h={126} neig={-10} saat={3} /></g><g transform="translate(-48 0)"><Palme h={150} neig={9} saat={5} /></g><g transform="translate(112 0)"><Palme h={138} neig={12} saat={7} /></g>
-      <g transform="translate(4 -34)"><Reisfeld b={250} art="gruen" saat={4} /></g>
-      <Fl d="M-124 -34h256v5h-256z" f={HOLZ.schatten} /><Fl d="M-124 -34h256v1.6h-256z" f={LAUB.licht} />
-      {/* großer Pfahlbau auf dem Damm */}
-      <Fl d="M-52 -30q50 -14 106 0v8h-106z" f={ton(P.holz.licht, 0, 0.8)} />
-      <g transform="translate(2 -32) scale(1.45)"><Kubo b={74} pfahl={17} wand={22} dach={36} first={14} blumen={P.rot.licht} saat={3} /></g>
-      <g transform="translate(4 4)"><Reisfeld b={250} art="jung" saat={7} /></g>
-      {[-104, -84, -62].map((x, i) => <g key={x} transform={`translate(${x} 0)`}><Fl d="M-6 -8q-1 -9 7 -11q7 0 8 5l1 6z" f={[P.rot.licht, P.ocker.licht, P.petrol.licht][i]} /><Fl d="M1 -8h6v8h-2.4l-0.6 -5l-1.4 5h-2z" f={P.holz.schatten} /><Li d="M-4 -14l-5 11" f={P.holz.schatten} b={1.8} rund /><Fl d="M-12 -17l6 -7l7 6q-6 3 -13 1z" f={BAMBUS.licht} /><Fl d={blatt(-9, -2, 270, 6, 1.6) + blatt(-9, -2, 300, 6, 1.6)} f={JUNGREIS.licht} /></g>)}
-      <g transform="translate(94 2)"><Carabao reiter /></g><g transform="translate(126 -4)"><Reiher /></g><g transform="translate(-126 2)"><Reiher spiegel /></g>
+      {/* hinten: flacher Hang mit den oberen Terrassen */}
+      <Fl d={hoch(4, 268, 84, 4)} f={mische(LAUB.grund, N.glas, 0.22)} /><Fl d={hoch(12, 226, 78, 4)} f={mische(LAUB.licht, N.glas, 0.22)} />
+      <g transform="translate(-74 -46)"><Palme h={84} neig={-10} saat={3} /></g><g transform="translate(104 -44)"><Palme h={92} neig={12} saat={7} /></g><g transform="translate(-92 -40)"><Busch b={34} h={17} saat={4} /></g><g transform="translate(92 -42)"><Busch b={42} h={20} saat={6} s={LAUB} /></g>
+      <g transform="translate(6 -56) scale(0.6)" opacity="0.9"><Reisfeld b={300} art="gruen" saat={9} frei /></g>
+      <g transform="translate(-4 -33) scale(0.8)"><Reisfeld b={286} art="gruen" saat={4} frei /></g>
+      {/* Hügel unter dem Haus: Erde, Feldsteine, Gras */}
+      <Fl d={hoch(4, 158, 27, -8)} f={ERDE.schatten} /><Fl d={hoch(8, 146, 26, -9)} f={ERDE.grund} />
+      <Fl d="M-66 -21q8 -13 26 -14q44 -6 88 0q22 1 30 14q-12 -5 -24 -3q-14 4 -28 1q-20 -4 -38 0q-14 3 -28 -1q-14 -2 -26 3z" f={GRAS.grund} /><Fl d="M-56 -27q8 -7 20 -7.600q42 -5 84 0q14 1 22 7q-34 -5 -62 -4q-34 -1 -64 4.600z" f={GRAS.licht} />
+      <Fl d={reihe(11, (i) => { const x = -58 + i * 12.4; return `M${x} -9q-1 -6 4 -7t6 2.500q1 4 -1 4.700z` }).join('')} f={mische(P.creme.schatten, N.asphalt, 0.35)} /><Fl d={reihe(11, (i) => { const x = -56.500 + i * 12.4; return `M${x} -13q3 -3.500 6.500 -1.500q-3 0 -6.500 1.500z` }).join('')} f={P.creme.schatten} />
+      <g transform="translate(-46 -30)"><Palme h={128} neig={-9} saat={5} /></g>
+      <g transform="translate(6 -30) scale(1.4)"><Kubo b={74} pfahl={15} wand={22} dach={36} first={14} blumen={P.rot.licht} saat={3} /></g>
+      <Fl d={graeser(-62, 72, -23, 7, 5, 0.5)} f={GRAS.schatten} />
+      <g transform="translate(70 -24)"><Banane h={44} saat={3} /></g>
+      {/* vorn: junge Pflanzen im Wasser, zwei Felder; dazwischen führt der Damm vom Straßenrand zur Leiter */}
+      <g transform="translate(-76 9)"><Reisfeld b={134} art="jung" saat={7} frei /></g>
+      <g transform="translate(74 9)"><Reisfeld b={142} art="flut" saat={6} frei /></g>
+      <Fl d="M-16 -22q-2 10 2 20q5 14 2 26l-3 16h28l-6 -18q-5 -12 -6 -24q-1 -10 -3 -20z" f={GRAS.schatten} /><Fl d="M-13 -23q-1 11 2 21q5 14 2 26l-2 16h22l-6 -18q-5 -12 -6 -24q-1 -10 -3 -21z" f={ERDE.grund} /><Fl d="M-8 -23q0 11 3 21q5 14 2 26l0 16h12l-5 -18q-5 -12 -6 -24q-1 -10 -2 -21z" f={ERDE.licht} />
+      <Fl d={graeser(-17, -10, 2, 7, 3, 0.9) + graeser(5, 12, 10, 7, 4, 0.9) + graeser(-16, -9, 24, 8, 5, 0.9) + graeser(11, 18, 32, 8, 6, 0.9)} f={GRAS.licht} />
+      {[-116, -96, -74].map((x, i) => <g key={x} transform={`translate(${x} ${4 + i})`}><Fl d="M-6 -8q-1 -9 7 -11q7 0 8 5l1 6z" f={[P.rot.licht, P.ocker.licht, P.petrol.licht][i]} /><Fl d="M1 -8h6v8h-2.4l-0.6 -5l-1.4 5h-2z" f={P.holz.schatten} /><Li d="M-4 -14l-5 11" f={P.holz.schatten} b={1.8} rund /><Fl d="M-12 -17l6 -7l7 6q-6 3 -13 1z" f={BAMBUS.licht} /><Fl d={blatt(-9, -2, 270, 6, 1.6) + blatt(-9, -2, 300, 6, 1.6)} f={JUNGREIS.licht} /></g>)}
+      <g transform="translate(88 6)"><Carabao reiter /></g><g transform="translate(130 -2)"><Reiher /></g><g transform="translate(-42 1)"><Reiher spiegel g={0.9} /></g>
     </g>
   )
 }
@@ -71,7 +87,7 @@ export function Cabatuan() {
       </Fassade>
       <Stufenfuss x={0} b={62} s={Q} />
       {/* Stand mit dampfendem Topf: Hühnersuppe, dazu Hühner */}
-      <g transform="translate(-122 3)"><Fl d={re(-22, -42, 2, 42) + re(20, -42, 2, 42)} f={BAMBUS.schatten} /><g transform="translate(0 -38)"><Nipadach b={62} h={18} first={16} saat={4} frisch wb={44} /></g><Fl d={re(-20, -15, 40, 15)} f={P.ocker.grund} /><Fl d={re(-20, -15, 40, 1.6)} f={P.ocker.licht} /><Band x={0} y={-11} t="SOUP" g={6} s={ROT} /><Fl d="M-15 -15v-7h14v7z" f={EISEN.licht} /><Fl d="M-16 -23h16v1.6h-16z" f={EISEN.kante} /><path d="M-11 -25q-2 -3 0 -6t0 -5M-5 -25q-2 -3 0 -6t0 -5" fill="none" stroke={N.weiss} strokeWidth="1.3" opacity="0.8" strokeLinecap="round" /><Mensch x={9} y={-3} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={3} g={0.9} /></g>
+      <g transform="translate(-122 3)"><Fl d={re(-22, -42, 2, 42) + re(20, -42, 2, 42)} f={BAMBUS.schatten} /><g transform="translate(0 -38)"><Nipadach b={62} h={18} first={16} saat={4} frisch wb={44} /></g><Fl d={re(-20, -15, 40, 15)} f={P.ocker.grund} /><Fl d={re(-20, -15, 40, 1.6)} f={P.ocker.licht} /><Fl d={reihe(5, (i) => re(-18 + i * 8, -13, 4, 13)).join('')} f={P.ocker.schatten} o={0.5} /><Fl d="M-15 -15v-7h14v7z" f={EISEN.licht} /><Fl d="M-16 -23h16v1.6h-16z" f={EISEN.kante} /><path d="M-11 -25q-2 -3 0 -6t0 -5M-5 -25q-2 -3 0 -6t0 -5" fill="none" stroke={N.weiss} strokeWidth="1.3" opacity="0.8" strokeLinecap="round" /><Mensch x={13} y={-3} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={3} g={0.9} /></g>
       <g transform="translate(-92 6)"><Huhn f={N.weiss} /></g><g transform="translate(104 5)"><Huhn hahn f={P.terra.grund} spiegel /></g><Mensch x={116} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="zopf" last="korb" saat={6} />
     </g>
   )
@@ -269,7 +285,18 @@ export function CampoSanto() {
 
 /* ---------------- Jordan: Mangos aus Guimaras ---------------- */
 export function JordanMangos() {
-  const mango = (x: number, y: number, g: number, w = 0) => <g key={`${x}${y}`} transform={`translate(${x} ${y}) rotate(${w}) scale(${g})`}><Fl d="M-9 0q-3 -13 8 -16q12 0 11 11q-1 11 -10 12q-7 0 -9 -7z" f={P.ocker.licht} /><Fl d="M-9 0q-3 -13 8 -16q-5 5 -4 12q1 8 6 11q-8 1 -10 -7z" f={P.ocker.grund} /><Fl d="M4 -15q8 2 6 11q-1 5 -4 8q2 -10 -2 -19z" f={P.terra.licht} o={0.7} /><Li d="M0 -16l2 -5" f={HOLZ.schatten} b={1.6} /><Fl d={blatt(1, -18, 330, 12, 4.6)} f={LAUB.grund} /></g>
+  // Carabao-Mango: länglich, leicht gebogen, unten spitz zulaufend, goldgelb mit grünlichem Schimmer am Stiel
+  const mango = (x: number, y: number, g: number, w = 0) => (
+    <g key={`${x}${y}`} transform={`translate(${x} ${y}) rotate(${w}) scale(${g})`}>
+      <Fl d="M-1 -17c7 -1.500 11.500 4 11.500 12c0 9 -5 17.500 -12 21c-3.500 1.700 -5.500 0.500 -6.500 -2.500c-2 -6 -3.500 -11.500 -2.500 -18c1 -7 4.500 -11.500 9.500 -12.500z" f={MANGO.grund} />
+      <Fl d="M-1 -17c-5 1 -8.500 5.500 -9.500 12.500c-1 6.500 0.500 12 2.500 18c1 3 3 4.200 6.500 2.500c0.800 -0.400 1.600 -0.900 2.400 -1.500c-5.500 -1.500 -7 -8 -6.400 -15.500c0.500 -7 2 -12 6 -15.900z" f={MANGO.schatten} />
+      <Fl d="M4 -14.500c4 2 5 6.500 4.300 11.500c-0.800 5.500 -3.300 10 -6.300 13c1.500 -5 3 -9 3.200 -14c0.200 -4 -0.200 -7.500 -1.200 -10.500z" f={MANGO.licht} />
+      <Fl d="M-1 -17c3 -0.600 5.600 0.200 7.500 2c-3 0 -5.500 1.500 -8 3.500c-1.500 1.200 -4 1.500 -5.500 1c1.200 -3.500 3.300 -5.900 6 -6.500z" f={P.gruen.licht} o={0.6} />
+      <Fl d="M5.500 -11c1.600 1.500 1.800 4 1.300 6.200c-1.200 -0.200 -1.800 -3.700 -1.300 -6.200z" f={MANGO.kante} />
+      <Fl d="M-4 2a0.700 0.700 0 1 0 1.400 0a0.700 0.700 0 1 0 -1.400 0zM-1 8a0.600 0.600 0 1 0 1.200 0a0.600 0.600 0 1 0 -1.200 0zM1 -4a0.600 0.600 0 1 0 1.200 0a0.600 0.600 0 1 0 -1.200 0zM-6 -5a0.600 0.600 0 1 0 1.200 0a0.600 0.600 0 1 0 -1.200 0z" f={MANGO.tief} o={0.7} />
+      <Li d="M0 -16.500q0.500 -3.500 2.500 -6" f={HOLZ.schatten} b={1.6} /><Fl d={blatt(1.500, -20, 338, 15, 4.4) + blatt(1.500, -20, 205, 11, 3.6)} f={LAUB.grund} /><Fl d={blatt(2, -20.500, 336, 13, 1.6)} f={LAUB.licht} />
+    </g>
+  )
   return (
     <g>
       <g transform="translate(-62 0)"><Mangobaum b={128} saat={3} /></g><g transform="translate(88 0)"><Mangobaum b={124} saat={7} /></g><g transform="translate(14 0)"><Baumrunde h={148} b={128} saat={5} frucht={P.ocker.licht} /></g>
@@ -277,7 +304,7 @@ export function JordanMangos() {
       {/* großer Festbogen mit Riesenmango */}
       <Fl d={re(-58, -96, 11, 96) + re(66, -96, 11, 96)} f={BAMBUS.grund} /><Fl d={re(-58, -96, 3.4, 96) + re(66, -96, 3.4, 96)} f={BAMBUS.schatten} /><Fl d={reihe(7, (i) => re(-59, -90 + i * 13, 13, 2) + re(65, -90 + i * 13, 13, 2)).join('')} f={BAMBUS.kante} />
       <Fl d="M-66 -94Q10 -126 84 -94v18Q10 -106 -66 -76z" f={P.gruen.schatten} /><Fl d="M-66 -94Q10 -126 84 -94v2.4Q10 -123 -66 -91.6z" f={P.gruen.licht} />
-      {mango(10, -131, 1.6, 8)}{mango(-60, -104, 0.8, -14)}{mango(80, -104, 0.8, 18)}
+      {mango(13, -138, 1.55, 14)}{mango(-60, -108, 0.82, -10)}{mango(-49, -104, 0.66, 14)}{mango(80, -108, 0.82, 16)}{mango(69, -104, 0.66, -12)}
       <Fl d={reihe(12, (i) => blatt(-60 + i * 12.6, -80 - 14 * (1 - ((i - 5.5) / 6) ** 2), 80 + (i % 3) * 14, 13, 4)).join('')} f={LAUB.grund} />
       <Band x={10} y={-104} t="MANGO COUNTRY" g={9} s={stufen(P.gruen.schatten)} />
       <g transform="translate(-92 4)"><Obststand frucht="mango" saat={2} /></g><g transform="translate(106 4)"><Obststand frucht="mango" saat={5} name="SWEET" /></g>
@@ -294,7 +321,10 @@ export function RocaEncantada() {
   return (
     <g>
       <Boden l={-112} r={118} o={0.18} />
-      <g transform="translate(4 2)"><Fels b={236} h={74} saat={5} s={stufen(mische(P.creme.schatten, N.betonS, 0.35))} /></g>
+      {/* Felskuppe aus gestapelten Blöcken; der Fuß steckt in Erde und Gebüsch */}
+      <Felsblock x={6} y={-14} b={150} h={38} saat={2} s={FELS_HELL} moos={0} /><Felsblock x={-62} y={-20} b={74} h={34} saat={3} s={FELS_HELL} moos={0.3} /><Felsblock x={76} y={-16} b={70} h={36} saat={8} s={FELS_HELL} moos={0.35} />
+      <Felsblock x={-18} y={-4} b={84} h={48} saat={5} s={FELS_HELL} moos={0.25} /><Felsblock x={44} y={-3} b={78} h={49} saat={11} s={FELS_HELL} moos={0.3} />
+      <Felsblock x={-88} y={3} b={62} h={33} saat={14} s={FELS_HELL} moos={0.7} /><Felsblock x={-42} y={5} b={56} h={27} saat={17} s={FELS_HELL} moos={0.6} /><Felsblock x={14} y={6} b={64} h={25} saat={21} s={FELS_HELL} moos={0.7} /><Felsblock x={66} y={6} b={48} h={24} saat={24} s={FELS_HELL} moos={0.5} /><Felsblock x={112} y={4} b={44} h={28} saat={27} s={FELS_HELL} moos={0.7} />
       {/* Terrassenmauer mit Bögen */}
       <Wand x={-66} y={-78} b={140} h={34} s={KORALLE} k={5} stein={7} saat={4} /><Fl d={reihe(5, (i) => `M${-56 + i * 26} -46v-13a8 8 0 0 1 16 0v13z`).join('')} f={KORALLE.tief} /><Fl d={reihe(5, (i) => `M${-53.6 + i * 26} -46v-12.6a6.8 6.8 0 0 1 13.6 0v12.6z`).join('')} f={INNEN} /><Balken x={-70} y={-81} b={148} h={4.4} t={4} s={s} auf={KORALLE.grund} /><Baluster x={-68} y={-90} b={144} h={9} s={s} schritt={4.4} />
       {/* Pavillon mit rotem Walmdach und Dachreiter */}
@@ -305,7 +335,11 @@ export function RocaEncantada() {
       {/* Treppe durch den Fels */}
       <g transform="translate(-20 0)"><Fl d="M80 -80h12L112 0H96z" f={Q.licht} /><Fl d={reihe(12, (i) => re(81 + i * 1.5, -78 + i * 6.6, 13 + i * 0.2, 2)).join('')} f={Q.schatten} /><Li d="M93 -92L114 -12" f={N.weiss} b={1.4} /></g>
       <Mensch x={-52} y={-80} hemd={P.ocker.licht} hose={P.blau.schatten} haar="lang" pose="winkt" saat={3} /><Mensch x={62} y={-80} hemd={P.rot.licht} hose={P.petrol.schatten} saat={5} />
-      {[-88, 58, -30].map((x, i) => <g key={x} transform={`translate(${x} ${[-26, -30, -8][i]})`}><Busch b={34} h={17} saat={i + 3} bluete={i === 1 ? P.rot.licht : undefined} /></g>)}<g transform="translate(-104 0)"><Palme h={106} neig={-13} saat={4} /></g>
+      <Farn x={-66} y={-24} g={1} saat={3} v={-0.4} /><Farn x={-14} y={-20} g={1.1} saat={5} /><Farn x={40} y={-19} g={1} saat={8} v={0.4} /><Farn x={-104} y={-22} g={0.9} saat={9} v={-0.5} />
+      <g transform="translate(-82 -29)"><Busch b={30} h={13} saat={3} /></g><g transform="translate(58 -18)"><Busch b={26} h={12} saat={4} bluete={P.rot.licht} /></g>
+      <g transform="translate(-112 5)"><Busch b={36} h={17} saat={7} s={LAUB_WARM} /></g><g transform="translate(-14 9)"><Busch b={26} h={10} saat={9} /></g><g transform="translate(132 5)"><Busch b={34} h={17} saat={6} /></g><g transform="translate(42 9)"><Busch b={22} h={9} saat={12} s={LAUB_WARM} /></g>
+      <Fl d={graeser(-126, 140, 7, 7, 4, 0.5)} f={LAUB.schatten} /><Fl d={graeser(-120, 136, 9, 5, 8, 0.4)} f={LAUB.licht} />
+      <g transform="translate(-101 -27)"><Palme h={84} neig={-13} saat={4} /><Wurzeln b={24} h={14} saat={4} /></g>
     </g>
   )
 }
@@ -318,9 +352,16 @@ export function GuisiLeuchtturm() {
       <Boden l={-120} r={120} o={0.16} />
       <Fl d="M-128 2Q-70 -18 -40 -46Q0 -62 44 -48Q80 -24 132 2z" f={LAUB.grund} /><Fl d="M-128 2Q-70 -18 -40 -46Q-20 -54 0 -56Q-44 -34 -70 2z" f={LAUB.schatten} /><Fl d="M132 2Q80 -24 44 -48q30 24 34 50z" f={LAUB.licht} />
       <Fl d={reihe(16, (i) => graeser(-112 + i * 14.6, -100 + i * 14.6, -5 - 38 * Math.exp(-(((i - 7.5) / 4.4) ** 2)), 8, i, 0.7)).join('')} f={LAUB.kante} />
-      <Fl d="M20 2q-6 -18 14 -26q12 -8 2 -26h9q12 20 -2 30q-14 8 -2 22z" f={mische(P.ocker.licht, P.creme.grund, 0.3)} />
-      {/* Ruine des Wärterhauses */}
-      <Fl d="M-78 -28v-36l7 -5l5 7l9 -3l7 8l8 -6l6 10l7 -4v36z" f={ZIEGEL.grund} /><Fl d="M-78 -28v-36l7 -5v44z" f={ZIEGEL.schatten} /><Steine felder={[[-68, -58, 30, 24]]} saat={6} s={ZIEGEL} bs={5} hs={2.4} dichte={0.65} fuge={0.5} /><Fl d="M-64 -34v-14a6 6 0 0 1 12 0v14zM-46 -36v-10a5 5 0 0 1 10 0v10z" f={mische(P.petrol.licht, N.glas, 0.6)} /><Fl d={graeser(-76, -40, -60, 9, 5, 0.8)} f={LAUB.grund} /><Fl d={blatt(-60, -60, 95, 16, 4) + blatt(-54, -58, 82, 14, 4)} f={LAUB.schatten} />
+      <Fl d="M10 40q14 -18 10 -38q-6 -18 14 -26q12 -8 2 -26h9q12 20 -2 30q-14 8 -4 22q4 18 -7 38z" f={mische(P.ocker.licht, P.creme.grund, 0.3)} />
+      <Fl d={reihe(13, (i) => graeser(-34 + i * 11, -24 + i * 11, -4 - (i % 4) * 8, 6, i + 5, 0.6)).join('')} f={LAUB.schatten} /><Fl d={reihe(9, (i) => graeser(-26 + i * 14, -18 + i * 14, -9 - (i % 3) * 9, 5, i + 9, 0.6)).join('')} f={LAUB.licht} /><g transform="translate(-14 1)"><Busch b={22} h={10} saat={5} /></g><g transform="translate(96 2)"><Busch b={34} h={15} saat={7} s={LAUB_WARM} /></g><Farn x={4} y={-10} g={0.8} saat={4} />
+      {/* Ruine des Wärterhauses: steht waagerecht auf einem Felssockel am Hang */}
+      <Felsblock x={-92} y={3} b={44} h={24} saat={6} s={FELS_HELL} moos={0.7} /><Felsblock x={-58} y={-1} b={66} h={33} saat={3} s={FELS_HELL} moos={0.5} />
+      <Fl d="M-84 -27v-37h4v-5h5v-3h7v4h5v7h5v4h7v-5h6v-8h5v6h4v37z" f={ZIEGEL.grund} /><Fl d="M-84 -27v-37h4v-5h3v42z" f={ZIEGEL.schatten} /><Fl d="M-40 -65v-5h4v6h0.800v37h-4.800z" f={ZIEGEL.licht} />
+      <Fl d="M-80 -69h5v-3h7v1.400h-6v3h-5v5h-5v-1.400h4zM-63 -61h5v4h7v-5h6v1.400h-5v5h-9v-4h-4zM-45 -70h5v1.400h-5z" f={ZIEGEL.kante} />
+      <Steine felder={[[-76, -66, 10, 38], [-60, -55, 8, 26], [-46, -60, 7, 32]]} saat={6} s={ZIEGEL} bs={5} hs={2.4} dichte={0.6} fuge={0.5} />
+      <Fl d="M-74 -34v-13a5.500 5.500 0 0 1 11 0v13zM-54 -27v-17a5 5 0 0 1 10 0v17z" f={ZIEGEL.tief} /><Fl d="M-72.600 -34v-12.600a4.600 4.600 0 0 1 9.200 0v12.600zM-52.800 -27v-16.600a4.200 4.200 0 0 1 8.400 0v16.600z" f={mische(LAUB.schatten, N.glas, 0.3)} /><Fl d={re(-75, -34, 13, 1.8)} f={ZIEGEL.kante} />
+      <Fl d="M-90 -26l5 -4l6 1l3 4zM-66 -25l3 -3h5l2 3zM-42 -25l4 -4l6 2l1 3z" f={ZIEGEL.schatten} />
+      <Fl d={graeser(-82, -66, -70, 6, 5, 0.8) + graeser(-58, -48, -56, 5, 8, 0.8) + graeser(-90, -32, -25, 6, 9, 0.5)} f={LAUB.licht} /><Fl d={blatt(-80, -64, 95, 17, 4) + blatt(-76, -62, 82, 13, 4) + blatt(-41, -62, 96, 15, 3.6)} f={LAUB.schatten} />
       {/* Turm, leicht konisch, mit Galerie und offener Laterne */}
       <Fl d="M-22 -52L-13 -160h32L28 -52z" f={s.grund} /><Fl d="M-22 -52L-13 -160h9L-8 -52z" f={s.schatten} /><Fl d="M28 -52L19 -160h-6L18 -52z" f={s.licht} />
       <Fl d="M-19.6 -80h45.4l0.8 9h-47zM-16 -124h38l0.8 9h-39.6z" f={ROT.licht} o={0.85} />
@@ -329,7 +370,7 @@ export function GuisiLeuchtturm() {
       <Balken x={-20} y={-165} b={46} h={6} t={4} s={Q} auf={s.grund} /><Li d={reihe(8, (i) => `M${-18 + i * 6} -165v-9`).join('') + 'M-19 -174h44'} f={EISEN.licht} b={1.2} />
       <Li d="M-9 -166v-24M3 -166v-26M15 -166v-24" f={EISEN.grund} b={2} /><Fl d="M-14 -189h34L3 -204z" f={EISEN.licht} /><Fl d="M3 -204L20 -189h-9z" f={EISEN.kante} /><circle cx="3" cy="-178" r="5" fill={P.ocker.licht} /><circle cx="3" cy="-178" r="3" fill={LAMPE} />
       <Fl d={graeser(-18, -8, -164, 8, 4, 0.9) + graeser(14, 22, -120, 7, 8, 0.8)} f={LAUB.grund} /><Fahnen l={[[-10, -154, 4, 20], [14, -98, 4, 16]]} auf={s.grund} o={0.34} />
-      <g transform="translate(-104 -2)"><Bambuszaun x0={-18} x1={26} saat={3} /></g><g transform="translate(92 -10)"><Palme h={92} neig={16} saat={5} /></g><g transform="translate(66 -26)"><Busch b={30} h={14} saat={6} bluete={P.rot.licht} /></g>
+      <g transform="translate(-116 4)"><Busch b={30} h={15} saat={8} /></g><g transform="translate(92 -10)"><Palme h={92} neig={16} saat={5} /></g><g transform="translate(66 -26)"><Busch b={30} h={14} saat={6} bluete={P.rot.licht} /></g>
       <Mensch x={44} y={-34} hemd={P.rot.licht} hose={P.blau.schatten} haar="kappe" pose="geht" saat={3} /><Mensch x={58} y={-30} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="lang" pose="geht" saat={5} />
     </g>
   )

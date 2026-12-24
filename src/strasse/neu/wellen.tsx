@@ -202,8 +202,10 @@ function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: numb
   if (p.some((q) => q.strand < 0.5 && q.kai < 0.5 && q.y < unten)) {
     const da = (i: number) => p[i].strand < 0.6 && p[i].kai < 0.4 && p[i].y < unten + 4 && p[i].y > 8
     const h = (i: number) => 0.7 * Math.sin(p[i].x * 0.11 - t * 1.3) + 0.5 * Math.sin(p[i].x * 0.047 + t * 0.7)
-    flaeche((i) => p[i].y + 3.6 + h(i), (i) => p[i].y + 4 + h(i) + rausch(p[i].x - t * 5, 21, 7) * 1.7, N.weiss, 0.9, da)
-    flaeche((i) => p[i].y + 8 + h(i), (i) => p[i].y + 8 + h(i) + Math.max(0, rausch(p[i].x - t * 4, 30, 8) - 0.45) * 2.4, HAUT, 0.8, da)
+    // zum Strand und zum Kai hin läuft die Linie spitz aus
+    const m = (i: number) => glatt((0.6 - p[i].strand) / 0.45) * glatt((0.4 - p[i].kai) / 0.3) * glatt((p[i].y - 8) / 5)
+    flaeche((i) => p[i].y + 3.6 + h(i), (i) => p[i].y + 3.6 + h(i) + (0.4 + rausch(p[i].x - t * 5, 21, 7) * 1.7) * m(i), N.weiss, 0.9, da)
+    flaeche((i) => p[i].y + 8 + h(i), (i) => p[i].y + 8 + h(i) + Math.max(0, rausch(p[i].x - t * 4, 30, 8) - 0.45) * 2.4 * m(i), HAUT, 0.8, da)
   }
   c.globalAlpha = 1
 }

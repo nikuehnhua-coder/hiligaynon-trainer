@@ -14,15 +14,20 @@ export const FELD_H = 40
 
 /** Wiesenboden hinter der Zeile: fester Rand unten, oben ausgefranst in Büschen */
 export function Wiese({ x0, x1, h = 34, saat = 1 }: { x0: number; x1: number; h?: number; saat?: number }) {
-  const n = Math.ceil((x1 - x0) / 30)
+  const n = Math.max(8, Math.ceil((x1 - x0) / 5))
   const d = (x1 - x0) / n
+  // an beiden Enden fällt die Wiese rund ab, damit nirgends eine senkrechte Kante steht
+  const kante = (f: number, k: number) => (x: number) => { const t = Math.min(1, Math.min(x - x0, x1 - x) / 20); return -h * f * (0.3 + 0.7 * Math.sqrt(1 - (1 - t) ** 2)) - (Math.sin(x * 0.11 + saat + k) + Math.sin(x * 0.27 + saat * 2 + k)) * 1.3 }
+  const lage = (f: number, k: number) => `M${z(x0)} 0` + reihe(n + 1, (i) => `L${z(x0 + i * d)} ${z(kante(f, k)(x0 + i * d))}`).join('') + 'V0z'
+  const g = Math.ceil((x1 - x0) / 30)
+  const w = (x1 - x0) / g
   return (
     <g>
-      <Fl d={`M${z(x0)} 0V${-h}` + reihe(n, (i) => `q${z(d / 2)} ${z(-3 - zufall(saat + i) * 4)} ${z(d)} 0`).join('') + 'V0z'} f={GRAS.schatten} />
-      <Fl d={`M${z(x0)} 0V${z(-h * 0.72)}` + reihe(n, (i) => `q${z(d / 2)} ${z(-2 - zufall(saat + i * 3) * 4)} ${z(d)} 0`).join('') + 'V0z'} f={GRAS.grund} />
-      <Fl d={reihe(n, (i) => `M${z(x0 + i * d)} ${z(-h * 0.36 + zufall(i + saat) * 6)}q${z(d * 0.6)} -5 ${z(d * 1.1)} 0v3q${z(-d * 0.6)} -4 ${z(-d * 1.1)} 0z`).join('')} f={GRAS.licht} />
-      <Fl d={graeser(x0, x1, -h * 0.8, 6, saat, 0.4) + graeser(x0, x1, -h * 0.3, 7, saat + 3, 0.3)} f={GRAS.tief} />
-      <Fl d={graeser(x0, x1, -h * 0.5, 6, saat + 5, 0.3)} f={GRAS.kante} />
+      <Fl d={lage(1, 0)} f={GRAS.schatten} />
+      <Fl d={lage(0.72, 2)} f={GRAS.grund} />
+      <Fl d={reihe(g, (i) => (i && i < g - 1 ? `M${z(x0 + i * w)} ${z(-h * 0.36 + zufall(i + saat) * 6)}q${z(w * 0.5)} -5 ${z(w)} 0v3q${z(-w * 0.5)} -4 ${z(-w)} 0z` : '')).join('')} f={GRAS.licht} />
+      <Fl d={graeser(x0 + 12, x1 - 12, -h * 0.8, 6, saat, 0.4) + graeser(x0, x1, -h * 0.3, 7, saat + 3, 0.3) + graeser(x0 - 3, x0 + 6, 0.4, 9, saat + 6, 0.9) + graeser(x1 - 6, x1 + 3, 0.4, 9, saat + 8, 0.9)} f={GRAS.tief} />
+      <Fl d={graeser(x0 + 6, x1 - 6, -h * 0.5, 6, saat + 5, 0.3) + graeser(x0 - 2, x0 + 8, 0.6, 6, saat + 9, 0.7) + graeser(x1 - 8, x1 + 2, 0.6, 6, saat + 11, 0.7)} f={GRAS.kante} />
     </g>
   )
 }
@@ -39,32 +44,64 @@ const buendel = (b: number, y: number | ((x: number) => number), h: number, d: n
 /** Feldgrenzen von vorn nach hinten, geschwungen; je weiter hinten, desto flacher */
 const PARZ = [0, -15, -25.5, -33, -39]
 const grenze = (k: number, saat: number) => (x: number) => PARZ[k] + (k ? Math.sin(x * (0.026 + k * 0.006) + saat * 1.7 + k * 2.1) * (3.4 - k * 0.55) + Math.sin(x * 0.07 + saat + k) * 0.7 : 0)
-const band = (b: number, o: (x: number) => number, u: (x: number) => number) => {
-  const n = Math.max(6, Math.round(b / 9))
-  const p = (i: number) => -b / 2 + (b * i) / n
+type Lauf = (x: number) => number
+const band = ([l, r]: readonly [number, number], o: Lauf, u: Lauf) => {
+  const n = Math.max(8, Math.round((r - l) / 6))
+  const p = (i: number) => l + ((r - l) * i) / n
   return reihe(n + 1, (i) => `${i ? 'L' : 'M'}${z(p(i))} ${z(o(p(i)))}`).join('') + reihe(n + 1, (i) => `L${z(p(n - i))} ${z(u(p(n - i)))}`).join('') + 'z'
+}
+/**
+ * Form einer Parzelle: nach hinten schmaler, an beiden Enden rund auslaufend. So endet ein Feld in der Wiese und nicht an
+ * einer senkrechten Kante. Gibt Bereich, obere und untere Grenze zurück.
+ */
+const parzelle = (b: number, k: number, saat: number, go: Lauf, gu: Lauf): { e: readonly [number, number]; o: Lauf; u: Lauf } => {
+  const e = [-b / 2 + 5 + k * b * 0.035 + zufall(saat + k * 2.3) * 13, b / 2 - 5 - k * b * 0.035 - zufall(saat * 2 + k * 3.1) * 13] as const
+  const v = (x: number) => { const t = Math.max(0, Math.min(1, Math.min(x - e[0], e[1] - x) / (15 - k * 2))); return Math.sqrt(1 - (1 - t) ** 2) }
+  const m = (x: number) => go(x) * 0.42 + gu(x) * 0.58
+  return { e, o: (x) => m(x) + (go(x) - m(x)) * v(x), u: (x) => m(x) + (gu(x) - m(x)) * v(x) }
+}
+/** Grund unter Feldern und Teichen: Wiese, die zu den Nachbarn hin abfällt */
+const Feldgrund = ({ b, saat, h }: { b: number; saat: number; h: number }) => {
+  const kante = (d: number, f: number): Lauf => (x) => { const t = Math.min(1, (b / 2 - Math.abs(x)) / (b * 0.22)); return -(30 + (h - 30) * t * t * (3 - 2 * t)) * f + d + Math.sin(x * 0.13 + saat) * 1.1 + Math.sin(x * 0.31 + saat * 2) * 0.7 }
+  const e = [-b / 2, b / 2] as const
+  return (
+    <g>
+      <Fl d={band(e, kante(0, 1), () => 0)} f={GRAS.schatten} />
+      <Fl d={band(e, kante(3, 0.86), () => 0)} f={GRAS.grund} />
+      <Fl d={graeser(-b / 2, b / 2, -30, 5, saat + 9, 0.5) + graeser(-b * 0.3, b * 0.3, -h + 2, 5, saat + 4, 0.6)} f={GRAS.schatten} />
+    </g>
+  )
 }
 /** Querdamm läuft auf einen gemeinsamen Punkt weit hinten zu */
 const querdamm = (x: number, o: number, u: number, w: number) => { const f = (y: number) => x * (1 + y / 88); return `M${z(f(o) - w * 0.34)} ${z(o)}h${z(w * 0.68)}L${z(f(u) + w * 0.6)} ${z(u)}h${z(-w * 1.2)}z` }
-/** Bewachsene Ecken: verdecken, wo ein Feld an das nächste Stück stößt */
+/** Feldrain an beiden Enden: hohes Gras, Blumen, hier und da ein Busch in unterschiedlicher Tiefe; keine Säulen */
 const Raine = ({ b, saat, h = 40 }: { b: number; saat: number; h?: number }) => (
   <g>
-    {[-1, 1].map((v) => reihe(3, (i) => { const y = -h + 4 + i * (h / 3.1); return <g key={`${v}${i}`} transform={`translate(${z(v * (b / 2 - 2 + zufall(saat + i) * 3))} ${z(y)})`}><Busch b={(11 + zufall(saat + i * 3 + v) * 9) * (0.7 + i * 0.2)} h={(7 + zufall(saat + i + v * 3) * 5) * (0.7 + i * 0.2)} saat={saat + i + v} s={(i + saat) % 2 ? LAUB : LAUB_WARM} /></g> }))}
-    <Fl d={graeser(-b / 2, b / 2, -h + 2, 4, saat + 9, 0.6)} f={GRAS.schatten} />
+    {[-1, 1].map((v, k) => {
+      const q = (i: number) => zufall(saat * 1.3 + i * 2.9 + k * 7)
+      return (
+        <g key={v}>
+          {q(1) > 0.35 && <g transform={`translate(${z(v * (b / 2 - 8 - q(2) * 10))} ${z(-h * 0.76 + q(3) * 5)})`}><Busch b={17 + q(4) * 12} h={9 + q(5) * 6} saat={saat + k} s={q(6) > 0.5 ? LAUB : LAUB_WARM} /></g>}
+          {[0.62, 0.38, 0.16].map((t, i) => <Fl key={t} d={graeser(v * (b / 2 - 5) - 6, v * (b / 2 - 5) + 6, -h * t, 5 + (1 - t) * 4, saat + i * 3 + k, 0.8)} f={[GRAS.schatten, LAUB.schatten, GRAS.licht][(i + saat) % 3]} />)}
+          {q(7) > 0.45 && <Fl d={reihe(4, (i) => { const [x, y] = [v * (b / 2 - 7) + (q(i + 10) - 0.5) * 16, -h * (0.12 + q(i + 20) * 0.45)]; return `M${z(x - 1.2)} ${z(y)}a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0z` }).join('')} f={[N.weiss, P.ocker.licht, P.rot.licht][saat % 3]} />}
+        </g>
+      )
+    })}
   </g>
 )
 
 /** Reisfeld mit Dämmen. jung: Setzlinge im Wasser; gruen: dichter Reis; reif: goldgelb mit Garben; flut: Wasserspiegel, Pflanzer */
-export function Reisfeld({ b, art, saat = 1, leute }: { b: number; art: 'jung' | 'gruen' | 'reif' | 'flut'; saat?: number; leute?: boolean }) {
+export function Reisfeld({ b, art, saat = 1, leute, frei }: { b: number; art: 'jung' | 'gruen' | 'reif' | 'flut'; saat?: number; leute?: boolean; /** ohne eigenen Wiesengrund */ frei?: boolean }) {
   const sorten = { jung: ['jung', 'gruen', 'jung', 'gruen'], gruen: ['gruen', 'jung', 'gruen', 'flut'], reif: ['reif', 'reif', 'gruen', 'reif'], flut: ['flut', 'jung', 'flut', 'gruen'] }[art]
   return (
     <g>
-      <Fl d={re(-b / 2, PARZ[4] - 3, b, -PARZ[4] + 3)} f={GRAS.grund} />
+      {!frei && <Feldgrund b={b} saat={saat} h={43} />}
       {[3, 2, 1, 0].map((k) => {
         const g = 1 - k * 0.2
         const [gu, go] = [grenze(k, saat), grenze(k + 1, saat)]
-        const u = (x: number) => gu(x) - (k ? 0 : 2.6)
-        const o = (x: number) => go(x) + 1.4
+        const { e, o, u } = parzelle(b, k, saat, (x) => go(x) + 1.4, (x) => gu(x) - (k ? 0 : 3))
+        const w = e[1] - e[0]
+        const mx = (e[0] + e[1]) / 2
         const m = sorten[k]
         const nass = m === 'jung' || m === 'flut'
         const s = m === 'reif' ? REIS : JUNGREIS
@@ -73,25 +110,26 @@ export function Reisfeld({ b, art, saat = 1, leute }: { b: number; art: 'jung' |
         const quer = [-0.72, 0.3, 1.1].map((q) => (q + (zufall(saat + k * 3) - 0.5) * 0.7) * b * 0.6)
         return (
           <g key={k}>
-            <Fl d={band(b, o, u)} f={nass ? FLUT.grund : m === 'reif' ? s.schatten : mische(s.schatten, GRAS.schatten, 0.3)} />
-            {nass && <Fl d={band(b, o, zw(0.34))} f={FLUT.kante} />}
-            {nass && <Fl d={band(b, zw(0.82), u)} f={mische(FLUT.schatten, LAUB_KUEHL.licht, 0.4)} />}
-            {nass && <Fl d={reihe(Math.ceil(b / 34), (i) => { const x = -b / 2 + i * 34 + zufall(saat + i + k) * 12; return x < b / 2 - 14 ? re(x, zw(0.4 + zufall(i + k) * 0.3)(x), 13, 0.7 * g) : '' }).join('')} f={N.weiss} o={0.7} />}
-            {m !== 'flut' && reihe(zeilen, (r) => <Fl key={r} d={buendel(b, zw((r + 1) / zeilen), (nass ? 3.4 : m === 'reif' ? 5.4 : 5) * g, (nass ? 4.6 : 2.9) * g, saat + r * 7 + k * 11, 1)} f={nass ? s.schatten : [s.grund, s.licht, s.grund, s.kante][(r + k) % 4]} />)}
+            {/* Damm rundum */}
+            <Fl d={band([e[0] - 3 * g, e[1] + 3 * g], (x) => o(x) - 1.6 * g, (x) => u(x) + 2.6 * g)} f={mische(ERDE.grund, GRAS.schatten, 0.4)} />
+            <Fl d={band([e[0] - 2.4 * g, e[1] + 2.4 * g], (x) => o(x) - 1.6 * g, (x) => u(x) + 0.8 * g)} f={GRAS.licht} />
+            <Fl d={band(e, o, u)} f={nass ? FLUT.grund : m === 'reif' ? s.schatten : mische(s.schatten, GRAS.schatten, 0.3)} />
+            {nass && <Fl d={band(e, o, zw(0.34))} f={FLUT.kante} />}
+            {nass && <Fl d={band(e, zw(0.82), u)} f={mische(FLUT.schatten, LAUB_KUEHL.licht, 0.4)} />}
+            {nass && <Fl d={reihe(Math.ceil(w / 34), (i) => { const x = e[0] + 8 + i * 34 + zufall(saat + i + k) * 12; return x < e[1] - 20 ? re(x, zw(0.4 + zufall(i + k) * 0.3)(x), 13, 0.7 * g) : '' }).join('')} f={N.weiss} o={0.7} />}
+            {m !== 'flut' && reihe(zeilen, (r) => <g key={r} transform={`translate(${z(mx)} 0)`}><Fl d={buendel(w, (x) => zw((r + 1) / zeilen)(x + mx), (nass ? 3.4 : m === 'reif' ? 5.4 : 5) * g, (nass ? 4.6 : 2.9) * g, saat + r * 7 + k * 11, 3)} f={nass ? s.schatten : [s.grund, s.licht, s.grund, s.kante][(r + k) % 4]} /></g>)}
             {/* Dämme mit Gras */}
-            {quer.map((x, i) => Math.abs(x) < b / 2 - 4 && (
+            {quer.map((x, i) => x > e[0] + 12 && x < e[1] - 12 && (
               <g key={i}>
                 <Fl d={querdamm(x, o(x), u(x) + 1, 5 * g)} f={mische(ERDE.grund, GRAS.grund, 0.55)} />
                 <Fl d={querdamm(x + 0.8 * g, o(x), u(x) + 1, 2.2 * g)} f={GRAS.licht} />
               </g>
             ))}
-            <Fl d={band(b, (x) => u(x) - 0.4, (x) => u(x) + 2.4 * g)} f={mische(ERDE.grund, GRAS.schatten, 0.4)} />
-            <Fl d={band(b, (x) => u(x) - 1, (x) => u(x) + 0.5 * g)} f={GRAS.licht} />
-            <Fl d={reihe(Math.floor(b / 7), (i) => { const x = -b / 2 + i * 7 + zufall(saat + i + k) * 3; return zufall(saat + i * 3 + k) < 0.6 ? graeser(x, x + 3, u(x) + 1, 3.6 * g, i, 1) : '' }).join('')} f={GRAS.schatten} />
+            <Fl d={reihe(Math.floor(w / 7), (i) => { const x = e[0] + i * 7 + zufall(saat + i + k) * 3; return zufall(saat + i * 3 + k) < 0.6 ? graeser(x, x + 3, u(x) + 1, 3.6 * g, i, 1) : '' }).join('')} f={GRAS.schatten} />
           </g>
         )
       })}
-      <Raine b={b} saat={saat} />
+      {!frei && <Raine b={b} saat={saat} />}
       {art === 'reif' && reihe(Math.max(1, Math.floor(b / 58)), (i) => (
         <g key={i} transform={`translate(${z(-b / 2 + 24 + i * 58)} ${i % 2 ? -4 : -17}) scale(${i % 2 ? 1 : 0.8})`}>
           <Schatten b={15} />
@@ -215,23 +253,23 @@ export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; 
   const E = stufen(mische(ERDE.grund, P.holz.licht, 0.3))
   return (
     <g>
-      <Fl d={re(-b / 2, -40, b, 40)} f={GRAS.grund} />
+      <Feldgrund b={b} saat={saat} h={43} />
       {([[4, 3, 0.55], [3, 1.4, 0.75], [1.4, 0, 1]] as const).map(([ko, ku, g], k) => {
         const f = (q: number) => { const [i, t] = [Math.floor(q), q % 1]; const [p, r] = [grenze(i, saat), grenze(Math.min(4, i + 1), saat)]; return (x: number) => p(x) * (1 - t) + r(x) * t }
-        const [o, u] = [f(ko), (x: number) => f(ku)(x) - 2.8 * g]
+        const { e, o, u } = parzelle(b, k === 0 ? 3 : k === 1 ? 1.6 : 0, saat, f(ko), (x) => f(ku)(x) - 3.4 * g)
         const zw = (t: number) => (x: number) => o(x) + (u(x) - o(x)) * t
         const quer = -b * 0.3 + b * 0.7 * zufall(saat + k * 5)
         return (
           <g key={k}>
-            <Fl d={band(b, o, u)} f={TEICH.grund} />
-            <Fl d={band(b, o, zw(0.3))} f={TEICH.licht} />
-            <Fl d={band(b, zw(0.76), u)} f={TEICH.schatten} />
-            <Fl d={reihe(Math.ceil(b / 26), (i) => { const x = -b / 2 + i * 26 + zufall(i + k + saat) * 14; return x < b / 2 - 11 ? re(x, zw(0.3 + zufall(i * 3 + k) * 0.45)(x), 10, 0.8 * g) : '' }).join('')} f={TEICH.kante} />
+            <Fl d={band([e[0] - 4 * g, e[1] + 4 * g], (x) => o(x) - 1.6 * g, (x) => u(x) + 3.2 * g)} f={E.schatten} />
+            <Fl d={band([e[0] - 3.4 * g, e[1] + 3.4 * g], (x) => o(x) - 1.6 * g, (x) => u(x) + 1.1 * g)} f={mische(E.licht, GRAS.licht, 0.5)} />
+            <Fl d={band(e, o, u)} f={TEICH.grund} />
+            <Fl d={band(e, o, zw(0.3))} f={TEICH.licht} />
+            <Fl d={band(e, zw(0.76), u)} f={TEICH.schatten} />
+            <Fl d={reihe(Math.ceil((e[1] - e[0]) / 26), (i) => { const x = e[0] + 6 + i * 26 + zufall(i + k + saat) * 14; return x < e[1] - 17 ? re(x, zw(0.3 + zufall(i * 3 + k) * 0.45)(x), 10, 0.8 * g) : '' }).join('')} f={TEICH.kante} />
             <Fl d={querdamm(quer, o(quer), u(quer) + 1, 8 * g)} f={E.schatten} />
             <Fl d={querdamm(quer + g, o(quer), u(quer) + 1, 5 * g)} f={mische(E.licht, GRAS.licht, 0.4)} />
-            <Fl d={band(b, u, (x) => u(x) + 3 * g)} f={E.schatten} />
-            <Fl d={band(b, (x) => u(x) - 0.8, (x) => u(x) + 1 * g)} f={mische(E.licht, GRAS.licht, 0.5)} />
-            <Fl d={reihe(Math.floor(b / 7), (i) => { const x = -b / 2 + i * 7; return zufall(saat + i * 3 + k) < 0.5 ? graeser(x, x + 3, u(x) + 1, 4 * g, i, 1) : '' }).join('')} f={GRAS.schatten} />
+            <Fl d={reihe(Math.floor((e[1] - e[0]) / 7), (i) => { const x = e[0] + i * 7; return zufall(saat + i * 3 + k) < 0.5 ? graeser(x, x + 3, u(x) + 1, 4 * g, i, 1) : '' }).join('')} f={GRAS.schatten} />
           </g>
         )
       })}

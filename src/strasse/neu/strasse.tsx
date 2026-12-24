@@ -2,7 +2,7 @@
 import { mische, N, P, ton } from '../farben'
 import { BETON, BLECH, EISEN, Fahnen, Fl, fleck, GlasSchatten, HOLZ, LAMPE, Li, re, reihe, Spiegel, STEIN, Steine, stufen, Text, Wurf, z, zufall } from '../bauten/teile'
 import { Busch, graeser, GRAS, LAUB, Mensch } from './natur'
-import { kontur, rausch2 } from './kontur'
+import { kontur, rausch, rausch2 } from './kontur'
 import { raster, zug } from './raster'
 import { NurNacht } from './spaet'
 
@@ -35,7 +35,7 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
   const stadt = (x: number) => p(x) < 0.5
   const gehweg = (x: number) => p(x) < 0.3
   /** Zum Dorf hin fehlen nach und nach einzelne Platten */
-  const platte = (q: { x0: number; i: number }, zeile: number) => p(q.x0 + 6) < 0.28 + zufall(q.i * 3.3 + zeile * 7.1) * 0.4
+  const platte = (q: { x0: number; i: number }, zeile: number) => p(q.x0 + 6) < 0.26 + rausch(q.x0, 210, 5) * 0.34 + (zufall(q.i * 3.3 + zeile * 7.1) - 0.5) * 0.06
   const riss = (x: number, y: number, s: number) => {
     let d = `M${z(x)} ${z(y)}`
     for (let k = 1; k < 6; k++) d += `L${z(x + k * 6)} ${z(y + (zufall(s + k * 3) - 0.5) * 5)}`
@@ -257,7 +257,7 @@ export function Wimpel({ x0, x1, y, tief = 22 }: { x0: number; x1: number; y: nu
 
 /* ---------------- Haltestelle ---------------- */
 
-export function Haltestelle({ ort, thema, stand, zustand, start, leute, teil }: { ort: string; thema?: string; stand?: string; zustand: 'aktuell' | 'fertig' | 'gesperrt'; start?: boolean; leute?: boolean; /** nur das Häuschen oder nur die Tafel (sie bleibt nachts lesbar) */ teil?: 'haus' | 'tafel' }) {
+export function Haltestelle({ ort, thema, stand, zustand, start, leute, teil, platzLinks = 999 }: { ort: string; /** so viel ist links der Stange im Bild; längere Tafeln rücken nach rechts */ platzLinks?: number; thema?: string; stand?: string; zustand: 'aktuell' | 'fertig' | 'gesperrt'; start?: boolean; leute?: boolean; /** nur das Häuschen oder nur die Tafel (sie bleibt nachts lesbar) */ teil?: 'haus' | 'tafel' }) {
   const grau = zustand === 'gesperrt'
   const g = stufen('#c3bbac')
   const D = grau ? g : T
@@ -308,7 +308,7 @@ export function Haltestelle({ ort, thema, stand, zustand, start, leute, teil }: 
       <Fl d={re(-1.8, -92, 3.6, 36)} f={E.grund} />
       <Fl d={re(0.9, -92, 0.9, 36)} f={E.kante} />
       </>}
-      {teil !== 'haus' && <>
+      {teil !== 'haus' && <g transform={`translate(${z(Math.min(34, Math.max(0, sb / 2 + 12 - platzLinks)))} 0)`}>
       {/* Tafel */}
       <rect x={-sb / 2 - 1.4} y={o + 2.4} width={sb} height={h} rx="8" fill={SCHATTEN} opacity="0.28" />
       <rect x={-sb / 2} y={o} width={sb} height={h} rx="8" fill={rand.schatten} />
@@ -336,7 +336,7 @@ export function Haltestelle({ ort, thema, stand, zustand, start, leute, teil }: 
           <path d="M-2.2 -1.8v-1.6a2.2 2.2 0 0 1 4.4 0v1.6" stroke="#978e7e" strokeWidth="1.4" fill="none" />
         </g>
       )}
-      </>}
+      </g>}
     </g>
   )
 }

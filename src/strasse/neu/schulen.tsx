@@ -9,7 +9,7 @@ import { Bambuszaun, Baumrunde } from './dorfleben'
 import { Busch, graeser, LAUB, Mensch, Palme } from './natur'
 import { Blechdach, Dorfschule, Flagge, Nipadach } from './provinz'
 import { Bergschule, Containerschule, Escuela, Glockenschule, Inselkinder, Laubengang, Lesehalle, Mangrovenschule, Maskenschule, Oberschule } from './schulen2'
-import { anleger, fischzaun, regatta, sandbank, sandburg } from './strandmotive'
+import { fischzaun, regatta, sandbank, sandburg, seetang } from './strandmotive'
 import { angler, badestelle, fischdampfer, kutterflotte } from './hafenmotive'
 import type { Ortsbild } from './stationen'
 import { Fahrrad } from './strasse'
@@ -102,7 +102,7 @@ function Buecherei({ f, a, name, saat }: { f: string; a: string; name: string; s
       {[-88, 40].map((x) => (
         <g key={x}>
           <Wand x={x} y={-66} b={48} h={66} s={s} />
-          {[x + 6, x + 27].map((q, i) => <g key={q}><Glas x={q} y={-52} b={15} h={32} s={c} nx={2} ny={3} warm={i === 0} auf={s.grund} /><Fl d={reihe(3, (r) => reihe(5, (j) => re(q + 1.6 + j * 2.6, -42 + r * 10.4, 1.8, 6 - ((j + r) % 3))).join('')).join('')} f={[P.rot.licht, P.ocker.licht][i]} o={0.85} /></g>)}
+          {[x + 6, x + 27].map((q, i) => <g key={q}><Glas x={q} y={-52} b={15} h={32} s={c} nx={2} ny={3} warm={i === 0} auf={s.grund} />{[0, 1, 2].map((r) => <g key={r}>{[0, 1, 2].map((f) => <Fl key={f} d={reihe(5, (j) => ((j + r + f + i) % 3 === 0 ? re(q + 1.4 + j * 2.5, -52 + (r + 1) * 10.67 - 1.9 - (5.2 + ((j * 2 + r) % 3) * 0.9), 2, 5.2 + ((j * 2 + r) % 3) * 0.9) : '')).join('')} f={[P.rot.licht, P.ocker.licht, P.petrol.schatten][f]} />)}<Fl d={re(q + 0.8, -52 + (r + 1) * 10.67 - 1.9, 13.4, 1)} f={HOLZ.licht} /></g>)}</g>)}
           <Fl d={re(x, -9, 48, 9)} f={c.schatten} /><Balken x={x - 3} y={-69} b={54} h={5} t={4} s={c} auf={s.grund} /><Baluster x={x + 2} y={-77} b={44} h={8} s={c} schritt={4} />
         </g>
       ))}
@@ -195,7 +195,7 @@ function Wissenschaft({ f, a, name, saat }: { f: string; a: string; name: string
       <Portal x={55} b={22} h={34} s={k} auf={c.grund} />{[36, 74].map((x) => <Glas key={x} x={x - 4} y={-66} b={8} h={18} s={k} nx={1} ny={2} />)}
       <Balken x={16} y={-88} b={78} h={6} t={4} s={k} auf={c.grund} /><Baluster x={20} y={-96} b={70} h={8} s={c} schritt={5} />
       <path d="M22 -96q0 -36 33 -38q33 2 33 38z" fill={k.grund} /><path d="M22 -96q0 -36 33 -38q-20 8 -20 38z" fill={k.schatten} /><path d="M88 -96q0 -36 -33 -38q24 10 23 38z" fill={k.licht} />
-      <path d="M58 -96q0 -26 -3 -38q9 0 15 4q4 14 4 34z" fill={INNEN} /><g transform="translate(64 -108) rotate(-42)"><Fl d="M-8 -3.4h26v6.8h-26z" f={N.weiss} /><Fl d="M-8 0.6h26v2.8h-26z" f={N.betonS} /><Fl d="M17 -4.6h5v9.2h-5z" f={EISEN.licht} /></g>
+      <path d="M58 -96q0 -26 -3 -38q9 0 15 4q4 14 4 34z" fill={INNEN} /><g transform="translate(64 -108) rotate(-42)"><Fl d="M2 -3.4h16v6.8h-16z" f={N.weiss} /><Fl d="M2 0.6h16v2.8h-16z" f={N.betonS} /><Fl d="M-1 -3.4h3.200v6.8h-3.200z" f={mische(N.betonS, INNEN, 0.45)} /><Fl d="M-4 -3h3.200v6h-3.200z" f={mische(N.betonS, INNEN, 0.75)} /><Fl d="M17 -4.6h5v9.2h-5z" f={EISEN.licht} /></g>
       <Fl d={re(20, -98, 70, 2.4)} f={c.kante} />
       <g transform="translate(-116 3)"><Li d="M0 0l-6 -18M0 -18L6 0M0 -18v18" f={HOLZ.schatten} b={1.5} /><g transform="translate(0 -20) rotate(-28)"><Fl d="M-9 -2.4h20v4.8h-20z" f={P.rot.grund} /><Fl d="M-9 -2.4h20v1.2h-20z" f={P.rot.licht} /></g></g>
       <Kind x={-104} i={saat} /><Kind x={-30} i={2} pose="geht" /><Lehrer x={106} f={N.weiss} i={2} /><g transform="translate(120 3)"><Busch b={26} h={14} saat={saat} bluete={P.ocker.licht} /></g>
@@ -301,7 +301,7 @@ function Werkschule({ f, a, name, saat }: { f: string; a: string; name: string; 
       ))}
       <Glas x={48} y={-42} b={30} h={20} s={stufen(P.creme.licht)} nx={3} auf={s.grund} /><Portal x={63} b={15} h={18} s={k} auf={s.grund} form="gerade" offen={false} d={k} />
       <Band x={0} y={-58} t={name} g={7} s={stufen(P.blau.schatten)} />
-      <g transform="translate(112 5)"><circle cx="0" cy="-7" r="7" fill={N.dunkel} /><circle cx="0" cy="-7" r="3.4" fill={N.asphaltL} /><circle cx="3" cy="-19" r="6" fill={EISEN.licht} /><circle cx="3" cy="-19" r="2.8" fill={N.dunkel} /></g>
+      <g transform="translate(112 5)">{[0, -4.600].map((y) => <g key={y}><Fl d={`M-8 ${y - 2.600}a8 2.700 0 0 1 16 0v0.600a8 2.700 0 0 1 -16 0z`} f={N.asphaltL} /><Fl d={`M-8 ${y - 2.600}a8 2.700 0 0 0 16 0v2.600a8 2.700 0 0 1 -16 0z`} f={N.dunkel} /><Fl d={`M-4 ${y - 2.800}a4 1.300 0 1 0 8 0a4 1.300 0 1 0 -8 0z`} f={EISEN.dunkel} /></g>)}</g>
       <g transform="translate(-110 5)"><Fahrrad f={P.rot.grund} /></g><Kind x={-126} i={2} /><Lehrer x={92} f={P.blau.licht} i={2} />
     </g>
   )
@@ -325,7 +325,7 @@ export const SCHULEN: Record<string, Ortsbild> = {
   '2.3': bild(128, <Oberschule />, { prov: 0.4, vorn: ['raeder', 'spielplatz', 'baum'], links: [land('sari', 4)], rechts: [{ art: 'garten', b: 50, saat: 9 }] }),
   '2.4': bild(130, <Nipaklasse saat={4} name="OPEN AIR CLASS" />, { platz: 'erde', prov: 0.8, links: [land('kuboB', 3)], rechts: [land('bambus', 5)] }),
   '2.5': bild(128, <Kuestenschule f={mische(P.petrol.licht, P.creme.licht, 0.2)} a={P.rot.grund} name="BEACH SCHOOL" saat={5} />, { motiv: sandburg, platz: 'sand', prov: 0.7, links: [land('palmen', 3)], rechts: [land('fischerA', 4)] }),
-  '2.6': bild(136, <Escuela />, { motiv: anleger('SAN JOSE', P.rot.grund), platz: 'garten', links: [BATO], rechts: [land('mango', 7)] }),
+  '2.6': bild(136, <Escuela />, { motiv: seetang, platz: 'garten', links: [BATO], rechts: [land('mango', 7)] }),
   '2.7': bild(146, <Inselkinder />, { motiv: sandbank, platz: 'sand', links: [land('mangostand', 4)], rechts: [land('kuboD', 6)] }),
   // Linie 3: Negros
   '3.1': bild(138, <Lesehalle />, { motiv: angler(2), platz: 'plaza', links: [haus(60, 'baeckerei', ['erker'], 'walm', 'petrol', 'rot', 51, { name: 'Napoleones' })], rechts: [ARTDECO] }),

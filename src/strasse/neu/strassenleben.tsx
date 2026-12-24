@@ -10,6 +10,7 @@ import { Baum, Hund, Mensch } from './natur'
 import { Spaet } from './spaet'
 import type { Station } from './stationen'
 import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Wimpel, Zebra } from './strasse'
+import { STUECKE } from './stuecke'
 import { FAHRZEUG_GROESSE, Krad, Tricycle, tricycleArt } from './tricycle'
 import { breiteVon, type Gesetzt } from './zeile'
 
@@ -69,6 +70,13 @@ const hatSchild = (zeile: Gesetzt[], x: number) => zeile.some((g) => {
   return g.teil.art === 'block' || (g.teil.art === 'haus' && g.teil.eg !== 'wohnen' && g.teil.eg !== 'zu' && g.teil.eg !== 'tor')
 })
 
+const amFeld = (zeile: Gesetzt[], x: number) => zeile.every((g) => {
+  const b = breiteVon(g.teil)
+  if (Math.abs(g.x - x) > b / 2 + 34) return true
+  if (g.teil.art === 'garten' || g.teil.art === 'gasse') return true
+  return g.teil.art === 'land' && ['feld', 'baum'].includes(STUECKE[g.teil.stueck].art) && !['weide', 'ziegen', 'plantage'].includes(g.teil.stueck)
+})
+
 export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, schildDx, linie }: { linie: number; von: number; bis: number; stationen: Station[]; abschnitte: Abschnitt[]; abstand: number; p: (x: number) => number; schildDx: number }) {
   const F = GEHWEG + 6
   const spaet = useContext(Spaet)
@@ -100,9 +108,10 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
             {(stationen[k]?.wimpel || stationen[k - 1]?.wimpel) && masten.length > 1 && <Wimpel x0={masten[0]} x1={masten[1]} y={-168} tief={13} />}
             {stellen.map((x, i) => {
               const liste = spaet ? NACHT : p(x) > 0.6 ? LAND : p(x) > 0.1 ? VORORT : STADT
-              const wunsch = liste[(saat + i * 3) % liste.length]
+              const wunsch = liste[(saat + i * (liste.length % 3 ? 3 : 4)) % liste.length]
               const gewaehlt = fahrbar.has(wunsch) && !frei(x, 66) ? 'frau' : wunsch
-              const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt
+              // Ein Carabao grast an Feldern und unter Bäumen, nie vor Türen und nie direkt neben einer Weide
+              const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt === 'carabao' && !amFeld(t.zeile, x) ? 'frau' : gewaehlt
               return sichtbar(x) && <g key={i} transform={`translate(${z(x)} ${fahrbar.has(name) ? FAHRBAHN + 2.6 : F + 1})`}>{DINGE[name](saat + i, linie, p(x))}</g>
             })}
           </g>
@@ -116,7 +125,7 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
         return (
           <g key={i}>
             {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
-            {!land && o.wz.links + 26 < -96 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
+            {!land && o.wz.links + 22 < -210 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
             <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>
           </g>
         )

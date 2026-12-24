@@ -179,6 +179,7 @@ export function MandurriaoEsplanade() {
       <Hochhaus x={-30} b={48} h={176} f={P.petrol.licht} art={1} />
       <Hochhaus x={104} b={52} h={134} f={P.terra.licht} art={2} />
       <Hochhaus x={38} b={58} h={152} f={P.creme.schatten} art={0} />
+      <g data-davor>
       {/* Baumreihe zwischen Häusern und Promenade */}
       <Fl d={re(-134, -22, 276, 22)} f={LAUB.schatten} />
       {reihe(11, (i) => <g key={i} transform={`translate(${-126 + i * 26} -8)`}><Busch b={36} h={24 + (i % 3) * 6} saat={i + 2} s={LAUB} /></g>)}
@@ -192,6 +193,7 @@ export function MandurriaoEsplanade() {
       <g transform="translate(-6 -88)"><Li d="M-30 10v-12M30 10v-12" f={EISEN.schatten} b={1.2} /><Band x={0} y={-12} t="RIVERSIDE ESPLANADE" g={6.6} s={stufen(P.petrol.schatten)} /></g>
       <Fl d={reihe(24, (i) => re(-112 + i * 9.8, -14, 1.3, 13)).join('') + re(-113, -14.6, 228, 1.8)} f={N.weiss} /><Fl d={re(-113, -8, 228, 1)} f={Q.schatten} />
       {[-122, 126].map((x) => <g key={x} transform={`translate(${x} 2)`}><Palme h={96} neig={x > 0 ? 8 : -7} saat={x} /></g>)}
+      </g>
       <g transform="translate(-126 6)"><Fahrrad f={P.ocker.grund} /></g>
       <Mensch x={-74} y={5} hemd={P.rot.licht} hose={P.blau.schatten} pose="geht" haar="zopf" saat={2} />
       <Mensch x={-58} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="geht" saat={3} />
@@ -247,7 +249,7 @@ export function CalleReal() {
       <Band x={5} y={-60} t="CALLE REAL" g={7} s={stufen(P.rot.schatten)} auf={f2.grund} />
       <Fahnen l={[[-130, -112, 5, 14], [-68, -76, 4, 12], [70, -100, 5, 16], [138, -60, 4, 10], [-46, -136, 4, 16], [50, -86, 4, 12]]} auf={f3.schatten} o={0.26} />
       <Fl d={graeser(-140, -128, -118, 5, 3, 0.8) + graeser(140, 150, -104, 5, 5, 0.8)} f={LAUB.grund} />
-      <g transform="translate(-116 4)"><Laterne h={56} /></g>
+      <g transform="translate(-62 4)"><Laterne h={56} /></g>
       <Mensch x={-84} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="lang" last="tasche" pose="geht" saat={5} />
       <Mensch x={-100} y={5} hemd={N.weiss} hose={P.blau.schatten} saat={8} spiegel />
       <Mensch x={136} y={5} hemd={P.ocker.licht} hose={P.holz.schatten} haar="hut" pose="geht" saat={9} />

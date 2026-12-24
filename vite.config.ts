@@ -47,8 +47,17 @@ function fernsteuerung(server: Parameters<Extract<Plugin['configurePreviewServer
       if (anfrage.url === '/auftrag') {
         seite = antwort
         geben()
+        // Kurz warten, dann neu fragen lassen: Verbindungen schlafender Apps bleiben sonst ewig hängen
+        setTimeout(() => {
+          if (seite !== antwort) return
+          seite = null
+          antwort.writeHead(204).end()
+        }, 1500)
       } else if (anfrage.url === '/neu') {
         ;[auftrag, frager] = [text, antwort]
+        antwort.on('close', () => {
+          if (frager === antwort) [auftrag, frager] = [null, null]
+        })
         geben()
       } else {
         frager?.end(text)

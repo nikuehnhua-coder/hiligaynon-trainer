@@ -4230,6 +4230,20 @@ html.tastatur-offen .tabs {
   display: none;
 }
 
+/* Lange Fragen bleiben auch über dem Rückmeldeblatt ganz lesbar */
+html.tastatur-offen .aufgabe .gross,
+html.tastatur-offen .aufgabe .vorgabe-satz {
+  font-size: 1.35rem;
+}
+html.tastatur-offen .phasen li {
+  height: 4px; /* nur die Balken, ohne Beschriftung */
+  overflow: hidden;
+  color: transparent;
+}
+html.tastatur-offen .lektion .aufgabe {
+  padding-top: 6px;
+}
+
 html.tastatur-offen .rueckmeldung-blatt {
   bottom: var(--tastatur);
   padding-bottom: 16px;

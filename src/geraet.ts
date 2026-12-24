@@ -43,6 +43,29 @@ function tastaturBeobachten() {
     const feld = document.querySelector('.lektion .eingabe, .lernen .eingabe')
     if (offen && feld && feld.getBoundingClientRect().bottom + window.scrollY < sicht.height - 8)
       window.scrollTo(0, 0)
+    if (!offen) volleHoehe()
   }
   sicht.addEventListener('resize', messen)
+}
+
+let holtHoehe = false
+/**
+ * iOS lässt die App vom Homescreen nach dem Schließen der Tastatur zu niedrig stehen (unten bleibt ein Streifen in Höhe der
+ * Statusleiste frei). Ein winziges Scrollen auf einer kurz zu hohen Seite holt die volle Höhe zurück.
+ */
+function volleHoehe() {
+  if (holtHoehe || !(navigator as { standalone?: boolean }).standalone) return
+  const quer = window.innerWidth > window.innerHeight
+  const soll = quer ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height)
+  if (window.innerHeight >= soll - 4) return
+  holtHoehe = true
+  const html = document.documentElement
+  const y = window.scrollY
+  html.style.height = '102lvh'
+  window.setTimeout(() => window.scrollTo(0, y + 2), 60)
+  window.setTimeout(() => {
+    window.scrollTo(0, y)
+    html.style.height = ''
+  }, 260)
+  window.setTimeout(() => (holtHoehe = false), 600)
 }

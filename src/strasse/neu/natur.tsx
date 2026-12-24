@@ -256,8 +256,8 @@ export function Mensch({ x = 0, y = 0, hemd, hose, pose = 'steht', haar = 'kurz'
       {last === 'schirm' && (
         <NurTag>
           <Fl d="M3.4 -13v-17h0.6v17z" f={HOLZ.schatten} />
-          <Fl d="M-5.4 -26.6q1.6 -5.6 9.2 -6q7.4 0.4 9 6q-2.2 -1.4 -4.4 0q-2.2 -1.4 -4.6 0q-2.4 -1.4 -4.8 0q-2.2 -1.4 -4.4 0z" f={P.rot.licht} />
-          <Fl d="M-5.4 -26.6q1.6 -5.6 9.2 -6q-4 2 -4.8 6q-2.2 -1.4 -4.4 0z" f={P.rot.schatten} />
+          <Fl d="M-5.4 -26.6q1.6 -5.6 9.2 -6q7.4 0.4 9 6q-2.2 -1.4 -4.4 0q-2.2 -1.4 -4.6 0q-2.4 -1.4 -4.8 0q-2.2 -1.4 -4.4 0z" f={[P.rot.licht, P.blau.licht, P.ocker.licht, P.petrol.licht][saat % 4]} />
+          <Fl d="M-5.4 -26.6q1.6 -5.6 9.2 -6q-4 2 -4.8 6q-2.2 -1.4 -4.4 0z" f={[P.rot.grund, P.blau.grund, P.ocker.grund, P.petrol.grund][saat % 4]} />
         </NurTag>
       )}
     </g>

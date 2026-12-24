@@ -159,6 +159,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Wege kommen irgendwo an: Tür, Ufer, Treppe, Brücke. Sonst Vorplatz `gras` (ohne Pfad) und eigener Weg.
 - Wege am Hang: `Trampelpfad`. Kaimauer zu Wiese: `Steilufer` (Buchten, Steine, Schilf), nie eine Schräge.
 - Brücken, Gleise, Förderbänder und Seile enden nie in der Luft: Damm, Gebüsch, Luke oder Anker.
+- Weg am Wahrzeichen und sein Stück bis zur Straße: gleiche Breite und Farbe, ohne Versatz (`weg` an der Station).
+- Plätze, Sportplätze und Beete enden an den Seiten versetzt, nie an einer geraden Linie.
 
 ## 18. Licht nach Uhrzeit
 - Alles bekommt denselben Filter `--bild`: Häuser, Verkehr, Jeepney, Haltestelle. Nur die Tafel mit dem Ortsnamen bleibt
@@ -167,6 +169,7 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Morgens und abends lange Schatten nach links vorn (`LangeSchatten`). Abendorte färben auch Strand und Meer.
 - Nachts trägt niemand Körbe oder Schirme, keine Kinder auf dem Schulhof, keine Feldarbeit (steckt schon in `Mensch` und `Kind`).
 - Ladenräume (`INNEN_W`, größere Flächen) bekommen nachts von selbst einen Verlauf: oben hell, unten dunkler.
+- Jede Nachtszene hat eine sichtbare Lichtquelle: Laterne, Lichterkette, Feuer oder Lampe am Boot.
 - Offene Hallen: Innenfläche in `<g data-dunkel="">`, dazu einzelne Lampen. Sonst leuchtet nachts die ganze Wand.
 - Wer hinter Theke oder Fensterbrett steht, ist eine Halbfigur (`halb` an `Mensch` und `Kind`).
 

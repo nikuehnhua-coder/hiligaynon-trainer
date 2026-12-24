@@ -141,3 +141,37 @@ Bilder: Gesamt, vier Nahaufnahmen, Strecke, Nacht, 1208×330 und iPhone. (P) = v
 **Bewusst so gelassen:** Beim Losfahren zieht der Mangobaum in Panay kurz über den Zebrastreifen, weil der Vordergrund schneller läuft; im
 Stand ist alles frei. Die vermuteten feinen Linien in der Fahrbahn (P) sind in dreifacher Vergrößerung nur Plattenfugen. Das Becken in Sigma
 wirkt von vorn etwas rund wie eine Schale (P). Die Strandstände in Roxas stehen nah am Wasser.
+
+## Linie 5 – Nord-Iloilo
+
+Bilder: Gesamt, vier Nahaufnahmen, Strecke, Nacht, 1208×330 und iPhone. (P) = vom frischen Bildprüfer gefunden, der 50 Punkte meldete.
+
+**Für die ganze Linie (wirkt auch auf den anderen Linien):**
+- Pflaster, Sportplatz und Blumenfeld endeten mit gerader Kante → laufen versetzt in die Wiese aus.
+- Wege vom Wahrzeichen zur Straße hatten einen Versatz und zwei Farben → eine Linie, eine Farbe.
+- Dünne Kabel endeten mitten auf Fenstern (P) → nur noch von Hauswand zu Hauswand über Lücken.
+- Zwischen zwei Hecken klaffte ein spitzes V (P) → Wiesen bleiben an den Enden höher.
+- Der Kanal in der Häuserzeile lief wie eine Rampe bis in den Himmel (P) → niedriger, verschwindet zwischen Büschen.
+- Schwimmer lagen auf der Brücke oder auf der Uferkante (P) → immer im Wasser und mit Abstand zu jeder Brücke.
+- Das blaue Boot klebte an der Rampe (P) → liegt vertäut im Wasser. Kaischatten endete senkrecht (P) → läuft aus.
+- Rastplatz, Wasserpumpe und Kokosplatz sahen überall gleich aus (P) → je drei bzw. zwei Besetzungen. Rote Schirme (P) → vier Farben.
+- Nachts wurde Holz gehackt und Kokos geschält (P) → nur tagsüber. Apotheken blieben dunkel (P) → beleuchtet.
+
+| Station | Nahaufnahmen | Gefunden → behoben |
+|---|---|---|
+| Pototan | l: Barangay Hall, Holzhaus. W: Lichterbaum, Pavillon. r: Lights Cafe, Golden Grain. v: Basketballplatz | Lichthöfe auch am Tag → nur nachts; Rentier mit zwei Beinen im Baum (P) → neu, steht frei; Spiel im Dunkeln (P) → Platzlampen |
+| Dingle | l: Pumpe, Hütten. W: Höhle mit Bäumen. r: Bambus, Marktstand. v: Kanal mit Brücken | Schildpfosten zu kurz → reichen bis zum Schild; Badende siehe oben (P) |
+| Barotac Nuevo | l: Goal Sports, Mauer. W: Bronzepferd, Tribüne. r: Team Canteen. v: Blumenfeld, Karren | hinterer Schenkel wirkte wie ein Ballon (P) → schlanker; Flutlicht matt, Spieler im Dunkeln (P) → hell, nachts leer |
+| Dumangas | l: Truck Parts. W: Hafenhalle, Turm. r: Driver Stop, Sporthalle. v: Kai, Autofähre | Bugwelle und Tau endeten im Nichts (P) → Rumpfbreite, Poller; Turm und Fähre nachts dunkel (P) → beleuchtet; Boot hatte Wasserfarbe (P) → rot |
+| Anilao | l: Bäckerei, Mangobaum. W: Kirche. r: Hacienda. v: Reisfeld, Handtraktor | nichts am Wahrzeichen; Übergang siehe oben |
+| Banate | l: Hütte, Wohnhaus. W: Kirche mit Zwiebelturm. r: Trockenfisch. v: Strand, Bangkas | Stand und Leute im Schaum (P) → weiter oben im Sand; Fische zu groß und bunt (P) → klein und silbrig; Paar nachts ohne Hocker (P) → Hocker, Geschirr |
+| Barotac Viejo | l: Art-déco-Haus, Bananen. W: Kirche mit zwei Spitztürmen. r: Kapelle, Botika. v: reifer Reis | Kirchenfenster schnitt das Gesims (P) → höher, mit Sprossen; Ortstafel über dem Blumenbogen (P) → andere Seite |
+| Ajuy | l: Teiche, Hütte. W: Wächterhaus über Teichen. r: Wäsche, Reis. v: Netzkäfige, Bangka | nachts ohne Licht (P) → Laternen; springender Fisch formlos (P) → klein und erkennbar |
+| Concepcion | l: Bootsbock, Hütte. W: Aussichtsturm. r: Grace Store, Netze. v: Kajaks, Badefloß | Hügelfuß als Kante → Gras; Lampe hing auf dem Dach, Treppe ohne Tür (P) → unter dem Dach, Tür |
+| Sara | l: Phone Hub, Erkerhaus. W: Rathaus. r: Holzhaus, Barangay Hall. v: Schachbrettplatz | zwei Barangay Halls nebeneinander → nie mehr; Büste gesichtslos und zu groß, Fahnenmast vor der Kuppel, Fenster ohne Rahmen (P) → behoben |
+| San Dionisio | l: Ziegen, Hütte. W: Regenbaum. r: Pumpe, Hähne. v: Reisfeld mit Pause unter dem Schirm | Hüttenfirst über der Haltestelle (P) → Hütte versetzt; Krone zu glatt (P) → einzelne Blätter; nachts dunkel (P) → Lichterkette |
+| Estancia | l: Ropes & Ice. W: Fischhalle mit Dachfisch. r: Fresh Catch, Bootsbock. v: Kai, Night Star | Masten ragten bis an den Jeepney (P) → kürzer; Lampen hinter Pfeilern (P) → eine je Stand; blauer Splitter am Wrack (P) → weg |
+| Carles | l: Palmen, Hütte. W: Leuchtturm auf Fels. r: Bootsbock, Kanal. v: Zwillingsinseln | Felsinseln ragten in die Straße → niedriger; Kuppel verzogen, Licht schwach (P) → neu gezeichnet, hell; Besucher zu klein (P) → größer |
+
+**Bewusst so gelassen:** An drei Stellen steht eine Palme genau hinter einem Strommast (P). Die Picknick-Insel in San Dionisio liegt auf dem
+iPhone am Rand des Reisfelds (P). Die Schienen der kleinen Werft wirken unter dem Boot etwas steil (P). Der Leuchtturm hat keinen Lichtstrahl.

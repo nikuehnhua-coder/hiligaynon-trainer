@@ -86,7 +86,7 @@ const brettspiel = (s: number) => (
     <Mensch x={0} y={-5} hemd={hemd(s + 4)} hose={hose(s)} saat={s + 4} haar="hut" /><Mensch x={11} y={-4} hemd={hemd(s + 5)} hose={hose(s + 1)} saat={s + 5} spiegel />
     <Hocker x={-22} f={P.blau.grund} /><Mensch x={-23} y={-1} hemd={hemd(s)} hose={hose(s)} pose="sitzt" saat={s} haar="kappe" /><Hocker x={26} f={P.rot.grund} /><Mensch x={27} y={-1} hemd={hemd(s + 1)} hose={hose(s + 2)} pose="sitzt" saat={s + 1} spiegel />
     <Fl d="M-12 -13h28v2h-28z" f={HOLZ.licht} /><Fl d="M-12 -11h28v1h-28zM-9 -10h2v11h-2zM11 -10h2v11h-2z" f={HOLZ.schatten} /><Fl d="M-6 -14h16v1.200h-16z" f={N.weiss} /><Fl d="M-5 -16h1.800v2h-1.800zM-1 -16h1.800v2h-1.800zM6 -16h1.800v2h-1.800z" f={P.rot.grund} /><Fl d="M2.500 -16h1.800v2h-1.800z" f={N.dunkel} />
-    <g transform="translate(48 3)"><Hund liegt f={P.creme.schatten} /></g><Fl d="M-46 1v-8h12v8z" f={P.rot.grund} /><Fl d="M-46 -7h12v2h-12zM-41 -7h1.500v8h-1.500z" f={P.rot.licht} /><Fl d={reihe(4, (i) => re(-45 + i * 2.800, -10, 1.700, 3.500)).join('')} f={P.gruen.schatten} />
+    <NurNacht><Fl d="M9.500 -20.500h5v6.500h-5z" f={LAMPE} /></NurNacht><g transform="translate(48 3)"><Hund liegt f={P.creme.schatten} /></g><Fl d="M-46 1v-8h12v8z" f={P.rot.grund} /><Fl d="M-46 -7h12v2h-12zM-41 -7h1.500v8h-1.500z" f={P.rot.licht} /><Fl d={reihe(4, (i) => re(-45 + i * 2.800, -10, 1.700, 3.500)).join('')} f={P.gruen.schatten} />
     <Boden b={120} saat={s} />
   </g>
 )
@@ -209,6 +209,7 @@ export const Basketball = ({ saat }: { saat: number }) => (
   <g>
     {[[-58, 26, 0], [-12, 20, 1], [34, 32, 2], [84, 21, 3], [118, 31, 4], [146, 24, 5]].map(([x, y, i]) => <Mensch key={x} x={x} y={y} hemd={i % 2 ? P.ocker.licht : P.blau.licht} hose={i % 2 ? P.rot.schatten : N.weiss} pose={i === 1 || i === 3 ? 'winkt' : 'geht'} saat={saat + i} spiegel={i > 2} />)}
     <Ball x={104} y={-9} r={3} f={P.terra.licht} />
+    <NurNacht>{[-226, 226].map((x) => <g key={x}><Li d={`M${x} 26v-44`} f={EISEN.licht} b={2} /><Fl d={re(x - 8, -26, 16, 8)} f={LAMPE} /></g>)}</NurNacht>
     {[1, -1].map((v) => <g key={v} transform={`scale(${v} 1) translate(58 0)`}>
     <Li d="M132 26v-42" f={EISEN.schatten} b={2.4} /><Li d="M133 26v-42" f={BLECH.licht} b={0.7} /><Li d="M132 -14l-9 0" f={EISEN.schatten} b={1.4} /><Fl d="M119.500 -27h4v17h-4z" f={N.weiss} /><Fl d="M119.500 -27h1.300v17h-1.300z" f={P.rot.grund} /><Li d="M119.500 -13h-9" f={P.terra.grund} b={1.400} /><Li d="M110.500 -13l2 7M114 -13l0.500 7M118.500 -13l-2 7M111 -10h7" f={N.weiss} b={0.5} /><ellipse cx="132" cy="27" rx="7" ry="1.700" fill="#26361f" opacity="0.3" />
     </g>)}
@@ -229,7 +230,7 @@ export const Teichfloss = ({ saat }: { saat: number }) => (
 export const Badende = ({ saat }: { saat: number }) => (
   <g transform="scale(1.15)">
     {[-30, 14].map((x, i) => <g key={x} transform={`translate(${x} ${i * 3})`}><circle cx="0" cy="-5" r="2.700" fill={['#a4704e', '#8a5a3e'][i]} /><Fl d="M-2.800 -5.200q0.200 -4 3 -3.800q2.700 0.100 2.700 3z" f="#2b211d" /><Li d="M-3 -1l-4 -5M3 -1l4 -5" f={['#a4704e', '#8a5a3e'][i]} b={1.500} rund /><Fl d="M-4 0q0 -2.800 4 -2.800t4 2.800z" f={hemd(saat + i)} /><Li d="M-9 0.500q9 -2.500 18 0M-12 2q12 2 24 0" f={N.weiss} b={0.9} /><Li d="M-9 -5l-2 -2M-11 -2l-3 -1M9 -5l2 -2M11 -2l3 -1" f={N.glas} b={1} rund /></g>)}
-    <g transform="translate(-6 -17) rotate(-14)"><Mensch g={0.7} hemd={hemd(saat + 3)} hose={hose(saat)} pose="winkt" saat={saat + 3} /></g><Kind x={42} y={-9} i={saat + 4} pose="winkt" spiegel />
+    <g transform="translate(-6 -17) rotate(-14)"><Mensch g={0.7} hemd={hemd(saat + 3)} hose={hose(saat)} pose="winkt" saat={saat + 3} /></g><Kind x={42} y={-10.5} i={saat + 4} pose="winkt" spiegel />
   </g>
 )
 /** Blumenpflücker mit Körben */

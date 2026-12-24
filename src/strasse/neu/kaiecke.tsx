@@ -44,7 +44,9 @@ const rampe = (g: number, gras: boolean): ReactNode => (
     <Fl d={reihe(7, (i) => `M${z(g + 28.6 - i * 1.9)} ${SAND + 3 + i * 4.2}H${g + 74}v1.200H${z(g + 28 - i * 1.9)}z`).join('')} f={S.schatten} />
     <Fl d={`M${z(g + 16.4)} ${SAND + 21}H${g + 76}v10H${g + 12}z`} f={ALGE} /><Fl d={`M${z(g + 15)} ${SAND + 24.500}H${g + 76}v6.500H${g + 12}z`} f={mische(MEER.licht, ALGE, 0.35)} />
     <Gischtlinie a={g + 8} e={g + 76} y={LINIE + 3} saat={7} />
-    <g transform={`translate(${g + 48} ${SAND + 15}) rotate(-5)`}><Fl d="M-17 4h34l-3 1.800h-28z" f="#2c3a3a" o={0.3} /><path d="M-17 -6H17q-3 8 -9 9H-9q-6 -1 -8 -9z" fill={P.blau.grund} /><path d="M-17 -6H17l-0.600 2H-16.400z" fill={N.weiss} /><path d="M-17 -6h6q0 6 4 9h-2q-6 -1 -8 -9z" fill={P.blau.schatten} /><Fl d={re(-9, -8, 5, 2) + re(3, -8, 5, 2)} f={HOLZ.licht} /></g>
+    <Fl d={`M${g + 40} ${O0}h2l-7 28h-3zM${g + 62} ${O0}h2l-4 28h-3z`} f={S.kante} />
+    <path d={`M${g + 58} ${SAND + 5}q4 14 -1 26`} fill="none" stroke={HOLZ.kante} strokeWidth="0.9" /><Fl d={`M${g + 55} ${SAND + 5}q3 -4 6 0z`} f={EISEN.schatten} />
+    <g transform={`translate(${g + 44} ${LINIE + 9})`}><Fl d="M-21 3.500q21 -3 42 0q-20 3.600 -42 0z" f={N.weiss} o={0.75} /><path d="M-17 -6H17q-3 8 -9 9H-9q-6 -1 -8 -9z" fill={P.blau.grund} /><path d="M-17 -6H17l-0.600 2H-16.400z" fill={N.weiss} /><path d="M-17 -6h6q0 6 4 9h-2q-6 -1 -8 -9z" fill={P.blau.schatten} /><Fl d={re(-9, -8, 5, 2) + re(3, -8, 5, 2)} f={HOLZ.licht} /></g>
     <Fl d={graeser(g - 110, g - 20, SAND + 3, 6, 5, gras ? 0.8 : 0.3)} f={LAUB.grund} />
   </g>
 )
@@ -113,8 +115,8 @@ const slip = (g: number, gras: boolean): ReactNode => {
       <Fl d={reihe(20, (i) => fleck(g - 104 + zufall(i) * 168, O0 + 4 + zufall(i * 3) * 20, 12 + zufall(i * 5) * 12, 2.200, i, 9)).join('')} f={K.licht} /><Fl d={reihe(60, (i) => { const y = O0 + 2 + zufall(i * 3.300) * 24; return re(g - 106 + zufall(i * 1.700) * 178, y, 1.600, 1) }).join('')} f={K.schatten} />
       <Gischtlinie a={g - 78} e={g + 76} y={LINIE + 4.500} saat={41} />
       {/* Schwellen und Schienen laufen ins Wasser */}
-      <Fl d={reihe(8, (i) => { const y = O0 + 3 + i * 4.600; const w = 24 + i * 1.500; return `M${z(g + 4 - w - i * 2.200)} ${y}h${z(w * 2)}v2h${z(-w * 2)}z` }).join('')} f={HOLZ.schatten} />
-      <Fl d={`M${g - 12} ${O0 + 1}h2l-23 42h-3zM${g + 20} ${O0 + 1}h2l-5 42h-3z`} f={EISEN.schatten} /><Fl d={`M${g - 11} ${O0 + 1}h0.900l-23 42h-1.200zM${g + 21} ${O0 + 1}h0.900l-5 42h-1.200z`} f={EISEN.kante} />
+      <Fl d={reihe(6, (i) => { const y = O0 + 3 + i * 4.600; const w = 24 + i * 1.500; return `M${z(g + 4 - w - i * 2.200)} ${y}h${z(w * 2)}v2h${z(-w * 2)}z` }).join('')} f={HOLZ.schatten} />
+      <Fl d={`M${g - 12} ${O0 + 1}h2l-16.500 30h-2.700zM${g + 20} ${O0 + 1}h2l-3.600 30h-2.700z`} f={EISEN.schatten} /><Fl d={`M${g - 11} ${O0 + 1}h0.900l-16.500 30h-1.100zM${g + 21} ${O0 + 1}h0.900l-3.600 30h-1.100z`} f={EISEN.kante} /><Fl d={`M${g - 29} ${O0 + 31}h2.700l-5 9h-3zM${g + 15.700} ${O0 + 31}h2.700l-1 9h-3z`} f={mische(MEER.grund, EISEN.schatten, 0.35)} />
       <g transform={`translate(${g + 4} ${O0 + 17})`}>
         <Fl d="M-40 5h82l-8 3h-70z" f="#2c3a3a" o={0.28} /><Li d="M-26 4l5 -11M26 4l-5 -11M-32 3.500h64" f={HOLZ.grund} b={2.400} /><circle cx="-24" cy="4.500" r="2.600" fill={EISEN.dunkel} /><circle cx="24" cy="4.500" r="2.600" fill={EISEN.dunkel} />
         <Fl d="M-44 -21q18 5 42 5t46 -7q-3 15 -14 18.500h-58q-11 -3 -16 -16.500z" f={P.petrol.grund} /><Fl d="M-40.500 -12q17 4 40 4t39.500 -5q-3 7 -9 8.500h-58q-8 -2 -12.500 -7.500z" f={P.rot.grund} /><Fl d="M-44 -21q18 5 42 5t46 -7l-1 3.600q-21 6.400 -45 6.400t-41 -5z" f={N.weiss} /><Fl d="M10 -14.500q14 -1 26 -4l-2 5q-12 3 -24 3z" f={P.petrol.licht} /><Fl d="M-14 -16v-11h20v10.500z" f={P.creme.licht} /><Fl d="M-14 -16v-11h5v11.300z" f={P.creme.schatten} /><Fl d="M-16 -29h24v2.400h-24z" f={P.rot.grund} /><Fl d="M-6 -24h8v5h-8z" f={N.glasS} />

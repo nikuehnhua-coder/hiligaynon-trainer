@@ -5,6 +5,7 @@ import { mische, N, P } from '../farben'
 import { BAMBUS, blattAuf, EISEN, fleck, Fl, HOLZ, Li, re, reihe, STEIN, Text, z, zufall } from '../bauten/teile'
 import { Bambuszaun, Huhn, Wasserpumpe } from './dorfleben'
 import { Baum, Busch, graeser, GRAS, Hund, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch } from './natur'
+import { NurTag } from './spaet'
 import { ERDE } from './strasse'
 
 const HEMD = [P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht, N.weiss]
@@ -46,7 +47,7 @@ export const holzplatz = (s: number): ReactNode => (
     <Fl d="M16 1v-8q6 -2 12 0v8q-6 2 -12 0z" f={HOLZ.grund} /><Fl d="M16 1v-8l3 -0.800v9.600z" f={HOLZ.schatten} /><ellipse cx="22" cy="-7" rx="6" ry="1.900" fill={HOLZ.kante} />
     <Li d="M23 -8l7 -11" f={BAMBUS.licht} b={1.500} /><Fl d="M20 -8.600l3.600 -4l3 2l-3.200 4.200z" f={EISEN.licht} />
     <g transform="translate(37 0)"><Scheite n={7} b={22} saat={s} /></g>
-    {s % 2 === 0 ? <Mensch x={9} y={2} hemd={HEMD[s % 5]} hose={P.holz.schatten} haar="kappe" pose="winkt" saat={s} /> : <g transform="translate(9 3)"><Huhn f={P.terra.grund} /></g>}
+    {s % 2 === 0 ? <NurTag><Mensch x={9} y={2} hemd={HEMD[s % 5]} hose={P.holz.schatten} haar="kappe" pose="winkt" saat={s} /></NurTag> : <g transform="translate(9 3)"><Huhn f={P.terra.grund} /></g>}
   </g>
 )
 /** Reissäcke werden mit der Handkarre weggebracht */
@@ -59,8 +60,8 @@ export const reistransport = (s: number): ReactNode => {
       <Fl d={re(-26, -11, 46, 3)} f={HOLZ.grund} /><Fl d={re(-26, -11, 46, 0.900)} f={HOLZ.kante} /><Li d="M20 -10l20 -3" f={HOLZ.licht} b={1.600} />
       <Sack x={-15} y={-11} f={f} /><Sack x={5} y={-11} f={f} /><Sack x={-5} y={-20.5} f={f} />
       <circle cx="-4" cy="-6" r="7" fill={EISEN.dunkel} /><circle cx="-4" cy="-6" r="5.200" fill={P.rot.grund} /><Li d="M-4 -11v10M-9 -6h10M-7.500 -9.500l7 7M-0.500 -9.500l-7 7" f={P.ocker.licht} b={0.8} /><circle cx="-4" cy="-6" r="1.400" fill={EISEN.licht} />
-      <Mensch x={43} y={1} hemd={HEMD[(s + 2) % 5]} hose={P.blau.schatten} haar="hut" pose="geht" saat={s} spiegel />
-      <Sack x={-44} y={1} f={f} />{s % 2 === 0 && <Mensch x={-55} y={2} hemd={HEMD[(s + 3) % 5]} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={s + 1} />}
+      <NurTag><Mensch x={43} y={1} hemd={HEMD[(s + 2) % 5]} hose={P.blau.schatten} haar="hut" pose="geht" saat={s} spiegel /></NurTag>
+      <Sack x={-44} y={1} f={f} />{s % 2 === 0 && <NurTag><Mensch x={-55} y={2} hemd={HEMD[(s + 3) % 5]} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={s + 1} /></NurTag>}
     </g>
   )
 }
@@ -71,7 +72,7 @@ export const kokosplatz = (s: number): ReactNode => (
     <Fl d="M-42 1h36l-4 2h-32z" f="#2c3a3a" o={0.25} />
     {[[-38, 0], [-31, 0], [-24, 0], [-17, 0], [-10, 0], [-34.6, -5], [-27.6, -5], [-20.6, -5], [-13.6, -5], [-31, -10], [-24, -10], [-17, -10], [-27, -14.6]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y - 3} r="3.800" fill={(i + s) % 3 ? P.gruen.grund : HOLZ.licht} /><path d={`M${x - 3.800} ${y - 3}a3.800 3.800 0 0 0 4.600 3.700a5 5 0 0 1 -2.600 -7.200a3.800 3.800 0 0 0 -2 3.500z`} fill={(i + s) % 3 ? P.gruen.schatten : HOLZ.schatten} /></g>)}
     <Li d="M7 2v-13" f={HOLZ.schatten} b={2} /><Fl d="M5.800 -10.500l1.200 -5l1.200 5z" f={EISEN.licht} />
-    <Mensch x={16} y={1} hemd={HEMD[(s + 1) % 5]} hose={P.holz.schatten} haar="hut" saat={s} spiegel /><circle cx="8.500" cy="-13" r="3.200" fill={HOLZ.licht} />
+    {s % 2 === 0 ? <NurTag><Mensch x={16} y={1} hemd={HEMD[(s + 1) % 5]} hose={P.holz.schatten} haar="hut" saat={s} spiegel /><circle cx="8.500" cy="-13" r="3.200" fill={HOLZ.licht} /></NurTag> : <g transform="translate(17 3)"><Huhn f={N.weiss} spiegel /></g>}
     <Fl d={reihe(9, (i) => `M${z(24 + zufall(s + i) * 20)} ${z(zufall(s + i * 3) * 5)}q3 -3 6 0q-3 1.800 -6 0z`).join('')} f={HOLZ.licht} /><Fl d={reihe(9, (i) => `M${z(25 + zufall(s + i) * 20)} ${z(zufall(s + i * 3) * 5)}q2 -1.600 4 0q-2 1 -4 0z`).join('')} f={N.weiss} />
   </g>
 )
@@ -143,7 +144,7 @@ export const zaunecke = (s: number): ReactNode => (
 export const wasserstelle = (s: number): ReactNode => (
   <g>
     <Trittboden b={92} saat={s + 2} /><Fl d={fleck(8, 3, 34, 4, s, 12)} f={mische(P.petrol.licht, ERDE.grund, 0.55)} /><Fl d={fleck(10, 2.6, 22, 2.200, s + 1, 10)} f={mische(P.petrol.licht, N.glas, 0.5)} />
-    <Wasserpumpe saat={s} /><Mensch x={-24} y={2} g={0.8} hemd={HEMD[s % 5]} hose={P.blau.schatten} pose="geht" saat={s} haar="zopf" />
+    <Wasserpumpe saat={s} />{s % 3 === 0 ? <NurTag><Mensch x={-24} y={2} g={0.8} hemd={HEMD[s % 5]} hose={P.blau.schatten} pose="geht" saat={s} haar="zopf" /></NurTag> : s % 3 === 1 ? <g transform="translate(-20 4)"><Huhn hahn f={P.terra.grund} /></g> : <Fl d="M-27 3q-4 -5 -1 -9q0 -3 3 -3.500v-1.500h5v1.500q3 0.500 3 3.500q3 4 -1 9z" f={P.terra.grund} />}
     <Fl d="M-39 2l-1 -7h8l-1 7zM28 3l-1.200 -8h10l-1.200 8z" f={P.blau.grund} /><Fl d="M-40 -5h8v1.200h-8zM26.800 -5h10v1.400h-10z" f={P.blau.licht} />
     <g transform="translate(47 0)"><Busch b={22} h={12} saat={s} s={LAUB_WARM} /></g>
   </g>
@@ -153,8 +154,14 @@ export const rastplatz = (s: number): ReactNode => (
   <g>
     <Trittboden b={92} saat={s + 6} /><g transform="translate(-22 0)"><Baum h={43} b={50} saat={s} s={[LAUB, LAUB_WARM][s % 2]} /></g>
     <Fl d={re(-10, -8, 40, 2)} f={BAMBUS.licht} /><Fl d={re(-10, -6, 40, 0.900) + re(-7, -6, 1.800, 8) + re(25, -6, 1.800, 8)} f={BAMBUS.schatten} />
-    <Mensch x={2} y={-1} hemd={HEMD[(s + 1) % 5]} hose={P.blau.schatten} pose="sitzt" haar="hut" saat={s} /><Mensch x={16} y={-1} hemd={HEMD[(s + 3) % 5]} hose={P.holz.schatten} pose="sitzt" haar="lang" saat={s + 1} spiegel />
-    <g transform="translate(40 3)"><Hund liegt f={P.creme.schatten} /></g>
+    {/* drei Besetzungen, damit nicht an jedem Halt dasselbe Paar sitzt */}
+    <NurTag>
+      {s % 3 === 0 ? <><Mensch x={2} y={-1} hemd={HEMD[(s + 1) % 5]} hose={P.blau.schatten} pose="sitzt" haar="hut" saat={s} /><Mensch x={16} y={-1} hemd={HEMD[(s + 3) % 5]} hose={P.holz.schatten} pose="sitzt" haar="lang" saat={s + 1} spiegel /></>
+        : s % 3 === 1 ? <><Mensch x={10} y={-1} hemd={HEMD[(s + 2) % 5]} hose={P.petrol.schatten} pose="sitzt" haar="kappe" saat={s} /><Mensch x={38} y={3} g={0.72} hemd={HEMD[s % 5]} hose={P.blau.schatten} pose="winkt" haar="zopf" saat={s + 2} spiegel /></>
+          : <Mensch x={-2} y={-1} hemd={HEMD[(s + 4) % 5]} hose={P.holz.schatten} pose="sitzt" haar="lang" saat={s} />}
+    </NurTag>
+    {s % 3 === 0 && <g transform="translate(40 3)"><Hund liegt f={P.creme.schatten} /></g>}
+    {s % 3 === 2 && <><Fl d="M12 -8l-1.500 -6h12l-1.500 6z" f={BAMBUS.schatten} /><Fl d="M10 -14.500h13v1.700h-13z" f={BAMBUS.kante} /><Fl d="M12 -14.500q2 -3 4.500 0q2 -3 4.500 0z" f={P.ocker.licht} /></>}
   </g>
 )
 /** Findlinge mit Eidechse, Farn und Blüten */

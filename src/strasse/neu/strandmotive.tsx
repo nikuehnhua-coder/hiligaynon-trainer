@@ -1,14 +1,14 @@
 // Eigene Szene für jeden Strandort: was vor der Straße am Wasser passiert. Mitte x; Sand etwa y −22 bis 4, Wasser ab 6.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { BAMBUS, BETON, blattAuf, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BAMBUS, BETON, blattAuf, EISEN, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Bangka, Boje, Kutter, MEER, Pfahlschaum, Wasserlinie } from './boote'
 import { Reiher } from './dorfleben'
 import { Felsinsel } from './fels'
 import { kontur, rausch2 } from './kontur'
 import type { Motiv } from './motive'
 import { graeser, LAUB, Mensch, Palme } from './natur'
-import { NurTag } from './spaet'
+import { NurNacht, NurTag } from './spaet'
 import { Fischgestell, Netzgestell } from './stuecke'
 import { Mangrove } from './ufer'
 
@@ -226,9 +226,9 @@ export const riff: Motiv = (x) => (
 export const fangtag: Motiv = (x) => (
   <>
     {bei(x + 64, 20, <Bangka f={P.rot.grund} streifen={N.weiss} leute={2} />, 1.06)}{bei(x - 104, 36, <Bangka f={P.ocker.grund} streifen={P.blau.grund} leute={1} />, 0.86)}
-    {bei(x - 46, -2, <><Li d="M-26 0v-28M26 0v-28M-26 -10h52" f={BAMBUS.schatten} b={1.8} /><Fl d="M-33 -26Q0 -40 33 -26l-3 4Q0 -34 -30 -22z" f={P.petrol.grund} /><Fl d="M2 -33.4Q18 -32 33 -26l-3 4Q14 -30 2 -30z" f={P.petrol.licht} /><Fl d="M-20 -10h16v10h-16zM4 -10h16v10h-16z" f={BAMBUS.grund} /><Fl d={reihe(6, (i) => `M${-19 + (i % 3) * 5 + Math.floor(i / 3) * 24} -11q2.4 -2.400 4.600 0z`).join('')} f={mische(P.blau.licht, N.weiss, 0.5)} /><Li d="M0 -28v9M-5 -19h10" f={EISEN.grund} b={1.1} /></>)}
-    {M(x - 62, 2, 1)}{M(x - 30, 2, 4, { pose: 'winkt' })}{[0, 1, 2].map((i) => <g key={i}>{M(x + 2 + i * 21, 3 - i * 0.6, i + 2, { last: 'korb', pose: 'geht' })}</g>)}
-    {[118, 130, 124].map((d, i) => <g key={d} transform={`translate(${x + d} ${i === 2 ? -9 : -1})`}><Fl d="M-6 -8h12l-1.400 8h-9.200z" f={BAMBUS.licht} /><Fl d="M-7 -9h14v2h-14z" f={BAMBUS.tief} /></g>)}{M(x + 146, -1, 0)}
+    {bei(x - 46, -9, <><Li d="M-26 0v-28M26 0v-28M-26 -10h52" f={BAMBUS.schatten} b={1.8} /><Fl d="M-33 -26Q0 -40 33 -26l-3 4Q0 -34 -30 -22z" f={P.petrol.grund} /><Fl d="M2 -33.4Q18 -32 33 -26l-3 4Q14 -30 2 -30z" f={P.petrol.licht} /><Fl d="M-20 -10h16v10h-16zM4 -10h16v10h-16z" f={BAMBUS.grund} /><Fl d={reihe(6, (i) => `M${-19 + (i % 3) * 5 + Math.floor(i / 3) * 24} -11q2.4 -2.400 4.600 0z`).join('')} f={mische(P.blau.licht, N.weiss, 0.5)} /><Li d="M0 -28v9M-5 -19h10" f={EISEN.grund} b={1.1} /></>)}
+    {M(x - 62, -6, 1)}{M(x - 30, -6, 4, { pose: 'winkt' })}{[0, 1, 2].map((i) => <g key={i}>{M(x + 2 + i * 21, -5 - i * 0.6, i + 2, { last: 'korb', pose: 'geht' })}</g>)}
+    {[118, 130, 124].map((d, i) => <g key={d} transform={`translate(${x + d} ${i === 2 ? -15 : -7})`}><Fl d="M-6 -8h12l-1.400 8h-9.200z" f={BAMBUS.licht} /><Fl d="M-7 -9h14v2h-14z" f={BAMBUS.tief} /></g>)}{M(x + 146, -7, 0)}
   </>
 )
 /** Schwimmende Netzkäfige mit Wächterhütte auf Fässern (Ajuy) */
@@ -237,8 +237,8 @@ export const netzkaefige: Motiv = (x) => {
   return (
     <>
       {kaefig(-150, 26, 54, 0)}{kaefig(-90, 26, 54, 1)}{kaefig(-122, 41, 60, 1)}{kaefig(38, 24, 52, 1)}{kaefig(96, 24, 52, 0)}
-      {bei(x - 38, 33, <><Fl d={reihe(4, (i) => re(-25 + i * 13, -1, 10, 6)).join('')} f={P.blau.grund} /><Fl d={re(-29, -4, 58, 4)} f={HOLZ.licht} /><Fl d={re(-29, -1, 58, 1.600)} f={HOLZ.tief} /><Fl d={re(-17, -22, 30, 18)} f={BAMBUS.grund} /><Fl d={re(-17, -22, 4, 18)} f={BAMBUS.schatten} /><Fl d={re(-7, -17, 9, 13)} f={HOLZ.dunkel} /><Fl d="M-24 -20L-14 -33H10L20 -20z" f={mische(P.ocker.schatten, P.holz.licht, 0.5)} /><Fl d="M10 -33L20 -20H9L3 -33z" f={mische(P.ocker.licht, P.holz.licht, 0.5)} />{M(21, -4, 1, { g: 0.76 })}</>)}
-      {M(x + 60, 20, 3, { pose: 'winkt', g: 0.76 })}{bei(x + 158, 38, <Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={1} />, 0.84)}{bei(x + 6, -2, <Netzgestell b={50} saat={8} />)}{M(x + 128, -3, 0, { last: 'korb', pose: 'geht' })}{bei(x - 172, -1, <Reiher />)}
+      {bei(x - 38, 33, <><Fl d={reihe(4, (i) => re(-25 + i * 13, -1, 10, 6)).join('')} f={P.blau.grund} /><Fl d={re(-29, -4, 58, 4)} f={HOLZ.licht} /><Fl d={re(-29, -1, 58, 1.600)} f={HOLZ.tief} /><Fl d={re(-17, -22, 30, 18)} f={BAMBUS.grund} /><Fl d={re(-17, -22, 4, 18)} f={BAMBUS.schatten} /><Fl d={re(-7, -17, 9, 13)} f={HOLZ.dunkel} /><NurNacht><Fl d={re(-7, -17, 9, 13)} f={INNEN_W} /><Fl d={re(17, -17, 4.500, 6)} f={LAMPE} /></NurNacht><Fl d="M-24 -20L-14 -33H10L20 -20z" f={mische(P.ocker.schatten, P.holz.licht, 0.5)} /><Fl d="M10 -33L20 -20H9L3 -33z" f={mische(P.ocker.licht, P.holz.licht, 0.5)} />{M(21, -4, 1, { g: 0.76 })}</>)}
+      {M(x + 60, 20, 3, { pose: 'winkt', g: 0.76 })}{bei(x + 158, 38, <><Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={1} /><NurNacht><Fl d="M36 -24h6v7h-6zM38.500 -17h1.200v10h-1.200z" f={LAMPE} /></NurNacht></>, 0.84)}{bei(x + 6, -2, <Netzgestell b={50} saat={8} />)}{M(x + 128, -3, 0, { last: 'korb', pose: 'geht' })}{bei(x - 172, -1, <Reiher />)}
     </>
   )
 }
@@ -260,8 +260,8 @@ export const zwillingsinseln: Motiv = (x) => {
     <>
       <Fl d={`M${x - 160} 40q40 -11 150 -9q100 -3 158 9q-50 8 -154 8t-154 -8z`} f={mische(MEER.licht, N.glas, 0.6)} /><Fl d={`M${x - 128} 39q36 -9 122 -7q80 -2 118 7q-40 5 -120 5t-120 -5z`} f={sand} /><Fl d={`M${x - 128} 39q36 -9 122 -7q-60 3 -66 11q-36 -1 -56 -4z`} f={mische(P.ocker.licht, P.creme.grund, 0.2)} />
       {bei(x - 86, 38, <Felsinsel b={76} h={44} saat={3} />)}{bei(x + 82, 38, <Felsinsel b={92} h={54} saat={12} />)}
-      {bei(x + 24, 39, <Palme h={46} neig={-9} saat={4} />)}{M(x - 12, 40, 1, { pose: 'winkt', g: 0.72 })}{M(x + 2, 41, 3, { g: 0.72 })}{bei(x - 34, 44, <Bangka f={P.petrol.grund} streifen={P.ocker.licht} leute={0} />, 0.62)}
-      {bei(x + 168, 22, <Bangka f={P.rot.grund} streifen={N.weiss} dach leute={2} />, 0.74)}{M(x - 150, -4, 0, { pose: 'geht' })}{M(x - 136, -4, 4, { pose: 'geht' })}
+      {bei(x + 24, 39, <Palme h={46} neig={-9} saat={4} />)}<NurTag>{M(x - 12, 41, 1, { pose: 'winkt', g: 0.9 })}{M(x + 3, 42, 3, { g: 0.9 })}</NurTag>{bei(x - 34, 44, <Bangka f={P.petrol.grund} streifen={P.ocker.licht} leute={0} />, 0.62)}
+      {bei(x + 168, 22, <><Bangka f={P.rot.grund} streifen={N.weiss} dach leute={2} /><NurNacht><Fl d="M37 -20h6v7h-6z" f={LAMPE} /></NurNacht></>, 0.74)}{M(x - 150, -4, 0, { pose: 'geht' })}{M(x - 136, -4, 4, { pose: 'geht' })}
     </>
   )
 }

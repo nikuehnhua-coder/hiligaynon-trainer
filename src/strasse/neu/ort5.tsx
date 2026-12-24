@@ -49,7 +49,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
   },
   'San Dionisio': {
     wz: { links: -142, rechts: 146, bild: <Regenbaum /> }, dx: 36, platz: 'wiese', feld: 'reis', szene: 3,
-    links: [land('kuboA', 5), land('ziegen', 6)], rechts: [land('pumpe', 7), land('kuboD', 8), land('haehne', 4)],
+    links: [land('ziegen', 6), land('kuboA', 5)], rechts: [land('pumpe', 7), land('kuboD', 8), land('haehne', 4)],
   },
   Estancia: {
     wz: { links: -146, rechts: 130, bild: <EstanciaHalle /> }, dx: 34, platz: 'hafen', motiv: lampenboot, tiefe: 50,
@@ -57,6 +57,6 @@ export const ORTE_5: Record<string, Ortsbild> = {
   },
   Carles: {
     wz: { links: -140, rechts: 146, bild: <CarlesLeuchtturm /> }, dx: 34, platz: 'gras', weg: [84, 105], motiv: zwillingsinseln, horizont: 'insel',
-    links: [land('fischerC', 5), land('palmen', 6)], rechts: [land('bootsbock', 8), land('kuboC', 7)],
+    links: [land('palmen', 6), land('fischerC', 5)], rechts: [land('bootsbock', 8), land('kuboC', 7)],
   },
 }

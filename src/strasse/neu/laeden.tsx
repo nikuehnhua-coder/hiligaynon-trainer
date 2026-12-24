@@ -1,5 +1,6 @@
 // Baukasten für die Häuserzeile: Erdgeschosse (40 hoch). Jeder Laden hat eigene Waren und Möbel, keine Texttafel
 // allein. `schild` = false, wenn ein gemeinsames Vordach oder ein Arkadengang davor sitzt und das Schild selbst trägt.
+import { useContext } from 'react'
 import { mische, N, P, ton } from '../farben'
 import {
   Balken, BLECH, EISEN, Fahnen, Fl, GlasSchatten, HOLZ, INNEN, INNEN_W, Laibung, LAMPE, Li, re, reihe, SCHEIN, Spiegel, Steine, stufen, Text, Topf, Vorhang,
@@ -7,6 +8,7 @@ import {
 } from '../bauten/teile'
 import { BLOCK, CREME, Fenster, ROST } from './fassade'
 import { Mensch } from './natur'
+import { Spaet } from './spaet'
 
 export interface Laden {
   b: number
@@ -142,12 +144,13 @@ export function EgBotika(p: Laden) {
   const { b, w, c, saat } = p
   const [x, ob] = [-b / 2 + 4, b - 8]
   const hell = ton(P.petrol.licht, 0.12, 0.45)
+  const licht = useContext(Spaet)
   return (
     <g>
       <Wand b={b} w={w} />
       <Laibung x={x} y={-31} b={ob} h={31} t={2} s={w} />
-      <Fl d={re(x + 2, -29, ob - 2, 29)} f={hell} />
-      <Fl d={re(x + 2, -29, ob - 2, 4)} f={ton(hell, 0.06)} />
+      <Fl d={re(x + 2, -29, ob - 2, 29)} f={licht ? INNEN_W : hell} />
+      {!licht && <Fl d={re(x + 2, -29, ob - 2, 4)} f={ton(hell, 0.06)} />}
       {[-21, -15, -9].map((y, i) => (
         <g key={y}>
           <Regal x={x + 2} y={y} b={ob * 0.62} saat={saat + i * 5} hoch={3.6} />

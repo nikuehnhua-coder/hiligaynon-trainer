@@ -408,8 +408,8 @@ function Kai({ x0, x1, von, bis, links, rechts, mitten }: { mitten: number[]; x0
   return (
     <g>
       {/* Spiegelung der Mauer im Wasser */}
-      <Fl d={re(a, LINIE, b, 9)} f={MEER.tief} o={0.62} />
-      <Fl d={st(26, 3, 1, 20).map((s) => re(s.x, LINIE + 9, 15, 1.4)).join('')} f={MEER.tief} o={0.5} />
+      <Fl d={`M${z(a)} ${LINIE}H${z(e)}${rechts && e === x1 ? "q-10 8 -56 9" : "v9"}H${z(a + (links && a === x0 ? 56 : 0))}${links && a === x0 ? "q-46 -1 -56 -9" : ""}z`} f={MEER.tief} o={0.62} />
+      <Fl d={st(26, 3, 1, 62).map((s) => re(s.x, LINIE + 9, 15, 1.4)).join('')} f={MEER.tief} o={0.5} />
       <Fl d={re(a, oben, b, LINIE - oben)} f={S.tief} />
       <Fl d={re(a, oben, b, 2.6)} f={S.grund} />
       <Fl d={re(a, oben + 2.6, b, 1)} f={S.dunkel} />
@@ -513,8 +513,8 @@ const HAFENECKE: ((g: number) => ReactNode)[] = [
           {i === 1 ? <><Fl d={re(-1, -38, 2, 8)} f={EISEN.schatten} /><Fl d={re(-2.6, -44, 5.200, 6)} f={LAMPE} /><Fl d="M-4 -44h8l-4 -3.600z" f={P.gruen.schatten} /></> : <Moewe x={0} y={-29} v={i ? -1 : 1} />}
         </g>
       ))}
-      <path d={`M${g + 34} 28q12 14 18 13`} fill="none" stroke={HOLZ.kante} strokeWidth="1" />
-      <g transform={`translate(${g + 60} 51)`}><Fl d="M-14 -7q8 3 15 3t15 -3q-2 8 -7 8h-16q-5 0 -7 -8z" f={P.petrol.grund} /><Fl d="M-14 -7q8 3 15 3t15 -3l-0.700 2.200q-7 2.800 -14.300 2.800t-14.300 -2.800z" f={P.creme.licht} /><Fl d="M-13 1.200q14 -2 29 0q-14 2.400 -29 0z" f={N.weiss} o={0.7} /></g>
+      <path d={`M${g + 33} 31q3 15 14 14`} fill="none" stroke={HOLZ.kante} strokeWidth="1" />
+      <g transform={`translate(${g + 60} 51)`}><Fl d="M-14 -7q8 3 15 3t15 -3q-2 8 -7 8h-16q-5 0 -7 -8z" f={P.rot.grund} /><Fl d="M-14 -7q3 1.200 6 2q0 4 3 6h-2q-5 0 -7 -8z" f={P.rot.schatten} /><Fl d="M-14 -7q8 3 15 3t15 -3l-0.700 2.200q-7 2.800 -14.300 2.800t-14.300 -2.800z" f={P.creme.licht} /><Fl d="M-13 1.200q14 -2 29 0q-14 2.400 -29 0z" f={N.weiss} o={0.7} /></g>
     </>
   ),
   // Halb versunkener alter Kutter zwischen Felsen
@@ -524,7 +524,7 @@ const HAFENECKE: ((g: number) => ReactNode)[] = [
         <Li d="M4 -20l4 -28M7 -40l-12 6" f={HOLZ.schatten} b={2.200} /><Fl d="M-12 -18l1.600 -14h17l1.400 14z" f={N.weiss} /><Fl d="M-12 -18l1.600 -14h5l-1 14z" f={P.creme.schatten} /><Fl d="M-6 -29h9l0.500 6h-9.800z" f={EISEN.schatten} /><Fl d="M-13 -34h21v3h-21z" f={P.rot.schatten} />
         <Fl d="M-42 -14Q-20 -16 14 -17Q30 -18 42 -25Q40 -6 30 6H-30Q-40 -2 -42 -14z" f={P.blau.schatten} /><Fl d="M-42 -14Q-20 -16 14 -17Q30 -18 42 -25l-0.600 4Q30 -14 14 -13T-41.400 -10z" f={P.creme.grund} /><Fl d="M-28 -10l9 2l-2 9l-10 -2zM10 -8q8 -2 12 2l-4 8l-10 -2z" f={P.terra.schatten} /><Li d="M-34 -5q30 -4 68 -8" f={HOLZ.tief} b={1} />
       </g>
-      <Fl d={`M${g - 22} 52q36 -5 78 0q-10 5 -40 5t-38 -5z`} f={MEER.grund} /><Fl d={`M${g - 24} 52q18 -5 34 -1.500q20 -4 34 -1q14 -2 24 2q-20 -0.500 -30 1q-34 -2 -62 -0.500z`} f={N.weiss} o={0.85} />
+      <Fl d={`M${g - 24} 52q38 -5 82 0q-8 11 -42 10.500t-40 -10.500z`} f={mische(MEER.grund, MEER.schatten, 0.35)} /><Fl d={`M${g - 24} 52q18 -5 34 -1.500q20 -4 34 -1q14 -2 24 2q-20 -0.500 -30 1q-34 -2 -62 -0.500z`} f={N.weiss} o={0.85} />
       <Steinwurf saat={23} gischt steine={reihe(5, (i): [number, number, number] => [g - 48 + i * 10 + (i > 2 ? 82 : 0), 53 + zufall(i) * 3, 6 + zufall(i * 2) * 3])} />
       <Moewe x={g + 44} y={36} v={-1} /><Moewe x={g + 6} y={28} v={-1} />
     </>

@@ -3,9 +3,7 @@
 Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
 ## Zwischenstand Qualitätsrunde (2026-12-24)
-- Online: Linien 1–4, alle Prüfungen grün.
-- Linie 5: Höhle (Dingle), Bronzepferd (Barotac Nuevo), Teiche (Ajuy), Dachfisch (Estancia), Leuchtturmfels (Carles) neu in `wz5b.tsx`.
-  Noch offen: Durchsicht aller Stationen, Bildprüfer, Prüfskripte.
+- Online: alle fünf Linien, alle Prüfungen grün. Vom Bildprüfer kamen zu Linie 5 noch 50 Punkte, vier kleine blieben bewusst stehen (`MAENGEL.md`).
 - Danach: Tempo messen, Vorher/Nachher-Bilder, ehrliche Restliste.
 
 ## Nächster konkreter Schritt
@@ -21,7 +19,7 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZ
 ## Qualitätsrunde Straßen-Szene (Auftrag C, läuft seit 2026-12-24)
 - Funde und Behebungen je Station: `MAENGEL.md`. Neue Regeln für Fels, Wasser, Felder, Übergänge und Nachtlicht: `STIL.md` 14–19.
 - **Fertig**: Startknopf und Nahtlinien, neue Wellen und Ufer, Himmel und Landschaft je Linie, Nachtlicht, Sigma, **Linien 1 und 2**.
-- **Linie 3 fertig und online.** **In Arbeit**: Linie 4. **Offen**: Linie 5, danach Tempo-Vergleich, Vorher/Nachher, Restliste.
+- **Linien 3, 4 und 5 fertig und online.**
 - Prüfungen: `luecken.mjs [linie]` (jetzt mit flachen und breiten Größen, Browserzoom, vollem Vordergrund, Standfestigkeit),
   `naehte.mjs`, `start.mjs`, `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt). Verkehr, Tempo und `npm run ablauf` immer allein laufen lassen.
 

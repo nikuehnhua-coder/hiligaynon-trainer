@@ -9,7 +9,7 @@ import { rausch } from './kontur'
 import { TEICH } from './land'
 import { Baum, Busch, graeser, GRAS, HAUT, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
 import { Kubo } from './provinz'
-import { NurTag } from './spaet'
+import { NurNacht, NurTag } from './spaet'
 import { ROT, W } from './wahrzeichen'
 import { Trampelpfad } from './wz4b'
 
@@ -92,7 +92,7 @@ function Bronzepferd() {
   return (
     <g>
       {/* abgewandte Beine */}
-      <g transform="translate(15 0) scale(0.96)"><Fl d={hinten} f={b.tief} /><Fl d="M-4 -47C3 -43 6.500 -34 2.500 -27C-3 -19.500 -10.500 -16 -14.600 -11L-14 -4.800l-2 -0.400l-0.600 -6.300C-12 -17 -5 -21 -1.500 -28C1 -34 -1 -42 -7 -46z" f={b.schatten} /></g>
+      <g transform="translate(9 0) scale(0.88 0.96)"><Fl d={hinten} f={b.tief} /><Fl d="M-4 -47C3 -43 6.500 -34 2.500 -27C-3 -19.500 -10.500 -16 -14.600 -11L-14 -4.800l-2 -0.400l-0.600 -6.300C-12 -17 -5 -21 -1.500 -28C1 -34 -1 -42 -7 -46z" f={b.schatten} /></g>
       <Fl d="M20 -78C29 -80 37 -82 45 -85C49.500 -86 51 -82 49.800 -79.500L50.400 -69.500L53 -65.500L46.500 -63L45.800 -68.500L45 -77C38 -75 32 -69 25 -66z" f={b.schatten} /><Fl d="M50.400 -69.500L53 -65.500L46.500 -63L45.800 -68.500z" f={b.dunkel} />
       {/* Schweif */}
       <Fl d="M-24 -48C-37 -56 -47 -44 -43 -28C-41 -18 -45 -11 -52 -8C-41 -5 -33 -12 -33 -23C-33 -32 -31 -39 -24 -41z" f={b.schatten} /><Li d="M-27 -46C-38 -49 -42 -38 -39 -26C-37 -18 -40 -11 -46 -8.500M-26 -43C-35 -44 -37 -34 -35.500 -25C-35 -18 -37 -12 -41 -9" f={b.kante} b={1} />
@@ -138,7 +138,7 @@ export function BarotacPferd() {
       <Fl d={re(-15, -51, 30, 21)} f={b.schatten} /><Fl d={re(-13.500, -49.500, 27, 18)} f={b.grund} /><Li d="M-9 -45h18M-9 -41h18M-9 -37h12" f={b.kante} b={1.100} /><Fl d="M-15 -51h30v1h-30z" f={b.kante} />
       <g transform="translate(-4 -64) scale(1.220)"><Fl d="M-32 0.500q30 -5 66 0v2h-66z" f={b.tief} /><Fl d="M-32 0.500q30 -5 66 0q-34 -1.800 -66 0z" f={b.kante} /><Bronzepferd /></g>
       {/* Spieler */}
-      <Mensch x={-88} y={8} hemd={P.rot.grund} hose={N.weiss} pose="geht" saat={3} /><circle cx="-76" cy="5" r="3" fill={N.weiss} /><Fl d="M-77.600 4h2.600v2h-2.600z" f={N.dunkel} /><Mensch x={-61} y={8} hemd={P.blau.licht} hose={N.weiss} pose="geht" haar="kappe" saat={5} spiegel /><Mensch x={72} y={8} hemd={P.rot.grund} hose={N.weiss} pose="winkt" saat={6} />
+      <NurNacht>{[-124, 130].map((x) => <Fl key={x} d={re(x - 11, -134.500, 22, 10)} f={LAMPE} />)}</NurNacht><NurTag><Mensch x={-88} y={8} hemd={P.rot.grund} hose={N.weiss} pose="geht" saat={3} /><circle cx="-76" cy="5" r="3" fill={N.weiss} /><Fl d="M-77.600 4h2.600v2h-2.600z" f={N.dunkel} /><Mensch x={-61} y={8} hemd={P.blau.licht} hose={N.weiss} pose="geht" haar="kappe" saat={5} spiegel /><Mensch x={72} y={8} hemd={P.rot.grund} hose={N.weiss} pose="winkt" saat={6} /></NurTag>
     </g>
   )
 }
@@ -192,7 +192,7 @@ export function AjuyTeiche() {
       <Trampelpfad p={[[-34, -10, 9], [-6, 0, 11], [6, 16, 14], [8, 43, 20]]} saat={4} /><Fl d={graeser(-56, -40, -6, 7, 4, 0.8) + graeser(44, 62, -5, 8, 7, 0.8) + graeser(20, 30, 12, 7, 5, 0.8) + graeser(-22, -12, 18, 7, 9, 0.8)} f={GRAS.licht} />
       {/* Wächterhaus auf hohen Pfählen */}
       <Li d="M-32 -8L-25 -74M38 -8L30 -74" f={HOLZ.grund} b={4.200} /><Li d="M-14 -17v-56M20 -17v-56" f={HOLZ.schatten} b={3.600} /><Li d="M-30 -20L32 -62M36 -20L-28 -62" f={HOLZ.schatten} b={2} /><Li d="M-30.500 -8L-23.500 -74M39.500 -8L31.500 -74" f={HOLZ.kante} b={1} />
-      <Fl d="M-37 -5.500h9v-4h-9zM33.500 -5.500h9v-4h-9z" f={BETON.licht} /><g data-frei="" transform="translate(3 -68) scale(1.420)"><Kubo b={56} pfahl={5} wand={22} dach={32} first={10} veranda="rechts" blumen={P.rot.licht} saat={7} /></g><Li d="M-53 -7L-32 -70M-46 -7L-25 -70" f={BAMBUS.licht} b={1.800} /><Li d={reihe(10, (i) => `M${z(-51.500 + i * 2.050)} ${-12 - i * 6.100}h7`).join('')} f={BAMBUS.kante} b={1.600} />
+      <Fl d="M-37 -5.500h9v-4h-9zM33.500 -5.500h9v-4h-9z" f={BETON.licht} /><g data-frei="" transform="translate(3 -68) scale(1.420)"><Kubo b={56} pfahl={5} wand={22} dach={32} first={10} veranda="rechts" blumen={P.rot.licht} saat={7} /></g><NurNacht><Fl d="M-34 -58h5v6.500h-5zM33 -66h5v6.500h-5z" f={LAMPE} /></NurNacht><Li d="M-53 -7L-32 -70M-46 -7L-25 -70" f={BAMBUS.licht} b={1.800} /><Li d={reihe(10, (i) => `M${z(-51.500 + i * 2.050)} ${-12 - i * 6.100}h7`).join('')} f={BAMBUS.kante} b={1.600} />
       {/* unter dem Haus: Futtersäcke, Reusen, Netz an der Strebe */}
       <g transform="translate(6 -9)"><Fl d="M-9 0q-2 -7 1 -9h8q3 2 1 9z" f={P.creme.grund} /><Fl d="M-9 0q-2 -7 1 -9h2q-2 4 -0.500 9z" f={P.creme.schatten} /><Fl d="M3 0q-2 -6 1 -8h8q3 2 1 8z" f={P.creme.licht} /><Fl d="M4.500 -4.500h7v1.300h-7z" f={P.blau.grund} /></g>
       <Li d="M60 -150v141" f={EISEN.grund} b={1.600} /><path className="weht-fahne" d="M60.600 -150q7 2 14 0v9q-7 2 -14 0z" fill={P.rot.grund} />
@@ -200,10 +200,10 @@ export function AjuyTeiche() {
       <g transform="translate(-88 1)"><Fl d={re(-10, -14, 4, 19) + re(6, -14, 4, 19)} f={BETON.licht} /><Fl d={re(-10, -14, 1.300, 19) + re(6, -14, 1.300, 19)} f={BETON.schatten} /><Fl d={re(-6, -10, 12, 12)} f={HOLZ.grund} /><Fl d={re(-6, -6, 12, 0.900) + re(-6, -2, 12, 0.900)} f={HOLZ.schatten} /><Fl d={re(-12, -16, 24, 2.600)} f={BETON.kante} /><Li d="M0 -16v-7M-4 -23h8" f={EISEN.licht} b={1.600} /><Fl d="M-7 4q7 -3 14 0q1 4 -7 4.600q-8 -0.600 -7 -4.600z" f={N.weiss} o={0.85} /></g>
       <Schaufelrad x={112} y={-12} g={0.7} /><Schaufelrad x={76} y={-13} g={0.62} />
       {/* Fischer im Boot auf dem vorderen Teich, Wurfnetz vom Damm aus */}
-      <g transform="translate(128 12)"><Fl d="M-27 1.500q27 -5 56 0q-28 4.500 -56 0z" f={TEICH.tief} o={0.7} /><NurTag><Mensch x={6} y={-1} g={0.9} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={5} /><Li d="M12 -13L-6 5" f={BAMBUS.grund} b={1.300} /></NurTag><Fl d="M-27 -7q13 4.500 27 4.500t28 -4.500q-3 9 -11 9h-33q-8 0 -11 -9z" f={P.ocker.grund} /><Fl d="M-27 -7q13 4.500 27 4.500t28 -4.500l-0.700 2q-13 4.300 -27.300 4.300t-26 -4.300z" f={P.ocker.licht} /><Fl d="M-14 1.500q-1.500 0 -3 -1h34l-3 1z" f={P.ocker.schatten} /><Fl d="M-25 2.300q8 -1.500 14 0q12 1.400 24 0q8 -1.300 13 0q-8 1.700 -13 1.400t-38 -1.400z" f={N.weiss} o={0.8} /></g>
+      <g transform="translate(128 12)"><Fl d="M-27 1.500q27 -5 56 0q-28 4.500 -56 0z" f={TEICH.tief} o={0.7} /><NurTag><Mensch x={6} y={-1} g={0.9} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={5} /><Li d="M12 -13L-6 5" f={BAMBUS.grund} b={1.300} /></NurTag><Fl d="M-27 -7q13 4.500 27 4.500t28 -4.500q-3 9 -11 9h-33q-8 0 -11 -9z" f={P.ocker.grund} /><Fl d="M-27 -7q13 4.500 27 4.500t28 -4.500l-0.700 2q-13 4.300 -27.300 4.300t-26 -4.300z" f={P.ocker.licht} /><Fl d="M-14 1.500q-1.500 0 -3 -1h34l-3 1z" f={P.ocker.schatten} /><NurNacht><Fl d="M-20 -13h5v7h-5z" f={LAMPE} /></NurNacht><Fl d="M-25 2.300q8 -1.500 14 0q12 1.400 24 0q8 -1.300 13 0q-8 1.700 -13 1.400t-38 -1.400z" f={N.weiss} o={0.8} /></g>
       <NurTag><Mensch x={-112} y={-3} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" pose="winkt" saat={3} spiegel /><g transform="translate(-140 -14)"><Li d="M23 -7Q14 -14 8 -9" f={N.weiss} b={0.7} /><Li d="M8 -9Q-6 -13 -17 -3Q-10 6 2 6T17 -1Q14 -7 8 -9M8 -9Q-2 -6 -12 3M8 -9Q2 -2 -4 6M8 -9Q7 0 5 6M8 -9Q12 -4 13 3M-6 -9.500Q0 -3 15 -5M-13 -6Q-2 2 16.500 0" f={N.weiss} b={0.7} /></g></NurTag>
       {/* springender Fisch mit Ringen */}
-      <g transform="translate(-58 9)"><Fl d="M-9 3q9 -3 18 0q-9 3 -18 0z" f={TEICH.kante} /><Fl d="M-6 3q6 -1.800 12 0q-6 1.800 -12 0z" f={TEICH.grund} /><Fl d="M-5 -1q1 -8 8 -9q3 1 3 4l3 2l-3.500 0.300q-4 -3 -7 4z" f={mische(N.glasS, P.petrol.licht, 0.35)} /></g>
+      <g transform="translate(-58 9)"><Fl d="M-9 3q9 -3 18 0q-9 3 -18 0z" f={TEICH.kante} /><Fl d="M-6 3q6 -1.800 12 0q-6 1.800 -12 0z" f={TEICH.grund} /><g transform="translate(0 -5) rotate(-38) scale(0.7)"><Fl d="M-6 0q6 -4.500 13 0q-7 4 -13 0l-4 -3v6z" f={mische(P.petrol.schatten, N.glasS, 0.4)} /><Fl d="M-5 0.500q6 1 12 -0.500q-6 4 -12 0.500z" f={N.weiss} /><circle cx="4.500" cy="-0.800" r="0.700" fill={N.dunkel} /></g></g>
       <g transform="translate(-74 -19)"><Reiher g={0.7} /></g><g transform="translate(150 -1)"><Reiher spiegel /></g><g transform="translate(-22 -22)"><Reiher g={0.7} spiegel /></g>
       <g transform="translate(-160 10)"><Busch b={36} h={18} saat={12} s={LAUB_WARM} /></g><Fl d={graeser(-176, -146, 14, 10, 6, 0.8) + graeser(154, 184, 14, 11, 8, 0.8)} f={GRAS.licht} />
     </g>

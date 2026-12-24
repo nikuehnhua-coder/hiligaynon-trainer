@@ -40,18 +40,20 @@ export function Faehre({ name, f = P.blau.grund }: { name: string; f?: string })
 export const faehrhafen = (name: string, f?: string): Motiv => (x) => <><Tau d={`M${x - 108} 36Q${x - 122} 10 ${x - 140} -14M${x + 104} 34Q${x + 124} 8 ${x + 146} -14`} />{bei(x - 6, 66, <Faehre name={name} f={f} />)}{M(x - 150, -9, 1, { last: 'tasche' })}{M(x + 138, -9, 3, { pose: 'winkt' })}{M(x + 158, -9, 0, { last: 'korb' })}{bei(x + 214, 44, <Boje />)}</>
 
 /** Offenes Landungsschiff mit Lastwagen, Rampe am Kai */
+/** Poller, an dem das Tau des Schiffes liegt */
+const Pollerchen = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${z(x)} ${y})`}><Fl d="M-6 0.400h12l-3 1.600h-12z" f="#2c3a3a" o={0.25} /><Fl d="M-3 0v-6.400h6V0z" f={EISEN.grund} /><Fl d="M-3 0v-6.400h1.800V0z" f={EISEN.dunkel} /><Fl d="M-4.800 -6h9.600q0.800 -3.400 -2 -3.800h-5.600q-2.800 0.400 -2 3.800z" f={EISEN.licht} /></g>
 export const lkwFaehre: Motiv = (x) => {
   const s = stufen(P.gruen.schatten)
   return (
     <>
-      <Tau d={`M${x + 112} 40Q${x + 130} 10 ${x + 150} -14`} />
+      <Tau d={`M${x + 112} 40Q${x + 130} 14 ${x + 150} -13`} /><Pollerchen x={x + 150} y={-9} />
       {bei(x - 8, 66, (
         <g>
           <Fl d={re(72, -82, 34, 52)} f={W.grund} /><Fl d={re(72, -82, 9, 52)} f={W.schatten} /><Fl d={re(84, -76, 20, 9)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(84, -58, 8, 7) + re(95, -58, 8, 7)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(69, -85, 40, 4)} f={s.licht} /><Li d="M90 -85v-24M82 -101h16" f={EISEN.licht} b={1.4} /><Fl d={re(74, -98, 9, 14)} f={P.rot.grund} />
           <Li d="M-116 -30L-160 -64" f={EISEN.grund} b={6} /><Li d="M-116 -33L-160 -67" f={P.ocker.licht} b={1.6} /><Li d="M-100 -62L-150 -60M-100 -62v34" f={EISEN.licht} b={1.4} />
           {bei(-72, -28, <Lkw f={P.rot.grund} ladung="kisten" saat={3} />, 0.86)}{bei(8, -28, <Lkw f={P.ocker.grund} ladung="plane" saat={5} />, 0.86)}
           <Fl d="M-118 -31H112q8 0 14 -5q-2 22 -14 38H-104q-11 -12 -14 -33z" f={s.grund} /><Fl d="M-118 -31h16q2 20 12 33h-14q-11 -12 -14 -33z" f={s.schatten} /><Fl d="M112 -31q8 0 14 -5q-2 22 -14 38h-10q10 -14 10 -33z" f={s.licht} /><Fl d="M-118 -31H112q8 0 14 -5l-0.6 4q-6 5 -13 5H-117z" f={P.ocker.licht} /><Fl d="M-112 -9H116q-2 4 -4 7H-106q-4 -3 -6 -7z" f={P.rot.schatten} /><text x="0" y="-13.6" fontSize="8.6" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.6">STRAIT RUNNER</text>
-          <Wasserlinie von={-110} bis={114} f={P.gruen.schatten} tiefe={12} />
+          <Wasserlinie von={-99} bis={104} f={P.gruen.schatten} tiefe={12} /><NurNacht><Fl d={re(84, -76, 20, 9) + re(84, -58, 8, 7) + re(95, -58, 8, 7)} f={INNEN_W} /><circle cx="90" cy="-110" r="2" fill={LAMPE} /><circle cx="-116" cy="-36" r="1.800" fill={LAMPE} /></NurNacht>
         </g>
       ))}
       {M(x - 176, -9, 2, { pose: 'winkt' })}{M(x + 172, -9, 4)}
@@ -143,15 +145,15 @@ export const badestelle: Motiv = (x) => (
 /** Nachtfischer mit weiten Auslegern und Lampenketten, daneben Eisverladung (Estancia) */
 export const lampenboot: Motiv = (x) => (
   <>
-    <Tau d={`M${x + 112} 32Q${x + 126} 6 ${x + 140} -14`} />
+    <Tau d={`M${x + 112} 32Q${x + 126} 10 ${x + 140} -13`} /><Pollerchen x={x + 140} y={-9} />
     {bei(x + 6, 52, (
       <g>
         {/* hintere Ausleger, Masten, Lampen */}
         <Li d="M-116 -34h232" f={BAMBUS.schatten} b={3} /><Li d="M-62 -26q0 -14 -14 -20M10 -26q0 -14 -14 -20M72 -26q0 -14 -14 -20" f={BAMBUS.grund} b={2.6} />
-        <Li d="M-46 -28v-72M44 -28v-72" f={HOLZ.schatten} b={3.2} /><Li d="M-46 -98L-118 -42M-46 -98L44 -98M44 -98L118 -42M-46 -98L-4 -50M44 -98L4 -50" f={EISEN.grund} b={1.2} />
-        {reihe(14, (i) => { const t = i / 13; const lx = -112 + t * 224; const ly = Math.abs(lx) < 45 ? -92 : -92 + ((Math.abs(lx) - 45) / 72) * 52; return <g key={i}><circle cx={z(lx)} cy={z(ly)} r="5" fill={P.ocker.licht} opacity="0.24" /><circle cx={z(lx)} cy={z(ly)} r="2.4" fill={i % 4 === 1 ? P.rot.licht : i % 4 === 3 ? P.petrol.licht : LAMPE} /></g> })}
+        <Li d="M-46 -28v-48M44 -28v-48" f={HOLZ.schatten} b={3.2} /><Li d="M-46 -74L-118 -42M-46 -74L44 -74M44 -74L118 -42" f={EISEN.grund} b={1.2} />
+        {reihe(14, (i) => { const t = i / 13; const lx = -112 + t * 224; const ly = Math.abs(lx) < 45 ? -69 : -69 + ((Math.abs(lx) - 45) / 72) * 29; return <g key={i}><circle cx={z(lx)} cy={z(ly)} r="5" fill={P.ocker.licht} opacity="0.24" /><circle cx={z(lx)} cy={z(ly)} r="2.4" fill={i % 4 === 1 ? P.rot.licht : i % 4 === 3 ? P.petrol.licht : LAMPE} /></g> })}
         {/* Aufbau und schmaler Rumpf */}
-        <Fl d={re(-30, -52, 58, 28)} f={W.grund} /><Fl d={re(-30, -52, 9, 28)} f={W.schatten} /><Fl d={re(-16, -46, 11, 9) + re(-1, -46, 11, 9) + re(14, -46, 10, 9)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(-36, -56, 70, 5)} f={P.gruen.schatten} /><Fl d={re(-36, -56, 70, 1.6)} f={P.gruen.licht} />
+        <Fl d={re(-30, -52, 58, 28)} f={W.grund} /><Fl d={re(-30, -52, 9, 28)} f={W.schatten} /><Fl d={re(-16, -46, 11, 9) + re(-1, -46, 11, 9) + re(14, -46, 10, 9)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><NurNacht><Fl d={re(-16, -46, 11, 9) + re(-1, -46, 11, 9) + re(14, -46, 10, 9)} f={INNEN_W} /></NurNacht><Fl d={re(-36, -56, 70, 5)} f={P.gruen.schatten} /><Fl d={re(-36, -56, 70, 1.6)} f={P.gruen.licht} />
         <Fl d="M-122 -38q24 10 60 10H66q34 0 60 -14q-10 26 -40 38H-84q-26 -10 -38 -34z" f={P.gruen.grund} /><Fl d="M-122 -38q24 10 60 10h4q-6 16 4 32h-30q-26 -10 -38 -34z" f={P.gruen.schatten} /><Fl d="M-122 -38q24 10 60 10H66q34 0 60 -14l-2.600 5.400q-24 13 -57.400 13.600H-62q-34 0 -58 -10z" f={P.ocker.licht} /><text x="4" y="-10" fontSize="7.6" fontWeight="800" fill={N.weiss} textAnchor="middle" letterSpacing="1.4">NIGHT STAR</text>
         {M(-74, -27, 0, { pose: 'winkt' })}{M(-92, -30, 3)}{M(78, -28, 1)}<Wasserlinie von={-84} bis={86} f={P.gruen.grund} tiefe={10} />
         <Li d="M-76 -22q-6 10 -4 30M62 -22q-4 10 -2 30" f={BAMBUS.grund} b={2.8} /><Li d="M-118 9h232" f={BAMBUS.licht} b={3.8} rund /><Li d="M-118 8h232" f={BAMBUS.kante} b={1} rund />

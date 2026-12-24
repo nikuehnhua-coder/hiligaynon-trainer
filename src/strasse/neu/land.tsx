@@ -18,7 +18,7 @@ export function Wiese({ x0, x1, h = 34, saat = 1 }: { x0: number; x1: number; h?
   const n = Math.max(8, Math.ceil((x1 - x0) / 5))
   const d = (x1 - x0) / n
   // an beiden Enden fällt die Wiese rund ab, damit nirgends eine senkrechte Kante steht
-  const kante = (f: number, k: number) => (x: number) => { const t = Math.max(0, Math.min(1, Math.min(x - x0, x1 - x) / 20)); return -h * f * (0.3 + 0.7 * Math.sqrt(1 - (1 - t) ** 2)) - (Math.sin(x * 0.11 + saat + k) + Math.sin(x * 0.27 + saat * 2 + k)) * 1.3 }
+  const kante = (f: number, k: number) => (x: number) => { const t = Math.max(0, Math.min(1, Math.min(x - x0, x1 - x) / 20)); return -h * f * (0.52 + 0.48 * Math.sqrt(1 - (1 - t) ** 2)) - (Math.sin(x * 0.11 + saat + k) + Math.sin(x * 0.27 + saat * 2 + k)) * 1.3 }
   const lage = (f: number, k: number) => `M${z(x0)} 0` + reihe(n + 1, (i) => `L${z(x0 + i * d)} ${z(kante(f, k)(x0 + i * d))}`).join('') + 'V0z'
   const g = Math.ceil((x1 - x0) / 30)
   const w = (x1 - x0) / g
@@ -166,19 +166,23 @@ export function Kanal({ b, saat = 1 }: { b: number; saat?: number }) {
   return (
     <g>
       <Wiese x0={-b / 2} x1={b / 2} h={38} saat={saat} />
-      <Fl d={`M${z(-w * 0.62)} 0L${z(-w * 0.2)} -38h${z(w * 0.34)}L${z(w * 0.62)} 0z`} f={BETON.schatten} />
-      <Fl d={`M${z(-w * 0.46)} 0L${z(-w * 0.15)} -38h${z(w * 0.24)}L${z(w * 0.46)} 0z`} f={TEICH.grund} />
-      <Fl d={`M${z(-w * 0.62)} 0L${z(-w * 0.2)} -38h${z(w * 0.05)}L${z(-w * 0.46)} 0z`} f={BETON.tief} />
-      <Fl d={`M${z(w * 0.55)} 0L${z(w * 0.12)} -38h${z(w * 0.02)}L${z(w * 0.62)} 0z`} f={BETON.kante} />
-      <Fl d={reihe(6, (i) => re(-w * 0.2 + zufall(i + saat) * w * 0.24, -4 - i * 5, w * (0.24 - i * 0.03), 0.8)).join('')} f={TEICH.kante} />
+      <Fl d={`M${z(-w * 0.62)} 0L${z(-w * 0.2)} -25h${z(w * 0.34)}L${z(w * 0.62)} 0z`} f={BETON.schatten} />
+      <Fl d={`M${z(-w * 0.46)} 0L${z(-w * 0.15)} -25h${z(w * 0.24)}L${z(w * 0.46)} 0z`} f={TEICH.grund} />
+      <Fl d={`M${z(-w * 0.62)} 0L${z(-w * 0.2)} -25h${z(w * 0.05)}L${z(-w * 0.46)} 0z`} f={BETON.tief} />
+      <Fl d={`M${z(w * 0.55)} 0L${z(w * 0.12)} -25h${z(w * 0.02)}L${z(w * 0.62)} 0z`} f={BETON.kante} />
+      <Fl d={reihe(6, (i) => re(-w * 0.2 + zufall(i + saat) * w * 0.24, -4 - i * 3.4, w * (0.24 - i * 0.03), 0.8)).join('')} f={TEICH.kante} />
+      {/* hinten verschwindet der Kanal zwischen Büschen */}
+      <g transform={`translate(${z(-w * 0.34)} -21)`}><Busch b={24} h={12} saat={saat + 3} /></g><g transform={`translate(${z(w * 0.36)} -20)`}><Busch b={26} h={13} saat={saat + 6} s={LAUB_KUEHL} /></g><g transform={`translate(0 -23)`}><Busch b={22} h={9} saat={saat + 1} /></g>
       {/* vorn läuft das Wasser in einen gemauerten Durchlass unter der Straße */}
       <Fl d={`M${z(-w * 0.84)} 3v-6q0 -2.400 2.400 -2.400h${z(w * 1.68 - 4.8)}q2.400 0 2.400 2.400v6z`} f={BETON.grund} /><Fl d={`M${z(-w * 0.84)} -3q0 -2.400 2.400 -2.400h${z(w * 1.68 - 4.8)}q2.400 0 2.400 2.400v0.400h${z(-w * 1.68)}z`} f={BETON.kante} /><Fl d={`M${z(-w * 0.4)} 3q0 -6 ${z(w * 0.4)} -6t${z(w * 0.4)} 6z`} f={TEICH.tief} /><Fl d={`M${z(-w * 0.34)} 3q${z(w * 0.34)} -3 ${z(w * 0.68)} 0z`} f={TEICH.licht} />
+      <g transform="translate(0 5)">
       {/* Brücke */}
       <Fl d={`M${z(-w * 0.72)} -19q${z(w * 0.7)} -7 ${z(w * 1.36)} 0v3q${z(-w * 0.66)} -7 ${z(-w * 1.36)} 0z`} f={saat % 2 ? HOLZ.licht : BETON.licht} />
       <Fl d={`M${z(-w * 0.72)} -16q${z(w * 0.7)} -7 ${z(w * 1.36)} 0v2.6q${z(-w * 0.66)} -7 ${z(-w * 1.36)} 0z`} f={saat % 2 ? HOLZ.schatten : BETON.tief} />
       <Li d={`M${z(-w * 0.66)} -19v-8M${z(-w * 0.2)} -21.6v-8M${z(w * 0.24)} -21.8v-8M${z(w * 0.6)} -19.4v-8`} f={BAMBUS.schatten} b={1.2} />
       <Li d={`M${z(-w * 0.7)} -26.6q${z(w * 0.68)} -7 ${z(w * 1.34)} 0`} f={BAMBUS.licht} b={1.2} />
       <Mensch x={-w * 0.1} y={-21} g={0.72} hemd={P.rot.licht} hose={P.blau.schatten} haar="zopf" pose="geht" saat={saat} />
+      </g>
       <Fl d={graeser(-b / 2, -w * 0.5, 1, 9, saat, 0.6) + graeser(w * 0.5, b / 2, 1, 9, saat + 2, 0.6)} f={GRAS.schatten} />
       <g transform={`translate(${z(-b * 0.38)} -6)`}><Banane h={44} saat={saat} /></g>
       <g transform={`translate(${z(b * 0.38)} -3)`}><Busch b={22} h={12} saat={saat} bluete={P.ocker.licht} /></g>

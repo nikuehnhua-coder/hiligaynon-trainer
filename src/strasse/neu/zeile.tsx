@@ -298,8 +298,8 @@ function Leitungen({ k }: { k: Kante[] }) {
     <Li
       d={h.slice(1).flatMap((b, i) => {
         const a = h[i]
-        if (b.l - a.r > 60 || (a.saat + b.saat) % 3 === 0) return []
-        const [x0, x1] = [a.r - (a.r - a.l) * 0.3, b.l + (b.r - b.l) * 0.34]
+        if (b.l - a.r > 60 || b.l - a.r < 9 || (a.saat + b.saat) % 3 === 0) return []
+        const [x0, x1] = [a.r - 1.5, b.l + 1.5]
         const y = -Math.min(a.h, b.h) + 14
         return reihe(2, (j) => `M${z(x0 + j * 3)} ${z(y + j * 1.4)}Q${z((x0 + x1) / 2)} ${z(y + 7 + j * 3)} ${z(x1 - j * 2)} ${z(y - 2 + j * 2)}`)
       }).join('')}

@@ -134,7 +134,7 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
               const wunsch = liste[(saat + i * (liste.length % 3 ? 3 : 4)) % liste.length]
               const gewaehlt = fahrbar.has(wunsch) && !frei(x, 66) ? 'frau' : wunsch
               // Ein Carabao grast an Feldern und unter Bäumen, nie vor Türen und nie direkt neben einer Weide
-              const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt === 'carabao' && !amFeld(t.zeile, x) ? 'frau' : gewaehlt === 'kokos' && (k + i) % 2 ? 'bauer' : gewaehlt
+              const name = gewaehlt === 'kinder' && (saat + i) % 3 === 2 && !amFeld(t.zeile, x) ? 'frau' : gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt === 'carabao' && !amFeld(t.zeile, x) ? 'frau' : gewaehlt === 'kokos' && (k + i) % 2 ? 'bauer' : gewaehlt
               if ((SPERRIG.has(name) && vorSzene(t.zeile, x)) || vorStand(t.zeile, x)) return null
               return sichtbar(x) && <g key={i} transform={`translate(${z(x)} ${fahrbar.has(name) ? FAHRBAHN + 2.6 : F + 1})`}>{DINGE[name](saat + i, linie, p(x))}</g>
             })}

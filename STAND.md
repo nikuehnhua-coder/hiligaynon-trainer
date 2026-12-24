@@ -3,7 +3,15 @@
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
 ## Reihenfolge der offenen Aufträge (vom 2026-12-25, jeden vollständig abschließen und veröffentlichen, dann den nächsten)
-1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **fertig** → 3. `AUFTRAG-STAU.md` Stau: **fertig, live** → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
+1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **fertig** → 3. `AUFTRAG-STAU.md` Stau: **fertig, live** → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen: **fertig, live** → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
+
+## Ladebild, Intro, Strand, Wischen (Auftrag 4)
+- **Live:** Intro mit kantigen Klingen (rund 3 s), Ladebild mit derselben Sonne und echtem Fortschritt (erscheint nur, wenn es länger dauert), Sonne wandert an ihren Platz am Himmel,
+  nachts als Mond; breitere Strände, kürzere Wellen, Feuer in Sipalay brennt nachts; Wischen durch die Halte mit Finger, Maus und Trackpad, auch am Stau entlang.
+- **Nicht eingebaut, er wählt:** vier Logo-Entwürfe, Prüfseite http://localhost:5173/logo/ (`FRAGEN.md` 21).
+- Blättern gemessen, längster Hänger: Chrome vierfach gebremst mit langem Stau vorher bis 750 ms, jetzt 50 bis 100 ms. Safari im Simulator wie vorher (etwa 70 bis 90 ms, einzelne Ausreißer).
+  Lehre: Ebenen, deren Breite sich beim Nachzeichnen ändert, malt Safari komplett neu; deshalb die feste Breite (`Weite` in `SzeneNeu.tsx`).
+- Geprüft: alle Abläufe, Update von der vorigen Fassung ohne Verlust, Simulator in Safari und als Homescreen-App. **Nicht geprüft:** echtes iPhone.
 
 ## Stau (Auftrag 3)
 - **Teil 1 fertig, live:** eingebaut in die Startseite, richtet sich nach echten Lektionen, drei Schalter unter Profil → Zahnrad → „Straße“. Aufbau: `AUFBAU.md`, Prüfung: `PRUEFEN.md`.

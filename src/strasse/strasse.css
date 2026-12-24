@@ -984,7 +984,7 @@
 }
 
 .neu-strahler {
-  filter: sepia(0.4) saturate(1.5) brightness(1.14);
+  filter: sepia(0.4) saturate(1.5) brightness(1.06);
 }
 
 .neu-lichter {
@@ -1009,6 +1009,16 @@
 }
 
 .neu-abend.an {
+  opacity: 1;
+}
+
+/* goldene Spiegelung auf dem Meer: nur solange der Himmel glüht */
+.nur-abend {
+  opacity: 0;
+  transition: opacity 2.4s ease;
+}
+
+.abend-an .nur-abend {
   opacity: 1;
 }
 

@@ -238,7 +238,7 @@ export const Teichfloss = ({ saat }: { saat: number }) => (
 export const Badende = ({ saat }: { saat: number }) => (
   <g transform="scale(1.15)">
     {[-30, 14].map((x, i) => <g key={x} transform={`translate(${x} ${i * 3})`}><circle cx="0" cy="-5" r="2.700" fill={['#a4704e', '#8a5a3e'][i]} /><Fl d="M-2.800 -5.200q0.200 -4 3 -3.800q2.700 0.100 2.700 3z" f="#2b211d" /><Li d="M-3 -1l-4 -5M3 -1l4 -5" f={['#a4704e', '#8a5a3e'][i]} b={1.500} rund /><Fl d="M-4 0q0 -2.800 4 -2.800t4 2.800z" f={hemd(saat + i)} /><Li d="M-9 0.500q9 -2.500 18 0M-12 2q12 2 24 0" f={N.weiss} b={0.9} /><Li d="M-9 -5l-2 -2M-11 -2l-3 -1M9 -5l2 -2M11 -2l3 -1" f={N.glas} b={1} rund /></g>)}
-    <g transform="translate(-6 -17) rotate(-14)"><Mensch g={0.7} hemd={hemd(saat + 3)} hose={hose(saat)} pose="winkt" saat={saat + 3} /></g><Kind x={42} y={-10.5} i={saat + 4} pose="winkt" spiegel />
+    <g transform="translate(-14 -11)"><Mensch g={0.7} hemd={hemd(saat + 3)} hose={hose(saat)} pose="winkt" saat={saat + 3} /></g><Kind x={42} y={-10.5} i={saat + 4} pose="winkt" spiegel />
   </g>
 )
 /** Blumenpflücker mit Körben */

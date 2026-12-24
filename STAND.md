@@ -28,8 +28,14 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `
   50–70 ms. Laden 1,3–1,5 s, das ist 0,2–0,3 s langsamer als vorher. Die Szene hat 8.000–10.000 Teile: vor mehr Animation zwischenspeichern.
 - Vorher/Nachher-Bilder: `abnahme/bilder/vergleich/` (nur auf diesem Rechner).
 
+## Runde „Wege, Mängel Linie 1 und 2, Wolken“ (Teil 1 von 3, 2026-12-24)
+- Neu: Wege aus einem Stück, eigene Vorplätze, eine Szene je Wiese, Brandung, Wolken, angestrahlte Wahrzeichen. Checkliste in `AUFTRAG.md`,
+  Protokoll in `MAENGEL.md`, Regeln in `STIL.md` 20–25. Gilt für alle fünf Linien.
+- **Teil 2 und 3** hat er angekündigt, der Inhalt kommt von ihm.
+
 **Womit ich noch nicht zufrieden bin**
-- Sigma: Becken wirkt von vorn wie eine Schale. San Dionisio: Picknick-Insel ist ein glattes Oval im Reisfeld.
+- Zwei Masten stehen hinter Sipalay dicht an einer Hütte; Kühe in Dumarao kleben am steilen Hang; Vulkanrauch ist nachts ein dunkler Fleck.
+- Sigma: Becken ist flacher und hat einen Steinrand, bleibt aber recht rund. San Dionisio: Picknick-Insel ist ein glattes Oval im Reisfeld.
 - San Dionisio–Estancia: Schienen der kleinen Werft zu steil. Roxas City: Strandstände sehr nah am Wasser.
 - Nachts: Säulenhalle in Bacolod leuchtet flächig; Leuchtturm und Flutlicht leuchten ohne sichtbaren Strahl.
 - Mann mit Ziege steht an mehreren Landstationen rechts vom Jeepney; Palmen teils genau hinter Strommasten.

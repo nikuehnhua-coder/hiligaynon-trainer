@@ -93,7 +93,7 @@ const mangrove = (s: number): ReactNode => (
   <g>
     <Li d="M6 -52Q-8 -34 -38 -6M4 -48Q0 -26 -18 -4M8 -52Q26 -34 46 -7M8 -48Q18 -26 28 -4M6 -44V-4M-12 -30Q-26 -24 -30 -7M22 -32Q34 -26 38 -6" f={H.schatten} b={4.2} rund /><Li d="M8.500 -51Q26.500 -34 46.500 -8M7.500 -44V-6M9 -47Q19 -26 29 -5" f={H.licht} b={1.300} rund />
     {/* Krone aus Ballen: unten dunkel, oben rechts hell, Blätter lösen den Rand auf */}
-    <Fl d={reihe(40, (i) => { const w = (i / 40) * 6.283; return blattAuf(3 + Math.cos(w) * 35, -60 + Math.sin(w) * 13, (w * 180) / Math.PI - 24 + zufall(s + i) * 48, 9, 4.6) }).join('') + 'M-42 -58q2 -13 16 -14q4 -15 24 -15q18 -2 24 10q20 -2 26 15q2 14 -14 16h-62q-14 -2 -14 -12z'} f={G0} />
+    <Fl d={reihe(40, (i) => { const w = (i / 40) * 6.283; return blattAuf(3 + Math.cos(w) * 35, -60 + Math.sin(w) * 13, (w * 180) / Math.PI - 24 + zufall(s + i) * 48, 9, 4.6) }).join('') + 'M-42 -58q2 -13 16 -14q4 -15 24 -15q18 -2 24 10q20 -2 26 15q2 14 -14 16h-62q-14 -2 -14 -12zM-38 -60a41 16 0 1 0 82 0a41 16 0 1 0 -82 0z'} f={G0} />
     <Fl d="M-34 -62q4 -10 16 -10q5 -12 20 -12q16 -1 20 11q-26 4 -30 14q-14 -2 -26 -3zM8 -58q4 -14 20 -15q14 1 18 12q-14 10 -38 3z" f={G1} />
     <Fl d="M-26 -67q3 -5 11 -5q-3 6 -11 5zM-9 -75q4 -8 14 -8q8 0 11 5q-14 -1 -25 3zM20 -66q6 -6 13 -5q7 1 9 7q-11 -5 -22 -2z" f={G2} />
     <Fl d={reihe(22, (i) => { const [q, r] = [zufall(s + i * 2.9) * 6.283, Math.sqrt(zufall(s + i * 4.3))]; return blattAuf(7 + Math.cos(q) * 34 * r, -66 + Math.sin(q) * 13 * r, 200 + zufall(i * 3 + s) * 140, 8, 2.8) }).join('')} f={G3} />
@@ -131,7 +131,7 @@ const agave = (s: number): ReactNode => { const l = reihe(8, (i) => [-62 + i * 1
 const LAND = [null, farn, null, gumamela, null, felsen, null, banane, null, zaun, null, gabi, null, agave, null, maisreihe, null, steinplatten, null]
 const FLUSS = [null, schilf, null, treibholz, null, nipa, null]
 // Am offenen Meer nie Schilf oder Rohrkolben
-const MEERRAND = [null, treibholz, null, kiesel, null, fahnenboje, null, nipa, null, mangrove, null, riff, null, pfahlreuse, null, nadel, null]
+const MEERRAND = [null, treibholz, null, kiesel, null, fahnenboje, null, mangrove, null, riff, null, pfahlreuse, null, nadel, null]
 /** Vordergrund am Rand: laufende Nummer sorgt dafür, dass sich Nachbarn nie gleichen */
 export function randDing(nummer: number, ufer: Ufer | undefined, linie: number): ReactNode {
   const l = ufer === 'strand' ? MEERRAND : ufer === 'fluss' ? FLUSS : LAND

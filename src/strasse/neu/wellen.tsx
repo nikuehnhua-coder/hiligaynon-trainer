@@ -74,7 +74,7 @@ function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: numb
       const u = t / dauer + zufall(i * 3.1 + r * 5.3)
       const [e, f] = [Math.floor(u), u - Math.floor(u)]
       const z1 = zufall(i * 2.7 + r * 9.1 + e * 4.3)
-      if (z1 > 0.62) continue
+      if (z1 > (r > 2 ? 0.76 : 0.62)) continue
       const x = (i + zufall(i + e * 2.9 + r)) * s
       const k = Math.min(n - 1, Math.max(0, Math.round((x - p[0].x) / (p[1].x - p[0].x))))
       const q = p[k]

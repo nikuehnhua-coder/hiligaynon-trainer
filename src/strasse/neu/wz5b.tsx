@@ -204,7 +204,7 @@ export function AjuyTeiche() {
       {/* springender Fisch mit Ringen */}
       <g transform="translate(-58 9)"><Fl d="M-9 3q9 -3 18 0q-9 3 -18 0z" f={TEICH.kante} /><Fl d="M-6 3q6 -1.800 12 0q-6 1.800 -12 0z" f={TEICH.grund} /><g transform="translate(0 -5) rotate(-38) scale(0.7)"><Fl d="M-6 0q6 -4.500 13 0q-7 4 -13 0l-4 -3v6z" f={mische(P.petrol.schatten, N.glasS, 0.4)} /><Fl d="M-5 0.500q6 1 12 -0.500q-6 4 -12 0.500z" f={N.weiss} /><circle cx="4.500" cy="-0.800" r="0.700" fill={N.dunkel} /></g></g>
       <g transform="translate(-74 -19)"><Reiher g={0.7} /></g><g transform="translate(150 -1)"><Reiher spiegel /></g><g transform="translate(-22 -22)"><Reiher g={0.7} spiegel /></g>
-      <g transform="translate(-160 10)"><Busch b={36} h={18} saat={12} s={LAUB_WARM} /></g><Fl d={graeser(-176, -146, 14, 10, 6, 0.8) + graeser(154, 184, 14, 11, 8, 0.8)} f={GRAS.licht} />
+      {[[-172, 4, 46, 30, 12], [-150, 11, 34, 18, 5], [176, 4, 48, 30, 7], [156, 12, 30, 15, 9]].map(([x, y, b, h, s], i) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={b} h={h} saat={s} s={i % 2 ? LAUB_WARM : LAUB_KUEHL} /></g>)}<Fl d={graeser(-176, -146, 14, 10, 6, 0.8) + graeser(154, 184, 14, 11, 8, 0.8)} f={GRAS.licht} />
     </g>
   )
 }

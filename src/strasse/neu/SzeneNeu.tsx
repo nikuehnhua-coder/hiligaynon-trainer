@@ -191,7 +191,8 @@ function Anstrahlung({ id, mitte, x0, x1, y, staerke, lage, sicht }: { id: strin
     <svg className="neu-zelle neu-strahler" style={{ ...lage, opacity: 'var(--lampen)' }} viewBox={sicht} aria-hidden="true">
       <defs>
         <radialGradient id={`${id}-k`} cx="0.5" cy="1" r="1" gradientTransform="translate(0.25 0) scale(0.5 1)"><stop offset="0" stopColor="#fff" stopOpacity="0.95" /><stop offset="0.45" stopColor="#fff" stopOpacity="0.62" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
-        <linearGradient id={`${id}-v`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.14" /><stop offset="1" stopColor="#fff" stopOpacity="0.5" /></linearGradient>
+        <radialGradient id={`${id}-v`} cx="0.5" cy="1" r="1" gradientTransform="translate(0.25 0) scale(0.5 1)"><stop offset="0" stopColor="#fff" stopOpacity="0.5" /><stop offset="0.7" stopColor="#fff" stopOpacity="0.36" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}-s`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(${(x0 + x1) / 2} ${y - 1}) scale(${(x1 - x0) / 2 + 30} 34)`}><stop offset="0" stopColor="#ffcf86" stopOpacity="0.5" /><stop offset="0.6" stopColor="#ffcf86" stopOpacity="0.26" /><stop offset="1" stopColor="#ffcf86" stopOpacity="0" /></radialGradient>
         <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x={x0 - 40} y={y - 260} width={x1 - x0 + 80} height="270">
           <g opacity={staerke}>
             <rect x={x0 - 40} y={y - 230} width={x1 - x0 + 80} height="240" fill={`url(#${id}-v)`} />
@@ -199,6 +200,8 @@ function Anstrahlung({ id, mitte, x0, x1, y, staerke, lage, sicht }: { id: strin
           </g>
         </mask>
       </defs>
+      {/* Schein auf Platz und Treppe: beginnt am Fuß und verliert sich zur Straße */}
+      <path d={`M${x0 - 30} ${y}H${x1 + 30}V${y + 34}H${x0 - 30}z`} fill={`url(#${id}-s)`} opacity={staerke} />
       <g mask={`url(#${id}-m)`}><use href={`#${id}`} x={mitte} y={y} /></g>
     </svg>
   )
@@ -301,13 +304,13 @@ const GlanzZelle = memo(function GlanzZelle({ welt, i, nacht }: { welt: Welt; i:
   const hell = (x: number) => 0.85 - 0.6 * welt.p(x / FAKTOR.strand)
   const lage = { left: px, top: aufPixel(welt, (WELLEN_OBEN - welt.oben) * welt.s + RAND_OBEN_PX), width: breitePx, height: (welt.unten + 4 - WELLEN_OBEN) * welt.s }
   return (
-    <>
+    <div className={nacht ? undefined : 'nur-abend'}>
       {([0, 1] as const).map((g) => (
         <svg key={g} className={`neu-zelle neu-glanz g${g}`} style={{ ...lage, opacity: nacht ? 'var(--lampen)' : undefined }} viewBox={`${px / welt.s} ${WELLEN_OBEN} ${breitePx / welt.s} ${welt.unten + 4 - WELLEN_OBEN}`} aria-hidden="true">
           <g><WasserLicht von={von} bis={bis} unten={welt.unten} v={welt.kueste} hell={nacht ? hell : () => 0} mond={abend} warm={!nacht} gruppe={g} />{nacht && <Gluehwuermchen von={von} bis={bis} unten={welt.unten} v={welt.kueste} p={(x) => welt.p(x / FAKTOR.strand)} gruppe={g} />}</g>
         </svg>
       ))}
-    </>
+    </div>
   )
 })
 /** Lange Schatten bei tiefer Sonne, über Gehweg und Straße */
@@ -329,6 +332,9 @@ const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }
         const x = xHalt(welt, i) * FAKTOR.vorn + v * (welt.breite / 2 + 4)
         // neben einem Hafen bleibt der Vordergrund frei: dort soll man den Übergang sehen
         if (o.ufer === 'kai' || welt.stationen[i + v]?.ufer === 'kai') return null
+        // an einer Uferkante stünde ein Wasserding halb auf der Wiese, eine Wiesenpflanze halb im Wasser
+        const daneben = welt.stationen[i + v]
+        if (daneben && (daneben.ufer ?? null) !== (o.ufer ?? null)) return null
         const ding = randDing(i * 2 + (v > 0 ? 1 : 0), o.ufer, welt.linie)
         if (!ding) return null
         return (
@@ -673,20 +679,22 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   }, [position, welt])
 
   const js = welt ? JEEP_GROESSE * welt.s : 1
-  const st = stationen[Math.round(ort)]
   // Tiefe Sonne: lange Schatten (morgens und abends, nicht wenn sie schon weg ist)
   const tief = licht.mond > 0.3 ? 0 : Math.min(1, Math.max(0, (0.62 - licht.hoehe) / 0.4)) * (1 - Math.max(0, licht.lampen - 0.45) / 0.45)
   // An den Abendorten sind auch die Wolken warm
-  const wo = st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? ABEND : licht
+  const amAbend = licht.lampen < 0.3 && licht.mond < 0.5 && stationen.some((o, k) => o.abend && Math.abs(k - ort) < 0.6)
+  const wo = amAbend ? ABEND : licht
+  // Nachts liegen die Töne eng beieinander, sonst wirken die Ballen wie Seifenblasen
+  const eng = licht.mond > 0.5 ? 0.62 : 0
   const stil = {
     '--bild': licht.bild.every((v, i) => Math.abs(v - [1, 1, 0][i]) < 0.02) ? 'none' : `brightness(${licht.bild[0].toFixed(2)}) saturate(${licht.bild[1].toFixed(2)}) sepia(${licht.bild[2].toFixed(2)})`,
     '--lampen': licht.lampen.toFixed(2),
     '--tief': (Math.max(0, tief) * 0.24).toFixed(3),
     '--wolke-0': mische(wo.wolken[0], wo.himmel[1], 0.42),
-    '--wolke-1': wo.wolken[0],
+    '--wolke-1': mische(wo.wolken[0], wo.wolken[1], eng * 0.6),
     '--wolke-2': wo.wolken[1],
-    '--wolke-3': wo.wolken[2],
-    '--wolke-4': mische(wo.wolken[2], wo.sonne, licht.mond > 0.5 ? 0.3 : 0.5),
+    '--wolke-3': mische(wo.wolken[2], wo.wolken[1], eng),
+    '--wolke-4': eng ? mische(wo.wolken[2], wo.wolken[1], eng * 0.7) : mische(wo.wolken[2], wo.sonne, 0.5),
   } as CSSProperties
   // Nur die Tafel mit dem Ortsnamen bleibt nachts etwas heller, damit sie lesbar ist
   const hell = `brightness(${(1 - (1 - licht.bild[0]) * 0.5).toFixed(2)})`
@@ -694,17 +702,17 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     <Spaet.Provider value={spaet}>
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
-        <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
+        <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${amAbend ? 'abend-an ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><linearGradient id="neu-raum" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#d9923a" /><stop offset="0.45" stopColor="#b97428" stopOpacity="0.8" /><stop offset="1" stopColor="#8f5518" stopOpacity="0.55" /></linearGradient><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs></svg>
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
-          <div className={`neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />}</div>
+          <div className={`neu-abend ${amAbend ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />}</div>
           {/* Der Kanlaon ist einmalig: Er wandert über die ganze Linie nur langsam mit */}
           {stationen.some((o) => o.horizont === 'kanlaon') && (
             <div ref={anmelden('kanlaon', 0.012)} className="neu-ebene"><svg className="neu-bild" style={{ position: 'absolute', overflow: 'visible', left: 0, top: RAND_OBEN_PX, filter: 'var(--bild)' }} width={1} height={1} aria-hidden="true"><g transform={`scale(${welt.s}) translate(0 ${-welt.oben})`}><Kanlaon x={(welt.breite < 420 ? 96 : 168)} /></g></svg></div>
           )}
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="hinten" key={`h${spaet}`} nacht={nacht} still={still !== undefined} tief={tief > 0.04} />
-          <div className={`neu-hauch neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
+          <div className={`neu-hauch neu-abend ${amAbend ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
           <Schilder key={`s${spaet}`} teil="haus" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} />
           {/* Alles, was fährt und geht: vor Häusern, Gehweg und Schildern, hinter dem Jeepney und dem Ufer */}
           <div ref={anmelden('verkehr', 1)} className="neu-ebene">
@@ -722,7 +730,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           <div style={{ filter: hell }}><Schilder teil="tafel" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" key={`v${spaet}`} nacht={nacht} still={still !== undefined} />
           {/* Abendorte: Auch Strand und Meer bekommen das warme Licht des Himmels */}
-          <div className={`neu-hauch neu-abend neu-abendmeer ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`} style={{ top: (GEHWEG - welt.oben) * welt.s + RAND_OBEN_PX }} />
+          <div className={`neu-hauch neu-abend neu-abendmeer ${amAbend ? 'an' : ''}`} style={{ top: (GEHWEG - welt.oben) * welt.s + RAND_OBEN_PX }} />
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />
         </div>
       )}

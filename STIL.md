@@ -148,8 +148,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Reis, Zuckerrohr, Wiesen: Reihen bis unter den Bildrand, die vordersten laufen unten hinaus. Am Boden Erde, Ansätze,
   trockene Blätter, Schatten. Kein einfarbiger Streifen am unteren Rand.
 - Arbeit im Feld vorn: `szene` an der Station wählt eine Szene aus `feldszenen.tsx`. Jede Szene nur einmal pro Linie.
-- Felder in der Häuserzeile: Terrassen werden nach hinten kleiner und heller, Ränder sind Feldraine und Böschungen,
-  keine Rechtecke mit Büschen an den Ecken.
+- Felder und Teiche in der Häuserzeile liegen **flach**: Dämme quer, Seiten laufen gerade auf einen Punkt weit hinten zu (`flur` in
+  `land.tsx`). Nie mehr gestapelte Ovale auf einem Hügel. An den Seiten Feldraine und Büsche.
 - Dinge stehen in Gruppen mit Grund (Holzplatz, Rastplatz), nicht aufgereiht. Hohe Dinge nie vor Zebrastreifen,
   Haltestelle oder Jeepney.
 
@@ -177,3 +177,49 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 ## 19. Horizont
 - Jede Linie hat ihre Landschaft (`ferne.tsx`): 1 flache Küste, 2 schroffe Ketten, 3 Vulkanrücken, 4 runde Kuppen,
   5 Kegel. Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.
+
+## 20. Wege (`wege.tsx`)
+- Ein Weg ist **ein Stück** von der Tür, Treppe oder dem Tor bis zum Straßenrand. Nie ein Pfad plus angesetztes Trapez.
+- Er beginnt mittig vor dem Eingang, wird nach hinten schmaler und läuft an der Straße breit in den Erdstreifen aus. Mit Gehweg:
+  abgesenkter Bordstein oder Rampe (`einfahrt`).
+- Keine durchgehende Randlinie: Grasbüschel wachsen hinein, Erde wird nach außen dünner, kahle Stellen liegen daneben. Mitte heller,
+  dazu Trittmulden, Steinchen, Laub, selten Pfütze oder Reifenspur.
+- Die Art passt zum Ort: Beton mit Rissen, Erde zwischen Beeten, alter Steinweg, Platten, Trampelpfad, Sandweg mit Muscheln oder Steinen.
+- Immer ohne Jeepney prüfen, er verdeckt den Weg.
+
+## 21. Vorplätze (`vorplaetze.tsx`, `plaetze.tsx`)
+- Jeder Stadtplatz hat eigenes Pflaster und **ein eigenes Thema** (Brunnen, Schulhof, Farbspuren, Marktstände, Sternkarte …), höchstens drei Arten Möbel.
+- Laterne, Kübel und Zebrastreifen sitzen an jeder Station anders; mehrere Laternentypen. Der Platz reicht immer bis an die Straße.
+- Gras wächst nur in Fugen und am Rand, unregelmäßig, nie in Reihen.
+
+## 22. Vordergrund auf Wiesen (`wiesenszenen.tsx`)
+- **Eine zusammenhängende Szene je Station**, verbunden durch Weg, Zaun, Beet oder Schatten, dazwischen Ruhe. Nichts einzeln verstreuen.
+- Jede Szene höchstens einmal je Linie. Wer weiter vorn steht, wird später gezeichnet. Wege enden am Straßenrand oder an der Szene.
+- Bäume und Buden stehen neben dem Zebrastreifen, nicht davor. Nichts Wichtiges tiefer als y ≈ 32 (Bildrand).
+- Decken liegen flach auf dem Boden, Leute sitzen darauf.
+- Kein Zaun ohne Zweck: Ein Zaun fasst Tiere, Beet oder Garten ein und endet in einem Strauch (`Gartenstueck`). Ein Blumenbogen steht über
+  einem Weg, ein Steg hat eine Planke zum Strand, eine Brücke auf beiden Seiten einen Pfad.
+- Szenen mit eigenem Weg nie vor Reisfeld oder Teich, Kieswege nie auf Pflaster (dort `platzkonzert`, `marktallee`).
+- Wo Land und Wasser aufeinandertreffen, steht am Bildrand nichts (`RandZelle`), sonst liegt Treibholz auf der Wiese.
+- Am Bildrand (`rand.tsx`): viele Formen, zwischen zwei Motiven immer eine Pause. Rohrkolben und Schilf nur an Fluss und Teich, am Meer
+  Fels, Treibholz, Mangroven, Nipa.
+
+## 23. Brandung (`wellen.tsx`)
+- Schaum ist eine weiche Fläche, die mit der Welle ausläuft, mit wenigen Löchern und Inseln. Keine Ringe, keine Kringel.
+- Weiter draußen nur Wellenkämme: gebogener Rücken mit heller Oberkante und Schatten darunter, keine losen Striche.
+- Strandmotive brauchen Platz: Bucht verbreitern (`bucht`), nichts liegt quer durch ein Spielfeld.
+
+## 24. Wolken (`wolken.tsx`)
+- Umriss aus überlappenden Ballen, am Gipfel groß, an den Enden klein. **Kein Ballen hängt frei**, weder seitlich noch obenauf.
+- Unterseite flacher, aber wellig und leicht schattiert; nie mit einer Linie abschneiden.
+- Fünf Töne (`--wolke-0` bis `--wolke-4`) aus der Uhrzeit, Licht oben rechts, Schatten unten links und in den Falten. Fetzen sind flach.
+- Nachts liegen die Töne enger beieinander, sonst sehen die Ballen aus wie Seifenblasen. Dünne Wolken nie auf Höhe von Sonne und Mond.
+- Vorn groß, über den Bergen klein und blass. Nachbarn haben verschiedene Formen (`FOLGE` je Linie). Der Himmel zieht schneller als früher,
+  damit unterwegs neue Wolken kommen. Jede Wolke bleibt ganz unter dem oberen Bildrand.
+
+## 25. Angestrahlte Wahrzeichen
+- Kirchen und wichtige Gebäude sind nachts von unten warm beleuchtet (`Anstrahlung` in `SzeneNeu.tsx`), Stärke je Station in `strahler`.
+  Natur, Felder und Hütten bleiben im Mondlicht (`OHNE_STRAHLER` in `stationen.tsx`), Brücken nur schwach.
+- Das Licht läuft nach außen weich aus und wirft einen warmen Schein auf Platz und Treppe. Nie eine Kante mitten durch einen Baum.
+- Flaggen immer mit `Fahne` oder `Flagge` aus `provinz.tsx` (weißes Dreieck, Sonne), nie selbst zeichnen.
+- Kräne, Leuchttürme und Masten im Menschenmaß: Tür und Fenster zeigen die Größe. Passt es nicht, lieber weglassen.

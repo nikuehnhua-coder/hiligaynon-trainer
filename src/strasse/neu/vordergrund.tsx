@@ -255,12 +255,12 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
                 <Fl d={st(17, 6).map((q) => graeser(q.x, q.x + 13, kanalU(12)(q.x), 9, q.i, 0.5)).join('')} f={GRAS.licht} />
                 <Kanalufer st={st} u={u} oben={kanalU(9)} />
                 {!h.spaet && (() => { const bruecken = st(290, 4).map((q) => q.x + 14); const x = [84, -76, 120, -120, 160].map((d) => h.x + (h.saat % 2 ? d : -d)).find((k) => bruecken.every((b) => Math.abs(b - k) > 82)) ?? h.x; return x > von - 80 && x < bis + 80 && <g data-ding transform={`translate(${z(x)} ${z(oben(11)(x))})`}><Badende saat={h.saat} /></g> })()}
-                {st(290, 4).map((q) => { const y = oben()(q.x + 14); return <g key={q.i} transform={`translate(${z(q.x + 14)} ${z(y)})`}><Fl d="M-15 -3h34l-6 25h-34z" f={HOLZ.licht} /><Fl d={reihe(7, (k) => `M${z(-16 - k * 0.86)} ${z(0.4 + k * 3.4)}h34v0.9h-34z`).join('')} f={HOLZ.schatten} /><Fl d="M-15 -3h2l-6 25h-2z" f={HOLZ.tief} /></g> })}
+                {st(290, 4).map((q) => { const y = oben()(q.x + 14); return <g key={q.i} transform={`translate(${z(q.x + 14)} ${z(y)})`}><Fl d={fleck(1, -6, 46, 8, q.i, 14) + fleck(5, -11, 30, 8, q.i + 2, 12) + fleck(-13, 24, 48, 8, q.i + 4, 14) + fleck(-18, 31, 34, 9, q.i + 5, 12)} f={mische(ERDE.licht, GRAS.grund, 0.22)} /><Fl d="M-15 -3h34l-6 25h-34z" f={HOLZ.licht} /><Fl d={reihe(7, (k) => `M${z(-16 - k * 0.86)} ${z(0.4 + k * 3.4)}h34v0.9h-34z`).join('')} f={HOLZ.schatten} /><Fl d="M-15 -3h2l-6 25h-2z" f={HOLZ.tief} /></g> })}
               </>
             )}
             {h.feld === 'teich' && (
               <>
-                {st(210, 7).map((q) => { const y = (k: number) => oben(9)(q.x + k * 2.6); const leiste = (d: number) => reihe(8, (k) => `${k ? 'L' : 'M'}${z(q.x - 1 + k * 7.7)} ${z(y(k * 2.9) + d)}`).join(''); return <g key={q.i}><Fl d={reihe(20, (k) => re(q.x + k * 2.6, y(k) - 9 + (k % 3), 1.1, 15)).join('')} f={BAMBUS.schatten} /><Li d={leiste(-4) + leiste(1)} f={BAMBUS.licht} b={0.9} /></g> })}
+                {st(210, 7).map((q) => { const y = (k: number) => oben(21)(q.x + k * 2.6); const leiste = (d: number) => reihe(8, (k) => `${k ? 'L' : 'M'}${z(q.x - 1 + k * 7.7)} ${z(y(k * 2.9) + d)}`).join(''); return <g key={q.i}><Fl d={reihe(20, (k) => re(q.x + k * 2.6, y(k) - 9 + (k % 3), 1.1, 15)).join('')} f={BAMBUS.schatten} /><Li d={leiste(-4) + leiste(1)} f={BAMBUS.licht} b={0.9} /></g> })}
                 {st(270, 12).map((q) => <g key={q.i} transform={`translate(${z(q.x)} ${z(oben(17)(q.x))})`}><Reiher spiegel={q.r > 0.4} /></g>)}
               </>
             )}
@@ -360,6 +360,8 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, da, oben, flaeche, st }: 
         <Fl d={reihen.map((q) => `M${L(q.l, q.y)}L${L(q.r, q.y)}L${L(q.r, q.y1)}L${L(q.l, q.y1)}z`).join('')} f={S.grund} />
         <Fl d={reihen.map((q) => Array.from({ length: i1 - i0 }, (_, j) => { const x = h.x + (i0 + j) * 22; const [p, w] = [Math.max(x, q.l), Math.min(x + 22, q.r)]; return w > p && (i0 + j + q.k + 40) % 2 ? kachel(q.y, q.y1, p, w - p) : '' }).join('')).join('')} f={S.licht} />
         <Fl d={`M${L(reihen[0].l, 7)}L${L(reihen[0].r, 7)}L${L(reihen[0].r, 8.6)}L${L(reihen[0].l, 8.6)}z`} f={S.kante} />
+        {/* Zugänge vom Gehweg, dazwischen ein Grünstreifen */}
+        {[-176, -22, 132].map((d) => <g key={d}><Fl d={`M${L(h.x + d, -4)}h44L${L(h.x + d + 44, 8.8)}L${L(h.x + d, 8.8)}z`} f={S.grund} /><Fl d={`M${L(h.x + d + 22, -4)}h22L${L(h.x + d + 44, 2)}L${L(h.x + d + 22, 2)}zM${L(h.x + d, 2)}h22L${L(h.x + d + 22, 8.8)}L${L(h.x + d, 8.8)}z`} f={S.licht} /></g>)}
         {saum}
       </>
     )

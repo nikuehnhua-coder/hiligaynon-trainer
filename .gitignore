@@ -22,3 +22,4 @@ referenzen/fotos/
 
 # Abnahme-Bilder (neu erzeugen mit node abnahme/aufnehmen.mjs)
 abnahme/bilder/
+*.tsbuildinfo

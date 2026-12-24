@@ -81,8 +81,10 @@ const REGION: Region[] = ['panay', 'panay', 'negros', 'capiz', 'nord']
 const GUIMARAS = ['Jordan', 'Buenavista', 'Nueva Valencia']
 const ORTE: Record<string, Ortsbild> = { ...ORTE_1, ...ORTE_2, ...ORTE_3, ...ORTE_4, ...ORTE_5 }
 const FELDER: Feldart[] = ['reis', 'kanal', 'teich']
+/** Hütten, Brücken und Bäume: nur ein paar schwache Lampen */
+const SCHWACH: Record<string, number> = { Bago: 0.26, Dao: 0.26, Passi: 0.6, Jordan: 0.6, Mambusao: 0.55, Ajuy: 0.4, 'San Dionisio': 0.4 }
 /** Natur, Felder und einfache Hütten bleiben nachts im Mondlicht */
-const OHNE_STRAHLER = ['Pavia', 'Passi', 'Jordan', 'Himamaylan', 'Kabankalan', 'Sipalay', 'Mambusao', 'Sigma', 'Dumarao', 'Dingle', 'Ajuy', 'San Dionisio', 'Dumalag']
+const OHNE_STRAHLER = ['Pavia', 'Himamaylan', 'Kabankalan', 'Sipalay', 'Sigma', 'Dumarao', 'Dingle', 'Dumalag']
 const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }
 
 export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
@@ -102,7 +104,7 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
       wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild, bewegt: b.wz.bewegt && <g transform={`translate(${dx} 0)`}>{b.wz.bewegt}</g> },
       key: `${stufe}/${i}`,
       ort: h.ort,
-      strahler: OHNE_STRAHLER.includes(schluessel) ? 0 : h.grammatik ? (zone === 'provinz' ? 0.5 : 0.8) : 1,
+      strahler: OHNE_STRAHLER.includes(schluessel) ? 0 : SCHWACH[schluessel] ?? (h.grammatik ? (zone === 'provinz' ? 0.5 : 0.8) : 1),
       zone,
       ufer,
       saat: saat + i,

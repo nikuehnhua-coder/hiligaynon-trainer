@@ -499,9 +499,9 @@ const HAFENECKE: ((g: number) => ReactNode)[] = [
   // Mole mit Leuchtfeuer
   (g) => (
     <>
-      <Steinwurf saat={11} gischt steine={[...reihe(11, (i): [number, number, number] => [g - 34 + i * 12, 45 + zufall(i) * 3, 8.6 + zufall(i * 2) * 2.4]), ...reihe(9, (i): [number, number, number] => [g - 26 + i * 12.6, 38 + zufall(i + 5) * 2.4, 7 + zufall(i * 4) * 2])]} />
+      <Steinwurf saat={11} gischt steine={[...reihe(14, (i): [number, number, number] => [g - 34 + i * 12, 45 + zufall(i) * 3, 8.6 + zufall(i * 2) * 2.4]), ...reihe(11, (i): [number, number, number] => [g - 26 + i * 12.6, 38 + zufall(i + 5) * 2.4, 7 + zufall(i * 4) * 2])]} />
       {/* Molenturm in Menschenmaß: Tür, Fenster, Umgang mit Geländer */}
-      <g transform={`translate(${g + 80} 39)`}>
+      <g data-ding transform={`translate(${g + 80} 39)`}>
         <Fl d="M-19 2l3 -8h32l3 8z" f={BETON.grund} /><Fl d="M-16 -6h32l0.700 1.800h-33.400z" f={BETON.licht} /><Fl d="M-19 2l3 -8h7l-2 8z" f={BETON.schatten} />
         <Fl d="M-12 -6l3.500 -66h17l3.500 66z" f={N.weiss} /><Fl d="M-10.900 -27l1.100 -20h19.600l1.100 20z" f={P.rot.grund} /><Fl d="M-9.200 -59l0.700 -13h17l0.700 13z" f={P.rot.grund} />
         <Fl d="M-12 -6l3.500 -66h4.500l-1.500 66z" f="#26361f" o={0.16} /><Fl d="M12 -6l-3.500 -66h-3l2 66z" f={N.weiss} o={0.3} />
@@ -562,6 +562,8 @@ function Hafenecke({ g, art, gras, mangroven }: { g: number; art: number; gras: 
         <g transform={`translate(${g - 108 - (art % 2) * 8} ${24 - (art % 2) * 3})`}><Mangrove saat={6 + art} g={0.74 + (art % 2) * 0.16} /></g>
       </>}
       {HAFENECKE[art]?.(g)}
+      {/* vor der kleinen Werft: Möwen auf dem Wasser */}
+      {art < 0 && <><Moewe x={g - 6} y={54} schwimmt /><Moewe x={g + 14} y={50} v={-1} schwimmt /><Moewe x={g + 34} y={56} schwimmt /></>}
       {bojen.filter(([d], i) => (!gras || d > 0) && (art + i) % 3 !== 2).map(([d, y, f]) => <g key={d} transform={`translate(${g + d} ${y})`}><Boje f={f} g={0.9} /></g>)}
     </g>
   )

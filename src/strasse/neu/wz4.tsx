@@ -177,14 +177,14 @@ export function SigmaWasserfall() {
       <Krone saat={41} s={LAUB} lappen={4} ballen={[[-134, -12, 15, 10], [-120, -2, 14, 8], [-146, -2, 12, 7]]} /><Krone saat={47} s={LAUB_WARM} lappen={4} ballen={[[138, -10, 15, 10], [126, -1, 12, 7], [150, -1, 12, 7]]} />
       {/* Becken: hinten Gischt, zur Mitte tief, vorn über die Schwelle in den Bach */}
       <Bach p={[[34, 0, 9], [44, 14, 11], [40, 26, 13], [56, 37, 15]]} saat={4} />
-      <Becken x={0} y0={-38} y1={6} l={80} r={82} saat={6} />
+      <Becken x={0} y0={-36} y1={3} l={80} r={82} saat={6} />
       <Gischt x={-46} y={-32} b={26} saat={12} /><Gischt x={-14} y={-30} b={40} saat={15} h={8} /><Gischt x={18} y={-30} b={24} saat={18} /><Gischt x={49} y={-32} b={26} saat={21} />
       <Spruehnebel x={0} y={-36} b={120} saat={3} />
       {/* Badende stehen bis zur Brust im Wasser */}
       <NurTag>{([[-34, -14, P.rot.licht, 'winkt'], [22, -9, P.ocker.licht, 'steht'], [54, -17, P.blau.licht, 'winkt']] as const).map(([x, y, f, pose], i) => <ImWasser key={i} id={`sigma-${i}`} x={x} y={y}><Mensch g={0.8} hemd={f} hose={f} pose={pose} haar={i === 1 ? 'lang' : 'kurz'} saat={i + 4} /></ImWasser>)}</NurTag>
       {/* Ufersteine; links sitzt jemand mit den Füßen im Wasser */}
-      {([[-86, 6, 34, 20], [-62, 11, 26, 12], [-36, 12, 20, 9], [-12, 13, 22, 8], [14, 12, 18, 9], [66, 11, 24, 13], [88, 7, 32, 21]] as const).map(([x, y, b, h], i) => <Felsblock key={i} x={x} y={y} b={b} h={h} saat={i * 7 + 70} s={i % 2 ? W2 : T} moos={i % 2 ? 0.3 : 0.7} />)}
-      <Mensch x={-84} y={-12} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={7} />
+      {([[-88, 4, 40, 32], [-66, 10, 34, 22], [-40, 12, 28, 15], [-14, 13, 30, 13], [12, 12, 26, 14], [70, 11, 34, 23], [90, 5, 38, 34]] as const).map(([x, y, b, h], i) => <Felsblock key={i} x={x} y={y} b={b} h={h} saat={i * 7 + 70} s={i % 2 ? W2 : T} moos={i % 2 ? 0.3 : 0.7} />)}
+      <Mensch x={-86} y={-24} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={7} />
       {/* Pfad von der Straße ans Ufer, Rastbank aus Bambus, Schild */}
       <Trampelpfad saat={9} p={[[-68, 13, 9], [-73, 19, 11], [-75, 22, 12]]} />
       {/* Der Bach verschwindet in einem gemauerten Durchlass unter der Straße */}

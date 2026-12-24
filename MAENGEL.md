@@ -17,6 +17,30 @@ Am Ende jeder Linie hat ein Prüfer ohne Vorwissen die Bilder durchgesehen; sein
 - **Bewusst so gelassen:** Auf den Strecken fahren Bäume und Laternen des Vordergrunds kurz vor dem Jeepney vorbei (P). An den Haltestellen bleibt er frei.
 - **Bewusst so gelassen:** Zwischen zwei Stationen stehen je nach Fensterbreite andere Füllhäuser (P). Der Abstand der Stationen hängt von der Breite ab.
 
+## Runde vom 24.12.2026: Wege, Vorplätze, Wiesen, Strand, Wolken (alle Linien)
+Auftrag und Haken in `AUFTRAG.md`. (P) = vom Prüfer ohne Vorwissen gefunden, der 40 Punkte meldete.
+
+- Wege: angesetztes Trapez, glatte Ränder, Inseln im Gras → Weg aus einem Stück von der Tür bis zur Straße, je Ort eigene Art.
+- Vorplätze auf Linie 1: überall derselbe Plattenplatz → jeder mit eigenem Pflaster und Thema, mehrere Laternentypen.
+- Wiesen: verstreute Einzelteile → je Station eine zusammenhängende Szene. Picknickdecke liegt auf dem Boden.
+- Strand: Rohrkolben im Meer, immer dasselbe Ruderboot, derselbe Fels → Mangroven, Treibholz, Riff, Reusen, Bojen im Wechsel.
+- Brandung: Ringe und Striche → weiche Schaumflächen und Wellenkämme.
+- Wolken: gerade Unterseite, Kugel am Rand, immer dieselben → acht Formen, wellige Unterseite, Farben nach Uhrzeit.
+- Lapuz: Kran an Land → Bordkräne am Frachter, Leuchtturm in Menschenmaß. Science High: Fernrohr schaut aus dem Kuppelspalt.
+- Felder als gestapelte Hügel (Pavia, San Joaquin, alle Reisfelder und Teiche der Häuserzeile) → flach. Alle Flaggen mit weißem Dreieck.
+- Wahrzeichen nachts kaum zu sehen → von unten angestrahlt. Das Licht endete an einer Kante im Baum, der Boden davor blieb schwarz (P)
+  → läuft weich aus und wirft Schein auf den Platz.
+- Nachtwolken sahen aus wie Seifenblasen (P) → Töne enger beieinander.
+- Treibholz, Reuse und Mangrove lagen am Übergang halb auf der Wiese (P) → dort bleibt der Bildrand frei.
+- Himmel sprang zwischen Sipalay und den Nachbarn, goldene Spiegelung am blauen Tag (P) → Abendlicht bis zur halben Strecke, Spiegelung nur dabei.
+- Zaunstücke ohne Zweck, Blumenbogen ohne Weg, Stege ohne Zugang, Brücken ohne Pfad (P) → ergänzt.
+- Tribüne verdeckte den Basketballkorb, Marktplatz La Paz vorn leer, Kiesweg quer über Pflaster in Sara (P) → behoben.
+- Teichgitter hingen über der Uferkante, ein Kind stand schräg, Wegweiser war leer (P) → behoben.
+
+**Bewusst so gelassen:** Während der Fahrt ziehen vorn Bäume kurz über den Zebrastreifen (P), im Stand ist er frei. Bäume vorn sind kleiner als
+hinten (P), sonst verdecken sie die Straße. Wolken können Sonne und Mond streifen (P). **Noch offen (P):** Schienen der kleinen Werft bei
+San Dionisio, Kühe am steilen Hügel in Dumarao, zwei Strommasten dicht an einer Hütte hinter Sipalay, Rauch des Vulkans nachts dunkel.
+
 ## Linie 1 – Iloilo City
 | Station | Nahaufnahmen | Gefunden → behoben |
 |---|---|---|

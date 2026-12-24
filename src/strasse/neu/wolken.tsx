@@ -79,7 +79,9 @@ const Wolke = memo(function Wolke({ x, y, b, saat, art }: { x: number; y: number
 /** Zug kleiner, flacher Wölkchen, zu einer Seite hin dünner */
 const Schaefchen = ({ x, y, b, saat }: { x: number; y: number; b: number; saat: number }) => {
   const q = (i: number) => zufall(saat * 1.7 + i * 3.9)
-  const l = reihe(11, (i) => { const [r, c] = [i % 3, Math.floor(i / 3)]; const w = b * (0.13 + q(i) * 0.08) * (1 - c * 0.13); return { x: x + c * b * 0.25 + r * b * 0.07 + (q(i + 20) - 0.5) * b * 0.07, y: y + r * b * 0.085 + c * b * 0.02 + (q(i + 40) - 0.5) * b * 0.04, w } }).filter((_, i) => q(i + 60) > 0.14)
+  // jede Herde anders: Neigung, Zahl der Reihen und Größe wechseln, in der Mitte dicht und groß, außen klein
+  const [reihen, schief, dicht] = [2 + Math.floor(q(90) * 3), (q(91) - 0.5) * 0.34, 0.8 + q(92) * 0.4]
+  const l = reihe(14, (i) => { const [r, c] = [i % reihen, Math.floor(i / reihen)]; const u = (c + 0.5) / Math.ceil(14 / reihen); const w = b * dicht * (0.06 + q(i) * 0.13) * (0.55 + 0.75 * Math.sin(Math.PI * Math.min(0.95, u * 0.8 + 0.16))); return { x: x + u * b + r * b * 0.05 + (q(i + 20) - 0.5) * b * 0.13, y: y + r * b * 0.09 + (u - 0.5) * b * schief + (q(i + 40) - 0.5) * b * 0.06, w } }).filter((_, i) => q(i + 60) > 0.14)
   const lage = (dx: number, dy: number, f: number) => l.map((p, i) => reihe(3, (k) => oval(p.x + (k - 1) * p.w * 0.3 + dx * p.w, p.y - (k === 1 ? p.w * 0.07 : 0) + dy * p.w, p.w * (0.25 + q(i * 3 + k) * 0.09) * f, p.w * (k === 1 ? 0.17 : 0.12) * f)).join('')).join('')
   return <g><Fl d={lage(0, 0.03, 1)} f={T(1)} /><Fl d={lage(0.02, -0.02, 0.9)} f={T(3)} /><Fl d={lage(0.06, -0.05, 0.5)} f={T(4)} /></g>
 }
@@ -104,7 +106,8 @@ const mod = (a: number, n: number) => ((a % n) + n) % n
 export function Wolken({ von, bis, linie, oben }: { von: number; bis: number; linie: number; oben: number }) {
   const folge = FOLGE[(linie - 1) % 5]
   const im = (schritt: number, rand: number) => reihe(Math.ceil((bis - von + 2 * rand) / schritt) + 1, (k) => Math.floor((von - rand) / schritt) + k)
-  const spanne = HORIZONT - 96 - (oben + 14)
+  // Auf Linie 3 bleibt der Gipfel des Kanlaon frei
+  const spanne = HORIZONT - (linie === 3 ? 150 : 96) - (oben + 14)
   // Über den Bergen klein und blass, dann die großen in wechselnder Höhe
   const fern = im(118, 90).filter((i) => zufall(i * 3.3 + linie * 5) > 0.3).map((i) => ({ i, x: i * 118 + zufall(i * 5.1 + linie) * 60, y: HORIZONT - 66 - zufall(i * 7.7 + linie) * 40, b: 34 + zufall(i * 2.9 + linie) * 34, art: (['bank', 'haufen', 'flach', 'doppel', 'keil'] as const)[mod(i * 3 + linie, 5)] }))
   const nah = im(172, 260).map((i) => {
@@ -112,7 +115,7 @@ export function Wolken({ von, bis, linie, oben }: { von: number; bis: number; li
     const g = (0.72 + zufall(i * 3.7 + linie * 2) * 0.62) * Math.min(1, 0.55 + spanne / 520)
     const b = BREIT[art] * g
     const h = art === 'schaefchen' || art === 'schleier' ? 12 : HOCH[art] * b
-    const stufe = [0.62, 0.12, 0.84, 0.34][mod(i, 4)] + (zufall(i * 6.1 + linie) - 0.5) * 0.2
+    const stufe = [0.62, 0.12, 0.84, 0.34][mod(i, 4)] + (zufall(i * 6.1 + linie) - 0.5) * 0.2 + (art === 'flach' || art === 'schaefchen' ? 0.4 : 0) // dünne Wolken nicht quer vor Sonne und Mond
     return { i, art, b, x: i * 172 + (zufall(i * 4.3 + linie * 3) - 0.5) * 54, y: oben + 14 + h + Math.max(0, Math.min(1, stufe)) * Math.max(0, spanne - h) }
   })
   return (

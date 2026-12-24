@@ -2,7 +2,7 @@
 
 Persönliche Lern-App für Hiligaynon (Ilonggo), wie es heute im Alltag in Iloilo/Bacolod gesprochen wird.
 Nutzer: Nikolas (hat ein Jahr in Iloilo gelebt). Er will nebenbei ausprobieren, wie ein Projekt mit Claude Code
-läuft, und muss den Code nicht verstehen. Offene Aufgaben und nächste Schritte stehen in `STAND.md`.
+läuft, und muss den Code nicht verstehen. Offene Aufgaben und nächste Schritte stehen in `STAND.md`, der laufende Auftrag als Checkliste in `AUFTRAG.md`.
 
 ## Arbeitsweise
 - Technische Entscheidungen (Architektur, Libraries, Fehlerbehebung) triffst du selbst. Frag nur, wenn es ohne
@@ -54,6 +54,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
   `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
   nach Liste). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo` und `npm run ablauf` immer ganz allein.
+  Linien durch Leerzeichen trennen (`luecken.mjs 1 2`), nicht durch Kommas. Bilder ohne Jeepney: `"ohne":["jeep"]` in der Liste für `foto.mjs`. Während ein
+  Prüfskript läuft, keine Quelldateien ändern und keine Bilder aufnehmen, sonst lädt die Szene neu oder läuft in Zeitüberschreitungen.
 - Lerntage: jeder Eintrag speichert seinen Tag selbst (`src/lerntag.ts`, Wechsel um 4 Uhr), damit Zeitzonen
   die Serie nicht zerstören. Nie wieder aus Zeitstempeln berechnen.
 - In `useLiveQuery` nie in die Datenbank schreiben. App-Updates laden nie während einer Lektion neu.

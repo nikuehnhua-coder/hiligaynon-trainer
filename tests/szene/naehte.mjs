@@ -14,7 +14,7 @@ const auftraege = [[webkit, 'Safari, Seitenzoom', true], [chromium, 'Chrome'], [
 const br = new Map([[chromium, await chromium.launch()], [webkit, await webkit.launch()]])
 const funde = []
 let ansichten = 0
-const suchen = async ([bild, kanten, z]) => {
+const suchen = async ([bild, kanten, z, mindest]) => {
         const b = await createImageBitmap(await (await fetch(`data:image/png;base64,${bild}`)).blob())
         const c = new OffscreenCanvas(b.width, b.height).getContext('2d')
         c.drawImage(b, 0, 0)
@@ -35,7 +35,7 @@ const suchen = async ([bild, kanten, z]) => {
               const e = Math.abs(l - r) < 2.5 ? m - (l + r) / 2 : Math.abs(l - r2) < 2.5 && Math.abs(m - r) < 2.5 ? (m + r) / 2 - (l + r2) / 2 : 0
               if (Math.abs(e) > 1.2) { if (++lauf > best) { best = lauf; ende = y } } else lauf = 0
             }
-            if (best > 9 * z ** 0.5) aus.set(Math.round(x / 4), [Math.round(x / z), Math.round(ende / z), best])
+            if (best > mindest * z ** 0.5 && best > (aus.get(Math.round(x / 4))?.[2] ?? 0)) aus.set(Math.round(x / 4), [Math.round(x / z), Math.round(ende / z), best])
           }
         }
         return [...aus.values()]
@@ -58,7 +58,7 @@ async function aufnehmen(a, orte, versatz, auswerten, vorlage) {
     await s.waitForTimeout(150)
     const kanten = vorlage ? vorlage.get(still).flatMap(([x]) => [-2, -1, 0, 1, 2].map((d) => [x + d, 0, 9999])) : await s.evaluate(() => [...document.querySelectorAll('[data-naht]')].flatMap((e) => { const r = e.getBoundingClientRect(); return [[r.left, r.top, r.bottom], [r.right, r.top, r.bottom]] }))
     const bild = (await s.screenshot()).toString('base64')
-    aus.set(still, await auswerten.evaluate(suchen, [bild, kanten, a.css ? 1 : a.z]))
+    aus.set(still, await auswerten.evaluate(suchen, [bild, kanten, a.css ? 1 : a.z, vorlage ? 6 : 9]))
   }
   await s.close()
   return aus
@@ -68,12 +68,13 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     const auswerten = await br.get(chromium).newPage()
     const verdacht = await aufnehmen(a, stellen(a.l), 0, auswerten)
     ansichten += stellen(a.l).length
-    // Gegenprobe mit verschobenen Abschnittsgrenzen: Bleibt die Linie, gehört sie zum Bild (Pfosten, Fassade), sonst ist es eine Naht
+    // Gegenprobe mit verschobenen Abschnittsgrenzen: Bleibt die Linie, gehört sie zum Bild (Pfosten, Fassade), sonst ist es eine Naht.
+    // Eine gezeichnete Linie kann dabei ein, zwei Pixel kürzer ausfallen, deshalb genügt hier eine kürzere (6 statt 9)
     const nochmal = [...verdacht.keys()].filter((k) => verdacht.get(k).length)
     const probe = nochmal.length ? await aufnehmen(a, nochmal, 20, auswerten, verdacht) : new Map()
     for (const still of nochmal) {
       for (const [x, y, n] of verdacht.get(still)) {
-        if (probe.get(still).some((q) => Math.abs(q[0] - x) <= 5)) continue
+        if (probe.get(still).some((q) => Math.abs(q[0] - x) <= 5 && (q[2] > 9 * (a.css ? 1 : a.z) ** 0.5 || (Math.abs(q[0] - x) <= 1 && q[2] >= n * 0.7)))) continue
         funde.push(`${a.name} ${Math.round(a.z * 100)} %  Linie ${a.l} bei ${still}: Naht bei x=${x} (bis y=${y}, ${n} Pixel lang)`)
       }
     }

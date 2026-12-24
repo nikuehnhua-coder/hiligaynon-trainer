@@ -3,6 +3,8 @@
 Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `STIL.md`. Alles Fertige ist online, nichts ist angefangen.
 
 ## Nächster konkreter Schritt
+0. **Teil 2 von 3 der Szenen-Runde**: Den Auftrag schickt Nikolas. Zuerst als Checkliste in `AUFTRAG.md` speichern (ersetzt Teil 1), dann `STIL.md`
+   und `MAENGEL.md` lesen. Teil 1 ist fertig und online.
 1. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Fahrt, Blättern, Wellen, Nachtlicht, Tempo; dazu neue Lektionen,
    Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen (Liste unten).
 2. **Seine Antworten zu `FRAGEN.md`** einarbeiten (vier offene Fragen).
@@ -25,12 +27,16 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `
 - Neu in der Runde: Startknopf am MacBook ohne Scrollen, durchgehende Wellen, natürliche Uferübergänge, fünf neue Wahrzeichen auf Linie 5,
   Wasserfall Sigma, Flüsse in Bago und Dao, Himmel und Landschaft je Linie, eigenes Nachtlicht mit Nachtszenen.
 - **Tempo** (am Mac, iPhone-Größe mit vierfach gebremstem Prozessor): Fahrt unverändert flüssig, 17 ms je Bild, je Fahrt ein Hänger von
-  50–70 ms. Laden 1,3–1,5 s, das ist 0,2–0,3 s langsamer als vorher. Die Szene hat 8.000–10.000 Teile: vor mehr Animation zwischenspeichern.
+  50–70 ms. Laden rund 1,8 s. Die Szene hat 8.000–11.000 Teile: vor mehr Animation zwischenspeichern.
 - Vorher/Nachher-Bilder: `abnahme/bilder/vergleich/` (nur auf diesem Rechner).
 
 ## Runde „Wege, Mängel Linie 1 und 2, Wolken“ (Teil 1 von 3, 2026-12-24)
 - Neu: Wege aus einem Stück, eigene Vorplätze, eine Szene je Wiese, Brandung, Wolken, angestrahlte Wahrzeichen. Checkliste in `AUFTRAG.md`,
   Protokoll in `MAENGEL.md`, Regeln in `STIL.md` 20–25. Gilt für alle fünf Linien.
+- Tempo im direkten Wechsel mit der vorherigen Fassung gemessen (Linie 1, Tag und Nacht): gleich flüssig, 17 ms je Bild, ein bis zwei kurze
+  Hänger je Fahrt. Laden 1,8 statt 1,4–1,7 s. Die Wolken brauchten zuerst 4.000 Teile, zusammengefasst sind es rund 1.000: neue Formen immer in Schichten bündeln.
+- Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
+- Vom Prüfer gemeldet und bewusst gelassen oder noch offen: Liste am Anfang von `MAENGEL.md`.
 - **Teil 2 und 3** hat er angekündigt, der Inhalt kommt von ihm.
 
 **Womit ich noch nicht zufrieden bin**

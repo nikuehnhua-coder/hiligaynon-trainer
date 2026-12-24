@@ -129,7 +129,7 @@ export function Wolken({ von, bis, linie, oben }: { von: number; bis: number; li
     return { i, art, b, x: i * 172 + (zufall(i * 4.3 + linie * 3) - 0.5) * 54, y: oben + 14 + h + Math.max(0, Math.min(1, stufe)) * Math.max(0, spanne - h) }
   })
   // nur, was wirklich in diesen Abschnitt ragt: sonst stünde jede Wolke mehrfach da
-  const drin = (w: { x: number; b: number }) => w.x + w.b * 1.35 > von && w.x - w.b * 0.35 < bis
+  const drin = (w: { x: number; b: number }) => w.x + w.b * 1.65 > von && w.x - w.b * 0.45 < bis
   return (
     <g>
       <g opacity="0.62">{fern.filter(drin).map((w) => <Wolke key={w.i} x={w.x} y={w.y} b={w.b} saat={w.i * 13 + linie * 71 + 5} art={w.art} />)}</g>

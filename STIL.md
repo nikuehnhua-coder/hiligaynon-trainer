@@ -214,6 +214,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Unterseite flacher, aber wellig und leicht schattiert; nie mit einer Linie abschneiden.
 - Fünf Töne (`--wolke-0` bis `--wolke-4`) aus der Uhrzeit, Licht oben rechts, Schatten unten links und in den Falten. Fetzen sind flach.
 - Nachts liegen die Töne enger beieinander, sonst sehen die Ballen aus wie Seifenblasen. Dünne Wolken nie auf Höhe von Sonne und Mond.
+- Ballen, die sich nicht berühren, in einem Pfad zusammenfassen (`schichten`), sonst hat der Himmel Tausende Teile. Wolken nur in den Abschnitten
+  zeichnen, in die sie ragen (`drin`); wer eine breitere Form baut, muss den Rand dort mitziehen.
 - Vorn groß, über den Bergen klein und blass. Nachbarn haben verschiedene Formen (`FOLGE` je Linie). Der Himmel zieht schneller als früher,
   damit unterwegs neue Wolken kommen. Jede Wolke bleibt ganz unter dem oberen Bildrand.
 

@@ -37,6 +37,9 @@ Auftrag und Haken in `AUFTRAG.md`. (P) = vom Prüfer ohne Vorwissen gefunden, de
 - Tribüne verdeckte den Basketballkorb, Marktplatz La Paz vorn leer, Kiesweg quer über Pflaster in Sara (P) → behoben.
 - Teichgitter hingen über der Uferkante, ein Kind stand schräg, Wegweiser war leer (P) → behoben.
 
+- Nahttest meldete eine gezeichnete Wolkenfalte als Naht → Gegenprobe im Test verbessert, künstliche Nähte findet er weiterhin.
+- Endstand: Lückentest (1176 Ansichten) und Nahttest (180 Ansichten) ohne Fund.
+
 **Bewusst so gelassen:** Während der Fahrt ziehen vorn Bäume kurz über den Zebrastreifen (P), im Stand ist er frei. Bäume vorn sind kleiner als
 hinten (P), sonst verdecken sie die Straße. Wolken können Sonne und Mond streifen (P). **Noch offen (P):** Schienen der kleinen Werft bei
 San Dionisio, Kühe am steilen Hügel in Dumarao, zwei Strommasten dicht an einer Hütte hinter Sipalay, Rauch des Vulkans nachts dunkel.

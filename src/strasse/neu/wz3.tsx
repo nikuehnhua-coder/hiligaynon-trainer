@@ -43,7 +43,7 @@ export function BacolodMasken() {
       {[-104, 50].map((x) => <g key={x}><Wand x={x} y={-52} b={54} h={52} s={s} /><Fl d={reihe(3, (i) => `M${x + 5 + i * 16} 0v-26a6.6 6.6 0 0 1 13.2 0v26z`).join('')} f={s.tief} /><Fl d={reihe(3, (i) => `M${x + 7 + i * 16} 0v-25a5.6 5.6 0 0 1 11.2 0v25z`).join('')} f={INNEN_W} />{reihe(3, (i) => <circle key={i} cx={x + 12.6 + i * 16} cy="-20" r="2.4" fill={LAMPE} />)}<Balken x={x - 3} y={-55} b={60} h={5} t={4} s={W} auf={s.grund} /><Baluster x={x} y={-64} b={54} h={9} s={W} schritt={4} /></g>)}
       {/* Rundbau mit Säulenkranz */}
       <Stufenfuss x={0} b={106} s={Q} n={4} />
-      <Fl d={re(-46, -80, 92, 72)} f={INNEN_W} /><Fl d={re(-46, -80, 30, 72)} f={INNEN} o={0.6} /><Fl d={reihe(4, (i) => re(-34 + i * 20, -72, 9, 34)).join('')} f={mische(P.petrol.schatten, N.dunkel, 0.3)} /><Fl d={reihe(4, (i) => re(-33 + i * 20, -71, 7, 32)).join('')} f={mische(P.ocker.licht, N.dunkel, 0.25)} />
+      <g data-dunkel=""><Fl d={re(-46, -80, 92, 72)} f={INNEN_W} /><Fl d={re(-46, -80, 30, 72)} f={INNEN} o={0.6} /><Fl d={reihe(4, (i) => re(-34 + i * 20, -72, 9, 34)).join('')} f={mische(P.petrol.schatten, N.dunkel, 0.3)} /></g><Fl d={reihe(4, (i) => re(-33 + i * 20, -71, 7, 32)).join('')} f={INNEN_W} />
       {[-46, -28, -10, 10, 28, 46].map((x) => <Saeule key={x} x={x} y={-9} h={72} b={8} s={W} />)}
       <Balken x={-54} y={-94} b={108} h={14} t={5} s={W} auf={INNEN_W} /><Fl d={reihe(13, (i) => `M${-50 + i * 8} -84l4 -5l4 5z`).join('')} f={PETROL.licht} />
       <Fl d="M-48 -94v-10h96v10z" f={s.grund} /><Fl d="M-48 -94v-10h28v10z" f={s.schatten} /><Fl d={reihe(9, (i) => re(-42 + i * 10, -102, 5, 6)).join('')} f={LAMPE} />

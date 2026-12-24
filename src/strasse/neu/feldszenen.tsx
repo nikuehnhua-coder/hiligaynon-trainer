@@ -1,6 +1,6 @@
 // Kleine Szenen in Teich, Reis und Blumenfeld vor der Straße. Jede kommt nur an einem Halt vor (Feld `szene` in den Ortsbildern),
 // damit sich die Felder nicht wiederholen. Ursprung: Mitte der Szene, y = 0 ist der Fuß.
-import { N, P } from '../farben'
+import { mische, N, P } from '../farben'
 import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Carabao, REIS } from './dorfleben'
 import { ImWasser } from './fels'
@@ -77,7 +77,7 @@ export const Handtraktor = ({ saat }: { saat: number }) => (
 /** Junger Reis: Mittagspause auf dem Damm, daneben Setzlingsbündel */
 export const Reispause = ({ saat }: { saat: number }) => (
   <g transform="scale(1.15)">
-    <Fl d="M-52 5q3 -9 20 -10h66q15 1 18 10q-10 5 -52 5t-52 -5z" f={GRAS.schatten} /><Fl d="M-49 3q4 -7 18 -7.500h64q13 0.500 16 7.500q-10 3.500 -49 3.500t-49 -3.500z" f={GRAS.licht} /><Fl d={graeser(-50, 50, 7, 7, saat, 0.8)} f={GRAS.grund} />
+    <Fl d="M-60 6C-58 1 -50 2 -45 -2C-40 -7 -30 -4 -22 -6C-8 -9 6 -5 18 -7C28 -9 36 -5 41 -3C48 -1 58 -2 63 3C66 7 54 8 48 11C38 15 26 10 14 12C0 15 -12 11 -26 13C-38 15 -44 10 -52 10C-58 10 -61 9 -60 6z" f={mische(HOLZ.schatten, GRAS.schatten, 0.45)} /><Fl d="M-60 5C-58 0 -50 1 -45 -3C-40 -8 -30 -5 -22 -7C-8 -10 6 -6 18 -8C28 -10 36 -6 41 -4C48 -2 58 -3 63 2C64 5 54 5 47 8C38 11 26 7 14 9C0 12 -12 8 -26 10C-38 12 -44 7 -52 7C-58 7 -60 7 -60 5z" f={GRAS.licht} /><Fl d="M-44 4q14 -5 30 -2q12 3 -2 5q-16 1 -28 -3zM26 2q12 -5 24 -1q6 3 -6 4q-12 1 -18 -3z" f={GRAS.grund} o={0.7} /><Fl d={graeser(-50, 50, 7, 7, saat, 0.8)} f={GRAS.grund} />
     <Li d="M4 1V-38" f={HOLZ.schatten} b={1.800} /><Fl d="M-28 -28Q-18 -44 4 -46Q26 -44 36 -28Q28 -32 20 -28Q12 -32 4 -28Q-4 -32 -12 -28Q-20 -32 -28 -28z" f={P.petrol.grund} /><Fl d="M4 -46Q26 -44 36 -28Q28 -32 20 -28Q18 -39 4 -46z" f={P.petrol.licht} /><Fl d="M4 -46Q-14 -40 -12 -28Q-4 -32 4 -28z" f={P.creme.licht} />
     <Mensch x={-18} y={1} hemd={hemd(saat)} hose={hose(saat)} haar="hut" pose="sitzt" saat={saat} /><Mensch x={24} y={2} hemd={hemd(saat + 2)} hose={hose(saat + 1)} haar="zopf" pose="sitzt" saat={saat + 1} spiegel />
     <Fl d="M-4 2h14l-1.500 -5h-11z" f={BAMBUS.schatten} /><Fl d="M-3 -3h12v1.200h-12z" f={BAMBUS.kante} /><Fl d="M-1 -4q4 -3 8 0z" f={N.weiss} />

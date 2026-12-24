@@ -185,8 +185,8 @@ export const muschelplatz: Motiv = (x) => (
 /** Fischmarkt am Wasser: Kisten, Käufer, Kutter kommt an */
 export const fischmarkt: Motiv = (x) => (
   <>
-    {[-156, -122, 118].map((d, i) => <g key={d} transform={`translate(${x + d} 1)`}><Li d="M-15 0v-27M15 0v-27" f={HOLZ.schatten} b={1.4} /><Fl d="M-20 -25l5 -8h30l5 8z" f={[P.rot.grund, P.petrol.grund, P.ocker.grund][i]} /><Fl d="M-10 -25l2.6 -8h7l-0.6 8zM6 -25l-0.6 -8h7l2.6 8z" f={N.weiss} /><Fl d="M-15 -10h30v10h-30z" f={P.blau.grund} /><Fl d="M-15 -10h30v1.4h-30z" f={P.blau.licht} /><Fl d={reihe(4, (k) => `M${-13 + k * 7} -11.4q3 -2.6 5 0l1.6 -1.2v2.4l-1.6 -1q-2 2 -5 -0.2z`).join('')} f={k3(i)} /></g>)}
-    {M(x - 139, -2, 1)}{M(x - 98, 1, 0, { last: 'tasche', spiegel: true })}{M(x + 142, 1, 3, { last: 'korb' })}{M(x + 92, 1, 4)}{bei(x - 14, 36, <Kutter f={P.rot.grund} />)}{bei(x + 122, 43, <Bangka f={P.ocker.licht} streifen={P.rot.grund} leute={1} />, 0.8)}
+    {[-156, -122, 118].map((d, i) => <g key={d} transform={`translate(${x + d} -4)`}><Li d="M-15 0v-27M15 0v-27" f={HOLZ.schatten} b={1.4} /><Fl d="M-20 -25l5 -8h30l5 8z" f={[P.rot.grund, P.petrol.grund, P.ocker.grund][i]} /><Fl d="M-10 -25l2.6 -8h7l-0.6 8zM6 -25l-0.6 -8h7l2.6 8z" f={N.weiss} /><Fl d="M-15 -10h30v10h-30z" f={P.blau.grund} /><Fl d="M-15 -10h30v1.4h-30z" f={P.blau.licht} /><Fl d={reihe(4, (k) => `M${-13 + k * 7} -11.4q3 -2.6 5 0l1.6 -1.2v2.4l-1.6 -1q-2 2 -5 -0.2z`).join('')} f={k3(i)} /></g>)}
+    {M(x - 139, -7, 1)}{M(x - 98, -3, 0, { last: 'tasche', spiegel: true })}{M(x + 142, -3, 3, { last: 'korb' })}{M(x + 92, -3, 4)}{bei(x - 14, 36, <Kutter f={P.rot.grund} />)}{bei(x + 122, 43, <Bangka f={P.ocker.licht} streifen={P.rot.grund} leute={1} />, 0.8)}
   </>
 )
 const k3 = (i: number) => [N.weiss, P.rot.licht, P.ocker.licht][i]

@@ -1,3 +1,4 @@
+/* oxlint-disable react/no-unstable-nested-components -- das sind Zeichenfunktionen für die Szene, keine Komponenten */
 // Die Straßen-Szene mit Stau: Kamerafahrt, Wischen, Sprechblasen und die Auflösung nach einer Lektion oder einem Stopp.
 // Alles hängt am Anschluss der Szene (neu/anschluss.ts); die echte App lädt nichts davon.
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'

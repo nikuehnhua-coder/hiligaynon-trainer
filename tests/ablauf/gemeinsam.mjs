@@ -103,8 +103,14 @@ export async function sicherung({ ids = [], grammatikIds = [], faellig = false, 
 
 export const idsVon = (stufe, ...themen) => woerter.filter((w) => w.stufe === stufe && themen.includes(w.thema)).map((w) => w.id)
 
-export async function laden(seite, datei) {
+/** Einstellungen, Abgleich und Sicherung liegen im Profil hinter dem Zahnrad. */
+export async function einstellungen(seite) {
   await seite.click('.tab:has-text("Profil")')
+  await seite.click('.zahnrad')
+}
+
+export async function laden(seite, datei) {
+  await einstellungen(seite)
   await seite.setInputFiles('input[type=file]', datei)
   await seite.waitForSelector('.meldung')
   await seite.waitForTimeout(300)

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { grammatik, idsVon, laden, laufen, loese, sicherung, weiter, woerter } from './gemeinsam.mjs'
+import { einstellungen, grammatik, idsVon, laden, laufen, loese, sicherung, weiter, woerter } from './gemeinsam.mjs'
 
 const teil = process.argv[2]
 const ablaeufe = {
@@ -80,7 +80,8 @@ const ablaeufe = {
   },
   async wiederholen({ seite, bild, pruefe }) {
     await laden(seite, await sicherung({ ids: idsVon(1, 'Begrüßung').slice(0, 3), faellig: true }))
-    await seite.waitForSelector('.tab-zahl:has-text("6")')
+    // Drei Wörter, in beiden Richtungen fällig: heute kommt je nur eine, die andere morgen
+    await seite.waitForSelector('.tab-zahl:has-text("3")')
     await seite.click('.tab:has-text("Vokabeln")')
     await seite.waitForSelector('.wiederholen-karte:not(:disabled)')
     await seite.waitForTimeout(400)
@@ -100,7 +101,10 @@ const ablaeufe = {
     }
     await seite.waitForSelector('.ende')
     await bild('ende')
-    pruefe((await seite.textContent('.ende')).includes('6 Karten'), await seite.textContent('.ende'))
+    const ende = await seite.textContent('.ende')
+    pruefe(ende.includes('3Karten') && ende.includes('3 Karten kommen erst morgen'), ende)
+    await seite.click('.ende .haupt')
+    await seite.waitForFunction(() => !document.querySelector('.tab-zahl'))
   },
   // Tab „Vokabeln“: Sets, Karteikarten (Wischen), Test, Zuordnen, Lernen mit neuen Wörtern
   async vokabeln({ seite, bild, pruefe, geraet }) {
@@ -317,14 +321,15 @@ const ablaeufe = {
     await seite.waitForFunction(() => document.querySelector('.pruef-regeln .meldung')?.textContent.includes('back'))
     pruefe((await zahl('Sentences')).startsWith('4/') && (await zahl('Grammar lessons', 2)) === `${n}/${n}`, 'Zurückholen unvollständig')
   },
-  async sicherung({ seite, bild, pruefe }) {
+  async sicherung({ seite, bild }) {
     // Laden, während das Profil offen ist: neue Stempel entstehen, ohne dass das Profil abstürzt
-    await seite.click('.tab:has-text("Profil")')
+    await einstellungen(seite)
     await seite.setInputFiles('input[type=file]', await sicherung({ ids: idsVon(1, 'Begrüßung', 'Grundwörter') }))
     await seite.waitForSelector('.meldung')
-    await seite.waitForTimeout(500)
-    pruefe((await seite.textContent('.stempelheft-linie')).includes('2/7'), 'Stempel nach dem Laden fehlen')
+    await seite.click('.zurueck')
+    await seite.waitForSelector('.klappe-kopf:has-text("2/7")') // Stempel nach dem Laden
     await bild('geladen')
+    await seite.click('.abgleich-zeile') // führt auch zu den Einstellungen
     await seite.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('kaputt') })
     await seite.waitForSelector('.meldung.fehler')
     // Englisch, Tagesziel

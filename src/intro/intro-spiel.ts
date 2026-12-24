@@ -82,7 +82,7 @@ export function spielen(flaeche: HTMLElement, { bereit, fertig, laeuft, ruhig = 
       flaeche.classList.add('oeffnet')
       if (wo !== 'einfach') bewegungen = wo.auftauchen(dauer)
       for (const el of document.querySelectorAll(BEDIENUNG))
-        bewegungen.push(el.animate([{ translate: '0 44px' }, { translate: '0 0' }], { duration: dauer * 0.75, delay: dauer * 0.25, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }))
+        bewegungen.push(el.animate([{ translate: '0 44px' }, { translate: '0 0' }], { duration: dauer * 0.68, delay: dauer * 0.22, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }))
     }
     oeffnen(ziel)
     // Falls der Arbeiter nicht mehr antwortet

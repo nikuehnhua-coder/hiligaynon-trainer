@@ -720,7 +720,9 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
         const dunst = (c: string) => mische(mische(c, licht.hauch, licht.dunst), licht.hauch, licht.dunst * 0.5)
         return { x: el.left + g.x, y: el.top + g.y, r: g.r, farbe: dunst(wo.sonne), mond: wo.mond > 0.5, himmel: [dunst(wo.himmel[0]), dunst(wo.himmel[1]), dunst(wo.himmel[2]), dunst(wo.himmel[3])], oben: el.top + g.oben, horizont: el.top + horizont }
       },
-      auftauchen(dauer) {
+      auftauchen(ganz) {
+        // Etwas kürzer als die Reise der Sonne: Die Ebenen starten erst auf Zuruf und sollen trotzdem vor ihr stehen
+        const dauer = ganz * 0.9
         // Strand und Vordergrund stehen von Anfang an: Safari malt sie beim Verschieben neu, dann klafft unter der Straße kurz eine Lücke
         const steigen = (el: Element | null | undefined, f: number) => el ? [el.animate([{ translate: `0 ${Math.round(14 + f * 52)}px` }, { translate: '0 0' }], { duration: dauer * 0.8, delay: dauer * 0.2, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' })] : []
         // Nachts gehen die Lichter erst an, wenn der Mond fast angekommen ist

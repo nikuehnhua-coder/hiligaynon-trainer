@@ -7,8 +7,8 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Nachts sind die Kirchenfenster in Pavia matt, obwohl die Fassade angestrahlt ist.
 - Die Rauchfahne des Kanlaon reicht an manchen Halten bis vor Sonne oder Mond; einzelne Sterne liegen auf dünnen Wolken.
 - Tiefe weiße Wolken vor den Bergen lesen sich aus der Ferne ein wenig wie Schnee.
-- Intro in Safari (nicht als App vom Homescreen): Die Leisten oben und unten bleiben blaugrün, während das Bild ins Morgenrot wechselt.
-- Beim Kaltstart vom Homescreen blitzt es manchmal rund eine Drittelsekunde weiß (kommt von iOS, vor dem ersten Bild der Seite).
+- Beim Kaltstart vom Homescreen zeigt iOS vor dem Startbild kurz Schwarz oder Weiß; etwa bei jedem zweiten Start folgt beim Wechsel vom Startbild zur Seite ein heller
+  Schimmer von rund 0,15 s. Beides liegt vor dem ersten Bild der Seite (im Simulator Bild für Bild gesehen, auf dem echten iPhone nicht geprüft).
 
 ## Bewusst so gelassen
 - Während der Fahrt ziehen Bäume und Laternen des Vordergrunds kurz vor Jeepney und Zebrastreifen vorbei; im Stand ist beides frei.

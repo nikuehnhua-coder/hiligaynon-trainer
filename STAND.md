@@ -1,12 +1,12 @@
 # Stand und nächste Schritte
 
 Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `STIL.md`. Alles Fertige ist online, nichts ist angefangen.
-Die drei Teile der Szenen-Runde sind abgeschlossen; `AUFTRAG.md` ist abgehakt und wird vom nächsten Auftrag ersetzt.
+Die drei Teile der Szenen-Runde und der Nachtrag (Intro, Übergang, Ladebildschirm) sind abgeschlossen; `AUFTRAG.md` ist abgehakt und wird vom nächsten Auftrag ersetzt.
 
 ## Nächster konkreter Schritt
-0. **Icon und Intro**: Rückmeldung von ihm abwarten (`FRAGEN.md` 10 und 11). Sein Auftrag zu Teil 3 war am Ende abgeschnitten, vielleicht kommt noch etwas nach.
-   Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand. Anleitung: Ende von `FRAGEN.md`. Ob er es
-   gemacht hat, ist offen. Der Abgleich mit seinem Konto ist von mir nicht getestet.
+0. **Icon und Intro**: Rückmeldung von ihm abwarten (`FRAGEN.md` 12 bis 14: Fassung A oder B, Länge, Icon). Für das neue Icon muss er die App auf dem iPhone
+   löschen und neu anlegen, das löscht dort den Lernstand. Anleitung: Ende von `FRAGEN.md`. Ob er es gemacht hat, ist offen. Der Abgleich mit seinem
+   Konto ist von mir nicht getestet.
 1. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Fahrt, Blättern, Wellen, Nachtlicht, Tempo; dazu neue Lektionen,
    Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich, Intro (läuft es flüssig?). Im Simulator ist das meiste durchgesehen, das ersetzt das echte Gerät nicht. Danach die alte Szene löschen (Liste unten).
 2. **Seine Antworten zu `FRAGEN.md`** einarbeiten, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will (17 Vorschläge mit Beleg).

@@ -21,7 +21,7 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 5. **Stau in die App bringen, erst nach seinem OK.** Zu tun: `StauSzene` statt `SzeneNeu` in `Strassenpfad.tsx`, Ereignisse aus `lektionslog` und `lernlog` (Tag aus dem Eintrag,
    nie aus Zeitstempeln) an `berechneStau` geben, drei Schalter im Profil, englische Texte, Vorlauf der Kamerafahrt an `spielen({ bereit })` hängen wie in `Seite.tsx`.
    Dabei `overflow-x: clip` von `.buehne` nach `#root` verlegen (iOS schneidet sonst den Himmel ab) und die `html:has(#intro…)`-Regeln nach dem Intro entfernen (sonst Ruckler).
-6. **Auftrag „Lernen und Wiederholen verbessern“** steht in `AUFTRAG-DANACH.md` und ist freigegeben. Weitere Ideen: `VORSCHLAEGE.md`.
+6. **Laufend: Auftrag „Lernen und Wiederholen verbessern“**, Checkliste in `AUFTRAG.md`. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git
 - Gearbeitet wird auf `szene-qualitaet`; der Stau darin ist noch nicht in `origin/main`. Pushen ist unbedenklich, weil die App ihn nicht einbindet (Prüfung: `grep -rl 'SUNRISE TOURS' dist` findet nichts). Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit

@@ -67,5 +67,5 @@ Laub, hier und da Pfütze oder Reifenspur. An der Straße breit und weich in den
 - [x] Fahrt mindestens so flüssig wie vorher (am Mac mit gebremstem Prozessor gemessen, nicht auf dem iPhone; Laden etwas langsamer)
 - [x] Lernstand unverändert (keine Änderung an Datenbank, `halte.json`, IDs)
 - [x] STIL.md (Wege, Vorplätze, Vordergrund, Brandung, Wolken), MAENGEL.md, STAND.md aktualisiert
-- [ ] Veröffentlicht
-- [ ] Bericht kurz, ohne Fachsprache, ehrlich
+- [x] Veröffentlicht
+- [x] Bericht kurz, ohne Fachsprache, ehrlich

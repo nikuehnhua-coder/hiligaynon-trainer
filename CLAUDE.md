@@ -54,8 +54,9 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Homescreen: beide verhalten sich bei Uhrleiste, Tastatur und Höhe verschieden und haben getrennte Lernstände. Gerät „iPhone 17“, erst `npm run build`, dann Server
   `simulator` aus `.claude/launch.json` (http://localhost:4185/, stumm, nicht anmelden). Es läuft immer nur eine Vorschau: vor `npm run ablauf` beenden.
   Helfer in `tests/simulator/`: `fern.mjs '<JavaScript>'` führt etwas in der sichtbaren App aus, `fern.mjs @tests/simulator/lektion.js 60 10` löst Aufgaben der
-  offenen Lektion, ebenso `@…/starten.js` (Lektion öffnen) und `@…/frisch.js` (nach einem Build die neue Fassung holen); `film.mjs` macht aus einer Aufnahme (`xcrun simctl io booted recordVideo`) einen Bilderbogen. Der Simulator rechnet mit der
+  offenen Lektion, ebenso `@…/starten.js` (Lektion öffnen) und `@…/frisch.js` (nach einem Build die neue Fassung holen); `rundgang.mjs <Geräte-ID> bogen.png` fährt 17 Stationen ab und fotografiert sie; `film.mjs` macht aus einer Aufnahme (`xcrun simctl io booted recordVideo`) einen Bilderbogen. Der Simulator rechnet mit der
   Leistung des Macs: **ob etwas auf dem echten iPhone flüssig läuft, belegt er nicht.**
+  Der Mac hat 8 GB: nur ein Simulator zugleich und nichts Schweres daneben, sonst dauert alles Minuten und Tests scheitern an der Zeit.
   Stolperstellen: Beide Apps dort haben nur Teststände (dürfen weg). `fern.mjs` erreicht nur die App, die gerade zu sehen ist. Zum Homescreen-App-Beenden
   `xcrun simctl terminate booted com.apple.webapp`. Nach dem Drehen gelten Tippkoordinaten quer, bis neu gestartet wird: vorher ein Bildschirmfoto.
   Neu anlegen in Safari: Seitenmenü links in der Adressleiste → Teilen → Mehr anzeigen → Zum Home-Bildschirm. Intro erneut zeigen:
@@ -63,7 +64,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
   `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
   `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
-  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `boote.mjs` (Boote als Bildfolge). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein (sonst Zeitüberschreitungen).
+  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `boote.mjs` (Boote als Bildfolge), `folge.mjs` (Intro samt Übergang als Bildfolge),
+  `intro-tempo.mjs` (Intro bei gebremstem Prozessor, nach `npm run build`). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein (sonst Zeitüberschreitungen).
   `luecken` über alle Linien dauert zu zweit rund 10 Minuten: im Hintergrund starten.
   Linien durch Leerzeichen trennen (`luecken.mjs 1 2`), nicht durch Kommas. Bilder ohne Jeepney: `"ohne":["jeep"]` in der Liste für `foto.mjs`. Während ein
   Prüfskript läuft, keine Quelldateien ändern und keine Bilder aufnehmen, sonst lädt die Szene neu oder läuft in Zeitüberschreitungen.
@@ -111,11 +113,15 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar.
 - **Lektionsende**: Sonne geht über dem Meer auf und füllt den ganzen oberen Bildschirmteil (`Sonne.tsx`, Stil der Straßen-Szene, von ihm
   gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
-- **Start und Intro** (`src/start.ts`, `src/intro/`): Tropfenstrudel wird zur Sonne, dann der Name; einmal je Öffnen, Antippen überspringt, nicht nach
-  Updates und nicht im Prüfmodus. Die App lädt dahinter. `#intro` und sein Grundstil stehen in `index.html`, Stile laden erst danach (sonst weißer Blitz).
+- **Start und Intro** (`src/start.ts`, `src/intro/`): Tropfenstrudel wird zur Sonne, dann der Name (3,9 s); danach wandert die Sonne in 1 s an ihren Platz in der Szene,
+  nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner
+  läuft; braucht sie länger, lebt das Standbild weiter. Brücke zwischen Intro und Szene: `buehne.ts` (`buehneMelden` sagt, wo Sonne und Horizont sind; `nachIntro` ist der
+  Anschluss für eine spätere Kamerafahrt). Zwei Fassungen in `zeichner.ts`, eingebaut ist `FASSUNG`. `#intro` und sein Grundstil stehen in `index.html`, Stile laden erst danach (sonst weißer Blitz).
   Tests überspringen das Intro, außer mit `newContext({ mitIntro: true })`.
+- **Nie hängen bleiben**: Kommt die Szene nicht (Datei fehlt, Zeichenfehler, länger als 7 s), parkt der Jeepney in einer einfachen Ansicht (`laden.tsx`, `SzenenGrenze` in
+  `Strassenpfad.tsx`) und man kann weiterlernen. Kommt die ganze App nicht, zeigt `notausgang.ts` einen Knopf zum Neuladen. Test: `tests/ablauf/notfall.mjs`.
 - **Logo** „Sonne über Meer“ (`logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder.
-  Sonne von Logo und Intro kommt aus `src/intro/sonnenform.ts`.
+  Sonne von Logo, Intro und Lektionsende kommt aus `src/intro/sonnenform.ts`.
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
 - **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
@@ -133,7 +139,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Übersicht aller Stationen** `abnahme/` (Bilder nur lokal, neu mit `node abnahme/aufnehmen.mjs`).
 - `strasse-prototyp/` (ohne `neu/`) ist die alte Szene; `testversion/` baut sie zum Teilen (die Sync-Adresse darf nicht hinein, danach prüfen).
 - **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
-- **Logo-Entwürfe** http://localhost:5173/logo/ (drei Varianten in vier Größen), Bildfolge des Intros `/logo/intro.html`.
+- **Logo und Intro** http://localhost:5173/logo/: beide Intro-Fassungen mit Übergang (nochmal, halbe Geschwindigkeit, Tageszeit, Handy/Desktop), die Sonne dreimal
+  nebeneinander, drei Logo-Entwürfe. Einzeln: `/logo/probe.html?fassung=strudel|quelle&zeit=21&tempo=0.5`.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von

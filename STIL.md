@@ -255,3 +255,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Drei Tonstufen Gold, Licht von oben rechts, Schatten in dunklerem Gold, nie grau. Morgenrot in klaren Ringen, kein weicher Verlauf.
 - Das Icon muss bei 32 Punkten noch als Sonne lesbar sein: keine Schrift, keine kleinen Zutaten. Zuschneidbare Fassung mit Rand für runde Masken.
 - Intro: Tropfen strecken sich nur beim Beschleunigen und verschmelzen weich; keine starren Balken, kein Konfetti, kein Ladekringel.
+- Auch die Sonne am Lektionsende kommt aus `sonnenform.ts` (`strahlbilder`, `scheibe`). Strahlen öffnen sich überall wie ein Fächer: oben zuerst, dann nach beiden Seiten.
+- Farbwechsel im Intro nie mit harter Kante: Petrol → Ocker → Weinrot aus der Scheibe heraus, am Ende Rot → Orange → Himmel der Uhrzeit.
+- Im Strudel bleiben die Tropfen einzeln und laufen erst an der Scheibe zusammen; verkleben sie vorher, sieht es nach Teig aus.
+- Übergang: Die Sonne landet genau auf Sonne oder Mond der Szene (`gestirn` in `himmel.tsx`), Farbe samt Dunst der Tageszeit. Sie steht immer ganz im Bild, auch mittags am Handy.
+- Ladebildschirm (`laden.tsx`): derselbe Island Queen in einfachen Formen. Ändert sich `jeepney.tsx` in Umriss oder Farbe, hier nachziehen.

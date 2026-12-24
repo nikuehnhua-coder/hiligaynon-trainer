@@ -68,16 +68,19 @@ Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 3 bis 5 sind noch offen, 
     belegt gefunden ([Bericht](https://mb.com.ph/2024/12/9/kanlaon-ash-fall-reaches-guimaras-iloilo-antique)). Hast du ihn damals gesehen, und war er so groß?
 11. **Große Bergkette:** steht nur dort, wo wirklich hohe Berge in der Nähe sind. Die Inselorte im Norden haben deshalb keine.
 
-## Icon und Intro (24.12., Teil 3)
+## Icon und Intro (24.12., Teil 3 mit Nachtrag)
 
-10. **Dein Auftrag war abgeschnitten.** Er endete mitten im Abschnitt zum Intro bei „Darunter erscheint ruhig der App-Name“. Fehlt noch etwas Wichtiges?
-    Das Folgende habe ich deshalb selbst entschieden:
-    - Das Intro dauert knapp fünf Sekunden und kommt bei jedem richtigen Öffnen, nicht beim Zurückwechseln. Antippen überspringt es.
-    - Der Hintergrund beginnt nachtblaugrün und wird zum Morgenrot, sobald die Scheibe steht.
-    - Bei „Bewegung reduzieren“ siehst du nur die fertige Sonne mit Namen.
-    - Als Name steht dort und unter dem Icon „Hiligaynon“, nicht „Hiligaynon-Trainer“, weil das unter dem Icon abgeschnitten würde.
-11. **Welches Icon?** Eingebaut ist „Sonne über Meer“, ohne die Buchstaben HIL. Es ist auch ganz klein noch als Sonne zu erkennen und passt zum Lektionsende.
-    Die anderen beiden (Sonne mit Jeepney, Sonne allein) stehen zum Vergleich auf einer Prüfseite nebeneinander (http://localhost:5173/logo/, dafür muss der Dev-Server laufen, ich öffne sie dir gern). Sag mir einfach, wenn du ein anderes willst.
+12. **Welche Intro-Fassung?** Eingebaut ist A, der Strudel. Fassung B (fallende Tropfen, dann acht Tropfen, aus denen die Strahlen werden) steht auf der Prüfseite daneben.
+    Ein Betrachter ohne Vorwissen fand B zuerst etwas klarer, weil A in der Mitte verklumpte und die Strahlen einseitig wuchsen. Beides habe ich danach behoben und
+    bleibe bei A: Der Strudel hat mehr Schwung und passt besser zum Meer. Sag einfach „B“, dann tausche ich.
+13. **Selbst entschieden:**
+    - Das Intro dauert 3,9 Sekunden, dazu eine Sekunde Übergang. Der Betrachter fand das für jeden Tag eher lang. Kürzer geht jederzeit, Antippen überspringt sofort.
+    - Nachts wird die Sonne zum Mond, danach gehen die Lichter an. Sie geht also nicht hinter den Bergen unter.
+    - Mittags stand die Sonne auf dem Handy halb über dem Bildschirmrand. Sie steht jetzt in der ganzen App immer vollständig im Bild.
+    - Lädt die Straße nicht, parkt der Jeepney in einer einfachen Ansicht, und du kannst trotzdem lernen.
+14. **Welches Icon?** Eingebaut ist „Sonne über Meer“, ohne die Buchstaben HIL. Die anderen beiden stehen auf der Prüfseite. Sag mir einfach, wenn du ein anderes willst.
+
+**Prüfseite öffnen:** Sag mir „öffne die Prüfseite“, oder starte den Dev-Server und geh auf http://localhost:5173/logo/
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

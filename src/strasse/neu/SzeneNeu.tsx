@@ -706,6 +706,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   // An den Abendorten sind auch die Wolken warm
   const amAbend = licht.lampen < 0.3 && licht.mond < 0.5 && stationen.some((o, k) => o.abend && Math.abs(k - ort) < 0.6)
   const wo = amAbend ? ABEND : licht
+  const oberkante = RAND_OBEN_PX + (Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sicher-oben')) || 0)
   // Dem Intro sagen, dass die Szene steht und wo ihre Sonne ist
   useEffect(() => {
     if (!bereit || !welt || still !== undefined) return
@@ -714,7 +715,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
         const el = rahmen.current?.getBoundingClientRect()
         if (!el) return null
         const horizont = (HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX
-        const g = gestirn(wo, horizont, welt.breite * welt.s + 2 * RAND_SEITE_PX, welt.s)
+        const g = gestirn(wo, horizont, welt.breite * welt.s + 2 * RAND_SEITE_PX, welt.s, oberkante)
         // Der Dunst der Tageszeit liegt auch über Himmel und Sonne
         const dunst = (c: string) => mische(mische(c, licht.hauch, licht.dunst), licht.hauch, licht.dunst * 0.5)
         return { x: el.left + g.x, y: el.top + g.y, r: g.r, farbe: dunst(wo.sonne), mond: wo.mond > 0.5, himmel: [dunst(wo.himmel[0]), dunst(wo.himmel[1]), dunst(wo.himmel[2]), dunst(wo.himmel[3])], oben: el.top + g.oben, horizont: el.top + horizont }
@@ -750,9 +751,9 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       {welt && (
         <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${amAbend ? 'abend-an ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}${still !== undefined ? '' : ' neu-boote'}${faehrt ? ' neu-haelt' : ''}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><linearGradient id="neu-raum" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#d9923a" /><stop offset="0.45" stopColor="#b97428" stopOpacity="0.8" /><stop offset="1" stopColor="#8f5518" stopOpacity="0.55" /></linearGradient><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs></svg>
-          <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
+          <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} rand={oberkante} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
-          <div className={`neu-abend ${amAbend ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />}</div>
+          <div className={`neu-abend ${amAbend ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} rand={oberkante} />}</div>
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} fernsicht={fernsicht} teil="hinten" key={`h${spaet}`} nacht={nacht} still={still !== undefined} tief={tief > 0.04} />
           <div className={`neu-hauch neu-abend ${amAbend ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
           <Schilder key={`s${spaet}`} teil="haus" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} />

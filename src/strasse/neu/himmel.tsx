@@ -7,17 +7,18 @@ import type { Licht } from './tageszeit'
 /** Lage von Sonne und Mond als Anteil der Breite */
 export const STERN_X = 0.72
 /** Wo Sonne oder Mond stehen und wie der Verlauf liegt; braucht auch das Intro, dessen Sonne genau hier ankommt */
-export const gestirn = (l: Licht, horizont: number, b: number, s: number) => ({
+export const gestirn = (l: Licht, horizont: number, b: number, s: number, rand = 0) => ({
   x: b * STERN_X,
-  y: horizont - (60 + l.hoehe * 175) * s,
+  // Mittags stünde sie auf dem Handy halb über dem Bildschirm: Sie bleibt ganz im Bild, unter der Uhrleiste
+  y: Math.max(rand + 17 * s + 10, horizont - (60 + l.hoehe * 175) * s),
   r: 17 * s * (l.mond > 0.5 ? 0.86 : 1),
   oben: Math.max(0, horizont - 420 * s),
 })
 /** `horizont`: Pixel vom oberen Rand bis zum Horizont; b = Breite in Pixeln, s = Pixel je Einheit */
-export function Himmel({ l, horizont, b, s, name = 'tag' }: { name?: string; l: Licht; horizont: number; b: number; s: number }) {
+export function Himmel({ l, horizont, b, s, rand = 0, name = 'tag' }: { name?: string; /** Pixel, die oben nicht zu sehen sind */ rand?: number; l: Licht; horizont: number; b: number; s: number }) {
   const sterne = useMemo(() => reihe(46, (i) => ({ x: zufall(i * 3.7) * 100, y: zufall(i * 5.1) * 82, r: 0.7 + zufall(i * 9) * 1.1 })), [])
   const [f0, f1, f2, f3] = l.himmel
-  const { x: sx, y: sy, oben } = gestirn(l, horizont, b, s)
+  const { x: sx, y: sy, oben } = gestirn(l, horizont, b, s, rand)
   const r = 17 * s
   return (
     <svg className="neu-himmel" width="100%" height={horizont + 60 * s} aria-hidden="true">

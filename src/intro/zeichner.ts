@@ -20,7 +20,7 @@ export const RINGE: [string, number][] = [
 ]
 export const ABEND = '#7b2632'
 /** Ablauf in Sekunden; ab `ende` darf der Übergang beginnen, er dauert `uebergang` */
-export const ZEIT = { scheibe: 1.6, strahlen: 2.0, abstand: 0.075, name: 2.65, steht: 2.95, ende: 4.1, uebergang: 0.95 }
+export const ZEIT = { scheibe: 1.55, strahlen: 1.88, abstand: 0.055, name: 2.5, steht: 2.75, ende: 3.9, uebergang: 1 }
 
 /** Mitte und Scheibenradius in Bildpunkten */
 export function lage(b: number, h: number) {
@@ -50,11 +50,11 @@ const TROPFEN = BAHNEN.flatMap((b, k) =>
     return {
       bahn: b.ab,
       tempo: b.tempo,
-      winkel: (j / b.zahl) * Math.PI * 2 + k * 0.9 + (zufall(i) - 0.5) * 0.25,
+      winkel: (j / b.zahl) * Math.PI * 2 + k * 0.9 + (zufall(i) - 0.5) * 0.12,
       r: b.r * (0.82 + zufall(i + 40) * 0.36),
       takt: 0.62 + k * 0.05,
       phase: j * 2.4 + k * 1.3,
-      schwung: (0.9 / b.zahl) * 2.4,
+      schwung: 1.1 / b.zahl,
       geburt: zufall(i + 100) * 0.25 - 0.12,
       // übernächster Nachbar zuerst: So laufen die Arme von verschiedenen Seiten ein
       ankunft: b.ankunft + (((j * 2) % b.zahl) / b.zahl) * b.dauer,
@@ -114,7 +114,8 @@ const strudel: Bewegung = {
     return Math.sqrt(menge / TROPFEN.reduce((s, o) => s + o.r * o.r, 0)) * atemzug(t, 0.055)
   },
   form: () => [1, 1],
-  verzug: (k) => k * ZEIT.abstand,
+  // Wie ein Fächer: oben zuerst, dann nach beiden Seiten bis unten (wie am Ende einer Lektion)
+  verzug: (k) => Math.min(k, 8 - k) * ZEIT.abstand,
 }
 
 /** Fünf schwere Tropfen fallen nacheinander in dieselbe Stelle; die Oberfläche schwappt, dann spritzt eine Krone aus acht Tropfen auf */
@@ -125,7 +126,7 @@ const FALL = [
   { an: 1.15, r: 0.52, x: -0.1 },
   { an: 1.33, r: 0.56, x: 0.06 },
 ]
-const KRONE = { ab: 1.55, hoch: 0.36, dauer: 0.74 }
+const KRONE = { ab: 1.46, hoch: 0.24, dauer: 0.74 }
 const schwappen = (t: number) => {
   let w = 0
   for (const o of FALL) {
@@ -147,10 +148,12 @@ const quelle: Bewegung = {
     })
     for (let k = 0; k < 8; k++) {
       const x = t - KRONE.ab - (k % 2) * 0.05
-      const weite = (z: number) => 0.6 + (k % 2 ? 2.15 : 2.6) * Math.sin(Math.PI * Math.pow(klemm(z / KRONE.dauer), 0.8))
+      // Hinaus, dann zurück bis dorthin, wo gleich der Kopf des Strahls ist: Aus jedem Tropfen wird ein Strahl
+      const hinaus = k % 2 ? 1.9 : 2.2
+      const weite = (z: number) => 0.55 + hinaus * (1 - Math.pow(1 - klemm(z / KRONE.hoch), 2.2)) - (hinaus - 1.2) * weich(KRONE.hoch * 0.85, KRONE.hoch + 0.34, z)
       const [kopf, schweif] = [weite(x), Math.min(weite(x), Math.max(0.5, weite(x - 0.085)))]
       const w = (k * Math.PI) / 4 + 0.16 * (1 - klemm(x / KRONE.hoch)) * (k % 2 ? 1 : -1)
-      const d = 0.27 * weich(0, 0.1, x) * (1 - weich(KRONE.dauer - 0.2, KRONE.dauer, x))
+      const d = 0.27 * weich(0, 0.1, x) * (1 - weich(KRONE.dauer - 0.16, KRONE.dauer + 0.06, x))
       setzen(5 + k, [Math.sin(w) * schweif, -Math.cos(w) * schweif, Math.sin(w) * kopf, -Math.cos(w) * kopf], d)
     }
   },
@@ -228,7 +231,7 @@ void main(){
   vec3 c=${v3(NACHT)};
   c=mix(c,${v3('#0e4a50')},kante(lr-4.6,wr));c=mix(c,${v3('#115a5f')},kante(lr-3.3,wr));
   c+=vec3(.20,.13,.04)*exp(-lr*lr*.17)*licht;
-  c=mix(c,${v3(ABEND)},kante(lr-ring[${RINGE.length}],wr));
+  float R=ring[${RINGE.length}];if(R>0.){c=mix(c,${v3('#a8583a')},.7*(1.-smoothstep(R*.62,R*1.12,lr)));c=mix(c,${v3(ABEND)},1.-smoothstep(R*.4,R*.92,lr));}
   ${RINGE.toReversed().map(([farbe], i) => `c=mix(c,${v3(farbe)},kante(lr-ring[${RINGE.length - 1 - i}],wr));`).join('\n  ')}
   float glut=1.+.32*sin(t*2.3)*(1.-ueber.x);
   c+=vec3(.30,.17,.05)*glut*exp(-max(0.,lr-1.)*1.5)*smoothstep(1.5,2.6,ring[0])*.55;
@@ -238,7 +241,7 @@ void main(){
     float a=len/hof;c=mix(c,stern,ueber.x*(a<.35?mix(.75,.28,a/.35):mix(.28,0.,clamp((a-.35)/.65,0.,1.))));}
   // Form
   // Tropfen und Scheibe gehen weich ineinander über; auch die Richtung der Oberfläche (g) wird gemischt, sonst entstehen Falten
-  float d=9.,ds=(length(p/form2)-scheibe)*min(form2.x,form2.y);vec2 g=vec2(0.);float summe=0.;const float K=6.5;
+  float d=9.,ds=(length(p/form2)-scheibe)*min(form2.x,form2.y);vec2 g=vec2(0.);float summe=0.;const float K=9.;
   if(t<${f(ZEIT.strahlen + 0.6)}&&(fall||len<4.2)){float wp=atan(p.y,p.x);for(int i=0;i<${N};i++){
     vec4 o=bogen[i];if(dicke[i]<.001)continue;
     if(fall){vec2 ba=o.zw-o.xy;float s=dot(ba,ba)<1e-5?1.:clamp(dot(p-o.xy,ba)/dot(ba,ba),0.,1.);vec2 n=p-o.xy-ba*s;float l=length(n);
@@ -249,7 +252,7 @@ void main(){
     vec2 n=p-vec2(cos(o.x+u),sin(o.x+u))*bahn;float l=length(n);
     float e=l-dicke[i]*mix(.1,1.,s*(2.-s));
     float g1=exp(-K*max(e,-1.2));summe+=g1;g+=g1*n/max(l,1e-4);}}
-  float fest=smoothstep(${f(ZEIT.scheibe + 0.45)},${f(ZEIT.scheibe + 0.8)},t);
+  float fest=smoothstep(${f(ZEIT.scheibe + 0.6)},${f(ZEIT.scheibe + 0.92)},t);
   if(scheibe>.02){float g1=exp(-K*max(ds,-1.2));summe+=g1;g+=g1*p/max(len,1e-4);}
   if(summe>1e-6){d=-log(summe)/K;g/=summe;}
   d=mix(d,ds,fest);
@@ -355,15 +358,15 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
       gl.uniform1f(u.r, r * dichte)
       gl.uniform1f(u.mass, r / ort.r)
       const voll = Math.hypot(b, h) / ort.r
-      const auf = weich(0.04, 1, ueber)
-      gl.uniform4f(u.ueber, ziel ? weich(0.26, 0.64, ueber) : 0, ziel ? weich(-0.12, 0.8, ueber) * voll * 2.5 - voll * 2.5 * weich(-0.12, 0.8, 0) : 0, ueber > 0 ? 1.02 - 1.4 * auf : 2, ziel ? 1 - weich(0.62, 0.84, ueber) : 1 - weich(0.3, 0.9, ueber))
+      const auf = weich(-0.06, 0.94, ueber)
+      gl.uniform4f(u.ueber, ziel ? weich(0.26, 0.64, ueber) : 0, ziel ? weich(-0.1, 0.95, ueber) * voll * 2.7 - voll * 2.7 * weich(-0.1, 0.95, 0) : 0, ueber > 0 ? 1.02 - 1.4 * auf : 2, ziel ? 1 - weich(0.62, 0.84, ueber) : 1 - weich(0.3, 0.9, ueber))
       bewegung.tropfen(t)
-      strahlenSetzen(bewegung, t, ruhig, ziel ? weich(-0.02, 0.44, ueber) : 0)
+      strahlenSetzen(bewegung, t, ruhig, ziel ? weich(0, 0.5, ueber) : 0)
       gl.uniform2f(u.form2, ...bewegung.form(t))
       ringe.forEach((_, i) => {
         // außen zuerst, innen zuletzt; jeder Ring federt nicht, er läuft weich aus
-        const x = klemm((t - ZEIT.scheibe - 0.2 - (RINGE.length - i) * 0.055) / (i < RINGE.length ? 1.1 : 1.4))
-        const aus = 1 - Math.pow(1 - x, 3)
+        const x = klemm((t - ZEIT.scheibe - (i < RINGE.length ? 0.3 + (RINGE.length - i) * 0.055 : 0)) / (i < RINGE.length ? 1.1 : 0.95))
+        const aus = i < RINGE.length ? 1 - Math.pow(1 - x, 3) : weich(-0.15, 1, x) * 1.9 - weich(-0.15, 1, 0) * 1.9
         const puls = ruhig ? 1 : 1 + 0.012 * Math.sin(t * 2.3 - i * 0.7) * weich(ZEIT.steht - 0.3, ZEIT.steht + 0.4, t)
         ringe[i] = x <= 0 ? -1 : (i < RINGE.length ? RINGE[i][1] : voll) * aus * puls
       })

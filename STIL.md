@@ -147,6 +147,7 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 ## 16. Felder und Vordergrund
 - Reis, Zuckerrohr, Wiesen: Reihen bis unter den Bildrand, die vordersten laufen unten hinaus. Am Boden Erde, Ansätze,
   trockene Blätter, Schatten. Kein einfarbiger Streifen am unteren Rand.
+- Arbeit im Feld vorn: `szene` an der Station wählt eine Szene aus `feldszenen.tsx`. Jede Szene nur einmal pro Linie.
 - Felder in der Häuserzeile: Terrassen werden nach hinten kleiner und heller, Ränder sind Feldraine und Böschungen,
   keine Rechtecke mit Büschen an den Ecken.
 - Dinge stehen in Gruppen mit Grund (Holzplatz, Rastplatz), nicht aufgereiht. Hohe Dinge nie vor Zebrastreifen,
@@ -164,6 +165,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
   etwas heller. Licht entsteht durch Lampen (`LAMPE` als Farbe leuchtet nachts von selbst), nicht durch Aufhellen.
 - Nachts andere Szenen: `NurTag` / `NurNacht` und `spaet`. Niemand badet, pflügt oder wäscht nachts.
 - Morgens und abends lange Schatten nach links vorn (`LangeSchatten`). Abendorte färben auch Strand und Meer.
+- Nachts trägt niemand Körbe oder Schirme, keine Kinder auf dem Schulhof, keine Feldarbeit (steckt schon in `Mensch` und `Kind`).
+- Ladenräume (`INNEN_W`, größere Flächen) bekommen nachts von selbst einen Verlauf: oben hell, unten dunkler.
 - Offene Hallen: Innenfläche in `<g data-dunkel="">`, dazu einzelne Lampen. Sonst leuchtet nachts die ganze Wand.
 - Wer hinter Theke oder Fensterbrett steht, ist eine Halbfigur (`halb` an `Mensch` und `Kind`).
 

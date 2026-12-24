@@ -369,6 +369,7 @@ export function Karren({ f = P.rot.grund, saat = 1 }: { f?: string; saat?: numbe
       <path d="M-24 -44q4 -13 24 -14q-10 3 -12 12l-6 2l-6 -2zM0 -58q-4 5 -0 14l6 -2l6 2q-2 -11 -12 -14z" fill={s.grund} />
       <path d="M-24 -44q4 -13 24 -14q-16 3 -18.6 12.4z" fill={s.schatten} />
       <Fl d={re(-17, -21, 30, 14)} f={s.grund} />
+      <NurNacht><Fl d="M-6 -43.500h0.500v3h-0.500z" f={EISEN.grund} /><circle cx="-5.700" cy="-39" r="1.800" fill={LAMPE} /></NurNacht>
       <Fl d={re(-17, -21, 4, 14)} f={s.schatten} />
       <Fl d={re(12, -21, 1, 14)} f={s.kante} />
       <Fl d={re(-10, -17.6, 18, 7.6)} f={CREME.kante} />

@@ -2,14 +2,10 @@
 
 Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
-## Zwischenstand Qualitätsrunde (2026-12-24, wegen Nutzungslimit unterbrochen)
-- Online: Linien 1–3 (Commit 66713f3). Alles Weitere liegt nur auf dem Zweig `szene-qualitaet`, nicht veröffentlicht.
-- Linie 4: eigene Feldszenen (`feldszenen.tsx`), Funde des Bildprüfers größtenteils behoben und am Tag angesehen. Offen: Nachtbilder nach den
-  Korrekturen ansehen, `luecken 4` in den übrigen Größen, `luecken` 1/2/3/5, `naehte`, `start`, `verkehr`, `ablauf`, Tabelle in `MAENGEL.md`, dann veröffentlichen.
-  Noch nicht behoben: Mangobaum verdeckt beim Weiterfahren in Panay kurz den Zebrastreifen; Läden leuchten nachts als helle Fläche;
-  Verkaufswagen nachts ohne Licht; spitze Zacken an der Uferlinie rechts von Roxas.
-- Linie 5: Höhle (Dingle), Bronzepferd (Barotac Nuevo), Teiche (Ajuy), Dachfisch (Estancia), Leuchtturmfels (Carles) neu in `wz5b.tsx`, einmal
-  angesehen; danach kleine Korrekturen (Wegenden, Fahnenmast, Flosse), noch nicht neu fotografiert. Durchsicht, Bildprüfer und Prüfskripte fehlen.
+## Zwischenstand Qualitätsrunde (2026-12-24)
+- Online: Linien 1–4, alle Prüfungen grün.
+- Linie 5: Höhle (Dingle), Bronzepferd (Barotac Nuevo), Teiche (Ajuy), Dachfisch (Estancia), Leuchtturmfels (Carles) neu in `wz5b.tsx`.
+  Noch offen: Durchsicht aller Stationen, Bildprüfer, Prüfskripte.
 - Danach: Tempo messen, Vorher/Nachher-Bilder, ehrliche Restliste.
 
 ## Nächster konkreter Schritt

@@ -108,3 +108,36 @@ nur schwach zu sehen (P). Füllhäuser mit Wäscheleine können zweimal im breit
 
 **Bewusst so gelassen:** Der Prüfer vermutete feine senkrechte Linien in der Fahrbahn bei Talisay und Victorias. In sechsfacher
 Vergrößerung ist dort nichts zu sehen. Die Säulenhalle in Bacolod leuchtet nachts etwas flächiger als die übrigen Hallen.
+
+## Linie 4 – Capiz
+
+Bilder: Gesamt, vier Nahaufnahmen, Strecke, Nacht, 1208×330 und iPhone. (P) = vom frischen Bildprüfer gefunden, der 50 Punkte meldete.
+
+**Für die ganze Linie (wirkt auch auf den anderen Linien):**
+- Reispflanzer, Vogelscheuche und Garben wiederholten sich → acht eigene Feldszenen, jede nur einmal auf der Linie.
+- Teiche waren vorn eine leere Fläche → sanfte Wellen über die ganze Tiefe; Fischzaun folgt dem Ufer statt quer darüber zu laufen (P).
+- Nachts trugen Leute Körbe und Sonnenschirme, Kinder läuteten, Reis wurde gepflanzt (P) → nur noch tagsüber.
+- Läden leuchteten nachts als gelbe Fläche (P) → oben hell, nach unten dunkler, Waren und Verkäufer bleiben erkennbar.
+- Verkaufswagen standen nachts im Dunkeln (P) → Lampe unter dem Schirm.
+- Der Raum unter Holzhäusern leuchtete nachts (P) → dunkel. Immer dieselbe Frau auf der Veranda (P) → verschiedene Leute, manchmal niemand.
+- Bäche in der Häuserzeile endeten gerade vor der Straße (P) → gemauerter Durchlass.
+- Reiher waren an kleinen Teichen so groß wie Menschen (P) → verkleinert. Basketballkörbe hingen zu tief (P) → höher.
+- Kinder mit Ball und Frau mit Tasche waren überall gleich (P) → Drachen, Reifen, andere Kleidung und Lasten.
+- Zackige Wasserkante am Übergang Strand zu Wiese (P) → runde Buchten.
+
+| Station | Nahaufnahmen | Gefunden → behoben |
+|---|---|---|
+| Roxas City | l: Family Drug, Blue Moon, Baybay Grill. W: Fischhalle mit Dachkrabbe. r: Nene's Store, Pearl & Shell. v: Strand, Bangkas | Krabbe war eine Comicfigur und schwebte → genietete Dachskulptur auf Stahlgestell; Halle nachts flächig hell (P) → einzelne Lampen |
+| Panay | l: Holzhaus, Teich. W: Kirche mit großer Glocke. r: Bäckerei, Barangay Hall. v: Teich, Reiher | nichts am Wahrzeichen; Vordergrund siehe oben |
+| Eskwelahan (Bell Town) | l: Bananen, Pumpe, Teich. W: Schule mit Glockenstuhl. r: Kapelle, Corner Kitchen. v: Bank, Beete | Dach des Glockenstuhls schwebte (P) → sitzt auf; Ortstafel verdeckte auf dem iPhone das Schulschild (P) → versetzt |
+| Pontevedra | l: Garküche, Bambus. W: Muschelwerkstatt. r: Halle „Liga", Holzhäuser. v: Strand | Arbeiter saßen in der Luft (P) → hinter dem Tisch; Dachmuschel sah aus wie ein Helm → Fächer mit Rippen; Lichthof der Sterne am Tag (P) → nur nachts |
+| Pilar | l: Trockengestelle, Hütte. W: Pfahldorf. r: Boot, Getreide, Mangobäume. v: Strand, Floß | Brett endete auf einem Dach, Angler ohne Wasser, Stange im Nichts (P) → Leitern, Netzflicker, Stange weg |
+| Mambusao | l: Mangobäume, Bambus. W: Bambuswerkstatt. r: Dodong Store, Hütten. v: Teich, Holzplatz | Rückwand war durchsichtig (P) → geflochtene Wand mit Ware |
+| Sigma | l: Steinhaus, Brücke. W: Wasserfall. r: Garten, Reis. v: Kanal mit Stegen | Sandweg führte ins Nichts (P) → bis an die Straße |
+| Dao | l: Reisfeld, Mangobaum. W: Hängebrücke über dem Fluss. r: Rohbau, Marktstand. v: Fluss, Angler | Bootsmann hielt das Paddel nicht (P) → beide Hände daran |
+| Dumarao | l: Hütten, Bananen. W: Hügel mit Rindern und Hütte. r: Mangobaum, Holzhaus. v: reifer Reis, Garbenschlitten | Hügel war schlicht (P) → Kanten, Büsche, Steine; Träger nachts (P) → nur tagsüber |
+| Tapaz | l: Hütten, Zelte. W: Langhaus. r: Stand, Reisplane. v: Reisfeld | Musiker ohne Kopf, Gong angeschnitten (P) → passen unter das Dach; Reiher stand im Pflug (P) → Abstand |
+
+**Bewusst so gelassen:** Beim Losfahren zieht der Mangobaum in Panay kurz über den Zebrastreifen, weil der Vordergrund schneller läuft; im
+Stand ist alles frei. Die vermuteten feinen Linien in der Fahrbahn (P) sind in dreifacher Vergrößerung nur Plattenfugen. Das Becken in Sigma
+wirkt von vorn etwas rund wie eine Schale (P). Die Strandstände in Roxas stehen nah am Wasser.

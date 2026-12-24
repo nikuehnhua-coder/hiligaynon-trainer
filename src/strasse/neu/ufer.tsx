@@ -151,7 +151,8 @@ export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
       const [p, q] = lage(a, b)
       // Buchten und Vorsprünge: Der Übergang läuft mal schneller, mal langsamer, nie als gerade Schräge
       const t = (x - g[k] - p) / (q - p)
-      const w = va + (vb - va) * glatt(t + (t > 0 && t < 1 ? Math.sin(Math.PI * t) * bucht(x) : 0))
+      const sanft = a.ufer === 'strand' || b.ufer === 'strand' ? 0.42 : 1 // Sandstrand: das Wasser rundet die Buchten aus
+      const w = va + (vb - va) * glatt(t + (t > 0 && t < 1 ? Math.sin(Math.PI * t) * bucht(x) * sanft : 0))
       if ((k === i && x > g[k] + p) || (k === i - 1 && x < g[k] + q)) v = w
     }
     return v

@@ -131,7 +131,9 @@ function lichterAus(svg: SVGSVGElement, saat: number): string {
     const m = `matrix(${[t.a, t.b, t.c, t.d, t.e, t.f].map((v) => Math.round(v * 1000) / 1000).join(' ')})`
     const farbe = f === LAMPE ? '#ffd98a' : f === INNEN || f === INNEN_L ? '#a8671f' : f === FERNFENSTER ? '#b98a4a' : '#d08a34'
     const kopie = el.cloneNode(false) as SVGElement
-    kopie.setAttribute('fill', farbe)
+    // Ladenräume: oben hell von der Lampe, nach unten dunkler, damit Waren und Leute erkennbar bleiben
+    const raum = f === INNEN_W && (() => { const b = el.getBBox(); return b.width > 24 && b.height > 14 })()
+    kopie.setAttribute('fill', raum ? 'url(#neu-raum)' : farbe)
     kopie.setAttribute('transform', m)
     kopie.removeAttribute('class')
     const deckt = davor.find((g) => !g.contains(el) && el.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING && g.parentElement?.contains(el))
@@ -662,7 +664,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
         <div ref={rahmen} className={`neu-rahmen ${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
-          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs></svg>
+          <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><linearGradient id="neu-raum" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#d9923a" /><stop offset="0.45" stopColor="#b97428" stopOpacity="0.8" /><stop offset="1" stopColor="#8f5518" stopOpacity="0.55" /></linearGradient><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs></svg>
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
           <div className={`neu-abend ${st.abend && licht.lampen < 0.3 && licht.mond < 0.5 ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />}</div>

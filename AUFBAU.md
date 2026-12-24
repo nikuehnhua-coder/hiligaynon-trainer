@@ -75,6 +75,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 
 - **Wischen** (`src/strasse/neu/wischen.ts`): Finger, Maus und Trackpad bewegen dieselbe Kamera wie die Pfeile und die Fahrt am Stau entlang; `zielHalt` entscheidet, wie viele Halte ein Wisch weit
   geht. Senkrechtes Scrollen bleibt beim Browser (`touch-action: pan-y`), nach einem Wisch wird der Klick verschluckt. Während der Jeepney fährt, ist Wischen aus (`fest`).
+- **`Weite`** (`SzeneNeu.tsx`): unsichtbare Linie, die den Ebenen `mitte` und `strand` eine feste Breite gibt. Ohne sie malt Safari beim Nachzeichnen und Wegräumen die ganze Ebene neu (bis 290 ms Stillstand).
 - **Portionen** (`portionen.ts`): `useBereich` zeichnet um den gezeigten Halt herum in Viertelhalten nach, beide Nachbarn stehen bereit, Entferntes fliegt nach 0,9 s raus; `nachUndNach` rechnet
   das Lampenlicht in Häppchen von 6 ms. Nie eine ganze Szene auf einmal nachladen, das gab Hänger bis 0,75 s. Messen: `tests/szene/blaettern.mjs`.
 - **Linienwechsel** (`Linienwechsel` in `Strassenpfad.tsx`): Die alte Linie bleibt stehen, bis die neue fertig gezeichnet ist (`onBereit`).

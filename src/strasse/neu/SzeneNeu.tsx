@@ -108,10 +108,10 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
     const naechste = r ?? l
     return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis, stationen.map((_, j) => j * abstand + HALT_DX), [...(l?.links ?? []), ...(r?.rechts ?? [])]), ecken: { links: !!l, rechts: !!r } }
   })
-  // Zusätzliche Straße vor dem ersten Halt; die Abschnitte dahinter bleiben, wie sie sind
+  // Zusätzliche Straße vor dem ersten Halt, in der Stadt weiter draußen als Vorort; die Abschnitte dahinter bleiben, wie sie sind
   for (let k = 0; k * 620 < vorlauf; k++) {
     const [von, bis] = [-rand - (k + 1) * 620, -rand - k * 620]
-    abschnitte.push({ von, bis, zeile: fuelleZeile(von, bis, [], [], zone, 211 + k * 17 + stationen[0].saat, stationen[0].region, stationen[0].ufer === 'strand', gedaechtnis, []), ecken: { links: true, rechts: true } })
+    abschnitte.push({ von, bis, zeile: fuelleZeile(von, bis, [], [], k > 1 && stationen[0].zone === 'stadt' ? () => 'vorort' : zone, 211 + k * 17 + stationen[0].saat, stationen[0].region, stationen[0].ufer === 'strand', gedaechtnis, []), ecken: { links: true, rechts: true } })
   }
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   let nachtstrand = linie

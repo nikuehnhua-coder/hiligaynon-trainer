@@ -16,7 +16,7 @@
   .st-note { animation: st-atem 2s steps(6) infinite; }
   .st-winkt { animation: st-winkt 0.5s ease-in-out infinite alternate; }
   /* Während die Kamera fährt, bleiben alle in ihrer Haltung: Das spart Rechenzeit und lässt sich besser ansehen */
-  .st-kamera .st-reihe *, .st-kamera [data-wer] * { animation-play-state: paused !important; }
+  .st-kamera .st-bild * { animation-play-state: paused !important; }
 }
 @keyframes st-a { 0%, 56% { visibility: visible } 57%, 100% { visibility: hidden } }
 @keyframes st-b { 0%, 56% { visibility: hidden } 57%, 100% { visibility: visible } }

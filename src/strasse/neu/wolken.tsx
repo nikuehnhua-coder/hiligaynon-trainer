@@ -61,13 +61,23 @@ const Wolke = memo(function Wolke({ x, y, b, saat, art }: { x: number; y: number
     return `M${z(p(0)[0])} ${z(y)}` + reihe(m, (i) => { const [[ax, ay], [bx, by]] = [p(i), p(i + 1)]; return `${i ? '' : `L${z(ax)} ${z(ay)}`}Q${z((ax + bx) / 2)} ${z(Math.min(ay, by) - b * 0.026)} ${z(bx)} ${z(by)}` }).join('') + `L${z(p(m)[0])} ${z(y)}` + reihe(4, (i) => { const [ax, bx] = [p(m)[0], p(0)[0]]; const e = (k: number) => ax + ((bx - ax) * k) / 4 + (k % 4 ? (q(k + s) - 0.5) * b * 0.06 : 0); return `Q${z((e(i) + e(i + 1)) / 2)} ${z(y + b * (0.018 + q(i + s + 7) * 0.02))} ${z(e(i + 1))} ${z(y)}` }).join('') + 'z'
   }
   const vonHinten = [...oben].sort((c, d) => c[1] - d[1])
+  // Ballen, die sich nicht berühren, teilen sich eine Schicht; wer einen anderen überdeckt, kommt in eine spätere
+  const schichten: Ball[][] = []
+  const lage = new Map<Ball, number>()
+  for (const c of vonHinten) {
+    let k = 0
+    for (const [d, m] of lage) if (Math.hypot(c[0] - d[0], c[1] - d[1]) < (c[2] + d[2]) * 1.02) k = Math.max(k, m + 1)
+    lage.set(c, k)
+    ;(schichten[k] ??= []).push(c)
+  }
   const gross = [...oben].sort((c, d) => d[2] - c[2])
   return (
     <g>
       <Fl d={koerper + oben.map((c) => o(c)).join('') + bogen(0, 1, 1)} f={T(2)} />
-      {vonHinten.map((c, i) => <g key={i}><Fl d={o(c, -0.03, 0.03, 0.97)} f={T(1)} /><Fl d={o(c, 0.1, -0.07, 0.9)} f={T(3)} /></g>)}
+      {schichten.map((l, i) => <g key={i}><Fl d={l.map((c) => o(c, -0.03, 0.03, 0.97)).join('')} f={T(1)} /><Fl d={l.map((c) => o(c, 0.1, -0.07, 0.9)).join('')} f={T(3)} /></g>)}
       <Fl d={gross.slice(0, 5).map((c) => o(c, 0.3, -0.3, 0.56)).join('')} f={T(4)} />
-      {vorn.map((c, i) => <g key={i}><Fl d={o(c, -0.13, 0.12, 1.02)} f={T(1)} /><Fl d={o(c)} f={T(2)} /><Fl d={o(c, 0.13, -0.12, 0.84)} f={T(3)} /><Fl d={o(c, 0.3, -0.3, 0.42)} f={T(4)} /></g>)}
+      {/* Nachbarn abwechselnd in zwei Gruppen, so bleiben ihre Falten sichtbar und es sind trotzdem nur wenige Pfade */}
+      {[1, 0].map((g) => { const l = vorn.filter((_, i) => i % 2 === g); const alle = (dx: number, dy: number, f: number) => l.map((c) => o(c, dx, dy, f)).join(''); return <g key={g}><Fl d={alle(-0.13, 0.12, 1.02)} f={T(1)} /><Fl d={alle(0, 0, 1)} f={T(2)} /><Fl d={alle(0.13, -0.12, 0.84)} f={T(3)} /><Fl d={alle(0.3, -0.3, 0.42)} f={T(4)} /></g> })}
       <Fl d={band(0.36, 0.05, 0.93, 130)} f={T(1)} /><Fl d={bogen(0.001, 1.01, 1.02)} f={T(1)} />
       <Fl d={band(0.13, 0.1, 0.8, 150)} f={T(0)} o={0.7} />
       {/* abgelöste Fetzen: flach und ausgefranst, nie eine Kugel */}
@@ -118,10 +128,12 @@ export function Wolken({ von, bis, linie, oben }: { von: number; bis: number; li
     const stufe = [0.62, 0.12, 0.84, 0.34][mod(i, 4)] + (zufall(i * 6.1 + linie) - 0.5) * 0.2 + (art === 'flach' || art === 'schaefchen' ? 0.4 : 0) // dünne Wolken nicht quer vor Sonne und Mond
     return { i, art, b, x: i * 172 + (zufall(i * 4.3 + linie * 3) - 0.5) * 54, y: oben + 14 + h + Math.max(0, Math.min(1, stufe)) * Math.max(0, spanne - h) }
   })
+  // nur, was wirklich in diesen Abschnitt ragt: sonst stünde jede Wolke mehrfach da
+  const drin = (w: { x: number; b: number }) => w.x + w.b * 1.35 > von && w.x - w.b * 0.35 < bis
   return (
     <g>
-      <g opacity="0.62">{fern.map((w) => <Wolke key={w.i} x={w.x} y={w.y} b={w.b} saat={w.i * 13 + linie * 71 + 5} art={w.art} />)}</g>
-      {nah.map((w) => { const p = { x: w.x, y: w.y, b: w.b, saat: w.i * 9 + linie * 400 }; return w.art === 'schaefchen' ? <Schaefchen key={w.i} {...p} /> : w.art === 'schleier' ? <Schleier key={w.i} {...p} /> : <Wolke key={w.i} {...p} art={w.art} /> })}
+      <g opacity="0.62">{fern.filter(drin).map((w) => <Wolke key={w.i} x={w.x} y={w.y} b={w.b} saat={w.i * 13 + linie * 71 + 5} art={w.art} />)}</g>
+      {nah.filter(drin).map((w) => { const p = { x: w.x, y: w.y, b: w.b, saat: w.i * 9 + linie * 400 }; return w.art === 'schaefchen' ? <Schaefchen key={w.i} {...p} /> : w.art === 'schleier' ? <Schleier key={w.i} {...p} /> : <Wolke key={w.i} {...p} art={w.art} /> })}
     </g>
   )
 }

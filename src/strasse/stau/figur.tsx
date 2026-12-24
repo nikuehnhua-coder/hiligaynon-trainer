@@ -148,7 +148,7 @@ export const Hahn = ({ x = 0, y = 0, g = 1, spiegel, kraeht }: { x?: number; y?:
   </g>
 )
 /** Schallstriche einer Hupe (nur gezeichnet) */
-export const Hupen = ({ x, y, g = 1 }: { x: number; y: number; g?: number }) => <g className="st-hupt" transform={`translate(${z(x)} ${z(y)}) scale(${g})`}><Li d="M0 -4.500l5 -3.500M1.500 0h7M0 4.500l5 3.500" f={P.ocker.licht} b={1.700} rund /><Li d="M9 -7l3.500 -2.400M12 0h4.500M9 7l3.500 2.400" f={P.rot.licht} b={1.500} rund /></g>
+export const Hupen = ({ x, y, g = 1 }: { x: number; y: number; g?: number }) => <g className="st-hupt" transform={`translate(${z(x)} ${z(y)}) scale(${g})`}>{[[N.weiss, 4], [P.rot.grund, 2]].map(([f, b]) => <Li key={b} d="M0 -4.500l6 -4M1.500 0h8M0 4.500l6 4" f={f as string} b={b as number} rund />)}</g>
 /** Schlaf: drei kleine z */
 export const Zzz = ({ x, y }: { x: number; y: number }) => <g className="st-zzz" transform={`translate(${z(x)} ${z(y)})`}><Li d="M0 0h3l-3 3.200h3M4.500 -5h3.800l-3.800 4h3.800M10 -11.500h4.600l-4.600 5h4.600" f={N.weiss} b={1} rund /></g>
 export const Dampf = ({ x, y, f = N.weiss }: { x: number; y: number; f?: string }) => <g className="st-dampf" transform={`translate(${z(x)} ${z(y)})`}><Li d="M-3 0q-3 -3.500 0 -7t0 -7M2 -1q-2.500 -3.500 0.500 -7t0 -8M7 0q3 -3.500 0.500 -7" f={f} b={1.700} o={0.75} rund /></g>

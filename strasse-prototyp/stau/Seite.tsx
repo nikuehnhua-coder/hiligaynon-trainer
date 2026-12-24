@@ -156,12 +156,12 @@ export function Seite() {
   const station = (l: number, h: number) => { griff.current?.ueberspringen(); setLinie(l); setHalt(h); setBlick(null); setWeg(false) }
   const stufe = stauAn && stau.wagen.length ? stufeVon(Math.max(stau.tage, stau.wagen[0].w)) : 0
   const steht = Math.max(stau.tage, stau.wagen[0]?.w ?? 0)
-  const zeile = stufe > 0 ? `Der Jeepney steht ${tageText(steht)} und hält alle auf.` : ''
+  const zeile = stufe > 0 ? `${tageText(steht).replace(/^s/, 'S')} keine Lektion: Der Jeepney hält alle auf.` : ''
   const h = halte[schau]
   const lektion = tun(() => griff.current?.lektion())
   const onFahrt = useCallback((l: boolean) => setUnterwegs(l), [])
   const regler = <label className="tb-regler"><span>Zeit ohne Lektion <b>{dauerText(stunden)}</b>{breit && ` · ${stau.wagen.length} Fahrzeuge`}</span><input type="range" min="0" max="504" step="1" value={stunden} onChange={(e) => { setStunden(Number(e.target.value)); setKarte(null) }} /></label>
-  const hinweisText = <><strong>{zeile}</strong> Eine Lektion bringt ihn weiter.</>
+  const hinweisText = <><strong>{zeile}</strong> Mach eine, dann geht es weiter.</>
   const hinweis = <p className="st-zeile">{hinweisText}</p>
 
   return (

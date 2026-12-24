@@ -35,7 +35,7 @@ const Wagen = memo(function Wagen({ p, s, oben, spaet, phase, letzter, teil }: {
   const k = kasten(p)
   const inhalt: ReactNode = teil === 'wagen' ? bild.wagen : phase === 'jubel' ? <Jubel p={p} /> : letzter && phase === 'steht'
     ? // Wer hier steht, schimpft in jeder Haltung: Die Kamerafahrt beginnt mit diesem Bild
-      <><g className="st-a"><Figur x={p.r - 14} y={V} saat={p.saat + 2} g={1.120} pose="faust" mund neigung={7} haar="kappe" /></g><g className="st-b"><Figur x={p.r - 14} y={V - 1} saat={p.saat + 2} g={1.120} pose="hochB" mund neigung={3} haar="kappe" /></g><g className="st-immer"><Hupen x={p.r + 5} y={-24} g={1.600} /></g></>
+      <><g className="st-a"><Figur x={p.r - 14} y={V} saat={p.saat + 2} g={1.120} pose="faust" mund neigung={7} haar="kappe" /></g><g className="st-b"><Figur x={p.r - 14} y={V - 1} saat={p.saat + 2} g={1.120} pose="hochB" mund neigung={3} haar="kappe" /></g><g className="st-immer"><Hupen x={p.r + 6} y={-17} g={1.150} /></g></>
     : bild.leute
   if (!inhalt) return null
   const stil: CSSProperties = { left: (p.x + k.x) * s, top: (SPUR_VORN + k.y - oben) * s, zIndex: teil === 'wagen' ? 1 : 3 }

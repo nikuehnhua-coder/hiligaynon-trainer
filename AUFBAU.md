@@ -3,8 +3,8 @@
 Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAUDE.md`.
 
 ## Aufbau der App (live)
-- Tabs: **Lernen** (Pfad), **Vokabeln** (Sets), **Wörterbuch**, **Profil** (Statistik, Punkte/Tagesziel/Serie, Abgleich,
-  Sicherung als JSON-Export/-Import, Sprache Deutsch/Englisch).
+- Tabs: **Lernen** (Pfad), **Vokabeln** (Sets), **Wörterbuch**, **Profil** (Statistik, Serie mit Pausentag, Wochenrückblick, Stempel- und
+  Grammatik-Heft je Linie aufklappbar). Hinter dem Zahnrad: Sprache, Tagesziel, Töne, Abgleich, Sicherung als JSON-Export/-Import, Prüf-Link.
 - **Vokabeldaten** in `data/*.json` (1755 Wörter, Stufen 1–5), automatisch geladen, nach Dateiname sortiert.
   Neue Wörter dürfen nie Codeänderungen erfordern. Felder pro Eintrag:
   `id, hil, en, de, wortart, wurzel, affixe, beispiel_hil, beispiel_en, thema, stufe (1–5),
@@ -35,7 +35,14 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   welche Wörter falsch waren. Bei Übersetzungen steht der deutsche Satz immer groß oben mit Auftrag (`Vorgabe.tsx`), das Hiligaynon darunter.
   Falsche Antworten kommen am Ende noch einmal. „Weiß ich nicht“ (Esc) zählt als falsch.
 - **Tab Vokabeln** (`VokabelTab.tsx`, `sets.ts`): „Fällig heute“, „Meine schweren Wörter“, Sets nach Linie/Thema/Stufe mit
-  Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar.
+  Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar. Am Desktop ist rechts immer ein Set offen (fällige, sonst verwechselte, schwere, neue).
+- **Wiederholen** (`Lernsitzung.tsx`, Regeln in `lernen.ts`):
+  - `heutePlan` hält die zweite Richtung eines Worts bis morgen zurück, Termine bleiben unverändert. Überall `heutePlan`/`faelligAnzahl` zum Zählen nehmen, nie `faellig <= jetzt`.
+  - Sichere Wörter kommen im Satz (`satzFrage` in `saetze.ts`); „5 Minuten“ ist dieselbe Sitzung mit `minuten`, Reihenfolge nach `wichtigkeit`.
+  - Verwechselte Paare (`verwechslung.ts`, `PaarTraining.tsx`): Jede Verwechslung und jede Übung ist ein eigener Eintrag in `einstellungen` (`paar:<id>|<id>:<zeit>`). Das Datenbankschema blieb
+    dadurch gleich, und beim Abgleich zweier Geräte geht nichts verloren. Hinweis nach Fehlern: `statt()` in `pruefen.ts` (immer nur einer, höchstens zwei Zeilen).
+  - Lernzeit (`lernzeit.ts`) steht als `dauer` in beiden Protokollen, höchstens 60 s je Antwort. Serie und Pausentag (`belohnung.ts`) und Wochenrückblick (`woche.ts`) werden nur berechnet, nicht gespeichert.
+- **Stile** für all das: `wiederholen.css` (nach `styles.css` geladen). Symbole (`Symbole.tsx`) sind flach mit Licht rechts oben, Stempel (`Jeepney.tsx`) kleine Marken mit Landschaft je Linie.
 - **Lektionsende**: Sonne geht über dem Meer auf und füllt den ganzen oberen Bildschirmteil (`Sonne.tsx`, Stil der Straßen-Szene, von ihm
   gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
 - **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Ströme fliegen dicht an der Kamera vorbei, ziehen als Korkenzieher in die Tiefe und verschmelzen zur

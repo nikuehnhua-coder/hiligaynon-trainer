@@ -1,12 +1,12 @@
 # Fragen an dich
 
-Offen sind Punkt 3 bis 11 und 13 bis 18, am wichtigsten sind 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 19, am wichtigsten sind 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
 4. **Größere Abstände:** Zwischen den Halten liegt mehr Straße als bisher. Auf dem iPhone siehst du im Stand deshalb das Schild des nächsten
    Halts nicht mehr.
-5. **Fehlerfarbe:** Soll „Nicht ganz“ vom leuchtenden Orangerot auf dein mattes Weinrot wechseln?
+5. **Fehlerfarbe:** erledigt, mattes Weinrot seit 25.12.
 
 ## Neu am 2026-12-24 (Nacht, Teil 2)
 
@@ -92,15 +92,28 @@ Offen sind Punkt 3 bis 11 und 13 bis 18, am wichtigsten sind 15 (Stau) und 9 (Wa
     - „Buang“ heißt im Wörterbuch „verrückt, dumm“. Im Stau ist damit immer die Lage gemeint („So ein Irrsinn!“), nie ein Mensch. Wenn dir das trotzdem zu nah an einer Beleidigung ist, nehme ich es raus.
     - „buang“, „yawa“ (Teufel) und „linti“ (Blitz) stehen seit Langem als normale Wörter in deinen Lektionen. Ich habe sie dort gelassen, weil sonst dein Fortschritt wandern könnte. Aus dem Stau kommt nichts hinzu.
 
+## Lernen und Wiederholen (25.12.)
+
+19. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Beide Richtungen nie am selben Tag:** Kein Termin wurde verschoben. Ist die andere Richtung auch fällig, wartet sie einfach bis morgen. Die Zahl der fälligen Karten ist dadurch kleiner als vorher.
+      Neue Wörter aus einem Set kommen heute nur Hiligaynon → Deutsch, die andere Richtung ab morgen.
+    - **Verwechselt** heißt: zweimal in 90 Tagen vertauscht, und du hast beide Wörter schon gelernt. Ein Paar verschwindet nach zwei fehlerfreien Übungstagen und kommt bei einem neuen Fehler zurück.
+      Beim Wiederholen kommen höchstens drei Paare von selbst (bei „5 Minuten“ eins), alle übrigen findest du im Set. Der Einstufungstest zählt nicht mit, dort rät man ja.
+    - **Sätze beim Wiederholen** kommen bei Wörtern, die mindestens drei Wochen halten, und nur Deutsch → Hiligaynon. Ab etwa sechs Wochen ist es der ganze Satz. Nach einem Fehler ist es wieder eine einzelne Karte.
+      Im Modus „Aufdecken“ gibt es keine Sätze. Viele Sätze hat noch kein Muttersprachler geprüft, das steht dann dabei.
+    - **Pausentag:** gilt je Woche von Montag bis Sonntag. Sonntag und Montag verpasst sind zwei Wochen, die Serie hält dann. Durch die neue Regel kann deine Serie rückwirkend länger werden, nie kürzer.
+    - **Wochenrückblick:** Die laufende Woche wird mit der Vorwoche nur bis zum gleichen Wochentag verglichen. Lernzeit zählt höchstens eine Minute je Antwort, ältere Wochen sind geschätzt („ca.“).
+    - **Stempel** sind jetzt kleine Briefmarken mit Landschaft; jede Linie hat ihre Farben. Deine gesammelten Stempel sind alle noch da.
+
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 
 Intro und Korrekturen kommen mit dem normalen Update. Nur das Icon wechselt erst, wenn du die App neu anlegst. **Dabei löscht das iPhone den Lernstand
 in der App.** Deshalb der Reihe nach:
 
-1. iPhone: **Profil → Abgleich zwischen Geräten → „Jetzt abgleichen“**. Dort muss „Abgeglichen“ und deine E-Mail-Adresse stehen. Steht dort
+1. iPhone: **Profil → Zahnrad oben rechts → Abgleich zwischen Geräten → „Jetzt abgleichen“**. Dort muss „Abgeglichen“ und deine E-Mail-Adresse stehen. Steht dort
    „Anmelden“, ist nichts gesichert: erst anmelden.
 2. Mac: App mit derselben Anmeldung öffnen. Punkte und Halt müssen gleich sein.
-3. iPhone: **Profil → Lernstand sichern → „Sichern“** und die Datei in „Dateien“ ablegen.
+3. iPhone: **Profil → Zahnrad → Lernstand sichern → „Sichern“** und die Datei in „Dateien“ ablegen.
 4. Erst jetzt die App vom Homescreen löschen. Dann die Seite in Safari öffnen, **Teilen → Zum Home-Bildschirm**.
 5. Neu anmelden und warten, bis dein Stand wieder da ist. Falls nicht, die Datei aus Schritt 3 laden.
 

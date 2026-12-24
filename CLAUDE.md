@@ -77,7 +77,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - Neue Dateien herunterladen (auch Geodaten) nur nach seinem OK mit Name, Quelle und Größe.
 - Der Browser-Bereich der Desktop-App kann keine Service Worker: Homescreen-App und Offline im Simulator oder auf seinem iPhone prüfen.
 - **App vom iPhone-Homescreen löschen löscht dort den Lernstand** (im Simulator nachgestellt). Ihn nie dazu auffordern, ohne vorher Abgleich
-  („Abgeglichen“ im Profil) und Sicherungsdatei zu nennen. Ein neues Icon übernimmt iOS nur beim Neu-Hinzufügen.
+  („Abgeglichen“ oben im Profil) und Sicherungsdatei zu nennen. Ein neues Icon übernimmt iOS nur beim Neu-Hinzufügen.
 
 ## Straßen-Szene: Entscheidungen von Nikolas
 - Layout Variante A: Szene oben als Bühne, Lektionsinfo darunter. Gerader Übergang zum Infobereich, keine Welle.

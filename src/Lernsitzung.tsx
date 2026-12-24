@@ -341,8 +341,8 @@ export default function Lernsitzung({
           <p>
             {offen > 0
               ? tx(
-                  `Das Wichtigste ist geschafft. ${anzahl(offen, 'Karte ist', 'Karten sind', '', '')} heute noch offen, die laufen nicht weg.`,
-                  `The most important ones are done. ${anzahl(offen, '', '', 'card is', 'cards are')} still open today, no rush.`,
+                  `Die Zeit ist um. ${anzahl(offen, 'Karte ist', 'Karten sind', '', '')} heute noch offen, die laufen nicht weg.`,
+                  `Time’s up. ${anzahl(offen, '', '', 'card is', 'cards are')} still open today, no rush.`,
                 )
               : set
                 ? tx('In diesem Set ist heute nichts mehr dran.', 'Nothing more in this set today.')

@@ -10,7 +10,8 @@ Die drei Teile der Szenen-Runde und der Nachtrag (Intro, Übergang, Ladebildschi
 1. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Fahrt, Blättern, Wellen, Nachtlicht, Tempo; dazu neue Lektionen,
    Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich, Intro (läuft es flüssig?). Im Simulator ist das meiste durchgesehen, das ersetzt das echte Gerät nicht. Danach die alte Szene löschen (Liste unten).
 2. **Seine Antworten zu `FRAGEN.md`** einarbeiten, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will (17 Vorschläge mit Beleg).
-3. **iOS-Simulator** ist eingerichtet (Xcode 27.3, iOS 27.3, Gerät „iPhone 17“). Ablauf in `CLAUDE.md`, Abschnitt Technik.
+3. **Nächster Auftrag von ihm:** angekündigt ist eine Kamerafahrt durch die Szene nach dem Intro. Der Anschluss liegt bereit (`nachIntro` in `src/intro/buehne.ts`).
+   Nicht ohne seinen Auftrag anfangen. `AUFTRAG.md` dann ersetzen. Simulator: Ablauf und Geräte in `CLAUDE.md`, Abschnitt Technik.
 4. **Prüflink an seine Freundin** (Profil → Prüflink, `?review`), zuerst „Similar words – We are unsure“ (125 Fälle, dieselben in
    `AEHNLICHE-WOERTER.md`). Ergebnisdatei mit `scripts/pruefung-einarbeiten.mjs` einlesen, danach `node scripts/aehnliche-liste.mjs`.
    Auch die übrigen neuen Wörter und Sätze sind ungeprüft.
@@ -56,6 +57,19 @@ Die drei Teile der Szenen-Runde und der Nachtrag (Intro, Übergang, Ladebildschi
   Startknopf scrollen.
 - Geprüft: 34 Logik-Tests, alle App-Abläufe, Verkehr, Startknopf; Lücken (312 Ansichten) und Nähte nur auf Linie 2, weil sich nur Pavia geändert hat.
   Nicht geprüft: Offline im Simulator, Icon auf einem Android-Gerät, `tempo.mjs` und `gipfel.mjs`, echtes iPhone.
+- Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
+
+## Nachtrag zu Teil 3: Intro, Übergang, eine Sonne, Ladebildschirm (2026-12-24)
+- Neu: Die Sonne des Intros wandert an ihren Platz in der Straßen-Szene, nachts wird sie zum Mond. Zweite Fassung auf der Prüfseite `/logo/`. Logo, Intro und Lektionsende
+  haben dieselbe Sonne. Ladebildschirm mit vereinfachtem Island Queen, der nie hängen bleibt. Sonne und Mond stehen in der Szene immer ganz im Bild.
+- Am Schluss gefunden und behoben: Antippen wartete auf die Straße; Teile der Szene bewegten sich noch ein paar Millisekunden, als das Intro schon weg war.
+- Geprüft: 34 Logik-Tests, alle App-Abläufe samt Notfällen, Verkehr, Startknopf, Gipfel, 1.176 Ansichten aller fünf Linien
+  ohne Lücken, 180 ohne Nähte.
+- **Tempo**: Intro 17 ms je Bild, auch sechsfach gebremst; Fahrt unverändert 17 ms je Bild, zwei Hänger bis 83 ms (vierfach gebremst), Laden 1,8 s.
+- Simulator (abends, je eine ganze Lektion und 17 Stationen aller Linien): kleines iPhone (17e) und großes (18 Pro Max), beide in Safari und vom Homescreen, alles in Ordnung.
+  Die zwei Korrekturen oben waren beim großen iPhone vom Homescreen schon dabei, beim kleinen noch nicht. Start vom Homescreen gefilmt: kein weißer Blitz, Übergang in die
+  Nacht ohne Sprung; der Simulator selbst zeigt vorher einige Sekunden Schwarz und das Startbild.
+  **Nicht geprüft:** offline im Simulator, Tagesansicht im Simulator (nur im Browser), Android, echtes iPhone.
 - Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
 
 **Womit ich noch nicht zufrieden bin**

@@ -59,6 +59,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Der Mac hat 8 GB: nur ein Simulator zugleich und nichts Schweres daneben, sonst dauert alles Minuten und Tests scheitern an der Zeit.
   Stolperstellen: Beide Apps dort haben nur Teststände (dürfen weg). `fern.mjs` erreicht nur die App, die gerade zu sehen ist. Zum Homescreen-App-Beenden
   `xcrun simctl terminate booted com.apple.webapp`. Nach dem Drehen gelten Tippkoordinaten quer, bis neu gestartet wird: vorher ein Bildschirmfoto.
+  Geräte: „iPhone 17“, klein „iPhone 17e“, groß „iPhone 18 Pro Max“ (alle freigegeben). Verweigert die Steuerung ein Gerät, ihn um die Freigabe im
+  Simulator-Bereich bitten und das Gerät auch nicht über Skripte steuern. Tippen auf Safari- und Homescreen-Knöpfe braucht `duration: 0.12`, danach einige Sekunden warten.
   Neu anlegen in Safari: Seitenmenü links in der Adressleiste → Teilen → Mehr anzeigen → Zum Home-Bildschirm. Intro erneut zeigen:
   `sessionStorage.removeItem('intro')` und neu laden.
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):

@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 3 bis 5 sind noch offen, 6 bis 11 sind neu. Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Gesammelt am 2026-12-23, geprüft am 2026-12-24: Offen sind Punkt 3 bis 14; am wichtigsten für die nächste Runde: 9 (Wahrzeichen) und 12 (Intro A oder B). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 1. ~~Soll der neue Stil in die App?~~ Ja, eingebaut am 2026-12-23.
 2. ~~Frei gestaltete Wahrzeichen~~ Jetzt ausführlich mit Gegenvorschlägen: Punkt 9.

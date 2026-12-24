@@ -1,12 +1,13 @@
 # Auftrag: Teil 3 von 3 (2026-12-24) – iPhone-Simulator, App-Logo, Intro
 
-Der erste Teil (Abschnitte 0–4) ist abgeschlossen und online. **In Arbeit: Nachtrag vom 2026-12-24 (Abschnitte 5–10, vollständig angekommen).**
+**Alles abgeschlossen und online (2026-12-24)**, auch der Nachtrag (Abschnitte 5–10). Einziger Rest: der helle Schimmer beim Kaltstart in Abschnitt 5.
+Der nächste Auftrag ersetzt diese Datei. Angekündigt, aber noch nicht bestellt: eine Kamerafahrt durch die Szene nach dem Intro.
 
 **Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt committen. Bilder sparsam: nur die betroffene Stelle als kleiner Ausschnitt, mehrere
 verkleinert auf einen Bogen (`bogen.mjs`). Was ein Skript prüfen kann, prüft das Skript. Geprüfte Bilder nicht noch einmal öffnen. Alles stumm, auch im Simulator.
 Im Zweifel selbst entscheiden und in `FRAGEN.md` notieren. Bleibt, weil gelobt: Kirchen, Markt, Reisfeld, Kanlaon und Boote.
 
-*Der Text des Auftrags brach bei „Darunter erscheint ruhig der App-Name“ ab. Was danach kam, fehlt; eigene Entscheidungen dazu stehen in `FRAGEN.md`.*
+*Der Text des ersten Auftrags brach bei „Darunter erscheint ruhig der App-Name“ ab. Der fehlende Teil kam als Nachtrag und steht unten.*
 
 ## 0. Vorab
 - [x] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md, AUFTRAG.md gelesen
@@ -81,13 +82,13 @@ Bilder sparsam, alles stumm, regelmäßig Zwischenstände sichern. Kamerafahrt d
 
 ## 9. Prüfen
 - [x] Bildfolge Intro + Übergang mit mindestens 20 Bildern, Tag und Nacht
-- [ ] Tempo gebremst gemessen
+- [x] Tempo gebremst gemessen
 - [x] Homescreen-Start als Video Bild für Bild, Zurückwechseln
-- [ ] Durchgang im Simulator, Safari und Homescreen, kleines und großes iPhone: Lektion bis zum Ende, je Linie mindestens drei Stationen (dabei Pavia, Oton,
+- [x] Durchgang im Simulator, Safari und Homescreen, kleines und großes iPhone: Lektion bis zum Ende, je Linie mindestens drei Stationen (dabei Pavia, Oton,
       Cabatuan, Janiuay, Bacolod); Auffälliges behoben
 - [x] Prüfer ohne Vorwissen sieht Logo und Intro an, Berechtigtes behoben
 
 ## 10. Abschluss
-- [ ] Alle Tests und Prüfskripte, Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
-- [ ] STIL.md, STAND.md, CLAUDE.md, FRAGEN.md aktuell, veröffentlicht
-- [ ] Bericht: Neues, Prüfseite öffnen, Icon sicher aufs iPhone, was er am iPhone prüfen soll, was nicht geschafft ist
+- [x] Alle Tests und Prüfskripte, Fahrt mindestens so flüssig wie vorher, Lernstand unverändert
+- [x] STIL.md, STAND.md, CLAUDE.md, FRAGEN.md aktuell, veröffentlicht
+- [x] Bericht: Neues, Prüfseite öffnen, Icon sicher aufs iPhone, was er am iPhone prüfen soll, was nicht geschafft ist

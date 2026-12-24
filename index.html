@@ -32,6 +32,8 @@
       html.ohne-intro { background: #f7f2e8; }
       .ohne-intro #intro { display: none; }
       #intro { position: fixed; inset: 0; z-index: 1000; background: #0b3f45; box-shadow: 0 0 0 200px #0b3f45; } /* Schatten: iOS misst die Höhe beim Start kurz zu klein */
+      /* Vom Homescreen schneidet iOS feste Flächen beim Start eine halbe Sekunde lang um die Höhe der Uhrleiste ab, normalen Inhalt nicht */
+      .vom-home #intro { position: absolute; bottom: auto; height: 100lvh; }
       #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
       #intro .intro-name { opacity: 0; }
     </style>
@@ -43,6 +45,7 @@
           sessionStorage.setItem('intro', '1')
         } catch (e) {}
         if (weg) document.documentElement.classList.add('ohne-intro')
+        else if (navigator.standalone) document.documentElement.classList.add('vom-home')
       })()
     </script>
   </head>

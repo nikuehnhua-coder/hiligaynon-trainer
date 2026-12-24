@@ -35,6 +35,12 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
   let oeffnen: (ziel: Landeplatz | null) => void = () => {}
 
   const ausrichten = () => {
+    // Vom Homescreen meldet iOS die Höhe beim Start um die Uhrleiste zu klein: gleich die ganze Höhe füllen, sonst enden die Ströme unten an einer Kante
+    const soll = matchMedia('(orientation: landscape)').matches ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height)
+    // An der Fläche messen: innerHeight stimmt oft schon, während feste Flächen noch zu niedrig sind
+    flaeche.style.height = ''
+    const fehlt = soll - flaeche.clientHeight
+    if ((navigator as { standalone?: boolean }).standalone && fehlt > 0 && fehlt < 100) flaeche.style.height = `${soll}px`
     const { b, h } = masse()
     const o = lage(b, h)
     flaeche.style.setProperty('--unter-sonne', `${Math.round(o.y + o.r * MASS.mitte.bis)}px`)
@@ -123,10 +129,14 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
   }
 
   const groesse = (f: (m: Masse) => void) => {
+    let vor = JSON.stringify(masse())
     const neu = () => {
       // Gedreht mitten im Übergang: Das Ziel stimmt nicht mehr
       if (oeffnet) return ausblenden(140)
       ausrichten()
+      const jetzt = JSON.stringify(masse())
+      if (jetzt === vor) return // iOS holt nur die richtige Höhe nach: nichts neu aufbauen
+      vor = jetzt
       f(masse())
     }
     window.addEventListener('resize', neu)

@@ -44,6 +44,8 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   - `stroeme.ts`: der Strudel, echte räumliche Schläuche mit Perspektive. Jeder Strom ist eine Zeile in `ZUEGE` (wann, von welcher Seite, Abstand, Dicke, Länge).
   - `zeichner.ts`: Hintergrund, Scheibe, Strahlen, Übergang. Fassungen `kraft`, `ruhig`, `alt`; eingebaut ist `FASSUNG`. Ab der fertigen Scheibe sind alle gleich.
   - `buehne.ts`: Brücke zur Szene (`buehneMelden` sagt, wo Sonne und Horizont sind; `nachIntro` ist der Anschluss für eine spätere Kamerafahrt).
+  - Vom Homescreen (`.vom-home` in `index.html`) ist `#intro` normaler Inhalt statt `fixed`: iOS schneidet feste Flächen beim Start eine halbe Sekunde lang unten ab,
+    obwohl alle gemeldeten Höhen stimmen. Nur im Film zu sehen, nie an Zahlen.
   - `#intro` und sein Grundstil stehen in `index.html`, Stile laden erst danach (sonst weißer Blitz). Die Leinwand blendet nicht ein, sonst tauchen Ströme im Bild auf.
   - Tests überspringen das Intro, außer mit `newContext({ mitIntro: true })`.
 - **Prüfmodus** (`…/?review`, `Pruefmodus.tsx`, `pruefdaten.ts`, `grammatikpruefung.ts`): Wörter, Sätze, ähnliche Wörter und Grammatik-Lektionen (365 Stücke), auf Englisch und ohne

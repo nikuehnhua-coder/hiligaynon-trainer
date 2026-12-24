@@ -34,20 +34,27 @@ async function oeffnen(o = {}, pfad = '') {
 async function sonneGolden(seite, wo) {
   const { x, y } = await seite.evaluate(() => ({ x: innerWidth / 2, y: parseFloat(document.querySelector('#intro').style.getPropertyValue('--sonne-y')) }))
   const png = await seite.screenshot({ clip: { x, y, width: 4, height: 4 } })
+  // Bei hoher Last kommt das Bild erst im Übergang an: Dann zählt es nicht
+  if (await seite.evaluate(() => !document.querySelector('#intro') || document.querySelector('#intro').matches('.oeffnet, .weg'))) return false
   const daten = []
   for (let i = 8; i < png.length; i += png.readUInt32BE(i) + 12) if (png.toString('latin1', i + 4, i + 8) === 'IDAT') daten.push(png.subarray(i + 8, i + 8 + png.readUInt32BE(i)))
   const [, r, g, b] = inflateSync(Buffer.concat(daten)) // erstes Pixel steht ungefiltert da
   pruefe(r > 220 && g > 170 && b < 190, `${wo}: keine goldene Sonne in der Mitte (Farbe ${r}, ${g}, ${b})`)
+  return true
 }
 const weg = (seite) => seite.waitForSelector('#intro', { state: 'detached' })
 await Promise.all([
   (async () => {
-    const seite = await oeffnen()
-    await seite.waitForSelector('#intro.da')
-    await seite.screenshot() // WebKit ohne Fenster zeigt Bilder des Arbeiters erst, wenn früh einmal aufgenommen wurde; echtes Safari braucht das nicht
-    await seite.waitForSelector('#intro.name')
-    await seite.waitForTimeout(700)
-    await sonneGolden(seite, 'bewegt')
+    let [seite, gesehen] = [null, false]
+    for (let versuch = 0; versuch < 3 && !gesehen; versuch++) {
+      await seite?.context().close()
+      seite = await oeffnen()
+      await seite.waitForSelector('#intro.da')
+      await seite.screenshot() // WebKit ohne Fenster zeigt Bilder des Arbeiters erst, wenn früh einmal aufgenommen wurde; echtes Safari braucht das nicht
+      await seite.waitForSelector('#intro.name')
+      gesehen = await sonneGolden(seite, 'bewegt')
+    }
+    pruefe(gesehen, 'dreimal kein Bild der Sonne vor dem Übergang bekommen')
     await seite.screenshot({ path: `${BILDER}/intro-name.png` })
     const start = Date.now()
     await weg(seite)
@@ -82,12 +89,27 @@ await Promise.all([
     // Mitten im Übergang antippen: sofort bedienbar
     const seite = await oeffnen()
     await seite.waitForSelector('#intro.oeffnet', { state: 'attached' })
-    await seite.evaluate(() => document.querySelector('#intro')?.dispatchEvent(new Event('pointerdown', { bubbles: true })))
-    const start = Date.now()
-    await weg(seite)
-    const dauer = Date.now() - start
-    console.log(`  intro: Antippen im Übergang wirkt nach ${dauer} ms`)
-    pruefe(dauer < 600, `Antippen im Übergang wirkt erst nach ${dauer} ms`)
+    // In der Seite gemessen, sonst zählt die Wartezeit des Prüfskripts mit
+    const [dauer, blockiert] = await seite.evaluate(
+      () =>
+        new Promise((fertig) => {
+          const ab = performance.now()
+          const da = () => {
+            if (document.querySelector('#intro')) return
+            const bis = performance.now()
+            waechter.disconnect()
+            // Blockaden meldet der Browser erst kurz danach
+            setTimeout(() => fertig([bis - ab, window.blockiert.filter(([t, d]) => t > ab && t - d < bis).reduce((n, [, d]) => n + d, 0)]), 300)
+          }
+          const waechter = new MutationObserver(da)
+          waechter.observe(document, { childList: true, subtree: true })
+          document.querySelector('#intro')?.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+          da()
+        }),
+    )
+    console.log(`  intro: Antippen im Übergang wirkt nach ${Math.round(dauer)} ms, davon ${Math.round(blockiert)} ms blockiert`)
+    pruefe(dauer - blockiert < 600, `Antippen im Übergang wirkt erst nach ${Math.round(dauer)} ms, davon ${Math.round(blockiert)} ms blockiert`)
+    pruefe(dauer < 2500, `Antippen im Übergang wirkt erst nach ${Math.round(dauer)} ms`)
     await seite.click('.halt-info .haupt')
     await seite.waitForSelector('.blatt')
   })(),

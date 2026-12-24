@@ -32,3 +32,7 @@ Browser in Skripten nur über `tests/stumm.mjs` starten. `verkehr`, `tempo`, `np
   Prüfskript läuft, keine Quelldateien ändern und keine Bilder aufnehmen, sonst lädt die Szene neu oder läuft in Zeitüberschreitungen.
 - Anfang des Intros ansehen: `node tests/szene/folge.mjs bild.png 'zeit=12&fassung=kraft|zeit=12&fassung=ruhig' -0.34 1.6 12 240 390x844` (quer: `365 1280x800`). Die neuen
   Fassungen beginnen bei −0,34 s.
+- `node tests/szene/intro-last.mjs`: Rechenzeit der Grafikkarte je Bild, alle Fassungen im Vergleich (Dev-Server muss laufen).
+- Ist der Mac durch andere Programme belastet, dauert der Aufbau der Straße länger; `intro.mjs` rechnet diese Zeit heraus und nennt sie.
+  Laufen beim ganzen `npm run ablauf` wechselnde Abläufe in Zeitgrenzen (Last über etwa 20, siehe `uptime`), die roten einzeln nacheinander wiederholen:
+  `node tests/ablauf/alle.mjs intro`. Bleibt einer allein rot, ist es ein echter Fehler. Nie zwei Durchläufe gleichzeitig starten.

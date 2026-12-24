@@ -2,7 +2,8 @@
 
 Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, beide 2026-12-24) steht in `MAENGEL-ARCHIV.md`; nur bei Bedarf lesen.
 
-## Offen (nach Teil 3 samt Nachtrag, 2026-12-24)
+## Offen (2026-12-24)
+- Intro: Im Vordergrund sind die untersten Ströme am Handy für ein paar Bilder recht flach und einfarbig.
 - Nachts ist „ISLAND QUEEN“ unter den Lämpchen am Dach kaum lesbar.
 - Nachts sind die Kirchenfenster in Pavia matt, obwohl die Fassade angestrahlt ist.
 - Die Rauchfahne des Kanlaon reicht an manchen Halten bis vor Sonne oder Mond; einzelne Sterne liegen auf dünnen Wolken.

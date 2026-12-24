@@ -17,6 +17,11 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Stau: Gegenverkehr zieht hinter wartenden Fahrzeugen vorbei und verdeckt sich kurz mit ihnen; in Standbildern wirkt das wie Gedränge.
 - Stau: Am Handy sind Figuren und Schilder klein, Einzelheiten sieht man erst beim Wischen.
 
+- Schiffe: neben dem Jeepney bleiben sie kleiner als in echt (Autos auf STRAIT RUNNER, Container in Lapuz). Größer ginge nur, wenn sie die Straße verdecken.
+- Lapuz: Aufbau des Containerschiffs steht bei langem Stau vor zwei, drei wartenden Fahrzeugen; Jeepney und Ortstafel bleiben frei.
+- Schiffe: Die Rampe von STRAIT RUNNER und der zweite Rumpf von ILOILO EXPRESS sind nach dem Prüfer nachgebessert, aber nicht noch einmal von einem Unbeteiligten gesehen worden.
+- Hafengebäude: Der Jeepney verdeckt im Stand den unteren Teil der Innenräume.
+
 ## Bewusst so gelassen
 - Während der Fahrt ziehen Bäume und Laternen des Vordergrunds kurz vor Jeepney und Zebrastreifen vorbei; im Stand ist beides frei.
 - Zwischen zwei Stationen stehen je nach Fensterbreite andere Füllhäuser. Füllhäuser mit Wäscheleine können zweimal im breiten Bild stehen.

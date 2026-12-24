@@ -26,6 +26,7 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
   offenen Lektion, ebenso `@…/starten.js` (Lektion öffnen) und `@…/frisch.js` (nach einem Build die neue Fassung holen); `rundgang.mjs <Geräte-ID> bogen.png` fährt 17 Stationen ab und fotografiert sie; `film.mjs` macht aus einer Aufnahme (`xcrun simctl io booted recordVideo`) einen Bilderbogen. Der Simulator rechnet mit der
   Leistung des Macs: **ob etwas auf dem echten iPhone flüssig läuft, belegt er nicht.**
   Der Mac hat 8 GB: nur ein Simulator zugleich und nichts Schweres daneben, sonst dauert alles Minuten und Tests scheitern an der Zeit.
+  Auf Seite 2 des Homescreens liegen zwei Symbole „Hiligaynon“; das in der zweiten Reihe links (111, 580) ist der Teststand.
   Stolperstellen: Beide Apps dort haben nur Teststände (dürfen weg). `fern.mjs` erreicht nur die App, die gerade zu sehen ist. Zum Homescreen-App-Beenden
   `xcrun simctl terminate booted com.apple.webapp`. Nach dem Drehen gelten Tippkoordinaten quer, bis neu gestartet wird: vorher ein Bildschirmfoto.
   Geräte: „iPhone 17“, klein „iPhone 17e“, groß „iPhone 18 Pro Max“ (alle freigegeben). Verweigert die Steuerung ein Gerät, ihn um die Freigabe im
@@ -38,6 +39,7 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 - **Strand:** `node tests/szene/strand.mjs [bilderordner] [linie:halt,…]` (1 Minute): steht an Land etwas unter der höchsten Welle? Alle Strandhalte, tags und nachts; mit Ordner je ein Bild mit der Welle als roter Linie.
 - **Wischen:** `node tests/ablauf/alle.mjs wischen` (Finger, Maus, Trackpad, Stau, Linienwechsel, leere Stellen), `node tests/szene/blaettern.mjs [pfeile|wischen] [0|1|2]` (Bildrate über fünf Halte, viermal
   gebremst, 0 ohne Stau, 1 langer Stau, 2 langer Stau nachts; allein laufen lassen). Stand 25.12.: längster Hänger 83 ms, vorher bis 750 ms.
+  Der Testfinger schickt seine Ereignisse an das Element unter dem Finger, wenn das getroffene mitten im Wisch neu gezeichnet wurde (so macht es ein echter Finger); vorher war `wischen/d1280` in 3 von 7 Läufen grundlos rot.
 - **Bildrate in Safari:** `node tests/simulator/fern.mjs @tests/simulator/blaettern.js 60` (Homepage offen, 20 s; je Fassung mindestens dreimal, die Werte schwanken). Chrome und Safari haben
   verschiedene Schwächen: Eine Verbesserung in dem einen kann den anderen langsamer machen, deshalb immer beide messen, alt gegen neu.
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
@@ -54,6 +56,10 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 - Ist der Mac durch andere Programme belastet, dauert der Aufbau der Straße länger; `intro.mjs` rechnet diese Zeit heraus und nennt sie.
   Laufen beim ganzen `npm run ablauf` wechselnde Abläufe in Zeitgrenzen (Last über etwa 20, siehe `uptime`), die roten einzeln nacheinander wiederholen:
   `node tests/ablauf/alle.mjs intro`. Bleibt einer allein rot, ist es ein echter Fehler. Nie zwei Durchläufe gleichzeitig starten.
+
+- **Szene alt gegen neu:** alte Fassung als `git worktree`, dort einen zweiten Dev-Server auf anderem Port, dann `URL_SZENE=http://localhost:<Port> node tests/szene/tempo.mjs 3:15 …` im Wechsel mit neu. Der letzte Halt einer Linie geht nicht (kein Weiterfahren).
+  Stand nach den neuen Schiffen: rund 5 bis 15 % mehr Teile, Fahrt und Stand praktisch gleich (längster Hänger 100 bis 167 ms, vorher 83 bis 167).
+- Die Stau-Testseite zeigt gebaute Dateien: nach Änderungen an der Szene erst `npx vite build --config strasse-prototyp/stau/vite.config.ts`.
 
 ## Stau (App und Testseite)
 - `node tests/szene/stau-app-tempo.mjs`: Bildrate in der echten App vom Intro über die Kamerafahrt bis zum Stand (Vorschau 4185, allein laufen lassen, 40 s).

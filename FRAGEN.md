@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 21, am wichtigsten sind 21 (Logo), 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 22, am wichtigsten sind 21 (Logo), 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -123,6 +123,15 @@ Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 21, am wichtigsten sind 21 (Logo), 15
       schwimmende Boote sind mit hinausgerückt.
     - **Wischen:** kurzer Wisch ein Halt, kräftiger zwei, sehr kräftiger drei. Mehr auf einmal geht nicht, sonst verliert man die Orientierung. Während der Jeepney fährt, ist Wischen aus.
     - **Ladebild:** Unter etwa einer Drittelsekunde siehst du gar nichts, ab fünf Sekunden steht dort, dass es heute länger dauert.
+
+## Schiffe und Häfen (25.12.)
+
+22. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **PANAY STAR liegt still**, alle anderen Schiffe wippen leicht. So ein großes Schiff bewegt sich im Hafen kaum.
+    - **Lapuz ohne Turm:** Auf den Fotos des Hafens von Iloilo sind Hallen, Silo und Kräne zu sehen, kein Lotsenturm. Auch Dumangas hat jetzt keinen Turm mehr, sondern ein Tor über den Fahrspuren.
+    - **Ohne Foto vom Ort gezeichnet:** Eisfabrik in Cadiz, Bootswerft in Escalante und das Terminal in San Carlos. Vorbild waren typische Bauten der Region. Hast du Fotos, werden sie genauer.
+    - **Bootswerft in Escalante** ist neu gezeichnet, obwohl sie in Punkt 9 zum Tausch steht. Willst du dort lieber ein anderes Wahrzeichen, bleibt die Werft für einen anderen Ort.
+    - Alle Schiffsnamen, Reedereizeichen und Schilder sind erfunden.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

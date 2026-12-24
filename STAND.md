@@ -2,8 +2,14 @@
 
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
-## Reihenfolge der offenen Aufträge (vom 2026-12-25, jeden vollständig abschließen und veröffentlichen, dann den nächsten)
-1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **fertig** → 3. `AUFTRAG-STAU.md` Stau: **fertig, live** → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen: **fertig, live** → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
+## Aufträge vom 2026-12-25: alle fünf fertig und live
+Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`. Kein Auftrag läuft; als Nächstes seine Rückmeldung abwarten.
+
+## Schiffe und Häfen (Auftrag 5)
+- **Live:** langes Containerschiff in Lapuz, acht weitere Schiffe und drei Kutter mit je eigener Bauform, sechs neue Hafengebäude mit Tiefe und Arbeitsszenen. Regeln: `STIL.md` 30 und 31.
+- Geprüft: alle Bilder Handy und Desktop, Tag und Nacht; langer Stau an acht Häfen; Tempo gebremst alt gegen neu praktisch gleich; Simulator in Safari und als Homescreen-App. Ein Prüfer ohne Vorwissen
+  hat alle Schiffstypen richtig benannt, seine Hinweise sind eingearbeitet. **Nicht geprüft:** echtes iPhone.
+- Was noch nicht gefällt: `MAENGEL.md`. Entscheidungen: `FRAGEN.md` 22.
 
 ## Ladebild, Intro, Strand, Wischen (Auftrag 4)
 - **Live:** Intro mit kantigen Klingen (rund 3 s), Ladebild mit derselben Sonne und echtem Fortschritt (erscheint nur, wenn es länger dauert), Sonne wandert an ihren Platz am Himmel,

@@ -288,3 +288,19 @@ Vor dem Zeichnen aus Fotos aufgeschrieben (`referenzen/QUELLEN.md`, „Schiffe u
 | Fischkutter aus Stahl (LUCKY CATCH) | hoher Bug mit starkem Sprung, tiefes Arbeitsdeck; Steuerhaus vorn oder hinten; Ladebaum, Netzrolle, Kisten; dunkler, rostiger Rumpf; Reifen als Fender; Taue, Bojen, Wäsche |
 | Schlepper mit Zuckerkahn (Bacolod) | kurzer bulliger Rumpf, dicke Gummiwulst rundum, Reifenreihe; hohes Steuerhaus, Schornsteinpaar, Schlepphaken; langes flaches Kastenschiff ohne Antrieb mit Lukendeckeln, Säcken unter Plane, schrägen Enden |
 | Pumpboot und Ausflugsboot | schmaler Holzrumpf mit bunten Streifen, Plane auf Stangen, Ausleger mit gebogenen Armen, Rettungsring am Mast, Bänke mit Fahrgästen |
+
+**Zeichenregeln für Schiffe** (Bauteile in `schiffsteile.tsx`, nie einen Rumpf kopieren)
+- Bordwand gerundet: helle Zone oben rechts, Schattenkante links und unter der Scheuerleiste, darunter Wasserpass, rotes Unterwasserschiff und ein dünner, unregelmäßiger Bewuchssaum.
+- Lange ruhige Flächen, Details in Gruppen (Heck, Mitte, Bug). Rost nur als dünne Läufer unter Anker, Speigatten und Klüsen, nie als Zacken. Schrift hat freien Platz: keine Reifen, Ausleger oder Läufer darüber.
+- Leinen enden sichtbar an einem Poller, Masten und Schornsteine stehen auf Deck oder Sockel, Leute auf einem Deck mit Reling. Türen sind so hoch wie die Leute daneben.
+- Bootsleute sind etwas kleiner als Leute am Kai (Faktor 0,6 bis 0,8), nebeneinander aber gleich groß.
+- Bugrampen brauchen Breite, Riffelstreifen und eine Warnkante, sonst liest man sie als Leiter. Ein zweiter Rumpf braucht eigenen Wasserpass und Schaum, sonst schwebt er.
+- Nichts ragt am Jeepney (waagrecht -53 bis +107) über die Kaikante hinaus: Aufbau und Kräne stehen seitlich. Das Containerschiff liegt still, kleine Schiffe wippen.
+- Nachts: Fenster gruppenweise hell, Positionslichter, Arbeitslampen, Streifen im Wasser. Lampen des Basnig sind am Tag aus Glas und leuchten nur nachts.
+
+## 31. Hafenbauten (`hafenbauten.tsx`, `hafenbauten2.tsx`)
+- Jeder Hafen hat eine eigene Silhouette: Lapuz Rundbogenhalle, Silo und Kran; Dumangas ansteigende Halle mit Spurportal; Cadiz Sägezahndach und Eisfabrik; San Carlos Uhrenpfeiler und Flügeldach;
+  Escalante offener Giebel mit Schiffsrumpf; Estancia gestuftes Walmdach mit dem großen Fisch. Türme höchstens einmal je Linie in derselben Form.
+- **Tiefe innen** immer mit `Tiefe` (Rückwand, Seitenwände, Boden mit Fluchtlinien, Deckenträger) und dann in Schichten: hintere Stände und kleine Leute, Lampen in zwei Größen, vordere Tische, zuletzt Stützen und Schild.
+- Materialien mischen: Wellblech (ausgebesserte Platten), Beton (Kratzer, freiliegende Ziegel), Stahlgitter, alter Anstrich mit farbigem Sockel. Dach muss an Wand oder Träger anschließen, kein Himmel dazwischen.
+- Eine Arbeitsszene, die den Zweck zeigt (Fischwannen, Eisblöcke, Kiel auf Pallen, Fahrkartenschalter), und ein passendes Fahrzeug oder eine Karre. Schilder liegen vor den Stützen; Kleinschrift wird zu Balken.

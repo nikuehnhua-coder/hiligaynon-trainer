@@ -410,7 +410,7 @@ function NeuesWort({
         <button className="haupt" onClick={onWeiter}>
           {tx('Weiter', 'Continue')}
         </button>
-        <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
+        <Kuerzel>{tx('Weiter mit Enter', 'Press Enter to continue')}</Kuerzel>
       </div>
     </>
   )
@@ -677,7 +677,7 @@ export function Rueckmeldung({
       <button className="haupt" onClick={onWeiter}>
         {tx('Weiter', 'Continue')}
       </button>
-      <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
+      <Kuerzel>{tx('Weiter mit Enter', 'Press Enter to continue')}</Kuerzel>
     </div>
   )
 }
@@ -873,7 +873,7 @@ export function Abschluss({
       <button className="haupt abschluss-weiter" onClick={onWeiter}>
         {tx('Weiter', 'Continue')}
       </button>
-      <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
+      <Kuerzel>{tx('Weiter mit Enter', 'Press Enter to continue')}</Kuerzel>
     </main>
   )
 }

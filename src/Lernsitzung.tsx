@@ -270,6 +270,11 @@ export default function Lernsitzung({
         bekannt={wissen.bekannt}
         tippen={abfrage?.modus === 'tippen' || abfrage?.modus === 'gemischt'}
         weitere={paare.length - 1}
+        vorspann={
+          set
+            ? set.titel
+            : tx('Zuerst zwei Wörter, die du oft verwechselst', 'First, two words you often mix up')
+        }
         onFertig={() => {
           setGelernt((ms) => ms + uhr.abholen())
           setPaare((p) => p.slice(1))
@@ -351,8 +356,8 @@ export default function Lernsitzung({
                   : tx('In dieser Richtung ist heute nichts mehr dran.', 'Nothing more in this direction today.')}
             {warten > 0 &&
               ` ${tx(
-                `${anzahl(warten, 'Karte kommt', 'Karten kommen', '', '')} erst morgen, in der anderen Richtung.`,
-                `${anzahl(warten, '', '', 'card comes', 'cards come')} tomorrow, in the other direction.`,
+                `Jedes Wort kommt pro Tag nur in einer Richtung dran, ${anzahl(warten, 'Karte wartet', 'Karten warten', '', '')} deshalb bis morgen.`,
+                `Each word comes up in only one direction per day, so ${anzahl(warten, '', '', 'card waits', 'cards wait')} until tomorrow.`,
               )}`}
           </p>
           {minuten && offen > 0 && (
@@ -385,6 +390,7 @@ export default function Lernsitzung({
   const { wort, richtung } = karte
   const bewertungsKnoepfe = aufgedeckt && (
     <div className="bewertungen">
+      <p>{tx('Wie gut wusstest du es? Darunter steht, wann es wiederkommt.', 'How well did you know it? Below: when it comes back.')}</p>
       {bewertungen().map((b) => (
         <button
           key={b.wert}
@@ -677,7 +683,7 @@ function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
         )}
       </div>
 
-      <Vergleich wort={wort} hoechstens={2} />
+      <Vergleich wort={wort} hoechstens={1} />
 
       {wort.stattdessen && (
         <p className="stattdessen">
@@ -692,7 +698,7 @@ function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
         </div>
       )}
 
-      {wort.notizen && sprache_() === 'de' && <p className="notiz">{wort.notizen}</p>}
+      {wort.notizen && sprache_() === 'de' && <p className="notiz">{wort.notizen.replaceAll('laut Motus', 'laut Wörterbuch')}</p>}
 
       <details className="details" onClick={(e) => e.stopPropagation()}>
         <summary>{tx('Details & Quellen', 'Details & sources')}</summary>

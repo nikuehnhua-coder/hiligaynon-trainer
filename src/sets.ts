@@ -109,7 +109,7 @@ export function verwechselteWoerter(paare: Paar[]): VokabelSet {
   return {
     id: 'verwechselt',
     titel: tx('Verwechsle ich oft', 'I often mix these up'),
-    unter: tx('Verschwindet, sobald es sitzt', 'Disappears once you’ve got it'),
+    unter: tx('Nach zwei Tagen ohne Fehler verschwindet ein Paar', 'A pair disappears after two days without a mistake'),
     woerter: [...new Set(paare.flatMap((p) => [p.a, p.b]))],
     paare,
   }

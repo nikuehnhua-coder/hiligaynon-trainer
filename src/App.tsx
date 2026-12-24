@@ -33,6 +33,7 @@ type Vollbild =
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('pfad')
+  const [profilNr, setProfilNr] = useState(0) // Tipp auf „Profil“ führt aus den Einstellungen zurück
   const [vollbild, setVollbild] = useState<Vollbild>(null)
 
   const [setId, setSetId] = useState<string | null>(null) // im Vokabel-Tab geöffnetes Set
@@ -89,7 +90,7 @@ export default function App() {
       )}
       {tab === 'woerterbuch' && <Woerterbuch />}
       {tab === 'profil' && (
-        <Profil onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik, nurLesen: true })} />
+        <Profil key={profilNr} onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik, nurLesen: true })} />
       )}
 
       <nav className="tabs">
@@ -124,7 +125,7 @@ export default function App() {
           >
             <path d="M12 6.5C10.2 5 7.6 4.4 3.5 4.5v13.2c4 0 6.6.6 8.5 2 1.9-1.4 4.5-2 8.5-2V4.5c-4.1-.1-6.7.5-8.5 2Z" />
           </TabKnopf>
-          <TabKnopf aktiv={tab === 'profil'} onClick={() => setTab('profil')} text={tx('Profil', 'Profile')}>
+          <TabKnopf aktiv={tab === 'profil'} onClick={() => (setTab('profil'), setProfilNr((n) => n + 1), window.scrollTo(0, 0))} text={tx('Profil', 'Profile')}>
             <circle cx="12" cy="8" r="4" />
             <path d="M4 20.5c.8-4 4-6 8-6s7.2 2 8 6Z" />
           </TabKnopf>

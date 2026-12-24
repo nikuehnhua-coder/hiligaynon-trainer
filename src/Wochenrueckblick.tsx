@@ -84,7 +84,7 @@ export default function Wochenrueckblick({ tagesziel }: { tagesziel: number }) {
           ))}
         </div>
         <p className="hinweis">
-          {tx('Punkte je Tag. Die Linie ist dein Tagesziel.', 'Points per day. The line is your daily goal.')}
+          {tx(`Punkte je Tag. Die Linie ist dein Tagesziel (${tagesziel}).`, `Points per day. The line is your daily goal (${tagesziel}).`)}
           {pause && ` ${tx('Hängematte: dein Pausentag.', 'Hammock: your rest day.')}`}
         </p>
         <p className="rueckblick-satz">{satz(r, laufend)}</p>

@@ -271,7 +271,7 @@ function Lesen({
               : tx('Jetzt üben', 'Practise now')}
         </button>
       </div>
-      <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
+      <Kuerzel>{tx('Weiter mit Enter', 'Press Enter to continue')}</Kuerzel>
     </>
   )
 }

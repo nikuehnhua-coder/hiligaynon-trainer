@@ -318,6 +318,7 @@ function SetAnsicht({
       aus: set.woerter.length < 4,
     },
   ]
+  const schwere = set.woerter.filter((w) => staende.get(w.id)?.schwer && !staende.get(w.id)?.sicher).length
   return (
     <section className="set-ansicht">
       <header className="set-kopf">
@@ -339,6 +340,11 @@ function SetAnsicht({
           <span className="b-neu">
             {f.neu} {tx('neu', 'new')}
           </span>
+          {schwere > 0 && schwere < set.woerter.length && (
+            <span className="b-schwer">
+              {tx(`davon ${schwere} schwer`, `${schwere} of them difficult`)}
+            </span>
+          )}
         </p>
       </header>
       <div className="set-modi">

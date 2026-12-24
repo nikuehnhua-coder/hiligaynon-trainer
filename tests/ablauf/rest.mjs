@@ -102,7 +102,7 @@ const ablaeufe = {
     await seite.waitForSelector('.ende')
     await bild('ende')
     const ende = await seite.textContent('.ende')
-    pruefe(ende.includes('3Karten') && ende.includes('3 Karten kommen erst morgen'), ende)
+    pruefe(ende.includes('3Karten') && ende.includes('3 Karten warten deshalb bis morgen'), ende)
     await seite.click('.ende .haupt')
     await seite.waitForFunction(() => !document.querySelector('.tab-zahl'))
   },

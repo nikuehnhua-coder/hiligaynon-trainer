@@ -38,6 +38,7 @@ export default function PaarTraining({
   bekannt,
   tippen,
   weitere,
+  vorspann,
   onFertig,
   onAbbruch,
 }: {
@@ -45,6 +46,7 @@ export default function PaarTraining({
   bekannt: Set<string>
   tippen: boolean
   weitere: number // so viele Paare kommen danach noch
+  vorspann: string
   onFertig: () => void
   onAbbruch: () => void
 }) {
@@ -84,7 +86,7 @@ export default function PaarTraining({
         </div>
       </div>
       <p className="lektion-titel">
-        {tx('Verwechsle ich oft', 'I often mix these up')}
+        {vorspann}
         {weitere > 0 && ` · ${tx(`danach noch ${weitere}`, `${weitere} more after this`)}`}
       </p>
       {zeigen ? (
@@ -173,7 +175,7 @@ export function Nebeneinander({ paar, bekannt, onWeiter }: { paar: Paar; bekannt
         <button className="haupt" onClick={onWeiter}>
           {tx('Auseinanderhalten üben', 'Practise telling them apart')}
         </button>
-        <Kuerzel>{tx('Enter weiter', 'Enter continue')}</Kuerzel>
+        <Kuerzel>{tx('Weiter mit Enter', 'Press Enter to continue')}</Kuerzel>
       </div>
     </>
   )

@@ -43,6 +43,7 @@ const abschnitte = {
     // Wischen: nach links am Stau entlang, stehen bleiben, zurück
     await s.mouse.move(120, 330); await s.mouse.down(); for (let i = 1; i <= 12; i++) { await s.mouse.move(120 + i * 20, 332); await s.waitForTimeout(30) } await s.mouse.up()
     await s.waitForTimeout(1600)
+    // Vom ersten Halt aus gibt es keinen früheren: Hier zieht man frei am Stau entlang (Halte und Einrasten prüft tests/ablauf/wischen.mjs)
     gut('Wischen zeigt den Stau', (await bild(s)) !== vor && await s.evaluate(() => [...document.querySelectorAll('button')].some((k) => k.textContent === 'Zum Jeepney')))
     await s.evaluate(() => [...document.querySelectorAll('.st-wagen[data-stau]')].find((e) => { const r = e.getBoundingClientRect(); return r.left > 40 && r.right < 350 })?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
     await s.waitForTimeout(400)

@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 19, am wichtigsten sind 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 21, am wichtigsten sind 21 (Logo), 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -113,6 +113,16 @@ Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 19, am wichtigsten sind 15 (Stau) und
     - **Symbole unten:** Eingebaut ist Satz A „Straße“: Jeepney, zwei Karten, Buch mit Lesezeichen, Person mit Strohhut. Die beiden anderen Sätze (Kontur, Reise) stehen auf der Prüfseite
       http://localhost:5173/logo/symbole.html. Sag mir einfach, wenn du einen anderen willst.
     - **Dehnen am Rand:** Oben kommt der Himmel in der aktuellen Tagesfarbe zum Vorschein, unten Sand. Neu laden durch Herunterziehen gibt es weiterhin nicht.
+
+## Ladebild, Logo, Intro, Strand, Wischen (25.12.)
+
+21. **Logo wählen:** Vier Entwürfe liegen auf der Prüfseite http://localhost:5173/logo/ (am Mac, der Dev-Server muss laufen): 1 „Wie früher“, 2 „Klingen“, 3 „Papierschnitt“, 4 „Großer Ausschnitt“.
+    Eingebaut ist keiner, sag mir einfach die Nummer. Mein Vorschlag ist 2, weil die Strahlen dieselben sind wie im Intro. Weiter unten auf der Seite: neues und bisheriges Intro.
+    **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Strände breiter:** An allen Stränden liegt das Wasser jetzt ein Stück tiefer und die Wellen laufen kürzer aus. So bleibt alles an Land trocken, ohne dass Leute wegfallen. Stege und
+      schwimmende Boote sind mit hinausgerückt.
+    - **Wischen:** kurzer Wisch ein Halt, kräftiger zwei, sehr kräftiger drei. Mehr auf einmal geht nicht, sonst verliert man die Orientierung. Während der Jeepney fährt, ist Wischen aus.
+    - **Ladebild:** Unter etwa einer Drittelsekunde siehst du gar nichts, ab fünf Sekunden steht dort, dass es heute länger dauert.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

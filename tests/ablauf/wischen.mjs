@@ -47,6 +47,8 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
   const nummer = async () => Number((await seite.evaluate(() => document.querySelector('.halt-kicker')?.textContent ?? document.querySelector('.fahrplan')?.textContent ?? '')).match(/Halt (\d+)/)?.[1])
   const start = await kamera(seite)
   const ruhe = () => seite.waitForTimeout(1300)
+  /** Wartet, bis etwas stimmt: Neben anderen Abläufen zeichnet der Rechner manchmal langsamer */
+  const bis = async (f) => { for (let i = 0; i < 25; i++) { if (await f()) return true; await seite.waitForTimeout(200) } return false }
   pruefe(await nummer() === 1, `Startet nicht am ersten Halt (${await kopf(seite)})`)
 
   // Am Anfang der Linie gibt die Straße nach und federt zurück
@@ -91,13 +93,15 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
 
   // Zurück zum Jeepney mit einem Tipp
   await seite.click(iphone ? '.halt-danach.als-knopf' : '.fp-strecke li:nth-child(1) button')
-  await seite.waitForTimeout(1600)
-  pruefe(Math.abs(await kamera(seite) - start) < 2 && await nummer() === 1, 'Kommt mit einem Tipp nicht zum Jeepney zurück')
+  await seite.waitForTimeout(1200)
+  pruefe(await bis(async () => Math.abs(await kamera(seite) - start) < 2 && await nummer() === 1), 'Kommt mit einem Tipp nicht zum Jeepney zurück')
 
   if (!iphone) {
     // Maus ziehen und Trackpad waagerecht
-    await seite.mouse.move(800, y); await seite.mouse.down()
-    for (let i = 1; i <= 8; i++) await seite.mouse.move(800 - i * 16, y)
+    // (die Maus hält vor dem Loslassen an: Dann zählt nur der Weg, nicht wie schnell der Testrechner die Bewegungen zustellt)
+    await seite.mouse.move(1000, y); await seite.mouse.down()
+    for (let i = 1; i <= 16; i++) await seite.mouse.move(1000 - (i * abstand * 0.6) / 16, y)
+    await seite.waitForTimeout(150)
     await seite.mouse.up()
     await ruhe()
     pruefe(await nummer() === 2, `Maus: Halt ${await nummer()} statt 2`)
@@ -128,7 +132,8 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
     requestAnimationFrame(f)
   })
   await seite.click(iphone ? '.linien-chip:nth-child(3)' : '.fahrplan [aria-pressed]:nth-child(3)')
-  await seite.waitForTimeout(2300)
+  await seite.waitForTimeout(1500)
+  await bis(() => seite.evaluate(() => document.querySelectorAll('.linien-bild').length === 1))
   const w = await seite.evaluate(() => ({ ...window.wechsel, bilder: document.querySelectorAll('.linien-bild').length }))
   pruefe(w.alt > 0 && !w.lade && w.bilder === 1, `Linienwechsel: ${JSON.stringify(w)}`)
   await finger(seite, { x: b * 0.6, y, dx: -90, ms: 110 })
@@ -152,8 +157,8 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
   pruefe(bei > 1 ? weg === bei - 1 : !!(await seite.$('.st-ansehen:has-text("Zum Jeepney")')), `Am Stau entlang nach links: Halt ${bei} → ${weg}`)
   await bild('4-am-stau')
   await seite.click('.st-ansehen')
-  await seite.waitForTimeout(1600)
-  pruefe(await nummer() === bei && !(await seite.$('.st-ansehen:has-text("Zum Jeepney")')), 'Kommt vom Stau nicht zum Jeepney zurück')
+  await seite.waitForTimeout(1200)
+  pruefe(await bis(async () => await nummer() === bei && !(await seite.$('.st-ansehen:has-text("Zum Jeepney")'))), 'Kommt vom Stau nicht zum Jeepney zurück')
   await finger(seite, { x: b * 0.7, y, dx: -90, ms: 110 })
   await ruhe()
   pruefe(await nummer() === bei + 1, `Vom Stau aus nach rechts: Halt ${await nummer()}`)

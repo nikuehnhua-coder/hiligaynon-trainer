@@ -84,7 +84,7 @@ function Linienwechsel({ stufe, children }: { stufe: number; children: (onBereit
   const geht = !!alt?.geht
   useEffect(() => {
     if (altStufe === undefined) return
-    const id = window.setTimeout(geht ? () => setAlt(null) : bereit, geht ? 260 : 1500)
+    const id = window.setTimeout(geht ? () => setAlt(null) : bereit, geht ? 260 : 3000)
     return () => window.clearTimeout(id)
   }, [altStufe, geht, bereit])
   const neu = children(bereit)

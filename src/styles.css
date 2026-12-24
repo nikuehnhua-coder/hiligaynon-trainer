@@ -4068,7 +4068,7 @@ textarea {
 
 /* Beim Dehnen am Rand sieht man hinter die Seite: oben die Randfarbe (Himmel, Kopfzeile), unten Sand. Die Fläche steht fest. */
 @media (pointer: coarse) {
-  body::after {
+  body:has(.app)::after {
     content: '';
     position: fixed;
     inset: 50% 0 0;

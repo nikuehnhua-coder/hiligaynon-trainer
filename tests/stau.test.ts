@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { lerntag } from '../src/lerntag'
-import { aufstellen, HOCH } from '../src/strasse/stau/anordnung'
+import { aufstellen, HOCH, JEEP_HECK, leererAsphalt } from '../src/strasse/stau/anordnung'
 import { abfahrt, berechneStau, HOECHSTENS, kamerafahrtFaellig, launeVon, reihenfolge, stufeVon, TAG, type Ereignis } from '../src/strasse/stau/logik'
+import { ROLLEN } from '../src/strasse/stau/rollen'
 import { breitePx, HOEHE_PX, platzFuer } from '../src/strasse/stau/blasen'
 import { SPRUECHE, spruchFuer } from '../src/strasse/stau/sprueche'
 import { alleSaetze } from '../src/saetze'
@@ -15,7 +16,7 @@ describe('Stau: Länge', () => {
   it('folgt den Stufen aus dem Auftrag', () => {
     expect(bei(0).wagen).toHaveLength(0)
     expect(bei(0.2).wagen).toHaveLength(1)
-    expect(['hahn', 'lola']).toContain(bei(0.2).wagen[0].rolle)
+    expect(ROLLEN[bei(0.2).wagen[0].rolle].h).toBeLessThanOrEqual(HOCH)
     expect(bei(1.2).wagen).toHaveLength(3)
     expect(bei(2.9).wagen).toHaveLength(6)
     expect(bei(5).wagen.length).toBeGreaterThan(7)
@@ -83,21 +84,50 @@ describe('Stau: Reihenfolge und Laune', () => {
   })
 })
 
+describe('Stau: Anfang', () => {
+  it('beginnt nicht immer gleich, aber immer niedrig', () => {
+    const erste = new Set(Array.from({ length: 200 }, (_, s) => reihenfolge(s)[0]))
+    expect(erste.size).toBeGreaterThan(5)
+    for (const r of erste) expect(ROLLEN[r].h, r).toBeLessThanOrEqual(HOCH)
+  })
+  it('keine Rolle ist zweimal im Bild', () => { for (let s = 0; s < 300; s++) { const l = reihenfolge(s); l.forEach((r, i) => { const n = l.indexOf(r, i + 1); if (n >= 0) expect(n - i, l.join()).toBeGreaterThan(9) }) } })
+})
+
 describe('Stau: Aufstellung', () => {
   const zebras = [-572, -1272, -1972, -2672]
   const haeuschen = [-146, -846, -1546, -2246]
-  it('niemand steckt ineinander, Zebrastreifen und Wartehäuschen bleiben frei', () => {
-    for (let s = 1; s < 300; s++) for (const t of [1.2, 3, 7.3, 14]) {
-      const stau = berechneStau([{ ...e(0, 'halt'), zeit: T0 + s * 1000 }], T0 + s * 1000 + t * TAG)
-      const { plaetze } = aufstellen(stau, { halt: 0, zebras, haeuschen })
-      plaetze.forEach((p, i) => {
-        const [a, b] = [p.x + p.l, p.x + p.r]
-        if (i) { const v = plaetze[i - 1]; expect(b).toBeLessThanOrEqual(v.x + v.l + (v.rolle === 'waesche' ? 7.01 : -12)) } else expect(b).toBeLessThan(-70)
-        for (const z of zebras) expect(a >= z + 18.9 || b <= z - 18.9).toBe(true)
-        if (p.h > HOCH) for (const z of haeuschen) expect(a >= z + 36.9 || b <= z - 36.9).toBe(true)
-      })
-    }
+  const jeder = (f: (q: ReturnType<typeof aufstellen>, t: number, stau: ReturnType<typeof berechneStau>) => void, tage = [1.2, 3, 5, 7.3, 14]) => {
+    for (let s = 1; s < 300; s++) for (const t of tage) { const stau = berechneStau([{ ...e(0, 'halt'), zeit: T0 + s * 1000 }], T0 + s * 1000 + t * TAG); f(aufstellen(stau, { halt: 0, zebras, haeuschen }), t, stau) }
+  }
+  it('niemand steckt ineinander: Überlappen darf nur, wer deutlich versetzt steht', () => jeder(({ plaetze, fueller }) => {
+    const reihe = [...plaetze.map((p) => ({ ...p, leine: p.rolle === 'waesche' })), ...fueller.filter((f) => f.lage === 'reihe').map((f) => ({ ...f, leine: false }))].sort((a, b) => b.x + b.r - a.x - a.r)
+    expect(reihe[0].x + reihe[0].r).toBeLessThan(JEEP_HECK)
+    reihe.slice(1).forEach((p, i) => {
+      const v = reihe[i]
+      const tief = p.x + p.r - (v.x + v.l)
+      if (p.leine || v.leine) expect(tief).toBeLessThan(7.1)
+      else if (tief > 0) { expect(tief).toBeLessThan(8); expect(Math.abs(p.dy - v.dy)).toBeGreaterThanOrEqual(3) }
+    })
+    // Am Rand und zwischen den Spuren steht jeder für sich und mit Abstand zur Reihe
+    for (const lage of ['vorn', 'gegen'] as const) fueller.filter((f) => f.lage === lage).sort((a, b) => b.x - a.x).forEach((f, i, l) => { if (i) expect(f.x + f.r).toBeLessThanOrEqual(l[i - 1].x + l[i - 1].l) })
+    for (const f of fueller) { if (f.lage === 'vorn') expect(f.dy).toBeGreaterThan(6); if (f.lage === 'hinten' || f.lage === 'gegen') expect(f.dy).toBeLessThan(-9) }
+  }))
+  it('langer Stau hat kaum leeren Asphalt', () => {
+    const l: number[] = []
+    jeder((q) => { l.push(leererAsphalt(q)) }, [5, 7.3, 14])
+    expect(l.reduce((a, b) => a + b, 0) / l.length).toBeLessThan(0.05)
+    expect(Math.max(...l)).toBeLessThan(0.15)
   })
+  it('Wartehäuschen bleiben sichtbar, Zebrastreifen bei kurzem Stau frei, vor dem Jeepney steht niemand', () => jeder(({ plaetze, fueller, gaenger }, t) => {
+    for (const p of [...plaetze, ...fueller.filter((f) => f.lage === 'reihe')]) {
+      const [a, b] = [p.x + p.l, p.x + p.r]
+      if (t < 3.6) for (const z of zebras) expect(a >= z + 18.9 || b <= z - 18.9).toBe(true)
+      if (p.h > HOCH) for (const z of haeuschen) expect(a >= z + 36.9 || b <= z - 36.9).toBe(true)
+    }
+    for (const f of fueller) expect(f.x + f.r).toBeLessThan(JEEP_HECK + 6)
+    if (t < 3.6) expect(gaenger).toHaveLength(0)
+  }))
+  it('wer da ist, bleibt samt Füllfahrzeugen dieselbe Person, solange die Stufe gleich bleibt', () => jeder(({ fueller }) => expect(new Set(fueller.map((f) => f.id)).size).toBe(fueller.length)))
 })
 
 describe('Kamerafahrt beim Öffnen', () => {

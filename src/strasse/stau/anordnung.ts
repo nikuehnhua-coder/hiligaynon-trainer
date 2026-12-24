@@ -41,6 +41,9 @@ export const FUELLMASS: Record<Fuellart, [number, number, number]> = {
 }
 /** ähnliche Formen stehen nicht nebeneinander */
 const FORM: Partial<Record<string, string>> = { hahn: 'tri', lola: 'tri', hochzeit: 'auto', schach: 'auto', streit: 'auto', dachhahn: 'auto', friseur: 'auto', team: 'van', zumba: 'van', karaoke: 'jeep', karten: 'jeep', paar: 'krad', trio: 'krad', rad: 'krad', kombi: 'auto' }
+/** Lackfarbe als Nummer (wie in wagen.tsx), damit keine zwei gleichfarbigen Autos beieinander stehen */
+const FARBE: Partial<Record<string, number>> = { hochzeit: 3, team: 3, schach: 6, dachhahn: 1, ziegen: 0, melonen: 2, streit: 4, zumba: 1, friseur: 5, koch: 4, rohr: 4 }
+const farbe = (f: Fueller) => (f.art === 'van' ? [3, 3, 2, 1][f.saat % 4] : f.saat % 7)
 const form = (a: string) => FORM[a] ?? a
 
 export function aufstellen(stau: Stau, { halt, zebras, haeuschen }: Strecke): Aufstellung {
@@ -110,7 +113,7 @@ export function aufstellen(stau: Stau, { halt, zebras, haeuschen }: Strecke): Au
     const start = vorn
     let rechts = suche(o.l, o.r, o.h, vorn - (leine ? -7 : luft(wurf[5], dy)) - markt)
     // Hohe Wagen verdecken kein Wartehäuschen: Davor stellen sich niedrige, damit kein Loch bleibt
-    if (stufe >= 2) for (let k = 2; k < 6 && vorn - rechts > 44 && !markt; k++) if (!fuelle(wurf[k + 4], k, rechts)) break
+    if (stufe >= 2 && !markt) for (const k of [2, 3, 4, 5]) if (vorn - rechts <= 44 || !fuelle(wurf[k + 4], k, rechts)) break
     let [oben, unten] = [(markt ? start : vorn) - 5, rechts + 5]
     for (const z of zebras) if (!eng && z + ZEBRA > unten && z - ZEBRA < oben) { if (oben - z > z - unten) unten = z + ZEBRA; else oben = z - ZEBRA }
     if (oben - unten > 42) luecken.push({ x: (oben + unten) / 2, breite: oben - unten, nr: i })
@@ -133,6 +136,13 @@ export function aufstellen(stau: Stau, { halt, zebras, haeuschen }: Strecke): Au
     vorn = x + o.l
     zuletzt = { form: form(q.rolle), dy }
   })
+  // Von hinten nach vorn, damit nach einer Lektion niemand umlackiert wird
+  const letzte: number[] = []
+  for (const p of [...plaetze, ...fueller.filter((f) => f.art === 'auto' || f.art === 'kombi' || f.art === 'van')].sort((a, b) => a.x - b.x)) {
+    if ('art' in p) while (letzte.includes(farbe(p))) p.saat++
+    const n = 'art' in p ? farbe(p) : FARBE[p.rolle]
+    if (n !== undefined) { letzte.push(n); if (letzte.length > 2) letzte.shift() }
+  }
   const belegt = (z: number) => [...plaetze, ...fueller.filter((f) => f.lage === 'reihe')].some((p) => p.x + p.l < z + ZEBRA && p.x + p.r > z - ZEBRA)
   return { plaetze, fueller, luecken, gaenger: eng ? zebras.filter((z) => z < halt + JEEP_HECK && z > vorn && belegt(z)) : [], ende: plaetze.length ? vorn : halt + JEEP_HECK, laenge: plaetze.length ? halt + JEEP_HECK - vorn : 0, stufe }
 }

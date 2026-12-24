@@ -13,7 +13,7 @@ import { ROLLEN, SPAETE_SZENEN, V, type Rolle } from './rollen'
 import { Kanister } from './wagen'
 
 export type Phase = 'steht' | 'einsteigen' | 'faehrt' | 'jubel'
-export interface ReihenProps { auf: Aufstellung; b: ZusatzBild; tage: number; phase: Phase; /** der Letzte bekommt jemanden, der den Hals reckt */ ausschau: boolean; /** Mitte des Halts, an dem der Jeepney steht */ mitte: number }
+export interface ReihenProps { auf: Aufstellung; b: ZusatzBild; tage: number; phase: Phase; /** der Letzte bekommt jemanden, der den Hals reckt */ ausschau: boolean; /** Mitte des Halts, an dem der Jeepney steht */ mitte: number; /** fahren gleich durchs Bild und müssen deshalb auch außerhalb gezeichnet sein */ zieht?: ReadonlySet<string> }
 
 const bildVon = (p: Platz, spaet: boolean, phase: Phase, letzter: boolean) => (ROLLEN[p.rolle] as Rolle).bild({ l: phase === 'einsteigen' || phase === 'faehrt' || letzter ? 0 : p.laune, w: p.w, spaet: spaet && phase === 'steht', saat: p.saat })
 /** Links und rechts etwas Luft für Wäscheleine, Zeichen und Figuren */
@@ -75,7 +75,7 @@ const leinen = (auf: Aufstellung) => {
     return [{ nr: i, von: [p.x + p.r * 0.050, p.dy - p.h + 2], bis: [v.x + v.l * 0.250, v.dy - v.h + 2] }]
   })
 }
-export function Reihe({ auf, b, tage, phase, ausschau, mitte }: ReihenProps) {
+export function Reihe({ auf, b, tage, phase, ausschau, mitte, zieht }: ReihenProps) {
   const { s, oben, spaet } = b
   const dorf = stufeVon(tage) >= 4
   const extra = tage >= 14 ? Math.min(SPAETE_SZENEN.length, 1 + Math.floor((tage - 14) / 1.5)) : 0
@@ -84,13 +84,13 @@ export function Reihe({ auf, b, tage, phase, ausschau, mitte }: ReihenProps) {
   const plaetze = auf.plaetze.filter((p) => p.r - p.l > 76 && p.laune < 4).slice(-extra - 1, -1)
   const [heck, viel] = [mitte + JEEP_HECK, steht && auf.stufe >= 4]
   return <div className={`st-reihe p-${phase}`}>
-    {auf.fueller.map((f) => sichtbar(f.x, 70, b) && <FuellWagen key={f.id} f={f} s={s} oben={oben} spaet={spaet} ruhig={!steht || phase === 'jubel'} />)}
+    {auf.fueller.map((f) => (sichtbar(f.x, 70, b) || zieht?.has(f.id)) && <FuellWagen key={f.id} f={f} s={s} oben={oben} spaet={spaet} ruhig={!steht || phase === 'jubel'} />)}
     {phase === 'steht' && auf.gaenger.map((x, i) => sichtbar(x, 30, b) && <Gaenger key={`z${x}`} b={b} x={x} nr={i} />)}
     {viel && !spaet && leinen(auf).map((q) => sichtbar(q.von[0], 80, b) && <Leine key={`w${q.nr}`} b={b} {...q} />)}
     {viel && auf.plaetze.map((p, i) => i > 0 && i % 3 === 2 && sichtbar(p.x + p.l, 30, b) && <Kram key={`k${p.id}`} b={b} x={p.x + p.l + 2} nr={p.saat} />)}
     {phase === 'steht' && auf.plaetze.length > 0 && <><Gedraenge b={b} x={heck - 6} stufe={auf.stufe} spaet={spaet} /><Laeufer b={b} x={heck} ende={auf.ende} stufe={auf.stufe} spaet={spaet} /></>}
     {phase === 'einsteigen' && [...auf.plaetze, ...auf.fueller.filter((f) => f.lage !== 'hinten')].map((p) => sichtbar(p.x, 60, b) && <Rennen key={`r${p.id}`} b={b} x={p.x} dy={p.dy} breite={p.r - p.l} saat={p.saat} />)}
-    {auf.plaetze.map((p, i) => sichtbar(p.x, 80, b) && <Wagen key={p.id} teil="wagen" p={p} s={s} oben={oben} spaet={spaet} phase={phase} letzter={istLetzter(auf, i, ausschau)} />)}
+    {auf.plaetze.map((p, i) => (sichtbar(p.x, 80, b) || zieht?.has(p.id)) && <Wagen key={p.id} teil="wagen" p={p} s={s} oben={oben} spaet={spaet} phase={phase} letzter={istLetzter(auf, i, ausschau)} />)}
     {steht && spaet && dorf && ketten(auf).map((q) => sichtbar(q[0], 80, b) && <svg key={q[0]} className="st-bild" style={{ left: (q[0] - 4) * s, top: (SPUR_VORN - 90 - oben) * s, zIndex: ebene(3) }} width={(q[2] - q[0] + 8) * s} height={70 * s} viewBox={`${q[0] - 4} -90 ${q[2] - q[0] + 8} 70`} aria-hidden="true"><Li d={`M${q[0]} ${q[1] - 3}${[0.2, 0.4, 0.6, 0.8, 1].map((t) => { const [x, y] = auf_der_kette(q, t); return `L${x.toFixed(1)} ${y.toFixed(1)}` }).join('')}`} f={P.holz.schatten} b={0.7} />{[0.1, 0.3, 0.5, 0.7, 0.9].map((t) => { const [x, y] = auf_der_kette(q, t); return <circle key={t} cx={x} cy={y + 1.500} r="1.700" fill={LAMPE} /> })}</svg>)}
     {steht && auf.luecken.map((q) => sichtbar(q.x, 40, b) && <ZwischenBild key={`l${q.nr}`} q={q} s={s} oben={oben} dorf={dorf} spaet={spaet} />)}
     {phase !== 'faehrt' && phase !== 'einsteigen' && auf.plaetze.map((p, i) => sichtbar(p.x, 80, b) && <Wagen key={`m${p.id}`} teil="leute" p={p} s={s} oben={oben} spaet={spaet} phase={phase} letzter={istLetzter(auf, i, ausschau)} />)}
@@ -99,14 +99,14 @@ export function Reihe({ auf, b, tage, phase, ausschau, mitte }: ReihenProps) {
 }
 
 /** Nachts: Scheinwerfer bei frisch Angekommenen, Rücklichter, Kocher, Lampen und Lichterketten */
-export function ReihenLicht({ auf, b, tage, phase, ausschau }: ReihenProps) {
+export function ReihenLicht({ auf, b, tage, phase, ausschau, zieht }: ReihenProps) {
   const { s, oben, spaet } = b
   if (!b.nacht) return null
   const [von, bis] = [auf.ende - 60, auf.plaetze.length ? auf.plaetze[0].x + auf.plaetze[0].r + 80 : 0]
   const punkt = (x: number, y: number, r: number, k: string | number) => <circle key={k} cx={x} cy={y} r={r} fill="url(#neu-schein)" />
   const steht = phase === 'steht' || phase === 'jubel'
   return <>{auf.fueller.map((f) => {
-    if (!sichtbar(f.x, 70, b)) return null
+    if (!sichtbar(f.x, 70, b) && !zieht?.has(f.id)) return null
     const [[vx, vy], [hx, hy]] = LAMPEN[f.art]
     const an = f.laune < 2 || !steht
     return <svg key={f.id} className="st-bild" data-stau={f.id} style={{ left: (f.x - 70) * s, top: (SPUR_VORN + f.dy - 40 - oben) * s }} width={180 * s} height={60 * s} viewBox="-70 -40 180 60" aria-hidden="true">
@@ -115,7 +115,7 @@ export function ReihenLicht({ auf, b, tage, phase, ausschau }: ReihenProps) {
     </svg>
   })}
   {auf.plaetze.map((p, i) => {
-    if (!sichtbar(p.x, 80, b)) return null
+    if (!sichtbar(p.x, 80, b) && !zieht?.has(p.id)) return null
     const o: Rolle = ROLLEN[p.rolle]
     const bild = bildVon(p, spaet, phase, istLetzter(auf, i, ausschau))
     const k = kasten(p)

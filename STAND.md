@@ -6,7 +6,7 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 - **Nur eine Testseite, nichts davon in der echten App** (auch nicht die neue Verkehrsordnung) und nicht veröffentlicht. Start: `npm run stau`, dann http://localhost:4290/.
   Liegt auf `szene-qualitaet`, nicht gepusht. Aufbau: `AUFBAU.md`, Prüfen: `PRUEFEN.md`, seine Entscheidungen: `FRAGEN.md` 15 bis 17.
 - Geprüft: Bilder aller Stufen an Jaro, Passi, Oton (Handy, Desktop, Tag, Nacht), Bedienung per Skript, Kamerafahrt als Bildfolge und im Simulator gefilmt (iPhone 17, Safari),
-  Bildrate vierfach gebremst (17 ms je Bild, normale Fahrt mit vollem Stau wie ohne), zwei Prüfer ohne Vorwissen, alle App-Abläufe, `verkehr`, `tempo`.
+  Bildrate vierfach gebremst (17 ms je Bild, normale Fahrt mit vollem Stau wie ohne), zwei Prüfer ohne Vorwissen, alle App-Abläufe, `verkehr`, `tempo`, `luecken` und `naehte` (Linien 1 und 2, 0 Funde).
 - **Nicht geprüft:** echtes iPhone, Testseite als App vom Homescreen, andere Orte als die drei nur stichprobenweise.
 - Lernstand, Wörter und `halte.json` unverändert.
 

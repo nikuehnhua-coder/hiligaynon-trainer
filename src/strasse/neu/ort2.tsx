@@ -54,7 +54,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [land('bootsbock', 4), land('kuboF', 5)], rechts: [land('fischerC', 6), land('mango', 9)],
   },
   'Nueva Valencia': {
-    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', weg: [31, 53],
+    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', weg: [36, 65],
     links: [land('payag', 3), land('palmen', 6)], rechts: [land('plantage', 7), land('kuboC', 8)],
   },
 }

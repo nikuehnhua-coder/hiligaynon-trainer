@@ -414,7 +414,7 @@ const FOLGE_LAND: StueckArt[] = ['haus', 'feld', 'baum', 'haus', 'hof', 'haus', 
 const FOLGE_VORORT: (StueckArt | 'reihe')[] = ['reihe', 'baum', 'haus', 'reihe', 'hof', 'haus', 'reihe', 'gross']
 
 /** Füllt [von, bis] lückenlos: Wünsche von beiden Seiten, in der Mitte passende Häuser und ein Verbindungsstück. */
-export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number, region: Region = 'panay', kueste = false, gedaechtnis = new Map<string, number>(), halte: number[] = []): Gesetzt[] {
+export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Teil[], zone: (x: number) => Zone, saat: number, region: Region = 'panay', kueste = false, gedaechtnis = new Map<string, number>(), halte: number[] = [], /** steht gleich nebenan auf der anderen Seite des Wahrzeichens */ nebenan: Teil[] = []): Gesetzt[] {
   const L: Teil[] = []
   const R: Teil[] = []
   let rest = bis - von
@@ -440,6 +440,7 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
   const fuge = (b: number, z0: Zone): Teil => ({ art: b < 19 ? 'gasse' : b < 34 && z0 !== 'provinz' ? 'anbau' : z0 === 'stadt' ? 'mauer' : b < 60 ? (q % 2 ? 'mauer' : 'garten') : 'garten', b, saat: ++q })
   let x = von + L.reduce((n, t) => n + breiteVon(t), 0)
   const vorhanden = new Set<string>([...L, ...R].flatMap((t) => (t.art === 'land' ? [t.stueck] : [])))
+  const auchDort = new Set<string>(nebenan.flatMap((t) => (t.art === 'land' ? [t.stueck] : [])))
   let nr = Math.floor(zufall(saat * 2.7) * 10)
   // Was auf der Linie am längsten nicht zu sehen war, kommt zuerst
   const alter = (n: string) => gedaechtnis.get(n) ?? -1
@@ -455,7 +456,7 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
     for (const a of [art, ...(['baum', 'hof', 'haus', 'feld'] as StueckArt[]).filter((q0) => q0 !== art)]) {
       for (const n of vorrat(a)) {
         const s0: Stueck = STUECKE[n]
-        if (vorhanden.has(n) || s0.b > rest + 0.01) continue
+        if (vorhanden.has(n) || auchDort.has(n) || s0.b > rest + 0.01) continue
         const uebrig = rest - s0.b
         const dehnen = s0.max ? s0.max - s0.b : 4
         if (uebrig > 0.5 && uebrig < 50 && uebrig > dehnen) continue

@@ -496,7 +496,7 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
   const saat = Math.round(x0)
   // Festgetretener Platz als Feld: in der Mitte kahl, zu den Rändern hin zunehmend bewachsen (kein Umriss, kein Oval)
   const feld = (x: number, y: number) => 0.86 - Math.pow(Math.abs(x - m) / (b / 2 - 6), 2.4) * 0.95 - Math.pow(Math.abs(y - oben - h * 0.56) / (h * 0.62), 2.6) * 0.34 + (rausch2(x, y, 33, 9, saat % 13) - 0.5) * 0.85 + (rausch2(x, y, 12, 4.5, saat % 7) - 0.5) * 0.4
-  const insel = (t: number) => kontur((x, y) => Math.min(feld(x, y) - t, (x - x0 - 4) * 0.2, (x1 - 4 - x) * 0.2), 0, x0, x1, oben - 1, u + 1.5, 5, 2.4)
+  const insel = (t: number) => kontur((x, y) => Math.min(feld(x, y) - t, (x - x0 - 4) * 0.2, (x1 - 4 - x) * 0.2, (u - 4 - y) * 0.11 + (rausch2(x, y, 24, 7, saat % 11) - 0.5) * 1.1), 0, x0, x1, oben - 1, u + 1.5, 5, 2.4)
   const korn = reihe(Math.round(b * 0.62), (i) => { const [x, y] = [x0 + 6 + zufall(saat + i * 1.7) * (b - 12), oben + 4 + zufall(saat + i * 3.1) * (h - 6)]; return { x, y, r: zufall(i * 5.3 + saat), f: feld(x, y) } })
   // Pfad: schwingt vom Wahrzeichen zur Straße und wird breiter
   const pfad = (w: number) => {
@@ -512,7 +512,7 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
     <g>
       {/* an den Seiten fällt die Wiese als flache Böschung ab */}
       <Fl d={`M${x0 - 8} ${u}q5 ${z(-h * 0.62)} 16 ${z(-h * 0.8)}q9 ${z(-h * 0.2)} 24 ${z(-h * 0.2)}H${x1 - 32}q15 0 24 ${z(h * 0.2)}q11 ${z(h * 0.18)} 16 ${z(h * 0.8)}z`} f={GRAS.grund} />
-      <Fl d={re(x0 + 30, oben, b - 60, 1.6)} f={GRAS.schatten} />
+      <Fl d={`M${z(x0 + 22)} ${z(oben + 0.6)}Q${z(m)} ${z(oben - 0.4)} ${z(x1 - 22)} ${z(oben + 0.6)}Q${z(m)} ${z(oben + 3.4)} ${z(x0 + 22)} ${z(oben + 0.6)}z`} f={GRAS.schatten} />
       <Fl d={reihe(Math.ceil(b / 46), (i) => { const w = 34 + zufall(saat + i) * 34; return `M${z(x0 + i * 46)} ${z(oben + 7 + zufall(saat + i) * (h - 14))}q${z(w * 0.4)} -4 ${z(w)} 0q${z(-w * 0.4)} 3 ${z(-w)} 0z` }).join('')} f={mische(GRAS.licht, GRAS.grund, 0.3)} />
       <Fl d={reihe(Math.ceil(b / 58), (i) => { const w = 26 + zufall(saat + i * 3) * 26; return `M${z(x0 + 12 + i * 58)} ${z(oben + 9 + zufall(saat + i * 7) * (h - 14))}q${z(w * 0.5)} -3 ${z(w)} 0q${z(-w * 0.5)} 4 ${z(-w)} 0z` }).join('')} f={mische(GRAS.schatten, GRAS.grund, 0.4)} />
       {(art === 'erde' || art === 'sand') && (

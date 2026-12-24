@@ -20,7 +20,7 @@ import { glatt } from './raster'
 import { randDing } from './rand'
 import { stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
-import { Strassenleben } from './strassenleben'
+import { Strassenleben, WZ_DX } from './strassenleben'
 import { lichtUm, stundeJetzt } from './tageszeit'
 import { stegUmrisse } from './kaiecke'
 import { amKai, Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
@@ -38,7 +38,6 @@ const JEEP_DX = 30
 const JEEP_Y = (FAHRBAHN + MAUER) / 2 + 9
 const JEEP_GROESSE = 0.85
 const BODEN = -112
-const WZ_DX = -4
 
 /* ---------------- Welt: alles, was sich aus Größe und Stationen ergibt ---------------- */
 
@@ -100,7 +99,7 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
     const von = l ? platz[i - 1][1] + luft(l) : -rand
     const bis = r ? platz[i][0] - luft(r) : (n - 1) * abstand + rand
     const naechste = r ?? l
-    return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis, stationen.map((_, j) => j * abstand + HALT_DX)), ecken: { links: !!l, rechts: !!r } }
+    return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis, stationen.map((_, j) => j * abstand + HALT_DX), [...(l?.links ?? []), ...(r?.rechts ?? [])]), ecken: { links: !!l, rechts: !!r } }
   })
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   let nachtstrand = linie

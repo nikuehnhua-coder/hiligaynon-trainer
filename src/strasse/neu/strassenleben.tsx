@@ -37,12 +37,16 @@ const Kokoskarren = () => (
   </g>
 )
 
+/** gleiche Farbe wie `Trampelpfad` in wz4b.tsx */
+const SANDWEG = stufen(mische(P.ocker.licht, P.holz.licht, 0.42))
+/** Versatz der Wahrzeichen gegen den Halt */
+export const WZ_DX = -4
 /** Der Pfad zum Wahrzeichen läuft über den Grasstreifen bis an die Fahrbahn */
 const Wegfuss = ({ k: [l, r], sand, unten }: { k: number[]; sand: boolean; unten: number }) => {
-  const e = sand ? stufen(mische(P.ocker.licht, P.creme.grund, 0.3)) : ERDE
+  const e = sand ? SANDWEG : ERDE
   const [o, h, m] = [GEHWEG - 1, unten - GEHWEG + 1, (l + r) / 2]
   const f = (d: number, w: number) => `M${z(l + d)} ${o}q-1 ${z(h * 0.6)} ${z(-w)} ${z(h)}H${z(r - d + w)}q${z(-w + 1)} ${z(-h * 0.4)} ${z(-w)} ${z(-h)}z`
-  return <g><Fl d={f(-3, 9)} f={mische(e.schatten, GRAS.schatten, 0.5)} /><Fl d={f(0, 7)} f={e.grund} /><Fl d={f((r - l) * 0.26, 5)} f={e.licht} /><Fl d={reihe(9, (i) => re(m + (zufall(i + l) - 0.5) * (r - l), o + 1.5 + zufall(i * 3 + l) * (h - 3), 2, 0.9)).join('')} f={e.schatten} /><Fl d={graeser(l - 9, l - 1, o + h * 0.8, 5, 3, 1) + graeser(r + 1, r + 9, o + h * 0.8, 5, 7, 1)} f={GRAS.schatten} /></g>
+  return <g><Fl d={f(sand ? -1.6 : -4.8, sand ? 6 : 9)} f={mische(e.schatten, GRAS.schatten, 0.5)} /><Fl d={f(0, sand ? 5 : 7)} f={e.grund} /><Fl d={f(sand ? 2.4 : (r - l) * 0.26, sand ? 4 : 5)} f={e.licht} /><Fl d={reihe(9, (i) => re(m + (zufall(i + l) - 0.5) * (r - l), o + 1.5 + zufall(i * 3 + l) * (h - 3), 2, 0.9)).join('')} f={e.schatten} /><Fl d={graeser(l - 9, l - 1, o + h * 0.8, 5, 3, 1) + graeser(r + 1, r + 9, o + h * 0.8, 5, 7, 1)} f={GRAS.schatten} /></g>
 }
 
 type Ding = (k: number, linie: number, prov: number) => ReactNode
@@ -144,8 +148,8 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
         const rechts = Math.min(116, o.wz.rechts - 8)
         return (
           <g key={i}>
-            {(o.weg || o.platz === 'wiese') && <Wegfuss k={o.weg ? [x + o.weg[0], x + o.weg[1]] : pfadEnde(x + o.wz.links - 34, x + o.wz.rechts + 34)} sand={!!o.weg} unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
-            {o.weg2 && <Wegfuss k={[x + o.weg2[0], x + o.weg2[1]]} sand unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
+            {(o.weg || o.platz === 'wiese') && <Wegfuss k={o.weg ? [x + WZ_DX + o.weg[0] + 2.5, x + WZ_DX + o.weg[1] - 2.5] : pfadEnde(x + WZ_DX + o.wz.links - 34, x + WZ_DX + o.wz.rechts + 34)} sand={!!o.weg} unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
+            {o.weg2 && <Wegfuss k={[x + WZ_DX + o.weg2[0] + 2.5, x + WZ_DX + o.weg2[1] - 2.5]} sand unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
             {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
             {!land && o.wz.links + 22 < -210 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
             <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>

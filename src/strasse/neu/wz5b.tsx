@@ -55,7 +55,7 @@ export function DingleHoehle() {
       <g transform="translate(-124 7)"><Busch b={34} h={17} saat={4} s={LAUB_WARM} /></g><g transform="translate(130 7)"><Busch b={36} h={18} saat={6} bluete={P.rot.licht} s={LAUB_KUEHL} /></g>
       {/* Fledermäuse: ein lockerer Schwarm, der aus der Höhle zieht */}
       {[[-116, -140, 0.9], [-128, -154, 0.7], [-100, -156, 0.6], [124, -146, 0.8], [136, -158, 0.6]].map(([x, y, g]) => <path key={x} transform={`translate(${x} ${y}) scale(${g})`} d="M0 -2l1.600 -2l1 2.400q5 -5 12 -2q-4 1 -4 5q-3 -2 -5 1q-3 -2 -5.600 3q-2.600 -5 -5.600 -3q-2 -3 -5 -1q0 -4 -4 -5q7 -3 12 2l1 -2.400z" fill={N.dunkel} />)}
-      <g transform="translate(-92 10)"><Fl d={re(-18, -20, 2.600, 20) + re(15, -20, 2.600, 20)} f={HOLZ.schatten} /><Band x={0} y={-36} t="CAVE PARK" g={7.400} s={stufen(P.gruen.schatten)} /></g>
+      <g transform="translate(-92 10)"><Fl d={re(-18, -28, 2.600, 28) + re(15, -28, 2.600, 28)} f={HOLZ.schatten} /><Band x={0} y={-36} t="CAVE PARK" g={7.400} s={stufen(P.gruen.schatten)} /></g>
       <Mensch x={104} y={12} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" saat={5} spiegel /><Mensch x={117} y={12} hemd={P.blau.licht} hose={P.holz.schatten} haar="zopf" last="tasche" saat={6} spiegel />
     </g>
   )
@@ -192,7 +192,7 @@ export function AjuyTeiche() {
       <Trampelpfad p={[[-34, -10, 9], [-6, 0, 11], [6, 16, 14], [8, 43, 20]]} saat={4} /><Fl d={graeser(-56, -40, -6, 7, 4, 0.8) + graeser(44, 62, -5, 8, 7, 0.8) + graeser(20, 30, 12, 7, 5, 0.8) + graeser(-22, -12, 18, 7, 9, 0.8)} f={GRAS.licht} />
       {/* Wächterhaus auf hohen Pfählen */}
       <Li d="M-32 -8L-25 -74M38 -8L30 -74" f={HOLZ.grund} b={4.200} /><Li d="M-14 -17v-56M20 -17v-56" f={HOLZ.schatten} b={3.600} /><Li d="M-30 -20L32 -62M36 -20L-28 -62" f={HOLZ.schatten} b={2} /><Li d="M-30.500 -8L-23.500 -74M39.500 -8L31.500 -74" f={HOLZ.kante} b={1} />
-      <Fl d="M-37 -5.500h9v-4h-9zM33.500 -5.500h9v-4h-9z" f={BETON.licht} /><g transform="translate(3 -68) scale(1.420)"><Kubo b={56} pfahl={5} wand={22} dach={32} first={10} veranda="rechts" blumen={P.rot.licht} saat={7} /></g><Li d="M-53 -7L-32 -70M-46 -7L-25 -70" f={BAMBUS.licht} b={1.800} /><Li d={reihe(10, (i) => `M${z(-51.500 + i * 2.050)} ${-12 - i * 6.100}h7`).join('')} f={BAMBUS.kante} b={1.600} />
+      <Fl d="M-37 -5.500h9v-4h-9zM33.500 -5.500h9v-4h-9z" f={BETON.licht} /><g data-frei="" transform="translate(3 -68) scale(1.420)"><Kubo b={56} pfahl={5} wand={22} dach={32} first={10} veranda="rechts" blumen={P.rot.licht} saat={7} /></g><Li d="M-53 -7L-32 -70M-46 -7L-25 -70" f={BAMBUS.licht} b={1.800} /><Li d={reihe(10, (i) => `M${z(-51.500 + i * 2.050)} ${-12 - i * 6.100}h7`).join('')} f={BAMBUS.kante} b={1.600} />
       {/* unter dem Haus: Futtersäcke, Reusen, Netz an der Strebe */}
       <g transform="translate(6 -9)"><Fl d="M-9 0q-2 -7 1 -9h8q3 2 1 9z" f={P.creme.grund} /><Fl d="M-9 0q-2 -7 1 -9h2q-2 4 -0.500 9z" f={P.creme.schatten} /><Fl d="M3 0q-2 -6 1 -8h8q3 2 1 8z" f={P.creme.licht} /><Fl d="M4.500 -4.500h7v1.300h-7z" f={P.blau.grund} /></g>
       <Li d="M60 -150v141" f={EISEN.grund} b={1.600} /><path className="weht-fahne" d="M60.600 -150q7 2 14 0v9q-7 2 -14 0z" fill={P.rot.grund} />

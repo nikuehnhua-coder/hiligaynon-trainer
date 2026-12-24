@@ -617,7 +617,7 @@ export function Sporthalle({ b = 150, saat, f = P.blau.grund }: { b?: number; sa
       <Fl d={re(-22, -33, 44, 21)} f={a.grund} />
       <Fl d="M-22 -33h9q-1 13 -5 21h-4zM22 -33h-9q1 13 5 21h4z" f={P.rot.schatten} />
       <Fl d={re(-15, -30, 30, 8)} f={N.weiss} />
-      <Text x={0} y={-24} g={6} f={a.schatten} t="LIGA" />
+      <Text x={0} y={-24} g={6} f={a.schatten} t={['LIGA', 'HOOPS', 'GYM', 'TEAMS'][saat % 4]} />
       <Fl d={re(-26, -12, 52, 6)} f={HOLZ.schatten} />
       <Fl d={re(-26, -12, 52, 1.2)} f={HOLZ.kante} />
       {/* Spielfeld */}

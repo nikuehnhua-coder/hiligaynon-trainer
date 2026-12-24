@@ -3,7 +3,8 @@ import { mische, N, P, ton } from '../farben'
 import { Balken, Baluster, BAMBUS, blatt as blattform, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Band, Boden, Fassade, Glas, Haube, Lkw, Portal, Rosette, spitz, Spitzfenster, Stufenfuss, Turm, Wand } from './bauteile-wz'
 import { Haengematte, Huhn } from './dorfleben'
-import { Baum, Busch, LAUB, Mensch, Palme, STAMM } from './natur'
+import { Baum, Busch, graeser, GRAS, LAUB, Mensch, Palme, STAMM } from './natur'
+import { NurNacht } from './spaet'
 import { Dachfisch, Leuchtturmfels } from './wz5b'
 import { Bogen, GOLD, Kreuz, Q, ROT, W, ZIEGEL } from './wahrzeichen'
 
@@ -17,7 +18,7 @@ const ROSA = stufen(mische(P.rot.licht, P.creme.grund, 0.56))
 /* ---------------- Pototan: Lichterfest ---------------- */
 export function PototanLichter() {
   const bunt = [P.ocker.licht, P.rot.licht, P.petrol.licht, P.gruen.licht, P.blau.licht]
-  const punkt = (x: number, y: number, i: number, r = 2) => <g key={`${z(x)}${z(y)}`}><circle cx={z(x)} cy={z(y)} r={r * 2.3} fill={bunt[i % 5]} opacity="0.25" /><circle cx={z(x)} cy={z(y)} r={r} fill={i % 3 ? bunt[i % 5] : LAMPE} /></g>
+  const punkt = (x: number, y: number, i: number, r = 2) => <g key={`${z(x)}${z(y)}`}><NurNacht><circle cx={z(x)} cy={z(y)} r={r * 2.3} fill={bunt[i % 5]} opacity="0.25" /></NurNacht><circle cx={z(x)} cy={z(y)} r={r} fill={i % 3 ? bunt[i % 5] : LAMPE} /></g>
   const s = stufen(ton(P.creme.licht, 0, 0.7))
   return (
     <g>
@@ -30,9 +31,9 @@ export function PototanLichter() {
       {/* großer Lichterbaum */}
       <Fl d="M-52 0h22l-3 -14h-16z" f={ROT.grund} /><Fl d="M-52 0h9l1 -14h-7z" f={ROT.schatten} /><Fl d={re(-44, -24, 6, 12)} f={HOLZ.grund} />
       {reihe(5, (r) => { const y = -20 - r * 27; const w = 60 - r * 10.5; return <g key={r}><Fl d={`M${-41 - w} ${y}Q${-41 - w * 0.4} ${y - 12} -41 ${y - 46}Q${-41 + w * 0.4} ${y - 12} ${-41 + w} ${y}` + reihe(6, () => `q${z(-w / 6)} 7 ${z(-w / 3)} 0`).join('') + 'z'} f={LAUB.grund} /><Fl d={`M${-41 - w} ${y}Q${-41 - w * 0.4} ${y - 12} -41 ${y - 46}Q${-41 - w * 0.2} ${y - 12} ${-41 - w * 0.34} ${y + 2}z`} f={LAUB.schatten} /><Fl d={`M${-41 + w} ${y}Q${-41 + w * 0.4} ${y - 12} -41 ${y - 46}Q${-41 + w * 0.3} ${y - 16} ${-41 + w * 0.5} ${y}z`} f={LAUB.licht} />{reihe(9 - r, (i) => { const n = 9 - r; const u = i / (n - 1); return punkt(-41 - w * 0.86 + u * w * 1.72, y - 5 + Math.sin(u * Math.PI) * 6, i + r, 2.1) })}{reihe(5 - Math.floor(r / 2), (i) => { const n = 5 - Math.floor(r / 2); return punkt(-41 - w * 0.34 + (i * w * 0.68) / Math.max(1, n - 1), y - 17, i + r * 2 + 1, 1.7) })}</g> })}
-      <circle cx="-41" cy="-180" r="17" fill={P.ocker.licht} opacity="0.28" /><Fl d={reihe(5, (k) => { const w = ((k * 72 - 90) * Math.PI) / 180; const v = w + 0.63; const u = w - 0.63; return `M-41 -180L${z(-41 + Math.cos(u) * 5)} ${z(-180 + Math.sin(u) * 5)}L${z(-41 + Math.cos(w) * 12.5)} ${z(-180 + Math.sin(w) * 12.5)}L${z(-41 + Math.cos(v) * 5)} ${z(-180 + Math.sin(v) * 5)}z` }).join('')} f={LAMPE} />
+      <NurNacht><circle cx="-41" cy="-180" r="17" fill={P.ocker.licht} opacity="0.28" /></NurNacht><Fl d={reihe(5, (k) => { const w = ((k * 72 - 90) * Math.PI) / 180; const v = w + 0.63; const u = w - 0.63; return `M-41 -180L${z(-41 + Math.cos(u) * 5)} ${z(-180 + Math.sin(u) * 5)}L${z(-41 + Math.cos(w) * 12.5)} ${z(-180 + Math.sin(w) * 12.5)}L${z(-41 + Math.cos(v) * 5)} ${z(-180 + Math.sin(v) * 5)}z` }).join('')} f={LAMPE} />
       {/* Lichterbogen, Rentier aus Draht, Besucher */}
-      <path d="M-24 -92Q20 -70 56 -100M-60 -92Q-96 -74 -116 -98" fill="none" stroke={EISEN.schatten} strokeWidth="0.9" />{reihe(9, (i) => { const t = (i + 0.5) / 9; return punkt(-24 * (1 - t) ** 2 + 40 * t * (1 - t) + 56 * t * t, -92 * (1 - t) ** 2 - 140 * t * (1 - t) - 100 * t * t + 2, i, 1.6) })}<Li d="M-116 0v-100" f={EISEN.grund} b={2.4} />
+      <path d="M-24 -92Q16 -72 44 -101M-60 -92Q-96 -74 -116 -98" fill="none" stroke={EISEN.schatten} strokeWidth="0.9" />{reihe(9, (i) => { const t = (i + 0.5) / 9; return punkt(-24 * (1 - t) ** 2 + 32 * t * (1 - t) + 44 * t * t, -92 * (1 - t) ** 2 - 144 * t * (1 - t) - 101 * t * t + 2, i, 1.6) })}{reihe(7, (i) => { const t = (i + 0.5) / 7; return punkt(-60 * (1 - t) ** 2 - 192 * t * (1 - t) - 116 * t * t, -92 * (1 - t) ** 2 - 148 * t * (1 - t) - 98 * t * t + 2, i + 2, 1.6) })}<Li d="M-116 0v-100" f={EISEN.grund} b={2.4} />
       <g transform="translate(-96 3)"><Li d="M-14 0v-13l3 -5h17l3 5v13M6 -18l7 -13h7l-6 6M13 -31l-3 -9l5 4M13 -31l5 -9l1 5" f={LAMPE} b={2} rund />{[[-14, -2], [-14, -11], [-6, -18], [4, -18], [9, -3], [15, -30], [11, -38]].map(([x, y], i) => punkt(x, y, i, 1.4))}</g>
       <Mensch x={-6} y={5} hemd={P.petrol.licht} hose={P.blau.schatten} haar="kappe" saat={7} /><Mensch x={4} y={5} g={0.7} hemd={P.rot.licht} hose={P.petrol.schatten} haar="zopf" pose="winkt" saat={8} /><Mensch x={108} y={5} hemd={N.weiss} hose={P.holz.schatten} haar="lang" saat={9} spiegel />
     </g>
@@ -49,7 +50,7 @@ export function DumangasHafen() {
       {/* Kontrollturm */}
       <Fl d="M70 0l4 -108h24l4 108z" f={s.grund} /><Fl d="M70 0l4 -108h7l-3 108z" f={s.schatten} /><Fl d={reihe(4, (i) => re(82, -96 + i * 24, 8, 12)).join('')} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d="M62 -132h48l-6 24H68z" f={mische(N.glasS, P.petrol.grund, 0.35)} /><Fl d="M62 -132h12l0 24h-6z" f={N.glas} o={0.500} /><Li d="M74 -132l1 24M86 -132v24M98 -132l-1 24" f={D.schatten} b={1.600} /><Fl d={re(64, -110, 44, 5) + re(58, -138, 56, 7)} f={D.grund} /><Fl d={re(58, -138, 56, 1.800)} f={D.kante} /><Li d="M86 -138v-26M78 -154h16M100 -138v-12" f={EISEN.grund} b={1.500} /><circle cx="86" cy="-166" r="2.200" fill={P.rot.licht} /><Fl d="M96 -152q5 -5 9 0l-4 5z" f={BLECH.kante} />
       {/* Halle mit drei Bögen */}
-      <Fl d={re(-106, -50, 166, 50)} f={INNEN_W} /><Fl d={re(-106, -50, 166, 12)} f={INNEN} o={0.500} />
+      <g data-dunkel=""><Fl d={re(-106, -50, 166, 50)} f={INNEN_W} /><Fl d={re(-106, -50, 166, 12)} f={INNEN} o={0.500} /></g>{[-78.500, -23, 32].map((x) => <Fl key={x} d={`M${x - 0.3} -46h0.600v4h-0.600zM${x - 3} -39.500a3 3 0 0 1 6 0z`} f={LAMPE} />)}
       {reihe(3, (i) => { const x = -106 + i * 55.300; return <g key={i}><Fl d={re(x + 8, -36, 40, 14)} f={mische(P.petrol.schatten, N.dunkel, 0.300)} /><Fl d={reihe(3, (k) => re(x + 11, -34 + k * 4, 34 - k * 6, 1.600)).join('')} f={[P.ocker.licht, P.gruen.licht, P.rot.licht][i]} /><Fl d={`M${x - 4} -48q31.600 -56 63.300 0h-8q-23 -38 -47.300 0z`} f={D.grund} /><Fl d={`M${x - 4} -48q31.600 -56 63.300 0l-2.600 -0.400q-29 -49 -58 0z`} f={D.kante} /><Fl d={`M${x + 4} -48q23.600 -38 47.300 0z`} f={s.licht} /><Fl d={`M${x + 11} -48q16.600 -25 33.300 0z`} f={mische(N.glasS, P.petrol.grund, 0.300)} /><Li d={`M${x + 27.600} -48v-12M${x + 19} -48v-8M${x + 36} -48v-8`} f={s.licht} b={1.300} /></g> })}
       <Fl d={reihe(4, (i) => re(-109 + i * 55.300, -50, 6, 50)).join('')} f={s.grund} /><Fl d={reihe(4, (i) => re(-109 + i * 55.300, -50, 2, 50)).join('')} f={s.schatten} /><Fl d={re(-114, -52, 178, 6)} f={s.licht} /><Fl d={re(-114, -47, 178, 1.600)} f={s.tief} /><Band x={-23} y={-51} t="PORT OF DUMANGAS" g={8} s={D} />
       {[-84, -30, 26].map((x, i) => <g key={x}>{reihe(3, (k) => <Mensch key={k} x={x - 8 + k * 10} y={0} g={0.92} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht, N.weiss][(i * 2 + k) % 5]} hose={P.blau.schatten} haar={(['hut', 'lang', 'kurz', 'zopf', 'kappe'] as const)[(i + k) % 5]} last={k === 1 ? 'tasche' : undefined} saat={i * 3 + k} />)}</g>)}
@@ -128,7 +129,7 @@ export function ConcepcionTurm() {
   return (
     <g>
       <Boden l={-126} r={128} o={0.140} />
-      <Fl d="M-140 3Q-96 -34 -50 -52Q0 -64 48 -52Q96 -32 142 3z" f={LAUB.grund} /><Fl d="M-140 3Q-96 -34 -50 -52Q-30 -58 -8 -58Q-60 -30 -84 3z" f={LAUB.schatten} /><Fl d="M142 3Q96 -32 48 -52Q74 -24 82 3z" f={LAUB.licht} />
+      <Fl d="M-140 3Q-96 -34 -50 -52Q0 -64 48 -52Q96 -32 142 3z" f={LAUB.grund} /><Fl d="M-140 3Q-96 -34 -50 -52Q-30 -58 -8 -58Q-60 -30 -84 3z" f={mische(LAUB.schatten, LAUB.grund, 0.45)} /><Fl d="M142 3Q96 -32 48 -52Q74 -24 82 3z" f={LAUB.licht} /><Fl d={graeser(-146, -20, 7, 9, 3, 0.95) + graeser(28, 146, 7, 9, 8, 0.95)} f={LAUB.grund} /><Fl d={graeser(-150, -16, 9, 7, 13, 0.9) + graeser(24, 150, 9, 7, 18, 0.9)} f={GRAS.grund} /><Fl d={graeser(-120, -60, -12, 5, 21, 0.4) + graeser(24, 60, -22, 5, 25, 0.5) + graeser(84, 124, -8, 5, 28, 0.5)} f={LAUB.kante} />
       {/* Freitreppe in zwei Läufen */}
       <Fl d="M-6 3L-46 -26h13L16 3z" f={Q.licht} /><Fl d={reihe(9, (i) => re(-41 + i * 4.700, -25 + i * 3.200, 14, 1.200)).join('')} f={Q.schatten} /><Fl d="M-46 -26L-2 -56h12L-32 -26z" f={Q.grund} /><Fl d={reihe(9, (i) => re(-39 + i * 4.500, -29 - i * 3.200, 13, 1.200)).join('')} f={Q.kante} /><Li d="M-52 -39L-8 -69M-52 -39v13M-37 -49v13M-22 -59v13" f={W.licht} b={1.600} />
       {/* offener Turm mit Wendeltreppe */}
@@ -137,7 +138,7 @@ export function ConcepcionTurm() {
       {[-25, 22].map((x) => <g key={x}><Fl d={re(x, -148, 7, 94)} f={ROT.grund} /><Fl d={re(x, -148, 2.200, 94)} f={ROT.schatten} /><Fl d={re(x + 5.500, -148, 1.500, 94)} f={ROT.kante} /></g>)}
       <Fl d="M-44 -152h92l-8 9h-76z" f={s.schatten} /><Fl d={re(-46, -156, 96, 6)} f={s.kante} /><Li d={`M-44 -169h92M-44 -163h92` + reihe(12, (i) => `M${-43 + i * 8.200} -156v-13`).join('')} f={PETROL.licht} b={1.500} />
       <Li d="M-30 -156v-32M34 -156v-32" f={ROT.schatten} b={3} /><Fl d="M-52 -186Q2 -216 56 -186v4H-52z" f={ROT.grund} /><Fl d="M-52 -186Q2 -216 56 -186Q2 -211 -52 -184z" f={ROT.kante} /><Fl d="M-52 -186Q-20 -204 2 -201Q-24 -198 -34 -182h-18z" f={ROT.schatten} />
-      <Mensch x={-16} y={-156} hemd={P.ocker.licht} hose={P.blau.schatten} haar="lang" pose="winkt" saat={3} /><Mensch x={18} y={-156} hemd={P.petrol.licht} hose={P.holz.schatten} haar="kappe" saat={5} /><Li d="M23 -174l10 -2" f={EISEN.schatten} b={2.600} />
+      <Mensch x={-16} y={-156} hemd={P.ocker.licht} hose={P.blau.schatten} haar="lang" pose="winkt" saat={3} /><Mensch x={18} y={-156} hemd={P.petrol.licht} hose={P.holz.schatten} haar="kappe" saat={5} /><Li d="M23.500 -172.500l11 -3" f={EISEN.grund} b={2.800} /><Li d="M29 -173v17M29 -168l-4 12M29 -168l4 12" f={EISEN.schatten} b={1.100} /><NurNacht><Fl d="M1.700 -198h0.600v5h-0.600zM-2 -190a4 4 0 0 1 8 0z" f={LAMPE} /></NurNacht>
       {/* Übersichtstafel der Inseln */}
       <g transform="translate(70 -22)"><Fl d={re(-18, -14, 2.600, 18) + re(15, -14, 2.600, 18)} f={HOLZ.schatten} /><Fl d={re(-23, -39, 46, 27)} f={HOLZ.grund} /><Fl d={re(-21, -37, 42, 23)} f={P.petrol.licht} /><Fl d="M-15 -26q4 -6 9 -2q1 5 -5 5zM2 -31q6 -3 9 1q-3 5 -8 3zM-1 -20q6 -4 12 0q-5 4 -12 0z" f={P.gruen.grund} /><circle cx="14" cy="-20" r="1.600" fill={P.rot.licht} /></g>
       <Mensch x={-24} y={-38} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" pose="geht" saat={7} /><Mensch x={50} y={-22} hemd={P.blau.licht} hose={P.blau.schatten} haar="zopf" saat={8} />

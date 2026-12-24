@@ -16,7 +16,7 @@ const blatt = (x: number, y: number, w: number, l: number, b: number) => blattfo
 const SAND = stufen(mische(P.ocker.licht, P.creme.grund, 0.42)) // gelber Sandstein
 const KORALLE = stufen(mische(P.creme.schatten, P.terra.licht, 0.22))
 const PETROL = stufen(P.petrol.grund)
-const GRAS_WEG = stufen(mische(P.ocker.licht, P.creme.grund, 0.3)) // sandiger Weg
+const GRAS_WEG = stufen(mische(P.ocker.licht, P.holz.licht, 0.42)) // Weg, gleiche Farbe wie Trampelpfad
 const MANGO = stufen(mische(P.ocker.licht, '#f0a81c', 0.55))
 
 /* ---------------- Pavia: Reisfelder ---------------- */

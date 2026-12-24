@@ -259,7 +259,7 @@ export const zwillingsinseln: Motiv = (x) => {
   return (
     <>
       <Fl d={`M${x - 160} 40q40 -11 150 -9q100 -3 158 9q-50 8 -154 8t-154 -8z`} f={mische(MEER.licht, N.glas, 0.6)} /><Fl d={`M${x - 128} 39q36 -9 122 -7q80 -2 118 7q-40 5 -120 5t-120 -5z`} f={sand} /><Fl d={`M${x - 128} 39q36 -9 122 -7q-60 3 -66 11q-36 -1 -56 -4z`} f={mische(P.ocker.licht, P.creme.grund, 0.2)} />
-      {bei(x - 86, 38, <Felsinsel b={76} h={54} saat={3} />)}{bei(x + 82, 38, <Felsinsel b={86} h={68} saat={12} />)}
+      {bei(x - 86, 38, <Felsinsel b={76} h={44} saat={3} />)}{bei(x + 82, 38, <Felsinsel b={92} h={54} saat={12} />)}
       {bei(x + 24, 39, <Palme h={46} neig={-9} saat={4} />)}{M(x - 12, 40, 1, { pose: 'winkt', g: 0.72 })}{M(x + 2, 41, 3, { g: 0.72 })}{bei(x - 34, 44, <Bangka f={P.petrol.grund} streifen={P.ocker.licht} leute={0} />, 0.62)}
       {bei(x + 168, 22, <Bangka f={P.rot.grund} streifen={N.weiss} dach leute={2} />, 0.74)}{M(x - 150, -4, 0, { pose: 'geht' })}{M(x - 136, -4, 4, { pose: 'geht' })}
     </>

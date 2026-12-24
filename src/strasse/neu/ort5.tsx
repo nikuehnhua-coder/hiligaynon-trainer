@@ -53,7 +53,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
   },
   Estancia: {
     wz: { links: -146, rechts: 130, bild: <EstanciaHalle /> }, dx: 34, platz: 'hafen', motiv: lampenboot, tiefe: 50,
-    links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'petrol', 'ocker', 122, { name: 'Ropes & Ice' })], rechts: [haus(62, 'garkueche', ['balkone'], 'terrasse', 'ocker', 'blau', 123, { name: 'Fresh Catch' }), land('fischgestell', 7)],
+    links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'petrol', 'ocker', 122, { name: 'Ropes & Ice' })], rechts: [haus(62, 'garkueche', ['balkone'], 'terrasse', 'ocker', 'blau', 123, { name: 'Fresh Catch' }), land('bootsbock', 7)],
   },
   Carles: {
     wz: { links: -140, rechts: 146, bild: <CarlesLeuchtturm /> }, dx: 34, platz: 'gras', weg: [84, 105], motiv: zwillingsinseln, horizont: 'insel',

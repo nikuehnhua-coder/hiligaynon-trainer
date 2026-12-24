@@ -40,7 +40,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('halle', 7), land('rohr', 3)], rechts: [land('hacienda', 3), land('rohrErnte', 6)],
   },
   Himamaylan: {
-    wz: { links: -136, rechts: 140, bild: <HimamaylanMangroven /> }, dx: 30, platz: 'gras', weg: [-76, -50], prov: 0.55, motiv: mangrovensteg(4),
+    wz: { links: -136, rechts: 140, bild: <HimamaylanMangroven /> }, dx: 30, platz: 'gras', weg: [-73, -45], prov: 0.55, motiv: mangrovensteg(4),
     links: [land('fischerC', 3), land('netze', 6)], rechts: [land('teichHuette', 5), haus(60, 'botika', ['wohnen'], 'walm', 'rose', 'gruen', 89, { name: 'Bayfront Botika' })],
   },
   Kabankalan: {

@@ -241,7 +241,7 @@ export function Feldrand({ halte, v, von, bis, unten }: { halte: Halt[]; v: Kant
                 {reihe(Math.ceil((u - 12) / 8.4) + 1, (r) => <Fl key={r} d={st(6.4 + r * 0.8, r * 7).map((q) => { const y = oben(10 + r * 8.4)(q.x); const l = 6 + r * 1.3; return [-28, -8, 12, 30].map((k) => blattAuf(q.x, y, 270 + k + (q.r - 0.5) * 12, l * (1 - Math.abs(k) / 110), 1.1)).join('') }).join('')} f={[JUNGREIS.schatten, JUNGREIS.grund, JUNGREIS.licht, JUNGREIS.kante, JUNGREIS.licht, JUNGREIS.kante][r < 6 ? r : 4 + (r % 2)]} />)}
                 {st(236, 5).map((q) => { const y = oben(0)(q.x); return <g key={q.i}><Fl d={`M${z(q.x)} ${z(y)}h7l-26 ${z(u - y)}h-15z`} f={E.schatten} /><Fl d={`M${z(q.x + 1.4)} ${z(y)}h5l-26 ${z(u - y)}h-9z`} f={GRAS.licht} /></g> })}
                 {st(330, 8).filter((q) => h.spaet || Math.abs(q.x - h.x) > 190).map((q) => <g key={q.i} transform={`translate(${z(q.x)} ${z(oben(15)(q.x))})`}><Reiher spiegel={q.r > 0.5} /></g>)}
-                {!h.spaet && h.szene !== 1 && h.x > von - 160 && h.x < bis + 160 && (h.szene ? <g transform={`translate(${z(h.x + (h.saat % 2 ? 70 : -76))} 30)`}>{h.szene === 2 ? <Handtraktor saat={h.saat} /> : <Reispause saat={h.saat} />}</g> : <Reispflanzer x={h.x + (h.saat % 2 ? 74 : -78)} y={26} saat={h.saat} />)}
+                {!h.spaet && h.szene !== 1 && h.x > von - 160 && h.x < bis + 160 && (h.szene ? <g data-ding transform={`translate(${z(h.x + (h.saat % 2 ? 70 : -76))} 30)`}>{h.szene === 2 ? <Handtraktor saat={h.saat} /> : <Reispause saat={h.saat} />}</g> : <Reispflanzer x={h.x + (h.saat % 2 ? 74 : -78)} y={26} saat={h.saat} />)}
                 {!h.spaet && (h.szene ?? 0) < 2 && h.x > von - 300 && h.x < bis + 300 && <g transform={`translate(${z(h.x + (h.saat % 2 ? -110 : 120))} 32)`}><Carabao spiegel={h.saat % 2 === 0} /><Li d={h.saat % 2 ? 'M-22 -14L-44 -10l-6 10M-44 -10l-4 -7' : 'M22 -14L44 -10l6 10M44 -10l4 -7'} f={HOLZ.licht} b={1.6} /><Mensch x={h.saat % 2 ? -56 : 56} y={2} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="geht" saat={h.saat} spiegel={h.saat % 2 === 0} /><Li d="M-34 2q6 -2 12 0M10 3q6 -2 12 0" f={N.weiss} b={0.8} /></g>}
               </>
             )}
@@ -303,7 +303,7 @@ interface Flaeche {
   st: (schritt: number, saat: number, dichte?: number) => { x0: number; i: number; x: number; r: number }[]
 }
 /** Parks der Stadt: Teich mit Seerosen, Blumenwiese, Schachbrettpflaster oder Sportplatz */
-function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flaeche) {
+function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, da, oben, flaeche, st }: Flaeche) {
   if (art === 'see') {
     const S = stufen(mische(P.creme.schatten, N.betonS, 0.4))
     return (
@@ -317,16 +317,20 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flae
   }
   if (art === 'blumen') {
     const farben = [P.rot.licht, P.ocker.licht, N.weiss, mische(P.rot.licht, P.blau.licht, 0.5), P.terra.licht]
+    // zum Rand hin werden die Blumen einzeln und verlieren sich in der Wiese
+    const beet = (r: number) => raster(x0, x1, 7, r * 9 + 1, 1, 0).filter((q) => da(q.x) > 0.22 + zufall(q.i * 3.7 + r * 1.9) * 0.6)
     return (
       <>
-        <Fl d={flaeche(oben(3))} f={GRAS.schatten} />
-        {[0, 1, 2, 3, 4, 5].map((r) => <g key={r}><Fl d={st(7, r * 9 + 1).map((q) => { const y = oben(11 + r * 9)(q.x); return blattAuf(q.x, y, 262 + q.r * 16, 9 + r, 1.2) + blattAuf(q.x + 2, y, 285 - q.r * 30, 7, 1.2) }).join('')} f={[GRAS.grund, LAUB.grund, GRAS.licht][r % 3]} />{farben.map((f, k) => <Fl key={k} d={st(7, r * 9 + 1).filter((q) => Math.floor((q.x + r * 40) / 58) % 5 === k && q.r > 0.15).map((q) => { const y = oben(2 + r * 9)(q.x) + q.r * 3; const w = 1.5 + r * 0.35; return `M${z(q.x - w)} ${z(y)}a${z(w)} ${z(w)} 0 1 0 ${z(w * 2)} 0a${z(w)} ${z(w)} 0 1 0 ${z(-w * 2)} 0z` }).join('')} f={f} />)}</g>)}
+        <Fl d={flaeche(oben(4))} f={mische(GRAS.schatten, GRAS.grund, 0.55)} />
+        {reihe(Math.max(6, Math.ceil((u - 6) / 9)), (r) => r).map((r) => <g key={r}><Fl d={beet(r).map((q) => { const y = oben(11 + r * 9)(q.x); return blattAuf(q.x, y, 262 + q.r * 16, 9 + r, 1.2) + blattAuf(q.x + 2, y, 285 - q.r * 30, 7, 1.2) }).join('')} f={[GRAS.grund, LAUB.grund, GRAS.licht][r % 3]} />{farben.map((f, k) => <Fl key={k} d={beet(r).filter((q) => Math.floor((q.x + r * 40) / 58) % 5 === k && q.r > 0.15).map((q) => { const y = oben(2 + r * 9)(q.x) + q.r * 3; const w = 1.5 + r * 0.35; return `M${z(q.x - w)} ${z(y)}a${z(w)} ${z(w)} 0 1 0 ${z(w * 2)} 0a${z(w)} ${z(w)} 0 1 0 ${z(-w * 2)} 0z` }).join('')} f={f} />)}</g>)}
         {st(120, 4).map((q) => <Fl key={q.i} d={`M${z(q.x)} ${z(oben(-7)(q.x))}q-3 -4 -4.6 -1q0 3 4.6 1q3 -4 4.6 -1q0 3 -4.6 1z`} f={q.r > 0.5 ? P.ocker.licht : N.weiss} />)}
       </>
     )
   }
   const S = art === 'pflaster' ? stufen(mische(P.creme.schatten, P.terra.licht, 0.25)) : stufen(mische(P.gruen.schatten, P.petrol.grund, 0.35))
-  const [l, r] = [a + 90, e - 90]
+  // nicht breiter als der Platz selbst: davor und dahinter bleibt Wiese
+  const halb = art === 'pflaster' ? 396 : 316
+  const [l, r] = [Math.max(a + 90, h.x - halb), Math.min(e - 90, h.x + halb)]
   if (x1 < l - 90 || x0 > r + 90) return null
   const y0 = 5
   const schraeg = (x: number, y: number) => x + (x - h.x) * ((y - y0) / 260)
@@ -334,27 +338,30 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flae
   const kachel = (r0: number, r1: number, i: number, n: number) => `M${L(i, r0)}L${L(i + n, r0)}L${L(i + n, r1)}L${L(i, r1)}z`
   const zeilen = [8, 12.5, 18.5, 26.5, 37, 50, 66]
   const [i0, i1] = [Math.floor((l - h.x) / 22) - 1, Math.ceil((r - h.x) / 22) + 1]
-  const im = (i: number) => h.x + i * 22 >= a + 90 && h.x + (i + 1) * 22 <= e - 90
-  if (art === 'pflaster')
+  /** Gras wächst in Zungen über den Rand, damit er nicht wie abgeschnitten aussieht */
+  const saum = [l, r].map((k, n) => {
+    const d = n ? 1 : -1
+    return (
+      <g key={n}>
+        {[4, 10, 17, 25, 34, 44, 55].map((y, j) => <Fl key={y} d={fleck(schraeg(k, y + 5) + d * (4 + zufall(j * 2.3 + n) * 7), y + 5, 10 + zufall(j + n * 3) * 12, 3.2 + j * 0.45, h.saat + j)} f={[GRAS.grund, mische(GRAS.grund, GRAS.licht, 0.4)][j % 2]} />)}
+        {[4, 9, 15, 22, 30, 39, 49, 60].map((y, j) => <Fl key={y} d={graeser(schraeg(k, y + 5) - 13, schraeg(k, y + 5) + 13, y + 7, 6 + j * 0.7, h.saat + j * 3 + n, 0.75)} f={j % 2 ? GRAS.schatten : GRAS.licht} />)}
+      </g>
+    )
+  })
+  if (art === 'pflaster') {
+    // Jede Plattenreihe endet an einer anderen Stelle: So läuft das Pflaster in die Wiese aus
+    const ende = (k: number, n: number) => (n ? r - 22 : l + 22) + (n ? 1 : -1) * Math.round(zufall(k * 3.1 + n * 7 + h.saat) * 4) * 11
+    const reihen = zeilen.slice(0, -1).map((y, k) => ({ y, y1: zeilen[k + 1], k, l: ende(k, 0), r: ende(k, 1) }))
     return (
       <>
-        <Fl d={`M${L(l - 2, 6)}L${L(r + 2, 6)}L${L(r + 2, u)}L${L(l - 2, u)}z`} f={S.grund} />
-        <Fl d={zeilen.slice(0, -1).map((y, k) => Array.from({ length: i1 - i0 }, (_, j) => (im(i0 + j) && (i0 + j + k + 40) % 2 ? kachel(y, zeilen[k + 1], h.x + (i0 + j) * 22, 22) : '')).join('')).join('')} f={S.licht} />
-        <Fl d={`M${L(l - 2, 6)}L${L(r + 2, 6)}L${L(r + 2, 8)}L${L(l - 2, 8)}z`} f={S.kante} />
-        {/* Rand: Läuferreihe aus dunkleren Steinen, davor Gras in unregelmäßigen Zungen, einzelne Platten im Rasen */}
-        {[l, r].map((k, n) => {
-          const d = n ? 1 : -1
-          return (
-            <g key={n}>
-              <Fl d={reihe(9, (j) => { const [p, q] = [6 + j * 7, 12.4 + j * 7]; return `M${L(k - d * 7, p)}L${L(k + d * 1, p)}L${L(k + d * 1, q)}L${L(k - d * 7, q)}z` }).join('')} f={S.schatten} />
-              {[4, 11, 19, 28, 38, 49, 60].map((y, j) => <Fl key={y} d={fleck(schraeg(k, y + 5) + d * (3 + zufall(j * 2.3 + n)) , y + 5, 7 + zufall(j + n * 3) * 6, 2.6 + j * 0.35, h.saat + j)} f={GRAS.grund} />)}
-              {[4, 11, 19, 28, 38, 49, 60].map((y, j) => <Fl key={y} d={graeser(schraeg(k, y + 5) - 9, schraeg(k, y + 5) + 9, y + 7, 6 + j * 0.7, h.saat + j * 3 + n, 0.75)} f={j % 2 ? GRAS.schatten : GRAS.licht} />)}
-              {[9, 24, 43].map((y, j) => <Fl key={y} d={kachel(y, y + 3.4 + j, k + d * (16 + j * 9) - 6, 12)} f={S.grund} />)}
-            </g>
-          )
-        })}
+        <Fl d={reihen.map((q) => `M${L(q.l - 3, q.y)}L${L(q.r + 3, q.y)}L${L(q.r + 3, q.y1 + 1.6)}L${L(q.l - 3, q.y1 + 1.6)}z`).join('')} f={S.tief} o={0.5} />
+        <Fl d={reihen.map((q) => `M${L(q.l, q.y)}L${L(q.r, q.y)}L${L(q.r, q.y1)}L${L(q.l, q.y1)}z`).join('')} f={S.grund} />
+        <Fl d={reihen.map((q) => Array.from({ length: i1 - i0 }, (_, j) => { const x = h.x + (i0 + j) * 22; const [p, w] = [Math.max(x, q.l), Math.min(x + 22, q.r)]; return w > p && (i0 + j + q.k + 40) % 2 ? kachel(q.y, q.y1, p, w - p) : '' }).join('')).join('')} f={S.licht} />
+        <Fl d={`M${L(reihen[0].l, 7)}L${L(reihen[0].r, 7)}L${L(reihen[0].r, 8.6)}L${L(reihen[0].l, 8.6)}z`} f={S.kante} />
+        {saum}
       </>
     )
+  }
   // Sportplatz mit Linien; der Boden darf glatt sein (data-glatt: die Lückenprüfung lässt ihn aus)
   return (
     <g data-glatt>
@@ -370,6 +377,7 @@ function stadtfeld(art: Feldart, { h, a, e, x0, x1, u, oben, flaeche, st }: Flae
       <Li d={`M${L(Math.max(l, h.x - 190), 11)}L${L(Math.min(r, h.x + 190), 11)}M${L(h.x, 11)}L${L(h.x, u)}`} f={N.weiss} b={1.3} />
       {Math.abs(h.x - (l + r) / 2) < 900 && <ellipse cx={h.x} cy="31" rx="46" ry="13" fill="none" stroke={N.weiss} strokeWidth="1.3" />}
       {[-190, 190].map((d) => <Li key={d} d={`M${L(h.x + d, 11)}L${L(h.x + d, u)}M${L(h.x + d, 17)}L${L(h.x + d * 0.66, 17)}L${L(h.x + d * 0.66, 44)}L${L(h.x + d, 44)}`} f={N.weiss} b={1.3} />)}
+      {saum}
       <g data-ding transform={`translate(${z(h.x)} 4)`}><Basketball saat={h.saat} /></g>
     </g>
   )

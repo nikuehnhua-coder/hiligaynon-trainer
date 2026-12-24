@@ -1,9 +1,7 @@
 # Fragen an dich
 
-Gesammelt am 2026-12-23, geprüft am 2026-12-24: Offen sind Punkt 3 bis 14; am wichtigsten für die nächste Runde: 9 (Wahrzeichen) und 12 (Intro A oder B). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3 bis 14, am wichtigsten ist 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
-1. ~~Soll der neue Stil in die App?~~ Ja, eingebaut am 2026-12-23.
-2. ~~Frei gestaltete Wahrzeichen~~ Jetzt ausführlich mit Gegenvorschlägen: Punkt 9.
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
 4. **Größere Abstände:** Zwischen den Halten liegt mehr Straße als bisher. Auf dem iPhone siehst du im Stand deshalb das Schild des nächsten
@@ -70,11 +68,10 @@ Gesammelt am 2026-12-23, geprüft am 2026-12-24: Offen sind Punkt 3 bis 14; am w
 
 ## Icon und Intro (24.12., Teil 3 mit Nachtrag)
 
-12. **Welche Intro-Fassung?** Eingebaut ist A, der Strudel. Fassung B (fallende Tropfen, dann acht Tropfen, aus denen die Strahlen werden) steht auf der Prüfseite daneben.
-    Ein Betrachter ohne Vorwissen fand B zuerst etwas klarer, weil A in der Mitte verklumpte und die Strahlen einseitig wuchsen. Beides habe ich danach behoben und
-    bleibe bei A: Der Strudel hat mehr Schwung und passt besser zum Meer. Sag einfach „B“, dann tausche ich.
+12. **Intro ruhiger oder kräftiger?** Eingebaut ist B, der kräftigere Strudel: Er füllt am Anfang mehr vom Bild und zeigt die Tiefe am deutlichsten. A ist ruhiger, mit
+    schmaleren Strömen und mehr Luft dazwischen. Sag einfach „A“, dann tausche ich.
 13. **Selbst entschieden:**
-    - Das Intro dauert 3,9 Sekunden, dazu eine Sekunde Übergang. Der Betrachter fand das für jeden Tag eher lang. Kürzer geht jederzeit, Antippen überspringt sofort.
+    - Das Intro dauert 4,2 Sekunden (bisher 3,9), dazu eine Sekunde Übergang. Kürzer geht jederzeit, Antippen überspringt sofort.
     - Nachts wird die Sonne zum Mond, danach gehen die Lichter an. Sie geht also nicht hinter den Bergen unter.
     - Mittags stand die Sonne auf dem Handy halb über dem Bildschirmrand. Sie steht jetzt in der ganzen App immer vollständig im Bild.
     - Lädt die Straße nicht, parkt der Jeepney in einer einfachen Ansicht, und du kannst trotzdem lernen.

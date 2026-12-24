@@ -14,6 +14,16 @@ const pruefe = (ok, text) => {
 async function oeffnen(o = {}, pfad = '') {
   const k = await br.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block', locale: 'de-DE', mitIntro: true, ...o })
   await k.route(/dexie\.cloud/, (r) => r.abort())
+  // Merkt sich, wie lange der Rechner die Seite am Stück blockiert (Aufbau der Straße): Das hängt von seiner Last ab, nicht vom Intro
+  await k.addInitScript(() => {
+    let vor = performance.now()
+    window.blockiert = []
+    setInterval(() => {
+      const jetzt = performance.now()
+      if (jetzt - vor > 70) window.blockiert.push([jetzt, jetzt - vor])
+      vor = jetzt
+    }, 20)
+  })
   const seite = await k.newPage()
   seite.setDefaultTimeout(12000)
   seite.on('pageerror', (e) => pruefe(false, `ABSTURZ ${e.message}`))
@@ -58,9 +68,13 @@ await Promise.all([
     await seite.tap('#intro')
     // Ab dem Moment, in dem darunter etwas bedienbar ist; wie lange die App lädt, hängt vom Rechner ab
     await seite.waitForSelector('.halt-info .haupt', { state: 'attached' })
-    const start = Date.now()
+    const start = await seite.evaluate(() => performance.now())
     await weg(seite)
-    pruefe(Date.now() - start < 1200, `Antippen überspringt das Intro erst nach ${Date.now() - start} ms`)
+    const [dauer, blockiert] = await seite.evaluate((ab) => [performance.now() - ab, window.blockiert.filter(([t]) => t > ab).reduce((n, [, d]) => n + d, 0)], start)
+    // 600 ms Geduld für die Szene und 160 ms Ausblenden, dazu etwas Luft
+    pruefe(dauer - blockiert < 900, `Antippen überspringt das Intro erst nach ${Math.round(dauer)} ms, davon ${Math.round(blockiert)} ms blockiert`)
+    pruefe(dauer < 2500, `Antippen überspringt das Intro erst nach ${Math.round(dauer)} ms`)
+    console.log(`  intro: Antippen beim Laden wirkt nach ${Math.round(dauer)} ms, davon ${Math.round(blockiert)} ms blockiert`)
     await seite.click('.halt-info .haupt')
     await seite.waitForSelector('.blatt')
   })(),
@@ -71,7 +85,9 @@ await Promise.all([
     await seite.evaluate(() => document.querySelector('#intro')?.dispatchEvent(new Event('pointerdown', { bubbles: true })))
     const start = Date.now()
     await weg(seite)
-    pruefe(Date.now() - start < 600, `Antippen im Übergang wirkt erst nach ${Date.now() - start} ms`)
+    const dauer = Date.now() - start
+    console.log(`  intro: Antippen im Übergang wirkt nach ${dauer} ms`)
+    pruefe(dauer < 600, `Antippen im Übergang wirkt erst nach ${dauer} ms`)
     await seite.click('.halt-info .haupt')
     await seite.waitForSelector('.blatt')
   })(),

@@ -1,0 +1,34 @@
+# Prüfen: Simulator und Skripte
+
+Browser in Skripten nur über `tests/stumm.mjs` starten. `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein laufen lassen.
+
+## Prüfseite für die Muttersprachlerin
+`node tests/ablauf/alle.mjs pruefen` geht den ganzen Weg am Handy und Desktop: antworten, neu laden, zwei Tabs, verschicken, einarbeiten in eine Kopie der Daten,
+`check-data`, zurückholen. `tests/pruefung.test.ts` prüft mehrere Dateien, falsche Reihenfolge und geänderte Meinungen. Eigene Datenkopie: Umgebungsvariable `DATEN`.
+
+## iPhone-Simulator
+- **Änderungen an der Handy-Ansicht immer auch im iPhone-Simulator prüfen** (Wunsch von Nikolas, 2026-12-24), in Safari und als App vom
+  Homescreen: beide verhalten sich bei Uhrleiste, Tastatur und Höhe verschieden und haben getrennte Lernstände. Gerät „iPhone 17“, erst `npm run build`, dann Server
+  `simulator` aus `.claude/launch.json` (http://localhost:4185/, stumm, nicht anmelden). Es läuft immer nur eine Vorschau: vor `npm run ablauf` beenden.
+  Helfer in `tests/simulator/`: `fern.mjs '<JavaScript>'` führt etwas in der sichtbaren App aus, `fern.mjs @tests/simulator/lektion.js 60 10` löst Aufgaben der
+  offenen Lektion, ebenso `@…/starten.js` (Lektion öffnen) und `@…/frisch.js` (nach einem Build die neue Fassung holen); `rundgang.mjs <Geräte-ID> bogen.png` fährt 17 Stationen ab und fotografiert sie; `film.mjs` macht aus einer Aufnahme (`xcrun simctl io booted recordVideo`) einen Bilderbogen. Der Simulator rechnet mit der
+  Leistung des Macs: **ob etwas auf dem echten iPhone flüssig läuft, belegt er nicht.**
+  Der Mac hat 8 GB: nur ein Simulator zugleich und nichts Schweres daneben, sonst dauert alles Minuten und Tests scheitern an der Zeit.
+  Stolperstellen: Beide Apps dort haben nur Teststände (dürfen weg). `fern.mjs` erreicht nur die App, die gerade zu sehen ist. Zum Homescreen-App-Beenden
+  `xcrun simctl terminate booted com.apple.webapp`. Nach dem Drehen gelten Tippkoordinaten quer, bis neu gestartet wird: vorher ein Bildschirmfoto.
+  Geräte: „iPhone 17“, klein „iPhone 17e“, groß „iPhone 18 Pro Max“ (alle freigegeben). Verweigert die Steuerung ein Gerät, ihn um die Freigabe im
+  Simulator-Bereich bitten und das Gerät auch nicht über Skripte steuern. Tippen auf Safari- und Homescreen-Knöpfe braucht `duration: 0.12`, danach einige Sekunden warten.
+  Neu anlegen in Safari: Seitenmenü links in der Adressleiste → Teilen → Mehr anzeigen → Zum Home-Bildschirm. Intro erneut zeigen:
+  `sessionStorage.removeItem('intro')` und neu laden.
+
+## Szene und Intro
+- **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
+  `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
+  `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
+  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `boote.mjs` (Boote als Bildfolge), `folge.mjs` (Intro samt Übergang als Bildfolge),
+  `intro-tempo.mjs` (Intro bei gebremstem Prozessor, nach `npm run build`). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein (sonst Zeitüberschreitungen).
+  `luecken` über alle Linien dauert zu zweit rund 10 Minuten: im Hintergrund starten.
+  Linien durch Leerzeichen trennen (`luecken.mjs 1 2`), nicht durch Kommas. Bilder ohne Jeepney: `"ohne":["jeep"]` in der Liste für `foto.mjs`. Während ein
+  Prüfskript läuft, keine Quelldateien ändern und keine Bilder aufnehmen, sonst lädt die Szene neu oder läuft in Zeitüberschreitungen.
+- Anfang des Intros ansehen: `node tests/szene/folge.mjs bild.png 'zeit=12&fassung=kraft|zeit=12&fassung=ruhig' -0.34 1.6 12 240 390x844` (quer: `365 1280x800`). Die neuen
+  Fassungen beginnen bei −0,34 s.

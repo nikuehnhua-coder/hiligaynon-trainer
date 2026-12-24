@@ -1,6 +1,6 @@
 # Hiligaynon-Trainer
 
-Persönliche Lern-App für Hiligaynon (Ilonggo). Details und Regeln: siehe `CLAUDE.md`.
+Persönliche Lern-App für Hiligaynon (Ilonggo). Regeln: `CLAUDE.md`, Aufbau: `AUFBAU.md`, Stand: `STAND.md`.
 
 ## Starten
 

@@ -1,0 +1,97 @@
+# Aufbau der App
+
+Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAUDE.md`.
+
+## Aufbau der App (live)
+- Tabs: **Lernen** (Pfad), **Vokabeln** (Sets), **Wörterbuch**, **Profil** (Statistik, Punkte/Tagesziel/Serie, Abgleich,
+  Sicherung als JSON-Export/-Import, Sprache Deutsch/Englisch).
+- **Vokabeldaten** in `data/*.json` (1755 Wörter, Stufen 1–5), automatisch geladen, nach Dateiname sortiert.
+  Neue Wörter dürfen nie Codeänderungen erfordern. Felder pro Eintrag:
+  `id, hil, en, de, wortart, wurzel, affixe, beispiel_hil, beispiel_en, thema, stufe (1–5),
+  nutzung ("alltag"|"formell"|"veraltet"|"ersetzt"), stattdessen, quellen[], vertrauen ("hoch"|"mittel"|"niedrig"),
+  muttersprachler_geprueft, audio (Pfad, optional), notizen`.
+- **Lernpfad** (`src/lernpfad.ts`, `src/pfadbau.ts`): `data/pfad/halte.json` legt fest, welches Wort zu welchem Halt
+  gehört (nur anhängen, nie verschieben, sonst wandert der Fortschritt). Lektionen haben 8–10 neue Wörter. Wörter, die
+  dort fehlen, bekommen automatisch einen Halt.
+- **Sätze** in `data/saetze/linieN.json` (1528): feste `id`, `woerter` (Wort-IDs), `grammatik`, `schwierigkeit`, `quelle`,
+  `vertrauen`, `auch` (weitere richtige Fassungen). `check-data` bricht den Build ab, wenn ein Satz etwas nutzt, das an
+  seiner Stelle noch nicht bekannt ist. `bringt_bei` in den Grammatik-Dateien: Wörter und Vorsilben, die der Halt lehrt.
+- **Ähnliche Wörter** (`data/aehnlich/gruppen.json`, Logik `src/aehnlich.ts`): `art` „gleich“ (beide zählen als richtig, mit Hinweis),
+  „nah“ (richtig, wenn es zur deutschen Vorgabe passt, sonst fast richtig), „verschieden“ (nur Vergleich). Erstes Wort der Gruppe kommt
+  zuerst; gleich/nah stehen nie zusammen in einer Auswahl und möglichst nicht neu in derselben Lektion. Neue Wörter immer auf Dopplungen
+  prüfen (`check-data` gibt Hinweise) und dort eintragen, danach `node scripts/aehnliche-liste.mjs`.
+- **Linien/Route** (`src/route.ts`): jede Stufe ist eine Jeepney-Linie, jeder Halt trägt einen echten Ortsnamen.
+  1 Iloilo City, 2 Panay & Guimaras, 3 Negros Occidental (Fähre), 4 Capiz,
+  5 Nord-Iloilo, 6 Soccsksargen (Flug, noch ohne Wörter).
+- **Grammatik-Halte** („Eskwelahan“, `data/grammatik/g*.json`, 21 Stück): Pflichthalte, der Jeepney kommt erst
+  nach Abschluss weiter. `nach_halt` = hinter dem n-ten Vokabelhalt der Linie. Erklärkarten kurz, aber nicht
+  künstlich verknappt; alle Beispiel- und Übungssätze aus *Hiligaynon Lessons* (Schreibweise modernisiert).
+- **Desktop** (ab 900 px): Startseite mit waagrechtem Fahrplan (`Fahrplan.tsx`, Entwurf A, 2026-12-22); eigene Layouts für
+  Lektion/Wiederholen, Profil, Wörterbuch; Tastenhinweise
+  nur bei Maus/Trackpad. Die iPhone-Ansicht darf sich dadurch nie ändern.
+- **Lektionen** (`Lektion.tsx`, `Satzaufgaben.tsx`): drei Phasen – Wörter (Pakete zu 2–3 zeigen und abfragen, dann
+  mischen), Lückensätze, ganze Sätze. Nur Deutsch/Englisch → Hiligaynon. Einziger Schalter: Multiple Choice oder Tippen
+  (wird gemerkt); der Schalter darf nie wegfallen. Tippen ist tolerant (Akzente, e/i, o/u), bei Sätzen wird gezeigt,
+  welche Wörter falsch waren. Bei Übersetzungen steht der deutsche Satz immer groß oben mit Auftrag (`Vorgabe.tsx`), das Hiligaynon darunter.
+  Falsche Antworten kommen am Ende noch einmal. „Weiß ich nicht“ (Esc) zählt als falsch.
+- **Tab Vokabeln** (`VokabelTab.tsx`, `sets.ts`): „Fällig heute“, „Meine schweren Wörter“, Sets nach Linie/Thema/Stufe mit
+  Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar.
+- **Lektionsende**: Sonne geht über dem Meer auf und füllt den ganzen oberen Bildschirmteil (`Sonne.tsx`, Stil der Straßen-Szene, von ihm
+  gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
+- **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Ströme fliegen dicht an der Kamera vorbei, ziehen als Korkenzieher in die Tiefe und verschmelzen zur
+  Sonne, dann Strahlen und Name (4,2 s); danach wandert die Sonne in 1 s an ihren Platz in der Szene, nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste
+  überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner läuft; braucht sie länger, lebt das Standbild weiter.
+  - `stroeme.ts`: der Strudel, echte räumliche Schläuche mit Perspektive. Jeder Strom ist eine Zeile in `ZUEGE` (wann, von welcher Seite, Abstand, Dicke, Länge).
+  - `zeichner.ts`: Hintergrund, Scheibe, Strahlen, Übergang. Fassungen `kraft`, `ruhig`, `alt`; eingebaut ist `FASSUNG`. Ab der fertigen Scheibe sind alle gleich.
+  - `buehne.ts`: Brücke zur Szene (`buehneMelden` sagt, wo Sonne und Horizont sind; `nachIntro` ist der Anschluss für eine spätere Kamerafahrt).
+  - `#intro` und sein Grundstil stehen in `index.html`, Stile laden erst danach (sonst weißer Blitz). Die Leinwand blendet nicht ein, sonst tauchen Ströme im Bild auf.
+  - Tests überspringen das Intro, außer mit `newContext({ mitIntro: true })`.
+- **Prüfmodus** (`…/?review`, `Pruefmodus.tsx`, `pruefdaten.ts`, `grammatikpruefung.ts`): Wörter, Sätze, ähnliche Wörter und Grammatik-Lektionen (365 Stücke), auf Englisch und ohne
+  Anmeldung. Antworten liegen im Browser (`localStorage`, Schlüssel `pruefung`), jede mit Text und Zeitpunkt. Jede Änderung liest den Stand frisch, damit zwei Tabs sich
+  nicht überschreiben. Verschickt wird immer alles, als `.txt` (Android teilt keine `.json`). Ändert sich ein Text nach ihrer Antwort, kommt das Stück noch einmal.
+  Einarbeiten: `data/pruefung/antworten.json` merkt sich die neueste Antwort je Stück, `offen.json` sammelt Korrekturen; erledigte dort löschen.
+- **Nie hängen bleiben**: Kommt die Szene nicht (Datei fehlt, Zeichenfehler, länger als 7 s), parkt der Jeepney in einer einfachen Ansicht (`laden.tsx`, `SzenenGrenze` in
+  `Strassenpfad.tsx`) und man kann weiterlernen. Kommt die ganze App nicht, zeigt `notausgang.ts` einen Knopf zum Neuladen. Test: `tests/ablauf/notfall.mjs`.
+- **Logo** „Sonne über Meer“ (`logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder.
+  Sonne von Logo, Intro und Lektionsende kommt aus `src/intro/sonnenform.ts`.
+- **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
+- **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
+- **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
+  oben die Szene der gewählten Linie (nur rund um den gezeigten Halt gezeichnet, sonst zu zäh), darunter
+  Linienauswahl, Infos zum Halt (Blättern ‹ ›, Schilder antippbar), Wiederholen-Karte, Statusleiste,
+  Einstufungstest. „Lektion starten“ öffnet das bisherige Halt-Blatt mit den Abfrage-Schaltern.
+  Nach einer geschafften Lektion fährt der Jeepney zum nächsten Halt. Der alte senkrechte Pfad (`Pfad.tsx`,
+  `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
+
+## Testseiten und Prototypen (nicht live)
+- **Szene** `strasse-prototyp/neu/`: http://localhost:5173/strasse-prototyp/neu/ zeigt dieselbe Szene wie die App.
+  `?linie=&halt=&still=&zeit=&nur=1`: `still` = Nummer der Station ab 0, 1.5 = Mitte der Strecke; `zeit` = Stunde.
+  `?wz=…&zoom=3` zeigt ein Wahrzeichen ohne Jeepney, `?bogen=…&zoom=2` Einzelteile.
+- **Katalog** http://localhost:5173/katalog/ (Gebäude, mit Graustufen-Schalter) und `/katalog/fahrzeuge/`. Nur im Dev-Modus.
+- **Übersicht aller Stationen** `abnahme/` (Bilder nur lokal, neu mit `node abnahme/aufnehmen.mjs`).
+- `strasse-prototyp/` (ohne `neu/`) ist die alte Szene; `testversion/` baut sie zum Teilen (die Sync-Adresse darf nicht hinein, danach prüfen).
+- **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
+- **Logo und Intro** http://localhost:5173/logo/: drei Intro-Fassungen mit Übergang (A ruhiger, B kräftiger, bisherige), nochmal, halbe Geschwindigkeit, Tageszeit,
+  Handy/Desktop, die Sonne dreimal nebeneinander, drei Logo-Entwürfe. Einzeln: `/logo/probe.html?fassung=kraft|ruhig|alt&zeit=21&tempo=0.5`.
+- **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
+  Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
+  Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von
+  „matt“).
+
+## Straßen-Szene: Aufbau (`src/strasse/neu/`)
+- **Station** = Eintrag in `ort1.tsx` … `ort5.tsx` (Felder in `stationen.tsx`: Wahrzeichen, Nachbarn, Platz, Weg, Motiv, Vordergrund).
+  Zone, Küste und Zufallswert pro Ort stehen in `src/strasse/orte.json`, der Name des Wahrzeichens in `wahrzeichen-namen.ts`.
+  Schulen: `schulen.tsx`, `schulen2.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`, `markt.tsx` (Oton), `kirchen.tsx` (Pavia, Cabatuan).
+- **Häuserzeile**: `zeile.tsx`, `laeden.tsx`, `provinz.tsx`, `land.tsx`, `dorfleben.tsx`, `stuecke.tsx` (Verzeichnis), dazu
+  `src/strasse/bauten/` mit den Bauteilen in `teile.tsx`.
+- **Wege und Plätze**: `wege.tsx` (Wege aus einem Stück, Feld `wege`), `vorplaetze.tsx` (Bausteine), `plaetze.tsx` (Stadtplatz je Station), `reisebene.tsx` (flaches Reisfeld in Pavia).
+- **Vorn**: `wiesenszenen.tsx` (eine Szene je Wiese, Zuordnung in `VORNE`), `vordergrund.tsx`, `feldszenen.tsx`, `geschichten.tsx`, `vorngruppen.tsx`, `rand.tsx` (Pflanzen am Bildrand); Ufer in `ufer.tsx`,
+  `kaiecke.tsx`, `strandmotive.tsx`, `hafenmotive.tsx`; Boote in `boote.tsx`, Wellen in `wellen.tsx`, Fels in `fels.tsx`.
+- **Himmel und Licht**: `himmel.tsx`, `wolken.tsx` (Reihenfolge der Formen je Linie in `FOLGE`), `Anstrahlung` in `SzeneNeu.tsx` (Stärke: `strahler` in `stationen.tsx`), `ferne.tsx` (Landschaft je Linie), `fernsicht.tsx` (große Bergkette und Kanlaon, Tabelle `AUSBLICK` je Ort), `tageszeit.ts` (Geräteuhr), `nachtlicht.tsx`, `spaet.tsx`
+  (`NurTag`/`NurNacht`). **Bewegung**: `SzeneNeu.tsx` (Ebenen, Fahrt), `verkehr.tsx`, `jeepney.tsx`, `tricycle.tsx`.
+- **Markierungen für die Prüfskripte**: `data-fuss` (steht mit dem Nullpunkt auf), `data-frei` (davon ausgenommen), `data-ding` (Gegenstand, darf
+  gerade Kanten haben), `data-glatt` (glatte Fläche gewollt), `data-dunkel` (nachts kein Licht), `data-davor` (verdeckt das Licht dahinter).
+- Neues immer nach `STIL.md` bauen (Gebäude 1–13; Fels, Wasser, Felder, Übergänge, Nacht, Horizont 14–19; Wege, Vorplätze, Wiesen, Brandung, Wolken, Strahler 20–25; Berge und Boote 26–27), Gebäude zuerst im Katalog prüfen,
+  nie durch `weich` schicken. Danach `luecken.mjs`, `naehte.mjs` und `verkehr.mjs`.
+- **Alte Szene** (`Szene.tsx`, `gebaeude.tsx`, `vorne.tsx`, `boote.tsx`, `abnutzung.tsx`, `wahrzeichen.tsx`, `wz-*.tsx` direkt in `src/strasse/`): nicht mehr in
+  der App, nicht weiterbauen. Bleibt als Rückweg, bis er den neuen Stil auf dem iPhone bestätigt hat.

@@ -1,13 +1,15 @@
-// Zeichnet das Intro auf der Grafikkarte: goldene Tropfen verschmelzen zur Scheibe, daraus schießen die acht Strahlenbündel, am Ende wandert
-// die Sonne an ihren Platz am Himmel der Szene. Zwei Fassungen: „strudel“ (Tropfen kreisen) und „quelle“ (Tropfen fallen und spritzen auf).
+// Zeichnet das Intro auf der Grafikkarte: goldene Ströme ziehen in die Tiefe und verschmelzen zur Scheibe (stroeme.ts), daraus schießen die
+// acht Strahlenbündel, am Ende wandert die Sonne an ihren Platz am Himmel der Szene. Fassungen: „ruhig“ und „kraft“ unterscheiden sich nur in
+// den Strömen; „alt“ (Tropfen kreisen flach) bleibt zum Vergleich auf der Prüfseite.
 // Läuft in einem eigenen Arbeiter (arbeiter.ts), damit das Laden der App nicht stört. Alle Längen in Scheibenradien, y zeigt nach unten.
+import { ankuenfte, type Art, stroemeEinrichten, VORLAUF } from './stroeme.ts'
 import { GOLD, GOLD_L, GOLD_S, HELL, LICHT, MASS } from './sonnenform.ts'
 
 import type { Landeplatz } from './buehne.ts'
 
-export type Fassung = 'strudel' | 'quelle'
-/** In der App eingebaut; die andere Fassung ist nur auf der Prüfseite /logo/ zu sehen */
-export const FASSUNG: Fassung = 'strudel'
+export type Fassung = Art | 'alt'
+/** In der App eingebaut; die anderen Fassungen sind nur auf der Prüfseite /logo/ zu sehen */
+export const FASSUNG: Fassung = 'kraft'
 
 export const NACHT = '#0b3f45'
 /** Ringe um die Sonne wie im Logo, von innen nach außen: Farbe, Radius */
@@ -77,19 +79,17 @@ const feder = (x: number) => (x <= 0 ? 0 : 1 - Math.exp(-6.2 * x) * (Math.cos(6.
 /** Kleines Durchatmen der Scheibe, bevor die Strahlen kommen */
 const atemzug = (t: number, tief: number) => 1 - tief * Math.exp(-Math.pow((t - ZEIT.strahlen - 0.02) / 0.13, 2))
 
-/** Stand der Tropfen. strudel: Winkel der Mitte, halbe Länge als Winkel, Abstand am Kopf und am Schweif; quelle: Schweif x/y, Kopf x/y */
+/** Stand der alten Tropfen: Winkel der Mitte, halbe Länge als Winkel, Abstand am Kopf und am Schweif */
 const tropfen = new Float32Array(N * 4)
 const dicke = new Float32Array(N)
 const setzen = (i: number, werte: [number, number, number, number], d: number) => {
   tropfen.set(werte, i * 4)
   dicke[i] = Math.max(0.0001, d)
 }
-/** Eine Fassung sagt, wo die Tropfen sind, wie groß und wie gequetscht die Scheibe ist und wann welches Bündel ausfährt */
+/** Eine Fassung sagt, wo die Tropfen sind, wie groß die Scheibe ist und wann welches Bündel ausfährt */
 interface Bewegung {
   tropfen(t: number): void
   scheibe(t: number): number
-  /** Breite und Höhe der Scheibe, 1 = rund */
-  form(t: number): [number, number]
   verzug(k: number): number
 }
 
@@ -113,64 +113,26 @@ const strudel: Bewegung = {
     for (const o of TROPFEN) menge += weich(o.ankunft - 0.1, o.ankunft + 0.22, t) * o.r * o.r
     return Math.sqrt(menge / TROPFEN.reduce((s, o) => s + o.r * o.r, 0)) * atemzug(t, 0.055)
   },
-  form: () => [1, 1],
   // Wie ein Fächer: oben zuerst, dann nach beiden Seiten bis unten (wie am Ende einer Lektion)
   verzug: (k) => Math.min(k, 8 - k) * ZEIT.abstand,
 }
 
-/** Fünf schwere Tropfen fallen nacheinander in dieselbe Stelle; die Oberfläche schwappt, dann spritzt eine Krone aus acht Tropfen auf */
-const FALL = [
-  { an: 0.42, r: 0.4, x: 0 },
-  { an: 0.7, r: 0.46, x: -0.22 },
-  { an: 0.94, r: 0.5, x: 0.2 },
-  { an: 1.15, r: 0.52, x: -0.1 },
-  { an: 1.33, r: 0.56, x: 0.06 },
-]
-const KRONE = { ab: 1.46, hoch: 0.24, dauer: 0.74 }
-const schwappen = (t: number) => {
-  let w = 0
-  for (const o of FALL) {
-    const x = t - o.an
-    if (x > 0) w += 0.2 * Math.exp(-6.5 * x) * Math.sin(17 * x)
+/** Neue Fassungen: Die Ströme zeichnet stroeme.ts, hier wächst nur die Scheibe aus dem fernen Kern heran */
+const raeumlich = (art: Art): Bewegung => {
+  const an = ankuenfte(art)
+  const summe = an.reduce((s, o) => s + o.menge, 0)
+  return {
+    tropfen() {},
+    scheibe(t) {
+      const menge = an.reduce((m, o) => m + weich(-0.12, 0.3, t - o.an) * o.menge, 0) / summe
+      // Erst nur ein heller Punkt weit weg, dann kommt sie ein Stück näher und atmet aus
+      const nah = weich(0.7, ZEIT.scheibe + 0.15, t)
+      return Math.sqrt(menge) * (0.3 + 0.7 * nah) * (1 + 0.05 * Math.exp(-Math.pow((t - ZEIT.scheibe - 0.1) / 0.13, 2))) * atemzug(t, 0.055)
+    },
+    verzug: strudel.verzug,
   }
-  // Vor dem Aufspritzen drückt sich der Tropfen flach zusammen, danach schnellt er zurück
-  const x = t - KRONE.ab + 0.13
-  return w + (x > 0 ? 0.17 * Math.exp(-7 * x) * Math.sin(15 * x) : 0)
 }
-const quelle: Bewegung = {
-  tropfen(t) {
-    FALL.forEach((o, i) => {
-      // Freier Fall, aus der Ankunft zurückgerechnet; der Schweif ist die Stelle kurz davor
-      const y = (z: number) => -0.55 - 3 * Math.max(0, o.an - z) - 21 * Math.pow(Math.max(0, o.an - z), 2)
-      const x = o.x * (1 + 1.5 * Math.max(0, o.an - t))
-      const lang = Math.min(1.7, y(t) - y(t - 0.07))
-      setzen(i, [x, y(t) - lang, x, y(t)], o.r * (1 - 0.13 * lang) * (1 - weich(o.an, o.an + 0.14, t)))
-    })
-    for (let k = 0; k < 8; k++) {
-      const x = t - KRONE.ab - (k % 2) * 0.05
-      // Hinaus, dann zurück bis dorthin, wo gleich der Kopf des Strahls ist: Aus jedem Tropfen wird ein Strahl
-      const hinaus = k % 2 ? 1.9 : 2.2
-      const weite = (z: number) => 0.55 + hinaus * (1 - Math.pow(1 - klemm(z / KRONE.hoch), 2.2)) - (hinaus - 1.2) * weich(KRONE.hoch * 0.85, KRONE.hoch + 0.34, z)
-      const [kopf, schweif] = [weite(x), Math.min(weite(x), Math.max(0.5, weite(x - 0.085)))]
-      const w = (k * Math.PI) / 4 + 0.16 * (1 - klemm(x / KRONE.hoch)) * (k % 2 ? 1 : -1)
-      const d = 0.27 * weich(0, 0.1, x) * (1 - weich(KRONE.dauer - 0.16, KRONE.dauer + 0.06, x))
-      setzen(5 + k, [Math.sin(w) * schweif, -Math.cos(w) * schweif, Math.sin(w) * kopf, -Math.cos(w) * kopf], d)
-    }
-  },
-  scheibe(t) {
-    let menge = 0
-    for (const o of FALL) menge += weich(o.an - 0.03, o.an + 0.16, t) * o.r * o.r
-    const krone = weich(KRONE.ab, KRONE.ab + 0.2, t) * (1 - weich(KRONE.ab + 0.45, KRONE.ab + KRONE.dauer, t))
-    return Math.sqrt(menge / FALL.reduce((s, o) => s + o.r * o.r, 0)) * (1 - 0.13 * krone)
-  },
-  form(t) {
-    const w = schwappen(t)
-    return [1 + w, 1 - w * 0.9]
-  },
-  // Erst die vier Hauptrichtungen, dann die vier dazwischen
-  verzug: (k) => (k % 2) * 0.17 + 0.05,
-}
-const BEWEGUNG: Record<Fassung, Bewegung> = { strudel, quelle }
+const BEWEGUNG: Record<Fassung, Bewegung> = { alt: strudel, ruhig: raeumlich('ruhig'), kraft: raeumlich('kraft') }
 
 const strahl = new Float32Array(8 * 4)
 /** `rein` = 0 ausgefahren, 1 ganz in der Scheibe verschwunden (Übergang in die Szene) */
@@ -190,9 +152,9 @@ const f = (n: number) => n.toFixed(5)
 const ECKEN = `#version 300 es
 in vec2 e;void main(){gl_Position=vec4(e,0.,1.);}`
 
-const BILD = `#version 300 es
+const bildText = (alt: boolean) => `#version 300 es
 precision highp float;
-uniform vec2 mitte,form2;uniform float r,t,scheibe,licht,schimmer,mass,hoehe;uniform bool fall;uniform vec4 bogen[${N}];uniform float dicke[${N}];uniform vec4 strahl[8];uniform float ring[${RINGE.length + 1}];
+uniform vec2 mitte;uniform float r,t,scheibe,licht,schimmer,mass,hoehe;uniform vec4 bogen[${N}];uniform float dicke[${N}];uniform vec4 strahl[8];uniform float ring[${RINGE.length + 1}];
 // Übergang: wie flach die Sonne schon ist, Himmelsring, untere Kante der Deckung, Deckkraft der Sonne
 uniform vec4 ueber;uniform vec3 stern,luft[4];uniform vec2 lage;uniform float mond,hof;
 out vec4 aus;
@@ -231,6 +193,15 @@ void main(){
   vec3 c=${v3(NACHT)};
   c=mix(c,${v3('#0e4a50')},kante(lr-4.6,wr));c=mix(c,${v3('#115a5f')},kante(lr-3.3,wr));
   c+=vec3(.20,.13,.04)*exp(-lr*lr*.17)*licht;
+  ${alt ? '' : `// Lichtringe ziehen mit in die Ferne, dazu glüht der Kern am Ende des Strudels
+  float tief=1.-smoothstep(${f(ZEIT.scheibe - 0.25)},${f(ZEIT.scheibe + 0.35)},t);
+  c=mix(${v3(NACHT)},c,smoothstep(${f(-VORLAUF - 0.02)},${f(-VORLAUF + 0.3)},t));tief*=smoothstep(${f(-VORLAUF)},${f(-VORLAUF + 0.4)},t);
+  if(tief>0.){float u=log2(max(lr,.02))*.72+t*1.55;float n=floor(u),x=u-n;
+    float stark=(.45+.55*fract(sin(n*12.99)*437.5))*smoothstep(.12,.9,lr);
+    c+=vec3(.05,.125,.115)*smoothstep(0.,.1,x)*(1.-smoothstep(.1,.85,x))*stark*tief;
+    c*=mix(1.,.72+.28*smoothstep(7.5,2.,lr),tief);}
+  float kern=smoothstep(-.2,.7,t)*(1.-smoothstep(${f(ZEIT.scheibe)},${f(ZEIT.scheibe + 0.5)},t));
+  c+=vec3(1.,.66,.26)*kern*(.75*exp(-lr*2.1)+.16*exp(-lr*.7));`}
   float R=ring[${RINGE.length}];if(R>0.){c=mix(c,${v3('#a8583a')},.7*(1.-smoothstep(R*.62,R*1.12,lr)));c=mix(c,${v3(ABEND)},1.-smoothstep(R*.4,R*.92,lr));}
   ${RINGE.toReversed().map(([farbe], i) => `c=mix(c,${v3(farbe)},kante(lr-ring[${RINGE.length - 1 - i}],wr));`).join('\n  ')}
   float glut=1.+.32*sin(t*2.3)*(1.-ueber.x);
@@ -241,17 +212,15 @@ void main(){
     float a=len/hof;c=mix(c,stern,ueber.x*(a<.35?mix(.75,.28,a/.35):mix(.28,0.,clamp((a-.35)/.65,0.,1.))));}
   // Form
   // Tropfen und Scheibe gehen weich ineinander über; auch die Richtung der Oberfläche (g) wird gemischt, sonst entstehen Falten
-  float d=9.,ds=(length(p/form2)-scheibe)*min(form2.x,form2.y);vec2 g=vec2(0.);float summe=0.;const float K=9.;
-  if(t<${f(ZEIT.strahlen + 0.6)}&&(fall||len<4.2)){float wp=atan(p.y,p.x);for(int i=0;i<${N};i++){
+  float d=9.,ds=len-scheibe;vec2 g=vec2(0.);float summe=0.;const float K=9.;
+  ${alt ? `if(t<${f(ZEIT.strahlen + 0.6)}&&len<4.2){float wp=atan(p.y,p.x);for(int i=0;i<${N};i++){
     vec4 o=bogen[i];if(dicke[i]<.001)continue;
-    if(fall){vec2 ba=o.zw-o.xy;float s=dot(ba,ba)<1e-5?1.:clamp(dot(p-o.xy,ba)/dot(ba,ba),0.,1.);vec2 n=p-o.xy-ba*s;float l=length(n);
-      float g1=exp(-K*max(l-dicke[i]*mix(.12,1.,s*(2.-s)),-1.2));summe+=g1;g+=g1*n/max(l,1e-4);continue;}
     // Nächste Stelle auf dem Bogen: Winkel begrenzen, Abstand und Dicke dazwischen weich verlaufen lassen
     float u=mod(wp-o.x+3.14159265,6.2831853)-3.14159265;u=clamp(u,-o.y,o.y);
     float s=o.y<1e-4?1.:(u+o.y)/(2.*o.y);float bahn=mix(o.w,o.z,s);
     vec2 n=p-vec2(cos(o.x+u),sin(o.x+u))*bahn;float l=length(n);
     float e=l-dicke[i]*mix(.1,1.,s*(2.-s));
-    float g1=exp(-K*max(e,-1.2));summe+=g1;g+=g1*n/max(l,1e-4);}}
+    float g1=exp(-K*max(e,-1.2));summe+=g1;g+=g1*n/max(l,1e-4);}}` : ''}
   float fest=smoothstep(${f(ZEIT.scheibe + 0.6)},${f(ZEIT.scheibe + 0.92)},t);
   if(scheibe>.02){float g1=exp(-K*max(ds,-1.2));summe+=g1;g+=g1*p/max(len,1e-4);}
   if(summe>1e-6){d=-log(summe)/K;g/=summe;}
@@ -266,6 +235,7 @@ void main(){
     if(b.d<d){vec2 q=vec2(dFdx(form),-dFdy(form));g=q/max(length(q),1e-6);}
     float h=smoothstep(0.,.27,-form);float v=dot(g,LICHT)*(1.-h)+h*.3;float q=.045;
     vec3 gold=mix(S,G,smoothstep(-.32-q,-.32+q,v));gold=mix(gold,L,smoothstep(.08-q,.08+q,v));gold=mix(gold,H,smoothstep(.62-q,.62+q,v));
+    ${alt ? '' : 'gold=mix(gold,H,kern*(1.-smoothstep(.25,1.,scheibe))*.75);'}
     // Fertige Scheibe
     float fertig=smoothstep(${f(ZEIT.scheibe + 0.3)},${f(ZEIT.scheibe + 0.7)},t);vec2 n=p/max(scheibe,.01);float wn=w/max(scheibe,.01);
     vec3 s=S;s=mix(s,G,kante(length(n-vec2(.03,-.035))-.95,wn));s=mix(s,L,kante(length(n-vec2(.06,-.07))-.82,wn));s=mix(s,mix(L,H,.4),kante(length(n-vec2(.09,-.1))-.58,wn));
@@ -296,9 +266,11 @@ export interface Leinwand {
 export type Zeichnung = NonNullable<ReturnType<typeof einrichten>>
 
 /** Richtet die Zeichnung ein. Gibt null zurück, wenn das Gerät das nicht kann. `bild(t)` malt den Stand nach t Sekunden. */
+const FARBE = { alt: bildText(true), neu: bildText(false) }
+
 export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: number, { festhalten = false, fassung = FASSUNG }: { festhalten?: boolean; fassung?: Fassung } = {}) {
   const bewegung = BEWEGUNG[fassung]
-  const gl = leinwand.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: festhalten })
+  const gl = leinwand.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: fassung !== 'alt', depth: fassung !== 'alt', powerPreference: 'high-performance', preserveDrawingBuffer: festhalten })
   if (!gl) return null
   const teil = (art: number, text: string) => {
     const s = gl.createShader(art)!
@@ -308,19 +280,22 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
   }
   const prog = gl.createProgram()
   gl.attachShader(prog, teil(gl.VERTEX_SHADER, ECKEN))
-  const farbe = teil(gl.FRAGMENT_SHADER, BILD)
+  const farbe = teil(gl.FRAGMENT_SHADER, fassung === 'alt' ? FARBE.alt : FARBE.neu)
   gl.attachShader(prog, farbe)
   gl.linkProgram(prog)
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
     console.error('Intro:', gl.getShaderInfoLog(farbe) ?? gl.getProgramInfoLog(prog))
     return null
   }
+  const stroeme = fassung === 'alt' ? null : stroemeEinrichten(gl, fassung)
+  const flaeche = gl.createVertexArray()
+  gl.bindVertexArray(flaeche)
   gl.useProgram(prog)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   gl.enableVertexAttribArray(gl.getAttribLocation(prog, 'e'))
   gl.vertexAttribPointer(gl.getAttribLocation(prog, 'e'), 2, gl.FLOAT, false, 0, 0)
-  const u = Object.fromEntries(['mitte', 'r', 't', 'scheibe', 'licht', 'schimmer', 'bogen', 'dicke', 'strahl', 'ring', 'form2', 'mass', 'hoehe', 'fall', 'ueber', 'stern', 'luft', 'lage', 'mond', 'hof'].map((n) => [n, gl.getUniformLocation(prog, n)]))
+  const u = Object.fromEntries(['mitte', 'r', 't', 'scheibe', 'licht', 'schimmer', 'bogen', 'dicke', 'strahl', 'ring', 'mass', 'hoehe', 'ueber', 'stern', 'luft', 'lage', 'mond', 'hof'].map((n) => [n, gl.getUniformLocation(prog, n)]))
   let ort = lage(b, h)
   let ziel: Landeplatz | null = null
   const groesse = (nb: number, nh: number, nd: number) => {
@@ -328,6 +303,7 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
     leinwand.width = Math.round(b * dichte)
     leinwand.height = Math.round(h * dichte)
     gl.viewport(0, 0, leinwand.width, leinwand.height)
+    gl.useProgram(prog)
     ort = lage(b, h)
     gl.uniform1f(u.hoehe, leinwand.height)
     zielen(ziel)
@@ -336,6 +312,7 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
   const zielen = (z: Landeplatz | null) => {
     ziel = z
     if (!z) return
+    gl.useProgram(prog)
     gl.uniform3fv(u.stern, rgb(z.farbe))
     gl.uniform3fv(u.luft, z.himmel.flatMap(rgb))
     gl.uniform2f(u.lage, z.oben * dichte, z.horizont * dichte)
@@ -343,9 +320,10 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
     gl.uniform1f(u.hof, z.mond ? 3.4 / 0.86 : 5.4)
   }
   groesse(b, h, dichte)
-  gl.uniform1i(u.fall, fassung === 'quelle' ? 1 : 0)
   const ringe = new Float32Array(RINGE.length + 1)
   return {
+    /** Zeitpunkt des ersten Bildes */
+    ab: fassung === 'alt' ? 0 : -VORLAUF,
     groesse,
     zielen,
     /** Malt den Stand nach t Sekunden; `ueber` = Fortschritt des Übergangs in die Szene von 0 bis 1 */
@@ -354,6 +332,7 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
       const reise = ziel ? { x: weich(0.05, 0.68, ueber), y: weich(0, 0.63, ueber), r: weich(0, 0.65, ueber) } : { x: 0, y: 0, r: 0 }
       const r = ort.r * Math.pow(ziel ? ziel.r / ort.r : 1, reise.r)
       const [x, y] = ziel ? [ort.x + (ziel.x - ort.x) * reise.x, ort.y + (ziel.y - ort.y) * reise.y] : [ort.x, ort.y]
+      gl.useProgram(prog)
       gl.uniform2f(u.mitte, x * dichte, leinwand.height - y * dichte)
       gl.uniform1f(u.r, r * dichte)
       gl.uniform1f(u.mass, r / ort.r)
@@ -362,7 +341,6 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
       gl.uniform4f(u.ueber, ziel ? weich(0.26, 0.64, ueber) : 0, ziel ? weich(-0.1, 0.95, ueber) * voll * 2.7 - voll * 2.7 * weich(-0.1, 0.95, 0) : 0, ueber > 0 ? 1.02 - 1.4 * auf : 2, ziel ? 1 - weich(0.62, 0.84, ueber) : 1 - weich(0.3, 0.9, ueber))
       bewegung.tropfen(t)
       strahlenSetzen(bewegung, t, ruhig, ziel ? weich(0, 0.5, ueber) : 0)
-      gl.uniform2f(u.form2, ...bewegung.form(t))
       ringe.forEach((_, i) => {
         // außen zuerst, innen zuletzt; jeder Ring federt nicht, er läuft weich aus
         const x = klemm((t - ZEIT.scheibe - (i < RINGE.length ? 0.3 + (RINGE.length - i) * 0.055 : 0)) / (i < RINGE.length ? 1.1 : 0.95))
@@ -371,7 +349,8 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
         ringe[i] = x <= 0 ? -1 : (i < RINGE.length ? RINGE[i][1] : voll) * aus * puls
       })
       gl.uniform1f(u.t, t)
-      gl.uniform1f(u.scheibe, bewegung.scheibe(t))
+      const scheibe = bewegung.scheibe(t)
+      gl.uniform1f(u.scheibe, scheibe)
       gl.uniform1f(u.licht, weich(0, 0.5, t))
       // Der Schimmer zieht kurz nach dem Aufstehen einmal darüber und kommt später leise wieder
       const s = ruhig || ueber > 0 ? -9 : ((t - ZEIT.steht + 0.1) % 3.4) / 0.95
@@ -380,7 +359,10 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
       gl.uniform1fv(u.dicke, dicke)
       gl.uniform4fv(u.strahl, strahl)
       gl.uniform1fv(u.ring, ringe)
+      if (stroeme) gl.clear(gl.DEPTH_BUFFER_BIT)
+      gl.bindVertexArray(flaeche)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+      stroeme?.(t, [x * dichte, leinwand.height - y * dichte], r * dichte, [leinwand.width, leinwand.height], scheibe, weich(-0.2, 0.7, t))
     },
   }
 }

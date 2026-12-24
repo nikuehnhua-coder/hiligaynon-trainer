@@ -1,5 +1,5 @@
 // Ein Intro samt Übergang vor der echten Szene, für die Prüfseite /logo/ und für Bildfolgen.
-// ?fassung=strudel|quelle &tempo=0.5 &zeit=21 &linie=1 &halt=0 &ruhig=1; ?folge=1: nichts läuft, `await stand(t)` stellt den Zeitpunkt t (Sekunden) ein
+// ?fassung=ruhig|kraft|alt &tempo=0.5 &zeit=21 &linie=1 &halt=0 &ruhig=1; ?folge=1: nichts läuft, `await stand(t)` stellt den Zeitpunkt t (Sekunden) ein
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import '../src/styles.css'

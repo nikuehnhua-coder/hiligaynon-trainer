@@ -28,6 +28,10 @@ html:has(#intro.morgen:not(.oeffnet, .weg)) body {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
+/* Die Ströme fliegen herein: Ein Einblenden würde sie im Bild auftauchen lassen */
+#intro canvas {
+  transition: none;
+}
 #intro.da canvas,
 #intro.da svg {
   opacity: 1;

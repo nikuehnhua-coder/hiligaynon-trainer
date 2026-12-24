@@ -16,8 +16,8 @@ export function ablauf(z: Zeichnung, { b, h, d, ruhig, tempo = 1 }: Masse & { ru
     setTimeout(() => melden('ende'), 1600)
     return { oeffnen: () => melden('zu'), stopp: () => {}, groesse: (m: Masse) => (z.groesse(m.b, m.h, m.d), z.bild(ZEIT.steht, true)) }
   }
-  const offen: [Meldung, number][] = [['da', 0], ['morgen', ZEIT.scheibe + 0.35], ['name', ZEIT.name], ['ende', ZEIT.ende]]
-  let [t, vorher, bilder, summe, an, ueber] = [0, 0, 0, 0, true, -1]
+  const offen: [Meldung, number][] = [['da', z.ab], ['morgen', ZEIT.scheibe + 0.35], ['name', ZEIT.name], ['ende', ZEIT.ende]]
+  let [t, vorher, bilder, summe, an, ueber] = [z.ab, 0, 0, 0, true, -1]
   const schritt = (jetzt: number) => {
     if (!an) return
     const dt = vorher ? jetzt - vorher : 0

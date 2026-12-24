@@ -1,6 +1,6 @@
 // Intro samt Übergang in die Szene als Bildfolge auf einem Bogen (Dev-Server muss laufen):
 //   node tests/szene/folge.mjs <bild.png> '<abfrage der Probeseite>' [von bis anzahl spaltenbreite BxH ausschnitt:x,y,b,h]
-// Mehrere Abfragen mit | trennen: je Abfrage eine Zeile auf demselben Bogen. z. B. node tests/szene/folge.mjs /tmp/nacht.png 'zeit=21&fassung=strudel' 3.9 5.2 24 150 390x844
+// Mehrere Abfragen mit | trennen: je Abfrage eine Zeile auf demselben Bogen. z. B. node tests/szene/folge.mjs /tmp/nacht.png 'zeit=21&fassung=kraft' 3.9 5.2 24 150 390x844
 import { chromium } from '../stumm.mjs'
 
 const [ziel, abfrage = '', von = '0', bis = '5.1', n = '24', breite = '150', groesse = '390x844', feld] = process.argv.slice(2)

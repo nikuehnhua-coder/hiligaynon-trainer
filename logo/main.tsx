@@ -1,4 +1,4 @@
-// Prüfseite: beide Intro-Fassungen mit Übergang in die echte Szene (probe.html), die gemeinsame Sonne, die Logo-Entwürfe.
+// Prüfseite: alle Intro-Fassungen mit Übergang in die echte Szene (probe.html), die gemeinsame Sonne, die Logo-Entwürfe.
 import { renderToStaticMarkup } from 'react-dom/server'
 import '../src/styles.css'
 import { sonne } from '../src/intro/sonnenform'
@@ -7,7 +7,7 @@ import Sonne from '../src/Sonne'
 import { ENTWUERFE, GEWAEHLT, svg } from './varianten'
 
 // ---- Intro ----
-const FASSUNGEN: [Fassung, string][] = [['strudel', 'A · Strudel'], ['quelle', 'B · Fallende Tropfen']]
+const FASSUNGEN: [Fassung, string][] = [['ruhig', 'A · Ruhiger'], ['kraft', 'B · Kräftiger'], ['alt', 'Bisher']]
 const ZEITEN: [string, string][] = [['6.4', 'Morgen'], ['12', 'Mittag'], ['17.8', 'Abend'], ['21', 'Nacht']]
 const wahl = { zeit: '12', tempo: '1', art: 'handy', folge: 'zugleich' }
 type Wahl = keyof typeof wahl
@@ -15,7 +15,7 @@ const GRUPPEN: [Wahl, [string, string][]][] = [
   ['zeit', ZEITEN],
   ['tempo', [['1', 'Normal'], ['0.5', 'Halbe Geschwindigkeit']]],
   ['art', [['handy', 'Handy'], ['desktop', 'Desktop']]],
-  ['folge', [['zugleich', 'Beide zugleich'], ['nacheinander', 'Nacheinander']]],
+  ['folge', [['zugleich', 'Alle zugleich'], ['nacheinander', 'Nacheinander']]],
 ]
 const knoepfe = document.getElementById('knoepfe')!
 const buehnen = document.getElementById('buehnen')!
@@ -24,20 +24,21 @@ const starten = (f: Fassung) => {
   el.src = `./probe.html?fassung=${f}&zeit=${wahl.zeit}&tempo=${wahl.tempo}&n=${Date.now()}`
 }
 const alle = () => {
-  if (wahl.folge === 'zugleich') FASSUNGEN.forEach(([f]) => starten(f))
-  else {
-    buehnen.querySelector<HTMLIFrameElement>('[data-fassung=quelle] iframe')!.src = 'about:blank'
-    starten('strudel')
-  }
+  FASSUNGEN.forEach(([f], i) => {
+    if (wahl.folge === 'zugleich' || !i) starten(f)
+    else buehnen.querySelector<HTMLIFrameElement>(`[data-fassung=${f}] iframe`)!.src = 'about:blank'
+  })
 }
 window.addEventListener('message', (e) => {
-  if (e.origin === location.origin && e.data?.intro === 'vorbei' && e.data.fassung === 'strudel' && wahl.folge === 'nacheinander') window.setTimeout(() => starten('quelle'), 900)
+  if (e.origin !== location.origin || e.data?.intro !== 'vorbei' || wahl.folge !== 'nacheinander') return
+  const danach = FASSUNGEN[FASSUNGEN.findIndex(([f]) => f === e.data.fassung) + 1]
+  if (danach) window.setTimeout(() => starten(danach[0]), 900)
 })
-/** Beide Fassungen stehen immer nebeneinander und werden so klein, dass sie ins Fenster passen */
+/** Alle Fassungen stehen immer nebeneinander und werden so klein, dass sie ins Fenster passen */
 const einpassen = () => {
   const [b, h] = wahl.art === 'handy' ? [390, 844] : [1280, 800]
   const platz = innerHeight - buehnen.getBoundingClientRect().top - scrollY - 50
-  const m = Math.min(0.8, (buehnen.clientWidth - 14) / 2 / b, Math.max(0.4, platz / h))
+  const m = Math.min(0.8, (buehnen.clientWidth - 14 * (FASSUNGEN.length - 1)) / FASSUNGEN.length / b, Math.max(0.4, platz / h))
   for (const r of buehnen.querySelectorAll<HTMLElement>('.rahmen')) {
     r.style.cssText = `width:${b * m}px;height:${h * m}px`
     const f = r.firstElementChild as HTMLIFrameElement
@@ -49,7 +50,7 @@ const einpassen = () => {
 window.addEventListener('resize', einpassen)
 const aufbauen = () => {
   buehnen.innerHTML = FASSUNGEN.map(([f, name]) => `<div data-fassung="${f}"><h2>${name}${f === FASSUNG ? ' <small>– eingebaut</small>' : ''}</h2><div class="rahmen"><iframe title="${name}"></iframe></div><p><button data-nochmal="${f}">Nochmal</button></p></div>`).join('')
-  knoepfe.innerHTML = `<button class="los" data-los>Beide nochmal</button>${GRUPPEN.map(([k, l]) => `<div>${l.map(([w, n]) => `<button data-k="${k}" data-w="${w}" aria-pressed="${wahl[k] === w}">${n}</button>`).join('')}</div>`).join('')}`
+  knoepfe.innerHTML = `<button class="los" data-los>Alle nochmal</button>${GRUPPEN.map(([k, l]) => `<div>${l.map(([w, n]) => `<button data-k="${k}" data-w="${w}" aria-pressed="${wahl[k] === w}">${n}</button>`).join('')}</div>`).join('')}`
   einpassen()
   alle()
 }

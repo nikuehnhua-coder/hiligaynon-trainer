@@ -100,8 +100,14 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     if (m === 'geht nicht') stillesBild()
     else if (m === 'ende') ende = true
     else if (m === 'oeffnet') beimOeffnen()
-    else if (m === 'zu') stopp()
+    else if (m === 'zu') stehenLassen()
     else flaeche.classList.add(m)
+  }
+  /** Die Leinwand ist jetzt durchsichtig. Kam die Szene unter Last später in Gang, darf sie noch zu Ende auftauchen */
+  const stehenLassen = () => {
+    const id = window.setTimeout(stopp, 400)
+    aufraeumen.push(() => window.clearTimeout(id))
+    void Promise.allSettled(bewegungen.map((a) => a.finished)).then(stopp)
   }
   /** Ohne Grafikkarte: dieselbe Sonne als stehendes Bild */
   const stillesBild = () => {

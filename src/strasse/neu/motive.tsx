@@ -3,11 +3,10 @@ import type { ReactNode } from 'react'
 import { Strassenbruecke } from './flusslauf'
 import { mische, N, P } from '../farben'
 import { BAMBUS, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z } from '../bauten/teile'
-import { Container } from './wahrzeichen'
-import { Bangka, Frachter, Kutter, Schwimmend, Pfahlschaum } from './boote'
+import { Ausflugsboot, Kutter } from './fischerei'
+import { Bangka, Schwimmend, Pfahlschaum } from './boote'
 import { Fischgestell, Netzgestell } from './stuecke'
 import { graeser, Hund, LAUB, Mensch, Palme } from './natur'
-import { NurNacht } from './spaet'
 
 const O = stufen(P.ocker.grund)
 const FELS = stufen(mische(P.creme.schatten, N.asphalt, 0.45))
@@ -27,20 +26,6 @@ export const strandArevalo: Motiv = (x) => (
     <Mensch x={x + 74} y={-4} hemd={P.petrol.licht} hose={P.ocker.schatten} g={0.78} pose="winkt" saat={2} haar="lang" />
     <g transform={`translate(${x - 22} 37)`}><Bangka f={P.rot.grund} leute={2} name="ANGELINE" /></g>
     <g transform={`translate(${x + 146} 25) scale(0.84)`}><Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={0} /></g>
-  </>
-)
-export const kaiFrachter: Motiv = (x) => (
-  <>
-    {/* Kai: abgestellte Container, Gabelstapler bringt eine Palette */}
-    <g transform={`translate(${x + 196} -9)`}><Container x={0} y={0} b={36} f={P.terra.grund} saat={2} h={15.4} /><Container x={38} y={0} b={36} f={P.petrol.grund} saat={5} h={15.4} /></g>
-    <g data-fuss="Gabelstapler" transform={`translate(${x + 162} -8)`}>
-      <Fl d="M-22 1q18 -3 38 0q-18 3 -38 0z" f="#26361f" o={0.24} /><Li d="M-7 -4v-19h13l3 14" f={HOLZ.schatten} b={1.600} /><Fl d="M-9 -4v-7h10l3 -4h8v11z" f={O.grund} /><Fl d="M-9 -4v-7h3.500v7z" f={O.schatten} /><Fl d="M4 -15h8v1.500h-8z" f={O.licht} />
-      <Li d="M14 -1v-22M17 -1v-22" f={HOLZ.schatten} b={1.300} /><Fl d="M17 -5h15v1.600h-15z" f={HOLZ.schatten} /><Fl d="M19 -15h12v10h-12z" f={HOLZ.licht} /><Fl d="M19 -15h3.500v10h-3.500zM19 -10.600h12v1h-12z" f={HOLZ.grund} />
-      <circle cx="-4" cy="-3" r="3.600" fill={N.dunkel} /><circle cx="8" cy="-3" r="3.600" fill={N.dunkel} /><circle cx="-4" cy="-3" r="1.500" fill={O.licht} /><circle cx="8" cy="-3" r="1.500" fill={O.licht} />
-    </g>
-    <Li d={`M${x - 118} 38Q${x - 126} 12 ${x - 140} -14M${x + 154} 24Q${x + 158} 4 ${x + 128} -14`} f={O.licht} b={1.3} />
-    <Mensch x={x + 62} y={-9} hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={0} />
-    <g transform={`translate(${x + 26} 66)`}><Frachter /></g>
   </>
 )
 const FARBEN = [P.rot.grund, P.petrol.grund, P.blau.grund, P.gruen.grund, P.terra.grund, P.ocker.grund]
@@ -110,12 +95,7 @@ const schilfstand = (x: number, saat: number) => <><Fl d={graeser(x - 22, x + 22
 /** Fluss in Mandurriao (Promenade): Ausflugsboot mit Sonnendach, Angler auf dem Steg */
 export const flussStadt: Motiv = (x) => (
   <>
-    <g transform={`translate(${x - 24} 36)`}><Schwimmend art="kutter" von={-44} bis={42} f={P.petrol.grund} tiefe={7}>
-      <Fl d="M-52 -8h100l8 -3q-5 16 -14 16h-84q-8 0 -10 -13z" f={N.weiss} /><Fl d="M-51 -3h103l-3 5h-98z" f={P.petrol.grund} /><Fl d="M-52 -8h12q0 8 8 13h-10q-8 0 -10 -13z" f={N.betonS} />
-      {[-34, -18, -2, 14].map((d, k) => <Mensch key={d} x={d} y={-3} hemd={FARBEN[(k + 1) % 6]} hose={P.blau.schatten} pose="sitzt" haar={(['lang', 'hut', 'kurz', 'zopf'] as const)[k]} saat={k} spiegel={k % 2 === 1} />)}<Mensch x={33} y={-3} hemd={N.weiss} hose={P.blau.schatten} haar="kappe" saat={7} />
-      <Fl d="M-52 -8h100v1.800h-100z" f={P.petrol.schatten} /><Fl d="M-46 -34h1.600v26h-1.600zM-12 -34h1.600v26h-1.600zM22 -34h1.600v26h-1.600z" f={EISEN.licht} /><Fl d="M-54 -34q46 -7 88 0v3q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.800 0q-5 3 -9.400 0z" f={P.rot.grund} /><Fl d="M-54 -34q46 -7 88 0v1q-46 -5 -88 0z" f={P.rot.licht} />
-      <NurNacht>{[-42, -26, -8, 8, 26].map((d) => <circle key={d} cx={d} cy="-28.500" r="1.700" fill={LAMPE} />)}<circle cx="47" cy="-14" r="1.600" fill={LAMPE} /></NurNacht>
-    </Schwimmend></g>
+    <g transform={`translate(${x - 18} 38)`}><Ausflugsboot /></g>
     <Angler x={x + 158} saat={4} steg />
     {schilfstand(x - 176, 6)}
   </>

@@ -1,6 +1,6 @@
 // Linie 3: Negros Occidental. Zuckerrohr, Herrenhäuser, Häfen; im Hintergrund der Kanlaon.
 import { abendstrand, mangrovensteg, riff, stapellauf } from './strandmotive'
-import { faehrhafen, kutterflotte, zuckerkahn } from './hafenmotive'
+import { kutterflotte, passagierschiff, zuckerkahn } from './hafenmotive'
 import { flussBruecke } from './motive'
 import type { Ortsbild } from './stationen'
 import { BacolodMasken, BagoBruecke, BootsWerft, CadizHafen, FaehreTerminal, HimamaylanMangroven, KabankalanErnte, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn, Zuckermuehle } from './wz3'
@@ -52,7 +52,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('fischerA', 5), land('palmen', 3)], rechts: [land('kuboF', 7), land('bananen', 6)],
   },
   'San Carlos': {
-    wz: { links: -130, rechts: 138, bild: <FaehreTerminal /> }, dx: 34, motiv: faehrhafen('SAN CARLOS STAR'), tiefe: 54, platz: 'hafen', horizont: 'insel',
+    wz: { links: -130, rechts: 138, bild: <FaehreTerminal /> }, dx: 34, motiv: passagierschiff, tiefe: 54, platz: 'hafen', horizont: 'insel',
     links: [haus(56, 'handy', ['band'], 'schrift', 'petrol', 'ocker', 91, { name: 'Travel & Load' })], rechts: [haus(62, 'garkueche', ['balkone'], 'baluster', 'terra', 'gruen', 92, { name: 'Port Eatery' }), { art: 'gasse', b: 16, saat: 4 }, haus(52, 'wohnen', ['wohnen'], 'blech', 'mint', 'blau', 93)],
   },
   Escalante: {

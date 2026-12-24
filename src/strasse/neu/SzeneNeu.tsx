@@ -141,6 +141,18 @@ function lichterAus(svg: SVGSVGElement, saat: number): string {
     kopie.removeAttribute('class')
     const deckt = davor.find((g) => !g.contains(el) && el.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING && g.parentElement?.contains(el))
     if (deckt) { dahinter.set(deckt, (dahinter.get(deckt) ?? '') + kopie.outerHTML); continue }
+    // Lampen an Booten gehen mit dem Boot mit
+    const boot = el.closest<SVGGraphicsElement>('.boot')
+    const neig = el.closest<SVGGraphicsElement>('.boot-neig')
+    if (boot && neig) {
+      const text = (a: DOMMatrix | SVGMatrix) => `matrix(${[a.a, a.b, a.c, a.d, a.e, a.f].map((v) => Math.round(v * 1000) / 1000).join(' ')})`
+      const innen = neig.getCTM()!.inverse().multiply(q)
+      kopie.setAttribute('transform', text(innen))
+      const b = f === LAMPE ? el.getBBox() : null
+      const schein = b && b.width < 14 ? `<circle cx="${(innen.a * (b.x + b.width / 2) + innen.e).toFixed(1)}" cy="${(innen.d * (b.y + b.height / 2) + innen.f).toFixed(1)}" r="30" fill="url(#neu-schein)"/>` : ''
+      aus += `<g transform="${text(m0.multiply(boot.getCTM()!))}"><g style="${boot.getAttribute('style')}"><g class="boot-zug"><g class="boot-hub"><g class="boot-neig">${kopie.outerHTML}${schein}</g></g></g></g></g>`
+      continue
+    }
     aus += kopie.outerHTML
     if (f === LAMPE) {
       const b = el.getBBox()
@@ -702,7 +714,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     <Spaet.Provider value={spaet}><Tagesphase.Provider value={phaseUm(zeit ?? uhr, spaet)}>
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
-        <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${amAbend ? 'abend-an ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
+        <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${amAbend ? 'abend-an ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}${still !== undefined ? '' : ' neu-boote'}${faehrt ? ' neu-haelt' : ''}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
           <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><linearGradient id="neu-raum" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#d9923a" /><stop offset="0.45" stopColor="#b97428" stopOpacity="0.8" /><stop offset="1" stopColor="#8f5518" stopOpacity="0.55" /></linearGradient><radialGradient id="neu-schein"><stop offset="0" stopColor="#e8a548" stopOpacity="0.8" /><stop offset="0.4" stopColor="#c67f2c" stopOpacity="0.3" /><stop offset="1" stopColor="#a8621c" stopOpacity="0" /></radialGradient><linearGradient id="neu-kegel"><stop offset="0" stopColor="#ffe3a0" stopOpacity="0.55" /><stop offset="1" stopColor="#ffe3a0" stopOpacity="0" /></linearGradient></defs></svg>
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}

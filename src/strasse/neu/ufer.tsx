@@ -5,7 +5,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BETON, blattAuf, BLECH, EISEN, Fahnen, Fl, fleck, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
-import { Boje, Kutter, MEER } from './boote'
+import { Boje, Kutter, MEER, Schwimmend } from './boote'
 import { Felsblock, FELS_NASS } from './fels'
 import { kaiecke } from './kaiecke'
 import { rausch } from './kontur'
@@ -523,7 +523,7 @@ const HAFENECKE: ((g: number) => ReactNode)[] = [
         </g>
       ))}
       <path d={`M${g + 33} 31q3 15 14 14`} fill="none" stroke={HOLZ.kante} strokeWidth="1" />
-      <g transform={`translate(${g + 60} 51)`}><Fl d="M-14 -7q8 3 15 3t15 -3q-2 8 -7 8h-16q-5 0 -7 -8z" f={P.rot.grund} /><Fl d="M-14 -7q3 1.200 6 2q0 4 3 6h-2q-5 0 -7 -8z" f={P.rot.schatten} /><Fl d="M-14 -7q8 3 15 3t15 -3l-0.700 2.200q-7 2.800 -14.300 2.800t-14.300 -2.800z" f={P.creme.licht} /><Fl d="M-13 1.200q14 -2 29 0q-14 2.400 -29 0z" f={N.weiss} o={0.7} /></g>
+      <g transform={`translate(${g + 60} 51)`}><Schwimmend art="klein" von={-9} bis={11} f={P.rot.grund} tiefe={3}><Fl d="M-14 -7q8 3 15 3t15 -3q-2 8 -7 8h-16q-5 0 -7 -8z" f={P.rot.grund} /><Fl d="M-14 -7q3 1.200 6 2q0 4 3 6h-2q-5 0 -7 -8z" f={P.rot.schatten} /><Fl d="M-14 -7q8 3 15 3t15 -3l-0.700 2.200q-7 2.800 -14.300 2.800t-14.300 -2.800z" f={P.creme.licht} /></Schwimmend></g>
     </>
   ),
   // Halb versunkener alter Kutter zwischen Felsen

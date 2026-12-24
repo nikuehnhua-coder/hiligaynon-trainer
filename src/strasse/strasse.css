@@ -1072,17 +1072,23 @@
     transform-origin: 50% 0;
   }
 
-  /* Boote und Bojen auf dem Wasser: leichtes Auf und Ab, grob gestuft, damit das Ufer nicht dauernd neu gezeichnet wird */
-  .neu-lebt .wiegt {
-    animation: neu-wiegt 3.6s steps(9) infinite alternate;
-    transform-box: fill-box;
-    transform-origin: 50% 86%;
-  }
+  /* Boote auf der Dünung: Heben, Neigen und Ziehen an der Leine laufen verschieden schnell, dadurch wiederholt sich nichts sichtbar.
+     Die Stufen sind so fein (unter 0,1 Einheiten), dass die Bewegung weich wirkt, ohne jedes Bild neu zu zeichnen. */
+  .neu-boote .boot-hub { animation: boot-hub var(--t) steps(8) var(--d) infinite; }
+  .neu-boote .boot-neig { animation: boot-neig calc(var(--t) * 1.31) steps(8) var(--d) infinite; }
+  .neu-boote .boot-zug { animation: boot-zug calc(var(--t) * 2.3) steps(10) var(--d) infinite; }
+  .neu-boote .boot-leine { animation: boot-leine var(--t) steps(8) var(--d) infinite; }
+  .neu-boote .boot-schaum { animation: boot-schaum var(--t) steps(8) var(--d) infinite; }
+  .neu-boote .boot-spiegel { animation: boot-spiegel calc(var(--t) * 0.8) steps(6) var(--d) infinite; }
+  .neu-boote .boot-kraus { animation: boot-kraus calc(var(--t) * 1.6) steps(8) var(--d) infinite; }
+  .neu-boote .boot-ring { animation: boot-ring calc(var(--t) * 1.5) steps(12) var(--d) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  .neu-boote .boot-ring.r1 { animation-delay: calc(var(--d) - var(--t) * 0.75); }
+  .neu-boote .boot-kiel { animation: boot-kiel 1.5s steps(16) infinite; stroke-dasharray: 9 5; }
+  .neu-boote .boot-bug { animation: boot-bug calc(var(--t) * 0.5) steps(6) var(--d) infinite; }
+  .neu-boote .boje { animation: boje 4.4s steps(8) infinite; }
 
-  .neu-lebt .wiegt.boje {
-    animation-name: neu-boje;
-    animation-duration: 2.3s;
-  }
+  /* Während der Fahrt halten die Boote still, ohne in die Ausgangslage zu springen */
+  .neu-haelt [class^='boot-'], .neu-haelt .boje { animation-play-state: paused; }
 
   /* Wasserfall: Strähnen laufen nach unten; eigene Ebene, damit das Wahrzeichen nicht mitgezeichnet wird */
   .neu-lebt .fliesst path {
@@ -1170,14 +1176,78 @@
   to { stroke-dashoffset: var(--weg); }
 }
 
-@keyframes neu-wiegt {
-  from { transform: translateY(-0.7px) rotate(-0.9deg); }
-  to { transform: translateY(0.8px) rotate(0.9deg); }
+/* Sinus in acht Stücken, damit die Bewegung oben und unten sanft umkehrt */
+@keyframes boot-hub {
+  0%, 100% { transform: translateY(0); }
+  12.5%, 37.5% { transform: translateY(calc(var(--hub) * -0.707)); }
+  25% { transform: translateY(calc(var(--hub) * -1)); }
+  50% { transform: translateY(0); }
+  62.5%, 87.5% { transform: translateY(calc(var(--hub) * 0.707)); }
+  75% { transform: translateY(var(--hub)); }
 }
 
-@keyframes neu-boje {
-  from { transform: rotate(-7deg); }
-  to { transform: rotate(6deg); }
+@keyframes boot-neig {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  12.5%, 37.5% { transform: rotate(calc(var(--neig) * 0.707)); }
+  25% { transform: rotate(var(--neig)); }
+  62.5%, 87.5% { transform: rotate(calc(var(--neig) * -0.707)); }
+  75% { transform: rotate(calc(var(--neig) * -1)); }
+}
+
+@keyframes boot-zug {
+  0%, 50%, 100% { transform: translateX(0); }
+  12.5%, 37.5% { transform: translateX(calc(var(--zug) * 0.707)); }
+  25% { transform: translateX(var(--zug)); }
+  62.5%, 87.5% { transform: translateX(calc(var(--zug) * -0.707)); }
+  75% { transform: translateX(calc(var(--zug) * -1)); }
+}
+
+/* gleicher Takt wie boot-hub: das Bootsende der Leine liegt tiefer als der Poller, Dehnen nach unten = Boot sinkt */
+@keyframes boot-leine {
+  0%, 50%, 100% { transform: scaleY(1); }
+  12.5%, 37.5% { transform: scaleY(calc(1 - var(--dehn) * 0.707)); }
+  25% { transform: scaleY(calc(1 - var(--dehn))); }
+  62.5%, 87.5% { transform: scaleY(calc(1 + var(--dehn) * 0.707)); }
+  75% { transform: scaleY(calc(1 + var(--dehn))); }
+}
+
+@keyframes boot-schaum {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1.2px, 0.5px); }
+  50% { transform: translate(0, 0); }
+  75% { transform: translate(-1.2px, -0.7px); }
+}
+
+@keyframes boot-spiegel {
+  0%, 100% { transform: translateX(-1.6px) scaleY(0.86); }
+  50% { transform: translateX(1.8px) scaleY(1.12); }
+}
+
+@keyframes boot-kraus {
+  0%, 100% { transform: translateX(-3px); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes boot-ring {
+  0% { transform: scale(0.86, 0.6); opacity: 0; }
+  25% { opacity: 0.55; }
+  100% { transform: scale(1.22, 1.7); opacity: 0; }
+}
+
+@keyframes boot-kiel {
+  to { stroke-dashoffset: -28; transform: translateX(-3px); }
+}
+
+@keyframes boot-bug {
+  0%, 100% { transform: translateY(0.5px); }
+  50% { transform: translateY(-0.9px); }
+}
+
+@keyframes boje {
+  0%, 100% { transform: translateY(0.8px) rotate(-7deg); }
+  25% { transform: translateY(-1px) rotate(-1deg); }
+  50% { transform: translateY(0.6px) rotate(7deg); }
+  75% { transform: translateY(-1.2px) rotate(1deg); }
 }
 
 @keyframes neu-fahne {

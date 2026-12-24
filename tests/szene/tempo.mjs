@@ -16,6 +16,7 @@ for (const o of orte) {
   await s.goto(`${BASIS}/strasse-prototyp/neu/?linie=${linie}&halt=${halt}&zeit=12`)
   await s.waitForSelector('.neu-laden.weg', { state: 'attached' })
   const laden = Date.now() - t0
+  if (process.env.STIL) await s.addStyleTag({ content: process.env.STIL }) // zum Vergleichen, z. B. eine Bewegung abschalten
   await s.waitForTimeout(3000)
   const messen = (ms) => s.evaluate((ms) => new Promise((fertig) => {
     const l = []

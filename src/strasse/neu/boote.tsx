@@ -1,5 +1,5 @@
 // Boote im neuen Stil. y = 0 ist die Wasserlinie des Bootes, Bug rechts.
-import type { ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, Spiegel, stufen, Text, z, zufall } from '../bauten/teile'
 import { Mensch } from './natur'
@@ -10,7 +10,46 @@ const O = stufen(P.ocker.grund)
 const R = stufen(P.rot.grund)
 export const MEER = stufen(mische(P.petrol.grund, '#2e8fa0', 0.62))
 
-/** Spiegelbild und Gischt entlang der Wasserlinie */
+/* ---------------- Dünung ---------------- */
+
+/** klein: Bangkas, Ruderboote; kutter: Fischkutter; mittel: Dampfer, Schlepper; gross: Fähren, Frachter */
+export type Bootsart = 'klein' | 'kutter' | 'mittel' | 'gross'
+/** Sekunden für ein Auf und Ab, Hub in Einheiten, Neigung in Grad, Zug an der Leine */
+const DUENUNG: Record<Bootsart, [t: number, hub: number, neig: number, zug: number]> = { klein: [3.6, 2.3, 2.8, 1.8], kutter: [4.7, 2.2, 1.9, 1.5], mittel: [6.4, 1.7, 0.85, 1.1], gross: [9, 1.2, 0.32, 0.8] }
+/** Eigener Rhythmus je Boot; Boot und Leine mit gleichem `takt` bewegen sich zusammen */
+const gang = (art: Bootsart, takt: number, g = 1): CSSProperties => {
+  const [t, hub, neig, zug] = DUENUNG[art]
+  const q = (i: number) => zufall(takt * 1.7 + i * 3.1)
+  const sek = t * (0.86 + q(1) * 0.3)
+  return { '--t': `${z(sek)}s`, '--d': `${z(-q(2) * sek * 5)}s`, '--hub': `${z(hub * g)}px`, '--neig': `${z(neig * (0.8 + q(3) * 0.4) * (q(4) > 0.5 ? 1 : -1))}deg`, '--zug': `${z(zug * g)}px` } as CSSProperties
+}
+/** Boot auf der Dünung. Der Rumpf taucht hinter die Wasserlinie (Schnitt bei y = 2), Schaum, Ringe und Spiegelung bleiben auf dem Wasser.
+ *  `davor`: Teile vor der Wasserlinie (vorderer Ausleger), sie gehen mit. `fahrt`: Bugwelle und Kielwasser */
+export function Schwimmend({ art, takt, von, bis, f, tiefe, davor, fahrt, children }: { art: Bootsart; /** ohne Angabe ein eigener Rhythmus; mit `Leine` denselben Wert angeben */ takt?: number; von: number; bis: number; f: string; tiefe?: number; davor?: ReactNode; fahrt?: boolean; children: ReactNode }) {
+  const id = `boot${useId().replace(/\W/g, '')}`
+  const eigen = takt ?? [...id].reduce((v, c) => (v * 31 + c.charCodeAt(0)) % 997, 7)
+  const mit = (k: ReactNode) => <g className="boot-zug"><g className="boot-hub"><g className="boot-neig">{k}</g></g></g>
+  const w = bis - von
+  const t = tiefe ?? 8
+  return (
+    <g className="boot" style={gang(art, eigen)}>
+      <clipPath id={id}><path d="M-400 -300H400V1.600H-400z" /></clipPath>
+      {/* Ringe laufen vom Rumpf weg */}
+      {[0, 1].map((i) => <ellipse key={i} className={`boot-ring r${i}`} cx={z((von + bis) / 2)} cy="2.500" rx={z(w * 0.56)} ry={z(3 + t * 0.32)} fill="none" stroke={N.weiss} strokeWidth="0.900" opacity="0" />)}
+      {fahrt && <><Li d={`M${z(von + 4)} 1.500q-16 2 -34 7M${z(von + 8)} 0.500q-22 0.500 -46 2.500M${z(bis - 8)} 4q-20 5 -44 7`} f={N.weiss} b={1} o={0.75} rund /><g className="boot-kiel"><Li d={`M${z(von - 2)} 3.500q-18 1.500 -44 5M${z(von + 2)} 1.800q-24 0.500 -50 0.500`} f={N.weiss} b={1.700} o={0.85} /></g></>}
+      <g clipPath={`url(#${id})`}>{mit(<><Fl d={`M${z(von + 1)} -2H${z(bis - 3)}l-5 9H${z(von + 7)}z`} f={mische(stufen(f).tief, MEER.tief, 0.35)} />{children}</>)}</g>
+      <Wasserlinie von={von} bis={bis} f={f} tiefe={tiefe} />
+      {fahrt && <g className="boot-bug"><Fl d={`M${z(bis - 9)} 2.500q6 -1 9 -4.500q2 -2.500 4.500 -2.500q-1.500 2 -0.500 3.500q3 -1.500 6 -0.500q-3 1 -4 2.500q4 0 8 1.500q-12 1.500 -23 0z`} f={N.weiss} /></g>}
+      {davor && mit(davor)}
+    </g>
+  )
+}
+/** Tau vom Poller (px, py) zum Boot (bx, by): der Poller bleibt fest, das Bootsende geht mit dem Hub mit */
+export const Leine = ({ px, py, bx, by, art, takt, g = 1, f = BAMBUS.licht }: { px: number; py: number; bx: number; by: number; art: Bootsart; takt: number; g?: number; f?: string }) => {
+  const [dx, dy] = [bx - px, by - py]
+  return <g transform={`translate(${z(px)} ${z(py)})`}><g className="boot-leine" style={{ ...gang(art, takt, g), '--dehn': z((DUENUNG[art][1] * g) / Math.max(12, Math.abs(dy))) } as CSSProperties}><Li d={`M0 0Q${z(dx * 0.42)} ${z(dy * 0.62)} ${z(dx)} ${z(dy)}`} f={f} b={1.300} /></g></g>
+}
+
 /** Pfähle im Wasser: Schaumkragen, kleines Kielwasser zur Seite, Spiegelung nach unten. Punkte = Fuß des Pfahls an der Wasserlinie */
 export const Pfahlschaum = ({ an, b = 3 }: { an: [number, number][]; b?: number }) => (
   <g>
@@ -21,18 +60,21 @@ export const Pfahlschaum = ({ an, b = 3 }: { an: [number, number][]; b?: number 
 )
 export const Wasserlinie = ({ von, bis, f, tiefe = 9 }: { von: number; bis: number; f: string; tiefe?: number }) => {
   const n = Math.max(2, Math.round((bis - von) / 11))
-  const w = (bis - von) / n
+  // Schaumkante aus ungleich langen, ungleich hohen Bögen, sonst wirkt sie wie eine Borte
+  const teile = Array.from({ length: n }, (_, i) => 0.45 + zufall(i * 2.7 + n) * 1.3)
+  const w = (bis - von) / teile.reduce((a, b) => a + b, 0)
+  const schaum = `M${z(von - 5)} 1.4` + teile.map((q, i) => { const [l, h] = [q * w, 0.7 + zufall(i * 5.1 + n) * 2.1]; return `q${z(l * 0.3)} ${z(-h)} ${z(l * 0.62)} ${z(-h * 0.35)}q${z(l * 0.2)} ${z(h * 0.5)} ${z(l * 0.38)} ${z(h * 0.35)}` }).join('')
   return (
     <g>
-      <Fl d={reihe(4, (i) => { const e = i * (bis - von) * 0.05; return `M${z(von + e)} ${z((i * tiefe) / 4 + 0.4)}H${z(bis - e * 1.3)}l${i % 2 ? 4 : -5} ${z(tiefe / 5)}H${z(von + e + (i % 2 ? 6 : -2))}z` }).join('')} f={mische(f, MEER.schatten, 0.55)} o={0.55} />
-      <Fl d={`M${z(von - 5)} 1.4` + reihe(n, () => `q${z(w * 0.25)} -2.6 ${z(w * 0.5)} -0.6q${z(w * 0.25)} 1.6 ${z(w * 0.5)} 0.4`).join('') + `l6 0.4H${z(von - 5)}z`} f={N.weiss} />
-      <Li d={`M${von - 12} 5h16M${bis - 6} 5.4h18M${z((von + bis) / 2)} ${tiefe + 1}h22`} f={MEER.kante} b={1} rund />
+      <g className="boot-spiegel"><Fl d={reihe(4, (i) => { const e = i * (bis - von) * 0.05; return `M${z(von + e)} ${z((i * tiefe) / 4 + 0.4)}H${z(bis - e * 1.3)}l${i % 2 ? 4 : -5} ${z(tiefe / 5)}H${z(von + e + (i % 2 ? 6 : -2))}z` }).join('')} f={mische(f, MEER.schatten, 0.55)} o={0.55} /></g>
+      <g className="boot-schaum"><Fl d={schaum + `l6 0.4l-1 1.200H${z(von - 5)}z`} f={N.weiss} /></g>
+      <g className="boot-kraus"><Li d={`M${von - 12} 5h16M${bis - 6} 5.4h18M${z((von + bis) / 2)} ${tiefe + 1}h22`} f={MEER.kante} b={1} rund /></g>
     </g>
   )
 }
 
 /** Bangka: schmaler Rumpf, Ausleger aus Bambus auf beiden Seiten. Rund 130 lang. */
-export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, dach, name, trocken }: { f?: string; streifen?: string; leute?: number; dach?: boolean; name?: string; /** liegt an Land: keine Wasserlinie */ trocken?: boolean }) {
+export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, dach, name, trocken, fahrt, takt, hinten, children }: { f?: string; streifen?: string; leute?: number; dach?: boolean; name?: string; /** liegt an Land: keine Wasserlinie, keine Bewegung */ trocken?: boolean; fahrt?: boolean; takt?: number; /** Segel, Lampe, Ladung: geht mit dem Boot mit */ hinten?: ReactNode; children?: ReactNode }) {
   const s = stufen(f)
   const arm = (x: number, d: string, b: number) => (
     <g key={x}>
@@ -48,8 +90,9 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
       <Li d={reihe(6, (i) => `M${x0 + 10 + i * 14} ${y - 1.1}v2.4`).join('')} f={BAMBUS.tief} b={0.6} />
     </g>
   )
-  return (
-    <g data-fuss="Bangka" className={leute > 0 || dach ? 'wiegt' : undefined}>
+  const oben = (
+    <>
+      {hinten}
       {schwimmer(-12.6, -40, 46)}
       {arm(-26, 'M-22 -12.8q-2 -8 -7 -6.4', 1.7)}
       {arm(26, 'M30 -12.8q-2 -8 -7 -6.4', 1.7)}
@@ -72,24 +115,32 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
       <circle cx="54" cy="-7.4" r="1.8" fill={N.weiss} />
       <circle cx="54.4" cy="-7.4" r="0.9" fill={N.dunkel} />
       {name && <Text x={-3} y={-2.4} g={4.4} f={N.weiss} t={name} />}
-      {!trocken && <Wasserlinie von={-46} bis={52} f={f} tiefe={7} />}
+      {children}
+    </>
+  )
+  const vorn = (
+    <>
       {/* vorderer Ausleger */}
       {arm(-27, 'M-28 -8q-9 -1 -7 18', 2)}
       {arm(25, 'M24 -8q-9 -1 -7 18', 2)}
       {schwimmer(11, -46, 42)}
-      {!trocken && <Li d="M-52 14.4h12M36 14.6h16" f={N.weiss} b={1.1} rund />}
       <Li d="M-28 -8l-3 1M24 -8l-3 1" f={R.licht} b={2.6} rund />
+    </>
+  )
+  return (
+    <g data-fuss="Bangka">
+      {trocken ? <>{oben}{vorn}</> : <><Schwimmend art="klein" takt={takt} von={-46} bis={52} f={f} tiefe={7} davor={vorn} fahrt={fahrt}>{oben}</Schwimmend><Li d="M-54 13.200h16M-20 13.400h9M34 13.400h18" f={N.weiss} b={1.200} rund /></>}
     </g>
   )
 }
 
 /** Kleiner Fischkutter mit Steuerhaus und Netz. Rund 96 lang. */
-export function Kutter({ f = P.petrol.grund, art = 0 }: { f?: string; art?: number }) {
+export function Kutter({ f = P.petrol.grund, art = 0, takt, fahrt, children }: { f?: string; art?: number; takt?: number; fahrt?: boolean; children?: ReactNode }) {
   const s = stufen(f)
   const v = art % 3
   const dach = stufen([P.rot.grund, P.petrol.grund, P.ocker.grund][v])
   return (
-    <g data-fuss="Kutter" className="wiegt">
+    <g data-fuss="Kutter"><Schwimmend art="kutter" takt={takt} von={-42} bis={42} f={f} tiefe={8} fahrt={fahrt}>
       {v === 0 && (
         <>
           <Li d="M-4 -34V-60M-4 -58L-40 -14M-4 -58L42 -17M-4 -48l22 -7" f={EISEN.licht} b={0.9} />
@@ -150,8 +201,8 @@ export function Kutter({ f = P.petrol.grund, art = 0 }: { f?: string; art?: numb
       {[-24, 2, 24].map((x) => (
         <circle key={x} cx={x} cy="-7" r="3" fill="none" stroke={EISEN.dunkel} strokeWidth="1.7" />
       ))}
-      <Wasserlinie von={-42} bis={42} f={f} tiefe={8} />
-    </g>
+      {children}
+    </Schwimmend></g>
   )
 }
 
@@ -178,7 +229,7 @@ export function Frachter() {
   const s = stufen(P.rot.grund)
   const st = [P.petrol.grund, P.ocker.grund, P.blau.grund, P.terra.grund, P.gruen.grund]
   return (
-    <g>
+    <Schwimmend art="gross" takt={1} von={-141} bis={125} f={P.rot.schatten} tiefe={13}>
       <Bordkran x={-85} zx={-25.5} zy={-83}>
         <Li d="M-26.500 -82v18M-24.500 -82v18" f={EISEN.grund} b={0.700} /><Fl d="M-29 -65h7v3.600h-7z" f={P.rot.grund} /><Li d="M-25.500 -62L-41 -56.500M-25.500 -62L-10 -56.500" f={EISEN.grund} b={0.900} />
         <Container x={-43} y={-41} b={35} f={P.blau.grund} saat={3} h={15.4} />
@@ -238,15 +289,14 @@ export function Frachter() {
       <circle cx="126" cy="-25" r="2.8" fill={s.dunkel} />
       <Li d="M126 -23v9M121.6 -17q4.4 4.6 8.8 0M123.6 -20.6h4.8" f={EISEN.dunkel} b={1.6} rund />
       <Li d="M104 -36.4Q126 -39 149 -52M106 -31v-6M117 -32.4v-6M128 -36v-6.4M139 -40.4v-6.6" f={W.kante} b={1} />
-      <Wasserlinie von={-141} bis={125} f={P.rot.schatten} tiefe={13} />
-    </g>
+    </Schwimmend>
   )
 }
 
 export const Boje = ({ f = P.rot.grund, g = 1 }: { f?: string; g?: number }) => {
   const s = stufen(f)
   return (
-    <g data-fuss="Boje" transform={`scale(${g})`}><g className="wiegt boje">
+    <g data-fuss="Boje" transform={`scale(${g})`}><g className="boje">
       <Fl d="M-5 1q0 -7 2.4 -8h5.2q2.4 1 2.4 8z" f={s.grund} />
       <Fl d="M-5 1q0 -7 2.4 -8h1.6q-1 4 -1 8z" f={s.schatten} />
       <Fl d={re(-4.6, -4, 9.2, 2)} f={N.weiss} />

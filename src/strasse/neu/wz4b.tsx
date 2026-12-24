@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
 import { BAMBUS, BETON, EISEN, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall, type Stufen } from '../bauten/teile'
 import { Band, Boden } from './bauteile-wz'
-import { Wasserlinie } from './boote'
+import { Schwimmend } from './boote'
 import { Bambus, Bambuszaun, Reiher } from './dorfleben'
 import { Farn, Felsblock, FELS_NASS, FELS_TROCKEN } from './fels'
 import { Brueckengelaender, Flusslauf } from './flusslauf'
@@ -150,7 +150,7 @@ export function DaoBruecke() {
       <path d={bohle(3)} fill="none" stroke={HOLZ.tief} strokeWidth="3.600" /><path d={bohle(0)} fill="none" stroke={HOLZ.licht} strokeWidth="4" strokeDasharray="5 1.300" /><path d={bohle(-14)} fill="none" stroke={BAMBUS.licht} strokeWidth="1.300" /><path d={bohle(-8)} fill="none" stroke={BAMBUS.schatten} strokeWidth="0.800" />
       <Mensch x={-38} y={y(-38) - 1} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={3} /><Mensch x={10} y={y(10) - 1} hemd={P.rot.licht} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={5} /><Mensch x={34} y={y(34) - 1} g={0.8} hemd={P.petrol.licht} hose={P.blau.schatten} pose="geht" saat={7} /><Mensch x={-126} y={-14} g={0.95} hemd={P.blau.licht} hose={P.holz.schatten} haar="kappe" pose="geht" saat={9} />
       {/* Einbaum im Fluss, Reiher im Flachen, Bananen am Hang */}
-      <NurTag><g transform="translate(10 2) scale(0.720)"><Mensch x={12} y={-3} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={8} /><Li d="M15.500 -33l11 41" f={HOLZ.licht} b={1.500} /><Fl d="M-40 -9q8 4 40 4t40 -4q-6 11 -14 11h-50q-10 0 -16 -11z" f={P.holz.grund} /><Fl d="M-40 -9q8 4 40 4t40 -4l-1.500 2.600q-8 4 -38.500 4t-38.500 -4z" f={P.holz.licht} /><Wasserlinie von={-26} bis={26} f={P.holz.grund} tiefe={6} /></g></NurTag>
+      <NurTag><g transform="translate(10 2) scale(0.720)"><Schwimmend art="klein" von={-26} bis={26} f={P.holz.grund} tiefe={6}><Mensch x={12} y={-3} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={8} /><Li d="M15.500 -33l11 41" f={HOLZ.licht} b={1.500} /><Fl d="M-40 -9q8 4 40 4t40 -4q-6 11 -14 11h-50q-10 0 -16 -11z" f={P.holz.grund} /><Fl d="M-40 -9q8 4 40 4t40 -4l-1.500 2.600q-8 4 -38.500 4t-38.500 -4z" f={P.holz.licht} /></Schwimmend></g></NurTag>
       <g transform="translate(-52 20)"><Reiher /></g><g transform="translate(-152 2)"><Banane h={42} saat={5} /></g><g transform="translate(118 6)"><Busch b={28} h={14} saat={3} bluete={P.ocker.licht} /></g>
       <Brueckengelaender l={-96} r={126} />
     </g>

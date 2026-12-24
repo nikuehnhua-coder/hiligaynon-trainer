@@ -16,7 +16,7 @@ import { halteMitSzene } from '../src/strasse/szenen'
 
 const q = new URLSearchParams(location.search)
 const [linie, halt, tempo] = [['linie', 1], ['halt', 0], ['tempo', 1]].map(([k, s]) => Number(q.get(k as string) ?? s))
-const fassung = (q.get('fassung') ?? undefined) as Fassung | undefined
+const fassung = (q.get('fassung') === 'neu' ? undefined : (q.get('fassung') ?? undefined)) as Fassung | undefined
 const zeit = q.has('zeit') ? Number(q.get('zeit')) : stundeJetzt()
 const halte = halteMitSzene(linie, 0, (e) => ({ zustand: halteDerLinie(linie).indexOf(e) <= halt ? 'aktuell' : 'gesperrt', geschafft: 0 }))
 
@@ -29,7 +29,7 @@ createRoot(document.getElementById('root')!).render(
   </div>,
 )
 const flaeche = document.getElementById('intro')!
-const melden = (art: string) => window.parent.postMessage({ intro: art, fassung }, location.origin)
+const melden = (art: string) => window.parent.postMessage({ intro: art, fassung: fassung ?? 'neu' }, location.origin)
 
 if (q.has('folge')) {
   const [b, h] = [innerWidth, innerHeight]

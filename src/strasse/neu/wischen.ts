@@ -6,20 +6,21 @@ import type { SzenenGriff } from './anschluss'
 /** Ab hier zählt eine Bewegung als Wisch (Bildpunkte) */
 const SCHWELLE = 8
 /** Schwung (Bildpunkte je ms), ab dem ein, zwei oder drei Halte weitergeblättert wird */
-const SCHWUNG = [0.28, 2.1, 3.3]
+const SCHWUNG = [0.28, 1.8, 3.1]
 /** So weit muss man langsam ziehen, damit es zum Nachbarn geht (Anteil am Abstand zweier Halte) */
 const WEIT = 0.17
 /** So weit gibt die Straße am Ende der Linie höchstens nach (Bildpunkte) */
 const NACHGEBEN = 84
 
-/** Zielhalt nach dem Loslassen. Alles in Halten: `von` = wo der Wisch begann, `k` = Kamera jetzt, `v` = Schwung in Bildpunkten je ms, zu späteren Halten positiv */
-export function zielHalt({ von, k, v, letzter }: { von: number; k: number; v: number; letzter: number }) {
+/** Zielhalt nach dem Loslassen. Alles in Halten, zu späteren Halten positiv: `von` = angepeilter Halt, als der Wisch begann, `k` = Kamera jetzt,
+ *  `zug` = so weit hat der Finger gezogen, `v` = Schwung in Bildpunkten je ms */
+export function zielHalt({ von, k, zug, v, letzter }: { von: number; k: number; zug: number; v: number; letzter: number }) {
   const weit = k - von
   const schwung = Math.abs(v) >= SCHWUNG[2] ? 3 : Math.abs(v) >= SCHWUNG[1] ? 2 : Math.abs(v) >= SCHWUNG[0] ? 1 : 0
   // Wer am Ende zurückzieht, meint es nicht so: Dann geht es nicht weiter
-  const mit = schwung && (Math.sign(v) === Math.sign(weit) || Math.abs(weit) < 0.02) ? Math.sign(v) * schwung : 0
+  const mit = schwung && Math.sign(v) === Math.sign(zug) ? Math.sign(v) * schwung : 0
   const gezogen = Math.abs(weit) < WEIT || (schwung && !mit) ? 0 : Math.sign(weit) * Math.max(1, Math.round(Math.abs(weit)))
-  const schritt = mit ? Math.sign(mit) * Math.max(Math.abs(mit), Math.floor(Math.abs(weit))) : gezogen
+  const schritt = mit ? Math.sign(mit) * Math.max(Math.abs(mit), Math.floor(Math.sign(mit) * weit)) : gezogen
   return Math.max(0, Math.min(letzter, von + schritt))
 }
 
@@ -59,7 +60,7 @@ export function useWischen(w: Wunsch) {
     const [a, b] = g.gezeichnet()
     g.zeige(Math.max(a, Math.min(b, k)))
   }
-  const loslassen = (von: number, v: number) => {
+  const loslassen = (von: number, zug: number, v: number) => {
     const { griff, letzter, links, onHalt, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
@@ -76,7 +77,7 @@ export function useWischen(w: Wunsch) {
     }
     const ganz = von <= 0 && l < -0.2 && v < -SCHWUNG[0] && Math.round(von) === 0
     if (ganz) return g.gleite(Math.max(l, k - 0.55) * m.abstand, v / m.s, 0, () => onRuhe?.(true))
-    const i = zielHalt({ von: Math.max(0, Math.round(von)), k, v, letzter })
+    const i = zielHalt({ von: Math.max(0, Math.round(von)), k, zug, v, letzter })
     g.gleite(i * m.abstand, v / m.s, i, () => onRuhe?.(false))
     if (i !== blick.current) { blick.current = i; onHalt(i) }
   }
@@ -102,13 +103,13 @@ export function useWischen(w: Wunsch) {
       jetzt.current.onStart?.()
       g.fassen(-dx)
       z.k = g.kamera()
-      ;[z.x, z.vx, z.t] = [e.clientX, e.clientX, e.timeStamp]
-      return
+      // Auch wenn der Browser zwischendurch keine Bewegung melden konnte, zählt der ganze Weg des Fingers
+      z.x += Math.sign(dx) * SCHWELLE
     }
     const dt = e.timeStamp - z.t
     if (dt > 0) {
       const v = (z.vx - e.clientX) / dt
-      z.v = z.v * Math.exp(-dt / 28) + v * (1 - Math.exp(-dt / 28))
+      z.v = z.v * Math.exp(-dt / 22) + v * (1 - Math.exp(-dt / 22))
       ;[z.vx, z.t] = [e.clientX, e.timeStamp]
     }
     setzen(z.k - (e.clientX - z.x) / m.s)
@@ -120,7 +121,7 @@ export function useWischen(w: Wunsch) {
     if (!z.zieht) return
     gewischt.current = performance.now()
     // Wer vor dem Loslassen anhält, hat keinen Schwung mehr
-    loslassen(z.von, e.timeStamp - z.t > 80 ? 0 : z.v)
+    loslassen(z.von, z.x - z.vx, e.timeStamp - z.t > 80 ? 0 : z.v)
   }
   /** Steht das Bild vor dem ersten Halt am Stau? */
   const frei = () => { const g = jetzt.current.griff.current; return !!g && blick.current === 0 && g.kamera() < -1 && !g.wischbar() && jetzt.current.darf() }
@@ -131,14 +132,14 @@ export function useWischen(w: Wunsch) {
     if (!el) return
     let q: { von: number; k: number; spitze: number; v: number } | null = null
     let [gesperrt, zuletzt, vorher, uhr] = [false, 0, 0, 0]
-    const fertig = (v: number) => {
+    const fertig = (v: number, nachlauf: boolean) => {
       window.clearTimeout(uhr)
       if (!q) return
-      const von = q.von
+      const [von, zug] = [q.von, q.v]
       q = null
-      gesperrt = true
+      gesperrt = nachlauf
       gewischt.current = performance.now()
-      loslassen(von, v)
+      loslassen(von, zug, v)
     }
     const rad = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.ctrlKey) return
@@ -166,8 +167,9 @@ export function useWischen(w: Wunsch) {
       window.clearTimeout(uhr)
       const weit = Math.abs(q.k / m.abstand - q.von)
       // Die Finger sind weg, sobald es deutlich langsamer wird
-      if ((q.spitze > 14 && Math.abs(dx) < q.spitze * 0.6) || weit > 0.9) return fertig(Math.sign(dx) * Math.min(q.spitze > 130 ? 2.4 : 1.6, Math.max(0.3, Math.abs(q.v))))
-      uhr = window.setTimeout(() => fertig(0), 110)
+      if ((q.spitze > 14 && Math.abs(dx) < q.spitze * 0.6) || weit > 0.9) return fertig(Math.sign(dx) * Math.min(q.spitze > 130 ? 2.4 : 1.6, Math.max(0.3, Math.abs(q.v))), true)
+      // Stehen noch Bewegungen an, die der Browser nicht zustellen konnte, zählen die zuerst
+      uhr = window.setTimeout(() => { uhr = window.setTimeout(() => fertig(0, false), 30) }, 90)
     }
     el.addEventListener('wheel', rad, { passive: false })
     return () => { window.clearTimeout(uhr); el.removeEventListener('wheel', rad) }

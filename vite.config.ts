@@ -93,7 +93,7 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'farben', test: /[\\/](strasse[\\/]farben|intro[\\/](buehne|sonnenform))\.ts/ }, // Intro und App brauchen sie beide
+            { name: 'farben', test: /[\\/](strasse[\\/]farben|intro[\\/](buehne|sonnenform|ladestand))\.ts/ }, // Intro und App brauchen sie beide
             { name: 'daten', test: /[\\/]data[\\/].*\.json/ },
             { name: 'bibliotheken', test: /node_modules/ },
           ],

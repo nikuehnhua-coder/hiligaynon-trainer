@@ -675,6 +675,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       gezeichnet: () => { const [a, b] = zeichner.steht.current; return [a * welt.abstand, b * welt.abstand] },
       gleite(ziel, v, halt, fertig) {
         if (halt !== undefined) q.blick = halt
+        q.frei = false
         gleiten(ziel, v, () => {
           // Neben dem Halt stehen bleiben (am Stau vor dem ersten Halt): Die Kamera gehört ihm dann nicht
           if (Math.abs(ziel - xHalt(welt, q.blick)) > 1) q.frei = true

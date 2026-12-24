@@ -1,5 +1,5 @@
 // Ein Intro samt Übergang vor der echten Szene, für die Prüfseite /logo/ und für Bildfolgen.
-// ?fassung=ruhig|kraft|alt &tempo=0.5 &zeit=21 &linie=1 &halt=0 &ruhig=1; ?folge=1: nichts läuft, `await stand(t)` stellt den Zeitpunkt t (Sekunden) ein
+// ohne fassung: das eingebaute Intro; ?fassung=ruhig|kraft|alt: frühere &tempo=0.5 &zeit=21 &linie=1 &halt=0 &ruhig=1; ?folge=1: nichts läuft, `await stand(t)` stellt den Zeitpunkt t (Sekunden) ein
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import '../src/styles.css'
@@ -7,7 +7,8 @@ import '../src/strasse/strasse.css'
 import { buehneHolen, introVorbei } from '../src/intro/buehne'
 import { spielen } from '../src/intro/intro-spiel'
 import { MASS } from '../src/intro/sonnenform'
-import { einrichten, type Fassung, lage, ZEIT } from '../src/intro/zeichner'
+import { einrichtenAlt, type Fassung } from '../src/intro/alt/zeichner'
+import { einrichten, lage } from '../src/intro/zeichner'
 import { halteDerLinie } from '../src/route'
 import { SzeneNeu } from '../src/strasse/neu/SzeneNeu'
 import { stundeJetzt } from '../src/strasse/neu/tageszeit'
@@ -34,7 +35,8 @@ if (q.has('folge')) {
   const [b, h] = [innerWidth, innerHeight]
   const leinwand = document.createElement('canvas')
   flaeche.prepend(leinwand)
-  const z = einrichten(leinwand, b, h, devicePixelRatio, { festhalten: true, fassung })!
+  const z = (fassung ? einrichtenAlt(leinwand, b, h, devicePixelRatio, { festhalten: true, fassung }) : einrichten(leinwand, b, h, devicePixelRatio, { festhalten: true }))!
+  const ZEIT = z.zeit
   const o = lage(b, h)
   flaeche.style.setProperty('--unter-sonne', `${Math.round(o.y + o.r * MASS.mitte.bis)}px`)
   flaeche.classList.add('da')
@@ -46,7 +48,7 @@ if (q.has('folge')) {
     const wo = buehneHolen()
     if (!wo || wo === 'einfach') return false
     const u = Math.min(1, Math.max(0, (t - ZEIT.ende) / ZEIT.uebergang))
-    const da = Math.min(1, Math.max(0, (t - ZEIT.name) / 0.8)) * (1 - Math.min(1, (u * ZEIT.uebergang) / 0.24))
+    const da = Math.min(1, Math.max(0, (t - ZEIT.name) / 0.3)) * (1 - Math.min(1, (u * ZEIT.uebergang) / 0.24))
     name.style.opacity = String(da)
     name.style.transform = 'none'
     if (u > 0) {
@@ -59,6 +61,7 @@ if (q.has('folge')) {
       }
     }
     flaeche.style.visibility = t > ZEIT.ende + ZEIT.uebergang ? 'hidden' : 'visible'
+    if (q.has('laden')) z.laden(Number(q.get('laden')))
     z.bild(t, false, u)
     return true
   }

@@ -3,9 +3,11 @@ import './intro.css'
 import { ablauf, type Masse, type Meldung } from './ablauf.ts'
 import type { Buehne, Landeplatz } from './buehne.ts'
 import { MASS, sonne } from './sonnenform.ts'
-import { einrichten, type Fassung, lage, ZEIT } from './zeichner.ts'
+import type { Fassung } from './alt/zeichner.ts'
+import { beimLaden, ladeanteil, LANGE_MS, RUHIG_MS } from './ladestand.ts'
+import { einrichten, lage, ZEIT } from './zeichner.ts'
 
-export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; tempo?: number; fassung?: Fassung }) | { ziel: Landeplatz | null } | Masse
+export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; tempo?: number; fassung?: Fassung }) | { ziel: Landeplatz | null } | { laden: number } | Masse
 
 export interface Spiel {
   /** Ist die App so weit? null: noch warten, 'einfach': da, aber ohne Szene */
@@ -33,6 +35,8 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
   let bewegungen: Animation[] = []
   let [vorbei, ende, oeffnet, uebersprungen, standbild] = [false, false, false, false, ruhig]
   let oeffnen: (ziel: Landeplatz | null) => void = () => {}
+  let laden: (anteil: number) => void = () => {}
+  const uebergang = fassung ? 1 : ZEIT.uebergang
 
   const ausrichten = () => {
     // Vom Homescreen meldet iOS die Höhe beim Start um die Uhrleiste zu klein: gleich die ganze Höhe füllen, sonst enden die Ströme unten an einer Kante
@@ -80,14 +84,16 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     }
     if (oeffnet) return
     if (!ende || !wo) {
-      // Ist noch etwas zu laden, lebt das Standbild einfach weiter
+      // Ist noch etwas zu laden, bleibt dieselbe Sonne stehen und zeigt, wie weit es ist
+      if (ende) ladenZeigen()
       wecker = window.setTimeout(warten, 60)
       return
     }
     oeffnet = true
     if (standbild) return ausblenden(600)
     const ziel = wo === 'einfach' ? null : wo.landeplatz()
-    const dauer = (ZEIT.uebergang * 1000) / tempo
+    laedt?.classList.remove('da')
+    const dauer = (uebergang * 1000) / tempo
     beimOeffnen = () => {
       flaeche.classList.add('oeffnet')
       if (wo !== 'einfach') bewegungen = wo.auftauchen(dauer)
@@ -99,6 +105,26 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     wecker = window.setTimeout(() => ausblenden(200), dauer + 900)
   }
   let beimOeffnen = () => {}
+  /** Seit wann auf die App gewartet wird; der Text darunter erscheint erst nach einem Moment */
+  let [wartetSeit, laedt]: [number, HTMLElement | null] = [0, null]
+  const ladenZeigen = () => {
+    const jetzt = performance.now()
+    wartetSeit ||= jetzt
+    if (jetzt - wartetSeit < RUHIG_MS) return
+    const deutsch = !navigator.language || navigator.language.startsWith('de')
+    if (!laedt) {
+      laedt = document.createElement('p')
+      laedt.className = 'intro-laedt'
+      flaeche.append(laedt)
+      void laedt.offsetWidth
+      laedt.classList.add('da')
+      laden(ladeanteil())
+      aufraeumen.push(beimLaden((n) => laden(n)))
+    }
+    const lange = jetzt - wartetSeit > LANGE_MS
+    const text = lange ? (deutsch ? 'Lädt … heute dauert es etwas länger' : 'Loading … a bit slower today') : deutsch ? 'Lädt …' : 'Loading …'
+    if (laedt.textContent !== text) laedt.textContent = text
+  }
   const melden = (m: Meldung) => {
     if (vorbei) return
     performance.mark(`intro ${m}`) // zum Nachmessen auf Geräten
@@ -150,15 +176,17 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     const bild = leinwand.transferControlToOffscreen()
     senden({ leinwand: bild, ruhig, tempo, fassung, ...masse() }, [bild])
     oeffnen = (ziel) => senden({ ziel })
+    laden = (n) => senden({ laden: n })
     groesse(senden)
     aufraeumen.push(() => arbeiter.terminate())
   } else {
     // Ältere Browser: im Hauptteil zeichnen
     const m = masse()
-    const z = einrichten(leinwand, m.b, m.h, m.d, { fassung })
+    const z = einrichten(leinwand, m.b, m.h, m.d)
     if (z) {
       const lauf = ablauf(z, { ...m, ruhig, tempo }, melden)
       oeffnen = lauf.oeffnen
+      laden = lauf.laden
       groesse(lauf.groesse)
       aufraeumen.push(lauf.stopp)
     } else melden('geht nicht')

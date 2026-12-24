@@ -7,11 +7,13 @@ const ich = self as unknown as { onmessage: ((e: MessageEvent<Auftrag>) => void)
 // oxlint-disable-next-line unicorn/require-post-message-target-origin -- Arbeiter, kein Fenster
 const senden = (n: unknown) => ich.postMessage(n)
 let lauf: ReturnType<typeof ablauf> | undefined
-ich.onmessage = ({ data }) => {
+ich.onmessage = async ({ data }) => {
   if ('leinwand' in data) {
-    const z = einrichten(data.leinwand, data.b, data.h, data.d, { fassung: data.fassung })
+    // Alte Fassungen gibt es nur noch auf der Prüfseite
+    const z = data.fassung ? (await import('./alt/zeichner.ts')).einrichtenAlt(data.leinwand, data.b, data.h, data.d, { fassung: data.fassung }) : einrichten(data.leinwand, data.b, data.h, data.d)
     if (!z) return senden('geht nicht')
     lauf = ablauf(z, data, senden)
   } else if ('ziel' in data) lauf?.oeffnen(data.ziel)
+  else if ('laden' in data) lauf?.laden(data.laden)
   else lauf?.groesse(data)
 }

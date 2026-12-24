@@ -1,5 +1,5 @@
 import type { Landeplatz } from './buehne.ts'
-import { ZEIT, type Zeichnung } from './zeichner.ts'
+import type { Zeichnung } from './zeichner.ts'
 
 export type Meldung = 'da' | 'morgen' | 'name' | 'ende' | 'oeffnet' | 'zu' | 'geht nicht'
 export interface Masse { b: number; h: number; d: number }
@@ -9,14 +9,15 @@ export interface Masse { b: number; h: number; d: number }
  * Nach „ende“ lebt das Standbild weiter, bis `oeffnen` kommt: Dann wandert die Sonne in die Szene.
  */
 export function ablauf(z: Zeichnung, { b, h, d, ruhig, tempo = 1 }: Masse & { ruhig: boolean; tempo?: number }, melden: (m: Meldung) => void) {
+  const ZEIT = z.zeit
   if (ruhig) {
     // „Bewegung reduzieren“: nur die fertige Sonne
     z.bild(ZEIT.steht, true)
     for (const m of ['da', 'morgen', 'name'] as const) melden(m)
     setTimeout(() => melden('ende'), 1600)
-    return { oeffnen: () => melden('zu'), stopp: () => {}, groesse: (m: Masse) => (z.groesse(m.b, m.h, m.d), z.bild(ZEIT.steht, true)) }
+    return { oeffnen: () => melden('zu'), stopp: () => {}, laden: (n: number) => (z.laden(n), z.bild(ZEIT.steht, true)), groesse: (m: Masse) => (z.groesse(m.b, m.h, m.d), z.bild(ZEIT.steht, true)) }
   }
-  const offen: [Meldung, number][] = [['da', z.ab], ['morgen', ZEIT.scheibe + 0.35], ['name', ZEIT.name], ['ende', ZEIT.ende]]
+  const offen: [Meldung, number][] = [['da', z.ab], ['morgen', ZEIT.morgen ?? ZEIT.scheibe! + 0.35], ['name', ZEIT.name], ['ende', ZEIT.ende]]
   let [t, vorher, bilder, summe, an, ueber] = [z.ab, 0, 0, 0, true, -1]
   const schritt = (jetzt: number) => {
     if (!an) return
@@ -46,6 +47,7 @@ export function ablauf(z: Zeichnung, { b, h, d, ruhig, tempo = 1 }: Masse & { ru
       ueber = 0
     },
     stopp: () => void (an = false),
+    laden: (n: number) => z.laden(n),
     groesse: (m: Masse) => ([b, h] = [m.b, m.h], z.groesse(b, h, Math.min(d, m.d))),
   }
 }

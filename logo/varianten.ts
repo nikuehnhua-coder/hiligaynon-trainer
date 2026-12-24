@@ -1,7 +1,7 @@
 // Drei Entwürfe für das App-Logo (2026-12-24) auf einer Fläche von 1024 × 1024. Eingebaut ist der Entwurf in `GEWAEHLT`;
 // neu erzeugen mit `node scripts/icons.mjs`, ansehen unter http://localhost:5173/logo/
 import { mische, P, schatten, tief } from '../src/strasse/farben.ts'
-import { GOLD, GOLD_L, GOLD_S, HELL, sonne, umriss } from '../src/intro/sonnenform.ts'
+import { GOLD, GOLD_L, GOLD_S, HELL, sonne, umriss } from '../src/intro/alt/sonnenform.ts'
 
 const R = 1024
 /** `klein`: vereinfachte Fassung für Browser-Tabs; `rand`: Motiv verkleinert für Android (Maske schneidet außen weg) */

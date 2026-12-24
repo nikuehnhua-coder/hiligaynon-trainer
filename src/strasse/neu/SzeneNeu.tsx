@@ -15,7 +15,8 @@ import { Gluehwuermchen, JeepLicht, LangeSchatten, WasserLicht } from './nachtli
 import { mische } from '../farben'
 import { gestirn, Himmel, STERN_X } from './himmel'
 import { himmelsrand } from '../../geraet'
-import { buehneMelden, nachIntro } from '../../intro/buehne'
+import { buehneMelden, type Landeplatz, nachIntro } from '../../intro/buehne'
+import { geschafft } from '../../intro/ladestand'
 import type { Zusatz, ZusatzBild } from './anschluss'
 import { strandNacht } from './motive'
 import { abendstrand, felsbucht, inselboote, netzkaefige, sandbank, zwillingsinseln } from './strandmotive'
@@ -519,7 +520,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const da = !!welt
   useEffect(() => {
     if (!da) return
-    let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => setBereit(true)) })
+    geschafft('strasse')
+    let id = requestAnimationFrame(() => { id = requestAnimationFrame(() => { geschafft('fertig'); setBereit(true) }) })
     return () => cancelAnimationFrame(id)
   }, [da])
   useEffect(() => {
@@ -744,17 +746,19 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   useEffect(() => {
     if (rand && still === undefined) himmelsrand(rand)
   }, [rand, still])
+  /** Wo Sonne oder Mond dieser Szene stehen: Dorthin wandert die Sonne aus Intro und Ladebild */
+  const landeplatz = (): Landeplatz | null => {
+    const el = rahmen.current?.getBoundingClientRect()
+    if (!el || !welt) return null
+    const horizont = (HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX
+    const g = gestirn(wo, horizont, welt.breite * welt.s + 2 * RAND_SEITE_PX, welt.s, oberkante)
+    return { x: el.left + g.x, y: el.top + g.y, r: g.r, farbe: dunst(wo.sonne), mond: wo.mond > 0.5, himmel: [dunst(wo.himmel[0]), dunst(wo.himmel[1]), dunst(wo.himmel[2]), dunst(wo.himmel[3])], oben: el.top + g.oben, horizont: el.top + horizont }
+  }
   // Dem Intro sagen, dass die Szene steht und wo ihre Sonne ist
   useEffect(() => {
     if (!bereit || !welt || still !== undefined) return
     const id = requestAnimationFrame(() => buehneMelden({
-      landeplatz() {
-        const el = rahmen.current?.getBoundingClientRect()
-        if (!el) return null
-        const horizont = (HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX
-        const g = gestirn(wo, horizont, welt.breite * welt.s + 2 * RAND_SEITE_PX, welt.s, oberkante)
-        return { x: el.left + g.x, y: el.top + g.y, r: g.r, farbe: dunst(wo.sonne), mond: wo.mond > 0.5, himmel: [dunst(wo.himmel[0]), dunst(wo.himmel[1]), dunst(wo.himmel[2]), dunst(wo.himmel[3])], oben: el.top + g.oben, horizont: el.top + horizont }
-      },
+      landeplatz,
       auftauchen(ganz) {
         // Etwas kürzer als die Reise der Sonne: Die Ebenen starten erst auf Zuruf und sollen trotzdem vor ihr stehen
         const dauer = ganz * 0.9
@@ -820,7 +824,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           {zb && zusatz?.vorn && <div ref={anmelden('stau-vorn', 1)} className="neu-ebene">{bereit && zusatz.vorn(zb)}</div>}
         </div>
       )}
-      <Laden weg={bereit} onEinfach={onEinfach} />
+      <Laden weg={bereit} onEinfach={onEinfach} ziel={landeplatz} />
     </div>
     </Tagesphase.Provider></Spaet.Provider>
   )

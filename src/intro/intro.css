@@ -49,15 +49,29 @@ html:has(#intro.morgen:not(.oeffnet, .weg)) body {
   letter-spacing: -0.01em;
   line-height: 1.1;
   color: #fdf3dc;
-  text-shadow: -2px 3px 0 rgb(90 24 34 / 0.45);
   transform: translateY(10px);
   transition:
-    opacity 0.8s ease,
-    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.3s ease,
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 #intro.name .intro-name {
   opacity: 1;
   transform: none;
+}
+#intro .intro-laedt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--unter-sonne) + clamp(18px, 5vh, 52px) + clamp(2.6rem, 13vw, 4rem));
+  margin: 0;
+  text-align: center;
+  font: 550 1rem/1.4 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #f3cf9f;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+#intro .intro-laedt.da {
+  opacity: 1;
 }
 #intro.weg {
   opacity: 0;

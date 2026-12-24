@@ -1,8 +1,9 @@
 import { anzahl, tx } from './sprache'
 import { DefaultScheduler, Rating, State, type Grade } from 'ts-fsrs'
 import { db, karteId, wiederholungId, type Karte, type Richtung } from './db'
-import { heutigerLerntag } from './lerntag'
-import { alleWoerter, type Wort } from './vokabeln'
+import { heutigerLerntag, tagBestimmer } from './lerntag'
+import { alleWoerter, wortNachId, type Wort } from './vokabeln'
+import type { WortStand } from './wortstand'
 
 // FSRS über ts-fsrs. Neue Wörter kommen in derselben Sitzung nach 1 und 10 Minuten wieder.
 const schedulerPromise = DefaultScheduler({
@@ -46,73 +47,116 @@ export const STANDARD_RICHTUNG: RichtungsWahl = 'beide'
 const passt = (r: Richtung, wahl: RichtungsWahl) => wahl === 'beide' || wahl === r
 
 function zuLernkarte(k: Karte): Lernkarte | null {
-  const wort = alleWoerter.find((w) => w.id === k.wortId)
+  const wort = wortNachId.get(k.wortId)
   return wort ? { wort, richtung: k.richtung, karte: k } : null
 }
 
-/** Wie viele Abfragen in dieser Sitzung noch kommen (für den Zähler beim Wiederholen): alles, was jetzt
- *  fällig ist, plus Lernkarten, die bald wieder fällig werden (z. B. gerade falsch beantwortet) – genau die
- *  Karten, die `naechsteKarte` noch zeigen würde. */
-export async function faelligAnzahl(wahl: RichtungsWahl, nur?: Set<string>): Promise<number> {
-  const ids = nur ?? alleIds
+const TAG_MS = 24 * 60 * 60 * 1000
+const imLernen = (k: Karte) => k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning
+const andereRichtung = (r: Richtung): Richtung => (r === 'hil-de' ? 'de-hil' : 'hil-de')
+
+/**
+ * Die beiden Richtungen eines Worts kommen nie am selben Lerntag, sonst verrät die erste Karte die zweite.
+ * Kein Termin wird dafür verschoben: Die zweite Karte bleibt fällig und wartet nur bis zum nächsten Lerntag.
+ * Zuerst kommt die, die schon länger fällig ist, so bleibt nie eine liegen. `heute`: Wort → heute geübte Richtung.
+ */
+export function eineRichtungProTag(
+  karten: Karte[],
+  heute: Map<string, Richtung>,
+): { dran: Karte[]; warten: Karte[] } {
+  const dran: Karte[] = []
+  const warten: Karte[] = []
+  const vergeben = new Set<string>()
+  for (const k of [...karten].sort((a, b) => a.faellig - b.faellig || (a.id < b.id ? 1 : -1))) {
+    const r = heute.get(k.wortId)
+    // „Nochmal“ kommt am selben Tag zurück, alles andere an einem Tag nur einmal
+    if (vergeben.has(k.wortId) || (r && (r !== k.richtung || !imLernen(k)))) warten.push(k)
+    else {
+      dran.push(k)
+      vergeben.add(k.wortId)
+    }
+  }
+  return { dran, warten }
+}
+
+/** In welcher Richtung ein Wort an diesem Lerntag schon geübt wurde (die letzte zählt). Eine Lektion legt beide
+ *  Karten im selben Moment an und legt deshalb noch keine Richtung fest. */
+async function heuteGeuebt(): Promise<Map<string, Richtung>> {
+  const heute = await heutigerLerntag()
+  const tagVon = await tagBestimmer()
+  const letzte = (await db.lernlog.where('zeit').above(Date.now() - 2 * TAG_MS).toArray()).filter(
+    (e) => tagVon(e) === heute,
+  )
+  const ids = new Set(letzte.map((e) => e.id))
+  return new Map(
+    letzte
+      .filter((e) => !ids.has(wiederholungId(karteId(e.wortId, andereRichtung(e.richtung)), e.zeit)))
+      .sort((a, b) => a.zeit - b.zeit)
+      .map((e) => [e.wortId, e.richtung]),
+  )
+}
+
+/** Alles, was heute noch kommt: Fälliges und Karten, die gerade gelernt werden und in Minuten wieder fällig sind. */
+export async function heutePlan(
+  wahl: RichtungsWahl,
+  nur?: Set<string>, // nur diese Wörter (Lernen in einem Set)
+): Promise<{ dran: Karte[]; warten: Karte[] }> {
   const jetzt = Date.now()
-  return (
-    await db.karten
-      .where('faellig')
-      .belowOrEqual(jetzt + VORAUS_LERNEN_MS)
-      .toArray()
-  ).filter(
-    (k) =>
-      passt(k.richtung, wahl) &&
-      ids.has(k.wortId) &&
-      (k.faellig <= jetzt || k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning),
-  ).length
+  const karten = await db.karten
+    .where('faellig')
+    .belowOrEqual(jetzt + VORAUS_LERNEN_MS)
+    .toArray()
+  return eineRichtungProTag(
+    karten.filter(
+      (k) =>
+        passt(k.richtung, wahl) &&
+        (nur ?? alleIds).has(k.wortId) &&
+        alleIds.has(k.wortId) &&
+        (k.faellig <= jetzt || imLernen(k)),
+    ),
+    await heuteGeuebt(),
+  )
+}
+
+/** Wie viele Abfragen heute noch kommen, genau die Karten, die `naechsteKarte` noch zeigen würde. */
+export const faelligAnzahl = async (wahl: RichtungsWahl, nur?: Set<string>): Promise<number> =>
+  (await heutePlan(wahl, nur)).dran.length
+
+/** Was zuerst, wenn die Zeit nicht für alles reicht: was schwerfällt und was gemessen an seinem Abstand am
+ *  längsten überfällig ist, also am ehesten vergessen wird. */
+export function wichtigkeit(k: Karte, stand: WortStand | undefined, jetzt = Date.now()): number {
+  const abstand = Math.max(1, k.fsrs.scheduledDays) * TAG_MS
+  return Math.min(3, (jetzt - k.faellig) / abstand) + (stand?.schwer ? 1.5 : 0) + Math.min(3, stand?.nochmal ?? 0) * 0.5
 }
 
 export async function naechsteKarte(
   wahl: RichtungsWahl,
   letzteId?: string,
-  nur?: Set<string>, // nur diese Wörter (Lernen in einem Set)
+  nur?: Set<string>,
+  staende?: Map<string, WortStand>, // gesetzt = das Wichtigste zuerst („5 Minuten“)
 ): Promise<Lernkarte | null> {
   const jetzt = Date.now()
-  const ids = nur ?? alleIds
+  const { dran } = await heutePlan(wahl, nur)
+  const faellig = dran.filter((k) => k.faellig <= jetzt)
+  if (staende)
+    faellig.sort((a, b) => wichtigkeit(b, staende.get(b.wortId), jetzt) - wichtigkeit(a, staende.get(a.wortId), jetzt))
 
-  // 1. Fällige Karten (die gerade gezeigte nur, wenn sonst nichts da ist)
-  const faellig = (await db.karten.where('faellig').belowOrEqual(jetzt).sortBy('faellig')).filter(
-    (k) => passt(k.richtung, wahl) && ids.has(k.wortId),
-  )
-  // Möglichst nicht dasselbe Wort direkt in der anderen Richtung – sonst steht die Antwort noch im Kopf
+  // 1. Fällige Karten, die gerade gezeigte nur, wenn sonst nichts da ist
+  // Nicht dasselbe Wort direkt noch einmal, sonst steht die Antwort noch im Kopf
   const letztesWort = letzteId?.split('|')[0]
-  const andere = faellig.find((k) => k.wortId !== letztesWort) ?? faellig.find((k) => k.id !== letzteId)
+  const andere = faellig.find((k) => k.wortId !== letztesWort) ?? faellig.find((k) => k.id !== letzteId) ?? faellig[0]
   if (andere) return zuLernkarte(andere)
-
   // (Neue Wörter kommen über die Lektionen im Lernpfad, nicht hier.)
-
-  if (faellig[0]) return zuLernkarte(faellig[0])
-
-  // 3. Karten, die gerade gelernt werden und bald fällig sind, schon jetzt zeigen
-  const bald = (
-    await db.karten
-      .where('faellig')
-      .belowOrEqual(jetzt + VORAUS_LERNEN_MS)
-      .sortBy('faellig')
-  ).find(
-    (k) =>
-      passt(k.richtung, wahl) &&
-      ids.has(k.wortId) &&
-      (k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning),
-  )
-  return bald ? zuLernkarte(bald) : null
+  // 2. Karten, die gerade gelernt werden und bald fällig sind, schon jetzt zeigen
+  return dran[0] ? zuLernkarte(dran[0]) : null
 }
 
-/** Noch nie geübte Wörter eines Sets als Lernkarten, je nach Richtung ein- oder zweimal. */
+/** Noch nie geübte Wörter eines Sets als Lernkarten. Bei „beide“ heute nur erkennen (Hiligaynon → Deutsch); die andere
+ *  Richtung legt `bewerten` für den nächsten Lerntag an. */
 export async function neueKarten(woerter: Wort[], wahl: RichtungsWahl, hoechstens = 10): Promise<Lernkarte[]> {
   const da = new Set((await db.karten.toArray()).map((k) => k.wortId))
   const neue = woerter.filter((w) => !da.has(w.id)).slice(0, hoechstens)
-  // Erst erkennen (Hiligaynon → Deutsch), danach selbst sagen
-  return (['hil-de', 'de-hil'] as Richtung[])
-    .filter((r) => passt(r, wahl))
-    .flatMap((richtung) => neue.map((wort) => ({ wort, richtung, karte: null })))
+  return neue.map((wort) => ({ wort, richtung: wahl === 'beide' ? 'hil-de' : wahl, karte: null }))
 }
 
 /** Schließt die Wörter einer Lektion ab: neue Wörter bekommen Karten in beiden Richtungen. */
@@ -167,7 +211,12 @@ export async function vorschau(lk: Lernkarte): Promise<Vorschau[]> {
   }))
 }
 
-export async function bewerten(lk: Lernkarte, bewertung: Grade) {
+/** `dauer`: wie lange die Karte gebraucht hat (ms, für die Lernzeit); `zweite`: die andere Richtung ab morgen dazulegen. */
+export async function bewerten(
+  lk: Lernkarte,
+  bewertung: Grade,
+  { dauer, zweite = false }: { dauer?: number; zweite?: boolean } = {},
+) {
   const s = await schedulerPromise
   const jetzt = new Date()
   const vorher = lk.karte?.fsrs ?? s.newCard({ now: jetzt })
@@ -193,11 +242,22 @@ export async function bewerten(lk: Lernkarte, bewertung: Grade) {
       wortId: lk.wort.id,
       richtung: lk.richtung,
       bewertung,
-      warNeu: lk.karte === null,
+      warNeu: vorher.state === State.New,
       zeit: jetzt.getTime(),
       tag,
+      ...(dauer !== undefined && { dauer }),
       fsrsLog: revlog,
     })
+    const andere = andereRichtung(lk.richtung)
+    if (zweite && !lk.karte && !(await db.karten.get(karteId(lk.wort.id, andere))))
+      await db.karten.put({
+        id: karteId(lk.wort.id, andere),
+        wortId: lk.wort.id,
+        richtung: andere,
+        fsrs: s.newCard({ now: jetzt }),
+        faellig: jetzt.getTime() + TAG_MS / 2, // am selben Lerntag hält `eineRichtungProTag` sie zurück
+        erstelltAm: jetzt.getTime(),
+      })
   })
   // Browser bitten, die Daten nicht automatisch zu löschen (wichtig für Safari/iPhone)
   navigator.storage?.persist?.().catch(() => {})

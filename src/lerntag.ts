@@ -27,6 +27,9 @@ export function tagVersetzt(tag: string, tage: number): string {
   return d.toISOString().slice(0, 10)
 }
 
+/** Montag der Kalenderwoche, in der ein Lerntag liegt. */
+export const montagVon = (tag: string) => tagVersetzt(tag, -((new Date(`${tag}T00:00:00Z`).getUTCDay() + 6) % 7))
+
 /** Tag eines gespeicherten Eintrags. Alte Einträge ohne `tag` zählen in der Zeitzone, in der sie entstanden. */
 export async function tagBestimmer(): Promise<(e: { zeit: number; tag?: string }) => string> {
   const zone = await holeEinstellung<string | undefined>('alteZeitzone', undefined)

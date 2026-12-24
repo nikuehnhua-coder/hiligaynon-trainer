@@ -11,6 +11,8 @@ export type Ergebnis = 'richtig' | 'fast' | 'falsch'
 export interface Pruefung {
   ergebnis: Ergebnis
   grund?: string // bei „richtig“: der Hinweis auf das andere, ebenso passende Wort
+  /** Bei „falsch“: das andere echte Wort, das stattdessen geschrieben wurde */
+  anderes?: Wort
 }
 
 const ARTIKEL = /^(der|die|das|ein|eine|to|the|a|an)\s+/
@@ -123,6 +125,52 @@ function anderesWort(e: string, richtung: Richtung): Wort | undefined {
   return m.get(e)
 }
 
+let klaenge: Map<string, Wort> | undefined
+/** Wie `anderesWort`, aber e/i und o/u gelten als gleich. Nur, wenn genau ein Wort so klingt. */
+function nachKlang(e: string): Wort | undefined {
+  if (!klaenge) {
+    const doppelt = new Set<string>()
+    klaenge = new Map()
+    for (const w of alleWoerter)
+      for (const l of varianten(w.hil)) {
+        const k = vokaleGleich(normal(l))
+        if (klaenge.has(k) && klaenge.get(k) !== w) doppelt.add(k)
+        klaenge.set(k, w)
+      }
+    for (const k of doppelt) klaenge.delete(k)
+  }
+  return klaenge.get(vokaleGleich(e))
+}
+
+/** Bedeutung für einen kurzen Hinweis: höchstens zwei Bedeutungen, ohne lange Zusätze. */
+function kurzeBedeutung(w: Wort): string {
+  const text = bedeutung(w)
+  if (text.length <= 38) return text
+  const [erste, zweite] = text.split(/;\s*/)
+  const kurz = (t: string) => (t.length > 38 ? t.replace(/\s*\([^)]*\)/g, '') : t)
+  return zweite && erste.length + zweite.length < 36 ? `${erste}; ${zweite}` : kurz(erste)
+}
+
+/** „utan heißt ‚Gemüse‘“: was das stattdessen gewählte Wort bedeutet. */
+export const heisst = (w: Wort) => {
+  const hil = w.hil.split(/[;/]/)[0].trim()
+  return tx(`*${hil}* heißt „${kurzeBedeutung(w)}“.`, `*${hil}* means “${kurzeBedeutung(w)}”.`)
+}
+
+/** Hinweis nach einer falschen Antwort: nur einer, der Unterschied ähnlicher Wörter geht vor. */
+export function statt(gesucht: Wort, gegeben: Wort): string {
+  const g = beziehung(gesucht.id, gegeben.id)
+  if (!g) return heisst(gegeben)
+  // Höchstens zwei Zeilen: ganze Sätze, solange sie hineinpassen. Der volle Vergleich steht beim Wort selbst.
+  const [erster, ...rest] = unterschied(g).split(/(?<=\p{L}{2}[*“”)]*[.!?][“”*]*)\s/u)
+  let text = erster
+  for (const s of rest) {
+    if (text.length + s.length > 88) break
+    text += ` ${s}`
+  }
+  return text
+}
+
 /** Unterschied zweier ähnlicher Wörter in der App-Sprache, *Wort* = Hiligaynon. */
 export const unterschied = (g: Gruppe) => tx(g.de, g.en)
 
@@ -165,18 +213,12 @@ export function pruefe(
     return { ergebnis: 'fast', grund: tx('e/i oder o/u vertauscht', 'e/i or o/u swapped') }
   // „walo“ (acht) statt „wala“ (nichts) ist kein Tippfehler, sondern ein anderes Wort
   const anderes = anderesWort(e, richtung)
-  const verwandt = anderes && richtung === 'de-hil' ? beziehung(wort.id, anderes.id) : undefined
-  if (anderes)
-    return {
-      ergebnis: 'falsch',
-      grund: verwandt
-        ? unterschied(verwandt)
-        : richtung === 'de-hil'
-          ? tx(`„${anderes.hil}“ heißt „${bedeutung(anderes)}“`, `“${anderes.hil}” means “${bedeutung(anderes)}”`)
-          : tx(`Das wäre „${anderes.hil}“`, `That would be “${anderes.hil}”`),
-    }
+  if (anderes) return { ergebnis: 'falsch', anderes, grund: statt(wort, anderes) }
   if (ziele.some((z) => abstand(z, e) <= erlaubteTippfehler(z.length)))
     return { ergebnis: 'fast', grund: tx('kleiner Tippfehler', 'small typo') }
+  // Ein anderes Wort in anderer Schreibweise („otan“ für „utan“)
+  const fast = richtung === 'de-hil' ? nachKlang(e) : undefined
+  if (fast && fast.id !== wort.id) return { ergebnis: 'falsch', anderes: fast, grund: statt(wort, fast) }
   return { ergebnis: 'falsch' }
 }
 
@@ -194,7 +236,12 @@ export const mischen = <T>(a: T[]) => {
 const antwortText = (w: Wort, richtung: Richtung) => (richtung === 'de-hil' ? w.hil : bedeutung(w))
 
 /** Vier Antworten: die richtige plus drei Ablenker – bevorzugt aus demselben Thema bzw. derselben Wortart. */
-export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: string; text: string }[] {
+export function auswahl(
+  wort: Wort,
+  richtung: Richtung,
+  alle: Wort[],
+  { mit, zahl = 4 }: { mit?: Wort; zahl?: number } = {}, // `mit`: dieser Ablenker ist immer dabei
+): { id: string; text: string }[] {
   const richtig = antwortText(wort, richtung)
   const gesehen = new Set([normal(richtig)])
   // Wörter, die auf der Frageseite gleich aussehen (z. B. siya = er/sie und siya = Stuhl), nie als Ablenker
@@ -211,13 +258,14 @@ export function auswahl(wort: Wort, richtung: Richtung, alle: Wort[]): { id: str
     ...mischen(andere.filter((w) => w.thema !== wort.thema && w.wortart === wort.wortart)),
     ...mischen(andere.filter((w) => w.thema !== wort.thema && w.wortart !== wort.wortart)),
   ]
-  const ablenker: { id: string; text: string }[] = []
+  const ablenker: { id: string; text: string }[] = mit ? [{ id: mit.id, text: antwortText(mit, richtung) }] : []
+  if (mit) gesehen.add(normal(ablenker[0].text))
   // Ablenker sollen sich auch untereinander unterscheiden („laut; lärmend“ und „laut; kräftig“ nicht zusammen);
   // nur wenn es nicht anders reicht, wird diese Regel im zweiten Durchgang gelockert
-  const benutzteTeile = new Set<string>()
+  const benutzteTeile = new Set<string>(mit ? teile(mit) : [])
   for (const streng of [true, false]) {
     for (const w of sortiert) {
-      if (ablenker.length === 3) break
+      if (ablenker.length >= zahl - 1) break
       const t = antwortText(w, richtung)
       if (gesehen.has(normal(t))) continue
       if (streng && teile(w).some((x) => benutzteTeile.has(x))) continue

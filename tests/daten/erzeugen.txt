@@ -1,0 +1,48 @@
+// Erzeugt mit der Fassung vom 24.12. einen realistischen Lernstand: 26 Tage Lektionen und Wiederholungen.
+import { writeFileSync } from 'node:fs'
+import { test, vi } from 'vitest'
+import { Rating, type Grade } from 'ts-fsrs'
+import { db, setzeEinstellung, stempelSammeln } from '../src/db'
+import { bewerten, faelligAnzahl, lektionsWoerterSpeichern, naechsteKarte } from '../src/lernen'
+import { haltFertig, pfad } from '../src/lernpfad'
+import { belohnungsStand, lektionEintragen, xpFuerLektion } from '../src/belohnung'
+import { backupDatei } from '../src/backup'
+let r = 7
+Math.random = () => ((r = (r * 16807) % 2147483647) - 1) / 2147483646
+test('Lernstand', async () => {
+  process.env.TZ = 'Asia/Taipei'
+  vi.useFakeTimers({ toFake: ['Date'] })
+  await setzeEinstellung('tagesziel', 30)
+  await setzeEinstellung('lektionsmodus', 'tippen')
+  const schwer = new Map<string, number>()
+  const schritte = pfad.flatMap((e) => (e.grammatik ? [{ e, l: null }] : e.lektionen.map((l) => ({ e, l }))))
+  let i = 0
+  for (let tag = 0; tag < 26; tag++) {
+    if (tag === 9 || tag === 17) continue // verpasste Tage
+    vi.setSystemTime(new Date(Date.parse('2026-11-30T19:00:00+08:00') + tag * 864e5 + Math.floor(Math.random() * 7200e3)))
+    for (let n = 0; n < (tag % 3 ? 1 : 2) && i < schritte.length; n++, i++) {
+      const { e, l } = schritte[i]
+      vi.setSystemTime(Date.now() + 300e3)
+      if (!l) { await lektionEintragen({ lektionId: `g:${e.grammatik!.id}`, xp: 10, fehler: 0, aufgaben: 5, neueWoerter: 0 }); continue }
+      const f = new Map<string, number>()
+      for (const w of l.woerter) { schwer.set(w.id, Math.random()); if (schwer.get(w.id)! > 0.8) f.set(w.id, 1) }
+      await lektionsWoerterSpeichern(l.woerter, f)
+      await lektionEintragen({ lektionId: l.id, xp: xpFuerLektion(f.size), fehler: f.size, aufgaben: l.woerter.length * 3, neueWoerter: l.woerter.length })
+    }
+    await stempelSammeln(pfad.filter((e) => !e.grammatik && e.lektionen.every((l) => l.woerter.every((w) => schwer.has(w.id)))).map((e) => e.id))
+    let letzte: string | undefined
+    for (let n = 0; n < 60 && tag < 25; n++) {
+      const k = await naechsteKarte('beide', letzte)
+      if (!k) break
+      vi.setSystemTime(Date.now() + 5000 + Math.floor(Math.random() * 9000))
+      const z = Math.random(), s = schwer.get(k.wort.id) ?? 0.5
+      const b: Grade = z < s * 0.28 ? Rating.Again : z < s * 0.45 ? Rating.Hard : z > 0.93 ? Rating.Easy : Rating.Good
+      await bewerten(k, b)
+      letzte = `${k.wort.id}|${k.richtung}`
+    }
+  }
+  const s = await belohnungsStand()
+  console.log(new Date().toISOString(), 'fällig', await faelligAnzahl('beide'), s, 'Halt', schritte[i].e.id, 'Karten', await db.karten.count(), 'Log', await db.lernlog.count())
+  writeFileSync(process.env.ZIEL!, await (await backupDatei()).text())
+  void haltFertig
+}, 120000)

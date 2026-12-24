@@ -25,6 +25,7 @@ export interface Wiederholung {
   warNeu: boolean
   zeit: number
   tag?: string // Lerntag vor Ort, siehe lerntag.ts
+  dauer?: number // Lernzeit in ms, ab 2026-12-25
   fsrsLog: DefaultSchedulerRevlog
 }
 
@@ -38,6 +39,7 @@ export interface LektionsEintrag {
   fehler: number
   aufgaben: number
   neueWoerter: number
+  dauer?: number // Lernzeit in ms, ab 2026-12-25
 }
 
 export interface Einstellung {

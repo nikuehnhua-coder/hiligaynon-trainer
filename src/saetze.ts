@@ -6,6 +6,7 @@ import { kern, pruefeSatz, stelleVon, zerlege, type Satz, type SatzPruefung } fr
 import { alleGrammatik } from './grammatikDaten'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
 import type { WortStand } from './wortstand'
+import { tx } from './sprache'
 
 const dateien = import.meta.glob<Satz[]>('../data/saetze/linie*.json', { eager: true, import: 'default' })
 
@@ -227,6 +228,25 @@ export function passtZurVorgabe(w: Wort, satz: Satz): boolean {
 const vorgaben = new Map<string, { de: Set<string>; en: Set<string> }>()
 
 const alleFormen = new Map(alleSaetze.flatMap((s) => Object.entries(s.formen ?? {})))
+
+/** Welches Wort steckt in einer gewählten Lücken-Antwort? Auch in gebeugten Formen („magkaon“ → kaon). */
+export function wortZurForm(text: string, bekannt: Set<string>): Wort | undefined {
+  const k = normal(text)
+  const passend = alleWoerter.filter((w) => w.hil.split(/[;/]/).some((t) => normal(t) === k))
+  const gebeugt = [...alleFormen].find(([f]) => normal(f) === k)?.[1]
+  return passend.find((w) => bekannt.has(w.id)) ?? passend[0] ?? (gebeugt ? wortNachId.get(gebeugt) : undefined)
+}
+
+/** Kurzer Beispielsatz zu einem Wort: der eigene, sonst einer aus den Sätzen, am liebsten mit lauter bekannten Wörtern. */
+export function beispielFuer(wort: Wort, bekannt: Set<string>): { hil: string; text: string; unsicher: boolean } | null {
+  if (wort.beispiel_hil && wort.beispiel_en)
+    return { hil: wort.beispiel_hil, text: wort.beispiel_en, unsicher: wort.vertrauen === 'niedrig' }
+  const punkte = (s: Satz) =>
+    s.woerter.filter((w) => !bekannt.has(w)).length * 10 + (s.vertrauen === 'niedrig' ? 15 : 0) + zerlege(s.hil).length
+  const s = alleSaetze.filter((x) => x.woerter.includes(wort.id)).sort((x, y) => punkte(x) - punkte(y))[0]
+  return s ? { hil: s.hil, text: tx(s.de, s.en), unsicher: s.vertrauen === 'niedrig' && !s.muttersprachler_geprueft } : null
+}
+
 const VORSILBEN = ['nagapa', 'nagpa', 'magpa', 'mapa', 'gina', 'gin', 'naga', 'nag', 'mag', 'maka', 'naka', 'ga', 'ma', 'na']
 const vorsilbe = (form: string, wort: Wort) => {
   const v = VORSILBEN.find((x) => kern(form) === kern(x) + kern(wort.hil))

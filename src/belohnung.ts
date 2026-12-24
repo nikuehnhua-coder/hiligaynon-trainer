@@ -1,7 +1,7 @@
 // Punkte (XP), Tagesziel und Serie. Alles wird aus den gespeicherten Lektionen und Wiederholungen
 // berechnet – dadurch stimmt es auch nach Abgleich oder Laden einer Sicherung.
 import { db, holeEinstellung } from './db'
-import { heutigerLerntag, tagBestimmer, tagVersetzt } from './lerntag'
+import { heutigerLerntag, montagVon, tagBestimmer, tagVersetzt } from './lerntag'
 
 export const XP_LEKTION = 10
 export const XP_FEHLERFREI = 5
@@ -15,10 +15,38 @@ export interface Stand {
   xpHeute: number
   xpGesamt: number
   tagesziel: number
-  serie: number // Tage in Folge mit mindestens einer Lektion oder Wiederholung
+  serie: number // Lerntage in Folge (mit Lektion oder Wiederholung); Pausentage zählen nicht mit
+  pausen: string[] // eingesetzte Pausentage in dieser Serie, neuester zuerst
+  pauseFrei: boolean // diese Woche noch ein Pausentag übrig?
   heuteAktiv: boolean
   lektionenGesamt: number
   woche: { tag: string; xp: number }[] // die letzten 7 Lerntage, ältester zuerst
+}
+
+/**
+ * Lerntage in Folge; heute noch nichts gemacht bricht nichts. Der erste verpasste Tag einer Kalenderwoche (Montag bis
+ * Sonntag) wird von selbst zum Pausentag: Die Serie geht weiter, der Tag zählt nicht mit. Der zweite beendet sie.
+ */
+export function serieBerechnen(
+  aktiv: Set<string>,
+  heute: string,
+): { serie: number; pausen: string[]; pauseFrei: boolean } {
+  let serie = 0
+  let pausen: string[] = []
+  const verbraucht = new Set<string>() // Wochen, deren Pausentag schon weg ist
+  const erster = [...aktiv].reduce((m, t) => (t < m ? t : m), heute)
+  for (let tag = erster; tag <= heute; tag = tagVersetzt(tag, 1)) {
+    if (aktiv.has(tag)) serie++
+    else if (tag !== heute && serie) {
+      const woche = montagVon(tag)
+      if (verbraucht.has(woche)) [serie, pausen] = [0, []]
+      else {
+        verbraucht.add(woche)
+        pausen.unshift(tag)
+      }
+    }
+  }
+  return { serie, pausen, pauseFrei: !verbraucht.has(montagVon(heute)) }
 }
 
 export async function belohnungsStand(): Promise<Stand> {
@@ -37,13 +65,7 @@ export async function belohnungsStand(): Promise<Stand> {
 
   const heute = await heutigerLerntag()
   const heuteAktiv = (xpProTag.get(heute) ?? 0) > 0
-  // Die Serie zählt rückwärts ab heute – oder ab gestern, wenn heute noch nichts gemacht wurde.
-  let serie = 0
-  let tag = heuteAktiv ? heute : tagVersetzt(heute, -1)
-  while ((xpProTag.get(tag) ?? 0) > 0) {
-    serie++
-    tag = tagVersetzt(tag, -1)
-  }
+  const { serie, pausen, pauseFrei } = serieBerechnen(new Set([...xpProTag].filter(([, xp]) => xp > 0).map(([t]) => t)), heute)
 
   const woche = Array.from({ length: 7 }, (_, i) => {
     const t = tagVersetzt(heute, i - 6)
@@ -55,6 +77,8 @@ export async function belohnungsStand(): Promise<Stand> {
     xpGesamt: [...xpProTag.values()].reduce((a, b) => a + b, 0),
     tagesziel,
     serie,
+    pausen,
+    pauseFrei,
     heuteAktiv,
     lektionenGesamt: lektionen.length,
     woche,
@@ -67,6 +91,7 @@ export async function lektionEintragen(e: {
   fehler: number
   aufgaben: number
   neueWoerter: number
+  dauer?: number
 }) {
   const zeit = Date.now()
   await db.lektionslog.put({ id: `${e.lektionId}|${zeit}`, zeit, tag: await heutigerLerntag(), ...e })

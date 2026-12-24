@@ -22,7 +22,9 @@ test('Serie zählt Tage in Folge; heute noch nichts gemacht bricht sie nicht', a
   }
   am('2026-12-21T09:00:00+08:00', 'Asia/Taipei')
   expect(await belohnungsStand()).toMatchObject({ serie: 3, heuteAktiv: false, xpHeute: 0 })
-  am('2026-12-22T09:00:00+08:00', 'Asia/Taipei')
+  am('2026-12-22T09:00:00+08:00', 'Asia/Taipei') // Montag verpasst: der Pausentag der Woche
+  expect(await belohnungsStand()).toMatchObject({ serie: 3, pausen: ['2026-12-21'] })
+  am('2026-12-23T09:00:00+08:00', 'Asia/Taipei')
   expect((await belohnungsStand()).serie).toBe(0)
 })
 

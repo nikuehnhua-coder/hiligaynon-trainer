@@ -42,7 +42,7 @@ test('Dieselbe Lektion nochmal überschreibt den Lernstand nicht', async () => {
 test('Wiederholen: „Gut“ schiebt weiter weg, „Nochmal“ kommt in derselben Sitzung zurück', async () => {
   await lektionsWoerterSpeichern(woerter.slice(0, 2), new Map())
   vi.setSystemTime(Date.now() + 10 * TAG)
-  expect(await faelligAnzahl('beide')).toBe(4)
+  expect(await faelligAnzahl('beide')).toBe(2) // je Wort nur eine Richtung am Tag
   const a = (await naechsteKarte('beide'))!
   await bewerten(a, Rating.Good)
   const nachher = (await db.karten.get(`${a.wort.id}|${a.richtung}`))!
@@ -50,7 +50,7 @@ test('Wiederholen: „Gut“ schiebt weiter weg, „Nochmal“ kommt in derselbe
   const b = (await naechsteKarte('beide', nachher.id))!
   expect(b.wort.id).not.toBe(a.wort.id) // nicht dasselbe Wort direkt andersherum
   await bewerten(b, Rating.Again)
-  expect(await faelligAnzahl('beide')).toBe(3)
+  expect(await faelligAnzahl('beide')).toBe(1)
 })
 
 test('Karten zu gelöschten Wörtern stören das Wiederholen nicht', async () => {

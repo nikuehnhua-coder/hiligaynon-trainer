@@ -128,7 +128,7 @@ export function Reisebene({ l, r }: { l: number; r: number }) {
       <g transform={`translate(${z(hx + 32)} ${z(hy + 1)})`}><Banane h={30} saat={4} /></g>
       <g transform={`translate(${z(hx + 8)} ${z(hy + 1)}) scale(${g})`}>
         {/* Rauch von der Kochstelle */}
-        <path className="weht" d="M24 -62q-7 -9 0 -17t-1 -17t2 -15q7 8 3 16t2 16t-3 17z" fill={N.weiss} opacity="0.5" />
+        <path className="weht" d="M20 -46C17 -58 25 -64 22 -75C19 -87 29 -92 27 -104C26 -111 31 -117 37 -121C33 -113 35 -108 35 -101C35 -89 27 -85 29 -74C31 -63 23 -58 23.500 -46z" fill={N.weiss} opacity="0.45" /><path className="weht" d="M21 -46C19 -58 26 -64 24 -75C22 -86 30 -92 29 -101C32 -91 25 -84 26.500 -74C28 -63 22 -58 22.500 -46z" fill={N.weiss} opacity="0.5" />
         <Kubo b={72} pfahl={15} wand={21} dach={30} first={13} saat={3} frisch blumen={P.rot.licht} farbe={stufen(mische(BAMBUS.licht, DUNST, 0.24))} />
       </g>
       <NurNacht><Li d={`M${z(hx + 1)} ${z(hy - 25)}v4`} f={EISEN.licht} b={0.400} /><circle cx={z(hx + 1)} cy={z(hy - 20)} r="1.600" fill={LAMPE} /><Fl d={re(hx + 13, hy - 19, 6, 5)} f={LAMPE} /></NurNacht>
@@ -143,8 +143,8 @@ export function Reisebene({ l, r }: { l: number; r: number }) {
       {([[l, 1], [r, -1]] as const).map(([x, v], k) => (
         <g key={k}>
           {rand(x, v).map(([px, py], i) => i % 2 === 0 && <Fl key={i} d={graeser(px - 7, px + 7, py + 2, 9 - i * 0.3, i + k * 20, 1) + graeser(px - 9, px + 5, py + 4, 6 - i * 0.2, i + k * 30, 0.8)} f={[GRAS.schatten, GRAS.grund, GRAS.licht][(i / 2 + k) % 3]} />)}
-          {([[2.9, 4, 26, 13, LAUB], [1.9, 2, 26, 15, LAUB_WARM], [1.3, 0, 34, 17, LAUB]] as const).map(([d, dx, b, h, s], i) => <g key={i} transform={`translate(${z(x + v * dx)} ${z(yd(d))})`}><Busch b={b} h={h} saat={i * 3 + k} s={s} bluete={i === 1 ? [N.weiss, P.ocker.licht][k] : undefined} /></g>)}
-          <g transform={`translate(${z(x + v * 3)} ${z(yd(2.300))})`}><Banane h={42} saat={k + 6} /></g>
+          {([[3.1, 26, 20, 9, LAUB], [2, 9, 26, 13, LAUB_WARM], [1.18, -9, 32, 15, LAUB]] as const).map(([d, dx, b, h, s], i) => <g key={i} transform={`translate(${z(x + v * dx)} ${z(yd(d))})`}><Busch b={b} h={h} saat={i * 3 + k} s={s} bluete={i === 1 ? [N.weiss, P.ocker.licht][k] : undefined} /></g>)}
+          <g transform={`translate(${z(x + v * 19)} ${z(yd(2.900))})`}><Banane h={34} saat={k + 6} /></g>
           <Fl d={graeser(x - 10, x + 10, VORN - 2, 9, k + 4, 1)} f={GRAS.schatten} /><Fl d={graeser(x - 12, x + 8, VORN + 1, 6, k + 8, 1)} f={GRAS.kante} />
         </g>
       ))}

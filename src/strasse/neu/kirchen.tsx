@@ -137,8 +137,8 @@ function Ziegelturm({ x, v }: { x: number; /** innere Seite: −1 = Fassade link
       <Fahnen l={[[x - 18, -88, 7, 20], [x + 12, -50, 6, 24], [x - 14, -122, 6, 12]]} auf={TURM.grund} o={0.4} />
       <Turmkante x={x} y={-52} b={54} /><Turmkante x={x + v} y={-90} b={50} />
       {/* Fenster: unten vergittert, darüber dunkle Öffnung, oben Glocke im Bogen */}
-      <Fl d={re(x - 9, -36, 18, 26)} f={TURM.licht} /><Fl d={re(x - 7, -34, 14, 23)} f={INNEN} /><Li d={reihe(4, (i) => `M${x - 4.500 + i * 3} -34v23`).join('') + `M${x - 7} -26h14M${x - 7} -18h14`} f={EISEN.schatten} b={0.800} /><Fl d={re(x - 10, -10.500, 20, 2)} f={TURM.kante} />
-      <Fl d={re(x + v - 7.500, -83, 15, 21)} f={TURM.licht} /><Fl d={re(x + v - 5.500, -81, 11, 18)} f={INNEN} /><Fl d={re(x + v + 1, -81, 4.500, 18)} f={INNEN_L} /><Fl d={re(x + v - 8, -63, 16, 1.800)} f={TURM.kante} />
+      <Fl d={re(x - 9, -36, 18, 26)} f={TURM.licht} /><g data-dunkel=""><Fl d={re(x - 7, -34, 14, 23)} f={INNEN} /></g><Li d={reihe(4, (i) => `M${x - 4.500 + i * 3} -34v23`).join('') + `M${x - 7} -26h14M${x - 7} -18h14`} f={EISEN.schatten} b={0.800} /><Fl d={re(x - 10, -10.500, 20, 2)} f={TURM.kante} />
+      <Fl d={re(x + v - 7.500, -83, 15, 21)} f={TURM.licht} /><g data-dunkel=""><Fl d={re(x + v - 5.500, -81, 11, 18)} f={INNEN} /><Fl d={re(x + v + 3, -81, 2.500, 18)} f={INNEN_L} /></g><Fl d={re(x + v - 8, -63, 16, 1.800)} f={TURM.kante} />
       <Fl d={rundbogen(x + v * 2, -95, 15, 23)} f={TURM.licht} /><Fl d={rundbogen(x + v * 2, -96, 11, 20)} f={INNEN} /><Fl d={rundbogen(x + v * 2 + 1.800, -96, 7, 18)} f={INNEN_W} /><Glocke x={x + v * 2} y={-108} g={0.62} s={stufen(P.ocker.schatten)} /><Fl d={re(x + v * 2 - 8, -96.500, 16, 1.800)} f={TURM.kante} />
       {/* abgetreppte Brüstung, flache helle Kuppel, kleine Laterne mit Kreuz */}
       <Turmkante x={x + v * 2} y={-124} b={48} />

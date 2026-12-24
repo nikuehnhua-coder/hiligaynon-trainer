@@ -506,7 +506,7 @@ export function fuelleZeile(von: number, bis: number, links: Teil[], rechts: Tei
   const alle = [...L, ...mitte, ...R.reverse()]
   let a = von
   const verdeckt = (l: number, r: number) => halte.some((h) => l < h + 46 && r > h - 46)
-  const ruhig = (h: HausPlan, l: number): HausPlan => (verdeckt(l, l + h.b) ? { ...h, name: undefined, text: undefined, kr: h.kr === 'schrift' ? 'baluster' : h.kr, eg: h.eg === 'tor' || h.eg === 'zu' ? 'tor' : 'wohnen' } : h)
+  const ruhig = (h: HausPlan, l: number): HausPlan => (verdeckt(l, l + h.b) ? { ...h, name: undefined, text: '', kr: h.kr === 'schrift' ? 'baluster' : h.kr, eg: h.eg === 'tor' || h.eg === 'zu' ? 'tor' : 'wohnen' } : h)
   alle.forEach((teil, i) => {
     const b = breiteVon(teil)
     if (teil.art === 'fest' && (teil.bild === 'artdeco' || teil.bild === 'beton')) {

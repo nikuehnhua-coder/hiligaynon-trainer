@@ -53,7 +53,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
   `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
   `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
-  nach Liste). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo` und `npm run ablauf` immer ganz allein.
+  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `boote.mjs` (Boote als Bildfolge). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo` und `npm run ablauf` immer ganz allein.
   Linien durch Leerzeichen trennen (`luecken.mjs 1 2`), nicht durch Kommas. Bilder ohne Jeepney: `"ohne":["jeep"]` in der Liste für `foto.mjs`. Während ein
   Prüfskript läuft, keine Quelldateien ändern und keine Bilder aufnehmen, sonst lädt die Szene neu oder läuft in Zeitüberschreitungen.
 - Lerntage: jeder Eintrag speichert seinen Tag selbst (`src/lerntag.ts`, Wechsel um 4 Uhr), damit Zeitzonen
@@ -123,17 +123,17 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 ## Straßen-Szene: Aufbau (`src/strasse/neu/`)
 - **Station** = Eintrag in `ort1.tsx` … `ort5.tsx` (Felder in `stationen.tsx`: Wahrzeichen, Nachbarn, Platz, Weg, Motiv, Vordergrund).
   Zone, Küste und Zufallswert pro Ort stehen in `src/strasse/orte.json`, der Name des Wahrzeichens in `wahrzeichen-namen.ts`.
-  Schulen: `schulen.tsx`, `schulen2.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`.
+  Schulen: `schulen.tsx`, `schulen2.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`, `markt.tsx` (Oton), `kirchen.tsx` (Pavia, Cabatuan).
 - **Häuserzeile**: `zeile.tsx`, `laeden.tsx`, `provinz.tsx`, `land.tsx`, `dorfleben.tsx`, `stuecke.tsx` (Verzeichnis), dazu
   `src/strasse/bauten/` mit den Bauteilen in `teile.tsx`.
-- **Wege und Plätze**: `wege.tsx` (Wege aus einem Stück, Feld `wege`), `vorplaetze.tsx` (Bausteine), `plaetze.tsx` (Stadtplatz je Station).
+- **Wege und Plätze**: `wege.tsx` (Wege aus einem Stück, Feld `wege`), `vorplaetze.tsx` (Bausteine), `plaetze.tsx` (Stadtplatz je Station), `reisebene.tsx` (flaches Reisfeld in Pavia).
 - **Vorn**: `wiesenszenen.tsx` (eine Szene je Wiese, Zuordnung in `VORNE`), `vordergrund.tsx`, `feldszenen.tsx`, `geschichten.tsx`, `vorngruppen.tsx`, `rand.tsx` (Pflanzen am Bildrand); Ufer in `ufer.tsx`,
-  `kaiecke.tsx`, `strandmotive.tsx`, `hafenmotive.tsx`; Wellen in `wellen.tsx`, Fels in `fels.tsx`.
-- **Himmel und Licht**: `himmel.tsx`, `wolken.tsx` (Reihenfolge der Formen je Linie in `FOLGE`), `Anstrahlung` in `SzeneNeu.tsx` (Stärke: `strahler` in `stationen.tsx`), `ferne.tsx` (Landschaft je Linie), `tageszeit.ts` (Geräteuhr), `nachtlicht.tsx`, `spaet.tsx`
+  `kaiecke.tsx`, `strandmotive.tsx`, `hafenmotive.tsx`; Boote in `boote.tsx`, Wellen in `wellen.tsx`, Fels in `fels.tsx`.
+- **Himmel und Licht**: `himmel.tsx`, `wolken.tsx` (Reihenfolge der Formen je Linie in `FOLGE`), `Anstrahlung` in `SzeneNeu.tsx` (Stärke: `strahler` in `stationen.tsx`), `ferne.tsx` (Landschaft je Linie), `fernsicht.tsx` (große Bergkette und Kanlaon, Tabelle `AUSBLICK` je Ort), `tageszeit.ts` (Geräteuhr), `nachtlicht.tsx`, `spaet.tsx`
   (`NurTag`/`NurNacht`). **Bewegung**: `SzeneNeu.tsx` (Ebenen, Fahrt), `verkehr.tsx`, `jeepney.tsx`, `tricycle.tsx`.
 - **Markierungen für die Prüfskripte**: `data-fuss` (steht mit dem Nullpunkt auf), `data-frei` (davon ausgenommen), `data-ding` (Gegenstand, darf
   gerade Kanten haben), `data-glatt` (glatte Fläche gewollt), `data-dunkel` (nachts kein Licht), `data-davor` (verdeckt das Licht dahinter).
-- Neues immer nach `STIL.md` bauen (Gebäude 1–13; Fels, Wasser, Felder, Übergänge, Nacht, Horizont 14–19; Wege, Vorplätze, Wiesen, Brandung, Wolken, Strahler 20–25), Gebäude zuerst im Katalog prüfen,
+- Neues immer nach `STIL.md` bauen (Gebäude 1–13; Fels, Wasser, Felder, Übergänge, Nacht, Horizont 14–19; Wege, Vorplätze, Wiesen, Brandung, Wolken, Strahler 20–25; Berge und Boote 26–27), Gebäude zuerst im Katalog prüfen,
   nie durch `weich` schicken. Danach `luecken.mjs`, `naehte.mjs` und `verkehr.mjs`.
 - **Alte Szene** (`Szene.tsx`, `gebaeude.tsx`, `vorne.tsx`, `boote.tsx`, `abnutzung.tsx`, `wahrzeichen.tsx`, `wz-*.tsx` direkt in `src/strasse/`): nicht mehr in
   der App, nicht weiterbauen. Bleibt als Rückweg, bis er den neuen Stil auf dem iPhone bestätigt hat.
@@ -170,6 +170,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Symbol; wenige Masten; eine Wimpelkette pro Fiesta-Halt.
 - **Gebrauchsspuren an Gebäuden** mag er deutlich (nie über Fenster, Türen, Schilder), an der **Straße dezent**; ein Teil der Gebäude bleibt gepflegt.
 - **Nachts** andere Szenen als am Tag, alles im selben Nachtlicht, jede Szene mit eigener Lichtquelle. Sipalay hat immer Abendhimmel.
+- **Kanlaon und große Bergkette nur dort, wo man sie wirklich sieht**, der Gipfel immer frei; keine „spitzen Hüte“, keine Reisterrassen in der Häuserzeile.
+- **Fotos als Vorlage** (`referenzen/fotos/`) kommen nie in die App und nie ins Repo; Quellen in `referenzen/QUELLEN.md`.
 - **Fahrt** ca. 3–4 s, gemütlich und theatralisch (Wippen, Ruckler, Nachfedern), Tuckern dezent und gleichmäßig, sichtbarer Auspuffrauch.
 - Wird die Szene zu schwer: vorrendern und zwischenspeichern statt Details streichen.
 

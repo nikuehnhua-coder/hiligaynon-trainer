@@ -139,7 +139,7 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
   Durchlass, Fluss), nie eine Pfütze ohne Ufer.
 - Wer im Wasser steht: `ImWasser` (unter der Wasserlinie abgeschnitten, Schaumring), nie auf weißen Plättchen.
 - Meer: eine Wasserkante je Strand (`wellen.tsx`), keine einzelnen Wellenbilder. Pfähle bekommen `Pfahlschaum`,
-  Boote eine `Wasserlinie` und die Klasse `wiegt`.
+  Boote kommen in `Schwimmend` (Abschnitt 27).
 - Seichtes Wasser, Riffe und Netze liegen als Form im Wasser (Farbstufen), nie als durchsichtiges Oval darauf.
 - Fluss unter einer Brücke: `Flusslauf` hinten, `furt` im Ort und `flussBruecke` vorn mit denselben Grenzen, damit es
   ein Fluss ist. Das ferne Ufer ist bewachsen. Watt und Schlick: `Watt`.
@@ -148,8 +148,10 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Reis, Zuckerrohr, Wiesen: Reihen bis unter den Bildrand, die vordersten laufen unten hinaus. Am Boden Erde, Ansätze,
   trockene Blätter, Schatten. Kein einfarbiger Streifen am unteren Rand.
 - Arbeit im Feld vorn: `szene` an der Station wählt eine Szene aus `feldszenen.tsx`. Jede Szene nur einmal pro Linie.
-- Felder und Teiche in der Häuserzeile liegen **flach**: Dämme quer, Seiten laufen gerade auf einen Punkt weit hinten zu (`flur` in
-  `land.tsx`). Nie mehr gestapelte Ovale auf einem Hügel. An den Seiten Feldraine und Büsche.
+- Felder in der Häuserzeile: **nie Terrassen, Stufen oder gestapelte Ovale auf einem Hügel.** Sie liegen flach auf Straßenhöhe und gehen in die
+  Tiefe (Vorbild: `reisebene.tsx` in Pavia; kleine Fassung `flur` in `land.tsx`): Dämme quer, nach hinten immer enger, Längsdämme laufen auf
+  einen Punkt weit hinten zu. Einzelne Felder spiegeln Himmel, andere sind grün oder reif. Hinten Palmen und Büsche, die Seiten weich.
+- Eine Hütte im Feld steht klein am hinteren Rand, die Stelzen mit Schatten am Boden, und ein Dammweg führt von der Straße bis zur Leiter.
 - Dinge stehen in Gruppen mit Grund (Holzplatz, Rastplatz), nicht aufgereiht. Hohe Dinge nie vor Zebrastreifen,
   Haltestelle oder Jeepney.
 
@@ -176,7 +178,7 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 
 ## 19. Horizont
 - Jede Linie hat ihre Landschaft (`ferne.tsx`): 1 flache Küste, 2 schroffe Ketten, 3 Vulkanrücken, 4 runde Kuppen,
-  5 Kegel. Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.
+  5 lange Grate. Dahinter liegen große Kette und Kanlaon (Abschnitt 26). Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.
 
 ## 20. Wege (`wege.tsx`)
 - Ein Weg ist **ein Stück** von der Tür, Treppe oder dem Tor bis zum Straßenrand. Nie ein Pfad plus angesetztes Trapez.
@@ -225,3 +227,25 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Das Licht läuft nach außen weich aus und wirft einen warmen Schein auf Platz und Treppe. Nie eine Kante mitten durch einen Baum.
 - Flaggen immer mit `Fahne` oder `Flagge` aus `provinz.tsx` (weißes Dreieck, Sonne), nie selbst zeichnen.
 - Kräne, Leuchttürme und Masten im Menschenmaß: Tür und Fenster zeigen die Größe. Passt es nicht, lieber weglassen.
+
+## 26. Bergketten und Kanlaon (`fernsicht.tsx`)
+- Tabelle `AUSBLICK`: Je Ort steht fest, was man dort bei klarer Sicht wirklich sieht (Entfernung und Höhe aus den Koordinaten). Neue Orte dort
+  eintragen, nichts nach Gefühl. Wo nur Hügel und Inseln sind, bleibt die große Kette weg.
+- Große Kette: höher und breiter als die vordere, blass und ruhig. Sie besteht aus einzelnen, sich überlappenden Bergkörpern mit einem durchgehenden Grat,
+  nie aus einer gefalteten Wand. Grate, Schluchten und Rippen laufen vom Gipfel nach unten auseinander; Licht rechts, Schatten links.
+- **Keine Pyramiden und spitzen Hüte**, auch nicht in den vorderen Ketten (`ferne.tsx`).
+- Kanlaon: breites Massiv mit flachem Fuß, steiler Kegel, schräger Kraterrand, Nebenrücken, Dampffahne. Sieht von Westen, Süden und Osten verschieden aus (`blick`).
+  Größe nur aus der Entfernung (`groesse(km)`).
+- Der Gipfel braucht freien Himmel: Platz je Ort für Handy und Desktop in `K(…)` einstellen, Wolken weichen von selbst aus. Prüfen mit
+  `node tests/szene/gipfel.mjs`.
+- Ebenen verschieden schnell: große Kette sehr langsam, Kanlaon steht fast fest. Wechselt er die Seite, blendet er im Dunst aus und ein.
+- Morgens und abends leuchtet eine Flanke (`--glut`), nachts bleibt eine ruhige Silhouette. Wolkenbänder liegen an den Hängen, nie quer über dem Gipfel.
+
+## 27. Boote (`boote.tsx`)
+- Jedes Boot im Wasser steckt in `Schwimmend` mit passender Art: `klein` (Bangka) hebt und neigt sich deutlich und schnell, `kutter`, `mittel`, `gross` immer
+  langsamer und weniger. Jedes hat seinen eigenen Takt, zwei Boote im Bild gehen nie gleich.
+- Der Rumpf taucht ein: Die Wasserlinie wandert, unregelmäßiger Schaum und Ringe liegen am Rumpf, die Spiegelung bewegt sich mit.
+- Alles an Bord geht mit: Leute, Netze, Fahnen und nachts die Lampen.
+- Vertäut: `Leine` mit demselben Takt, das Ende am Poller steht still. Fahrend: `fahrt` für Bugwelle und Kielwasser.
+- Boote an Land: `trocken`, sie bewegen sich nicht. Zwischen zwei Booten so viel Platz, dass sie sich auch geneigt nicht berühren.
+- Prüfen als Bildfolge: `node tests/szene/boote.mjs ziel.png 2:9 4:0 --zeit=21`. Während der Fahrt pausiert die Bewegung, damit nichts springt.

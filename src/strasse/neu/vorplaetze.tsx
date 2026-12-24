@@ -245,7 +245,7 @@ export const Sitz = ({ x, y, b = 26, art = 'guss', f = P.petrol.grund, leute }: 
       <Fl d={`M${-b / 2} 0.400h${b}l-3 1.600h${-b}z`} f="#4d4632" o={0.2} />
       {art === 'guss' && <><Li d={`M${-b / 2 + 1} 0q1 -5 0 -8t-2 -9M${b / 2 - 1} 0q-1 -5 0 -8t2 -9M${-b / 2 + 1} -8h${b - 2}`} f={s.schatten} b={1.6} /><Fl d={re(-b / 2 - 0.6, -17.5, b + 1.2, 1.7) + re(-b / 2 - 0.3, -14.6, b + 0.6, 1.7) + re(-b / 2, -11.7, b, 1.7) + re(-b / 2 + 0.6, -8.4, b - 1.2, 2)} f={s.licht} /><Fl d={re(-b / 2 + 0.6, -6.6, b - 1.2, 0.8)} f={s.tief} /></>}
       {art === 'mosaik' && <><Fl d={`M${-b / 2} 0v-6h5v6zM${b / 2 - 5} 0v-6h5v6z`} f={GRAU.schatten} /><Fl d={re(-b / 2 - 2, -9, b + 4, 3.4)} f={GRAU.kante} /><Fl d={re(-b / 2 - 2, -6.4, b + 4, 1)} f={GRAU.schatten} /><Fl d={reihe(Math.floor(b / 3.4), (i) => re(-b / 2 - 1 + i * 3.4, -8.6, 2.6, 1.9)).filter((_, i) => i % 3 === 0).join('')} f={s.licht} /><Fl d={reihe(Math.floor(b / 3.4), (i) => re(-b / 2 - 1 + i * 3.4, -8.6, 2.6, 1.9)).filter((_, i) => i % 3 === 1).join('')} f={P.ocker.licht} /></>}
-      {art === 'stein' && <><Fl d={`M${-b / 2 + 2} 0l1 -6h5l1 6zM${b / 2 - 9} 0l1 -6h5l1 6z`} f={STEIN.schatten} /><Fl d={re(-b / 2, -9, b, 3.2)} f={STEIN.licht} /><Fl d={re(-b / 2, -9, b, 0.9)} f={STEIN.kante} /><Fl d={re(-b / 2, -6.2, b, 0.8)} f={STEIN.schatten} /></>}
+      {art === 'stein' && <><Fl d={`M${-b / 2 + 2} 0l1 -6h5l1 6zM${b / 2 - 9} 0l1 -6h5l1 6z`} f={STEIN.tief} /><Fl d={re(-b / 2, -9, b, 3.4)} f={STEIN.grund} /><Fl d={re(-b / 2, -9, b, 1.1)} f={STEIN.licht} /><Fl d={re(-b / 2 + 1, -5.7, b - 2, 0.9)} f={STEIN.dunkel} /></>}
       {leute}
     </An>
   )

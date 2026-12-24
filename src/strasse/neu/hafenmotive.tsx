@@ -9,7 +9,7 @@ import { Carabao } from './dorfleben'
 import { Felsblock } from './fels'
 import type { Motiv } from './motive'
 import { graeser, LAUB, Mensch } from './natur'
-import { NurNacht } from './spaet'
+import { NurNacht, NurTag } from './spaet'
 
 const W = stufen(ton(P.creme.licht, 0, 0.6))
 const bei = (x: number, y: number, kind: ReactNode, g = 1) => <g transform={`translate(${z(x)} ${y})${g === 1 ? '' : ` scale(${g})`}`}>{kind}</g>
@@ -94,13 +94,14 @@ export const zuckerkahn: Motiv = (x) => (
         {reihe(3, (r) => <g key={r}>{reihe(11 - r * 2, (i) => <g key={i} transform={`translate(${-74 + r * 13 + i * 13} ${-16 - r * 8})`}><Fl d="M-6 0q-2 -5 0 -8h12q2 3 0 8z" f={W.grund} /><Fl d="M-6 0q-2 -5 0 -8h3q-1 4 0 8z" f={W.schatten} /><Fl d="M-1.6 -6h4v3h-4z" f={P.rot.licht} /></g>)}</g>)}
         <Fl d="M-100 -16h178l-7 18H-92z" f={P.holz.grund} /><Fl d="M-100 -16h178l-1 3H-99z" f={P.holz.licht} /><Fl d="M-100 -16h13l5 18h-10z" f={P.holz.schatten} /><Fl d={reihe(6, (i) => `M${-76 + i * 27} -11a3.6 3.6 0 1 0 0.1 0z`).join('')} f={EISEN.schatten} />
         <Mensch x={-88} y={-15} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={3} />
+        <Li d="M72 -16v-13" f={EISEN.schatten} b={1.200} /><circle cx="72" cy="-30" r="1.800" fill={LAMPE} />
       </Schwimmend>
     ))}
     {bei(x + 108, 58, (
       <Schwimmend art="mittel" takt={12} von={-44} bis={46} f={P.petrol.grund} tiefe={8}>
         {/* Schlepptau zum Kahn */}
         <Tau d="M-92 -13q20 9 44 0" />
-        <Fl d={re(-14, -54, 12, 20)} f={P.rot.grund} /><Fl d={re(-14, -48, 12, 5)} f={W.kante} /><Fl d={re(-16, -56, 16, 3)} f={EISEN.grund} /><Fl d={re(4, -50, 26, 20)} f={W.grund} /><Fl d={re(4, -50, 7, 20)} f={W.schatten} /><Fl d={re(12, -46, 16, 8)} f={mische(N.glasS, P.petrol.grund, 0.4)} /><Fl d={re(1, -53, 32, 4)} f={P.petrol.grund} /><Fl d={re(-24, -34, 62, 17)} f={W.grund} /><Fl d={re(-24, -34, 14, 17)} f={W.schatten} /><Fl d={reihe(5, (i) => `M${-6 + i * 9} -26a2.4 2.4 0 1 0 0.1 0z`).join('')} f={EISEN.schatten} />
+        <Fl d={re(-14, -54, 12, 20)} f={P.rot.grund} /><Fl d={re(-14, -48, 12, 5)} f={W.kante} /><Fl d={re(-16, -56, 16, 3)} f={EISEN.grund} /><Fl d={re(4, -50, 26, 20)} f={W.grund} /><Fl d={re(4, -50, 7, 20)} f={W.schatten} /><NurTag><Fl d={re(12, -46, 16, 8)} f={mische(N.glasS, P.petrol.grund, 0.4)} /></NurTag><NurNacht><Fl d={re(12, -46, 16, 8)} f={LAMPE} /></NurNacht><Li d="M17 -53v-9" f={EISEN.schatten} b={1.200} /><circle cx="17" cy="-63" r="1.900" fill={LAMPE} /><Fl d={re(1, -53, 32, 4)} f={P.petrol.grund} /><Fl d={re(-24, -34, 62, 17)} f={W.grund} /><Fl d={re(-24, -34, 14, 17)} f={W.schatten} /><Fl d={reihe(5, (i) => `M${-6 + i * 9} -26a2.4 2.4 0 1 0 0.1 0z`).join('')} f={EISEN.schatten} />
         <Fl d="M-50 -17h92q8 -2 14 -8q-2 16 -11 27H-42q-7 -7 -8 -19z" f={P.petrol.grund} /><Fl d="M-50 -17h12q1 11 7 19h-11q-7 -7 -8 -19z" f={P.petrol.schatten} /><Fl d="M-50 -17h92q8 -2 14 -8l-0.6 3.4q-6 6 -13 7H-49.6z" f={P.ocker.licht} />{[-26, 0, 26].map((q) => <circle key={q} cx={q} cy="-7" r="3.6" fill="none" stroke={EISEN.dunkel} strokeWidth="2" />)}
       </Schwimmend>
     ))}

@@ -41,7 +41,7 @@ export const fischfang: Motiv = (x) => (
     {M(x - 42, 0, 1, { spiegel: true })}{bei(x + 20, -8, <Kistentraeger x={0} y={0} saat={2} />, 0.88)}{bei(x + 70, -2, <Kistentraeger x={0} y={0} saat={1} f={P.rot.licht} spiegel />, 0.88)}
     {bei(x + 62, 40, <Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={2} name="ESTRELLA" fahrt />)}
     {bei(x + 178, 22, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />, 0.7)}
-    {bei(x + 146, -5, <Netzgestell b={48} saat={4} />)}{M(x + 114, -3, 3, { spiegel: true })}
+    {bei(x + 208, -5, <Netzgestell b={48} saat={4} />)}{M(x + 176, -3, 3, { spiegel: true })}
   </>
 )
 /** Reusen stapeln, eine wird ins Boot geladen */

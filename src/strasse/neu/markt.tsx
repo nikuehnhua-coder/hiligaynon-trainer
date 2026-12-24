@@ -233,7 +233,7 @@ export function OtonMarkt() {
             {/* Pfeiler */}
             {(k ? [103, 144, 182] : [-142, -102]).map((x) => <g key={x}><Fl d={re(x - 1, -44, 6, 44) + re(x, -92, 4, 35)} f={PUTZ.grund} /><Fl d={re(x - 1, -44, 2, 44) + re(x, -92, 1.300, 35)} f={PUTZ.schatten} /><Fl d={re(x + 4, -44, 1, 44)} f={PUTZ.kante} /><Fl d={re(x - 2, -6, 8, 6)} f={ROSA.schatten} /></g>)}
             {/* Tafeln, an den Pfeilern befestigt */}
-            {k ? <><Fl d={re(118, -86, 46, 9)} f={P.petrol.grund} /><Text x={141} y={-79.200} g={6} f={N.weiss} t="COPY CENTER" /></> : <><Fl d={re(-136, -86, 42, 9)} f={N.weiss} /><Text x={-115} y={-79.200} g={6} f={P.rot.grund} t="TAILORING" /></>}
+            {k ? <g data-davor=""><Fl d={re(118, -86, 46, 9)} f={P.petrol.grund} /><Text x={141} y={-79.200} g={6} f={N.weiss} t="COPY CENTER" /></g> : <g data-davor=""><Fl d={re(-136, -86, 42, 9)} f={N.weiss} /><Text x={-115} y={-79.200} g={6} f={P.rot.grund} t="TAILORING" /></g>}
             {/* Band oben, mit Regenfahnen */}
             <Fl d={re(l - (k ? 0 : 3), -106, b + 3, 15)} f={GELB.grund} /><Fl d={re(l - (k ? 0 : 3), -106, 5, 15)} f={GELB.schatten} /><Fl d={re(l - (k ? 0 : 3), -91.500, b + 3, 1.800)} f={GELB.tief} />
             <Fahnen l={k ? [[84, -104, 6, 10], [132, -104, 5, 8], [170, -104, 7, 11]] : [[-128, -104, 6, 10], [-92, -104, 5, 8]]} auf={GELB.grund} o={0.4} />
@@ -246,7 +246,7 @@ export function OtonMarkt() {
       <Fl d={re(M0 - 3, -100, 3, 54)} f={GELB.tief} o={0.45} />
       {/* Blick durch die obere Öffnung ins Dachwerk */}
       <Fl d={re(M0 + 6, -94, 112, 42)} f={INNEN} />
-      <Li d="M-24 -72L0 -90L24 -72M-24 -78H24M-12 -81v9M12 -81v9M0 -90v18" f={ROSTFARBE} b={1.100} /><Fl d={re(-24, -72, 48, 14)} f={INNEN_W} /><circle cx="-13" cy="-70" r="1.500" fill={LAMPE} /><circle cx="13" cy="-70" r="1.500" fill={LAMPE} /><circle cx="0" cy="-67" r="1.200" fill={LAMPE} />
+      <Li d="M-24 -72L0 -90L24 -72M-24 -78H24M-12 -81v9M12 -81v9M0 -90v18" f={ROSTFARBE} b={1.100} /><g data-dunkel=""><Fl d={re(-24, -72, 48, 14)} f={INNEN_W} /></g><circle cx="-13" cy="-70" r="1.500" fill={LAMPE} /><circle cx="13" cy="-70" r="1.500" fill={LAMPE} /><circle cx="0" cy="-67" r="1.200" fill={LAMPE} />
       <Rollladen x={-56} y={-80} b={20} h={27} /><Fl d={re(35, -82, 21, 28)} f={mische(N.glasS, P.petrol.grund, 0.45)} /><Fl d={re(45, -82, 1, 28) + re(35, -70, 21, 0.8)} f={PUTZ.kante} /><Klima x={-34} y={-78} auf={INNEN} spur={5} />
       <path d={mittelbau()} fill={ROSA.grund} fillRule="evenodd" />
       <Fl d={re(M0, -120, 5, 68)} f={ROSA.schatten} /><Fl d={re(M1 - 3, -120, 3, 68)} f={ROSA.licht} />

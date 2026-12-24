@@ -78,11 +78,11 @@ Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 19, am wichtigsten sind 15 (Stau) und
 
 **Prüfseite öffnen:** Sag mir „öffne die Prüfseite“, oder starte den Dev-Server und geh auf http://localhost:5173/logo/
 
-## Stau hinter dem Jeepney (25.12., nur Testseite)
+## Stau hinter dem Jeepney (25.12., in der App)
 
-15. **Soll der Stau in die App?** Ganz, mit Änderungen oder gar nicht. Er kommt erst nach deinem OK hinein, ebenso die neue Ordnung des Verkehrs.
-16. **Welche Kamerafahrt?** „Ruhiger“ (Standbild 1,5 s, Fahrt 5 s) oder „Schwungvoller“ (1,4 s und 3,8 s). Voreingestellt ist „Ruhiger“.
-17. **Wie derb soll es sein?** Derbe Sprüche sind auf der Testseite an. Schick deiner Freundin vorher die Liste `data/stau/LISTE-ENGLISH.md`: „Pisti“ ist ohne Beleg, „Yudiputa“ hat nur
+15. **Stau in der App:** eingebaut, dein OK lag vor. Ausschalten: Profil → Zahnrad → „Straße“ (Stau, Kamerafahrt, derbe Sprüche einzeln). Die neue Ordnung im Verkehr bleibt auch ohne Stau.
+16. **Kamerafahrt:** Eingebaut ist „Ruhiger“, höchstens einmal am Lerntag und je Gerät, und nur, wenn der Stau nicht ins Bild passt. Der Knopf „Stau ansehen“ zeigt sie jederzeit.
+17. **Wie derb soll es sein?** Derbe Sprüche sind an, abschaltbar unter Profil → Zahnrad → „Straße“. Schick deiner Freundin vorher die Liste `data/stau/LISTE-ENGLISH.md`: „Pisti“ ist ohne Beleg, „Yudiputa“ hat nur
     einen Zeitungsartikel als Quelle. Auch „Dali na!“, „Tama na!“, „Hoy!“, „Hala!“, „Grabe!“, „Grabe ang init subong!“, „Indi ko sala.“ und „Matam-is ang tubo.“ sind noch unsicher.
 18. **Selbst entschieden beim Stau:**
     - Am Stauende steht nicht zufällig jemand, sondern immer jemand mit erhobener Faust, und das letzte Fahrzeug hupt (nur gezeichnet). Zwei Prüfer fanden es vorher zu gemütlich.

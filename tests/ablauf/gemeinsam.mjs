@@ -46,6 +46,12 @@ export async function laufen(name, port, geraete, ablauf) {
       const [art, optionen] = GERAETE[g]
       const browser = await art.launch()
       const kontext = await browser.newContext({ locale: 'de-DE', serviceWorkers: 'block', ...optionen })
+      // Die Kamerafahrt am Stau (einmal am Tag, rund 8 Sekunden ohne Bedienung) prüft stau.mjs; hier gilt sie für heute als gezeigt
+      if (!name.startsWith('stau'))
+        await kontext.addInitScript(() => {
+          const d = new Date(Date.now() - 4 * 36e5)
+          try { localStorage.setItem('stau-fahrt', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`) } catch { /* ohne Speicher keine Fahrt */ }
+        })
       const seite = await kontext.newPage()
       seite.setDefaultTimeout(8000)
       // Testdaten verlassen den Rechner nie: jede Verbindung zur Cloud wird abgebrochen

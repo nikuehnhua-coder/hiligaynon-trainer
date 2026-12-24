@@ -32,6 +32,11 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
       grammatik: await fertigeGrammatik(),
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
+      stau: {
+        'stau': await holeEinstellung('stau', true),
+        'stau-fahrt': await holeEinstellung('stau-fahrt', true),
+        'stau-derb': await holeEinstellung('stau-derb', true),
+      },
       sprache: await holeEinstellung<Sprache>('sprache', 'de'),
       montag: montagVon(await heutigerLerntag()),
     }
@@ -117,6 +122,33 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
                 }}
               />
             </label>
+          </div>
+        </section>
+
+        <section className="bereich">
+          <h2 className="abschnitt">{tx('Straße', 'Street')}</h2>
+          <div className="gruppe">
+            {(
+              [
+                ['stau', tx('Stau hinter dem Jeepney', 'Traffic jam behind the jeepney'), tx('Wächst, solange du keine Lektion machst. Eine Lektion löst ihn auf.', 'Grows while you do no lessons. A lesson clears it.')],
+                ['stau-fahrt', tx('Kamerafahrt am Stau entlang', 'Camera ride along the jam'), tx('Höchstens einmal am Tag beim Öffnen, nur bei langem Stau', 'At most once a day when you open the app, only for long jams')],
+                ['stau-derb', tx('Derbe Sprüche', 'Rude remarks'), tx('Im Stau wird auch geflucht', 'People in the jam also swear')],
+              ] as const
+            ).map(([name, titel, klein]) => (
+              <label className="zeile" key={name}>
+                <span className="zeile-text">
+                  {titel}
+                  <small>{klein}</small>
+                </span>
+                <input
+                  type="checkbox"
+                  className="schalter-knopf"
+                  checked={daten.stau[name]}
+                  disabled={name !== 'stau' && !daten.stau.stau}
+                  onChange={(e) => setzeEinstellung(name, e.target.checked)}
+                />
+              </label>
+            ))}
           </div>
         </section>
 

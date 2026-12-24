@@ -1,4 +1,4 @@
-// Stelle, an der sich etwas in die Szene einhängen kann (zurzeit nur der Stau der Testseite, src/strasse/stau/).
+// Stelle, an der sich etwas in die Szene einhängen kann (zurzeit nur der Stau, src/strasse/stau/).
 // Ohne diesen Zusatz verhält sich die Szene genau wie immer.
 import type { ReactNode, RefObject } from 'react'
 import type { Station } from './stationen'

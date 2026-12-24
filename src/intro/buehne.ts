@@ -26,10 +26,16 @@ let stand: Stand = null
 export const buehneMelden = (b: Stand) => {
   stand = b
 }
-export const buehneHolen = () => stand
+/** Solange gesperrt, wartet das Intro noch: Die Kamera wird gerade ans Ende des Staus gestellt */
+let sperre = false
+export const buehneSperren = (ja: boolean) => {
+  sperre = ja
+}
+export const buehneHolen = () => (sperre && stand !== 'einfach' ? null : stand)
 
 let vorbei = typeof document === 'undefined' || !document.getElementById('intro') || document.documentElement.classList.contains('ohne-intro')
 const wartend = new Set<() => void>()
+export const introLaeuftNoch = () => !vorbei
 /** Ruft `f` auf, sobald das Intro samt Übergang vorbei ist (sofort, wenn keines läuft). Gibt eine Funktion zum Abmelden zurück. */
 export function nachIntro(f: () => void) {
   if (vorbei) {
@@ -41,6 +47,16 @@ export function nachIntro(f: () => void) {
 }
 export function introVorbei() {
   vorbei = true
+  introRegelnWeg()
   for (const f of wartend) f()
   wartend.clear()
+}
+/** Seine Farbregeln für die Seite (html:has(#intro …)) braucht danach niemand mehr. Blieben sie, würde jede neue Sprechblase in der Szene
+ *  die ganze Seite neu berechnen, und die Kamerafahrt ruckelt. */
+function introRegelnWeg() {
+  for (const blatt of document.styleSheets) {
+    try {
+      for (let i = blatt.cssRules.length - 1; i >= 0; i--) if ((blatt.cssRules[i] as CSSStyleRule).selectorText?.startsWith('html:has(#intro')) blatt.deleteRule(i)
+    } catch { /* fremdes Stylesheet */ }
+  }
 }

@@ -19,6 +19,8 @@ const ablaeufe = [
   ['rest.mjs', 'pruefen'],
   ['verwechslung.mjs'],
   ['ueberstand.mjs'],
+  ['stau.mjs', 'lernen'],
+  ['stau.mjs', 'ausfall'],
 ].filter((a) => process.argv.length < 3 || process.argv.slice(2).some((x) => a.join(' ').includes(x)))
 const einer = ([datei, ...rest]) =>
   new Promise((fertig) => {

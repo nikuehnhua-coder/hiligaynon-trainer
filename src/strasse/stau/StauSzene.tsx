@@ -1,6 +1,6 @@
 /* oxlint-disable react/no-unstable-nested-components -- das sind Zeichenfunktionen für die Szene, keine Komponenten */
 // Die Straßen-Szene mit Stau: Kamerafahrt, Wischen, Sprechblasen und die Auflösung nach einer Lektion oder einem Stopp.
-// Alles hängt am Anschluss der Szene (neu/anschluss.ts); die echte App lädt nichts davon.
+// Alles hängt am Anschluss der Szene (neu/anschluss.ts). In der App steckt sie in AppSzene.tsx.
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import './stau.css'
@@ -12,6 +12,7 @@ import { blasenAblage, Blasen, platzFuer, sperren, type Frei, type Sprecher } fr
 import { FAHRTEN, langsamAb, verlauf, type Fassung } from './fahrt'
 import { Gegenverkehr, type VerkehrsGriff } from './gegenverkehr'
 import { hupen } from './hupe'
+import type { Getippt } from './Karte'
 import { abfahrt, stufeVon, type Stau } from './logik'
 import { Konfetti, Reihe, ReihenLicht, type Phase } from './reihe'
 import { ROLLEN, V, type Rolle } from './rollen'
@@ -32,8 +33,9 @@ const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const bilder = (n: number) => new Promise<void>((f) => { const g = (k: number) => (k ? requestAnimationFrame(() => g(k - 1)) : f()); g(n) })
 const pause = (ms: number) => new Promise<void>((f) => setTimeout(f, ms))
 
-export interface Getippt { wer: string; w: number; spruch: Spruch }
 export interface StauGriff {
+  /** Szene ist gezeichnet und lässt sich steuern */
+  bereit: () => boolean
   /** Passt der Stau nicht ins Bild? */
   noetig: () => boolean
   /** Kamera ans Stauende, alles zeichnen, was unterwegs zu sehen ist */
@@ -467,7 +469,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     onAngekommen?.()
   }
 
-  const alles = { noetig, vorbereiten, fahrt, lektion, stopp, ueberspringen: () => lauf.current?.ab(), zumJeepney: () => { lauf.current?.ab(); if (modus.current === 'frei') gleiten(700) }, stand: (f: Fassung, t: number) => { const g = grenzen(); if (g) kamera.current?.zeige(g.von + (g.bis - g.von) * verlauf(FAHRTEN[f], (t - FAHRTEN[f].standbild) / FAHRTEN[f].dauer)[0]) } }
+  const alles = { bereit: () => !!kamera.current?.bild() && !!letztes.current, noetig, vorbereiten, fahrt, lektion, stopp, ueberspringen: () => lauf.current?.ab(), zumJeepney: () => { lauf.current?.ab(); if (modus.current === 'frei') gleiten(700) }, stand: (f: Fassung, t: number) => { const g = grenzen(); if (g) kamera.current?.zeige(g.von + (g.bis - g.von) * verlauf(FAHRTEN[f], (t - FAHRTEN[f].standbild) / FAHRTEN[f].dauer)[0]) } }
   useImperativeHandle(griff, () => alles)
   useEffect(() => () => { ablage.leeren() }, [ablage])
 

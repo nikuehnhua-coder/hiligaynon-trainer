@@ -1,6 +1,6 @@
 // Lernen-Tab als Straßen-Ansicht: oben die Szene mit Jeepney und Wahrzeichen, darunter der gewählte Halt.
 // Fortschritt, Stempel und Sperren kommen aus dem Lernpfad (gleiche Regeln wie im alten senkrechten Pfad).
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
 import { belohnungsStand } from './belohnung'
@@ -25,14 +25,29 @@ import { buehneMelden } from './intro/buehne'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
 import Fahrplan, { useBreit } from './Fahrplan'
+import { Karte, stauZeile } from './strasse/stau/Karte'
+import { useStau } from './strasse/stau/useStau'
+import type { StauSzeneProps } from './strasse/stau/StauSzene'
 import './strasse/strasse.css'
+import './strasse/stau/stau.css'
 
 // Die Bilder kommen getrennt von der Oberfläche; das Laden beginnt sofort, damit nichts wartet
 const holen = () => import('./strasse/neu/SzeneNeu')
 // Klemmt das Netz kurz, hilft oft ein zweiter Versuch; danach zeigt SzenenGrenze die einfache Ansicht
 const szeneHolen = holen().catch(() => new Promise((f) => window.setTimeout(f, 1200)).then(holen))
 szeneHolen.catch(() => {})
-const SzeneNeu = lazy(() => szeneHolen.then((m) => ({ default: m.SzeneNeu })))
+// Der Stau ist eine Zugabe: Kommt er nicht (rechtzeitig), steht dort die normale Szene
+const stauHolen = Promise.race([import('./strasse/stau/AppSzene').catch(() => null), new Promise<null>((f) => window.setTimeout(() => f(null), 5000))])
+const Szene = lazy(async (): Promise<{ default: ComponentType<StauSzeneProps & { onFehler: () => void }> }> => {
+  const [normal, mitStau] = await Promise.all([szeneHolen, stauHolen])
+  if (mitStau) return { default: mitStau.AppSzene }
+  return {
+    default: function OhneStau({ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onFehler }) {
+      useEffect(onFehler, [onFehler])
+      return <normal.SzeneNeu {...{ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach }} />
+    },
+  }
+})
 
 /** Fehlt die Szene oder geht beim Zeichnen etwas schief, steht dort die einfache Ansicht. Alles darunter läuft weiter. */
 class SzenenGrenze extends Component<{ children: ReactNode; onEinfach: (ja: boolean) => void }, { kaputt: boolean }> {
@@ -159,12 +174,15 @@ export default function Strassenpfad({
     }
   }, [aktuellId])
 
-  // Kurz stehen lassen, dann losfahren
+  const bereit = !!daten && (aktuellId === undefined || geprueft !== null)
+  const losfahren = () => setFahrt((f) => (f ? { ...f, los: true } : f))
+  const stau = useStau({ bereit, fahrt: !!fahrt && !fahrt.los, onLosfahren: losfahren })
+  // Kurz stehen lassen, dann losfahren. Wartet ein Stau, jubeln erst die Leute und der Stau schickt ihn los
   useEffect(() => {
-    if (!fahrt || fahrt.los) return
+    if (!fahrt || fahrt.los || stau.loest) return
     const t = window.setTimeout(() => setFahrt((f) => (f ? { ...f, los: true } : f)), 900)
     return () => window.clearTimeout(t)
-  }, [fahrt])
+  }, [fahrt, stau.loest])
 
   // Ohne Szene gibt es keine Ankunft: Dann ist der Jeepney gleich da. Auch sonst wartet „Weiter nach …“ nie ewig.
   const [ohneSzene, setOhneSzene] = useState(false)
@@ -191,6 +209,10 @@ export default function Strassenpfad({
       }
     }
   }, [fahrt?.los, ohneSzene])
+
+  // Immer dieselben Funktionen: Sonst würde die Szene bei jeder Änderung neu gezeichnet, auch mitten in der Kamerafahrt
+  const szene = useRef({ onHalt: (() => {}) as (i: number) => void, onAngekommen() {} })
+  const [szenenRufe] = useState(() => ({ onHalt: (i: number) => szene.current.onHalt(i), onAngekommen: () => szene.current.onAngekommen() }))
 
   const stufen = useMemo(() => [...new Set(pfad.map((e) => e.stufe))], [])
 
@@ -229,7 +251,6 @@ export default function Strassenpfad({
       ? geprueft
       : aktuellId
   const jeepBei = index(jeepId) >= 0 ? index(jeepId) : einheiten.every(erledigt) ? einheiten.length - 1 : 0
-  const bereit = aktuellId === undefined || geprueft !== null
 
   const halte = halteMitSzene(stufe, 0, (e) => {
     const z = zustand(e)
@@ -260,13 +281,35 @@ export default function Strassenpfad({
   }
   const haltWaehlen = (i: number) => {
     if (fahrtHier) return
+    if (!stau.loest) stau.griff.current?.ueberspringen()
     setHaltWahl(i === jeepBei ? null : einheiten[i].id)
   }
 
+  szene.current = {
+    onHalt: haltWaehlen,
+    onAngekommen() {
+      if (!fahrtHier?.los) return
+      sound.current?.bremsen()
+      window.setTimeout(() => setFahrt(null), 400)
+    },
+  }
+  const amJeepney = iWahl === jeepBei
+  const zeile = stau.tage > 0 && amJeepney && !fahrtHier && (
+    <>
+      <strong>{stauZeile(stau.tage)}</strong> {tx('Mach eine, dann geht es weiter.', 'Do one and things get moving.')}
+    </>
+  )
+
   return (
-    <main className="strassen-pfad">
+    <main
+      className={`strassen-pfad ${stau.unterwegs ? 'st-unterwegs' : ''}`}
+      onClick={(e) => {
+        // Während der Kamerafahrt überspringt jeder Tipp, auch neben die Szene
+        if (stau.unterwegs && !(e.target as Element).closest('.st-szene')) stau.griff.current?.ueberspringen()
+      }}
+    >
       <div className="buehne">
-        {bereit && (
+        {bereit && stau.da && (
           <SzenenGrenze key={stufe} onEinfach={setOhneSzene}>
             <Suspense
               fallback={
@@ -275,24 +318,40 @@ export default function Strassenpfad({
                 </div>
               }
             >
-              <SzeneNeu
+              <Szene
                 key={stufe}
                 linie={stufe}
                 halte={halte}
                 position={jeepBei}
                 blick={fahrtHier ? jeepBei : iWahl}
-                onHalt={haltWaehlen}
-                onAngekommen={() => {
-                  if (!fahrtHier?.los) return
-                  sound.current?.bremsen()
-                  window.setTimeout(() => setFahrt(null), 400)
-                }}
+                onHalt={szenenRufe.onHalt}
+                onAngekommen={szenenRufe.onAngekommen}
                 untenFrei={12}
                 onEinfach={setOhneSzene}
+                stau={stau.stau}
+                an={stau.an}
+                derb={stau.derb}
+                ton={stau.ton}
+                griff={stau.griff}
+                {...stau.rufe}
               />
             </Suspense>
           </SzenenGrenze>
         )}
+        {breit && zeile && !stau.unterwegs && !stau.laeuft && !stau.weg && <p className="st-schild">{zeile}</p>}
+        {stau.viele && !stau.laeuft && !stau.unterwegs && !stau.loest && !fahrtHier && !ohneSzene && (
+          <button
+            type="button"
+            className="st-ansehen"
+            onClick={() => (!amJeepney ? haltWaehlen(jeepBei) : stau.weg ? stau.griff.current?.zumJeepney() : void stau.griff.current?.fahrt('ruhig').catch(() => {}))}
+          >
+            {!amJeepney || stau.weg ? tx('Zum Jeepney', 'To the jeepney') : tx('Stau ansehen', 'See the jam')}
+          </button>
+        )}
+      </div>
+      <div className="st-unterzeile" aria-hidden={!stau.unterwegs}>
+        {zeile && <p className="st-zeile">{zeile}</p>}
+        <span>{tx('Tippen zum Überspringen', 'Tap to skip')}</span>
       </div>
 
       {breit ? (
@@ -371,6 +430,7 @@ export default function Strassenpfad({
                 onOeffnen={() => setOffen(einheit)}
                 faellig={faellig}
                 onKurz={onKurz}
+                stau={zeile}
               />
             )}
 
@@ -408,6 +468,7 @@ export default function Strassenpfad({
         </>
       )}
 
+      {stau.karte && <Karte t={stau.karte} zu={stau.karteZu} />}
       {offen?.grammatik && (
         <GrammatikBlatt
           einheit={offen}
@@ -453,6 +514,7 @@ function HaltInfoBereich({
   onOeffnen,
   faellig,
   onKurz,
+  stau,
 }: {
   halt: HaltInfo
   einheit: Einheit
@@ -465,6 +527,8 @@ function HaltInfoBereich({
   onOeffnen: () => void
   faellig: number
   onKurz: () => void
+  /** Hinweis auf den Stau, steht dann statt der Angaben zum Halt */
+  stau: ReactNode
 }) {
   const w = wahrzeichenVon(halt.ort)
   const knopf = halt.grammatik
@@ -500,6 +564,7 @@ function HaltInfoBereich({
           {einheitTitel(einheit)}
         </span>
       </h1>
+      {stau ? <p className="st-zeile">{stau}</p> : (
       <p className="halt-leise">
         {halt.grammatik
           ? tx(
@@ -509,6 +574,7 @@ function HaltInfoBereich({
           : `${anzahl(halt.woerter, 'Wort', 'Wörter', 'word', 'words')}${w ? ` · ${tx('Wahrzeichen', 'Landmark')}: ${w}` : ''}`}
         {zustand === 'wieder' && ` · ${tx('neue Wörter dazugekommen', 'new words added')}`}
       </p>
+      )}
       {!halt.grammatik && (
         <div className="halt-fortschritt">
           <div className="balken" aria-hidden="true">

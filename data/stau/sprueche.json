@@ -154,7 +154,7 @@
    "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0)",
    "vertrauen": "mittel",
    "wort": "dugay",
-   "hinweis": "Wörtlich nur „lange“."
+   "hinweis": "Wörtlich nur „lange“.", "hinweis_en": "Literally just “long”."
   },
   {
    "id": "dali-na",
@@ -183,7 +183,7 @@
    "quelle": "Wörterbuch der App; Ausruf auch bei Kaufmann, Visayan-English Dictionary (1934)",
    "vertrauen": "niedrig",
    "wort": "hoy",
-   "hinweis": "Ruppig, wenn man damit jemanden anruft."
+   "hinweis": "Ruppig, wenn man damit jemanden anruft.", "hinweis_en": "Rough when you call out to someone with it."
   },
   {
    "id": "hala",
@@ -229,7 +229,7 @@
    "wer": [
     "lola"
    ],
-   "hinweis": "Aus „Jesus, Maria, Josef“. Klingt eher nach Oma als nach Fluch."
+   "hinweis": "Aus „Jesus, Maria, Josef“. Klingt eher nach Oma als nach Fluch.", "hinweis_en": "From “Jesus, Mary, Joseph”. Sounds more like grandma than like swearing."
   },
   {
    "id": "grabe",
@@ -555,7 +555,7 @@
    "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0)",
    "vertrauen": "mittel",
    "wort": "buang",
-   "hinweis": "Derb. Wörtlich „verrückt“. Hier ist die Lage gemeint, zu einem Menschen gesagt ist es eine Beleidigung."
+   "hinweis": "Derb. Wörtlich „verrückt“. Hier ist die Lage gemeint, zu einem Menschen gesagt ist es eine Beleidigung.", "hinweis_en": "Rude. Literally “crazy”. Here it means the situation; said to a person it is an insult."
   },
   {
    "id": "yawa",
@@ -570,7 +570,7 @@
    "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0); als Fluch auch bei Kaufmann (1934) und Wiktionary",
    "vertrauen": "hoch",
    "wort": "yawa",
-   "hinweis": "Sehr derb. Vor älteren Leuten besser nicht."
+   "hinweis": "Sehr derb. Vor älteren Leuten besser nicht.", "hinweis_en": "Very rude. Better not in front of older people."
   },
   {
    "id": "linti",
@@ -585,7 +585,7 @@
    "quelle": "Motus, Hiligaynon Dictionary (1971), über das Wörterbuch der App (CC BY-NC-SA 4.0); als Fluch bei Kaufmann, Visayan-English Dictionary (1934)",
    "vertrauen": "hoch",
    "wort": "linti",
-   "hinweis": "Derb."
+   "hinweis": "Derb.", "hinweis_en": "Rude."
   },
   {
    "id": "lintian",
@@ -600,7 +600,7 @@
    "quelle": "Kaufmann, Visayan-English Dictionary (1934), Stichwort lintì: „Lintián ikáw!“",
    "vertrauen": "mittel",
    "wort": "linti",
-   "hinweis": "Sehr derb, eine richtige Verwünschung. Das Wörterbuch ist von 1934, ob man es heute noch so sagt, ist offen."
+   "hinweis": "Sehr derb, eine richtige Verwünschung. Das Wörterbuch ist von 1934, ob man es heute noch so sagt, ist offen.", "hinweis_en": "Very rude, a real curse. The dictionary is from 1934; whether people still say it today is open."
   },
   {
    "id": "yudiputa",
@@ -614,7 +614,7 @@
    "derbheit": 3,
    "quelle": "LionhearTV, 31.1.2025 (https://lionheartv.net/?p=786716): derber Hiligaynon-Ausdruck aus spanisch „hijo de puta“. Nur diese eine Quelle, nicht von einer Muttersprachlerin geprüft",
    "vertrauen": "niedrig",
-   "hinweis": "Sehr derb."
+   "hinweis": "Sehr derb.", "hinweis_en": "Very rude."
   },
   {
    "id": "pisti",
@@ -628,7 +628,7 @@
    "derbheit": 2,
    "quelle": "keine Quelle für Hiligaynon gefunden, Vorschlag von Nikolas",
    "vertrauen": "ungeprueft",
-   "hinweis": "Derb. Ohne Beleg, vielleicht eher Cebuano."
+   "hinweis": "Derb. Ohne Beleg, vielleicht eher Cebuano.", "hinweis_en": "Rude. No source for it, perhaps rather Cebuano."
   },
   {
    "id": "putang-ina",
@@ -642,7 +642,7 @@
    "derbheit": 3,
    "quelle": "Wiktionary, Tagalog-Abschnitt",
    "vertrauen": "mittel",
-   "hinweis": "Tagalog, nicht Hiligaynon, wird in Iloilo aber verstanden. Sehr derb, eine schwere Beleidigung.",
+   "hinweis": "Tagalog, nicht Hiligaynon, wird in Iloilo aber verstanden. Sehr derb, eine schwere Beleidigung.", "hinweis_en": "Tagalog, not Hiligaynon, but understood in Iloilo. Very rude, a serious insult.",
    "sprache": "tl"
   },
   {

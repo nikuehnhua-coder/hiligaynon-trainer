@@ -9,9 +9,8 @@ import { halteDerLinie, linieVon } from '../../src/route'
 import { halteMitSzene } from '../../src/strasse/szenen'
 import type { Fassung } from '../../src/strasse/stau/fahrt'
 import { berechneStau, kamerafahrtFaellig, stufeVon, TAG, type Ereignis } from '../../src/strasse/stau/logik'
-import { GROB, WER } from '../../src/strasse/stau/sprueche'
-import { StauSzene, type Getippt, type StauGriff } from '../../src/strasse/stau/StauSzene'
-import { wortNachId } from '../../src/vokabeln'
+import { Karte, stauZeile, type Getippt } from '../../src/strasse/stau/Karte'
+import { StauSzene, type StauGriff } from '../../src/strasse/stau/StauSzene'
 
 const STUNDE = TAG / 24
 // Einblenden der Bedienung darf die Szene nicht neu zeichnen
@@ -24,43 +23,12 @@ type Licht = keyof typeof ZEITEN
 const q = new URLSearchParams(location.search)
 const an = (k: string, sonst: boolean) => (q.has(k) ? q.get(k) === '1' : sonst)
 const dauerText = (h: number) => (h < 1 ? 'gerade gelernt' : h < 24 ? `${Math.round(h)} Std.` : `${(h / 24).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Tage`)
-const tageText = (t: number) => (t < 1 ? 'seit ein paar Stunden' : Math.floor(t) === 1 ? 'seit gestern' : `seit ${Math.floor(t)} Tagen`)
 
 function Schalter({ text, wert, setzen }: { text: string; wert: boolean; setzen: (w: boolean) => void }) {
   return <label className="tb-schalter"><span>{text}</span><input type="checkbox" className="schalter-knopf" checked={wert} onChange={(e) => setzen(e.target.checked)} /></label>
 }
 function Wahl<T extends string>({ name, wert, setzen, werte }: { name: string; wert: T; setzen: (w: T) => void; werte: [T, string][] }) {
   return <div className="tb-wahl" role="group" aria-label={name}>{werte.map(([w, t]) => <button key={w} type="button" className={w === wert ? 'an' : ''} aria-pressed={w === wert} onClick={() => setzen(w)}>{t}</button>)}</div>
-}
-
-/** Nach dem Intro braucht es seine Farbregeln für die Seite (html:has(#intro …)) nicht mehr. Blieben sie, würde jede neue Sprechblase die ganze Szene neu berechnen */
-function introRegelnWeg() {
-  for (const blatt of document.styleSheets) for (let i = blatt.cssRules.length - 1; i >= 0; i--) if ((blatt.cssRules[i] as CSSStyleRule).selectorText?.startsWith('html:has(#intro')) blatt.deleteRule(i)
-}
-
-/** Was jemand gesagt hat: Übersetzung, wie grob, woher */
-function Karte({ t, zu }: { t: Getippt; zu: () => void }) {
-  const [auf, setAuf] = useState(false)
-  const { spruch: s } = t
-  const wort = s.wort ? wortNachId.get(s.wort) : undefined
-  return (
-    <div className="st-karte-grund" onClick={zu}>
-      <section className="st-karte" role="dialog" aria-label="Übersetzung" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="st-karte-zu" onClick={zu} aria-label="Schließen">×</button>
-        <p className="st-karte-wer">{WER[t.wer as keyof typeof WER] ?? 'Jemand im Stau'}{t.w > 0.1 ? ` · wartet ${tageText(t.w)}` : ''}</p>
-        <h2>{s.hil}</h2>
-        <p className="st-karte-de">{s.de}</p>
-        <p className="st-karte-marken">
-          {s.sprache === 'tl' && <b className="tl">Tagalog</b>}
-          {s.derbheit > 0 && <b className={`g${s.derbheit}`}>{GROB[s.derbheit]}</b>}
-          {(s.vertrauen === 'niedrig' || s.vertrauen === 'ungeprueft') && <b>noch nicht geprüft</b>}
-        </p>
-        {s.hinweis && <p className="st-karte-hinweis">{s.hinweis}</p>}
-        {wort && !auf && <button type="button" className="haupt zweit" onClick={() => setAuf(true)}>„{wort.hil}“ im Wörterbuch</button>}
-        {wort && auf && <div className="st-eintrag"><strong>{wort.hil}</strong> {wort.wortart && <small>{wort.wortart}</small>}<p>{wort.de}</p><p className="leise">{wort.en}</p>{wort.beispiel_hil && <p><i>{wort.beispiel_hil}</i>{wort.beispiel_en ? ` (${wort.beispiel_en})` : ''}</p>}<p className="leise">Quelle: {wort.quellen.join('; ')}</p></div>}
-      </section>
-    </div>
-  )
 }
 
 function useBreit() {
@@ -121,7 +89,7 @@ export function Seite() {
   // App-Start mit Intro: Die Szene baut sich dahinter auf, mit der Kamera schon am Stauende
   const gestartet = useRef(false)
   useEffect(() => {
-    if (q.get('start') !== '1') introRegelnWeg()
+    if (q.get('start') !== '1') introVorbei()
     if (q.get('start') !== '1' || gestartet.current) return
     gestartet.current = true
     const flaeche = document.getElementById('intro')!
@@ -142,7 +110,6 @@ export function Seite() {
         flaeche.remove()
         document.documentElement.classList.remove('mit-intro')
         introVorbei()
-        introRegelnWeg()
         if (mitFahrt) void griff.current?.fahrt(fassung)
       },
     })
@@ -156,7 +123,7 @@ export function Seite() {
   const station = (l: number, h: number) => { griff.current?.ueberspringen(); setLinie(l); setHalt(h); setBlick(null); setWeg(false) }
   const stufe = stauAn && stau.wagen.length ? stufeVon(Math.max(stau.tage, stau.wagen[0].w)) : 0
   const steht = Math.max(stau.tage, stau.wagen[0]?.w ?? 0)
-  const zeile = stufe > 0 ? `${tageText(steht).replace(/^s/, 'S')} keine Lektion: Der Jeepney hält alle auf.` : ''
+  const zeile = stufe > 0 ? stauZeile(steht) : ''
   const h = halte[schau]
   const lektion = tun(() => griff.current?.lektion())
   const onFahrt = useCallback((l: boolean) => setUnterwegs(l), [])
@@ -180,7 +147,7 @@ export function Seite() {
         </div>
         <div className="st-unterzeile" aria-hidden={!unterwegs}>{zeile && hinweis}<span>Tippen zum Überspringen</span></div>
         {breit ? (
-          <Fahrplan linien={orte.map((o) => ({ stufe: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} stufe={linie} halte={halte} wahl={schau} jeep={halt} zustand={schau < halt ? 'fertig' : schau === halt ? 'aktuell' : 'gesperrt'} stand={{ serie: steht >= 1.5 ? 0 : 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={blaettern} onOeffnen={lektion} onWiederholen={() => {}} />
+          <Fahrplan linien={orte.map((o) => ({ stufe: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} stufe={linie} halte={halte} wahl={schau} jeep={halt} zustand={schau < halt ? 'fertig' : schau === halt ? 'aktuell' : 'gesperrt'} stand={{ serie: steht >= 1.5 ? 0 : 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={blaettern} onOeffnen={lektion} onWiederholen={() => {}} onKurz={() => {}} />
         ) : (
           <>
             <nav className="linien-wahl" aria-label="Linien">{orte.map((o) => <button key={o.l} type="button" className={`linien-chip ${o.l === linie ? 'aktiv' : ''}`} onClick={() => station(o.l, 0)}><span className="linien-nummer">{o.l}</span><span className="linien-chip-text"><strong>{linieVon(o.l).name}</strong><small>{o.l === linie ? halt : 0}/{o.halte.length}</small></span></button>)}</nav>

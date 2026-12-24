@@ -58,3 +58,8 @@ Fahrzeugs. Soll aussehen wie ein echter philippinischer Stau: Stoßstange an Sto
 - [ ] Testseite darf bleiben (alle Stufen durchschalten)
 - [ ] `STIL.md`, `AUFBAU.md`, Tests ergänzen
 - [ ] Bericht kurz, ohne Fachsprache: was live ist, was optisch noch nicht gefällt, wo man den Stau ausschaltet
+
+## Hinweis von Nikolas (2026-12-25, nachts)
+Er schläft und beantwortet bis morgen nichts. `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md` nacheinander vollständig abarbeiten, dazwischen nicht warten, keine Rückfragen: sinnvollste
+Entscheidung treffen und in `FRAGEN.md` schreiben. Fehlt etwas oder eine Erlaubnis: notieren, nur diesen Punkt überspringen. Vor jedem Auftrag Regeln und Checkliste neu lesen, oft sichern, nur Getestetes
+veröffentlichen, Lernstand nie verändern. Am Ende **ein** kurzer Bericht für alle drei: was live ist, was offen ist, was er entscheiden muss.

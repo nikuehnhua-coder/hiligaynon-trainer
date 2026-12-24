@@ -16,17 +16,42 @@ export interface Spruch {
   /** Kennung im Wörterbuch der App */
   wort?: string
   hinweis?: string
+  hinweis_en?: string
   /** nur diese Rollen sagen das */
   wer?: string[]
   froh?: boolean
   sprache?: string
 }
 export const SPRUECHE = daten.sprueche as Spruch[]
-export const GROB = ['harmlos', 'ruppig', 'derb', 'sehr derb']
+export const GROB: [string, string][] = [['harmlos', 'harmless'], ['ruppig', 'grumpy'], ['derb', 'rude'], ['sehr derb', 'very rude']]
 
-/** Wer da steht, für die Karte beim Antippen */
-export const WER: Record<RollenName | 'polizist' | 'fahrer' | 'verkauf', string> = {
-  hahn: 'Tricyclefahrer mit Kampfhahn', lola: 'Lola aus dem Tricycle', hochzeit: 'Braut im Hochzeitsauto', eis: 'Eisverkäufer', team: 'Basketballteam Tigers', rohr: 'Zuckerrohr-Laster', karaoke: 'Fahrgast aus dem Jeepney dahinter', bus: 'Fahrgast aus dem Reisebus', waesche: 'Fahrer mit Wäscheleine', koch: 'Koch auf der Ladefläche', schach: 'Schachspieler', dachhahn: 'Besitzer vom Hahn auf dem Dach', ziegen: 'Bauer mit Ziegen', melonen: 'Melonenverkäufer', streit: 'Zwei Fahrer im Streit', zumba: 'Fahrgast aus dem Express', wasser: 'Wasserlieferant', friseur: 'Friseurin am Straßenrand', karten: 'Kartenrunde', paar: 'Paar mit Motorrad', rad: 'Radfahrer', karren: 'Fischbällchen-Verkäufer', polizist: 'Verkehrspolizist', fahrer: 'Fahrer unter der Motorhaube', verkauf: 'Verkäufer',
+/** Wer da steht, für die Karte beim Antippen: deutsch, englisch */
+export const WER: Record<RollenName | 'polizist' | 'fahrer' | 'verkauf', [string, string]> = {
+  hahn: ['Tricyclefahrer mit Kampfhahn', 'Tricycle driver with a rooster'],
+  lola: ['Lola aus dem Tricycle', 'Lola from the tricycle'],
+  hochzeit: ['Braut im Hochzeitsauto', 'Bride in the wedding car'],
+  eis: ['Eisverkäufer', 'Ice cream vendor'],
+  team: ['Basketballteam Tigers', 'Basketball team Tigers'],
+  rohr: ['Zuckerrohr-Laster', 'Sugar cane truck'],
+  karaoke: ['Fahrgast aus dem Jeepney dahinter', 'Passenger from the jeepney behind'],
+  bus: ['Fahrgast aus dem Reisebus', 'Passenger from the coach'],
+  waesche: ['Fahrer mit Wäscheleine', 'Driver with a clothesline'],
+  koch: ['Koch auf der Ladefläche', 'Cook on the truck bed'],
+  schach: ['Schachspieler', 'Chess player'],
+  dachhahn: ['Besitzer vom Hahn auf dem Dach', 'Owner of the rooster on the roof'],
+  ziegen: ['Bauer mit Ziegen', 'Farmer with goats'],
+  melonen: ['Melonenverkäufer', 'Melon vendor'],
+  streit: ['Zwei Fahrer im Streit', 'Two arguing drivers'],
+  zumba: ['Fahrgast aus dem Express', 'Passenger from the express van'],
+  wasser: ['Wasserlieferant', 'Water delivery man'],
+  friseur: ['Friseurin am Straßenrand', 'Roadside hairdresser'],
+  karten: ['Kartenrunde', 'Card players'],
+  paar: ['Paar mit Motorrad', 'Couple on a motorbike'],
+  rad: ['Radfahrer', 'Cyclist'],
+  karren: ['Fischbällchen-Verkäufer', 'Fish ball vendor'],
+  polizist: ['Verkehrspolizist', 'Traffic officer'],
+  fahrer: ['Fahrer unter der Motorhaube', 'Driver under the bonnet'],
+  verkauf: ['Verkäufer', 'Street vendor'],
 }
 
 /** Womit die Kamerafahrt beginnt: klar ungeduldig, damit man sofort sieht, worum es geht */

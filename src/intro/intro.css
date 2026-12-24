@@ -5,9 +5,11 @@
   cursor: pointer;
   transition:
     opacity 0.55s ease,
-    background-color 0.9s ease;
+    background-color 0.9s ease,
+    box-shadow 0.9s ease;
 }
 #intro.morgen {
+  box-shadow: 0 0 0 200px #7b2632;
   background-color: #7b2632; /* Safari färbt die Leiste hinter der Uhr danach */
 }
 #intro canvas,

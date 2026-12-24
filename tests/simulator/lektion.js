@@ -30,8 +30,8 @@ for (let i = 0; i < 400 && n < ANZAHL && !$('.abschluss'); i++) {
     if ($('.g-luecke')) {
       art = 'luecke'
       const l = $('.g-luecke')
-      const ganz = l.parentElement.textContent
-      const [vor, nach] = [ganz.slice(0, ganz.indexOf(l.textContent)), ganz.slice(ganz.indexOf(l.textContent) + l.textContent.length)]
+      const seite = (richtung) => { let t = ''; for (let k = l[richtung]; k; k = k[richtung]) t = richtung === 'nextSibling' ? t + k.textContent : k.textContent + t; return t }
+      const [vor, nach] = [seite('previousSibling'), seite('nextSibling')]
       const k = SAETZE.find((x) => x.de === de && x.hil.startsWith(vor.trim()) && x.hil.endsWith(nach.trim()))
       const w = k?.hil.slice(vor.length, k.hil.length - nach.length).trim()
       const wahl = alle('.wahl').find((b) => b.lastChild.textContent === w)

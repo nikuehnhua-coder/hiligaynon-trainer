@@ -31,6 +31,21 @@ const stummeVorschau = (): Plugin => {
   }
 }
 
+/** Stile hinter die Intro-Fläche: Im Kopf halten sie das erste Bild auf, und der Homescreen-Start blitzt weiß. Skripte warten trotzdem auf sie. */
+const stileNachIntro = (): Plugin => ({
+  name: 'stile-nach-intro',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler(html) {
+      const stile: string[] = []
+      const ohne = html.replace(/\s*<link rel="stylesheet"[^>]*>/g, (s) => (stile.push(s.trim()), ''))
+      if (!ohne.includes('<div id="root">')) throw new Error('index.html: <div id="root"> fehlt')
+      return ohne.replace('<div id="root">', `${stile.join('')}<div id="root">`)
+    },
+  },
+})
+
 /** Fernsteuerung für den iPhone-Simulator (tests/simulator/fern.mjs). Nur mit FERN=1 und nur mit eigenem Kopf, den fremde Seiten nicht senden dürfen. */
 function fernsteuerung(server: Parameters<Extract<Plugin['configurePreviewServer'], (...a: never[]) => unknown>>[0]) {
   let [auftrag, seite, frager]: [string | null, ServerResponse | null, ServerResponse | null] = [null, null, null]
@@ -89,6 +104,7 @@ export default defineConfig({
   base: process.env.BASE ?? '/',
   plugins: [
     stummeVorschau(),
+    stileNachIntro(),
     react(),
     VitePWA({
       registerType: 'prompt', // wann gewechselt wird, entscheidet src/aktualisierung.ts

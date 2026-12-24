@@ -6,7 +6,7 @@ import { Fl, LAMPE, Li, re } from '../bauten/teile'
 import type { ZusatzBild } from '../neu/anschluss'
 import { Hund } from '../neu/natur'
 import { SPUR_VORN, type Aufstellung, type Luecke, type Platz } from './anordnung'
-import { Eis, Figur, HAUT, Hocker } from './figur'
+import { Eis, Figur, HAUT, Hocker, Hupen } from './figur'
 import { stufeVon } from './logik'
 import { ROLLEN, SPAETE_SZENEN, V, type Rolle } from './rollen'
 import { Kanister } from './wagen'
@@ -34,7 +34,8 @@ const Wagen = memo(function Wagen({ p, s, oben, spaet, phase, letzter, teil }: {
   const bild = bildVon(p, spaet, phase, letzter)
   const k = kasten(p)
   const inhalt: ReactNode = teil === 'wagen' ? bild.wagen : phase === 'jubel' ? <Jubel p={p} /> : letzter && phase === 'steht'
-    ? <><g className="st-a"><Figur x={p.r - 14} y={V} saat={p.saat + 2} pose="huefte" kopf={-8} haar="kappe" /></g><g className="st-b"><Figur x={p.r - 14} y={V - 1.500} saat={p.saat + 2} pose="faust" mund neigung={7} haar="kappe" /></g></>
+    ? // Wer hier steht, schimpft in jeder Haltung: Die Kamerafahrt beginnt mit diesem Bild
+      <><g className="st-a"><Figur x={p.r - 14} y={V} saat={p.saat + 2} g={1.120} pose="faust" mund neigung={7} haar="kappe" /></g><g className="st-b"><Figur x={p.r - 14} y={V - 1} saat={p.saat + 2} g={1.120} pose="hochB" mund neigung={3} haar="kappe" /></g><g className="st-immer"><Hupen x={p.r + 5} y={-24} g={1.600} /></g></>
     : bild.leute
   if (!inhalt) return null
   const stil: CSSProperties = { left: (p.x + k.x) * s, top: (SPUR_VORN + k.y - oben) * s, zIndex: teil === 'wagen' ? 1 : 3 }

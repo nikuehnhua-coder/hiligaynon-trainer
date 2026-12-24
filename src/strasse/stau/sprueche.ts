@@ -29,9 +29,12 @@ export const WER: Record<RollenName | 'polizist' | 'fahrer' | 'verkauf', string>
   hahn: 'Tricyclefahrer mit Kampfhahn', lola: 'Lola aus dem Tricycle', hochzeit: 'Braut im Hochzeitsauto', eis: 'Eisverkäufer', team: 'Basketballteam Tigers', rohr: 'Zuckerrohr-Laster', karaoke: 'Fahrgast aus dem Jeepney dahinter', bus: 'Fahrgast aus dem Reisebus', waesche: 'Fahrer mit Wäscheleine', koch: 'Koch auf der Ladefläche', schach: 'Schachspieler', dachhahn: 'Besitzer vom Hahn auf dem Dach', ziegen: 'Bauer mit Ziegen', melonen: 'Melonenverkäufer', streit: 'Zwei Fahrer im Streit', zumba: 'Fahrgast aus dem Express', wasser: 'Wasserlieferant', friseur: 'Friseurin am Straßenrand', karten: 'Kartenrunde', paar: 'Paar mit Motorrad', rad: 'Radfahrer', karren: 'Fischbällchen-Verkäufer', polizist: 'Verkehrspolizist', fahrer: 'Fahrer unter der Motorhaube', verkauf: 'Verkäufer',
 }
 
+/** Womit die Kamerafahrt beginnt: klar ungeduldig, damit man sofort sieht, worum es geht */
+export const UNGEDULDIG = ['dali-na', 'hoy', 'dugay', 'tama-na', 'sus', 'ti-ano-na']
+
 /** Ein passender Spruch, der gerade nicht zu hören war. Rollen sagen am liebsten, was nur zu ihnen passt. */
-export function spruchFuer({ rolle, laune, derb, froh = false, zuletzt, zufall = Math.random }: { rolle?: string; laune: number; derb: boolean; froh?: boolean; zuletzt: string[]; zufall?: () => number }): Spruch | undefined {
-  const passt = SPRUECHE.filter((s) => !!s.froh === froh && laune >= s.stufe[0] && laune <= s.stufe[1] && (derb || s.derbheit < 2) && (!s.wer || (!!rolle && s.wer.includes(rolle))))
+export function spruchFuer({ rolle, laune, derb, froh = false, nur, zuletzt, zufall = Math.random }: { rolle?: string; laune: number; derb: boolean; froh?: boolean; nur?: string[]; zuletzt: string[]; zufall?: () => number }): Spruch | undefined {
+  const passt = SPRUECHE.filter((s) => !!s.froh === froh && laune >= s.stufe[0] && laune <= s.stufe[1] && (derb || s.derbheit < 2) && (!s.wer || (!!rolle && s.wer.includes(rolle))) && (!nur || nur.includes(s.id)))
   const frisch = passt.filter((s) => !zuletzt.includes(s.id))
   const l = frisch.length ? frisch : passt
   // Wer lange wartet, wird derber: Aber Flüche bleiben die Würze, nicht der Alltag

@@ -156,12 +156,13 @@ export function Seite() {
   const station = (l: number, h: number) => { griff.current?.ueberspringen(); setLinie(l); setHalt(h); setBlick(null); setWeg(false) }
   const stufe = stauAn && stau.wagen.length ? stufeVon(Math.max(stau.tage, stau.wagen[0].w)) : 0
   const steht = Math.max(stau.tage, stau.wagen[0]?.w ?? 0)
-  const zeile = stufe > 0 ? `Der Jeepney steht ${tageText(steht)}.` : ''
+  const zeile = stufe > 0 ? `Der Jeepney steht ${tageText(steht)} und hält alle auf.` : ''
   const h = halte[schau]
   const lektion = tun(() => griff.current?.lektion())
   const onFahrt = useCallback((l: boolean) => setUnterwegs(l), [])
   const regler = <label className="tb-regler"><span>Zeit ohne Lektion <b>{dauerText(stunden)}</b>{breit && ` · ${stau.wagen.length} Fahrzeuge`}</span><input type="range" min="0" max="504" step="1" value={stunden} onChange={(e) => { setStunden(Number(e.target.value)); setKarte(null) }} /></label>
-  const hinweis = <p className="st-zeile"><strong>{zeile}</strong> Eine Lektion bringt ihn weiter.</p>
+  const hinweisText = <><strong>{zeile}</strong> Eine Lektion bringt ihn weiter.</>
+  const hinweis = <p className="st-zeile">{hinweisText}</p>
 
   return (
     <div className="app mit-tabs st-seite">
@@ -170,6 +171,7 @@ export function Seite() {
           <Szene key={linie} linie={linie} halte={halte} position={halt} blick={schau} zeit={ZEITEN[licht]} untenFrei={12} stau={stau} an={stauAn} derb={derb} ton={ton} griff={griff}
             onTipp={setKarte} onFahrt={onFahrt} onLaeuft={setLaeuft} onWeg={setWeg}
             onLektion={onLektion} onLosfahren={onLosfahren} />
+          {breit && zeile && !unterwegs && !laeuft && !weg && schau === halt && <p className="st-schild">{hinweisText}</p>}
           {stauAn && stau.wagen.length > 1 && !laeuft && !unterwegs && (schau !== halt
             ? <button type="button" className="st-ansehen" onClick={() => blaettern(halt)}>Zum Jeepney</button>
             : weg
@@ -178,7 +180,7 @@ export function Seite() {
         </div>
         <div className="st-unterzeile" aria-hidden={!unterwegs}>{zeile && hinweis}<span>Tippen zum Überspringen</span></div>
         {breit ? (
-          <Fahrplan linien={orte.map((o) => ({ stufe: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} stufe={linie} halte={halte} wahl={schau} jeep={halt} zustand={schau < halt ? 'fertig' : schau === halt ? 'aktuell' : 'gesperrt'} stand={{ serie: 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={blaettern} onOeffnen={lektion} onWiederholen={() => {}} />
+          <Fahrplan linien={orte.map((o) => ({ stufe: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} stufe={linie} halte={halte} wahl={schau} jeep={halt} zustand={schau < halt ? 'fertig' : schau === halt ? 'aktuell' : 'gesperrt'} stand={{ serie: steht >= 1.5 ? 0 : 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={blaettern} onOeffnen={lektion} onWiederholen={() => {}} />
         ) : (
           <>
             <nav className="linien-wahl" aria-label="Linien">{orte.map((o) => <button key={o.l} type="button" className={`linien-chip ${o.l === linie ? 'aktiv' : ''}`} onClick={() => station(o.l, 0)}><span className="linien-nummer">{o.l}</span><span className="linien-chip-text"><strong>{linieVon(o.l).name}</strong><small>{o.l === linie ? halt : 0}/{o.halte.length}</small></span></button>)}</nav>

@@ -47,8 +47,8 @@ const trifft = (a: Frei, b: Frei) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] &
 /** Sucht einen Platz über dem Kopf: im Bild, nicht über Ortstafel oder Wahrzeichen, nicht auf einer anderen Blase */
 export function platzFuer(q: { x: number; y: number }, text: string, s: number, bild: [number, number], frei: Frei[]): { x: number; y: number } | null {
   const [b, h] = [breitePx(text) / s, HOEHE_PX / s]
-  const spitze = 7 / s
-  for (const dy of [0, 7, 14, 21]) for (const dx of [0, 14, -14, 26, -26, 40, -40]) {
+  const spitze = 10 / s
+  for (const dy of [0, 7, 14, 21]) for (const dx of [0, 14, -14, 26, -26, 40, -40, 56, -56]) {
     const x = Math.max(bild[0] + b / 2 + 8, Math.min(bild[1] - b / 2 - 13, q.x + dx))
     // die Spitze muss noch zum Kopf zeigen
     if (Math.abs(x - q.x) > b / 2 - 5) continue

@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { lerntag } from '../src/lerntag'
 import { aufstellen, HOCH } from '../src/strasse/stau/anordnung'
 import { abfahrt, berechneStau, HOECHSTENS, kamerafahrtFaellig, launeVon, reihenfolge, stufeVon, TAG, type Ereignis } from '../src/strasse/stau/logik'
+import { breitePx, HOEHE_PX, platzFuer } from '../src/strasse/stau/blasen'
+import { SPRUECHE, spruchFuer } from '../src/strasse/stau/sprueche'
+import { alleSaetze } from '../src/saetze'
+import { alleWoerter, wortNachId } from '../src/vokabeln'
 
 const T0 = Date.UTC(2026, 10, 2, 9)
 const e = (tage: number, art: Ereignis['art'] = 'lektion'): Ereignis => ({ zeit: T0 + tage * TAG, art, tag: lerntag(T0 + tage * TAG, 'Europe/Berlin') })
@@ -106,5 +110,51 @@ describe('Kamerafahrt beim Öffnen', () => {
     expect(kamerafahrtFaellig({ ...basis, wagen: 3 })).toBe(false)
     expect(kamerafahrtFaellig({ ...basis, platz: 1200 })).toBe(false)
     expect(kamerafahrtFaellig({ ...basis, ereignisse: [...basis.ereignisse, { ...e(6), tag: '2026-11-08' }] })).toBe(false)
+  })
+})
+
+describe('Stau: Sprüche', () => {
+  it('haben Übersetzung, Quelle, Vertrauen, Stufe und Derbheit', () => {
+    expect(new Set(SPRUECHE.map((s) => s.id)).size).toBe(SPRUECHE.length)
+    for (const s of SPRUECHE) {
+      expect(s.hil && s.de && s.en && s.quelle, s.id).toBeTruthy()
+      expect(['hoch', 'mittel', 'niedrig', 'ungeprueft']).toContain(s.vertrauen)
+      expect(s.derbheit).toBeGreaterThanOrEqual(0)
+      expect(s.derbheit).toBeLessThanOrEqual(3)
+      expect(s.stufe[0]).toBeLessThanOrEqual(s.stufe[1])
+      if (s.wort) expect(wortNachId.has(s.wort), `${s.id}: ${s.wort}`).toBe(true)
+    }
+  })
+  it('kennzeichnen Tagalog und Unbelegtes', () => {
+    const q = (t: RegExp) => SPRUECHE.filter((s) => t.test(s.hil))
+    expect(q(/putang/i)).toHaveLength(1)
+    expect(q(/putang/i)[0].sprache).toBe('tl')
+    expect(q(/pisti/i)[0].vertrauen).toBe('ungeprueft')
+    expect(['niedrig', 'ungeprueft']).toContain(q(/yudiputa/i)[0].vertrauen)
+  })
+  it('sind ohne derbe Sprüche alle harmlos', () => {
+    for (let i = 0; i < 400; i++) expect(spruchFuer({ rolle: 'lola', laune: 5, derb: false, zuletzt: [] })?.derbheit ?? 0).toBeLessThanOrEqual(1)
+  })
+  it('kommen als Fluch nie in Wörter, Sätze oder Lektionen', () => {
+    const grob = SPRUECHE.filter((s) => s.derbheit >= 2).map((s) => s.hil.toLowerCase().replace(/[!?.…]/g, '').trim())
+    expect(grob.length).toBeGreaterThan(3)
+    // Diese drei stehen seit Langem mit ihrer Grundbedeutung („verrückt“, „Blitz“, „Teufel“) im Wortschatz, unabhängig vom Stau
+    const alt = ['buang', 'linti', 'yawa']
+    const lernstoff = [...alleWoerter.map((w) => w.hil), ...alleSaetze.map((s) => s.hil)].map((t) => t.toLowerCase().replace(/[!?.…]/g, '').trim())
+    for (const g of grob.filter((x) => !alt.includes(x))) expect(lernstoff, g).not.toContain(g)
+  })
+})
+
+describe('Stau: Sprechblasen', () => {
+  const tafel: [number, number, number, number] = [-200, -224, -46, -144]
+  it('bleiben im Bild und weichen der Ortstafel aus', () => {
+    for (let x = -190; x <= 190; x += 7) for (const y of [-60, -80, -120]) {
+      const p = platzFuer({ x, y }, 'Masakit ang ulo ko.', 1, [-195, 195], [tafel])
+      if (!p) continue
+      const b = breitePx('Masakit ang ulo ko.') / 2
+      expect(p.x - b).toBeGreaterThanOrEqual(-195)
+      expect(p.x + b).toBeLessThanOrEqual(195)
+      expect(p.x - b < tafel[2] && p.x + b > tafel[0] && p.y < tafel[3] && p.y + HOEHE_PX > tafel[1]).toBe(false)
+    }
   })
 })

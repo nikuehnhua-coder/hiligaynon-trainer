@@ -6,15 +6,15 @@ import './stau.css'
 import type { SzenenGriff, Zusatz, ZusatzBild } from '../neu/anschluss'
 import { SzeneNeu, type SzeneNeuProps } from '../neu/SzeneNeu'
 import type { Station } from '../neu/stationen'
-import { aufstellen, SPUR_VORN, type Aufstellung, type Strecke } from './anordnung'
-import { blasenAblage, Blasen, platzFuer, sperren, type Sprecher } from './blasen'
+import { aufstellen, JEEP_HECK, SPUR_VORN, type Aufstellung, type Strecke } from './anordnung'
+import { blasenAblage, Blasen, platzFuer, sperren, type Frei, type Sprecher } from './blasen'
 import { FAHRTEN, langsamAb, verlauf, type Fassung } from './fahrt'
 import { Gegenverkehr, type VerkehrsGriff } from './gegenverkehr'
 import { hupen } from './hupe'
 import { abfahrt, stufeVon, type Stau } from './logik'
 import { Konfetti, Reihe, ReihenLicht, type Phase } from './reihe'
 import { ROLLEN, V, type Rolle } from './rollen'
-import { spruchFuer, type Spruch } from './sprueche'
+import { spruchFuer, UNGEDULDIG, type Spruch } from './sprueche'
 import { Vorne, type Polizeistand } from './vorne'
 
 /** Längster Stau samt Lücken, damit auch vor dem ersten Halt genug Straße da ist */
@@ -123,21 +123,23 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     if (stufe >= 3 && !q.b.spaet) l.push({ id: 'fahrer', rolle: 'fahrer', x: mitte + vorn.fahrer, y: SPUR_VORN - 20, laune: stufe, w: stau.wagen[0]?.w ?? 0, wach: true })
     return l
   }, [anzahl, ausschau, halt, stufe, stau])
-  const sprich = useCallback((wer: Sprecher, ms: number, o: { mitte?: number; froh?: boolean; laune?: number; spruch?: Spruch } = {}) => {
+  const sprich = useCallback((wer: Sprecher, ms: number, o: { mitte?: number; froh?: boolean; laune?: number; spruch?: Spruch; nur?: string[] } = {}) => {
     const q = letztes.current
     if (!q) return
     const mitte = o.mitte ?? kamera.current?.kamera() ?? 0
     const bild: [number, number] = [mitte - q.b.breite / 2, mitte + q.b.breite / 2]
-    const spruch = o.spruch ?? spruchFuer({ rolle: wer.rolle, laune: o.laune ?? wer.laune, derb, froh: o.froh, zuletzt: gesagt.current })
+    const spruch = o.spruch ?? spruchFuer({ rolle: wer.rolle, laune: o.laune ?? wer.laune, derb, froh: o.froh, nur: o.nur, zuletzt: gesagt.current })
     if (!spruch) return
+    // Name und Front des Jeepneys bleiben frei
+    const jeepney: Frei = [halt * q.b.abstand + JEEP_HECK + 6, -124, halt * q.b.abstand + 106, -44]
     const andere = ablage.lesen().filter((a) => a.wer.id !== wer.id).flatMap((a) => { const p = orte.current.get(a.nr); return p ? [[p.x - 60, p.y - 4, p.x + 60, p.y + 38] as [number, number, number, number]] : [] })
-    const platz = platzFuer(wer, spruch.hil, q.b.s, bild, [...sperren(q.b, HALT_DX), ...andere])
+    const platz = platzFuer(wer, spruch.hil, q.b.s, bild, [...sperren(q.b, HALT_DX), jeepney, ...andere])
     if (!platz) return
     gesagt.current = [...gesagt.current, spruch.id].slice(-9)
     const naechste = ablage.zeigen(wer, spruch, ms || 2600 + spruch.hil.length * 55)
     orte.current.set(naechste, platz)
     return spruch
-  }, [ablage, derb, kamera])
+  }, [ablage, derb, kamera, halt])
   useEffect(() => {
     if (!anzahl) return
     let frei = performance.now() + 900
@@ -228,7 +230,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     const [k0, m] = [kamera.current!.kamera(), kamera.current!.bild()!]
     const wer = letzterSprecher()
     // Die Blase geht, bevor die Kamera Tempo hat: Ihr Verschwinden kostet kurz Rechenzeit
-    if (wer) sprich(wer, ruhig() ? 1500 : zielform.standbild * 1000 - 300, { mitte: k0, laune: Math.max(3, stufe) })
+    if (wer) sprich(wer, ruhig() ? 1500 : zielform.standbild * 1000 - 300, { mitte: k0, laune: 3, nur: UNGEDULDIG })
     let [id, gilt] = [0, true]
     if (ruhig()) {
       lauf.current = { ab: () => { gilt = false; heim() } }

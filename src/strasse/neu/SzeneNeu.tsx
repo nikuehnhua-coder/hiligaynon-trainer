@@ -300,7 +300,8 @@ const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }
     <>
       {[-1, 1].map((v) => {
         const x = xHalt(welt, i) * FAKTOR.vorn + v * (welt.breite / 2 + 4)
-        if (o.ufer === 'kai' || (v > 0 && welt.stationen[i + 1]?.ufer === 'kai')) return null
+        // neben einem Hafen bleibt der Vordergrund frei: dort soll man den Übergang sehen
+        if (o.ufer === 'kai' || welt.stationen[i + v]?.ufer === 'kai') return null
         const ding = randDing(i * 2 + (v > 0 ? 1 : 0), o.ufer, welt.linie)
         if (!ding) return null
         return (

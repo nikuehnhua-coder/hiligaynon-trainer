@@ -2,9 +2,14 @@
 
 Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZEPT.md`.
 
-## Zwischenstand Qualitätsrunde (2026-12-24)
-- Online: alle fünf Linien, alle Prüfungen grün. Vom Bildprüfer kamen zu Linie 5 noch 50 Punkte, vier kleine blieben bewusst stehen (`MAENGEL.md`).
-- Danach: Tempo messen, Vorher/Nachher-Bilder, ehrliche Restliste.
+## Qualitätsrunde Straßen-Szene abgeschlossen (2026-12-24)
+- Online: alle fünf Linien, alle Prüfungen grün. Protokoll je Station in `MAENGEL.md`, Regeln in `STIL.md` 14–19.
+- Tempo: Fahrt unverändert flüssig (17 ms je Bild, am Rechner gemessen), Laden der Szene 0,2–0,3 s langsamer. Auf dem iPhone ungeprüft.
+- Vorher/Nachher-Bilder: `abnahme/bilder/vergleich/` (nur auf diesem Rechner, nicht im Repo).
+- **Womit ich noch nicht zufrieden bin**: Becken in Sigma wirkt wie eine Schale; Picknick-Insel San Dionisio ist ein rundes Oval im Reisfeld;
+  Säulenhalle Bacolod leuchtet nachts flächig; Schienen der kleinen Werft (San Dionisio–Estancia) zu steil; Mann mit Ziege rechts
+  vom Jeepney an mehreren Landstationen; Palmen teils genau hinter Strommasten; Mangobaum in Panay zieht beim Losfahren über den Zebrastreifen;
+  Flutlicht und Leuchtturm ohne sichtbaren Lichtkegel.
 
 ## Nächster konkreter Schritt
 1. **Auf seinem iPhone ansehen lassen** (neuer Stil ist seit 2026-12-23 live): Fahrt, Blättern, Tageszeit, Tempo. Zurück geht es notfalls

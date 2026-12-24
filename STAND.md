@@ -14,8 +14,8 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, das Konzept in `KONZ
 
 ## Qualitätsrunde Straßen-Szene (Auftrag C, läuft seit 2026-12-24)
 - Funde und Behebungen je Station: `MAENGEL.md`. Neue Regeln für Fels, Wasser, Felder, Übergänge und Nachtlicht: `STIL.md` 14–19.
-- **Fertig**: Startknopf und Nahtlinien, neue Wellen und Ufer, Himmel und Landschaft je Linie, Nachtlicht, Sigma, **Linie 1**.
-- **In Arbeit**: Linie 2 (Funde des Bildprüfers beheben). **Offen**: Linien 3, 4, 5, danach Tempo-Vergleich, Vorher/Nachher, Restliste.
+- **Fertig**: Startknopf und Nahtlinien, neue Wellen und Ufer, Himmel und Landschaft je Linie, Nachtlicht, Sigma, **Linien 1 und 2**.
+- **In Arbeit**: Linie 3. **Offen**: Linien 4, 5, danach Tempo-Vergleich, Vorher/Nachher, Restliste.
 - Prüfungen: `luecken.mjs [linie]` (jetzt mit flachen und breiten Größen, Browserzoom, vollem Vordergrund, Standfestigkeit),
   `naehte.mjs`, `start.mjs`, `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt). Verkehr, Tempo und `npm run ablauf` immer allein laufen lassen.
 

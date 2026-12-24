@@ -33,3 +33,41 @@ Am Ende jeder Linie hat ein Prüfer ohne Vorwissen die Bilder durchgesehen; sein
 | Eskwelahan (Science High) | l: Farmacia, Fotoladen. W: Schule mit Sternwarte. r: Load Station, Bella Moda. v: Kai mit Anglern | Angelkinder saßen in der Luft (P) → Kisten, rechts steht ein Erwachsener; Fernrohr klebte auf der Kuppel (P) → ragt aus dem dunklen Spalt |
 | City Proper | l: Rosa Eatery, Panaderia. W: Calle Real mit Arkaden. r: Phone Plaza bis Bakery. v: Kai, Fähre, Kutter | Fähre nachts dunkel (P) → Fenster und Lampen leuchten; Kutter in drei Ausführungen |
 | Eskwelahan (Maritime) | l: Hardware, Bakery. W: Werkhalle mit offenen Toren. r: Farmacia, Denim House. v: Kai mit drei verschiedenen Kuttern | Reifen balancierten hochkant (P) → liegen gestapelt; Leitern lagen über Reifen (P) → dazwischen |
+
+## Linie 2 – Panay und Guimaras
+Übergreifend gefunden und behoben:
+- Trampelpfade endeten gerade abgeschnitten vor dem Grasstreifen → laufen bis an die Fahrbahn.
+- Wiesen vor den Wahrzeichen begannen mit senkrechter Kante (P) → flache Böschung an beiden Seiten.
+- Im Straßenbelag stand am Wechsel von Asphalt zu Beton eine feine senkrechte Kante (P) → Rinne und Fahrspuren laufen nahtlos weiter, Gras überwächst den Stoß.
+- Das Boot am Bildrand hörte auf der Strecke mitten im Wasser auf (P) → ganzes Ruderboot in wechselnden Farben.
+- Kokoskarren stand auf einem Rad, niemand schob ihn, zu häufig (P) → Stütze, Verkäufer, halb so oft.
+- Fahrzeuge, Büffel und Karren parkten vor Tischgruppen, Ständen und Kapellen (P) → davor bleibt frei.
+- Nachts: geparkte Motorräder und Hahnenzelte leuchteten, Marktstände und Sporthalle waren dunkel (P) → umgekehrt, wie es sein soll.
+- Kilometersteine trugen Zahlen ohne Reihenfolge (P) → nur noch „KM“.
+- „HEALTH CENTER“ stand viermal auf der Linie → vier verschiedene Praxen.
+
+| Station | Nahaufnahmen | Gefunden → behoben |
+|---|---|---|
+| Pavia | l: Pfahlhaus, Garküche, Ziegen. W: Haus auf Reisterrassen, Büffel. r: Rice & Grill, Baumrunde. v: Reisfeld mit Reihern | Reisfeld war eine senkrechte Kulisse → Terrassen werden nach hinten kleiner, Haus steht auf dem Hügel; nachts ritt noch jemand auf dem Büffel (P) → grast |
+| Eskwelahan (Elementary) | l: Baumrunde, Eisenwaren, Palmen. W: Schule mit Appell und Flagge. r: Zahnarzt, Wasserpumpe. v: Wiese mit Kindern, Rabatte | nur Übergreifendes |
+| Santa Barbara | l: Mangobaum, Holzhaus. W: Kirche mit Turm, Golfer. r: Bäckerei, Bambus, Garküche. v: Bank, Grill, Gartentor | nichts gefunden |
+| Cabatuan | l: Bambus, blaues Haus, Hahnenzelte. W: rote Kirche mit drei Kuppeln, Garküche. r: Baumrunde, Läden. v: Picknick, Beet, Mangobaum | Baum verdeckte die Haltestelle → versetzt |
+| Eskwelahan (Farm School) | l: Läden, Kapelle. W: Schule mit Gewächshaus und Hochbeeten. r: Gemüsegarten, Klinik. v: Ententeich, Reisbeet, Waschtag | Vogelscheuche stand am Weg (P) → im Beet |
+| Janiuay | l: Farbenladen, Klinik, Bambus. W: Friedhofstor mit Mauer, Kerzen. r: Kapelle, Wäsche. v: Blumenbeet, Bank | Kerzen schwebten, Blätter klebten einzeln an der Wand (P) → stehen auf, Ranke; Gehweg vorn aus verstreuten Platten → geschlossen |
+| Eskwelahan (National High) | l: Reismühle, grünes Haus. W: dreistöckige Schule mit Wandbild. r: Barangay Hall, Eckhaus. v: Eiswagen, Wippe | Basketballkorb hing in der Luft (P) → entfernt, dort steht das Haltestellenschild |
+| Passi | l: Mangobaum, Tor, Hütte. W: Zuckerrohr mit Turm und Lkw. r: Rohrernte, Farm Supply. v: Zuckerrohr bis zum Bildrand | Halme endeten in der Luft → weitere Reihen bis unten aus dem Bild |
+| Eskwelahan (Open Air) | l: Farm Supply, Kapelle, Bananen. W: offene Hütte mit Tafel. r: Bambus, Palmen. v: Pumpe, Sackkarre, Büffel | Wiese begann senkrecht (P) → Böschung |
+| Oton | l: Pfahlhäuser, Builders Depot. W: Museum mit Goldmaske. r: Luna 1931, Netzflicker. v: Übergang Gras–Dünen–Strand | Übergang Gras zu Strand neu aufgebaut |
+| Tigbauan | l: Haus mit Dachterrasse, Grilled Fish. W: Kirche mit Turm, Fischfallen. r: Hütte, Mangobaum, Praxis. v: Strand, Ruderboot | Boot am Rand (P), Karren (P) |
+| Eskwelahan (Beach School) | l: Praxis, Rosa Eatery, Tischrunde. W: Schule auf Pfählen. r: Bootsplatz, Hütten. v: Strand, Sandburg | Schüler schwebten vor der Wand (P) → stehen hinter dem Fensterbrett; Büffel verdeckte die Tischrunde (P) |
+| Guimbal | l: Bayside Eatery, Boot. W: gelbe Kirche mit Wachturm. r: Butong Bakes, Golden Wok. v: Strand mit aufgezogenen Booten | Jahreszahl hinter Wimpeln (P) → Dach ohne Zahl; Boot an Land hatte eine Wasserlinie (P) → entfernt |
+| Miag-ao | l: Golden Wok, Handwoven. W: Festungskirche mit Relief. r: Holzhaus, Bambus. v: Strand, Volleyball, Schirme | Netz und Schirme ragten auf die Straße, nach der ersten Korrektur standen sie in der Brandung (P) → auf dem Sand |
+| Eskwelahan (Academy) | l: Bambus, Hot Soup. W: alte Steinschule mit Holzgeschoss. r: Mangobaum, Hahnenzelte. v: Seetang-Ernte | gleicher Steg wie in Jordan → Seetang-Szene; dasselbe rote Haus wie in Miag-ao (P) → anderes Haus |
+| San Joaquin | l: Hahnenzelte, Reisfeld, Ziegen. W: Friedhofskapelle mit Treppe. r: Hütte, Palmen, Kapelle. v: Netzzug | zwei Kreuze schwebten (P) → stehen auf der Mauer; Netz war ein durchsichtiges Oval → Schwimmerleine mit Maschen unter Wasser |
+| Jordan | l: Kapelle, Mangogarten. W: Festbogen mit Mangos. r: Mango Shake, Marktstand. v: Steg, Boot nach Guimaras | Mangos sahen aus wie Aprikosen → Carabao-Mangos; große Mango schwebte (P) → sitzt auf; Schild im Gras (P) → höher |
+| Buenavista | l: Hütten, Gemüsestand, Boot. W: Sommerhaus auf dem Felsen. r: Wäsche, Barangay Hall. v: zwei Bangkas | Fels war ein Zelt → geschichtete Blöcke; Geländer ohne Pfosten (P) → Pfosten |
+| Nueva Valencia | l: Ziegen, Barangay Hall. W: Leuchtturm, Ruine. r: Mangogarten, Sporthalle. v: Felsinseln, Schnorchler | Ruine kippte → steht auf Fels; zwei Wege nebeneinander → einer; Frau lief im Busch (P) → auf dem Weg |
+| Eskwelahan (Island Kindergarten) | l: Sporthalle, Tischrunde. W: runde Hütten, Kletterschiff. r: Rohbau, Gemüse. v: Sandbank mit Hütte | Palme endete über dem Zaun, Zaun sehr schlicht (P) → Palme dahinter, bunter Lattenzaun |
+
+**Bewusst so gelassen:** Einzelne Leitungen hängen vor Fassaden, ein Mast verdeckt ab und zu den Rand einer Flagge (P). Fahrräder sind nachts
+nur schwach zu sehen (P). Füllhäuser mit Wäscheleine können zweimal im breiten Bild stehen (P).

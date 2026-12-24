@@ -35,7 +35,11 @@ await laufen('szene', 4191, ['iphone', 'd1280'], async ({ seite, bild, pruefe, g
     for (let i = 0; i < 5; i++) await seite.click('[aria-label="Nächster Halt"]')
     await seite.waitForTimeout(1600)
     pruefe((await titel(seite)).startsWith('Mandurriao'), `Nach schnellem Blättern: ${await titel(seite)}`)
-    pruefe(Math.abs(start - (await kamera(seite)) - 6 * (start - molo)) < 8, 'Kamera steht nach schnellem Blättern falsch')
+    // Jeder Halt rastet auf 20 Pixel ein (RAST in SzeneNeu): Ein Schritt darf bis 10 abweichen, hochgerechnet auf sechs also bis 70.
+    // Ein ganzer Halt daneben wären mehrere Hundert.
+    const soll = 6 * (start - molo)
+    const ist = start - (await kamera(seite))
+    pruefe(Math.abs(ist - soll) <= 70, `Kamera steht nach schnellem Blättern falsch (${ist} statt etwa ${soll})`)
     await bild('2-schnell')
     // weit zurück
     await seite.click('.halt-danach.als-knopf')

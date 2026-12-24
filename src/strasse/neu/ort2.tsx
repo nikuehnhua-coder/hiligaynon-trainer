@@ -35,7 +35,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
   },
   Guimbal: {
     wz: { links: -114, rechts: 140, bild: <Guimbal /> }, dx: 12, motiv: bootsreihe, platz: 'garten', wimpel: true,
-    links: [haus(66, 'wohnen', ['erker'], 'walm', 'gruen', 'holz', 68), land('runde', 6)], rechts: [land('holzD', 4), { art: 'garten', b: 46, saat: 8 }, haus(56, 'baeckerei', ['wohnen'], 'volute', 'rose', 'petrol', 69, { name: 'Butong Bakes', text: '1951' })],
+    links: [haus(66, 'wohnen', ['erker'], 'walm', 'gruen', 'holz', 68), land('runde', 6)], rechts: [land('holzD', 4), { art: 'garten', b: 46, saat: 8 }, haus(56, 'baeckerei', ['wohnen'], 'baluster', 'rose', 'petrol', 69, { name: 'Butong Bakes' })],
   },
   'Miag-ao': {
     wz: { links: -136, rechts: 130, bild: <Miagao /> }, dx: 24, motiv: volleyball, platz: 'plaza',
@@ -54,7 +54,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [land('bootsbock', 4), land('kuboF', 5)], rechts: [land('fischerC', 6), land('mango', 9)],
   },
   'Nueva Valencia': {
-    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras',
+    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', weg: [31, 53],
     links: [land('payag', 3), land('palmen', 6)], rechts: [land('plantage', 7), land('kuboC', 8)],
   },
 }

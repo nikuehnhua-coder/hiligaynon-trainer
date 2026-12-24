@@ -640,6 +640,7 @@ export function Sporthalle({ b = 150, saat, f = P.blau.grund }: { b?: number; sa
       <Fl d={`${kurve(-7)}${zurueck(-5.4)}z`} f={st.kante} />
       <Fl d={`${kurve(0.4)}${zurueck(1.8)}z`} f={st.tief} />
       {reihe(n + 1, (i) => { const x = l + 1 + (i * (w - 5)) / n; return i === 0 || i === n ? <g key={i}><Fl d={re(x, bogen(x) + 1, 3.4, -bogen(x) - 1)} f={BLECH.licht} /><Fl d={re(x, bogen(x) + 1, 1.2, -bogen(x) - 1)} f={BLECH.schatten} /><Fl d={re(x - 1.4, -4, 6.2, 4)} f={BETON.licht} /></g> : null })}
+      {[-0.26, 0, 0.26].map((q) => <g key={q}><Li d={`M${z(q * w)} ${z(bogen(q * w) + 9)}v4`} f={EISEN.schatten} b={0.6} /><circle cx={z(q * w)} cy={z(bogen(q * w) + 14.4)} r="1.9" fill={LAMPE} /></g>)}
       {/* Zuschauer auf dem Mäuerchen */}
       <Mensch x={l + 19} y={3} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" saat={saat + 3} />
       <Fl d={re(l + 10, -4.4, 18, 1.6) + re(l + 12, -2.8, 1.4, 4) + re(l + 25, -2.8, 1.4, 4)} f={HOLZ.licht} />

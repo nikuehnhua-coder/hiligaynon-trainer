@@ -61,7 +61,7 @@ export function Bootsbock({ saat = 1 }: { saat?: number }) {
     <g>
       <Schatten b={64} />
       <Li d="M-19 0l4 -11M-10 0l-4 -11M15 0l4 -11M24 0l-4 -11" f={HOLZ.schatten} b={1.6} />
-      <g transform="translate(0 -10) scale(0.66)"><Bangka f={[P.blau.grund, P.rot.grund, P.gruen.grund][saat % 3]} streifen={N.weiss} leute={0} /></g>
+      <g transform="translate(0 -10) scale(0.66)"><Bangka f={[P.blau.grund, P.rot.grund, P.gruen.grund][saat % 3]} streifen={N.weiss} leute={0} trocken /></g>
       <Mensch x={-30} y={1} hemd={P.rot.licht} hose={P.holz.schatten} saat={saat} haar="kappe" />
       <g transform="translate(34 0)"><Fl d="M-3 0v-5h6v5z" f={P.blau.licht} /><Fl d="M-3 -5h6v1.2h-6z" f={P.blau.schatten} /></g>
     </g>
@@ -136,8 +136,8 @@ export function Sandboden({ b, saat }: { b: number; saat: number }) {
   return (
     <g>
       <Wiese x0={-b / 2} x1={b / 2} saat={saat} />
-      <Fl d={`M${-b / 2} 0v-15q${b * 0.2} -5 ${b * 0.5} -2t${b * 0.5} 1V0z`} f={s.schatten} />
-      <Fl d={`M${-b / 2} 0v-12.6q${b * 0.24} -4 ${b * 0.5} -1.6t${b * 0.5} 0.6V0z`} f={s.grund} />
+      <Fl d={`M${-b / 2 + 2} 0q4 -11 18 -14q${b * 0.3} -4 ${b - 40} 0q14 3 18 14z`} f={mische(s.schatten, GRAS.grund, 0.35)} />
+      <Fl d={`M${-b / 2 + 7} 0q4 -9 16 -11.600q${b * 0.3} -3.400 ${b - 46} 0q13 2.600 16 11.600z`} f={s.grund} />
       <Fl d={graeser(-b / 2, b / 2, -13, 6, saat, 0.4)} f={GRAS.schatten} />
     </g>
   )

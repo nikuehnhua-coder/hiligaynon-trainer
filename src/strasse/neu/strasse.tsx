@@ -109,8 +109,8 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
             })}
             <Li d={raster(von, bis, 124, 8, 0.7, 40).filter((q) => drin(q.x, 34)).map((q) => riss(q.x, y0 + 9 + q.r * 14, q.i)).join('')} f={ASPHALT.tief} b={0.7} />
             {/* Mittellinie: abgefahrene Farbe */}
-            <Fl d={raster(von, bis, 40, 3).filter((q) => drin(q.x0, 22)).map((q) => `M${q.x0} ${z(mitte - 1)}h22l-0.8 2.2h-22z`).join('')} f={ton(P.ocker.licht, 0.03, 0.75)} />
-            <Fl d={raster(von, bis, 40, 3).filter((q) => drin(q.x0, 22)).map((q) => re(q.x0 + 3 + q.r * 9, mitte - 1, 1.6 + q.r * 2, 2.2) + re(q.x0 + 15 + q.r * 4, mitte + 0.4, 3, 0.8)).join('')} f={ASPHALT.grund} />
+            <Fl d={raster(von, bis, 40, 3).filter((q) => drin(q.x0, 22) && wechsel.every((w) => Math.abs(q.x0 + 11 - w.x) > 84)).map((q) => `M${q.x0} ${z(mitte - 1)}h22l-0.8 2.2h-22z`).join('')} f={ton(P.ocker.licht, 0.03, 0.75)} />
+            <Fl d={raster(von, bis, 40, 3).filter((q) => drin(q.x0, 22) && wechsel.every((w) => Math.abs(q.x0 + 11 - w.x) > 84)).map((q) => re(q.x0 + 3 + q.r * 9, mitte - 1, 1.6 + q.r * 2, 2.2) + re(q.x0 + 15 + q.r * 4, mitte + 0.4, 3, 0.8)).join('')} f={ASPHALT.grund} />
             {/* Gullydeckel und Rinneneinlauf */}
             {raster(von, bis, 330, 12, 1, 110).filter((q) => drin(q.x - 10, 116) && gehweg(q.x) && gehweg(q.x + 90)).map((q) => (
               <g key={q.i}>
@@ -154,6 +154,8 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
       {wechsel.map(({ x, s: rechts }) => {
         const v = rechts ? 1 : -1 // Seite, auf der der Asphalt liegt
         const [o, un] = [OBEN(p(x)) + 0.6, UNTEN(p(x)) - 0.4]
+        // Am Asphaltende liegen Rinne und Fahrspuren genau dort, wo sie im anschließenden Belag weiterlaufen
+        const [oa, ua] = [OBEN(p(x + v * 70)) + 0.6, UNTEN(p(x + v * 70)) - 0.4]
         const feld = (a: number, b: number) => ((a - x) * v) / 62 + 0.5 + (rausch2(a, b, 21, 6, 6) - 0.5) * 0.75 + (rausch2(a, b, 8, 3, 8) - 0.5) * 0.34
         const lage = (t: number) => kontur((a, b) => Math.min(feld(a, b) - t, (b - o) * 0.3, (un - b) * 0.3), 0, x - 66, x + 66, o - 2.4, un + 2.4, 4, 2)
         const korn = raster(x - 60, x + 60, 3.1, 19, 0.8).map((q) => ({ x: q.x, y: o + 2 + zufall(q.i * 3.7) * (un - o - 4), r: q.r })).filter((q) => { const f = feld(q.x, q.y); return f > -0.1 && f < 0.75 })
@@ -161,9 +163,11 @@ export function Strassenband({ von, bis, p }: { von: number; bis: number; p: Lae
           <g key={x}>
             <Fl d={lage(0.22)} f={mische(ZEMENT.grund, ASPHALT.licht, 0.4)} /><Fl d={lage(0.38)} f={mische(ZEMENT.schatten, ASPHALT.licht, 0.75)} /><Fl d={lage(0.55)} f={ASPHALT.grund} />
             {/* Rinne, Fahrspuren und Körnung setzen schmal ein, nicht mit einer senkrechten Kante */}
-            <Fl d={keil(x + v * 67, x + v * 12, o + 1.2, 2.6) } f={ASPHALT.tief} /><Fl d={keil(x + v * 67, x + v * 4, o + 3.8, 1.4) + keil(x + v * 67, x + v * 16, un - 1.2, 1.6)} f={ASPHALT.schatten} />
-            <Fl d={keil(x + v * 67, x + v * 2, y0 + 9, 3.2) + keil(x + v * 67, x + v * 14, mitte + 6, 3.4) + keil(x + v * 67, x - v * 4, un - 4.6, 2.6)} f={mische(ASPHALT.licht, ASPHALT.grund, 0.55)} />
+            <Fl d={keil(x + v * 71, x + v * 12, oa + 1.2, 2.6) } f={ASPHALT.tief} /><Fl d={keil(x + v * 71, x + v * 4, oa + 3.8, 1.4) + keil(x + v * 71, x + v * 16, ua - 1.2, 1.6)} f={ASPHALT.schatten} />
+            <Fl d={keil(x + v * 71, x + v * 2, y0 + 9, 3.2) + keil(x + v * 71, x + v * 14, mitte + 6, 3.4) + keil(x + v * 71, x - v * 4, ua - 4.6, 2.6)} f={mische(ASPHALT.licht, ASPHALT.grund, 0.55)} />
             <Fl d={reihe(16, (i) => re(x + v * (6 + zufall(x + i) * 60), y0 + 8 + zufall(x + i * 3) * 19, 1.1 + zufall(i), 0.6)).join('')} f={ASPHALT.licht} />
+            {/* Grasbüschel, wo Betonkante und Bordstein aneinanderstoßen */}
+            <Fl d={[-10, 8, 24, 40, 52].map((q, k) => graeser(x + v * q - 6, x + v * q + 7, oa + 0.6, 4.6, k + 3, 1) + graeser(x + v * q - 8, x + v * q + 6, ua + 3, 4.2, k + 9, 1)).join('')} f={GRAS.schatten} />
             <Fl d={korn.map((q) => re(q.x, q.y, 1.2 + q.r, 0.8)).join('')} f={ASPHALT.schatten} /><Fl d={korn.filter((q) => q.r > 0.5).map((q) => re(q.x + 1.4, q.y - 0.8, 1.1, 0.7)).join('')} f={ZEMENT.kante} />
           </g>
         )
@@ -480,6 +484,9 @@ export type Platzart = 'plaza' | 'garten' | 'hafen' | 'wiese' | 'gras' | 'erde' 
 
 /** `gras` = Wiese ohne Pfad (das Wahrzeichen zeichnet seinen Weg selbst).
  *  Dorfplatz: Gras, festgetretene Erde oder Sand, Rand unregelmäßig; ein geschwungener Pfad führt zum Wahrzeichen */
+/** Wo der Pfad einer Station auf die Straße trifft: linke und rechte Kante */
+export const pfadEnde = (x0: number, x1: number) => { const s = Math.round(x0); const [m, q] = [(x0 + x1) / 2 - 4 + Math.sin(2.6 + s) * 5.4, 22 + zufall(s + 6) * 2]; return [m - q, m + q + zufall(s + 18) * 2] }
+
 function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: 'wiese' | 'gras' | 'erde' | 'sand' }) {
   const SF = stufen(mische(P.ocker.licht, P.creme.grund, 0.42))
   const B = art === 'sand' ? SF : ERDE
@@ -502,8 +509,9 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
   const n = Math.round(b / 19)
   return (
     <g>
-      <Fl d={re(x0, oben, b, h)} f={GRAS.grund} />
-      <Fl d={re(x0, oben, b, 1.6)} f={GRAS.schatten} />
+      {/* an den Seiten fällt die Wiese als flache Böschung ab */}
+      <Fl d={`M${x0 - 8} ${u}q5 ${z(-h * 0.62)} 16 ${z(-h * 0.8)}q9 ${z(-h * 0.2)} 24 ${z(-h * 0.2)}H${x1 - 32}q15 0 24 ${z(h * 0.2)}q11 ${z(h * 0.18)} 16 ${z(h * 0.8)}z`} f={GRAS.grund} />
+      <Fl d={re(x0 + 30, oben, b - 60, 1.6)} f={GRAS.schatten} />
       <Fl d={reihe(Math.ceil(b / 46), (i) => { const w = 34 + zufall(saat + i) * 34; return `M${z(x0 + i * 46)} ${z(oben + 7 + zufall(saat + i) * (h - 14))}q${z(w * 0.4)} -4 ${z(w)} 0q${z(-w * 0.4)} 3 ${z(-w)} 0z` }).join('')} f={mische(GRAS.licht, GRAS.grund, 0.3)} />
       <Fl d={reihe(Math.ceil(b / 58), (i) => { const w = 26 + zufall(saat + i * 3) * 26; return `M${z(x0 + 12 + i * 58)} ${z(oben + 9 + zufall(saat + i * 7) * (h - 14))}q${z(w * 0.5)} -3 ${z(w)} 0q${z(-w * 0.5)} 4 ${z(-w)} 0z` }).join('')} f={mische(GRAS.schatten, GRAS.grund, 0.4)} />
       {(art === 'erde' || art === 'sand') && (

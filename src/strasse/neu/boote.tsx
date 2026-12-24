@@ -31,7 +31,7 @@ export const Wasserlinie = ({ von, bis, f, tiefe = 9 }: { von: number; bis: numb
 }
 
 /** Bangka: schmaler Rumpf, Ausleger aus Bambus auf beiden Seiten. Rund 130 lang. */
-export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, dach, name }: { f?: string; streifen?: string; leute?: number; dach?: boolean; name?: string }) {
+export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, dach, name, trocken }: { f?: string; streifen?: string; leute?: number; dach?: boolean; name?: string; /** liegt an Land: keine Wasserlinie */ trocken?: boolean }) {
   const s = stufen(f)
   const arm = (x: number, d: string, b: number) => (
     <g key={x}>
@@ -71,12 +71,12 @@ export function Bangka({ f = P.rot.grund, streifen = P.ocker.licht, leute = 1, d
       <circle cx="54" cy="-7.4" r="1.8" fill={N.weiss} />
       <circle cx="54.4" cy="-7.4" r="0.9" fill={N.dunkel} />
       {name && <Text x={-3} y={-2.4} g={4.4} f={N.weiss} t={name} />}
-      <Wasserlinie von={-46} bis={52} f={f} tiefe={7} />
+      {!trocken && <Wasserlinie von={-46} bis={52} f={f} tiefe={7} />}
       {/* vorderer Ausleger */}
       {arm(-27, 'M-28 -8q-9 -1 -7 18', 2)}
       {arm(25, 'M24 -8q-9 -1 -7 18', 2)}
       {schwimmer(11, -46, 42)}
-      <Li d="M-52 14.4h12M36 14.6h16" f={N.weiss} b={1.1} rund />
+      {!trocken && <Li d="M-52 14.4h12M36 14.6h16" f={N.weiss} b={1.1} rund />}
       <Li d="M-28 -8l-3 1M24 -8l-3 1" f={R.licht} b={2.6} rund />
     </g>
   )

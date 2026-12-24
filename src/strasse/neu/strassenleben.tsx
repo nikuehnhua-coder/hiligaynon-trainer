@@ -1,15 +1,15 @@
 // Alles auf Gehweg und Straßenrand zwischen den Wahrzeichen: Masten, Bäume, Laternen, Leute, Fahrzeuge.
 // Masten und Bäume stehen vor den Häusern, nie in Lücken. Auf dem Land weniger Kabel, dafür Tiere und Räder.
 import { useContext, type ReactNode } from 'react'
-import { N, P } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, z, zufall } from '../bauten/teile'
+import { mische, N, P } from '../farben'
+import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Carabao, Huhn, Ziege } from './dorfleben'
 import type { Abschnitt } from './SzeneNeu'
 import { Wartegruppe } from './leute'
-import { Baum, Hund, Mensch } from './natur'
+import { Baum, graeser, GRAS, Hund, Mensch } from './natur'
 import { Spaet } from './spaet'
 import type { Station } from './stationen'
-import { Bank, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, Tonne, Wimpel, Zebra } from './strasse'
+import { Bank, ERDE, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, pfadEnde, Tonne, Wimpel, Zebra } from './strasse'
 import { STUECKE } from './stuecke'
 import { FAHRZEUG_GROESSE, Krad, Tricycle, tricycleArt } from './tricycle'
 import { breiteVon, type Gesetzt } from './zeile'
@@ -32,10 +32,18 @@ const Kokoskarren = () => (
     <Fl d={reihe(9, (i) => { const [x, y] = [-10 + (i % 5) * 5 + (i > 4 ? 2.5 : 0), -15 - (i > 4 ? 4 : 0)]; return `M${x - 2.8} ${y}a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0z` }).join('')} f={P.gruen.grund} />
     <Fl d={reihe(9, (i) => { const [x, y] = [-9.4 + (i % 5) * 5 + (i > 4 ? 2.5 : 0), -16 - (i > 4 ? 4 : 0)]; return `M${x - 1.2} ${y}a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0z` }).join('')} f={P.gruen.licht} />
     <Fl d="M-15 -14h30v5h-30z" f={HOLZ.licht} /><Fl d="M-15 -14h30v1h-30zM-15 -10h30v1.2h-30z" f={HOLZ.schatten} />
-    <Li d="M14 -12l11 -5" f={HOLZ.schatten} b={1.5} />
+    <Li d="M14 -12l13 -4" f={HOLZ.schatten} b={1.5} /><Li d="M-12 -9v10" f={HOLZ.schatten} b={1.4} /><Mensch x={31} y={0} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" saat={4} spiegel />
     <circle cx="0" cy="-5" r="5.4" fill={HOLZ.dunkel} /><circle cx="0" cy="-5" r="3.8" fill={HOLZ.licht} /><circle cx="0" cy="-5" r="1.4" fill={HOLZ.dunkel} />
   </g>
 )
+
+/** Der Pfad zum Wahrzeichen läuft über den Grasstreifen bis an die Fahrbahn */
+const Wegfuss = ({ k: [l, r], sand, unten }: { k: number[]; sand: boolean; unten: number }) => {
+  const e = sand ? stufen(mische(P.ocker.licht, P.creme.grund, 0.3)) : ERDE
+  const [o, h, m] = [GEHWEG - 1, unten - GEHWEG + 1, (l + r) / 2]
+  const f = (d: number, w: number) => `M${z(l + d)} ${o}q-1 ${z(h * 0.6)} ${z(-w)} ${z(h)}H${z(r - d + w)}q${z(-w + 1)} ${z(-h * 0.4)} ${z(-w)} ${z(-h)}z`
+  return <g><Fl d={f(-3, 9)} f={mische(e.schatten, GRAS.schatten, 0.5)} /><Fl d={f(0, 7)} f={e.grund} /><Fl d={f((r - l) * 0.26, 5)} f={e.licht} /><Fl d={reihe(9, (i) => re(m + (zufall(i + l) - 0.5) * (r - l), o + 1.5 + zufall(i * 3 + l) * (h - 3), 2, 0.9)).join('')} f={e.schatten} /><Fl d={graeser(l - 9, l - 1, o + h * 0.8, 5, 3, 1) + graeser(r + 1, r + 9, o + h * 0.8, 5, 7, 1)} f={GRAS.schatten} /></g>
+}
 
 type Ding = (k: number, linie: number, prov: number) => ReactNode
 const fahrbar = new Set(['tri', 'motor', 'carabao', 'kokos'])
@@ -49,7 +57,7 @@ const DINGE: Record<string, Ding> = {
   bank: (k) => <g><Bank />{k % 2 === 0 && <Mensch x={4} y={2} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" saat={k} />}</g>,
   tonne: (k) => <Tonne f={[P.gruen.grund, P.blau.grund][k % 2]} />,
   kinder: (k) => <g><Mensch x={-8} g={0.72} hemd={P.rot.licht} hose={P.blau.schatten} pose="winkt" saat={k} /><Mensch x={8} g={0.66} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="geht" saat={k + 1} spiegel /><circle cx="0" cy="-2.4" r="2.4" fill={N.weiss} /></g>,
-  motor: (k) => <g transform={`scale(${k % 2 ? FAHRZEUG_GROESSE : -FAHRZEUG_GROESSE} ${FAHRZEUG_GROESSE})`}><path d="M-22 0.600q20 -2.400 44 0l-6 2.600h-32z" fill="#2c3a3a" opacity="0.26" /><Krad f={[P.rot.grund, P.blau.grund, P.gruen.schatten][k % 3]} saat={k} fahrer={false} /></g>,
+  motor: (k) => <g data-dunkel=""><g transform={`scale(${k % 2 ? FAHRZEUG_GROESSE : -FAHRZEUG_GROESSE} ${FAHRZEUG_GROESSE})`}><path d="M-22 0.600q20 -2.400 44 0l-6 2.600h-32z" fill="#2c3a3a" opacity="0.26" /><Krad f={[P.rot.grund, P.blau.grund, P.gruen.schatten][k % 3]} saat={k} fahrer={false} /></g></g>,
   huehner: (k) => <g><Huhn f={k % 2 ? N.weiss : P.terra.grund} /><g transform="translate(20 2)"><Huhn hahn f={P.ocker.grund} spiegel /></g></g>,
   ziege: (k) => <Ziege spiegel={k % 2 === 0} />,
   carabao: (k) => <Carabao reiter={k % 2 === 0} spiegel={k % 3 === 0} />,
@@ -69,6 +77,13 @@ const hatSchild = (zeile: Gesetzt[], x: number) => zeile.some((g) => {
   if (g.teil.art === 'land') return MIT_SCHILD.has(g.teil.stueck)
   return g.teil.art === 'block' || (g.teil.art === 'haus' && g.teil.eg !== 'wohnen' && g.teil.eg !== 'zu' && g.teil.eg !== 'tor')
 })
+
+/** Bausteine mit Leuten oder Tieren: davor parkt nichts, was sie verdeckt */
+const BELEBT = new Set(['runde', 'haehne', 'pumpe', 'waesche', 'stand', 'mangostand', 'plane', 'netze', 'fischgestell', 'kapelleB', 'kapelleG', 'kapelleR', 'halle', 'reisPflanzer', 'rohrErnte', 'hofhund', 'payag', 'bootsbock', 'plantage', 'gesund', 'ziegen', 'weide'])
+const vorSzene = (zeile: Gesetzt[], x: number) => zeile.some((g) => g.teil.art === 'land' && BELEBT.has(g.teil.stueck) && Math.abs(g.x - x) < breiteVon(g.teil) / 2 + 12)
+/** Marktstände tragen ihr Schild unten: davor bleibt frei */
+const vorStand = (zeile: Gesetzt[], x: number) => zeile.some((g) => g.teil.art === 'land' && ['stand', 'mangostand'].includes(g.teil.stueck) && Math.abs(g.x - x) < 30)
+const SPERRIG = new Set(['tri', 'motor', 'carabao', 'kokos', 'rad', 'karren'])
 
 const amFeld = (zeile: Gesetzt[], x: number) => zeile.every((g) => {
   const b = breiteVon(g.teil)
@@ -111,7 +126,8 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
               const wunsch = liste[(saat + i * (liste.length % 3 ? 3 : 4)) % liste.length]
               const gewaehlt = fahrbar.has(wunsch) && !frei(x, 66) ? 'frau' : wunsch
               // Ein Carabao grast an Feldern und unter Bäumen, nie vor Türen und nie direkt neben einer Weide
-              const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt === 'carabao' && !amFeld(t.zeile, x) ? 'frau' : gewaehlt
+              const name = gewaehlt === 'karren' && hatSchild(t.zeile, x) ? 'hundmann' : gewaehlt === 'carabao' && !amFeld(t.zeile, x) ? 'frau' : gewaehlt === 'kokos' && (k + i) % 2 ? 'bauer' : gewaehlt
+              if ((SPERRIG.has(name) && vorSzene(t.zeile, x)) || vorStand(t.zeile, x)) return null
               return sichtbar(x) && <g key={i} transform={`translate(${z(x)} ${fahrbar.has(name) ? FAHRBAHN + 2.6 : F + 1})`}>{DINGE[name](saat + i, linie, p(x))}</g>
             })}
           </g>
@@ -124,6 +140,7 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
         const rechts = Math.min(116, o.wz.rechts - 8)
         return (
           <g key={i}>
+            {(o.weg || o.platz === 'wiese') && <Wegfuss k={o.weg ? [x + o.weg[0], x + o.weg[1]] : pfadEnde(x + o.wz.links - 34, x + o.wz.rechts + 34)} sand={!!o.weg} unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
             {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
             {!land && o.wz.links + 22 < -210 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}
             <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>

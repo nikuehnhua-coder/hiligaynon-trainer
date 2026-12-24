@@ -80,7 +80,7 @@ export const steinecke = (s: number): ReactNode => (
   <g>
     <g transform="translate(-15 -1)"><Busch b={26} h={13} saat={s} s={LAUB_KUEHL} bluete={[P.rot.licht, N.weiss, P.ocker.licht][s % 3]} /></g>
     <Fl d="M-7 0h15l-3 2h-14z" f="#2c3a3a" o={0.25} /><Fl d="M-6 0v-13q0 -5 6 -5t6 5v13z" f={P.ocker.licht} /><Fl d="M-6 0v-13q0 -5 6 -5q-3 1.400 -3 5v13z" f={P.ocker.grund} /><Fl d="M-6 -7h12v7h-12z" f={STEIN.kante} />
-    <Text x={0.4} y={-1.200} g={5.600} f={N.dunkel} t={String(12 + (s * 7) % 60)} /><Text x={0.4} y={-9} g={5} f={N.dunkel} t="KM" />
+    <Text x={0.4} y={-9} g={5} f={N.dunkel} t="KM" />
     <Steine l={[[13, 1.6, 5], [21, 2.6, 3.4], [-26, 2.4, 3.8], [7, 3.4, 2.4]]} saat={s} />
     <Fl d={reihe(5, (k) => reihe(6, (j) => { const t = (j + 1) / 7; const v = k - 2; const [x, y] = [26 + v * 7 * t, 1 - 13 * t + v * v * 1.5 * t * t]; return blattAuf(x, y, 210 + v * 9, 3.400 * (1 - t * 0.6), 0.8) + blattAuf(x, y, 330 + v * 9, 3.400 * (1 - t * 0.6), 0.8) }).join('')).join('')} f={LAUB.schatten} />
     <Fl d={graeser(-34, 36, 3.6, 8, s, 0.7)} f={GRAS.schatten} /><Fl d={graeser(-32, 34, 4, 6, s + 4, 0.5)} f={GRAS.licht} />

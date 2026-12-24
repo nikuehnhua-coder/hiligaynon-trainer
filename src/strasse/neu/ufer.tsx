@@ -340,6 +340,8 @@ function Saum({ v, von, bis }: { v: Verlauf; von: number; bis: number }) {
       <Fl d={letzte.map((s) => graeser(s.x0 - 2, s.x0 + 8, MAUER + 10.6, 5, s.i, 1) + graeser(s.x0 + 6, s.x0 + 16, MAUER + 19.4, 6, s.i + 3, 0.9)).join('')} f={GRAS.schatten} /><Fl d={letzte.map((s) => graeser(s.x0 + 1, s.x0 + 9, MAUER + 11.4, 4, s.i + 5, 0.7) + graeser(s.x0 - 3, s.x0 + 7, MAUER + 20, 5, s.i + 8, 0.7)).join('')} f={GRAS.licht} />
       <Fl d={st(22, 0).filter((s) => stadt(s.x0)).map((s) => re(s.x0, MAUER, 22.1, 1.6)).join('')} f={BETON.kante} />
       <Fl d={st(22, 0).filter((s) => stadt(s.x0)).map((s) => re(s.x0, MAUER + 1.6, 22.1, 1.2) + re(s.x0, MAUER, 0.7, 6)).join('')} f={BETON.schatten} />
+      {/* Wechsel zwischen Bordstein und Erdrand: Büschel und Steine überwachsen den Stoß */}
+      {st(22, 0).filter((s) => stadt(s.x0) !== stadt(s.x0 + 22)).map((s) => { const x = s.x0 + 22; return <g key={`w${s.i}`}><Fl d={fleck(x, MAUER + 3.5, 46, 8, s.i, 17) + fleck(x + 13, MAUER + 7, 34, 7, s.i + 3, 15)} f={GRAS.grund} /><Fl d={graeser(x - 24, x + 26, MAUER + 6, 6.5, s.i, 1)} f={GRAS.schatten} /><Fl d={graeser(x - 20, x + 30, MAUER + 9.5, 5.5, s.i + 4, 0.8)} f={GRAS.licht} /></g> })}
       {/* Land: kein Bordstein, sondern ausgefranster Erdrand mit Gras und Steinchen */}
       {raster(von, bis, 40).some((s) => !stadt(s.x0)) && (
         <>

@@ -55,8 +55,10 @@ export async function laufen(name, port, geraete, ablauf) {
       seite.on('console', (m) => ['error', 'warning'].includes(m.type()) && !egal.test(m.text()) && meldungen.push(m.text().slice(0, 250)))
       seite.on('pageerror', (e) => meldungen.push(`ABSTURZ ${e.message}`))
       const bild = (n, o = {}) => seite.screenshot({ path: `${BILDER}/${name}-${n}-${g}.png`, ...o })
+      let sauber = true
       const pruefe = (ok, text) => {
         if (!ok) {
+          sauber = false
           schlecht++
           console.log(`✗ ${name}/${g}: ${text}`)
         }
@@ -66,7 +68,7 @@ export async function laufen(name, port, geraete, ablauf) {
         await seite.waitForSelector('.szene')
         await ablauf({ seite, kontext, bild, pruefe, geraet: g, url: s.url })
         for (const m of new Set(meldungen)) pruefe(false, `Konsole: ${m}`)
-        console.log(`✓ ${name}/${g} durchgelaufen`)
+        console.log(`${sauber ? '✓' : '–'} ${name}/${g} durchgelaufen${sauber ? '' : ', aber mit Fehlern'}`)
       } catch (e) {
         await bild('FEHLER').catch(() => {})
         pruefe(false, e.message.split('\n').slice(0, 4).join(' '))
@@ -75,7 +77,8 @@ export async function laufen(name, port, geraete, ablauf) {
     }),
   )
   s.stopp()
-  process.exitCode = schlecht ? 1 : 0
+  // Ein späterer Ablauf im selben Skript darf einen Fehler nicht wieder überdecken
+  if (schlecht) process.exitCode = 1
 }
 
 /** Sicherungsdatei mit gelernten Wörtern (Karten seit `tage` Tagen, fällig, wenn `faellig`). */

@@ -25,6 +25,8 @@ export interface Ortsbild {
   /** rückt das Wahrzeichen nach rechts, damit das Haltestellenschild nichts verdeckt */
   dx?: number
   platz?: Platzart
+  /** eigener Weg des Wahrzeichens: Kanten an der Straße (von der Mitte der Station aus) */
+  weg?: [number, number]
   /** Nachbarn vom Wahrzeichen aus nach außen */
   links?: Teil[]
   rechts?: Teil[]

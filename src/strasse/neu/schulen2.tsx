@@ -36,9 +36,7 @@ export function Oberschule() {
       <Fl d="M0 -52q-9 -6 -19 -2v-7q10 -3 19 2q9 -5 19 -2v7q-10 -4 -19 2z" f={N.weiss} />
       <Balken x={-36} y={-130} b={72} h={5.6} t={4} s={k} auf={C.grund} /><Uhr x={0} y={-117} r={7} s={k} wann={[9, 10]} />
       <Band x={0} y={-48} t="NATIONAL HIGH" g={6.6} s={stufen(P.rot.grund)} auf={C.grund} /><Portal x={0} b={32} h={33} s={k} auf={C.grund} form="gerade" d={k} />
-      <g transform="translate(112 4)"><Li d="M0 0V-52l-9 -7" f={EISEN.grund} b={2.6} /><Fl d={re(-17, -72, 5, 22)} f={N.weiss} /><Fl d={re(-17, -64, 1.6, 9)} f={P.rot.grund} /><Li d="M-17 -54h-9" f={P.rot.licht} b={1.6} /><Li d="M-25 -53l2 9h5l1 -9M-22 -53l1 9" f={N.weiss} b={0.7} /></g>
-      <Kind x={92} i={0} pose="winkt" /><circle cx="86" cy="-32" r="3.2" fill={P.terra.grund} /><Kind x={74} i={3} /><Kind x={-60} i={2} pose="geht" /><Kind x={-74} i={1} pose="geht" />
-      <Li d={reihe(9, (i) => `M${-126 + i * 3} 2v-12`).join('') + 'M-128 -8h28M-128 -3h28'} f={k.licht} b={1.1} />
+      <Kind x={74} i={3} /><Kind x={-60} i={2} pose="geht" /><Kind x={-74} i={1} pose="geht" />
     </g>
   )
 }
@@ -90,9 +88,9 @@ export function Inselkinder() {
       <Band x={-26} y={-52} t="ISLAND KINDERGARTEN" g={6} s={stufen(P.blau.schatten)} />
       {/* Boot zum Klettern */}
       <g transform="translate(-112 4)"><Fl d="M-32 -20h62q-4 20 -16 20h-30q-12 0 -16 -20z" f={P.rot.grund} /><Fl d="M-32 -20h62l-1 4h-60z" f={P.ocker.licht} /><Fl d="M-26 -8h50l-4 5h-42z" f={P.rot.schatten} />{[-14, 0, 14].map((x) => <circle key={x} cx={x} cy="-10.6" r="3" fill={P.ocker.licht} />)}<Li d="M-2 -20v-44" f={HOLZ.grund} b={2.2} /><Fl d="M1 -62q19 12 20 36h-20z" f={N.weiss} /><Fl d="M1 -46q13 1 17.6 6q1.6 4 2 7h-19.6z" f={P.petrol.licht} /><Fl d="M-5 -58q-13 14 -15 32h15z" f={P.ocker.licht} /><Kind x={-18} y={-16} i={3} pose="winkt" /><Kind x={13} y={-16} i={1} /></g>
-      <Fl d={reihe(5, (i) => `M${98 + i * 9} 3v-12l2.6 -4l2.6 4v12z`).join('')} f={P.ocker.licht} /><Fl d={re(96, -7, 46, 1.6)} f={HOLZ.licht} />
-      <Kind x={26} i={2} pose="geht" /><Kind x={36} i={5} /><Mensch x={14} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={3} />
       <g transform="translate(128 0)"><Palme h={104} neig={9} saat={4} /></g>
+      <Fl d={re(94, -8, 50, 1.6) + re(94, -2.6, 50, 1.6)} f={HOLZ.schatten} />{reihe(7, (i) => <g key={i}><Fl d={`M${95 + i * 7} 4v-15l2.4 -4l2.4 4v15z`} f={[P.ocker.licht, P.rot.licht, P.petrol.licht][i % 3]} /><Fl d={`M${95 + i * 7} 4v-15l2.4 -4v19z`} f={[P.ocker.grund, P.rot.grund, P.petrol.grund][i % 3]} o={0.5} /></g>)}
+      <Kind x={26} i={2} pose="geht" /><Kind x={36} i={5} /><Mensch x={14} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={3} />
     </g>
   )
 }

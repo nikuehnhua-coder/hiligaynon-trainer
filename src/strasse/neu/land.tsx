@@ -307,7 +307,7 @@ export function Weide({ b, saat = 1, tier = 'carabao' }: { b: number; saat?: num
       {tier === 'carabao' ? (
         <>
           <Fl d={`M${z(b * 0.02)} -4q${z(b * 0.18)} -5 ${z(b * 0.4)} 0q${z(-b * 0.2)} 4 ${z(-b * 0.4)} 0z`} f={mische(ERDE.schatten, TEICH.schatten, 0.4)} />
-          <g transform={`translate(${z(b * 0.2)} -4)`}><Carabao grast={saat % 2 === 0} spiegel={saat % 3 === 0} /></g>
+          <g transform={`translate(${z(b * 0.2)} -5) scale(0.86)`}><Carabao grast={saat % 2 === 0} spiegel={saat % 3 === 0} /></g>
           <g transform={`translate(${z(b * 0.02)} -4)`}><Reiher g={0.6} /></g>
         </>
       ) : (

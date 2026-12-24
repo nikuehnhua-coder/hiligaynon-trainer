@@ -2,7 +2,7 @@
 // die Mitte x = 0 liegt genau am Rand, sichtbar ist also vor allem die Seite x < 0 (für den linken Rand gespiegelt).
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { blatt, blattAuf, Fl, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { blatt, blattAuf, Fl, Li, reihe, stufen, z, zufall } from '../bauten/teile'
 import type { Ufer } from './ufer'
 
 const [G0, G1, G2, G3] = [mische(N.dunkel, P.gruen.schatten, 0.3), mische(N.dunkel, P.gruen.schatten, 0.55), mische(N.dunkel, P.gruen.grund, 0.72), mische(N.dunkel, P.gruen.licht, 0.68)]
@@ -69,11 +69,13 @@ const zaun = (s: number): ReactNode => (
   </g>
 )
 const boot = (s: number): ReactNode => {
-  const f = stufen(mische(N.dunkel, [P.blau.grund, P.rot.grund, P.petrol.grund][s % 3], 0.8))
+  const f = stufen(mische(N.dunkel, [P.blau.grund, P.rot.grund, P.gruen.grund][Math.floor(s / 6) % 3], 0.8))
   return (
     <g>
-      <Fl d="M-70 -34q10 24 34 32h70v14h-78q-16 -10 -26 -46z" f={f.schatten} /><Fl d="M-70 -34q10 18 34 25h70v8h-70q-26 -8 -34 -33z" f={f.grund} /><Fl d="M-74 -38l6 1q10 17 33 23h69v5h-70q-26 -7 -38 -29z" f={mische(N.dunkel, P.creme.licht, 0.8)} /><Li d="M-34 -14h70" f={H.schatten} b={1.200} />
-      <circle cx="-48" cy="-12" r="3.400" fill={mische(N.dunkel, N.weiss, 0.9)} /><circle cx="-48.500" cy="-11.600" r="1.500" fill={N.dunkel} /><Li d="M-69 -36q-6 14 -20 18" f={H.kante} b={1.300} /><Fl d={re(-10, -20, 44, 3.600)} f={H.licht} /><Fl d={re(-10, -17.400, 44, 1.200)} f={H.schatten} />
+      {/* ganzes Ruderboot: Bug links, Spiegelheck rechts, damit es auch mitten auf der Strecke vollständig ist */}
+      <Fl d="M-14 -17h20v5h-20zM36 -16h18v5h-18z" f={H.licht} /><Fl d="M-14 -13h20v2h-20zM36 -12h18v2h-18z" f={H.schatten} />
+      <Fl d="M-70 -34q10 24 34 32h118q9 -1 12 -19l3 -1q1 26 -9 36h-132q-16 -10 -26 -48z" f={f.schatten} /><Fl d="M-70 -34q10 18 34 25h118q8 -1 12 -13l2 0q-1 15 -10 21h-122q-26 -8 -34 -33z" f={f.grund} /><Fl d="M-74 -38l6 1q10 17 33 23h116q8 -1 12 -10l5 0q-3 13 -14 15h-120q-26 -7 -38 -29z" f={mische(N.dunkel, P.creme.licht, 0.8)} /><Fl d="M85 -9l8 -13l4 0q1 18 -7 28h-9z" f={f.schatten} />
+      <circle cx="-48" cy="-12" r="3.400" fill={mische(N.dunkel, N.weiss, 0.9)} /><circle cx="-48.500" cy="-11.600" r="1.500" fill={N.dunkel} /><Li d="M-69 -36q-6 14 -20 18" f={H.kante} b={1.300} /><Li d="M20 -15l38 -15" f={H.licht} b={2.400} rund /><Fl d="M56 -31l15 -7l3 5l-14 6z" f={H.licht} />
     </g>
   )
 }

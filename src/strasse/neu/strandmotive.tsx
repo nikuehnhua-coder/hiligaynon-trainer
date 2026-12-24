@@ -14,7 +14,7 @@ import { Mangrove } from './ufer'
 const bei = (x: number, y: number, kind: ReactNode, g = 1) => <g transform={`translate(${z(x)} ${y})${g === 1 ? '' : ` scale(${g})`}`}>{kind}</g>
 const M = (x: number, y: number, i: number, rest: Partial<Parameters<typeof Mensch>[0]> = {}) => <Mensch x={x} y={y} g={0.84} hemd={[P.rot.licht, P.ocker.licht, P.petrol.licht, P.blau.licht, N.weiss][i % 5]} hose={[P.blau.schatten, P.holz.schatten, P.petrol.schatten][i % 3]} haar={(['hut', 'zopf', 'kurz', 'lang', 'kappe'] as const)[i % 5]} saat={i} {...rest} />
 /** Schatten eines Bootes auf dem Sand und Rollhölzer darunter */
-const Gezogen = ({ f, s, g = 0.9 }: { f: string; s?: string; g?: number }) => <g><Fl d="M-52 1q50 -4 104 0q-50 4 -104 0z" f="#6d5b35" o={0.25} />{[-24, 18].map((x) => <circle key={x} cx={x} cy="0" r="2.4" fill={HOLZ.schatten} />)}<g transform={`scale(${g})`}><Bangka f={f} streifen={s} leute={0} /></g></g>
+const Gezogen = ({ f, s, g = 0.9 }: { f: string; s?: string; g?: number }) => <g><Fl d="M-52 1q50 -4 104 0q-50 4 -104 0z" f="#6d5b35" o={0.25} />{[-24, 18].map((x) => <circle key={x} cx={x} cy="0" r="2.4" fill={HOLZ.schatten} />)}<g transform={`scale(${g})`}><Bangka f={f} streifen={s} leute={0} trocken /></g></g>
 
 /** Auslegerboot mit Segel */
 export const Segel = ({ f, a, b }: { f: string; a: string; b: string }) => (
@@ -61,7 +61,7 @@ export const stapellauf: Motiv = (x) => (
 export const volleyball: Motiv = (x) => (
   <>
     {/* Alles steht weit genug vorn, damit Netz und Schirme nicht auf die Fahrbahn ragen */}
-    <g transform={`translate(${z(x * 0.16)} 6) scale(0.84)`}>
+    <g transform={`translate(${z(x * 0.22)} -1) scale(0.78)`}>
     <Li d={`M${x - 118} 2v-24M${x - 66} 2v-24`} f={HOLZ.schatten} b={1.6} /><Fl d={re(x - 118, -21, 52, 8)} f={N.weiss} o={0.55} /><Li d={`M${x - 118} -21h52M${x - 118} -17h52M${x - 118} -13h52` + reihe(9, (i) => `M${x - 113 + i * 5.2} -21v8`).join('')} f={N.weiss} b={0.6} />
     {M(x - 138, 1, 0, { pose: 'winkt', haar: 'kurz' })}{M(x - 150, -2, 3)}{M(x - 46, 1, 2, { pose: 'winkt', spiegel: true })}<circle cx={x - 100} cy="-32" r="2.8" fill={P.ocker.licht} />
     {[126, 166].map((d, i) => <g key={d} transform={`translate(${x + d} -1)`}><Li d="M0 0v-24" f={HOLZ.licht} b={1.4} /><Fl d="M-17 -20q3 -11 17 -12q14 1 17 12z" f={i ? P.petrol.licht : P.rot.licht} /><Fl d="M-6 -20q0 -9 6 -12q6 3 6 12z" f={N.weiss} /><Fl d="M4 -2h14v1.6h-14zM14 -2l5 -5l1.4 0.8l-4.4 4.8z" f={HOLZ.licht} /></g>)}
@@ -111,7 +111,7 @@ export const felsbucht: Motiv = (x) => (
   <>
     {bei(x - 142, 24, <Felsinsel b={98} h={47} saat={4} hoehle />)}{bei(x + 158, 32, <Felsinsel b={66} h={34} saat={9} />)}
     <NurTag>{[x - 60, x - 34].map((q, i) => <g key={q}><Fl d={`M${q - 5} 33a5 5 0 0 1 10 0z`} f={P.holz.schatten} /><Fl d={re(q - 5.4, 30, 9, 2.4)} f={P.blau.licht} /><Li d={`M${q + 4.6} 32v-9`} f={i ? P.rot.licht : P.ocker.licht} b={1.4} /><Fl d={`M${q - 11} 33.4h22l-3 1.6h-16z`} f={N.weiss} o={0.8} /></g>)}</NurTag>
-    {bei(x + 58, 44, <Bangka f={P.ocker.licht} streifen={P.petrol.grund} dach leute={1} />)}{M(x + 100, -4, 3, { last: 'schirm' })}
+    {bei(x + 58, 44, <Bangka f={P.ocker.licht} streifen={P.petrol.grund} dach leute={1} />)}<NurTag>{M(x + 100, -4, 3, { last: 'schirm' })}</NurTag>
   </>
 )
 /** Sandbank mit Hütte und Palme draußen im Wasser */

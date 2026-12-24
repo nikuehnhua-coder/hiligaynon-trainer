@@ -1,6 +1,6 @@
 // Dorfleben: Tiere, Zäune, Wäsche, Stände, Geräte, Bambus. Fußpunkt y = 0, Licht von oben rechts (Regeln: STIL.md).
 import { mische, N, P, ton } from '../farben'
-import { BAMBUS, BETON, blatt, BLECH, EISEN, Fl, HOLZ, INNEN, Li, re, reihe, stufen, Text, Topf, z, zufall } from '../bauten/teile'
+import { BAMBUS, BETON, blatt, BLECH, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, Text, Topf, z, zufall } from '../bauten/teile'
 import { Baum, graeser, GRAS, LAUB, LAUB_WARM, Mensch } from './natur'
 
 const BODEN = '#4d4632'
@@ -83,7 +83,7 @@ export function Ziege({ spiegel }: { spiegel?: boolean }) {
 /** Kampfhähne: Reihen kleiner Zeltdächer, an jedem ein angebundener Hahn */
 export function Hahnzelte({ n = 5, d = 17, saat = 1 }: { n?: number; d?: number; saat?: number }) {
   return (
-    <g>
+    <g data-dunkel="">
       {reihe(n, (i) => {
         const x = (i - (n - 1) / 2) * d
         const y = (i % 2) * -5
@@ -257,6 +257,7 @@ export function Obststand({ frucht = 'gemischt', saat = 1, name }: { frucht?: 'm
       <Fl d={re(-22, -36, 0.7, 36) + re(22, -36, 0.7, 36)} f={BAMBUS.kante} />
       <Fl d={re(-21, -32, 42, 19)} f={HOLZ.tief} o={0.55} />
       <Mensch x={9} y={-1} hemd={[P.petrol.licht, P.rot.licht, P.blau.licht][saat % 3]} hose={P.holz.schatten} haar={saat % 2 ? 'hut' : 'lang'} saat={saat} spiegel />
+      <Li d="M17 -33v4" f={EISEN.schatten} b={0.6} /><circle cx="17" cy="-27.600" r="1.700" fill={LAMPE} />
       {/* Bananen hängen von der Stange */}
       {[-15, -8, -1].map((x, i) => (
         <g key={x}>
@@ -280,8 +281,8 @@ export function Obststand({ frucht = 'gemischt', saat = 1, name }: { frucht?: 'm
       <Fl d={reihe(9, (i) => re(-22.4 + i * 5.2, -5.8, 1.1, 5.8)).join('')} f={HOLZ.schatten} />
       {name && (
         <>
-          <Fl d={re(-15, -6, 30, 7)} f={N.weiss} />
-          <Text x={0} y={-0.7} g={6} f={P.rot.grund} t={name} />
+          <Fl d={re(-16, -10.4, 32, 8.2)} f={N.weiss} />
+          <Text x={0} y={-4.2} g={6} f={P.rot.grund} t={name} />
         </>
       )}
       <NipaTraufe b={54} y={-34} h={11} saat={saat} />

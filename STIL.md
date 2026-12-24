@@ -275,3 +275,16 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Wirklich laufen dürfen wenige: Verkäufer, ein Schimpfender, zwei Kinder. Alle anderen wechseln nur zwischen zwei Haltungen, sonst findet das Auge keine Ruhe.
 - Neben dem Jeepney höchstens zwei Motorräder, unterhalb der Fenster; Name, Fahrgäste und Startknopf bleiben frei.
 - Ärger muss ohne Gesicht erkennbar sein: erhobene Faust, Hupstriche (rot auf weiß), rote Blase. Blasen lassen Tafel, Wahrzeichen und Namen des Jeepneys frei.
+
+## 30. Schiffe: was sie glaubwürdig macht
+Vor dem Zeichnen aus Fotos aufgeschrieben (`referenzen/QUELLEN.md`, „Schiffe und Häfen“). Jedes Schiff braucht mindestens fünf dieser Merkmale, und kein Rumpf wird zweimal benutzt.
+| Typ | Merkmale |
+|---|---|
+| Containerschiff (PANAY STAR, Lapuz) | sehr lange, niedrige Bordwand (Länge zu Höhe etwa 20:1); weißer Aufbau hinten mit Decks und Außentreppen, Brücke mit Nocken; eine Bucht dahinter; Containerstapel ungleich hoch in Buchten mit Laschbrücken; Wulst und Ausfall am Bug, Back mit Ankerwinde; rotes Unterwasserschiff mit Bewuchskante; Tiefgangsmarken, Anker mit Rostfahne |
+| Autofähre mit Bugklappe (STRAIT RUNNER, Dumangas) | offenes Fahrzeugdeck vorn, hochgeklappte Bugrampe mit Seilen und Rahmen; dahinter zwei Decks mit großen gerundeten Öffnungen statt Fenstern; Steuerhaus oben mittig; flacher kantiger Rumpf mit Scheuerleiste; Leute und Rettungsinseln oben |
+| Schnelle Personenfähre (ILOILO EXPRESS, City Proper) | flacher Katamaran, zwei spitze Rümpfe mit dunklem Tunnel dazwischen; durchgehendes schwarzes Fensterband; schräge Brückenfenster; Rettungsinseln als weiße Tonnen auf dem Dach; farbiger Rumpf, weißer Aufbau; Reling nur am Bug |
+| Größeres Passagierschiff (SAN CARLOS STAR, San Carlos) | hoher geschlossener weißer Rumpf mit Farbstreifen; mehrere Decks mit Bullaugen und Fensterreihen; Rettungsboote in Davits; dicker schräger Schornstein hinten; Brücke ganz vorn mit Nock; Heckklappe |
+| Basnig (NIGHT STAR, Estancia) | schlanker hoher Holzrumpf mit steil hochgezogenem Bug; sehr weite Ausleger aus Bambus, mit Drähten an zwei bis vier Masten abgespannt; Lampenreihen mit Schirmen; Netz unter dem Boot; kleines Deckshaus hinten; bunte Streifen |
+| Fischkutter aus Stahl (LUCKY CATCH) | hoher Bug mit starkem Sprung, tiefes Arbeitsdeck; Steuerhaus vorn oder hinten; Ladebaum, Netzrolle, Kisten; dunkler, rostiger Rumpf; Reifen als Fender; Taue, Bojen, Wäsche |
+| Schlepper mit Zuckerkahn (Bacolod) | kurzer bulliger Rumpf, dicke Gummiwulst rundum, Reifenreihe; hohes Steuerhaus, Schornsteinpaar, Schlepphaken; langes flaches Kastenschiff ohne Antrieb mit Lukendeckeln, Säcken unter Plane, schrägen Enden |
+| Pumpboot und Ausflugsboot | schmaler Holzrumpf mit bunten Streifen, Plane auf Stangen, Ausleger mit gebogenen Armen, Rettungsring am Mast, Bänke mit Fahrgästen |

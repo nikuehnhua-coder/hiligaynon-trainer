@@ -11,7 +11,8 @@ import { NurNacht } from './spaet'
 
 const O = stufen(P.ocker.grund)
 const FELS = stufen(mische(P.creme.schatten, N.asphalt, 0.45))
-export type Motiv = (x: number) => ReactNode
+/** `von`, `bis`: der Uferabschnitt, der gerade gezeichnet wird. Lange Motive (`weite` an der Station) lassen alles weg, was nicht hineinragt. */
+export type Motiv = (x: number, von?: number, bis?: number) => ReactNode
 
 /** Netze zum Trocknen, Kinder im Sand, zwei Bangkas */
 export const strandArevalo: Motiv = (x) => (

@@ -76,3 +76,43 @@ Von ihm geschickt, Urheber und Lizenz unbekannt: nur zum Zeichnen, nie in der Ap
 | Kanlaon | Gipfel | Jesse Gardner | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mount_Kanla-on.jpg) |
 | Bacolod | Kanlaon von der Stadt aus | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bacolod_City,_Mount_Kanlaon_sunrise_%28Negros_Occidental;_10-24-2023%29.jpg) |
 | Kanlaon | Dampf nach dem Ausbruch | Philippine Air Force | gemeinfrei | [Commons](https://commons.wikimedia.org/wiki/File:Mount_Kanlaon_after_the_eruption_on_December_12,_2024.jpg) |
+
+## Schiffe und Häfen (2026-12-25)
+
+Mit ausdrücklicher Erlaubnis von Nikolas geladen (bis 40 Fotos), 33 Bilder, 10 MB, in `referenzen/fotos/schiffe/`. Nur Vorlage für Bauform und Details, nie in der App, nie im Repo.
+
+| Datei | Wofür | Urheber | Lizenz | Original |
+|---|---|---|---|---|
+| lapuz-containerhafen.jpg | Hafen von Iloilo (Lapuz): Wellblechhallen in Hellblau, weißer Zementsilo, Lichtmasten mit Krone, Mobilkräne, Containerstapel | Bruce Hall | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Iloilo_City_container_port.png) |
+| lapuz-hafen.jpg | Hafen von Iloilo (Lapuz): Wellblechhallen in Hellblau, weißer Zementsilo, Lichtmasten mit Krone, Mobilkräne, Containerstapel | Berniemack Arelláno Bernardo Arellano III | CC BY 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Iloilo_International_Port.jpg) |
+| lapuz-hafen-2022.jpg | Hafen von Iloilo (Lapuz): Wellblechhallen in Hellblau, weißer Zementsilo, Lichtmasten mit Krone, Mobilkräne, Containerstapel | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Iloilo_International_Port_(Lapuz,_Iloilo_City;_10-22-2022).jpg) |
+| lapuz-hafen-2024.jpg | Hafen von Iloilo (Lapuz): Wellblechhallen in Hellblau, weißer Zementsilo, Lichtmasten mit Krone, Mobilkräne, Containerstapel | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Iloilo_International_Port_(Lapuz,_Iloilo_City;_11-28-2024).jpg) |
+| iloilo-frachter-pumpboot.jpg | Frachter mit Bordkränen, kleines Pumpboot mit Sonnendach | Bruce Hall | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:2GO_Cargo_Ship_in_Iloilo_Strait_with_pumpboat.png) |
+| containerschiff-manila.jpg | Containerschiff von der Seite: Bauform, Aufbau hinten, zwei Buchten dahinter | Gary Todd from Xinzheng, China | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Manila_Bay_Container_Ship_HANJIN_VERACRUZ_(10602053765).jpg) |
+| iloilo-passagierschiff.jpg | Großes Passagierschiff: geschlossener weißer Rumpf, Fensterreihen, Schornstein hinten | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:MV_2GO_Masagana_right_side,_Iloilo_Port_(Iloilo_City;_01-25-2023).jpg) |
+| iloilo-faehren.jpg | Fähren am Kai, Größenvergleich | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Cokaliong_%26_2GO_Travel_ferries_Iloilo_ferry_terminal.jpg) |
+| iloilo-faehre-2.jpg | Ältere Fähre mit offenen Decks | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Cokaliong_ship_at_Iloilo_City_Port_in_Iloilo_Strait.JPG) |
+| iloilo-terminal.jpg | Terminal von Iloilo: lange blaue Blechbänder, Säulengang, Bänke | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Passenger_terminal_Port_of_Iloilo.jpg) |
+| dumangas-1.jpg | Fährhafen Dumangas: helle Halle mit weißen Rippen, blaues Vordach auf Pfosten, Palmen in Kübeln, gelbes Geländer, Wartesaal, weiter Betonplatz | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Port_of_Dumangas,_Iloilo,_Sep_2026_(1).jpg) |
+| dumangas-2.jpg | Fährhafen Dumangas: helle Halle mit weißen Rippen, blaues Vordach auf Pfosten, Palmen in Kübeln, gelbes Geländer, Wartesaal, weiter Betonplatz | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Port_of_Dumangas,_Iloilo,_Sep_2026_(2).jpg) |
+| dumangas-3.jpg | Fährhafen Dumangas: helle Halle mit weißen Rippen, blaues Vordach auf Pfosten, Palmen in Kübeln, gelbes Geländer, Wartesaal, weiter Betonplatz | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Port_of_Dumangas,_Iloilo,_Sep_2026_(3).jpg) |
+| dumangas-5.jpg | Fährhafen Dumangas: helle Halle mit weißen Rippen, blaues Vordach auf Pfosten, Palmen in Kübeln, gelbes Geländer, Wartesaal, weiter Betonplatz | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Port_of_Dumangas,_Iloilo,_Sep_2026_(5).jpg) |
+| bacolod-roro.jpg | Autofähre mit Bugklappe, Lagerhallen, Silos | Jcninoo | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:BREDCO_Port_with_Ro-Ro_ferry_and_Ocean_Nobility,_Bacolod_City_2015-12-25.jpg) |
+| bacolod-schnellfaehre.jpg | Schneller Katamaran: Fensterband, Rettungsinseln auf dem Dach, Lagerhalle | Jcninoo | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:SuperCat_MV_St._Emmanuel_fast_ferry_at_BREDCO_Port,_Bacolod_City_2015-05-08.jpg) |
+| iloilo-schnellfaehre.jpg | Schnelle Personenfähre, langer schmaler Rumpf | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Weesam_Express_3_in_Iloilo_River.JPG) |
+| passagierschiff-manila.jpg | Passagierschiff: Aufbau, Schornstein, Heck | Gary Todd from Xinzheng, China | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Manila_Bay_SuperFerry_Departing_Manila_(10602060375).jpg) |
+| basnig-1.jpg | Basnig von oben: Ausleger, Masten, Spanndrähte | Peanut Dela Cruz | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Basnigan_(Philippines).jpg) |
+| basnig-2.jpg | Basnig von der Seite, sehr weite Ausleger | Dr.A.Hugentobler | CC BY-SA 2.5 | [Commons](https://commons.wikimedia.org/wiki/File:Philippinen_mindanao_boot_ph06p73.jpg) |
+| basnig-3.jpg | Großes Auslegerboot: vier Masten, Dach, hochgezogener Bug | Sigurd Hogsbro | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Waling-Waling%27s_boat.jpg) |
+| iloilo-fischhafen-05.jpg | Fischstände, Wannen, Preisschilder | Iampjanz | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Iloilo_Fish_Port_Complex_05.jpg) |
+| iloilo-fischhafen-12.jpg | Fischstände, Wannen, Preisschilder | Iampjanz | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Iloilo_Fish_Port_Complex_12.jpg) |
+| navotas-kutter.jpg | Tor zum Fischereihafen, Fachwerkbogen | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Navotas_Fish_Port_Complex,_Dec_2023.jpg) |
+| navotas-kutter-2.jpg | Stählerne Fischkutter dicht an dicht, dunkle rostige Rümpfe | SwarmCheng | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Navotas_City_Metro_Manila_30.jpg) |
+| estancia-1.jpg | Fischereihafen Estancia: Auslegerboote dicht an dicht, Stufenkai | BSrap | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Estancia,_Iloilo_port_20240317_081647.jpg) |
+| estancia-2.jpg | Fischereihafen Estancia: Auslegerboote dicht an dicht, Stufenkai | BSrap | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Estancia,_Iloilo_port_20240317_081837.jpg) |
+| cadiz-kai.jpg | Kai von Cadiz | Ceslou | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Cadiz_City_Wharf.jpg) |
+| escalante-hafen.jpg | Hafen in Escalante | Nuwordlife0rder | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:BarcelonaPortEscalante.jpg) |
+| werft.jpg | Werft: Halle mit Oberlichtern, Schiffe auf dem Slip, Rostrot der Rümpfe | Fstorralba | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dynacast_Shipyard.jpg) |
+| pumpboot-guimaras.jpg | Pumpboot mit hohem Mast und bunten Auslegern, Terminaldach auf Säulen | Bruce Hall | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Buenavista_Guimaras_ferry_terminal_with_pump_boat.jpg) |
+| pumpboot-san-carlos.jpg | Fährboot von San Carlos: blaue Plane, bunte Masten, Rettungsring | airforcefe from Richmond | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Banca_between_San_Carlos_City,_Negros_and_Sipaway_Island_(6493767417).jpg) |
+| schlepper-pasig.jpg | Schlepper und offener Lastkahn | Judgefloro | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:0001jfSandoval_Bridge_Tugboats_Ugong_Maybunga_River_Pasig_Cityfv_f_08.jpg) |

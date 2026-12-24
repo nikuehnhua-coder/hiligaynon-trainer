@@ -45,6 +45,10 @@ export interface Ortsbild {
   /** so weit senkt sich die Kamera, damit vorn mehr Wasser zu sehen ist */
   tiefe?: number
   motiv?: Motiv
+  /** Reichweite des Motivs links und rechts der Mitte, wenn es länger ist als 300 (PANAY STAR in Lapuz) */
+  weite?: [number, number]
+  /** so viel früher beginnt der Kai links vom Halt, wenn das Hafenbecken länger sein muss */
+  becken?: number
   vorn?: Vorn[]
   /** zusammenhängende Szene vorn auf der Wiese (wiesenszenen.tsx) */
   vorne?: Vorderbild

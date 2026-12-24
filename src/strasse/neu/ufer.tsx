@@ -31,7 +31,11 @@ export interface Uferhalt {
   vorn?: Vorn[]
   feld?: Feldart
   szene?: number
-  motiv?: (x: number) => ReactNode
+  motiv?: (x: number, von?: number, bis?: number) => ReactNode
+  /** Reichweite des Motivs, wenn es länger ist als 300 */
+  weite?: [number, number]
+  /** Kai beginnt links so viel früher */
+  becken?: number
   /** Hier kreuzt ein Fluss die Straße: Das Wasser reicht zwischen diesen Stellen bis an die Straßenbrücke */
   furt?: [number, number]
   /** zusammenhängende Szene vorn auf der Wiese */
@@ -145,7 +149,7 @@ const WEITE = 200
 /** Unregelmäßigkeit eines Übergangs: große Buchten, kleine Zacken */
 const bucht = (x: number) => (rausch(x, 71, 4) - 0.5) * 0.36 + (rausch(x, 27, 9) - 0.5) * 0.15
 export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
-  const g = halte.slice(1).map((h, i) => (h.x + halte[i].x) / 2)
+  const g = halte.slice(1).map((h, i) => (h.x + halte[i].x) / 2 - (h.becken ?? 0))
   const nr = (x: number) => { const i = g.findIndex((q) => x < q); return i < 0 ? halte.length - 1 : i }
   const art = (i: number): Ufer => halte[Math.max(0, Math.min(halte.length - 1, i))].ufer
   // Mischt den Wert der beiden Halte an der nächsten Grenze; von/bis = Lage des Wechsels relativ zur Grenze
@@ -625,15 +629,15 @@ export function Uferlauf({ halte, v, von, bis, unten, teil }: { halte: Uferhalt[
       {halte.map((h, i) => {
         const nach = halte[i + 1]
         if (h.ufer !== 'kai') return null
-        const m = nach?.ufer === 'kai' ? (h.x + nach.x) / 2 : null
+        const m = nach?.ufer === 'kai' && !h.weite ? (h.x + nach.x) / 2 : null
         return (
           <g key={`w${i}`}>
-            {nah(h.x, 300) && [[-206, 47], [-194, 53], [236, 40], [246, 46], [254, 41]].map(([d, y], k) => <g key={d} transform={`translate(${h.x + d} ${y})`}><Moewe x={0} y={0} v={k % 2 ? 1 : -1} schwimmt /><Fl d="M-6 -0.200q5.500 -0.900 11 0q-2.500 1.700 -5.500 1.700t-5.500 -1.700z" f={MEER.grund} /><Li d="M-6.500 -0.200q5.500 1.300 11.500 0" f={N.weiss} b={0.6} /></g>)}
+            {nah(h.x, 300) && !h.weite && [[-206, 47], [-194, 53], [236, 40], [246, 46], [254, 41]].map(([d, y], k) => <g key={d} transform={`translate(${h.x + d} ${y})`}><Moewe x={0} y={0} v={k % 2 ? 1 : -1} schwimmt /><Fl d="M-6 -0.200q5.500 -0.900 11 0q-2.500 1.700 -5.500 1.700t-5.500 -1.700z" f={MEER.grund} /><Li d="M-6.500 -0.200q5.500 1.300 11.500 0" f={N.weiss} b={0.6} /></g>)}
             {m !== null && nah(m, 200) && <g data-ding transform={`translate(${m} 42)`}><Kutter f={[P.petrol.grund, P.rot.grund, P.blau.grund][i % 3]} art={i} /></g>}
           </g>
         )
       })}
-      {halte.map((h, i) => nah(h.x, 300) && h.motiv && <g key={i} data-ding>{h.motiv(h.x)}</g>)}
+      {halte.map((h, i) => h.x + (h.weite?.[1] ?? 300) > von && h.x + (h.weite?.[0] ?? -300) < bis && h.motiv && <g key={i} data-ding>{h.motiv(h.x, von, bis)}</g>)}
       {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, <Hafenecke g={q.x} art={ecke(q.i)} gras={q.land !== 'strand'} mangroven={mitMangroven(q.i)} />)}</g>)}
     </g>
   )

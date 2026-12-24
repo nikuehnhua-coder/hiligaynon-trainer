@@ -1,10 +1,12 @@
 // Linie 1: Iloilo City. Wahrzeichen und Nachbarschaft je Station.
-import { flussStadt, strandArevalo, kaiFrachter } from './motive'
+import { flussStadt, strandArevalo } from './motive'
 import { P } from '../farben'
 import { faehrhafen } from './hafenmotive'
 import type { Ortsbild } from './stationen'
 import { CalleReal, LaPazMarket, MandurriaoEsplanade, MoloChurch } from './wz1'
-import { ArevaloKirche, JaroCathedral, LapuzHafen } from './wahrzeichen'
+import { kaiContainerschiff } from './containerschiff'
+import { LapuzHafen } from './hafenbauten'
+import { ArevaloKirche, JaroCathedral } from './wahrzeichen'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS } from './zeile'
 
 export const ORTE_1: Record<string, Ortsbild> = {
@@ -54,8 +56,8 @@ export const ORTE_1: Record<string, Ortsbild> = {
     ],
   },
   Lapuz: {
-    wz: { links: -160, rechts: 180, bild: <LapuzHafen /> }, dx: 20,
-    platz: 'hafen', tiefe: 54, motiv: kaiFrachter, zebra: false,
+    wz: { links: -162, rechts: 188, bild: <LapuzHafen /> }, dx: 20,
+    platz: 'hafen', tiefe: 68, motiv: kaiContainerschiff, weite: [-360, 680], becken: 60, zebra: false,
     links: [
       haus(64, 'eisenwaren', ['band'], 'terrasse', 'terra', 'blau', 10, { name: 'Mabuhay Hardware' }),
       { art: 'anbau', b: 26, saat: 5 },

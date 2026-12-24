@@ -12,7 +12,7 @@
       button[aria-pressed='true'] { background: #0f5257; border-color: #0f5257; color: #fff; }
       .knoepfe { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 16px; } .knoepfe div { display: flex; flex-wrap: wrap; gap: 6px; }
       .knoepfe .los { background: #dfae3d; border-color: #b98a1f; font-weight: 700; }
-      .buehnen { display: flex; flex-wrap: wrap; gap: 28px; }
+      .buehnen { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 14px; align-items: end; }
       .rahmen { overflow: hidden; border-radius: 22px; background: #0b3f45; } .rahmen iframe { border: 0; display: block; transform-origin: 0 0; }
       .drei { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 20px; }
       .drei > div > div { height: 300px; border-radius: 22px; overflow: hidden; position: relative; background: #7d2433; }
@@ -22,7 +22,7 @@
       .reihe { display: flex; gap: 14px; align-items: center; padding: 12px; margin-top: 12px; border-radius: 12px; flex-wrap: wrap; }
       .hell { background: #f4f4f6; } .dunkel { background: #17181b; }
       svg, img { display: block; } .form { overflow: hidden; flex: none; }
-      @media (max-width: 700px) { body { padding: 14px; } #liste, .drei { grid-template-columns: 1fr; } }
+      @media (max-width: 700px) { body { padding: 14px; } h2 { font-size: 15px; } .knoepfe { gap: 6px; } .knoepfe button { padding: 5px 9px; font-size: 13px; } #liste, .drei { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>

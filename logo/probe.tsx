@@ -23,7 +23,7 @@ createRoot(document.getElementById('root')!).render(
   <div className="app mit-tabs">
     <main className="strassen-pfad">
       <div className="buehne"><SzeneNeu linie={linie} halte={halte} position={halt} zeit={zeit} untenFrei={12} /></div>
-      <div className="leiste"><i /><i /><i className="dunkel" /><i /></div>
+      <div className="probe-unten"><i /><i /><i className="dunkel" /><i /></div>
     </main>
   </div>,
 )

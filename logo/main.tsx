@@ -33,10 +33,24 @@ const alle = () => {
 window.addEventListener('message', (e) => {
   if (e.origin === location.origin && e.data?.intro === 'vorbei' && e.data.fassung === 'strudel' && wahl.folge === 'nacheinander') window.setTimeout(() => starten('quelle'), 900)
 })
+/** Beide Fassungen stehen immer nebeneinander und werden so klein, dass sie ins Fenster passen */
+const einpassen = () => {
+  const [b, h] = wahl.art === 'handy' ? [390, 844] : [1280, 800]
+  const platz = innerHeight - buehnen.getBoundingClientRect().top - scrollY - 50
+  const m = Math.min(0.8, (buehnen.clientWidth - 14) / 2 / b, Math.max(0.4, platz / h))
+  for (const r of buehnen.querySelectorAll<HTMLElement>('.rahmen')) {
+    r.style.cssText = `width:${b * m}px;height:${h * m}px`
+    const f = r.firstElementChild as HTMLIFrameElement
+    f.width = `${b}`
+    f.height = `${h}`
+    f.style.transform = `scale(${m})`
+  }
+}
+window.addEventListener('resize', einpassen)
 const aufbauen = () => {
-  const [b, h, m] = wahl.art === 'handy' ? [390, 844, 0.8] : [1280, 800, Math.min(0.5, (innerWidth - 90) / 2 / 1280)]
-  buehnen.innerHTML = FASSUNGEN.map(([f, name]) => `<div data-fassung="${f}"><h2>${name}${f === FASSUNG ? ' <small>– eingebaut</small>' : ''}</h2><div class="rahmen" style="width:${b * m}px;height:${h * m}px"><iframe title="${name}" width="${b}" height="${h}" style="transform:scale(${m})"></iframe></div><p><button data-nochmal="${f}">Nochmal</button></p></div>`).join('')
+  buehnen.innerHTML = FASSUNGEN.map(([f, name]) => `<div data-fassung="${f}"><h2>${name}${f === FASSUNG ? ' <small>– eingebaut</small>' : ''}</h2><div class="rahmen"><iframe title="${name}"></iframe></div><p><button data-nochmal="${f}">Nochmal</button></p></div>`).join('')
   knoepfe.innerHTML = `<button class="los" data-los>Beide nochmal</button>${GRUPPEN.map(([k, l]) => `<div>${l.map(([w, n]) => `<button data-k="${k}" data-w="${w}" aria-pressed="${wahl[k] === w}">${n}</button>`).join('')}</div>`).join('')}`
+  einpassen()
   alle()
 }
 document.addEventListener('click', (e) => {

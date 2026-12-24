@@ -3,10 +3,9 @@
 Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `STIL.md`. Alles Fertige ist online, nichts ist angefangen.
 
 ## Nächster konkreter Schritt
-0. **Teil 3 von 3 der Szenen-Runde**: Den Auftrag schickt Nikolas. Zuerst als Checkliste in `AUFTRAG.md` speichern (ersetzt Teil 2), dann `STIL.md`
-   und `MAENGEL.md` lesen. Teil 2 ist fertig und online.
+0. **Icon und Intro**: Rückmeldung von ihm abwarten (`FRAGEN.md` 10 und 11). Sein Auftrag zu Teil 3 war am Ende abgeschnitten, vielleicht kommt noch etwas nach.
 1. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Fahrt, Blättern, Wellen, Nachtlicht, Tempo; dazu neue Lektionen,
-   Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen (Liste unten).
+   Tab Vokabeln, Update, Offline, Anmeldung mit Abgleich, Intro (läuft es flüssig?). Im Simulator ist das meiste durchgesehen, das ersetzt das echte Gerät nicht. Danach die alte Szene löschen (Liste unten).
 2. **Seine Antworten zu `FRAGEN.md`** einarbeiten, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will (17 Vorschläge mit Beleg).
 3. **iOS-Simulator** ist eingerichtet (Xcode 27.3, iOS 27.3, Gerät „iPhone 17“). Ablauf in `CLAUDE.md`, Abschnitt Technik.
 4. **Prüflink an seine Freundin** (Profil → Prüflink, `?review`), zuerst „Similar words – We are unsure“ (125 Fälle, dieselben in
@@ -44,6 +43,14 @@ Stand: 2026-12-24. Regeln und Aufbau stehen in `CLAUDE.md`, der Zeichenstil in `
 - **Tempo** im direkten Vergleich mit der vorherigen Fassung (iPhone-Größe, Prozessor vierfach gebremst): gleich flüssig, 17 ms je Bild, zwei kurze Hänger
   von 80–120 ms je Fahrt. Laden rund 2 s, 7.000–11.000 Teile. Kurz nach der Ankunft wird der nächste Halt vorbereitet; das hält einmal rund 0,3 s an
   (gebremst), in der alten Fassung genauso. Oton ist der schwerste Halt.
+- Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
+
+## Runde „Simulator, Icon, Intro“ (Teil 3 von 3, 2026-12-24)
+- Neu: iPhone-Simulator mit Helfern (`tests/simulator/`), neues Icon in allen Fassungen, Intro beim Öffnen, gerades Zieltor in Pavia.
+- Im Simulator gefunden und behoben: Tastatur wurde unter iOS 27 nicht erkannt, nach dem Tippen blieb unten ein Streifen frei, lange Fragen verschwanden hinter
+  der Tastatur, Safari-Leisten hatten falsche Farben, vor dem Intro war der Bildschirm über eine Sekunde weiß.
+- Rest: Beim Kaltstart vom Homescreen blendet iOS manchmal rund eine Drittelsekunde weiß ein, bevor die Seite zeichnen darf. Quer auf dem Handy muss man zum
+  Startknopf scrollen.
 - Lernstand: an Wörtern, `halte.json` und Datenbank wurde nichts geändert.
 
 **Womit ich noch nicht zufrieden bin**
@@ -103,5 +110,4 @@ Nur wieder aufnehmen, wenn er danach fragt.
 - **Lese-Station:** Dialoge aus *Hiligaynon Lessons*, Wörter antippbar.
 - **Affix-Übersicht:** mag-, nag-, ga-, ma-, -on, -an, i- … mit Beispielen aus den Sätzen.
 - **Wochenrückblick** im Profil: gelernt, wiederholt, schwerste Wörter.
-- **Startanimation:** drei Entwürfe hat er abgelehnt; bei Bedarf neue Ideen im Stil der Straßen-Ansicht.
 - Weitere Grammatik-Halte aus *Hiligaynon Lessons*, soweit noch nicht abgedeckt.

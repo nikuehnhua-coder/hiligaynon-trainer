@@ -249,3 +249,9 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Vertäut: `Leine` mit demselben Takt, das Ende am Poller steht still. Fahrend: `fahrt` für Bugwelle und Kielwasser.
 - Boote an Land: `trocken`, sie bewegen sich nicht. Zwischen zwei Booten so viel Platz, dass sie sich auch geneigt nicht berühren.
 - Prüfen als Bildfolge: `node tests/szene/boote.mjs ziel.png 2:9 4:0 --zeit=21`. Während der Fahrt pausiert die Bewegung, damit nichts springt.
+
+## 28. Sonne: Icon und Intro (`src/intro/sonnenform.ts`)
+- Eine Form für alles: Scheibe mit acht Bündeln zu je drei Strahlen, Maße in `MASS`. Icon, Intro und stehendes Bild nie einzeln nachzeichnen.
+- Drei Tonstufen Gold, Licht von oben rechts, Schatten in dunklerem Gold, nie grau. Morgenrot in klaren Ringen, kein weicher Verlauf.
+- Das Icon muss bei 32 Punkten noch als Sonne lesbar sein: keine Schrift, keine kleinen Zutaten. Zuschneidbare Fassung mit Rand für runde Masken.
+- Intro: Tropfen strecken sich nur beim Beschleunigen und verschmelzen weich; keine starren Balken, kein Konfetti, kein Ladekringel.

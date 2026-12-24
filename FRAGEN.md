@@ -68,3 +68,14 @@ Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 3 bis 5 sind noch offen, 
     belegt gefunden ([Bericht](https://mb.com.ph/2024/12/9/kanlaon-ash-fall-reaches-guimaras-iloilo-antique)). Hast du ihn damals gesehen, und war er so groß?
 11. **Große Bergkette:** steht nur dort, wo wirklich hohe Berge in der Nähe sind. Die Inselorte im Norden haben deshalb keine.
 
+## Icon und Intro (24.12., Teil 3)
+
+10. **Dein Auftrag war abgeschnitten.** Er endete mitten im Abschnitt zum Intro bei „Darunter erscheint ruhig der App-Name“. Fehlt noch etwas Wichtiges?
+    Das Folgende habe ich deshalb selbst entschieden:
+    - Das Intro dauert knapp fünf Sekunden und kommt bei jedem richtigen Öffnen, nicht beim Zurückwechseln. Antippen überspringt es.
+    - Der Hintergrund beginnt nachtblaugrün und wird zum Morgenrot, sobald die Scheibe steht.
+    - Bei „Bewegung reduzieren“ siehst du nur die fertige Sonne mit Namen.
+    - Als Name steht dort und unter dem Icon „Hiligaynon“, nicht „Hiligaynon-Trainer“, weil das unter dem Icon abgeschnitten würde.
+11. **Welches Icon?** Eingebaut ist „Sonne über Meer“, ohne die Buchstaben HIL. Es ist auch ganz klein noch als Sonne zu erkennen und passt zum Lektionsende.
+    Die anderen beiden (Sonne mit Jeepney, Sonne allein) stehen zum Vergleich auf einer Prüfseite nebeneinander (http://localhost:5173/logo/, dafür muss der Dev-Server laufen, ich öffne sie dir gern). Sag mir einfach, wenn du ein anderes willst.
+

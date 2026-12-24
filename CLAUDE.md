@@ -50,6 +50,12 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   stumm; im Simulator nur deren lokale Adresse öffnen, nicht die veröffentlichte App. Ton prüfen heißt: nur prüfen, ob er ausgelöst
   wird (`window.tonAusgeloest`). In der echten App bleibt der Ton an.
 - Eigene Testbrowser nach dem Prüfen beenden, keine im Hintergrund laufen lassen.
+- **Änderungen an der Handy-Ansicht immer auch im iPhone-Simulator prüfen** (Wunsch von Nikolas, 2026-12-24), in Safari und als App vom
+  Homescreen: beide verhalten sich bei Uhrleiste, Tastatur und Höhe verschieden und haben getrennte Lernstände. Gerät „iPhone 17“, erst `npm run build`, dann Server
+  `simulator` aus `.claude/launch.json` (http://localhost:4185/, stumm, nicht anmelden). Es läuft immer nur eine Vorschau: vor `npm run ablauf` beenden.
+  Helfer in `tests/simulator/`: `fern.mjs '<JavaScript>'` führt etwas in der sichtbaren App aus, `fern.mjs @tests/simulator/lektion.js 60 10` löst Aufgaben der
+  offenen Lektion, `film.mjs` macht aus einer Aufnahme (`xcrun simctl io booted recordVideo`) einen Bilderbogen. Der Simulator rechnet mit der
+  Leistung des Macs: **ob etwas auf dem echten iPhone flüssig läuft, belegt er nicht.**
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
   `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
   `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
@@ -61,7 +67,9 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   die Serie nicht zerstören. Nie wieder aus Zeitstempeln berechnen.
 - In `useLiveQuery` nie in die Datenbank schreiben. App-Updates laden nie während einer Lektion neu.
 - Neue Dateien herunterladen (auch Geodaten) nur nach seinem OK mit Name, Quelle und Größe.
-- Der Browser-Bereich der Desktop-App kann keine Service Worker: Offline/PWA nur auf seinem iPhone prüfbar.
+- Der Browser-Bereich der Desktop-App kann keine Service Worker: Homescreen-App und Offline im Simulator oder auf seinem iPhone prüfen.
+- **App vom iPhone-Homescreen löschen löscht dort den Lernstand** (im Simulator nachgestellt). Ihn nie dazu auffordern, ohne vorher Abgleich
+  („Abgeglichen“ im Profil) und Sicherungsdatei zu nennen. Ein neues Icon übernimmt iOS nur beim Neu-Hinzufügen.
 
 ## Aufbau der App (live)
 - Tabs: **Lernen** (Pfad), **Vokabeln** (Sets), **Wörterbuch**, **Profil** (Statistik, Punkte/Tagesziel/Serie, Abgleich,
@@ -99,6 +107,11 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar.
 - **Lektionsende**: Sonne geht über dem Meer auf und füllt den ganzen oberen Bildschirmteil (`Sonne.tsx`, Stil der Straßen-Szene, von ihm
   gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
+- **Start und Intro** (`src/start.ts`, `src/intro/`): Tropfenstrudel wird zur Sonne, dann der Name; einmal je Öffnen, Antippen überspringt, nicht nach
+  Updates und nicht im Prüfmodus. Die App lädt dahinter. `#intro` und sein Grundstil stehen in `index.html`, Stile laden erst danach (sonst weißer Blitz).
+  Tests überspringen das Intro, außer mit `newContext({ mitIntro: true })`.
+- **Logo** „Sonne über Meer“ (`logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder.
+  Sonne von Logo und Intro kommt aus `src/intro/sonnenform.ts`.
 - **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
 - **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
@@ -116,6 +129,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - **Übersicht aller Stationen** `abnahme/` (Bilder nur lokal, neu mit `node abnahme/aufnehmen.mjs`).
 - `strasse-prototyp/` (ohne `neu/`) ist die alte Szene; `testversion/` baut sie zum Teilen (die Sync-Adresse darf nicht hinein, danach prüfen).
 - **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
+- **Logo-Entwürfe** http://localhost:5173/logo/ (drei Varianten in vier Größen), Bildfolge des Intros `/logo/intro.html`.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von

@@ -1,15 +1,15 @@
 // Wahrzeichen der Linie 4 (Capiz): Meer, Muscheln, Bambus, Hügelland. Im Einzelnen frei gestaltet.
 import { mische, N, P } from '../farben'
-import { Balken, Baluster, BAMBUS, blatt as blattform, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, z, zufall } from '../bauten/teile'
-import { Band, Boden, Fassade, Fels, Glocke, Portal, Stufenfuss, Turm, Wand } from './bauteile-wz'
+import { Balken, Baluster, BAMBUS, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, z, zufall } from '../bauten/teile'
+import { Band, Boden, Fassade, Glocke, Portal, Stufenfuss, Turm, Wand } from './bauteile-wz'
 import { MEER } from './boote'
+import { Bach, Becken, Farn, Felsblock, FELS_NASS, FELS_TROCKEN, Gischt, ImWasser, Spruehnebel, Stroemung, Wasserstrang, Wurzeln, type Strang } from './fels'
+import { NurTag } from './spaet'
 import { Bambus, Bambuszaun, Carabao, Huhn, Reiher } from './dorfleben'
-import { Banane, Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
+import { Banane, Baum, Busch, graeser, GRAS, Krone, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
 import { Flechtwand, Kubo, Nipadach } from './provinz'
 import { Bogen, GOLD, Q, ROT, W } from './wahrzeichen'
 
-/** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
-const blatt = (x: number, y: number, w: number, l: number, b: number) => blattform(x, y, w + 90, l, b)
 const PETROL = stufen(P.petrol.grund)
 const KORALLE = stufen(mische(P.creme.schatten, P.terra.licht, 0.3))
 const FELS = stufen(mische(N.betonS, P.creme.schatten, 0.45))
@@ -150,29 +150,64 @@ export function MambusaoBambus() {
 }
 
 /* ---------------- Sigma: Wasserfall ---------------- */
+/** Wasserläufe von oben nach unten, sie teilen sich an Felsnasen und laufen auf jedem Absatz wieder zusammen */
+const SIGMA_WASSER: Strang[] = [
+  // obere Stufe: breiter Strang links, schmaler rechts neben der Felsnase
+  [[-12, -152, 9], [-14, -136, 9.5], [-13, -112, 12]], [[13, -150, 5], [16, -132, 5], [20, -112, 7]],
+  // mittlere Stufe
+  [[-30, -108, 4], [-34, -92, 4], [-33, -72, 6]], [[-6, -107, 10], [-6, -90, 11], [-9, -71, 13]], [[26, -108, 6], [32, -92, 6], [31, -72, 8]],
+  // untere Stufe: Kaskaden bis ins Becken
+  [[-42, -68, 6], [-46, -54, 6], [-47, -36, 8]], [[-13, -68, 9], [-13, -52, 10], [-16, -34, 13]], [[16, -68, 5], [19, -54, 5], [18, -34, 7]], [[42, -69, 6], [47, -54, 6], [49, -36, 8]],
+]
 export function SigmaWasserfall() {
-  const w = stufen(mische(MEER.licht, N.glas, 0.5))
+  const [T, W2] = [FELS_TROCKEN, FELS_NASS]
   return (
     <g>
-      <g transform="translate(-86 -58)"><Baum h={108} b={86} saat={4} frei /></g><g transform="translate(-34 -112)"><Baum h={74} b={70} saat={7} frei /></g><g transform="translate(74 -96)"><Baum h={84} b={84} saat={9} frei /></g><g transform="translate(116 -40)"><Palme h={118} neig={14} saat={5} /></g>
-      <Boden l={-130} r={134} o={0.16} />
-      {/* Felswand in Stufen */}
-      <g transform="translate(-4 2)"><Fels b={246} h={128} saat={6} s={FELS} gruen={false} /></g>
-      <Fl d="M-126 2q4 -34 22 -44q16 -14 34 -12q-8 22 -6 56zM132 2q-6 -30 -20 -42q-18 -12 -32 -8q6 20 4 50z" f={FELS.schatten} o={0.55} />
-      <Steine felder={[[-60, -96, 24, 30], [44, -84, 26, 34], [-88, -40, 24, 24], [76, -38, 30, 24]]} saat={5} s={FELS} bs={13} hs={7} dichte={0.45} fuge={0.5} />
-      {/* Fall in zwei Stufen */}
-      <Fl d="M-22 -126q22 -6 44 0l5 58H-26z" f={w.grund} /><Fl d="M-22 -126q6 -2 12 -2l-4 60h-12zM12 -128q6 0 10 2l5 58H16z" f={w.schatten} /><g className="wasserfall"><Li d={reihe(9, (i) => `M${-17 + i * 4.400} ${-123 + (i % 3) * 5}L${-19 + i * 5} ${-74 - (i % 4) * 6}`).join('')} f={N.weiss} b={1.8} o={0.85} /></g>
-      <Fl d="M-40 -70q42 -12 84 0q6 6 -2 9H-38q-10 -3 -2 -9z" f={FELS.licht} /><Fl d="M-34 -69q36 -9 72 0q-34 6 -72 0z" f={w.licht} />
-      <Fl d="M-32 -67q34 6 68 0l12 60H-42z" f={w.grund} /><Fl d="M-32 -67q6 2 12 2l-6 58h-16zM26 -65l10 -2l12 60H34z" f={w.schatten} /><g className="wasserfall"><Li d={reihe(13, (i) => `M${-27 + i * 4.700} ${-64 + (i % 3) * 6}L${-34 + i * 6} ${-14 - (i % 4) * 7}`).join('')} f={N.weiss} b={2} o={0.85} /></g>
-      {/* Becken mit Gischt und Steinen */}
-      <Fl d="M-104 3q18 -17 108 -18q92 1 112 18q-110 8 -220 0z" f={w.schatten} /><Fl d="M-92 2q24 -13 96 -14q74 1 98 14q-98 6 -194 0z" f={w.grund} /><Fl d="M-54 -7q8 -9 20 -7q14 -8 34 -5q22 -5 36 5q14 -1 20 7q-54 7 -110 0z" f={N.weiss} o={0.85} /><Li d="M-72 -1h26M-20 1h32M40 0h30" f={N.weiss} b={1.2} o={0.8} />
-      {[[-98, 26], [-70, 16], [84, 20], [110, 30]].map(([x, b]) => <g key={x}><Fl d={`M${x - b / 2} 4q2 ${-b * 0.55} ${b * 0.45} ${-b * 0.6}q${b * 0.45} 0 ${b * 0.55} ${b * 0.6}z`} f={FELS.grund} /><Fl d={`M${x - b / 2} 4q2 ${-b * 0.55} ${b * 0.45} ${-b * 0.6}q${-b * 0.2} ${b * 0.2} ${-b * 0.16} ${b * 0.6}z`} f={FELS.schatten} /></g>)}
-      <Fl d={reihe(9, (i) => blatt(-50 + (i % 3) * 3, -112 + i * 3, 150 + i * 14, 16, 5)).join('') + reihe(9, (i) => blatt(36, -122 + i * 2, 340 + i * 13, 17, 5)).join('')} f={LAUB.grund} />{[[-64, -56], [60, -60], [-104, -16], [106, -34], [-30, -122], [32, -124]].map(([x, y], i) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={26 + (i % 3) * 5} h={14} saat={i + 2} bluete={i % 3 === 1 ? P.rot.licht : undefined} /></g>)}
-      <Mensch x={-46} y={0} g={0.9} hemd={P.rot.licht} hose={P.blau.licht} pose="winkt" saat={4} /><Mensch x={52} y={0} g={0.86} hemd={P.ocker.licht} hose={P.petrol.grund} pose="winkt" haar="lang" saat={6} spiegel /><Mensch x={98} y={-13} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={7} />
-      <Fl d="M-58 0h26l-3 2.400h-20zM40 0h24l-3 2.400h-18z" f={N.weiss} />
+      {/* Wald dahinter */}
+      <Krone saat={3} s={LAUB_KUEHL} lappen={6} ballen={[[-92, -128, 30, 20], [-58, -150, 28, 20], [-20, -166, 30, 17], [22, -166, 30, 17], [62, -154, 30, 20], [98, -134, 30, 22]]} />
+      {/* Baumstämme stehen auf dem Fels, ihre Wurzeln greifen über die Kante (weiter unten) */}
+      <g transform="translate(-76 -121)"><Baum h={74} b={78} saat={4} frei /></g><g transform="translate(74 -132)"><Baum h={66} b={80} saat={9} s={LAUB_WARM} frei /></g><g transform="translate(112 -92)"><Palme h={92} neig={10} saat={5} /></g>
+      {/* Felswand, von hinten nach vorn; am Wasser nass und dunkel */}
+      <Felsblock x={-6} y={-60} b={84} h={92} saat={5} s={W2} moos={0.3} />
+      <Felsblock x={-52} y={-50} b={56} h={92} saat={8} s={T} moos={0.8} /><Felsblock x={52} y={-52} b={58} h={90} saat={12} s={T} moos={0.85} />
+      <Felsblock x={-88} y={-22} b={58} h={102} saat={15} s={T} moos={0.8} /><Felsblock x={92} y={-24} b={62} h={78} saat={19} s={T} moos={0.8} />
+      <Felsblock x={3} y={-104} b={17} h={50} saat={23} s={W2} moos={0.9} />
+      <Felsblock x={-3} y={-34} b={104} h={77} saat={27} s={W2} moos={0.25} />
+      <Felsblock x={-23} y={-70} b={13} h={36} saat={31} s={W2} moos={0.8} /><Felsblock x={13} y={-70} b={15} h={33} saat={33} s={W2} moos={0.7} />
+      <Felsblock x={-1} y={-10} b={132} h={61} saat={37} s={W2} moos={0.25} />
+      {SIGMA_WASSER.slice(0, 2).map((p, i) => <Wasserstrang key={i} p={p} saat={i * 5 + 2} />)}<Gischt x={2} y={-108} b={56} saat={3} h={5} />
+      {SIGMA_WASSER.slice(2, 5).map((p, i) => <Wasserstrang key={i} p={p} saat={i * 5 + 21} />)}<Gischt x={0} y={-68} b={92} saat={8} h={5.500} />
+      <Felsblock x={-31} y={-32} b={16} h={31} saat={41} s={W2} moos={0.9} /><Felsblock x={4} y={-31} b={14} h={26} saat={44} s={W2} moos={0.6} /><Felsblock x={32} y={-32} b={18} h={32} saat={47} s={W2} moos={0.9} />
+      {SIGMA_WASSER.slice(5).map((p, i) => <Wasserstrang key={i} p={p} saat={i * 5 + 52} />)}
+      {/* seitliche Vorsprünge */}
+      <Felsblock x={-112} y={2} b={44} h={62} saat={51} s={T} moos={0.8} /><Felsblock x={-78} y={-4} b={40} h={46} saat={54} s={T} moos={0.7} /><Felsblock x={114} y={2} b={46} h={56} saat={57} s={T} moos={0.8} /><Felsblock x={80} y={-4} b={40} h={44} saat={60} s={T} moos={0.75} />
+      <g transform="translate(-76 -119)"><Wurzeln b={38} h={42} saat={4} /></g><g transform="translate(74 -129)"><Wurzeln b={36} h={46} saat={9} /></g><g transform="translate(112 -92)"><Wurzeln b={24} h={22} saat={6} /></g>
+      {([[-38, -118, 1, -1], [38, -120, 1, 1], [-55, -84, 0.9, -1], [57, -86, 1, 1], [-96, -58, 1.1, -1], [98, -52, 1, 1], [-62, -40, 0.9, 0], [66, -38, 0.9, 0], [2, -84, 0.7, 0], [-120, -26, 1, 0], [122, -20, 1, 0]] as const).map(([x, y, g, v], i) => <Farn key={i} x={x} y={y} g={g} v={v} saat={i * 3 + 2} />)}
+      <Fl d={graeser(-130, -98, -57, 8, 3, 0.7) + graeser(98, 132, -51, 8, 6, 0.7)} f={LAUB.grund} />
+      {/* Böschung: Der Fels steckt an den Seiten in Erde und Gebüsch */}
+      <Fl d="M-158 6q8 -4 14 -13q6 -12 16 -13q9 2 12 12q10 6 14 14z" f={GRAS.schatten} /><Fl d="M-150 6q8 -2 13 -11q4 -8 11 -8q6 5 9 12q6 3 9 7z" f={GRAS.grund} /><Fl d="M166 6q-8 -4 -13 -12q-6 -12 -17 -12q-9 3 -12 12q-9 5 -12 12z" f={GRAS.grund} /><Fl d="M160 6q-8 -3 -12 -10q-5 -9 -12 -9q-1 8 5 12q6 4 9 7z" f={GRAS.licht} />
+      <Krone saat={41} s={LAUB} lappen={4} ballen={[[-134, -12, 15, 10], [-120, -2, 14, 8], [-146, -2, 12, 7]]} /><Krone saat={47} s={LAUB_WARM} lappen={4} ballen={[[138, -10, 15, 10], [126, -1, 12, 7], [150, -1, 12, 7]]} />
+      {/* Becken: hinten Gischt, zur Mitte tief, vorn über die Schwelle in den Bach */}
+      <Bach p={[[34, 0, 9], [44, 14, 11], [40, 26, 13], [56, 37, 15]]} saat={4} />
+      <Becken x={0} y0={-38} y1={6} l={80} r={82} saat={6} />
+      <Gischt x={-46} y={-32} b={26} saat={12} /><Gischt x={-14} y={-30} b={40} saat={15} h={8} /><Gischt x={18} y={-30} b={24} saat={18} /><Gischt x={49} y={-32} b={26} saat={21} />
+      <Spruehnebel x={0} y={-36} b={120} saat={3} />
+      {/* Badende stehen bis zur Brust im Wasser */}
+      <NurTag>{([[-34, -14, P.rot.licht, 'winkt'], [22, -9, P.ocker.licht, 'steht'], [54, -17, P.blau.licht, 'winkt']] as const).map(([x, y, f, pose], i) => <ImWasser key={i} id={`sigma-${i}`} x={x} y={y}><Mensch g={0.8} hemd={f} hose={f} pose={pose} haar={i === 1 ? 'lang' : 'kurz'} saat={i + 4} /></ImWasser>)}</NurTag>
+      {/* Ufersteine; links sitzt jemand mit den Füßen im Wasser */}
+      {([[-86, 6, 34, 20], [-62, 11, 26, 12], [-36, 12, 20, 9], [-12, 13, 22, 8], [14, 12, 18, 9], [66, 11, 24, 13], [88, 7, 32, 21]] as const).map(([x, y, b, h], i) => <Felsblock key={i} x={x} y={y} b={b} h={h} saat={i * 7 + 70} s={i % 2 ? W2 : T} moos={i % 2 ? 0.3 : 0.7} />)}
+      <Mensch x={-84} y={-12} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={7} />
+      {/* Pfad von der Straße ans Ufer, Rastbank aus Bambus, Schild */}
+      <Fl d="M-96 39q-2 -12 14 -18q12 -5 16 -10l12 1q-2 9 -15 15q-9 5 -5 12z" f={mische(P.ocker.licht, P.holz.licht, 0.35)} /><Fl d="M-90 39q0 -10 13 -15q12 -5 15 -11l4 0.500q-2 8 -14 14q-10 5 -8 11.500z" f={mische(P.ocker.licht, P.creme.grund, 0.4)} />
+      {/* Der Bach verschwindet in einem gemauerten Durchlass unter der Straße */}
+      <Fl d="M32 42v-9q0 -6 6 -6h36q6 0 6 6v9z" f={FELS_TROCKEN.grund} /><Fl d="M32 33q0 -6 6 -6h36q6 0 6 6l-2 0.500q-1 -3.500 -5 -3.500h-34q-4 0 -5 3.500z" f={FELS_TROCKEN.kante} /><Fl d="M40 42q0 -11 16 -11t16 11z" f={FELS_NASS.tief} /><Fl d="M43 42q2 -4 13 -4t13 4z" f={mische(MEER.licht, N.glas, 0.3)} /><Li d="M36 36h4M34 40h5M73 36h5M72 40h7M46 29v2.500M66 29v2.500M56 27.500v3" f={FELS_TROCKEN.schatten} b={0.8} />
+      <Fl d={graeser(-104, -90, 38, 7, 5, 0.8) + graeser(-60, -48, 34, 6, 8, 0.8) + graeser(72, 100, 30, 8, 9, 0.7) + graeser(10, 28, 32, 6, 4, 0.7) + graeser(-100, -74, 40, 5, 12, 0.9) + graeser(-66, -36, 15, 4, 14, 0.7)} f={GRAS.schatten} />
+      <g transform="translate(104 24)"><Fl d="M-18 -8h36v2.400h-36zM-15 -6h2.400v9h-2.400zM12.600 -6h2.400v9h-2.400z" f={BAMBUS.schatten} /><Fl d="M-18 -8.500h36v1.300h-36z" f={BAMBUS.licht} /><Mensch x={-5} y={0} hemd={P.rot.licht} hose={P.blau.schatten} pose="sitzt" haar="zopf" saat={3} /><Fl d="M6 -8.500v-5h8v5z" f={P.ocker.grund} /><Fl d="M5.400 -14h9.200v1.400h-9.200z" f={P.ocker.licht} /></g>
+      <g transform="translate(-116 26)"><Fl d="M-1.500 0v-24h3v24z" f={HOLZ.schatten} /><Fl d="M-15 -25h27l5 4.500l-5 4.500h-27z" f={HOLZ.licht} /><Fl d="M-15 -17h27l-1.200 1.200h-25.800z" f={HOLZ.schatten} /><Text x={-1.500} y={-18.500} t="FALLS" g={6} f={HOLZ.tief} /></g>
     </g>
   )
 }
+export const SigmaStroemung = () => <Stroemung straenge={SIGMA_WASSER} saat={4} />
 
 /* ---------------- Dao: Hängebrücke zwischen zwei Hügeln ---------------- */
 export function DaoBruecke() {

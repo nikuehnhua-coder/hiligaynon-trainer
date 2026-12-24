@@ -1,7 +1,7 @@
 // Linie 4: Capiz. Fischteiche, Muscheln, Fischerdörfer, dann Hügel und Bambus im Inland.
 import { muschelplatz, fischmarkt, fischzaun } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { CapizWerkstatt, DaoBruecke, DumaraoHuegel, MambusaoBambus, PanayGlocke, PilarBucht, RoxasKrabbe, SigmaWasserfall, TapazHaus } from './wz4'
+import { CapizWerkstatt, DaoBruecke, DumaraoHuegel, MambusaoBambus, PanayGlocke, PilarBucht, RoxasKrabbe, SigmaStroemung, SigmaWasserfall, TapazHaus } from './wz4'
 import { ARTDECO, BATO, BETON, haus, land } from './zeile'
 
 export const ORTE_4: Record<string, Ortsbild> = {
@@ -26,7 +26,7 @@ export const ORTE_4: Record<string, Ortsbild> = {
     links: [land('kuboC', 4), land('bambus', 6)], rechts: [land('bambus', 9), land('sari', 5), land('kuboF', 7)],
   },
   Sigma: {
-    wz: { links: -132, rechts: 144, bild: <SigmaWasserfall /> }, dx: 30, platz: 'wiese', feld: 'kanal',
+    wz: { links: -132, rechts: 144, bild: <SigmaWasserfall />, bewegt: <SigmaStroemung /> }, dx: 30, platz: 'gras', feld: 'kanal',
     links: [land('bananen', 4), land('payag', 5)], rechts: [land('kuboE', 6), land('gemuese', 7)],
   },
   Dao: {

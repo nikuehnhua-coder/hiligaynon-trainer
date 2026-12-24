@@ -206,12 +206,13 @@ const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: 
 const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
   const o = welt.stationen[i]
   const x = xHalt(welt, i) + WZ_DX
-  return (
+  return (<>
     <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht}>
       <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.platz} />
       <g transform={`translate(${x} ${BODEN + 2})`}>{o.wz.bild}</g>
     </Zelle>
-  )
+    {o.wz.bewegt && <Zelle welt={welt} von={x + o.wz.links} bis={x + o.wz.rechts} yo={-300} yu={BODEN} klasse="neu-stroemung"><g transform={`translate(${x} ${BODEN + 2})`}>{o.wz.bewegt}</g></Zelle>}
+  </>  )
 })
 const ZeilenZelle = memo(function ZeilenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
   const t = welt.abschnitte[i]

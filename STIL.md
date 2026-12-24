@@ -124,3 +124,43 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - [ ] In iPhone-Größe erkennbar, nichts flimmert, Schrift lesbar oder weggelassen
 - [ ] Graustufen-Test bestanden
 - [ ] Keine echte Marke, kein erfundenes Hiligaynon
+
+## 14. Fels
+- Immer aus `fels.tsx`: `Felsblock` von hinten nach vorn stapeln, nie ein einzelnes Dreieck oder „Zelt“.
+- Jeder Block hat Oberseite (hell), Vorderseite mit Schichtabsätzen und Spalten, rechts Licht, links Schatten.
+- Trocken `FELS_TROCKEN`, am Wasser `FELS_NASS` (dunkler, kühler). Moos liegt oben und hängt über die Kante.
+- Bewuchs braucht Halt: Farne aus Spalten, Büsche auf Absätzen, Bäume mit `Wurzeln` auf einer Oberseite.
+- Der Fuß steckt in Erde und Gebüsch (Böschung), er endet nie glatt auf der Wiese.
+
+## 15. Wasser
+- Fallendes Wasser: mehrere `Wasserstrang`-Läufe je Stufe, dazwischen Fels, unten `Gischt`, darüber `Spruehnebel`.
+  Bewegte Strähnen (`Stroemung`) kommen als `wz.bewegt` in eine eigene kleine Ebene.
+- Becken und Teiche haben Tiefe: heller Rand, dunkle Mitte, Spiegelstriche. Alles Wasser fließt irgendwohin (Bach,
+  Durchlass, Fluss), nie eine Pfütze ohne Ufer.
+- Wer im Wasser steht: `ImWasser` (unter der Wasserlinie abgeschnitten, Schaumring), nie auf weißen Plättchen.
+- Meer: eine Wasserkante je Strand (`wellen.tsx`), keine einzelnen Wellenbilder. Pfähle bekommen `Pfahlschaum`,
+  Boote eine `Wasserlinie` und die Klasse `wiegt`.
+- Seichtes Wasser, Riffe und Netze liegen als Form im Wasser (Farbstufen), nie als durchsichtiges Oval darauf.
+
+## 16. Felder und Vordergrund
+- Reis, Zuckerrohr, Wiesen: Reihen bis unter den Bildrand, die vordersten laufen unten hinaus. Am Boden Erde, Ansätze,
+  trockene Blätter, Schatten. Kein einfarbiger Streifen am unteren Rand.
+- Felder in der Häuserzeile: Terrassen werden nach hinten kleiner und heller, Ränder sind Feldraine und Böschungen,
+  keine Rechtecke mit Büschen an den Ecken.
+- Dinge stehen in Gruppen mit Grund (Holzplatz, Rastplatz), nicht aufgereiht. Hohe Dinge nie vor Zebrastreifen,
+  Haltestelle oder Jeepney.
+
+## 17. Übergänge und Wege
+- Kein Belag endet mit gerader Kante oder Oval: Umrisse aus `kontur`, Mischzone aus Büscheln, Körnung, Steinen.
+- Gras zu Strand über mindestens 200 Einheiten: dichtes Gras, Büschel, Dünengras, trockener, feuchter Sand, Wasser.
+- Wege kommen irgendwo an: Tür, Ufer, Treppe, Brücke. Sonst Vorplatz `gras` (ohne Pfad) und eigener Weg.
+
+## 18. Licht nach Uhrzeit
+- Alles bekommt denselben Filter `--bild`: Häuser, Verkehr, Jeepney, Haltestelle. Nur die Tafel mit dem Ortsnamen bleibt
+  etwas heller. Licht entsteht durch Lampen (`LAMPE` als Farbe leuchtet nachts von selbst), nicht durch Aufhellen.
+- Nachts andere Szenen: `NurTag` / `NurNacht` und `spaet`. Niemand badet, pflügt oder wäscht nachts.
+- Morgens und abends lange Schatten nach links vorn (`LangeSchatten`). Abendorte färben auch Strand und Meer.
+
+## 19. Horizont
+- Jede Linie hat ihre Landschaft (`ferne.tsx`): 1 flache Küste, 2 schroffe Ketten, 3 Vulkanrücken, 4 runde Kuppen,
+  5 Kegel. Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.

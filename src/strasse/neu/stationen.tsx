@@ -21,7 +21,7 @@ import type { Region, Teil } from './zeile'
 /** Bild einer Station; alles außer `wz` ist freiwillig */
 export interface Ortsbild {
   /** Wahrzeichen: Ausdehnung links/rechts der Mitte, Fußlinie y = 0 */
-  wz: { links: number; rechts: number; bild: ReactNode }
+  wz: { links: number; rechts: number; bild: ReactNode; /** bewegter Teil (fließendes Wasser), eigene kleine Ebene direkt darüber */ bewegt?: ReactNode }
   /** rückt das Wahrzeichen nach rechts, damit das Haltestellenschild nichts verdeckt */
   dx?: number
   platz?: Platzart
@@ -69,7 +69,7 @@ export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
     const dx = b.dx ?? (h.grammatik ? 40 : 0)
     return {
       ...b,
-      wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild },
+      wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild, bewegt: b.wz.bewegt && <g transform={`translate(${dx} 0)`}>{b.wz.bewegt}</g> },
       key: `${stufe}/${i}`,
       ort: h.ort,
       zone,

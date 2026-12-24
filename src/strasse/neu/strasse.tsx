@@ -476,10 +476,11 @@ export function Verkehrsschild({ art }: { art: 'park' | 'tempo' | 'kinder' }) {
 
 /* ---------------- Vorplatz der Wahrzeichen ---------------- */
 
-export type Platzart = 'plaza' | 'garten' | 'hafen' | 'wiese' | 'erde' | 'sand'
+export type Platzart = 'plaza' | 'garten' | 'hafen' | 'wiese' | 'gras' | 'erde' | 'sand'
 
-/** Dorfplatz: Gras, festgetretene Erde oder Sand, Rand unregelmäßig; ein geschwungener Pfad führt zum Wahrzeichen */
-function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: 'wiese' | 'erde' | 'sand' }) {
+/** `gras` = Wiese ohne Pfad (das Wahrzeichen zeichnet seinen Weg selbst).
+ *  Dorfplatz: Gras, festgetretene Erde oder Sand, Rand unregelmäßig; ein geschwungener Pfad führt zum Wahrzeichen */
+function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: 'wiese' | 'gras' | 'erde' | 'sand' }) {
   const SF = stufen(mische(P.ocker.licht, P.creme.grund, 0.42))
   const B = art === 'sand' ? SF : ERDE
   const [b, u, m] = [x1 - x0, GEHWEG + 0.6, (x0 + x1) / 2]
@@ -496,7 +497,7 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
     return `M${z(l[0][0])} ${z(l[0][2])}` + l.slice(1).map(([a, , y], i) => `Q${z(l[i][0])} ${z((l[i][2] + y) / 2)} ${z(a)} ${z(y)}`).join('') + `L${z(l[6][1])} ${z(l[6][2])}` + [...l].reverse().slice(1).map(([, c, y], i) => { const v = l[6 - i]; return `Q${z(v[1])} ${z((v[2] + y) / 2)} ${z(c)} ${z(y)}` }).join('') + 'z'
   }
   const nah = (x: number) => art === 'wiese' && Math.abs(x - m) < 26
-  const im = (x: number) => art !== 'wiese' && Math.abs(x - m) < b / 2 - 34
+  const im = (x: number) => (art === 'erde' || art === 'sand') && Math.abs(x - m) < b / 2 - 34
   const tuft = (n: number, k: number, hh: number) => reihe(n, (i) => { const [x, y] = [x0 + ((i + zufall(saat + i * 2 + k)) * b) / n, oben + 6 + zufall(saat + i * 5 + k) * (h - 7)]; return nah(x) || (im(x) && y > oben + 5 && y < u - 5) ? '' : graeser(x, x + 11, y, hh, i + k, 0.7) }).join('')
   const n = Math.round(b / 19)
   return (
@@ -505,7 +506,7 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
       <Fl d={re(x0, oben, b, 1.6)} f={GRAS.schatten} />
       <Fl d={reihe(Math.ceil(b / 46), (i) => { const w = 34 + zufall(saat + i) * 34; return `M${z(x0 + i * 46)} ${z(oben + 7 + zufall(saat + i) * (h - 14))}q${z(w * 0.4)} -4 ${z(w)} 0q${z(-w * 0.4)} 3 ${z(-w)} 0z` }).join('')} f={mische(GRAS.licht, GRAS.grund, 0.3)} />
       <Fl d={reihe(Math.ceil(b / 58), (i) => { const w = 26 + zufall(saat + i * 3) * 26; return `M${z(x0 + 12 + i * 58)} ${z(oben + 9 + zufall(saat + i * 7) * (h - 14))}q${z(w * 0.5)} -3 ${z(w)} 0q${z(-w * 0.5)} 4 ${z(-w)} 0z` }).join('')} f={mische(GRAS.schatten, GRAS.grund, 0.4)} />
-      {art !== 'wiese' && (
+      {(art === 'erde' || art === 'sand') && (
         <>
           <Fl d={insel(0.2)} f={mische(GRAS.grund, B.schatten, 0.3)} /><Fl d={insel(0.33)} f={mische(GRAS.schatten, B.licht, 0.55)} /><Fl d={insel(0.46)} f={B.grund} />
           <Fl d={korn.filter((q) => q.f < 0.5 && q.f > -0.1).map((q) => re(q.x, q.y, 1.500 + q.r, 0.9)).join('')} f={B.licht} />
@@ -530,7 +531,7 @@ function Dorfplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number
 }
 
 export function Vorplatz({ x0, x1, oben, art }: { x0: number; x1: number; oben: number; art: Platzart }) {
-  if (art === 'wiese' || art === 'erde' || art === 'sand') return <Dorfplatz x0={x0} x1={x1} oben={oben} art={art} />
+  if (art === 'wiese' || art === 'gras' || art === 'erde' || art === 'sand') return <Dorfplatz x0={x0} x1={x1} oben={oben} art={art} />
   const b = x1 - x0
   const [u, h] = [GEHWEG, GEHWEG - oben]
   const m = (x0 + x1) / 2

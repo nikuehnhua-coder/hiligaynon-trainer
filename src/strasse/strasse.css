@@ -1021,6 +1021,10 @@
   mix-blend-mode: soft-light;
 }
 
+.neu-stroemung {
+  will-change: transform;
+}
+
 .neu-lange-schatten {
   opacity: var(--tief);
 }
@@ -1060,6 +1064,22 @@
   .neu-lebt .wiegt.boje {
     animation-name: neu-boje;
     animation-duration: 2.3s;
+  }
+
+  /* Wasserfall: Strähnen laufen nach unten; eigene Ebene, damit das Wahrzeichen nicht mitgezeichnet wird */
+  .neu-lebt .fliesst path {
+    --weg: -44px;
+    animation: neu-fliesst 1.1s steps(11) infinite;
+  }
+
+  .neu-lebt .fliesst path:nth-child(2) {
+    --weg: -48px;
+    animation-duration: 1.4s;
+  }
+
+  .neu-lebt .fliesst path:nth-child(3) {
+    --weg: -56px;
+    animation-duration: 0.9s;
   }
 
   .neu-lebt .weht-fahne {
@@ -1125,6 +1145,11 @@
 @keyframes neu-glitzern {
   from { filter: opacity(0.35); }
   to { filter: opacity(1); }
+}
+
+@keyframes neu-fliesst {
+  /* --weg: ein Vielfaches des Strichmusters */
+  to { stroke-dashoffset: var(--weg); }
 }
 
 @keyframes neu-wiegt {

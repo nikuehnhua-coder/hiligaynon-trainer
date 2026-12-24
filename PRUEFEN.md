@@ -4,6 +4,8 @@ Browser in Skripten nur über `tests/stumm.mjs` starten. `verkehr`, `tempo`, `np
 
 ## Lernstand
 Realistischer Lernstand für Tests: `tests/daten/lesen.mjs` (`lernstand`, `lernstandDatei`), 26 Tage, 216 Wörter. Der Ablauf `verwechslung` nutzt ihn (Paar, „5 Minuten“, Rückblick).
+Im Simulator: Lernstand als `dist/stand.json` ablegen (verschwindet beim nächsten Build), dann `node tests/simulator/fern.mjs @tests/simulator/stand.js 40`.
+Hohe Rechnerlast lässt `neu`, `einstufung`, `notfall` und `intro` zufällig scheitern: einzeln wiederholen (`node tests/ablauf/alle.mjs neu`), erst dann nach Fehlern suchen.
 Vor Änderungen an gespeicherten Daten den Update-Weg prüfen: Live-Fassung als `git worktree` bauen, Lernstand laden, dann die neue Fassung auf derselben Adresse öffnen und alle Einträge vergleichen.
 
 ## Prüfseite für die Muttersprachlerin

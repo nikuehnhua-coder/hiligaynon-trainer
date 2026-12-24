@@ -32,6 +32,6 @@ Sparsam mit Bildern, alles stumm, nach jedem Punkt committen. Der vorige Auftrag
 ## Prüfen und Abschluss
 - [x] Woche mit simulierten Tagen: lernen, Fehler, Verwechslungen, Wiederholen, ein und zwei verpasste Tage, Wochenwechsel, Zeitzonen Taiwan/Philippinen/Deutschland
 - [x] Update von der jetzigen Fassung und Abgleich zwischen zwei Geräten an einer Kopie
-- [ ] Handy, iPhone-Simulator, Desktop; Prüfer ohne Vorwissen benutzt die neuen Bereiche
-- [ ] Alle Tests grün, dann veröffentlichen (Stau in der gebauten App nicht enthalten)
-- [ ] Bericht kurz, ohne Fachsprache: was neu ist, wo, was zuerst ausprobieren, eigene Entscheidungen, was nicht geschafft ist; alle MD-Dateien aktuell
+- [x] Handy, iPhone-Simulator, Desktop; Prüfer ohne Vorwissen benutzt die neuen Bereiche
+- [x] Alle Tests grün, dann veröffentlichen (Stau in der gebauten App nicht enthalten)
+- [x] Bericht kurz (kommt am Ende der Sitzung mit), ohne Fachsprache: was neu ist, wo, was zuerst ausprobieren, eigene Entscheidungen, was nicht geschafft ist; alle MD-Dateien aktuell

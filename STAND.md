@@ -5,13 +5,14 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 ## Reihenfolge der offenen Aufträge (vom 2026-12-25, jeden vollständig abschließen und veröffentlichen, dann den nächsten)
 1. `AUFTRAG.md` Lernen und Wiederholen → 2. `AUFTRAG-DANACH.md` Bedienung → 3. `AUFTRAG-STAU.md` Stau in die App (OK liegt vor) → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
 
-## Zuletzt gemacht (Auftrag „Stau hinter dem Jeepney“, 2026-12-25)
-- **Nur eine Testseite, nichts davon in der echten App** (auch nicht die neue Verkehrsordnung) und nicht veröffentlicht. Start: `npm run stau`, dann http://localhost:4290/.
-  Liegt auf `szene-qualitaet`, nicht gepusht. Aufbau: `AUFBAU.md`, Prüfen: `PRUEFEN.md`, seine Entscheidungen: `FRAGEN.md` 15 bis 17.
-- Geprüft: Bilder aller Stufen an Jaro, Passi, Oton (Handy, Desktop, Tag, Nacht), Bedienung per Skript, Kamerafahrt als Bildfolge und im Simulator gefilmt (iPhone 17, Safari),
-  Bildrate vierfach gebremst (17 ms je Bild, normale Fahrt mit vollem Stau wie ohne), zwei Prüfer ohne Vorwissen, alle App-Abläufe, `verkehr`, `tempo`, `luecken` und `naehte` (Linien 1 und 2, 0 Funde).
-- **Nicht geprüft:** echtes iPhone, Testseite als App vom Homescreen, andere Orte als die drei nur stichprobenweise.
-- Lernstand, Wörter und `halte.json` unverändert.
+## Zuletzt gemacht (Auftrag „Lernen und Wiederholen verbessern“, 2026-12-25)
+- Hinweise bei Fehlern, Set „Verwechsle ich oft“, Sätze für sichere Wörter, „5 Minuten“, Pausentag, Wochenrückblick, Zahnrad im Profil, Quellen hinter Knopf, neue Symbole und
+  Stempel. Aufbau: `AUFBAU.md`, eigene Entscheidungen: `FRAGEN.md` 19.
+- Geprüft: Update von der alten Live-Fassung auf derselben Adresse (Karten, Protokolle, XP, Stempel unverändert; die Serie kann durch den Pausentag länger werden), Woche, Zeitzonen
+  und zwei Geräte als Simulation (`tests/wiederholen.test.ts`), Simulator in Safari und als Homescreen-App, Prüfer ohne Vorwissen (Funde behoben).
+- **Nicht geprüft:** echter Abgleich mit seinem Konto, echtes iPhone.
+- Vom Prüfer genannt, bewusst offen: „lakat“ ist „gehen; Reise“ und trotzdem Substantiv (Angabe aus der Quelle, klärt die Muttersprachlerin); manche Beispielsätze haben nur eine
+  englische Übersetzung, weil die Quelle keine andere hat.
 
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er sie schickt: `node scripts/pruefung-einarbeiten.mjs …`, dann `node scripts/aehnliche-liste.mjs`, `npm run check-data`, und die
@@ -21,10 +22,10 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will.
-5. **Stau in die App bringen, erst nach seinem OK.** Zu tun: `StauSzene` statt `SzeneNeu` in `Strassenpfad.tsx`, Ereignisse aus `lektionslog` und `lernlog` (Tag aus dem Eintrag,
+5. **Stau in die App bringen: OK liegt vor** (`AUFTRAG-STAU.md`). Zu tun: `StauSzene` statt `SzeneNeu` in `Strassenpfad.tsx`, Ereignisse aus `lektionslog` und `lernlog` (Tag aus dem Eintrag,
    nie aus Zeitstempeln) an `berechneStau` geben, drei Schalter im Profil, englische Texte, Vorlauf der Kamerafahrt an `spielen({ bereit })` hängen wie in `Seite.tsx`.
    Dabei `overflow-x: clip` von `.buehne` nach `#root` verlegen (iOS schneidet sonst den Himmel ab) und die `html:has(#intro…)`-Regeln nach dem Intro entfernen (sonst Ruckler).
-6. **Laufend: Auftrag „Lernen und Wiederholen verbessern“**, Checkliste in `AUFTRAG.md`. Weitere Ideen: `VORSCHLAEGE.md`.
+6. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git
 - Gearbeitet wird auf `szene-qualitaet`; der Stau darin ist noch nicht in `origin/main`. Pushen ist unbedenklich, weil die App ihn nicht einbindet (Prüfung: `grep -rl 'SUNRISE TOURS' dist` findet nichts). Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit
@@ -80,5 +81,4 @@ Nur wieder aufnehmen, wenn er danach fragt.
 - **Aufnehmen im Prüfmodus:** der Muttersprachler spricht Wort und Satz gleich ein; daraus wird ein **Hör-Modus**.
 - **Lese-Station:** Dialoge aus *Hiligaynon Lessons*, Wörter antippbar.
 - **Affix-Übersicht:** mag-, nag-, ga-, ma-, -on, -an, i- … mit Beispielen aus den Sätzen.
-- **Wochenrückblick** im Profil: gelernt, wiederholt, schwerste Wörter.
 - Weitere Grammatik-Halte aus *Hiligaynon Lessons*, soweit noch nicht abgedeckt.

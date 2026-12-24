@@ -78,6 +78,7 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
+            { name: 'farben', test: /[\\/]strasse[\\/]farben\.ts/ }, // Intro und App brauchen sie beide
             { name: 'daten', test: /[\\/]data[\\/].*\.json/ },
             { name: 'bibliotheken', test: /node_modules/ },
           ],
@@ -109,6 +110,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globIgnores: ['start/**'], // Startbilder holt iOS beim Hinzufügen selbst
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,mp3,m4a,ogg,webm}'],
       },
     }),

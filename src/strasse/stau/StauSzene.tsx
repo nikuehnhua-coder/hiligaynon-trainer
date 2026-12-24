@@ -10,6 +10,7 @@ import type { Station } from '../neu/stationen'
 import { aufstellen, JEEP_HECK, SPUR_VORN, type Aufstellung, type Strecke } from './anordnung'
 import { blasenAblage, Blasen, platzFuer, sperren, type Frei, type Sprecher } from './blasen'
 import { FAHRTEN, langsamAb, verlauf, type Fassung } from './fahrt'
+import { Draengler } from './fueller'
 import { Gegenverkehr, type VerkehrsGriff } from './gegenverkehr'
 import { hupen } from './hupe'
 import type { Getippt } from './Karte'
@@ -20,7 +21,7 @@ import { spruchFuer, UNGEDULDIG, type Spruch } from './sprueche'
 import { Vorne, type Polizeistand } from './vorne'
 
 /** Längster Stau samt Lücken, damit auch vor dem ersten Halt genug Straße da ist */
-export const VORLAUF = 3100
+export const VORLAUF = 3500
 const HALT_DX = -146
 const streckeVon = (stationen: Station[], abstand: number, halt: number): Strecke => ({
   halt: halt * abstand,
@@ -103,10 +104,10 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     return {
       vorlauf: VORLAUF,
       griff: kamera,
-      verkehr: (b) => <Gegenverkehr b={b} griff={verkehr} />,
-      hinten: (b) => <Reihe auf={auf(b)} b={b} tage={stau.tage} phase={phase} ausschau={ausschau} />,
-      davor: (b) => <Vorne {...plaetzeVorn(b.stationen[halt])} b={b} halt={halt * b.abstand} stufe={abreise ? 2 : stufe} befehl={befehl} haube={!abreise && stufe >= 3 && phase === 'steht'} />,
-      lichter: (b) => <ReihenLicht auf={auf(b)} b={b} tage={stau.tage} phase={phase} ausschau={ausschau} />,
+      verkehr: (b) => <Gegenverkehr b={b} griff={verkehr} auf={anzahl ? auf(b) : undefined} />,
+      hinten: (b) => <Reihe auf={auf(b)} b={b} tage={stau.tage} phase={phase} ausschau={ausschau} mitte={halt * b.abstand} />,
+      davor: (b) => <>{!abreise && phase !== 'jubel' && <Draengler b={b} x={halt * b.abstand} stufe={stufe} spaet={b.spaet} />}<Vorne {...plaetzeVorn(b.stationen[halt])} b={b} halt={halt * b.abstand} stufe={abreise ? 2 : stufe} befehl={befehl} haube={!abreise && stufe >= 3 && phase === 'steht'} /></>,
+      lichter: (b) => <ReihenLicht auf={auf(b)} b={b} tage={stau.tage} phase={phase} ausschau={ausschau} mitte={halt * b.abstand} />,
       vorn: (b) => <><Blasen ablage={ablage} b={b} orte={orte.current} />{phase === 'jubel' && anzahl >= 5 && <Konfetti b={b} viele={anzahl} />}</>,
     }
   }, [stau, an, halt, phase, befehl, kamera, abreise, stufe, ausschau, ablage, anzahl])
@@ -118,7 +119,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     const l = q.auf.plaetze.map((p, i): Sprecher & { wach: boolean } => {
       const letzter = ausschau && i === q.auf.plaetze.length - 1
       const bild = (ROLLEN[p.rolle] as Rolle).bild({ l: letzter ? 0 : p.laune, w: p.w, spaet: q.b.spaet, saat: p.saat })
-      return { id: p.id, rolle: p.rolle, x: p.x + (letzter ? p.r - 14 : bild.mund[0]), y: SPUR_VORN + (letzter ? V - 28 : bild.mund[1]), laune: letzter ? Math.max(2, Math.min(3, stufe)) : p.laune, w: p.w, wach: !q.b.spaet || !!bild.lampen || p.laune <= 1 || i < 1 }
+      return { id: p.id, rolle: p.rolle, x: p.x + (letzter ? p.r - 14 : bild.mund[0]), y: SPUR_VORN + p.dy + (letzter ? V - 28 : bild.mund[1]), laune: letzter ? Math.max(2, Math.min(3, stufe)) : p.laune, w: p.w, wach: !q.b.spaet || !!bild.lampen || p.laune <= 1 || i < 1 }
     }).filter((p) => p.wach)
     const vorn = plaetzeVorn(q.b.stationen[halt])
     const mitte = halt * q.b.abstand
@@ -381,31 +382,45 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     const start = Math.max(850, (verkehr.current?.halt(mitte + Math.max(205, b.breite / 2 - 60), mitte - 190) ?? 0) * 1000 + 150)
     bei(450, () => { const s = sprecher().find((p) => p.id === auf.plaetze[0].id); if (s) sprich(s, 1500, { froh: true, laune: 1 }) })
     bei(start - 120, () => { flushSync(() => { setPhase('faehrt'); setBefehl('weiter') }) 
-      const summe = auf.plaetze.slice(0, n).reduce((l, p) => l + p.r - p.l + 14, 0)
-      const [v, a] = [Math.max(270, summe / 3.2), 420]
-      let schluss = 0
+      const weg = new Set(auf.plaetze.slice(0, n).map((p) => p.id))
       const s = b.s
-      auf.plaetze.slice(0, n).forEach((p, i) => {
-        const weg = mitte + b.breite / 2 + 130 - p.x
-        const dauer = weg / v + v / (2 * a)
+      const glatt = (u: number) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c) }
+      let schluss = 0
+      /** Fährt am Jeepney vorbei aus dem Bild. `neben`: Seitenversatz auf seiner Höhe */
+      const los = (p: { id: string; x: number; dy: number }, delay: number, v: number, neben: number) => {
+        const [strecke, a] = [mitte + b.breite / 2 + 150 - p.x, 420]
+        const dauer = strecke / v + v / (2 * a)
         const x1 = Math.max(p.x, mitte - 205)
-        const glatt = (u: number) => { const c = Math.min(1, Math.max(0, u)); return c * c * (3 - 2 * c) }
         const wege = Array.from({ length: 31 }, (_, j): Keyframe => {
           const t = (j / 30) * dauer
           const dx = t < v / a ? (a * t * t) / 2 : v * t - (v * v) / (2 * a)
           const x = p.x + dx
-          // hinter dem Jeepney ausscheren, an ihm vorbei, davor wieder einscheren
-          const dy = -15 * glatt((x - x1) / 75) * (1 - glatt((x - mitte - 185) / 110))
-          return { transform: `translate3d(${(dx * s).toFixed(1)}px, ${(dy * s).toFixed(1)}px, 0)` }
+          const [aus, ein] = [glatt((x - x1) / 75), glatt((x - mitte - (neben > 0 ? 78 : 185)) / (neben > 0 ? 45 : 110))]
+          return { transform: `translate3d(${(dx * s).toFixed(1)}px, ${(((neben - p.dy) * aus * (1 - ein) - p.dy * ein) * s).toFixed(1)}px, 0)` }
         })
-        laeufe.push(...faehrt(p.id, wege, { duration: dauer * 1000, delay: i * 150 }))
-        schluss = Math.max(schluss, dauer * 1000 + i * 150)
-      })
+        laeufe.push(...faehrt(p.id, wege, { duration: dauer * 1000, delay }))
+        schluss = Math.max(schluss, dauer * 1000 + delay)
+      }
+      // Wer am Rand steht, fädelt sich zuerst heraus, vorn am Jeepney vorbei
+      const [mit, vornweg] = [auf.fueller.filter((f) => weg.has(f.von)), auf.fueller.filter((f) => weg.has(f.von) && f.lage === 'vorn').sort((c, d) => d.x - c.x)]
+      ;[{ id: 'd1', x: mitte + 58, dy: 9 }, { id: 'd0', x: mitte - 45, dy: 9 }].forEach((d, i) => los(d, i * 130, 330, 9))
+      vornweg.forEach((f, i) => los(f, 180 + i * 110, 360, 8))
+      // Dann alle anderen von vorn nach hinten, ungleich dicht: gleich schnell, also holt niemand den Vordermann ein
+      const rest = [...auf.plaetze.slice(0, n), ...mit.filter((f) => f.lage !== 'vorn')].sort((c, d) => d.x - c.x)
+      const v = Math.max(280, (rest[0].x - rest[rest.length - 1].x) / 2.8)
+      let delay = vornweg.length ? 520 : 0
+      const geordnet = new Map<string, number>()
+      rest.forEach((p, i) => { delay += i ? 45 + ((p.saat * 37 + i * 61) % 130) : 0; geordnet.set(p.id, delay); los(p, delay, v, 'lage' in p && p.lage === 'hinten' ? -20 : -15) })
+      // Der Rest rückt auf, Füllfahrzeuge mit ihrem Hauptfahrzeug
       auf.plaetze.slice(n).forEach((p, j) => {
-        const dx = (nach.plaetze[j].x - p.x) * s
-        const [delay, duration] = [n * 150 + 500 + j * 90, Math.min(2300, 900 + dx * 1.1)]
-        laeufe.push(...faehrt(p.id, [{ transform: 'translate3d(0, 0, 0)' }, { transform: `translate3d(${dx}px, 0, 0)` }], { duration, delay, easing: 'cubic-bezier(0.45, 0.05, 0.3, 1)' }))
-        schluss = Math.max(schluss, delay + duration)
+        const ziel = nach.plaetze[j]
+        const rueckt = { delay: delay + 350 + j * 90, duration: Math.min(2400, 900 + (ziel.x - p.x) * s * 1.1) }
+        for (const q of [p, ...auf.fueller.filter((f) => f.von === p.id)]) {
+          const z = q === p ? ziel : nach.fueller.find((f) => f.id === q.id)
+          const [dx, dy] = z ? [z.x - q.x, z.dy - q.dy] : [ziel.x - p.x, 0]
+          laeufe.push(...faehrt(q.id, [{ transform: 'translate3d(0, 0, 0)', opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: `translate3d(${dx * s}px, ${dy * s}px, 0)`, opacity: z ? 1 : 0 }], { ...rueckt, easing: 'cubic-bezier(0.45, 0.05, 0.3, 1)' }))
+        }
+        schluss = Math.max(schluss, rueckt.delay + rueckt.duration)
       })
       bei(900, () => { const p = sprecher().find((r) => r.id === 'polizist') ?? { id: 'polizist', rolle: 'polizist', x: mitte + plaetzeVorn(b.stationen[halt]).x, y: SPUR_VORN - 21, laune: 1, w: 0 }; sprich(p, 1700, { froh: true, laune: 1 }) })
       bei(schluss + 120, ende)
@@ -426,12 +441,14 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
       kamera.current?.ende()
       flushSync(() => { setPhase('faehrt'); setBefehl('weiter'); setAbreise({ auf, halt }) })
       // Vorn zuerst. Der Jeepney ist schneller: Die Kolonne bleibt zurück und zerstreut sich, bevor er ankommt
-      auf.plaetze.forEach((p, i) => {
-        const [delay, v, a] = [900 + i * 260, 86 - (i % 4) * 5, 75]
-        const dauer = 6
-        const wege = Array.from({ length: 25 }, (_, j): Keyframe => { const t = (j / 24) * dauer; const dx = Math.min(330, t < v / a ? (a * t * t) / 2 : v * t - (v * v) / (2 * a)); return { transform: `translate3d(${(dx * b.s).toFixed(1)}px, 0, 0)` } })
+      const folgt = (p: { id: string }, delay: number, v: number, weit: number) => {
+        const [a, dauer] = [75, 6]
+        const wege = Array.from({ length: 25 }, (_, j): Keyframe => { const t = (j / 24) * dauer; const dx = Math.min(weit, t < v / a ? (a * t * t) / 2 : v * t - (v * v) / (2 * a)); return { transform: `translate3d(${(dx * b.s).toFixed(1)}px, 0, 0)` } })
         faehrt(p.id, wege, { duration: dauer * 1000, delay })
-      })
+      }
+      auf.fueller.filter((f) => f.lage === 'vorn').sort((c, d) => d.x - c.x).forEach((f, i) => folgt(f, 700 + i * 150, 108 - Math.min(20, i * 2), 460 - Math.min(80, i * 8)))
+      // Hinten nie schneller und nie weiter als vorn, sonst fährt jemand auf
+      ;[...auf.plaetze, ...auf.fueller.filter((f) => f.lage !== 'vorn')].sort((c, d) => d.x - c.x).forEach((p, i) => folgt(p, 900 + i * 170, 86 - Math.min(24, i * 1.2), 330 - Math.min(120, i * 5)))
       modus.current = 'loest'
       lauf.current = null
       onLaeuft?.(false)

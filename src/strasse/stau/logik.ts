@@ -52,19 +52,22 @@ const NIEDRIG: RollenName[] = ['hochzeit', 'schach', 'streit', 'dachhahn', 'fris
 /** ähnliche Fahrzeuge stehen nicht hintereinander, zwei ganz hohe auch nicht */
 const FORM: Record<RollenName, string> = { hahn: 'tri', lola: 'tri', hochzeit: 'auto', schach: 'auto', streit: 'auto', dachhahn: 'auto', friseur: 'auto', ziegen: 'pick', melonen: 'pick', team: 'van', zumba: 'van', eis: 'eis', rohr: 'lang', bus: 'lang', waesche: 'laster', koch: 'laster', wasser: 'laster', karaoke: 'jeep', karten: 'jeep', paar: 'krad', rad: 'krad', karren: 'karren' }
 
-/** Feste Reihenfolge eines Staus: vorn ein Tricycle, dann ein niedriges Auto, danach die großen Geschichten, bunt gemischt */
+/** Feste Reihenfolge eines Staus: vorn etwas Niedriges, jedes Mal etwas anderes, danach die großen Geschichten, bunt gemischt */
 export function reihenfolge(seed: number): RollenName[] {
   const w = wuerfel(seed)
   const tri = mischen<RollenName>(['hahn', 'lola'], w)
-  const zweiter = mischen(NIEDRIG, w)[0]
-  const frueh = mischen<RollenName>([tri[1], ...(['hochzeit', 'eis', 'team', 'rohr', 'paar'] as const).filter((r) => r !== zweiter)], w)
-  const spaet = mischen<RollenName>([...(['karaoke', 'koch', 'bus', 'waesche', 'zumba', 'karten', 'rad'] as const), ...NIEDRIG.filter((r) => r !== zweiter && r !== 'hochzeit')], w)
+  const niedrig = mischen(NIEDRIG, w)
+  // Mal ein Tricycle, mal ein Auto oder Pickup, mal das Motorradpaar gleich hinter dem Jeepney
+  const [erster, zweiter] = [[tri[0], niedrig[0]], [niedrig[0], tri[0]], [niedrig[0], niedrig.find((r) => FORM[r] !== FORM[niedrig[0]])!], ['paar' as const, niedrig[0]]][Math.floor(w() * 4)]
+  const weg = new Set<RollenName>([erster, zweiter])
+  const frueh = mischen<RollenName>([...tri, 'hochzeit', 'eis', 'team', 'rohr', 'paar'].filter((r): r is RollenName => !weg.has(r as RollenName)), w)
+  const spaet = mischen<RollenName>([...(['karaoke', 'koch', 'bus', 'waesche', 'zumba', 'karten', 'rad'] as const), ...NIEDRIG.filter((r) => !weg.has(r) && r !== 'hochzeit')], w)
   // Karaoke, Küche und Wäsche gehören zum Dorf und stehen deshalb spätestens in der Mitte
   const istDorf = (r: RollenName) => r === 'karaoke' || r === 'koch' || r === 'waesche'
   const dorf = spaet.filter(istDorf)
   const rest = spaet.filter((r) => !istDorf(r))
   const vorrat = [...frueh, ...dorf.flatMap((r, i) => [rest[i], r]), ...rest.slice(dorf.length), 'paar' as const]
-  const l: RollenName[] = [tri[0], zweiter]
+  const l: RollenName[] = [erster, zweiter]
   while (l.length < HOECHSTENS && vorrat.length) {
     const vor = l[l.length - 1]
     // An der Wäscheleine hängt hinten immer der Wasserlaster

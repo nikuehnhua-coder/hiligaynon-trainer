@@ -8,12 +8,12 @@ import type { ZusatzBild } from '../neu/anschluss'
 import { Mensch } from '../neu/natur'
 import { GEHWEG, FAHRBAHN } from '../neu/strasse'
 import { FAHRZEUG_GROESSE, FahrradFahrt, Krad, Tricycle, tricycleArt } from '../neu/tricycle'
-import { SPUR_GEGEN } from './anordnung'
+import { SPUR_GEGEN, type Aufstellung } from './anordnung'
 import { AndererJeep, Auto, Bus, Eiswagen, Gespiegelt, Kleinlaster, Melonen, Pickup, Rohrlaster, Saecke, Van } from './wagen'
 
 type Fahrzeug = 'auto' | 'kombi' | 'van' | 'pickup' | 'laster' | 'rohr' | 'bus' | 'eis' | 'jeep' | 'tri' | 'motor' | 'rad'
 type Art = Fahrzeug | 'geher' | 'vogel'
-interface Teilnehmer { id: number; art: Art; rechts: boolean; x0: number; v: number; y: number; t0: number; saat: number; prov: number }
+interface Teilnehmer { id: number; art: Art; rechts: boolean; x0: number; v: number; /** gewöhnliches Tempo und jetziger Anteil davon */ v0: number; rate: number; y: number; t0: number; saat: number; prov: number }
 
 /** halbe Länge, Höhe, Scheinwerfer [x, y] in Fahrtrichtung */
 const MASS: Record<Art, [number, number, [number, number]?]> = {
@@ -23,6 +23,8 @@ const MASS: Record<Art, [number, number, [number, number]?]> = {
 /** Wie oft was fährt: in der Stadt mehr Autos, auf dem Land mehr Tricycles und Laster */
 const STADT: [Fahrzeug, number][] = [['auto', 20], ['kombi', 14], ['van', 11], ['jeep', 13], ['tri', 14], ['motor', 11], ['pickup', 5], ['bus', 4], ['laster', 4], ['eis', 2], ['rad', 2]]
 const LAND: [Fahrzeug, number][] = [['tri', 30], ['motor', 15], ['laster', 13], ['pickup', 12], ['rohr', 9], ['jeep', 7], ['rad', 7], ['auto', 3], ['kombi', 2], ['bus', 2]]
+/** Neben einem Stau fährt nichts Auffälliges, das dort schon steht */
+const SCHLICHT = new Set<Fahrzeug>(['eis', 'bus', 'rohr'])
 const TEMPO = 54
 const jetzt = () => performance.now() / 1000
 const ort = (q: Teilnehmer, t = jetzt()) => q.x0 + (q.rechts ? 1 : -1) * q.v * (t - q.t0)
@@ -75,23 +77,47 @@ export interface VerkehrsGriff {
   /** Vor einer Kamerafahrt: auf der ganzen Strecke ist schon jemand unterwegs */
   fuellen: (von: number, bis: number) => void
 }
-export function Gegenverkehr({ b, griff }: { b: ZusatzBild; griff?: RefObject<VerkehrsGriff | null> }) {
+export function Gegenverkehr({ b, griff, auf }: { b: ZusatzBild; griff?: RefObject<VerkehrsGriff | null>; auf?: Aufstellung }) {
   const { stationen, linie, abstand, s, oben, nacht, kamera, neu } = b
   const halb = b.breite / 2
   const [liste, setListe] = useState<Teilnehmer[]>([])
   const wurzel = useRef<HTMLDivElement>(null)
   const alles = useRef<Teilnehmer[]>([])
   const [zaehler, naechstes, zuletzt, strecke, gesperrt] = [useRef(0), useRef(0), useRef<Art>('geher'), useRef<[number, number] | null>(null), useRef<{ warten: number[]; tempo: Teilnehmer[]; steht: Map<Teilnehmer, number> } | null>(null)]
+  const stau = useRef(auf)
+  useEffect(() => { stau.current = auf })
+  const laeufe = (q: Teilnehmer) => [...(wurzel.current?.querySelectorAll<HTMLElement>(`[data-verkehr="${q.id}"]`) ?? [])].flatMap((el) => el.getAnimations({ subtree: true }))
+  const tempo = (q: Teilnehmer, rate: number) => {
+    if (q.rate === rate) return
+    q.x0 = ort(q); q.t0 = jetzt(); q.v = q.v0 * rate; q.rate = rate
+    laeufe(q).forEach((a) => a.updatePlaybackRate(rate))
+  }
+  /** Neben dem Stau wird es zäh: Wer an einem Festsitzenden auf der Gegenspur vorbeimuss, bremst, weicht aus und quetscht sich durch. Dahinter staut es sich kurz */
+  const zaeh = () => {
+    const q0 = stau.current
+    if (gesperrt.current) return
+    const engen = q0?.fueller.filter((f) => f.lage === 'gegen') ?? []
+    let vor = -Infinity
+    for (const q of alles.current.filter((e) => istWagen(e) && !e.rechts && e.art !== 'rad').sort((c, d) => ort(c) - ort(d))) {
+      const [x, halbe] = [ort(q), MASS[q.art][0]]
+      const eng = engen.some((f) => x - halbe < f.x + f.r + 46 && x + halbe > f.x + f.l - 8)
+      const neben = !!q0 && q0.stufe >= 3 && x - halbe < q0.ende + q0.laenge && x + halbe > q0.ende
+      const luecke = x - halbe - vor
+      tempo(q, luecke < 24 ? 0 : luecke < 60 && (eng || neben) ? 0.350 : eng ? 0.400 : neben ? 0.700 : 1)
+      wurzel.current?.querySelectorAll<HTMLElement>(`[data-verkehr="${q.id}"]`).forEach((el) => { el.style.translate = eng ? `0 ${-8.500 * s}px` : '' })
+      vor = x + halbe
+    }
+  }
   const provBei = (x: number) => stationen[Math.max(0, Math.min(stationen.length - 1, Math.round(x / abstand)))].prov
   const w = () => Math.random()
-  const mach = (art: Art, x0: number, rechts = false): Teilnehmer => ({
+  const mach = (art: Art, x0: number, rechts = false): Teilnehmer => { const q: Teilnehmer = {
     id: ++zaehler.current, art, rechts, x0, t0: jetzt(), saat: 1 + Math.floor(w() * 400), prov: provBei(x0),
-    v: art === 'rad' ? 26 : art === 'geher' ? 8.5 + w() * 3 : art === 'vogel' ? 15 : TEMPO,
+    v: 0, v0: art === 'rad' ? 26 : art === 'geher' ? 8.5 + w() * 3 : art === 'vogel' ? 15 : TEMPO, rate: 1,
     y: art === 'vogel' ? -228 - w() * 40 : art === 'geher' ? GEHWEG + 7 + w() * 0.9 : art === 'rad' ? FAHRBAHN + 5 : SPUR_GEGEN,
-  })
+  }; q.v = q.v0; return q }
   const fahrzeug = (x: number): Fahrzeug => {
     for (let i = 0; ; i++) {
-      const tabelle = w() < provBei(x) ? LAND : STADT
+      const tabelle = (w() < provBei(x) ? LAND : STADT).filter(([a]) => !stau.current?.plaetze.length || !SCHLICHT.has(a))
       let r = w() * tabelle.reduce((n, [, a]) => n + a, 0)
       const art = tabelle.find(([, a]) => (r -= a) < 0)?.[0] ?? 'auto'
       if (art !== zuletzt.current || i > 4) { zuletzt.current = art; return art }
@@ -129,12 +155,12 @@ export function Gegenverkehr({ b, griff }: { b: ZusatzBild; griff?: RefObject<Ve
     setListe(alles.current)
     schau()
     const id = setInterval(schau, 400)
-    return () => clearInterval(id)
+    const zaehl = setInterval(zaeh, 200)
+    return () => { clearInterval(id); clearInterval(zaehl) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stationen, linie, abstand, halb, nacht, kamera, neu])
 
   useImperativeHandle(griff, () => {
-    const laeufe = (q: Teilnehmer) => [...(wurzel.current?.querySelectorAll(`[data-verkehr="${q.id}"]`) ?? [])].flatMap((el) => el.getAnimations({ subtree: true }))
     return {
       halt(x, raeumen) {
         const g = { warten: [] as number[], tempo: [] as Teilnehmer[], steht: new Map<Teilnehmer, number>() }
@@ -148,12 +174,12 @@ export function Gegenverkehr({ b, griff }: { b: ZusatzBild; griff?: RefObject<Ve
           if (hier - halbe < x && linieX === x) {
             if (hier + halbe > raeumen) {
               const schnell = q.art === 'rad' ? 5 : 3.2
-              laeufe(q).forEach((a) => { a.playbackRate = schnell })
-              q.x0 = hier; q.t0 = jetzt(); q.v *= schnell
+              tempo(q, schnell)
               dauer = Math.max(dauer, (hier + halbe - raeumen) / q.v)
             }
             continue
           }
+          tempo(q, 1)
           const ziel = linieX + halbe
           linieX = ziel + halbe + 14
           g.warten.push(window.setTimeout(() => { laeufe(q).forEach((a) => a.pause()); g.steht.set(q, ort(q)) }, Math.max(0, (hier - ziel) / q.v) * 1000))

@@ -2,6 +2,9 @@
 
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
+## Reihenfolge der offenen Aufträge (vom 2026-12-25, jeden vollständig abschließen und veröffentlichen, dann den nächsten)
+1. `AUFTRAG.md` Lernen und Wiederholen → 2. `AUFTRAG-DANACH.md` Bedienung → 3. `AUFTRAG-STAU.md` Stau in die App (OK liegt vor) → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen.
+
 ## Zuletzt gemacht (Auftrag „Stau hinter dem Jeepney“, 2026-12-25)
 - **Nur eine Testseite, nichts davon in der echten App** (auch nicht die neue Verkehrsordnung) und nicht veröffentlicht. Start: `npm run stau`, dann http://localhost:4290/.
   Liegt auf `szene-qualitaet`, nicht gepusht. Aufbau: `AUFBAU.md`, Prüfen: `PRUEFEN.md`, seine Entscheidungen: `FRAGEN.md` 15 bis 17.

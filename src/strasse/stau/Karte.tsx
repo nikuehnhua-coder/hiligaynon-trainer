@@ -8,9 +8,14 @@ export interface Getippt { wer: string; w: number; spruch: Spruch }
 
 export const tageText = (t: number) =>
   t < 1 ? tx('seit ein paar Stunden', 'for a few hours') : Math.floor(t) === 1 ? tx('seit gestern', 'since yesterday') : tx(`seit ${Math.floor(t)} Tagen`, `for ${Math.floor(t)} days`)
-/** „Seit 5 Tagen keine Lektion: Der Jeepney hält alle auf.“ */
+/** Gerade erst eine Lektion gemacht, aber ein paar stehen noch da */
+const rest = (tage: number) => tage < 0.6
+/** „Seit 5 Tagen keine Lektion: Der Jeepney hält alle auf.“ `tage` seit der letzten Lektion */
 export const stauZeile = (tage: number) =>
-  tx(`${tageText(tage).replace(/^s/, 'S')} keine Lektion: Der Jeepney hält alle auf.`, `No lesson ${tageText(tage)}: the jeepney is holding everyone up.`)
+  rest(tage) ? tx('Einige sind schon weg, der Rest wartet noch.', 'Some have left, the rest are still waiting.') : tx(`${tageText(tage).replace(/^s/, 'S')} keine Lektion: Der Jeepney hält alle auf.`, `No lesson ${tageText(tage)}: the jeepney is holding everyone up.`)
+/** Dasselbe in einer Zeile fürs Handy: Zwei Zeilen schieben „Lektion starten“ in Safari unter die Leiste */
+export const stauKurz = (tage: number) =>
+  rest(tage) ? tx('Der Rest vom Stau wartet noch.', 'The rest are still waiting.') : tage < 1 ? tx('Lange keine Lektion: Alle warten.', 'No lesson lately: everyone is waiting.') : tx(`${tageText(tage).replace(/^s/, 'S')} keine Lektion: Alle warten.`, `No lesson ${tageText(tage)}: everyone waits.`)
 
 export function Karte({ t, zu }: { t: Getippt; zu: () => void }) {
   const [auf, setAuf] = useState(false)

@@ -41,6 +41,7 @@ await laufen(`stau-${teil ?? 'alles'}`, teil === 'ausfall' ? 4194 : 4193, ['ipho
   const viele = await wagen(seite)
   pruefe(viele >= 2, `nur ${viele} Fahrzeuge nach drei Wochen`)
   pruefe(/keine Lektion/.test(await seite.textContent('.strassen-pfad')), 'Hinweis auf den Stau fehlt')
+  if (geraet === 'iphone') pruefe((await seite.$eval('.halt-info .st-zeile', (e) => e.getBoundingClientRect().height)) < 30, 'Hinweis braucht mehr als eine Zeile')
   await neuOeffnen(seite)
   await seite.waitForTimeout(1800)
   pruefe(!(await seite.$('.st-unterwegs')), 'Kamerafahrt kommt zweimal am selben Tag')
@@ -63,6 +64,11 @@ await laufen(`stau-${teil ?? 'alles'}`, teil === 'ausfall' ? 4194 : 4193, ['ipho
     await seite.waitForTimeout(2600)
     await bild(`3-${runde}`)
     await seite.waitForSelector('.st-reihe:not(.p-faehrt):not(.p-einsteigen):not(.p-jubel)', { state: 'attached', timeout: 15000 })
+    if (runde === 'lektion') {
+      await seite.waitForSelector('.st-ansehen', { timeout: 15000 })
+      const text = await seite.textContent('.strassen-pfad')
+      pruefe(!/keine Lektion/.test(text) && /wartet noch/.test(text), 'Direkt nach einer Lektion steht dort, es gebe seit Tagen keine')
+    }
     if (runde === 'stopp') {
       await seite.waitForFunction(() => !document.querySelector('.st-wagen'), null, { timeout: 15000 }).catch(() => {})
       pruefe((await wagen(seite)) === 0, 'Nach dem geschafften Stopp steht noch ein Stau')
@@ -78,6 +84,9 @@ await laufen(`stau-${teil ?? 'alles'}`, teil === 'ausfall' ? 4194 : 4193, ['ipho
   await laden(seite, datei(21))
   await einstellungen(seite)
   await seite.click('label:has-text("Stau hinter dem Jeepney")')
+  // Der Schalter springt erst um, wenn er gespeichert ist
+  await seite.waitForSelector('label:has-text("Stau hinter dem Jeepney") input:not(:checked)')
+  await seite.waitForTimeout(150)
   await neuOeffnen(seite)
   await seite.waitForTimeout(900)
   pruefe((await wagen(seite)) === 0 && !(await seite.$('.st-unterwegs')), 'Stau trotz Schalter')

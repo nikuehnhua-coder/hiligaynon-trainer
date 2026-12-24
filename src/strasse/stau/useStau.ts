@@ -6,7 +6,7 @@ import { buehneSperren, introLaeuftNoch, nachIntro } from '../../intro/buehne'
 import { lerntag } from '../../lerntag'
 import { OHNE_STAU, stauDaten } from './ereignisse'
 import type { Getippt } from './Karte'
-import { berechneStau, kamerafahrtFaellig, stufeVon, type Stau } from './logik'
+import { berechneStau, kamerafahrtFaellig, stufeVon, TAG, type Stau } from './logik'
 import type { StauGriff } from './StauSzene'
 
 const MERKER = 'stau-fahrt'
@@ -138,5 +138,5 @@ export function useStau({ bereit, fahrt, onLosfahren }: { bereit: boolean; fahrt
     onLosfahren: () => fertig.current(),
     onFehler: () => { buehneSperren(false); setKaputt(true); setUnterwegs(false); setLaeuft(false); setWeg(false); setKarte(null) },
   }))
-  return { da: !!daten, stau, an, derb: !!daten?.derb, ton: !!daten?.ton, griff, loest, unterwegs, laeuft, weg, karte, karteZu: () => setKarte(null), rufe, tage: stufe > 0 && !loest ? steht : 0, viele: an && stau.wagen.length > 1 }
+  return { da: !!daten, stau, an, derb: !!daten?.derb, ton: !!daten?.ton, griff, loest, unterwegs, laeuft, weg, karte, karteZu: () => setKarte(null), rufe, hinweis: stufe > 0 && !loest && !!letzte ? { tage: (jetzt - letzte.zeit) / TAG } : null, viele: an && stau.wagen.length > 1 }
 }

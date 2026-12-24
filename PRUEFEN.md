@@ -7,7 +7,8 @@ Realistischer Lernstand für Tests: `tests/daten/lesen.mjs` (`lernstand`, `lerns
 Im Simulator: Lernstand als `dist/stand.json` ablegen (verschwindet beim nächsten Build), dann `node tests/simulator/fern.mjs @tests/simulator/stand.js 40`.
 Vor `npm run ablauf` den Simulator herunterfahren (`xcrun simctl shutdown <Gerät>`), sonst hängen Browser beim Start.
 Hohe Rechnerlast lässt `neu`, `einstufung`, `notfall` und `intro` zufällig scheitern: einzeln wiederholen (`node tests/ablauf/alle.mjs neu`), erst dann nach Fehlern suchen.
-Vor Änderungen an gespeicherten Daten den Update-Weg prüfen: Live-Fassung als `git worktree` bauen, Lernstand laden, dann die neue Fassung auf derselben Adresse öffnen und alle Einträge vergleichen.
+Vor jedem Veröffentlichen, das den Start oder Daten berührt, den Update-Weg prüfen: Live-Fassung als `git worktree` bauen, dann `node tests/update.mjs <altes dist> dist` (0, 5 und 21 Tage Pause, alle Einträge gleich, danach offline eine Lektion; 40 s).
+Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich sonst mit dem alten. Für den Stau `m.lernstand(-21)` als `dist/stand.json` ablegen.
 
 ## Überstehendes
 `node tests/ablauf/alle.mjs ueberstand` öffnet alle Seiten in vielen Größen, auf Deutsch und Englisch, mit 0 bis 1755 fälligen Wörtern, und meldet alles, was herausragt oder abgeschnitten ist.
@@ -48,6 +49,7 @@ Vor Änderungen an gespeicherten Daten den Update-Weg prüfen: Live-Fassung als 
   `node tests/ablauf/alle.mjs intro`. Bleibt einer allein rot, ist es ein echter Fehler. Nie zwei Durchläufe gleichzeitig starten.
 
 ## Stau (App und Testseite)
+- `node tests/szene/stau-app-tempo.mjs`: Bildrate in der echten App vom Intro über die Kamerafahrt bis zum Stand (Vorschau 4185, allein laufen lassen, 40 s).
 - Bauen und stumm ansehen: `npx vite build --config strasse-prototyp/stau/vite.config.ts`, dann `npx vite preview --config … --port 4292`. Nur `npm run stau` (Port 4290) kann hupen, wenn man den Schalter anmacht.
 - `URL_STAU=http://localhost:4292 node tests/szene/stau.mjs [fahrt|ueberspringen|loesen|blaettern|blasen]`: Bedienung, Blasen, Kamera endet genau in der normalen Ansicht (40 s).
 - `URL_STAU=… node tests/szene/stau-tempo.mjs 1:0 2:6`: Bildrate der Kamerafahrt und der Fahrt mit und ohne Stau. Ganz allein und nur bei ruhigem Mac (`uptime`), sonst misst man die Last.

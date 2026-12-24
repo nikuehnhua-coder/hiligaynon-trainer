@@ -3,15 +3,12 @@
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
 ## Reihenfolge der offenen Aufträge (vom 2026-12-25, jeden vollständig abschließen und veröffentlichen, dann den nächsten)
-1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **fertig** → 3. `AUFTRAG-STAU.md` Stau in die App (OK liegt vor): **als Nächstes, noch kein Code dafür geschrieben** → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
+1. Lernen und Wiederholen: **fertig, live** → 2. `AUFTRAG.md` Bedienung: **fertig** → 3. `AUFTRAG-STAU.md` Stau: **eingebaut und live, Optik läuft** → 4. `AUFTRAG-INTRO.md` Ladebild, Logo, Intro, Wellen, Wischen → 5. `AUFTRAG-SCHIFFE.md` Schiffe und Häfen mit Vorbildern neu.
 
-## Plan für den Einbau des Staus (durchdacht, noch nicht gebaut)
-- `StauSzene` lädt neben `SzeneNeu`; fehlt sie oder stürzt sie ab, zeichnet eine eigene Fehlergrenze die normale `SzeneNeu`. Bei ausgeschaltetem Stau bleibt nur die neue Ordnung im Verkehr.
-- Ereignisse (nur lesen): `lektionslog` ganz, `lernlog` erst ab dem letzten geschafften Halt. `halt` = erste Lektion eines Halts, nach der alle seine Wörter Karten haben (`erstelltAm`), oder
-  die erste Grammatik (`g:`). Wiederholungen zählen nur an Tagen ohne Lektion. Fehler in der Abfrage abfangen, sonst stürzt die Startseite ab.
-- Nach einer Lektion: zuerst den Stau von kurz vor der Lektion zeigen, dann `lektion()` bzw. bei einer Fahrt `stopp()` (ersetzt die 900 ms Wartezeit), mit Zeitgrenze.
-- Kamerafahrt: Intro wartet über eine Sperre in `intro/buehne.ts`, bis `vorbereiten()` fertig ist; „heute schon gezeigt“ in `localStorage`. Die Szene darf dabei nicht neu gezeichnet werden (`memo`).
-- Karte und Stile aus `strasse-prototyp/stau/` (`Seite.tsx`, `seite.css`) nach `src/strasse/stau/` holen, `WER` und `GROB` auch auf Englisch.
+## Stau (Auftrag 3)
+- **Teil 1 fertig, live:** eingebaut in die Startseite, richtet sich nach echten Lektionen, drei Schalter unter Profil → Zahnrad → „Straße“. Aufbau: `AUFBAU.md`, Prüfung: `PRUEFEN.md`.
+- Geprüft: Update von der vorigen Live-Fassung mit 0, 5 und 21 Tagen Pause (`tests/update.mjs`, Lernstand unverändert), Lektion offline, Absturz und Ladefehler, Simulator Safari und Homescreen.
+- **Läuft:** Teile 2 bis 6 (enger, voller, unordentlicher), Checkliste in `AUFTRAG-STAU.md`.
 
 ## Davor (Auftrag „Bedienung“, 2026-12-25)
 - Übersichtskarte am Desktop, vier Symbole in der unteren Leiste, natives Federn am Handy. Entscheidungen: `FRAGEN.md` 20. Ein Prüfer ohne Vorwissen hat alle vier Symbole richtig gedeutet;
@@ -35,13 +32,10 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will.
-5. **Stau in die App bringen: OK liegt vor** (`AUFTRAG-STAU.md`). Zu tun: `StauSzene` statt `SzeneNeu` in `Strassenpfad.tsx`, Ereignisse aus `lektionslog` und `lernlog` (Tag aus dem Eintrag,
-   nie aus Zeitstempeln) an `berechneStau` geben, drei Schalter im Profil, englische Texte, Vorlauf der Kamerafahrt an `spielen({ bereit })` hängen wie in `Seite.tsx`.
-   Dabei `overflow-x: clip` von `.buehne` nach `#root` verlegen (iOS schneidet sonst den Himmel ab) und die `html:has(#intro…)`-Regeln nach dem Intro entfernen (sonst Ruckler).
-6. Weitere Ideen: `VORSCHLAEGE.md`.
+5. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git
-- Gearbeitet wird auf `szene-qualitaet`; der Stau darin ist noch nicht in `origin/main`. Pushen ist unbedenklich, weil die App ihn nicht einbindet (Prüfung: `grep -rl 'SUNRISE TOURS' dist` findet nichts). Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit
+- Gearbeitet wird auf `szene-qualitaet`; Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit
   `git push origin HEAD:main` (vorher `git fetch`, nie erzwingen).
 - `neuer-stil`, `lernen-klarheit` und `feinschliff` sind vollständig in `origin/main` enthalten. `feinschliff` liegt in einem zweiten Ordner
   `../hiligaynon-szene` (keine ungesicherten Änderungen); beides kann nach Rückfrage weg.

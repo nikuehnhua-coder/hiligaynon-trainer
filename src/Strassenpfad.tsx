@@ -25,7 +25,7 @@ import { buehneMelden } from './intro/buehne'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
 import Fahrplan, { useBreit } from './Fahrplan'
-import { Karte, stauZeile } from './strasse/stau/Karte'
+import { Karte, stauKurz, stauZeile } from './strasse/stau/Karte'
 import { useStau } from './strasse/stau/useStau'
 import type { StauSzeneProps } from './strasse/stau/StauSzene'
 import './strasse/strasse.css'
@@ -294,9 +294,9 @@ export default function Strassenpfad({
     },
   }
   const amJeepney = iWahl === jeepBei
-  const zeile = stau.tage > 0 && amJeepney && !fahrtHier && (
+  const zeile = stau.hinweis && amJeepney && !fahrtHier && (
     <>
-      <strong>{stauZeile(stau.tage)}</strong> {tx('Mach eine, dann geht es weiter.', 'Do one and things get moving.')}
+      <strong>{stauZeile(stau.hinweis.tage)}</strong> {tx('Mach eine, dann geht es weiter.', 'Do one and things get moving.')}
     </>
   )
 
@@ -430,7 +430,7 @@ export default function Strassenpfad({
                 onOeffnen={() => setOffen(einheit)}
                 faellig={faellig}
                 onKurz={onKurz}
-                stau={zeile}
+                stau={zeile && stau.hinweis && <strong>{stauKurz(stau.hinweis.tage)}</strong>}
               />
             )}
 

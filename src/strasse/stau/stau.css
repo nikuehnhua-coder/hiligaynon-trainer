@@ -94,6 +94,7 @@
 .st-unterzeile > span { display: block; margin-top: 10px; font-size: 0.85rem; color: var(--leise); }
 .st-zeile { margin: 0; font-size: 1rem; line-height: 1.35; color: var(--tinte, #22343a); }
 .st-zeile strong { color: #9b2f3a; }
+.halt-info .st-zeile { font-size: 0.95rem; }
 .st-unterzeile .st-zeile { font-size: 1.12rem; }
 .st-unterzeile .st-zeile strong { display: block; }
 

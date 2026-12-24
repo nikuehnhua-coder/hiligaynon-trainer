@@ -7,13 +7,13 @@ schreiben, weitermachen. Nach jedem Punkt sichern. Alle Tests stumm.
 warten. Was optisch noch nicht perfekt ist, kommt später. „Lieber drin als perfekt.“
 
 ## 1. Zuerst einbauen und veröffentlichen
-- [ ] Stau wie er jetzt ist in die Startseite, Handy und Desktop, alle Linien, samt neuer Ordnung im Verkehr
-- [ ] Richtet sich nach echten Lektionen und Wiederholungen; liest den Lernstand nur, verändert ihn nie
-- [ ] Kamerafahrt vom Stauende zum Jeepney in der ruhigeren Fassung, höchstens einmal am Tag, nur bei langem Stau; nahtlos an Intro oder Ladebild; Tippen überspringt sofort
-- [ ] Profil, drei Schalter bei den Einstellungen: Stau, Kamerafahrt, derbe Sprüche; alle am Anfang an
-- [ ] Alle Texte deutsch und englisch. Auf der Prüfseite für seine Freundin erscheint der Stau nicht
-- [ ] Stürzt der Stau ab oder lädt nicht: normale Szene. Er darf nie das Lernen verhindern
-- [ ] Nötigstes prüfen (unten), veröffentlichen, erst danach optisch verbessern
+- [x] Stau wie er jetzt ist in die Startseite, Handy und Desktop, alle Linien, samt neuer Ordnung im Verkehr
+- [x] Richtet sich nach echten Lektionen und Wiederholungen; liest den Lernstand nur, verändert ihn nie
+- [x] Kamerafahrt vom Stauende zum Jeepney in der ruhigeren Fassung, höchstens einmal am Tag, nur bei langem Stau; nahtlos an Intro oder Ladebild; Tippen überspringt sofort
+- [x] Profil, drei Schalter bei den Einstellungen: Stau, Kamerafahrt, derbe Sprüche; alle am Anfang an
+- [x] Alle Texte deutsch und englisch. Auf der Prüfseite für seine Freundin erscheint der Stau nicht
+- [x] Stürzt der Stau ab oder lädt nicht: normale Szene. Er darf nie das Lernen verhindern
+- [x] Nötigstes prüfen (unten), veröffentlichen, erst danach optisch verbessern
 
 **Gut, bleibt:** Fahrzeuge, kleine Geschichten, Sprüche, Kamerafahrt, Regeln für Wachsen und Schrumpfen.
 **Stört:** Perlenkette: alle auf einer Linie, fast gleicher Abstand, rund ein Drittel leerer Asphalt, Lücken von mehr als einer Jeepney-Länge, Leute ordentlich vor der Mitte ihres

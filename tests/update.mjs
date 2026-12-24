@@ -37,7 +37,8 @@ const profil = async (s) => {
   await s.click('.tab:has-text("Lernen")')
   return t
 }
-const skripte = (s) => s.evaluate(() => [...document.scripts].map((x) => x.src).filter((x) => x.includes('/main-')).join())
+/** Welche gebauten Dateien laufen (ihre Namen ändern sich mit jedem Bau) */
+const skripte = (s) => s.evaluate(() => [...new Set(performance.getEntriesByType('resource').map((x) => x.name).filter((x) => /\/assets\/main-.*\.js/.test(x)))].join())
 let schlecht = 0
 const auf = await Promise.all(
   [0, 5, 21].map(async (pause) => {
@@ -64,12 +65,16 @@ await Promise.all(
   auf.map(async ({ pause, k, s, pruefe, vorher, text, skript }) => {
     let da = false
     for (let i = 0; i < 12 && !da; i++) {
-      await s.reload()
+      // Kommt die neue Fassung an, lädt die App sich selbst neu, auch mitten in einer Abfrage
+      await s.reload().catch(() => {})
       await s.waitForSelector('.szene')
       await s.waitForTimeout(1500)
-      da = (await skripte(s)) !== skript
+      const jetzt = await skripte(s).catch(() => '')
+      da = !!jetzt && jetzt !== skript
     }
-    pruefe(da, 'Die neue Fassung kommt nicht an')
+    await s.waitForTimeout(1500)
+    await s.waitForSelector('.szene')
+    pruefe(skript && da, 'Die neue Fassung kommt nicht an')
     const nachher = await lesen(s)
     pruefe(vorher.version === nachher.version, `Datenbank von Version ${vorher.version} auf ${nachher.version}`)
     for (const t of ['karten', 'lernlog', 'lektionslog', 'einstellungen']) {

@@ -10,6 +10,8 @@ export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; temp
 export interface Spiel {
   /** Ist die App so weit? null: noch warten, 'einfach': da, aber ohne Szene */
   bereit: () => Buehne | 'einfach' | null
+  /** Lässt sich darunter schon etwas bedienen? Wer antippt, wartet dann nicht länger auf die Szene */
+  bedienbar?: () => boolean
   fertig: () => void
   /** Das erste Bild ist gemalt (oder es geht nicht): Jetzt darf die App ihre großen Dateien laden */
   laeuft?: () => void
@@ -22,7 +24,7 @@ export interface Spiel {
 const BEDIENUNG = '.strassen-pfad > :not(.buehne)'
 
 /** Gibt `ueberspringen` und `stopp` zurück */
-export function spielen(flaeche: HTMLElement, { bereit, fertig, laeuft, ruhig = false, tempo = 1, fassung }: Spiel) {
+export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuft, ruhig = false, tempo = 1, fassung }: Spiel) {
   const masse = (): Masse => ({ b: flaeche.clientWidth, h: flaeche.clientHeight, d: Math.min(2, devicePixelRatio || 1) })
   // In der App steht sie schon in index.html
   const leinwand = flaeche.querySelector('canvas') ?? document.createElement('canvas')
@@ -56,15 +58,17 @@ export function spielen(flaeche: HTMLElement, { bereit, fertig, laeuft, ruhig = 
   const ueberspringen = () => {
     if (uebersprungen) return
     uebersprungen = true
+    // Kommt die Szene gleich, gehört sie dazu; sonst nicht darauf warten
+    geduld = performance.now() + 600
     warten()
   }
-  let wecker = 0
+  let [wecker, geduld] = [0, 0]
   aufraeumen.push(() => window.clearTimeout(wecker))
   const warten = () => {
     window.clearTimeout(wecker)
     if (vorbei) return
     const wo = bereit()
-    if (uebersprungen && wo) {
+    if (uebersprungen && (wo || (performance.now() > geduld && bedienbar?.()))) {
       bewegungen.forEach((a) => a.finish())
       return ausblenden(140)
     }

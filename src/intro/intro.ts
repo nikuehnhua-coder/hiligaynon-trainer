@@ -17,6 +17,7 @@ if (flaeche && !document.documentElement.classList.contains('ohne-intro')) {
     ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches,
     // Steht statt des Lernen-Tabs etwas anderes da (Fehlermeldung), wird nicht auf die Szene gewartet
     bereit: () => buehneHolen() ?? (document.querySelector('.app') && !document.querySelector('.app.mit-tabs') ? 'einfach' : null),
+    bedienbar: () => !!document.querySelector('.halt-info .haupt'),
     laeuft: los,
     fertig() {
       window.removeEventListener('keydown', taste)

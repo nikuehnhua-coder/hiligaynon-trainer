@@ -47,6 +47,18 @@ await Promise.all([
     await seite.click('.halt-info .haupt')
     await seite.waitForSelector('.blatt')
   }),
+  fall('Antippen, während die Szene hängt', async () => {
+    const seite = await oeffnen(/assets\/SzeneNeu.*js/, 'haengt', { mitIntro: true })
+    await seite.waitForSelector('#intro.da')
+    await seite.tap('#intro')
+    await seite.waitForSelector('.halt-info .haupt', { state: 'attached' })
+    const start = Date.now()
+    await seite.waitForSelector('#intro', { state: 'detached' })
+    pruefe(Date.now() - start < 1500, `Antippen wirkt erst nach ${Date.now() - start} ms, wenn die Szene hängt`)
+    await seite.screenshot({ path: `${BILDER}/notfall-angetippt.png` })
+    await seite.click('.halt-info .haupt')
+    await seite.waitForSelector('.blatt')
+  }),
   fall('App fehlt', async () => {
     const seite = await oeffnen(/assets\/main-.*js/, 'fehlt', { mitIntro: true })
     await seite.waitForSelector('#intro.da')

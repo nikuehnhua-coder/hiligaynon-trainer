@@ -56,9 +56,11 @@ await Promise.all([
     const seite = await oeffnen()
     await seite.waitForSelector('#intro.da')
     await seite.tap('#intro')
+    // Ab dem Moment, in dem darunter etwas bedienbar ist; wie lange die App lädt, hängt vom Rechner ab
+    await seite.waitForSelector('.halt-info .haupt', { state: 'attached' })
     const start = Date.now()
     await weg(seite)
-    pruefe(Date.now() - start < 2500, 'Antippen überspringt das Intro nicht')
+    pruefe(Date.now() - start < 1200, `Antippen überspringt das Intro erst nach ${Date.now() - start} ms`)
     await seite.click('.halt-info .haupt')
     await seite.waitForSelector('.blatt')
   })(),

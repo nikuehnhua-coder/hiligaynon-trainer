@@ -1,7 +1,7 @@
 // Wahrzeichen der Linie 2 (Panay und Guimaras). Formen nach echten Merkmalen, im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
 import { Balken, Baluster, BAMBUS, blatt as blattform, blattAuf, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
-import { Band, Boden, Dreieck, Fassade, Haube, Lkw, Portal, Rosette, Saeule, spitz, Stufenfuss, Turm, Wand } from './bauteile-wz'
+import { Band, Boden, Fassade, Haube, Lkw, Portal, Rosette, Saeule, spitz, Stufenfuss, Turm, Wand } from './bauteile-wz'
 import { Baumrunde, Carabao, Huhn, JUNGREIS, Obststand, Reiher } from './dorfleben'
 import { Mangobaum, Reisfeld, Zuckerrohr } from './land'
 import { Farn, Felsblock, FELS_HELL, Wurzeln } from './fels'
@@ -144,34 +144,6 @@ export function Passi() {
       <g transform="translate(-116 4)"><g transform="translate(-34 0)"><Fl d={reihe(6, (r) => re(-26, -34 + r * 3.4, 46, 2.6)).join('')} f={R.licht} /><Fl d={reihe(6, (r) => re(-26, -32 + r * 3.4, 46, 0.9)).join('')} f={R.tief} /><Fl d={re(-28, -14, 52, 3)} f={HOLZ.licht} /><Li d="M24 -13L44 -19" f={HOLZ.schatten} b={1.8} /><circle cx="-4" cy="-8" r="8.6" fill={HOLZ.schatten} /><circle cx="-4" cy="-8" r="6.2" fill={HOLZ.licht} /><Li d="M-4 -14v12M-10 -8h12M-8 -12l8 8M0 -12l-8 8" f={HOLZ.schatten} b={1.2} /></g><g transform="translate(26 0)"><Carabao /></g></g>
       <Mensch x={-16} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" saat={5} /><Li d="M-10 -10l5 -13" f={EISEN.kante} b={1.6} /><Mensch x={9} y={5} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" last="korb" saat={8} spiegel />
       <Fl d={graeser(-140, -122, 0, 9, 2, 0.9) + graeser(136, 152, 0, 9, 4, 0.9)} f={LAUB.licht} />
-    </g>
-  )
-}
-
-/* ---------------- Oton: Museum der Goldmaske ---------------- */
-export function OtonMaske() {
-  const s = stufen(mische(P.petrol.licht, P.creme.licht, 0.62))
-  return (
-    <g>
-      <Boden l={-98} r={98} />
-      {[-94, 40].map((x) => <g key={x}><Wand x={x} y={-68} b={54} h={68} s={s} />{[x + 9, x + 31].map((q, i) => <g key={q}><Bogen x={q + 7} y={-54} b={13} h={34} s={W} auf={s.grund} innen={i ? 'warm' : 'glas'} /></g>)}<Balken x={x - 3} y={-71} b={60} h={5} t={4} s={W} auf={s.grund} /><Baluster x={x + 2} y={-80} b={50} h={9} s={W} schritt={4} /></g>)}
-      <Wand x={-46} y={-82} b={92} h={82} s={s} k={4} /><Fl d={re(-42, -76, 84, 76)} f={s.tief} />
-      {/* schwarze Nische mit der Goldmaske im warmen Licht */}
-      <Fl d={re(-19, -73, 38, 64)} f={ton(N.dunkel, -0.03)} /><circle cx="0" cy="-46" r="19" fill={P.ocker.grund} opacity="0.2" /><circle cx="0" cy="-46" r="14" fill={P.ocker.licht} opacity="0.22" />
-      {[-36, -22, 22, 36].map((x) => <Saeule key={x} x={x} y={-5} h={73} b={8} s={W} />)}
-      <Balken x={-52} y={-86} b={104} h={12} t={5} s={W} auf={s.grund} /><Dreieck x={0} y={-86} b={104} h={36} s={W} f={PETROL.licht} t={4} />
-      {/* Goldmaske groß im Giebel und auf dem Dach */}
-      <g transform="translate(0 -122)">
-        <Fl d={reihe(15, (i) => { const w = Math.PI * (1 + i / 14); return `M${z(Math.cos(w - 0.08) * 21)} ${z(-10 + Math.sin(w - 0.08) * 21)}L${z(Math.cos(w) * (i % 2 ? 30 : 36))} ${z(-10 + Math.sin(w) * (i % 2 ? 30 : 36))}L${z(Math.cos(w + 0.08) * 21)} ${z(-10 + Math.sin(w + 0.08) * 21)}z` }).join('')} f={GOLD.schatten} />
-        <Fl d="M-21 -14q0 -21 21 -21q21 0 21 21q0 22 -21 34q-21 -12 -21 -34z" f={GOLD.grund} /><Fl d="M-21 -14q0 -21 21 -21q-14 4 -14 22q0 18 14 33q-21 -12 -21 -34z" f={GOLD.schatten} /><Fl d="M21 -14q0 -21 -21 -21q15 5 16 22q0 14 -8 28q13 -11 13 -29z" f={GOLD.kante} />
-        <Fl d="M-15 -14q6 -6 12 0q-6 5 -12 0zM3 -14q6 -6 12 0q-6 5 -12 0z" f={GOLD.dunkel} /><Fl d="M-2 -13h4l2.6 13q-4.6 3.4 -9.2 0z" f={GOLD.kante} /><Fl d="M-8 6q8 -4 16 0q-8 6 -16 0z" f={GOLD.dunkel} /><Li d="M-15 -20q6 -5 12 -1M15 -20q-6 -5 -12 -1" f={GOLD.dunkel} b={1.3} />
-      </g>
-      <Band x={0} y={-83.4} t="GOLD MASK MUSEUM" g={6.6} s={W} f={PETROL.schatten} b={90} />
-      <Portal x={0} b={24} h={44} s={W} auf={s.tief} form="gerade" d={PETROL} /><Stufenfuss x={0} b={98} s={Q} n={3} />
-      {/* Banner und Vitrine */}
-      {[-67, 67].map((x, i) => <g key={x}><Fl d={re(x - 1, -112, 1.6, 44)} f={EISEN.grund} /><path className="weht" d={`M${x} -110h16v34l-8 -5l-8 5z`} fill={i ? P.ocker.grund : P.rot.grund} /><circle cx={x + 8} cy="-97" r="4.6" fill={i ? P.rot.grund : GOLD.licht} /></g>)}
-      <g transform="translate(-114 3)"><Fl d={re(-8, -14, 16, 14)} f={HOLZ.schatten} /><Fl d={re(-7, -30, 14, 16)} f={N.glas} /><Fl d="M-3.4 -16q-2 -6 0 -8.4q3.4 -2 6.8 0q2 2.4 0 8.4z" f={P.terra.grund} /><Fl d={re(-8, -31, 16, 1.6) + re(-8, -15, 16, 1.6)} f={HOLZ.licht} /></g>
-      <Mensch x={-130} y={5} hemd={P.rot.licht} hose={P.blau.schatten} haar="zopf" saat={2} /><Mensch x={-84} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} saat={3} spiegel /><Mensch x={108} y={5} hemd={P.blau.licht} hose={P.holz.schatten} haar="lang" pose="winkt" saat={5} /><g transform="translate(124 2)"><Palme h={86} neig={7} saat={4} /></g>
     </g>
   )
 }

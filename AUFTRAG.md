@@ -12,19 +12,19 @@ Fotos (nur Vorlage, nie in App oder Repo): `referenzen/fotos/cabatuan-kirche.jpg
 ## 0. Vorab
 - [x] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md, AUFTRAG.md gelesen
 - [ ] Offenes aus Teil 1: Werftschienen San Dionisio, Kühe Dumarao, zwei Masten hinter Sipalay, Vulkanrauch nachts dunkel
-- [ ] MAENGEL.md auf offene Punkte und Regeln gekürzt, Protokoll in `MAENGEL-ARCHIV.md`
-- [ ] Fotos abgelegt und in `referenzen/QUELLEN.md` eingetragen
+- [x] MAENGEL.md auf offene Punkte und Regeln gekürzt, Protokoll in `MAENGEL-ARCHIV.md`
+- [x] Fotos abgelegt und in `referenzen/QUELLEN.md` eingetragen
 
 ## 1. Oton: Public Market statt „Gold Mask Museum“
-- [ ] Vom Foto: Form (Mittelbau mit Bogengiebel, Siegel, Schrift, Flügel), Farben (altrosa, ocker), Balkon mit Pflanzen, Zebrastreifen
-- [ ] Offene Halle: mehrere Standreihen hintereinander, Tiefe, warme Lampen, Schild „OTON PUBLIC MARKET“ gut lesbar, verwittertes Blechdach
-- [ ] Stände unterscheidbar: Fisch auf Fliesen/Eis, Fleisch an Haken, Gemüse/Obst in Körben, Reissäcke mit Preisschild, Trockenfisch, Carinderia
-- [ ] Davor in Gruppen: Schirme, Planen, Tricycles, Träger mit Kisten, Leute mit Tüten, Katze am Fischstand
-- [ ] Eigene Silhouette, klar anders als La Paz Market (Linie 1); darf breiter sein
-- [ ] Tageszeit: morgens voll, mittags ruhiger, abends Glühbirnen, nachts zu (abgedeckte Stände, einzelne Lampen)
-- [ ] Ufer: Boote bringen Fang, jemand trägt Kiste Richtung Markt
-- [ ] Schilder nur Englisch/belegt; alles zur Maske entfernt (auch „Goldsmith“)
-- [ ] FRAGEN.md: was frei gestaltet ist
+- [x] Vom Foto: Form (Mittelbau mit Bogengiebel, Siegel, Schrift, Flügel), Farben (altrosa, ocker), Balkon mit Pflanzen, Zebrastreifen
+- [x] Offene Halle: mehrere Standreihen hintereinander, Tiefe, warme Lampen, Schild „OTON PUBLIC MARKET“ gut lesbar, verwittertes Blechdach
+- [x] Stände unterscheidbar: Fisch auf Fliesen/Eis, Fleisch an Haken, Gemüse/Obst in Körben, Reissäcke mit Preisschild, Trockenfisch, Carinderia
+- [x] Davor in Gruppen: Schirme, Planen, Tricycles, Träger mit Kisten, Leute mit Tüten, Katze am Fischstand
+- [x] Eigene Silhouette, klar anders als La Paz Market (Linie 1); darf breiter sein
+- [x] Tageszeit: morgens voll, mittags ruhiger, abends Glühbirnen, nachts zu (abgedeckte Stände, einzelne Lampen)
+- [x] Ufer: Boote bringen Fang, jemand trägt Kiste Richtung Markt
+- [x] Schilder nur Englisch/belegt; alles zur Maske entfernt (auch „Goldsmith“)
+- [x] FRAGEN.md: was frei gestaltet ist
 - [ ] Alle Wahrzeichen durchgegangen: gibt es nicht / kennt kaum jemand → je ein belegter Gegenvorschlag in FRAGEN.md (nicht ersetzen)
 
 ## 2. Pavia

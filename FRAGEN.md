@@ -13,3 +13,10 @@ Gesammelt am 2026-12-23, geprüft am 2026-12-24: Punkt 2 bis 5 sind noch offen, 
 4. **Größere Abstände:** Zwischen den Halten liegt mehr Straße als bisher. Auf dem iPhone siehst du im Stand deshalb das Schild des nächsten
    Halts nicht mehr.
 5. **Fehlerfarbe:** Soll „Nicht ganz“ vom leuchtenden Orangerot auf dein mattes Weinrot wechseln?
+
+## Neu am 2026-12-24 (Nacht, Teil 2)
+
+6. **Markt von Oton:** Vorderbau, Farben, Siegelplatz, Balkon mit Pflanzen und karierte Kante sind nach deinem Foto. Von mir ergänzt: die offene Halle
+   dahinter mit Blechdach, die Aufteilung der Stände, die Schilder darüber (Rice, Dried Fish, Meat, Fish, Eatery), Tailoring und Copy Center oben,
+   das Bild im Siegel (Sonne, Palme, Fisch statt des echten Wappens) und der Fischfang am Ufer. Der Markt brannte im Dezember 2021 zum großen Teil ab;
+   gezeichnet ist der alte, lebendige Zustand. Stimmt die Verteilung der Stände mit deiner Erinnerung überein?

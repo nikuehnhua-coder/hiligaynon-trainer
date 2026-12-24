@@ -6,6 +6,7 @@ import { Bangka, Boje, Kutter, MEER, Pfahlschaum, Wasserlinie } from './boote'
 import { Reiher } from './dorfleben'
 import { Felsinsel } from './fels'
 import { kontur, rausch2 } from './kontur'
+import { Kistentraeger } from './markt'
 import type { Motiv } from './motive'
 import { graeser, LAUB, Mensch, Palme } from './natur'
 import { NurNacht, NurTag } from './spaet'
@@ -30,6 +31,20 @@ export const Segel = ({ f, a, b }: { f: string; a: string; b: string }) => (
 export const regatta: Motiv = (x) => <>{bei(x - 128, 26, <Segel f={P.blau.grund} a={P.ocker.licht} b={P.rot.licht} />, 0.8)}{bei(x + 26, 42, <Segel f={P.rot.grund} a={N.weiss} b={P.petrol.licht} />)}{bei(x + 168, 28, <Segel f={P.gruen.schatten} a={P.rot.licht} b={N.weiss} />, 0.74)}{M(x - 40, -3, 1, { pose: 'winkt' })}{M(x - 54, -3, 4)}</>
 /** Fische trocknen in langen Reihen */
 export const trockenplatz: Motiv = (x) => <>{bei(x - 150, -3, <Fischgestell b={56} saat={3} />)}{bei(x - 78, 1, <Fischgestell b={50} saat={6} />)}{bei(x + 128, -2, <Fischgestell b={60} saat={9} />)}{M(x - 112, 2, 0, { last: 'korb' })}{M(x + 76, -2, 3, { last: 'korb', pose: 'geht' })}{bei(x + 36, 38, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />)}</>
+/** Offene Fischkiste mit Eis */
+const Fischkiste = ({ f = P.petrol.licht }: { f?: string }) => { const s = stufen(f); return <g data-fuss="Fischkiste"><Fl d="M-8 0v-7h16v7z" f={s.grund} /><Fl d="M-8 0v-7h3v7zM-8 -3.600h16v0.900h-16z" f={s.schatten} /><Fl d="M-7 -7q3 -3 7 -2t7 2z" f={N.weiss} /><Fl d="M-5 -8q3 -2.600 6 0q-3 2.400 -6 0l-1.800 -1.300v2.600zM2 -7.600q2.500 -2 5 0q-2.500 1.800 -5 0l-1.500 -1.100v2.200z" f={P.blau.licht} /></g> }
+/** Oton: Der Morgenfang kommt an Land. Boote laufen ein, am Strand wird umgeladen, Träger bringen die Kisten über die Straße zum Markt */
+export const fischfang: Motiv = (x) => (
+  <>
+    {bei(x - 158, -4, <Fischgestell b={54} saat={3} />)}
+    {bei(x - 92, 14, <><Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={0} name="MARITES" /><Fl d="M-14 -9q4 -7 12 -6t13 6z" f={P.gruen.schatten} /><Fl d="M-9 -10q4 -4 9 -3t8 3z" f={P.gruen.grund} /></>, 0.92)}
+    {bei(x - 26, -3, <Fischkiste />)}{bei(x - 9, -2, <Fischkiste f={P.rot.licht} />)}{bei(x - 18, -10, <Fischkiste f={P.blau.licht} />)}
+    {M(x - 42, 0, 1, { spiegel: true })}{bei(x + 20, -8, <Kistentraeger x={0} y={0} saat={2} />, 0.88)}{bei(x + 70, -2, <Kistentraeger x={0} y={0} saat={1} f={P.rot.licht} spiegel />, 0.88)}
+    {bei(x + 62, 40, <><Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={2} name="ESTRELLA" /></>)}
+    {bei(x + 178, 22, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />, 0.7)}
+    {bei(x + 146, -5, <Netzgestell b={48} saat={4} />)}{M(x + 114, -3, 3, { spiegel: true })}
+  </>
+)
 /** Reusen stapeln, eine wird ins Boot geladen */
 export const reusen: Motiv = (x) => {
   const reuse = (i: number, dx: number, dy: number) => <g key={i} transform={`translate(${x + dx} ${dy})`}><Fl d="M-9 0v-9q9 -6 18 0v9z" f={BAMBUS.schatten} /><Li d="M-9 -3h18M-9 -6.6h18M-5 0v-11M0 0v-12M5 0v-11" f={BAMBUS.licht} b={0.8} /><Fl d="M-2.6 0v-5a2.6 2.6 0 0 1 5.2 0v5z" f={HOLZ.dunkel} /></g>

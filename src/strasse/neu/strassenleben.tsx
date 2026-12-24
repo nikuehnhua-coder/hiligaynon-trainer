@@ -145,7 +145,7 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
             {o.wege?.map((w, k) => <g key={k} transform={`translate(${x + WZ_DX} -110)`}><Wegende w={w} prov={o.prov} id={`wegende-${linie}-${i}-${k}`} /></g>)}
             {o.einfahrt && <g transform={`translate(${x + WZ_DX} ${GEHWEG})`}><Einfahrt l={o.einfahrt[0]} r={o.einfahrt[1]} f={o.vorplatz?.belag.f} /></g>}
             {(o.laternen ?? (!land && o.zebra !== false ? [{ art: LAMPEN[(i * 5 + linie * 2) % LAMPEN.length], x: o.wz.rechts + 2 }] : [])).map((l, k) => <g key={`l${k}`} transform={`translate(${x + l.x} ${F})`}>{l.art === 'doppel' ? <Laterne /> : <Lampe art={l.art} saat={i + k} />}</g>)}
-            <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>
+            {!o.belebt && <g transform={`translate(${x + rechts} ${F + 2})`}><Wartegruppe i={i} linie={linie} land={o.prov > 0.4} /></g>}
           </g>
         )
       })}

@@ -63,6 +63,8 @@ export interface Ortsbild {
   /** breiterer Strand an dieser Stelle: [von, bis, Tiefe] */
   bucht?: [number, number, number]
   wimpel?: boolean
+  /** der Platz hat schon genug eigene Leute: keine Wartegruppe am Gehweg */
+  belebt?: boolean
 }
 export interface Station extends Ortsbild {
   key: string
@@ -82,7 +84,7 @@ const GUIMARAS = ['Jordan', 'Buenavista', 'Nueva Valencia']
 const ORTE: Record<string, Ortsbild> = { ...ORTE_1, ...ORTE_2, ...ORTE_3, ...ORTE_4, ...ORTE_5 }
 const FELDER: Feldart[] = ['reis', 'kanal', 'teich']
 /** Hütten, Brücken und Bäume: nur ein paar schwache Lampen */
-const SCHWACH: Record<string, number> = { Bago: 0.26, Dao: 0.26, Passi: 0.6, Jordan: 0.6, Mambusao: 0.55, Ajuy: 0.4, 'San Dionisio': 0.4 }
+const SCHWACH: Record<string, number> = { Bago: 0.26, Dao: 0.26, Oton: 0.62, Passi: 0.6, Jordan: 0.6, Mambusao: 0.55, Ajuy: 0.4, 'San Dionisio': 0.4 }
 /** Natur, Felder und einfache Hütten bleiben nachts im Mondlicht */
 const OHNE_STRAHLER = ['Pavia', 'Himamaylan', 'Kabankalan', 'Sipalay', 'Sigma', 'Dumarao', 'Dingle', 'Dumalag']
 const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }

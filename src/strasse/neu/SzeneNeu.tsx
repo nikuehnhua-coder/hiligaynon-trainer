@@ -15,7 +15,7 @@ import { mische } from '../farben'
 import { Himmel, STERN_X } from './himmel'
 import { strandNacht } from './motive'
 import { abendstrand, felsbucht, inselboote, netzkaefige, sandbank, zwillingsinseln } from './strandmotive'
-import { Spaet } from './spaet'
+import { phaseUm, Spaet, Tagesphase } from './spaet'
 import { Jeepney } from './jeepney'
 import { Laden } from './laden'
 import { glatt } from './raster'
@@ -699,7 +699,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   // Nur die Tafel mit dem Ortsnamen bleibt nachts etwas heller, damit sie lesbar ist
   const hell = `brightness(${(1 - (1 - licht.bild[0]) * 0.5).toFixed(2)})`
   return (
-    <Spaet.Provider value={spaet}>
+    <Spaet.Provider value={spaet}><Tagesphase.Provider value={phaseUm(zeit ?? uhr, spaet)}>
     <div className="szene szene-neu" ref={ref} style={stil}>
       {welt && (
         <div ref={rahmen} className={`neu-rahmen ${stationen.some((o) => o.abend) ? 'neu-mit-abend ' : ''}${amAbend ? 'abend-an ' : ''}${faehrt || nacht || still !== undefined ? '' : 'neu-lebt'}`} style={{ top: -RAND_OBEN_PX, left: -RAND_SEITE_PX, right: -RAND_SEITE_PX }}>
@@ -736,6 +736,6 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       )}
       <Laden weg={bereit} />
     </div>
-    </Spaet.Provider>
+    </Tagesphase.Provider></Spaet.Provider>
   )
 }

@@ -1,6 +1,6 @@
 # Referenzfotos: Quellen und Lizenzen
 
-45 Fotos von Wikimedia Commons, abgerufen am 22. und 24.12.2026, auf höchstens 1280 px Breite verkleinert. Sie liegen in `referenzen/fotos/`
+45 Fotos von Wikimedia Commons (dazu drei Vorlagen von Nikolas, siehe unten), abgerufen am 22. und 24.12.2026, auf höchstens 1280 px Breite verkleinert. Sie liegen in `referenzen/fotos/`
 nur auf diesem Rechner (nicht im öffentlichen Repo, nicht in der App) und dienen als Vorlage für Formen, Details und
 Materialien. Nichts wird abgepaust oder 1:1 nachgebaut. Firmennamen und Personen auf den Fotos werden nie übernommen.
 
@@ -51,3 +51,28 @@ Materialien. Nichts wird abgepaust oder 1:1 nachgebaut. Firmennamen und Personen
 | tricycle-tacloban.jpg | Tacloban, Leyte | Vergleich: Stoffdach mit Fransen, Gepäckablage hinten | Iloilo Wanderer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Tricycle_in_the_Philippines.JPG) |
 | ynchausti-bahay-na-bato-ecke.jpg | Iloilo City | Ziegel unten, Holz oben: Laibungen, Gitter, Schnitzfelder | Parizfranz | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bahay_Kalakal_ng_Ynhcausti_y_Compa%C3%B1a.jpg) |
 | ynchausti-bahay-na-bato-front.jpg | Iloilo City | Bahay na Bato von vorn: Fensterreihe, Ventanillas | Lenseyephotography | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Stories_of_Trade_at_Museum_of_Philippine_Economic_History.jpg) |
+
+## Vorlagen von Nikolas (2026-12-24)
+
+Von ihm geschickt, Urheber und Lizenz unbekannt: nur zum Zeichnen, nie in der App, nie im öffentlichen Repo, nicht weitergeben.
+
+| Datei | Ort | Wofür |
+|---|---|---|
+| oton-public-market.jpg | Oton, Public Market | Mittelbau mit Bogengiebel und Siegel, Flügel mit ockerfarbenem Band, Balkon mit Pflanzen, karierte Kante |
+| pavia-red-church.jpg | Pavia, Santa Monica Parish Church | Backstein, helle Bögen, griechische Kreuze, Fenster, Giebel |
+| cabatuan-kirche.jpg | Cabatuan, Kirche San Nicolas de Tolentino (Straßenansicht) | Graue Fassade zwischen roten Ziegeltürmen; das Baugerüst wird nicht gezeichnet |
+
+## Nur online angesehen, nicht heruntergeladen (2026-12-24)
+
+| Ort | Wofür | Urheber | Lizenz | Original |
+|---|---|---|---|---|
+| Pavia | Kirche von vorn | Joelaldor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Church_of_Pavia,_Iloilo.jpg) |
+| Pavia | Kirche, zweite Ansicht | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Santa_Monica_Church_Pavia.JPG) |
+| Cabatuan | Kirche von vorn | Joelaldor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Church_of_Cabatuan,_Iloilo.jpg) |
+| Cabatuan | Kirche, Türme | Rdge 30 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Cabatuan_Church,_Iloilo.jpg) |
+| Cabatuan | Kirche bei Nacht | Rdge 30 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:San_Nicolas_de_Tolentino_Church_by_Night,_Cabatuan,_Iloilo.jpg) |
+| Oton | Markt, Zustand 2026 | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Oton_Public_Market,_Iloilo,_Sep_2026.jpg) |
+| Kanlaon | Massiv von Süden | Studphil | gemeinfrei | [Commons](https://commons.wikimedia.org/wiki/File:Mount_Canlaon.JPG) |
+| Kanlaon | Gipfel | Jesse Gardner | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mount_Kanla-on.jpg) |
+| Bacolod | Kanlaon von der Stadt aus | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bacolod_City,_Mount_Kanlaon_sunrise_%28Negros_Occidental;_10-24-2023%29.jpg) |
+| Kanlaon | Dampf nach dem Ausbruch | Philippine Air Force | gemeinfrei | [Commons](https://commons.wikimedia.org/wiki/File:Mount_Kanlaon_after_the_eruption_on_December_12,_2024.jpg) |

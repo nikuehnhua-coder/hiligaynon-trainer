@@ -782,19 +782,16 @@ const WAHRZEICHEN: Record<string, { name: string | [string, string]; bild: React
     ),
   },
   Oton: {
-    name: ['Goldmaske von Oton', 'Oton gold mask'],
+    name: ['Markt von Oton', 'Oton Public Market'],
     bild: (
       <>
         <Sockel art="stein" breit={26} />
-        {/* Sockel im Museum */}
-        <Quader x={24} y={44} b={28} h={12} t={7} f={F.wand} s={F.wandS} o={F.stein} />
-        <Streifen x={24} y={47} b={28} />
-        <path d="M27 14h24v7q0 18-12 22q-12-4-12-22z" fill={F.gelb} />
-        <path d="M39 14h12v7q0 18-12 22z" fill={F.gelbS} />
-        <path d="M30 24q3.5-2.6 7 0q-3.5 2.6-7 0zM41 24q3.5-2.6 7 0q-3.5 2.6-7 0z" fill={F.holzS} />
-        <path d="M37.5 28q1.5 6 3 0" stroke={F.holzS} strokeWidth="1" fill="none" />
-        <path d="M34 36q5 3 10 0" stroke={F.holzS} strokeWidth="1.5" fill="none" strokeLinecap="round" />
-        <path d="M28 17h22" stroke="#f1d792" strokeWidth="1.3" />
+        {/* Markthalle mit Bogengiebel */}
+        <Quader x={14} y={30} b={48} h={26} t={7} f={F.wand} s={F.wandS} o={F.stein} />
+        <path d="M24 30v-6q14-13 28 0v6z" fill={F.gelbS} />
+        <circle cx="38" cy="25" r="3.4" fill={F.wand} />
+        <path d="M19 56V38h10v18zM33 56V38h10v18zM47 56V38h10v18z" fill={F.holzS} />
+        <path d="M19 50h10v6H19zM47 50h10v6H47z" fill={F.gelb} />
       </>
     ),
   },

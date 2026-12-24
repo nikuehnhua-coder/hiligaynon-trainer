@@ -6,6 +6,7 @@ import { Fl, GRUEN, HOLZ, LAMPE, Li, reihe, stufen } from '../bauten/teile'
 import { Obststand } from './dorfleben'
 import { kontur, rausch2 } from './kontur'
 import { Hund, LAUB_WARM, Mensch } from './natur'
+import { Marktvorplatz } from './markt'
 import { Flagge } from './provinz'
 import type { Ortsbild } from './stationen'
 import { Fahrrad, Karren } from './strasse'
@@ -157,12 +158,8 @@ export const PLAETZE: Record<string, Platzteil> = {
     laternen: [{ art: 'kugel', x: 96 }], zebraBei: 132,
   },
   Oton: {
-    vorplatz: {
-      belag: { art: 'sechseck', f: BELAG.sand, a: BELAG.ocker }, saat: 4,
-      boden: <Medaillon x={22} y={22} r={38} f={BELAG.ocker} a={BELAG.petrol} n={12} />,
-      bild: <><Kuebel x={-44} y={12} art="amphore" f={P.ocker.grund} g={1.2} /><Kuebel x={88} y={12} art="amphore" f={P.ocker.grund} g={1.2} saat={5} /><Poller x={-84} y={34} n={4} w={17} f={stufen(P.ocker.schatten)} /><Kind x={-30} y={30} i={2} pose="winkt" /></>,
-    },
-    laternen: [{ art: 'schmiede', x: -76 }], zebraBei: 176,
+    vorplatz: { belag: { art: 'beton', f: BELAG.grau }, saat: 4, bild: <Marktvorplatz /> },
+    laternen: [], zebraBei: 6,
   },
   Tigbauan: {
     vorplatz: {

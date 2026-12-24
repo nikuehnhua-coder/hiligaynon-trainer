@@ -1,7 +1,8 @@
 // Linie 2: Panay und Guimaras. Wahrzeichen und Nachbarschaft je Station.
-import { anleger, bootsreihe, felsbucht, inselboote, netzzug, reusen, trockenplatz, volleyball } from './strandmotive'
+import { anleger, bootsreihe, felsbucht, inselboote, netzzug, reusen, fischfang, volleyball } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { Cabatuan, CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, OtonMaske, Passi, PaviaReis, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
+import { Cabatuan, CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, Passi, PaviaReis, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
+import { OtonMarkt } from './markt'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
 export const ORTE_2: Record<string, Ortsbild> = {
@@ -26,8 +27,8 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Oton: {
-    wz: { links: -138, rechts: 138, bild: <OtonMaske /> }, dx: 24, motiv: trockenplatz, platz: 'plaza',
-    links: [haus(60, 'zu', ['erker'], 'walm', 'creme', 'ocker', 66, { name: 'Goldsmith' }), { art: 'mauer', b: 44, saat: 5 }], rechts: [ARTDECO, land('palmen', 5)],
+    wz: { links: -146, rechts: 262, bild: <OtonMarkt /> }, dx: 38, motiv: fischfang, platz: 'plaza', belebt: true,
+    links: [haus(60, 'zu', ['erker'], 'walm', 'creme', 'ocker', 66, { name: 'Rice Dealer' }), { art: 'mauer', b: 44, saat: 5 }], rechts: [ARTDECO, land('palmen', 5)],
   },
   Tigbauan: {
     wz: { links: -122, rechts: 152, bild: <Tigbauan /> }, dx: 14, motiv: reusen, platz: 'garten',

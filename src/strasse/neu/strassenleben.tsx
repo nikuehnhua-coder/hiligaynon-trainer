@@ -12,6 +12,7 @@ import type { Station } from './stationen'
 import { Bank, ERDE, FAHRBAHN, Fahrrad, GEHWEG, Karren, Laterne, Leitung, Mast, pfadEnde, Tonne, Wimpel, Zebra } from './strasse'
 import { STUECKE } from './stuecke'
 import { FAHRZEUG_GROESSE, Krad, Tricycle, tricycleArt } from './tricycle'
+import { Wegende } from './wege'
 import { breiteVon, type Gesetzt } from './zeile'
 
 /** Holzmast auf dem Land: schief, ein Querholz, eine Leitung */
@@ -148,7 +149,8 @@ export function Strassenleben({ von, bis, stationen, abschnitte, abstand, p, sch
         const rechts = Math.min(116, o.wz.rechts - 8)
         return (
           <g key={i}>
-            {(o.weg || o.platz === 'wiese') && <Wegfuss k={o.weg ? [x + WZ_DX + o.weg[0] + 2.5, x + WZ_DX + o.weg[1] - 2.5] : pfadEnde(x + WZ_DX + o.wz.links - 34, x + WZ_DX + o.wz.rechts + 34)} sand={!!o.weg} unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
+            {o.wege?.map((w, k) => <g key={k} transform={`translate(${x + WZ_DX} -110)`}><Wegende w={w} prov={o.prov} id={`wegende-${linie}-${i}-${k}`} /></g>)}
+            {!o.wege && (o.weg || o.platz === 'wiese') && <Wegfuss k={o.weg ? [x + WZ_DX + o.weg[0] + 2.5, x + WZ_DX + o.weg[1] - 2.5] : pfadEnde(x + WZ_DX + o.wz.links - 34, x + WZ_DX + o.wz.rechts + 34)} sand={!!o.weg} unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
             {o.weg2 && <Wegfuss k={[x + WZ_DX + o.weg2[0] + 2.5, x + WZ_DX + o.weg2[1] - 2.5]} sand unten={FAHRBAHN + o.prov * 4.4 - 1.4} />}
             {!land && o.zebra !== false && <g transform={`translate(${x + o.wz.rechts + 2} ${F})`}><Laterne /></g>}
             {!land && o.wz.links + 22 < -210 && <g transform={`translate(${x + o.wz.links + 22} ${F})`}><Laterne /></g>}

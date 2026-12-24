@@ -15,6 +15,7 @@ import { angler, badestelle, fischdampfer, schulkutter } from './hafenmotive'
 import type { Ortsbild } from './stationen'
 import { Fahrrad } from './strasse'
 import { GOLD, Q } from './wahrzeichen'
+import { Beet } from './wege'
 import { ARTDECO, BETON as BETONHAUS, haus, land } from './zeile'
 
 /** Schulkind: weißes Hemd, dunkle Hose oder Rock, Ranzen */
@@ -321,8 +322,8 @@ export const SCHULEN: Record<string, Ortsbild> = {
   '1.6': bild(128, <Wissenschaft f={mische(P.terra.licht, P.creme.grund, 0.35)} a={P.blau.grund} name="SCIENCE HIGH" saat={8} />, { motiv: angler(1), platz: 'plaza', rechts: [{ art: 'mauer', b: 46, saat: 5 }] }),
   '1.7': bild(130, <Werkschule f={mische(P.ocker.licht, P.creme.grund, 0.4)} a={P.petrol.grund} name="MARITIME & TECH SCHOOL" saat={9} />, { motiv: schulkutter, platz: 'hafen', zebra: true }),
   // Linie 2: Panay und Guimaras
-  '2.1': bild(128, <Appell f={P.gruen.licht} dach={P.terra.schatten} name="ELEMENTARY SCHOOL" saat={2} />, { platz: 'wiese', prov: 0.6, links: [land('mango', 5)], rechts: [land('holzB', 4)] }),
-  '2.2': bild(132, <Gartenschule f={mische(P.ocker.licht, P.creme.grund, 0.25)} a={P.terra.grund} name="FARM SCHOOL" saat={3} />, { platz: 'wiese', prov: 0.7, vorn: ['gemuese', 'beet', 'zaun', 'huehner'], links: [land('bananen', 2)], rechts: [land('gemuese', 6)] }),
+  '2.1': bild(128, <Appell f={P.gruen.licht} dach={P.terra.schatten} name="ELEMENTARY SCHOOL" saat={2} />, { platz: 'wiese', wege: [{ art: 'beton', x: 34, y: -1, b: 13, bu: 23, fuss: 30, schwung: 2, rand: 'blumensteine', saat: 5 }], prov: 0.6, links: [land('mango', 5)], rechts: [land('holzB', 4)] }),
+  '2.2': bild(132, <Gartenschule f={mische(P.ocker.licht, P.creme.grund, 0.25)} a={P.terra.grund} name="FARM SCHOOL" saat={3} />, { platz: 'wiese', wege: [{ art: 'erde', x: 8, b: 9, bu: 21, fuss: 14, schwung: -4, pfuetze: [0.62, 0.9], saat: 7, neben: <><Beet x={-40} y={18} b={62} g={0.85} art="bohnen" saat={5} /><Beet x={-46} y={27} b={66} g={1.05} art="salat" saat={3} /><Beet x={-54} y={36} b={72} g={1.25} art="kohl" saat={4} /><Beet x={62} y={18} b={64} g={0.85} art="mais" saat={2} /><Beet x={72} y={27} b={66} g={1.05} art="kohl" saat={8} /><Beet x={78} y={36} b={60} g={1.2} art="salat" saat={9} /></> }], prov: 0.7, vorn: ['gemuese', 'beet', 'zaun', 'huehner'], links: [land('bananen', 2)], rechts: [land('gemuese', 6)] }),
   '2.3': bild(128, <Oberschule />, { prov: 0.4, vorn: ['raeder', 'spielplatz', 'baum'], links: [land('sari', 4)], rechts: [{ art: 'garten', b: 50, saat: 9 }] }),
   '2.4': bild(130, <Nipaklasse saat={4} name="OPEN AIR CLASS" />, { platz: 'erde', prov: 0.8, links: [land('kuboB', 3)], rechts: [land('bambus', 5)] }),
   '2.5': bild(128, <Kuestenschule f={mische(P.petrol.licht, P.creme.licht, 0.2)} a={P.rot.grund} name="BEACH SCHOOL" saat={5} />, { motiv: sandburg, platz: 'sand', prov: 0.7, links: [land('palmen', 3)], rechts: [land('fischerA', 4)] }),

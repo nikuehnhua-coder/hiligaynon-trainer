@@ -18,7 +18,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [haus(58, 'zu', ['loggia'], 'volute', 'gelb', 'petrol', 63, { name: 'Trading Post', text: '1932' }), land('haehne', 4)], rechts: [land('holzC', 7), land('runde', 5)],
   },
   Janiuay: {
-    wz: { links: -146, rechts: 150, bild: <Janiuay /> }, dx: 30, platz: 'wiese', prov: 0.45, feld: 'blumen', zebra: false,
+    wz: { links: -146, rechts: 150, bild: <Janiuay /> }, dx: 30, platz: 'wiese', wege: [{ art: 'altstein', x: 30, b: 20, bu: 27, fuss: 24, schwung: 3, saat: 4 }], prov: 0.45, feld: 'blumen', zebra: false,
     links: [haus(56, 'blumen', [], 'walm', 'rose', 'gruen', 64, { name: 'Candles & Flowers' }), land('bambus', 3)], rechts: [land('kapelleG', 6), land('holzB', 3)],
   },
   Passi: {

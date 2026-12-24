@@ -16,6 +16,7 @@ import { SCHULEN } from './schulen'
 import type { Platzart } from './strasse'
 import type { Ufer } from './ufer'
 import type { Feldart, Vorn } from './vordergrund'
+import type { Weg } from './wege'
 import type { Region, Teil } from './zeile'
 
 /** Bild einer Station; alles außer `wz` ist freiwillig */
@@ -25,7 +26,9 @@ export interface Ortsbild {
   /** rückt das Wahrzeichen nach rechts, damit das Haltestellenschild nichts verdeckt */
   dx?: number
   platz?: Platzart
-  /** eigener Weg des Wahrzeichens: Kanten an der Straße (von der Mitte der Station aus) */
+  /** Weg oder Hof von der Tür bis an die Fahrbahn (wege.tsx) */
+  wege?: Weg[]
+  /** alt: Kanten an der Straße */
   weg?: [number, number]
   weg2?: [number, number]
   /** Nachbarn vom Wahrzeichen aus nach außen */

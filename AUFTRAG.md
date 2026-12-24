@@ -1,0 +1,69 @@
+# Auftrag: Nächste Runde, Teil 1 von 3 (2026-12-24)
+
+Wege, Mängel auf Linie 1 und 2, Wolken. **Abhaken erst, wenn das Ergebnis im Bild gesehen wurde.** Nach jedem Punkt Zwischenstand sichern.
+Beurteilt wird an gerenderten Bildern: vorher/nachher, 390×844 und 1440×900, Tag und Nacht, Vorplätze und Wege **immer auch ohne Jeepney**.
+Bleibt unverändert, weil gelobt: Größe des Jeepneys, Häuserzeilen, Detailgrad der neuen Gebäude.
+
+## 0. Vorab
+- [ ] CLAUDE.md, STAND.md, STIL.md, MAENGEL.md gelesen; Offenes bleibt auf der Liste
+- [ ] Vorher-Bilder aufgenommen
+
+## 1. Wege zu Schulen und Wahrzeichen (neu bauen, nicht ausbessern)
+Regeln: ein Stück von Tür/Treppe/Tor bis Straßenrand, beginnt mittig vor dem Eingang, wird nach hinten glaubwürdig schmaler. Ränder lösen sich
+auf (Grasbüschel hinein, Erde dünner, kahle Stellen daneben), nirgends durchgehende Randlinie. Mitte heller und festgetreten, Trittmulden, Steinchen,
+Laub, hier und da Pfütze oder Reifenspur. An der Straße breit und weich in den Erdstreifen; bei Gehweg/Bordstein Absenkung, Rampe oder Betonplatte.
+- [ ] Elementary School: Betonweg mit Rissen und Blumensteinen (kein Trapez, kein Knick)
+- [ ] Farm School: Erdweg zwischen Beeten, beginnt mittig vor der Tür
+- [ ] Janiuay: alter, teils überwachsener Steinweg zum Friedhof
+- [ ] Diese drei groß mit den alten Fassungen verglichen und wirklich gut
+- [ ] San Joaquin: Steinplatten bis zur Treppe
+- [ ] Pavia: kein Trapez, keine doppelte Kante
+- [ ] National High: Vorplatz bis an die Straße, Einfahrt und Tor, Zebrastreifen führt nicht ins Gras
+- [ ] Open Air Class: Trampelpfad unter Bäumen
+- [ ] Beach School und Island Kindergarten: Sandweg mit Muschel-/Steinrand
+- [ ] Passi, Jordan, Buenavista: Fläche an die Straße angeschlossen, unten nicht gerade abgeschnitten
+- [ ] Alle übrigen Stationen der fünf Linien
+
+## 2. Wasser und Strand, Linie 1 und 2
+- [ ] Keine Rohrkolben am Meer (Guimbal, San Joaquin, Nueva Valencia …), stattdessen Felsen, Treibholz, Mangroven, Palmwedel
+- [ ] Leeres abgeschnittenes Ruderboot mit schwebendem Ruder durch verschiedene Vordergrundmotive ersetzt
+- [ ] Grauer Felsblock: mehrere Formen, seltener
+- [ ] Brandung: weiche Schaumflächen statt gekritzelter Ringe; weiße Striche im tiefen Wasser als Wellenkamm erkennbar
+- [ ] Miag-ao: kein Treibholz im Volleyballnetz, mehr Platz oder kleineres Motiv
+
+## 3. Vordergrund auf Wiesen, Linie 1 und 2
+- [ ] Wenige glaubwürdige Szenen statt Aufkleber (Santa Barbara, Cabatuan, Farm School, Janiuay, Open Air Class), verbunden, mit Ruhe dazwischen
+- [ ] Linie 1: jede Station vorn mit eigenem Thema (Kiosk, Schaukel, Bogenkante, Kübel, Räder, Mülleimer+Hydrant, rundes Beet nicht überall)
+- [ ] Picknickdecke liegt auf dem Boden, Leute sitzen darauf
+- [ ] Janiuay, National High: Gras auf dem vorderen Gehweg unregelmäßig, nur in Fugen und am Rand
+
+## 4. Vorplätze auf Linie 1
+- [ ] Jeder Platz eigener Charakter (Pflaster, Bäume, Bänke, Brunnen, Denkmal, Fahnenmast, Schulhof, Marktstände, Farbspuren vor der Kunstschule);
+      besonders Central School, City Library, Art & Music, Calle Real
+- [ ] Laterne, Kübel, Zebrastreifen nicht überall gleich, mehr als ein Laternentyp
+
+## 5. Einzelne Stationen
+- [ ] Lapuz: glaubwürdiger großer Hafenkran am Kai (arbeitet zum Schiff) oder weg; Leuchtturm auf der Mole größer
+- [ ] Science High: Fernrohr schaut aus dem offenen Spalt, dunkler Innenraum
+- [ ] Calle Real: Flagge mit weißem Dreieck; alle Flaggen geprüft
+- [ ] Buenavista: Treppe folgt dem Fels, Absätze und Stützen, kommt unten an einem Weg an
+- [ ] San Joaquin: Hügel mit gestapelten Reisfeldern durch flaches Feld ersetzt; Vorlage auf allen Linien gesucht
+- [ ] Passi: Lastarm glaubwürdig, Büffel nicht vor dem Turmbein
+- [ ] Nachts: Kirchen und wichtige Gebäude mit warmem Licht von unten und beleuchteten Fenstern (z. B. Cabatuan), Umgebung dunkel
+
+## 6. Wolken
+- [ ] Natürliche Unterseite (flacher, weiche unregelmäßige Bögen, leicht schattiert), keine gerade Linie, keine Striche
+- [ ] Mehrere Tonstufen, Licht von der Sonnenseite, Schatten in Falten, kleine Ballen, vereinzelt Fetzen; ruhig und klar
+- [ ] Mehr Formen, nie zwei gleiche gleichzeitig im Bild, verschiedene Größen/Höhen, hinten kleiner und blasser; seitliche Kugel weg
+- [ ] Tageszeit: warm morgens/abends, dunkel mit schwachem Mondlicht nachts
+- [ ] Nicht vom oberen Bildrand unschön angeschnitten, verdeckt kein Wahrzeichen
+
+## 7. Abschluss
+- [ ] Regeln auf Linie 3 bis 5 übertragen, dort nach denselben Fehlern gesucht
+- [ ] Prüfer ohne Vorwissen: „Was sieht unfertig, aufgeklebt oder unlogisch aus?“, Funde behoben
+- [ ] Alle Tests und Prüfskripte laufen durch
+- [ ] Fahrt mindestens so flüssig wie vorher
+- [ ] Lernstand unverändert (keine Änderung an Datenbank, `halte.json`, IDs)
+- [ ] STIL.md (Wege, Vorplätze, Vordergrund, Brandung, Wolken), MAENGEL.md, STAND.md aktualisiert
+- [ ] Veröffentlicht
+- [ ] Bericht kurz, ohne Fachsprache, ehrlich

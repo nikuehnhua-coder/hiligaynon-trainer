@@ -5027,6 +5027,32 @@ textarea.eingabe {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Mit Bildschirmtastatur alles in eine Reihe, damit Hören und Eingabefeld zusammen sichtbar bleiben */
+html.tastatur-offen .hoer-feld {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+}
+html.tastatur-offen .vorlesen.hoer-knopf {
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--meer) 70%, black);
+}
+html.tastatur-offen .hoer-tempo button {
+  min-width: 0;
+  padding: 8px 14px;
+}
+html.tastatur-offen .hoer-text {
+  width: 100%;
+  min-height: 0;
+  font-size: 1.35rem;
+}
+html.tastatur-offen .hoer-aus {
+  width: 100%;
+  min-height: 36px;
+}
 .wahl-gitter.hoer-saetze {
   grid-template-columns: 1fr;
 }
@@ -5145,8 +5171,23 @@ textarea.eingabe {
   padding-left: 1.2em;
   line-height: 1.45;
 }
-.sprech-liste li {
-  gap: 8px;
+.set-woerter.sprech-liste li {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 2px 8px;
+}
+.sprech-liste .set-hil {
+  grid-column: 1;
+}
+.sprech-liste .set-de {
+  grid-area: 2 / 1;
+  color: var(--leise);
+  font-size: 0.84rem;
+}
+.sprech-liste .modus-chip {
+  grid-row: 1 / span 2;
+}
+.vk-hoeren .set-unter {
+  white-space: normal;
 }
 .pruef-link {
   overflow-wrap: anywhere;

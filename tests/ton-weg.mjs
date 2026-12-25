@@ -1,28 +1,18 @@
 // Der ganze Weg einer Aufnahme mit künstlicher Stimme: einsprechen, schließen, offline weitermachen, senden, einarbeiten, in der App hören,
 // aussortieren, löschen. Arbeitet in einer Kopie des Projekts (Temp-Ordner), im echten bleibt nichts zurück. Vorher `npm run build`.
 //   node tests/ton-weg.mjs [chromium|webkit]     womit eingesprochen wird; abgespielt wird immer in WebKit (Test-Chromium kann kein AAC). Etwa 90 s.
-import { execFileSync } from 'node:child_process'
-import { createReadStream, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { tmpdir } from 'node:os'
 import { extname, join, normalize } from 'node:path'
 import { grammatik, sicherung } from './ablauf/gemeinsam.mjs'
 import { chromium, devices, webkit } from './stumm.mjs'
+import { kopieAnlegen } from './kopie.mjs'
 import { silben } from './stimme.mjs'
 
 const womit = process.argv[2] ?? 'chromium'
 const BILDER = process.env.BILDER ?? 'tests/ablauf/bilder'
 const WOERTER = 17
-const wurzel = new URL('..', import.meta.url).pathname
-const kopie = mkdtempSync(join(tmpdir(), 'ton-weg-'))
-for (const f of ['src', 'data', 'scripts', 'public', 'index.html', 'package.json', 'vite.config.ts', 'tsconfig.json', 'tsconfig.app.json', 'tsconfig.node.json', 'dexie-cloud.json', 'tests/stumm.mjs', 'tests/stumm.browser.js'])
-  if (existsSync(join(wurzel, f))) cpSync(join(wurzel, f), join(kopie, f), { recursive: true })
-rmSync(join(kopie, 'public/ton'), { recursive: true, force: true })
-symlinkSync(join(wurzel, 'node_modules'), join(kopie, 'node_modules'))
-const eingang = join(kopie, 'audio-eingang')
-mkdirSync(eingang)
-const ruf = (...a) => execFileSync('node', ['scripts/aufnahmen.mjs', ...a], { cwd: kopie, encoding: 'utf8' })
-const bauen = () => execFileSync('npx', ['vite', 'build', '--logLevel', 'error'], { cwd: kopie, stdio: ['ignore', 'ignore', 'inherit'] })
+const { kopie, eingang, wurzel, ruf, bauen } = kopieAnlegen()
 const liste = () => JSON.parse(readFileSync(join(kopie, 'data/aufnahmen/liste.json'), 'utf8'))
 
 let ordner = join(wurzel, 'dist')
@@ -158,6 +148,7 @@ try {
   const offen = await s.textContent('.pruef-offen')
   pruefe(offen.includes(`${WOERTER + 1} recordings`), `Anzeige: ${offen}`)
   await s.fill('.pruef-name input', 'Testperson')
+  await s.waitForTimeout(500)
   await bild(s, '7-senden')
   // ---------- 3. Senden ----------
   const senden = async () => {
@@ -259,6 +250,8 @@ try {
   ruf('falsch', raus)
   pruefe(!(raus in liste()), 'Als falsch markiert: aus der App raus')
   await s.click('.vk-gruppe:has(h2:text-is("Lend us your voice")) .set-zeile:has-text("My recordings")')
+  await s.waitForSelector('.sprech-liste')
+  await s.waitForTimeout(500)
   await bild(s, '15-meine')
   await s.click('text=Delete all my recordings')
   await s.click('text=Yes, delete all')

@@ -381,7 +381,7 @@ export function Sprechen({
         </span>
       )}
       {onWeiter && (
-        <button type="button" className="haupt" disabled={zustand !== 'ruhe'} onClick={onWeiter}>
+        <button type="button" className={`haupt ${eigene && !zweifel ? '' : 'zweit'}`} disabled={zustand !== 'ruhe'} onClick={onWeiter}>
           {eigene && !zweifel ? 'Next' : 'Skip'}
         </button>
       )}

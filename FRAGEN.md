@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 22, am wichtigsten sind 21 (Logo), 15 (Stau) und 9 (Wahrzeichen). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 11, 13, 15 bis 20 und 22 sowie die Unterpunkte von 21, am wichtigsten sind 9 (Wahrzeichen) und 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -74,7 +74,7 @@ Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 22, am wichtigsten sind 21 (Logo), 15
     - Nachts wird die Sonne zum Mond, danach gehen die Lichter an. Sie geht also nicht hinter den Bergen unter.
     - Mittags stand die Sonne auf dem Handy halb über dem Bildschirmrand. Sie steht jetzt in der ganzen App immer vollständig im Bild.
     - Lädt die Straße nicht, parkt der Jeepney in einer einfachen Ansicht, und du kannst trotzdem lernen.
-14. **Welches Icon?** Eingebaut ist „Sonne über Meer“, ohne die Buchstaben HIL. Die anderen beiden stehen auf der Prüfseite. Sag mir einfach, wenn du ein anderes willst.
+14. **Welches Icon?** erledigt, siehe Punkt 21.
 
 **Prüfseite öffnen:** Sag mir „öffne die Prüfseite“, oder starte den Dev-Server und geh auf http://localhost:5173/logo/
 
@@ -116,8 +116,7 @@ Offen sind Punkt 3, 4, 6 bis 11 und 13 bis 22, am wichtigsten sind 21 (Logo), 15
 
 ## Ladebild, Logo, Intro, Strand, Wischen (25.12.)
 
-21. **Logo wählen:** Vier Entwürfe liegen auf der Prüfseite http://localhost:5173/logo/ (am Mac, der Dev-Server muss laufen): 1 „Wie früher“, 2 „Klingen“, 3 „Papierschnitt“, 4 „Großer Ausschnitt“.
-    Eingebaut ist keiner, sag mir einfach die Nummer. Mein Vorschlag ist 2, weil die Strahlen dieselben sind wie im Intro. Weiter unten auf der Seite: neues und bisheriges Intro.
+21. **Logo:** beantwortet am 25.12.: Mischung auf Grundlage von 2 „Klingen“, Sonne wie auf der philippinischen Flagge, Meereszacken neu, Farben bleiben. Neue Entwürfe folgen (`AUFTRAG-LOGO.md`).
     **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
     - **Strände breiter:** An allen Stränden liegt das Wasser jetzt ein Stück tiefer und die Wellen laufen kürzer aus. So bleibt alles an Land trocken, ohne dass Leute wegfallen. Stege und
       schwimmende Boote sind mit hinausgerückt.

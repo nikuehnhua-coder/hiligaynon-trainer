@@ -1,6 +1,6 @@
 # Vierter Auftrag: Ladebild, Logo, Intro, Strandwellen, Wischen durch die Halte (von Nikolas, 2026-12-25)
 
-**Fertig am 2026-12-25.** Offen für ihn: Logo wählen (`FRAGEN.md` 21), Wischen und Intro am echten iPhone nachfühlen.
+**Fertig am 2026-12-25.** Das Logo geht in `AUFTRAG-LOGO.md` weiter. Offen für ihn: Wischen und Intro am echten iPhone nachfühlen.
 
 **Reihenfolge:** `AUFTRAG.md` (Lernen) → `AUFTRAG-DANACH.md` (Bedienung) → `AUFTRAG-STAU.md` (Stau in die App) → dieser. Jeden vollständig, erst dann den nächsten.
 Zweifel selbst entscheiden, in `FRAGEN.md` schreiben, weitermachen. Nach jedem Punkt sichern. Tests stumm, Lernstand unverändert.

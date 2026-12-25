@@ -97,7 +97,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - `strasse-prototyp/` (ohne `neu/`) ist die alte Szene; `testversion/` baut sie zum Teilen (die Sync-Adresse darf nicht hinein, danach prüfen).
 - **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
 - **Logo und Intro** http://localhost:5173/logo/: drei Intro-Fassungen mit Übergang (A ruhiger, B kräftiger, bisherige), nochmal, halbe Geschwindigkeit, Tageszeit,
-  Handy/Desktop, die Sonne dreimal nebeneinander, drei Logo-Entwürfe. Einzeln: `/logo/probe.html?fassung=kraft|ruhig|alt&zeit=21&tempo=0.5`.
+  Handy/Desktop, die Sonne dreimal nebeneinander, vier Logo-Entwürfe (`logo/entwuerfe.ts`, nächste Runde: `AUFTRAG-LOGO.md`). Einzeln: `/logo/probe.html?fassung=kraft|ruhig|alt&zeit=21&tempo=0.5`.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von

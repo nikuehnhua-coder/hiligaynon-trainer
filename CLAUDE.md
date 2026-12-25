@@ -7,7 +7,7 @@ läuft, und muss den Code nicht verstehen.
 | Datei | Inhalt |
 |---|---|
 | `STAND.md` | aktueller Stand, nächste Schritte, Offenes: zuerst lesen |
-| `AUFTRAG.md` | laufender Auftrag als Checkliste |
+| `AUFTRAG-*.md` | Aufträge als Checkliste; welcher dran ist, steht in `STAND.md` |
 | `AUFBAU.md` | wie App, Szene und Testseiten gebaut sind: vor Codeänderungen lesen |
 | `PRUEFEN.md` | Simulator und Prüfskripte |
 | `STIL.md` | Zeichenregeln der Szene |
@@ -122,5 +122,6 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Keine grellen Flaggenfarben, keine gemusterten Hintergründe, keine bunten Streifen auf UI-Leisten.
 - Lebendigkeit durch Illustrationen und sanfte Animationen im Stil des Jeepneys (flach, matt, mintfarbene
   Fenster, dunkle Zierleisten, gelb-weinrote Streifen, leichte 2.5D-Tiefe), nicht durch bunte UI.
+- **Logo:** Sonne eng nach der philippinischen Flagge, Grund rot, Sonne gelb, Meer im App-Türkis (`AUFTRAG-LOGO.md`).
 - Keine Emojis in der Oberfläche; eigene Symbole.
 - „Bewegung reduzieren“ des Systems wird überall beachtet.

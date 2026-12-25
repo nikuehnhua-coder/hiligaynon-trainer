@@ -3,7 +3,9 @@
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
 ## Aufträge vom 2026-12-25: alle fünf fertig und live
-Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`. Kein Auftrag läuft; als Nächstes seine Rückmeldung abwarten.
+Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`.
+
+**Als Nächstes: `AUFTRAG-LOGO.md`** (Logo, zweite Runde). Seine Wünsche stehen dort, gezeichnet ist noch nichts.
 
 ## Schiffe und Häfen (Auftrag 5)
 - **Live:** langes Containerschiff in Lapuz, acht weitere Schiffe und drei Kutter mit je eigener Bauform, sechs neue Hafengebäude mit Tiefe und Arbeitsszenen. Regeln: `STIL.md` 30 und 31.
@@ -14,7 +16,7 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 ## Ladebild, Intro, Strand, Wischen (Auftrag 4)
 - **Live:** Intro mit kantigen Klingen (rund 3 s), Ladebild mit derselben Sonne und echtem Fortschritt (erscheint nur, wenn es länger dauert), Sonne wandert an ihren Platz am Himmel,
   nachts als Mond; breitere Strände, kürzere Wellen, Feuer in Sipalay brennt nachts; Wischen durch die Halte mit Finger, Maus und Trackpad, auch am Stau entlang.
-- **Nicht eingebaut, er wählt:** vier Logo-Entwürfe, Prüfseite http://localhost:5173/logo/ (`FRAGEN.md` 21).
+- **Logo:** Vier Entwürfe hat er gesehen, keiner wird so eingebaut. Zweite Runde: `AUFTRAG-LOGO.md`.
 - Blättern gemessen, längster Hänger: Chrome vierfach gebremst mit langem Stau vorher bis 750 ms, jetzt 50 bis 100 ms. Safari im Simulator wie vorher (etwa 70 bis 90 ms, einzelne Ausreißer).
   Lehre: Ebenen, deren Breite sich beim Nachzeichnen ändert, malt Safari komplett neu; deshalb die feste Breite (`Weite` in `SzeneNeu.tsx`).
 - Geprüft: alle Abläufe, Update von der vorigen Fassung ohne Verlust, Simulator in Safari und als Homescreen-App. **Nicht geprüft:** echtes iPhone.
@@ -41,8 +43,8 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er sie schickt: `node scripts/pruefung-einarbeiten.mjs …`, dann `node scripts/aehnliche-liste.mjs`, `npm run check-data`, und die
    Korrekturen aus `data/pruefung/offen.json` von Hand übernehmen (auch in Beispielen und anderen Sätzen), danach dort löschen.
-2. **Seine Rückmeldung zum Icon** und zur Länge des Intros, `FRAGEN.md` 13 und 14. Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht
-   dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
+2. **Logo, zweite Runde:** `AUFTRAG-LOGO.md`. Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
+   Seine Rückmeldung zur Länge des Intros steht noch aus.
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will.

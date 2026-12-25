@@ -942,6 +942,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const eng = licht.mond > 0.5 ? 0.62 : 0
   const stil = {
     '--bild': licht.bild.every((v, i) => Math.abs(v - [1, 1, 0][i]) < 0.02) ? 'none' : `brightness(${licht.bild[0].toFixed(2)}) saturate(${licht.bild[1].toFixed(2)}) sepia(${licht.bild[2].toFixed(2)})`,
+    // Berge und Kanlaon: nachts dunkles Blaugrün statt Grau
+    '--bild-fern': licht.mond > 0.02 ? `brightness(${(licht.bild[0] * (1 - 0.06 * licht.mond)).toFixed(2)}) saturate(${(licht.bild[1] + 1.1 * licht.mond).toFixed(2)}) sepia(${(licht.bild[2] * (1 - licht.mond)).toFixed(2)}) hue-rotate(${(14 * licht.mond).toFixed(0)}deg)` : 'var(--bild)',
     '--lampen': licht.lampen.toFixed(2),
     '--glut': (licht.mond > 0.5 ? 0 : Math.max(0, Math.min(1, (0.6 - licht.hoehe) / 0.45)) * 0.62).toFixed(2),
     '--tief': (Math.max(0, tief) * 0.24).toFixed(3),

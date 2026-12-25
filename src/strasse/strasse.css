@@ -1128,6 +1128,11 @@
   filter: var(--bild);
 }
 
+.neu-e-berge .neu-bild,
+[data-fern] > .neu-bild {
+  filter: var(--bild-fern);
+}
+
 .neu-schild,
 .neu-e-himmel .neu-bild {
   filter: none;
@@ -1224,7 +1229,7 @@
   }
 }
 
-/* Große Bergkette und Kanlaon: eigene Ebenen, die sich nur verschieben, strecken und überblenden */
+/* Kanlaon, ferne Stadt, weite Flächen: eigene Ebenen, die sich nur verschieben, strecken und überblenden */
 .neu-fernsicht > div {
   position: absolute;
   left: 0;
@@ -1240,6 +1245,39 @@
   left: 0;
   top: 0;
   overflow: visible;
+}
+
+/* Dampffahne des Kanlaon: zwei fertige Bilder, die der Grafikchip ganz langsam verschiebt; es wird nichts neu gezeichnet */
+.neu-fernsicht > div > .neu-dampf {
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .neu-fernsicht > div > .neu-dampf {
+    animation: neu-dampf 38s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+
+  .neu-fernsicht > div > .neu-dampf.zwei {
+    animation: neu-dampf 27s ease-in-out -11s infinite alternate-reverse;
+  }
+
+  .neu-fernsicht > div[style*='hidden'] > .neu-dampf {
+    animation: none;
+    will-change: auto;
+  }
+}
+
+@keyframes neu-dampf {
+  from {
+    transform: translate(0, 0);
+    opacity: 0.95;
+  }
+
+  to {
+    transform: translate(9px, -5px) skewX(-7deg);
+    opacity: 0.6;
+  }
 }
 
 /* Morgens und abends leuchten die Hänge zur Sonne hin */

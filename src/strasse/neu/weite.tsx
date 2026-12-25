@@ -12,6 +12,7 @@ import { rausch } from './kontur'
 import { graeser, GRAS } from './natur'
 import { glatt, raster, zug } from './raster'
 
+type Lampe = [x: number, y: number, r: number]
 export type Flachart = 'teich' | 'meer' | 'salz' | 'mangrove'
 export interface Flach {
   art: Flachart
@@ -24,6 +25,8 @@ export interface Flach {
   inseln?: ReactNode
   /** Boote und Kleines im mittleren Wasser, y ab Horizont */
   mitte?: ReactNode
+  /** Lampen bei Nacht zu Inseln, mittlerem Wasser und hinterem Teil: [x, y, Größe des Scheins] */
+  lampen?: { inseln?: Lampe[]; mitte?: Lampe[]; hinten?: Lampe[] }
   /** Dämme, Beete: hinterer Teil der Fläche; y ab Horizont */
   hinten?: ReactNode
   /** vor den Bäumen der zweiten Reihe, fährt fast so schnell wie die Straße; y wie dort */
@@ -171,6 +174,8 @@ function Flaeche({ b, s }: { b: number; s: Stufen }) {
     </g>
   )
 }
+/** Lampen auf Booten und Dämmen mit Lichtstreifen darunter; liegt über dem abgedunkelten Bild */
+const Lampen = ({ l }: { l: Lampe[] }) => <g>{[1, 0.62, 0.34].map((k, i) => <Fl key={k} d={l.map(([x, y, r]) => `M${z(x - r * k)} ${z(y)}a${z(r * k)} ${z(r * k)} 0 1 0 ${z(2 * r * k)} 0a${z(r * k)} ${z(r * k)} 0 1 0 ${z(-2 * r * k)} 0z`).join('')} f="#ffc873" o={0.12 + i * 0.1} />)}<Fl d={l.map(([x, y, r]) => `M${z(x - r * 0.17)} ${z(y)}a${z(r * 0.17)} ${z(r * 0.17)} 0 1 0 ${z(r * 0.34)} 0a${z(r * 0.17)} ${z(r * 0.17)} 0 1 0 ${z(-r * 0.34)} 0z`).join('')} f="#ffe9b0" /><Fl d={l.map(([x, y, r]) => reihe(4, (i) => re(x - r * (0.24 - i * 0.03) + (i % 2 ? r * 0.08 : 0), y + r * (0.85 + i * 0.3), r * (0.48 - i * 0.06), r * 0.13)).join('')).join('')} f="#ffd98a" o={0.6} /></g>
 /** Mondbahn: hinten schmal, vorn breit */
 const Mondbahn = ({ x }: { x: number }) => <Fl d={reihe(40, (i) => { const t = i / 40; const y = 0.8 + t * t * 44; const w = 5 + t * 26; const v = (zufall(i * 2.7) - 0.5) * w * 1.1; const l = w * (0.4 + zufall(i) * 0.6); return `M${z(x + v - l / 2)} ${z(y)}q${z(l / 2)} -0.500 ${z(l)} 0q${z(-l / 2)} ${z(0.5 + t)} ${z(-l)} 0z` }).join('')} f="#f3ecc8" o={0.8} />
 
@@ -201,6 +206,7 @@ export const Fernflaeche = memo(forwardRef<WeiteGriff, { zonen: Flachzone[]; hal
     },
   }))
   const svg = (k: ReactNode) => <svg className="neu-bild" width={1} height={1} aria-hidden="true"><g transform={`scale(${s})`}>{k}</g></svg>
+  const lichter = (l?: Lampe[]) => l && <svg width={1} height={1} style={{ opacity: 'var(--lampen)' }} aria-hidden="true"><g transform={`scale(${s})`}><Lampen l={l} /></g></svg>
   if (!zonen.length) return null
   return (
     <div className="neu-fernsicht">
@@ -209,9 +215,9 @@ export const Fernflaeche = memo(forwardRef<WeiteGriff, { zonen: Flachzone[]; hal
         return [
           <div key={`w${k}`} ref={merke(`w${k}`)}>{svg(<Flaeche b={breite} s={art === 'salz' ? SALZIG : art === 'mangrove' ? WATT : MEER} />)}<svg width={1} height={1} style={{ opacity: 'var(--lampen)' }} aria-hidden="true"><g transform={`scale(${s})`}><Mondbahn x={breite * STERN_X} /></g></svg></div>,
           ...q.halte.flatMap(({ i, flach }) => [
-            flach.inseln && <div key={`i${i}`} ref={merke(`i${i}`)}>{svg(flach.inseln)}</div>,
-            flach.hinten && <div key={`h${i}`} ref={merke(`h${i}`)}>{svg(flach.hinten)}</div>,
-            flach.mitte && <div key={`m${i}`} ref={merke(`m${i}`)}>{svg(flach.mitte)}</div>,
+            flach.inseln && <div key={`i${i}`} ref={merke(`i${i}`)}>{svg(flach.inseln)}{lichter(flach.lampen?.inseln)}</div>,
+            flach.hinten && <div key={`h${i}`} ref={merke(`h${i}`)}>{svg(flach.hinten)}{lichter(flach.lampen?.hinten)}</div>,
+            flach.mitte && <div key={`m${i}`} ref={merke(`m${i}`)}>{svg(flach.mitte)}{lichter(flach.lampen?.mitte)}</div>,
           ]),
         ]
       })}

@@ -199,7 +199,6 @@ function Salzfeld() {
       <NurTag>
         {([[-196, 10.8, P.rot.licht, 3, 0], [-60, 6.5, N.weiss, 5, 1], [178, 10.8, P.petrol.licht, 7, 1], [236, 6.4, P.ocker.licht, 9, 0], [-330, 17, P.ocker.licht, 2, 1], [134, 17, N.weiss, 11, 0], [360, 17, P.rot.licht, 13, 1]] as const).map(([px, y, c, saat, art]) => <g key={px} transform={`translate(${px} ${y}) scale(${z(gross(y))})`}>{art ? <><Mensch hemd={c} hose={P.blau.schatten} haar="hut" saat={saat} spiegel /><Li d="M-4 -12L-18 0" f={HOLZ.licht} b={1.4} /><Fl d="M-22 -1.500h7v2.200h-7z" f={HOLZ.kante} /></> : <Mensch hemd={c} hose={P.holz.schatten} haar="hut" last="korb" pose="geht" saat={saat} />}</g>)}
       </NurTag>
-      <NurNacht>{([[-240, 10.8], [152, 17], [330, 10.8]] as const).map(([px, y]) => <g key={px} transform={`translate(${px} ${y}) scale(${z(gross(y))})`}><circle cy="-24" r="22" fill={LAMPE} opacity="0.16" /><Li d="M0 0v-22" f={HOLZ.schatten} b={1.500} /><Fl d="M-2.400 -28h4.800v6h-4.800z" f={LAMPE} /></g>)}</NurNacht>
     </g>
   )
 }
@@ -248,7 +247,7 @@ export function SalzSibunag() {
 }
 
 export const SIBUNAG: Flach = {
-  art: 'salz', fern: 0.6, hinten: <Salzfeld />,
+  art: 'salz', fern: 0.6, hinten: <Salzfeld />, lampen: { hinten: [[-240, 4, 9], [152, 6, 13], [330, 4, 9]] },
   ufer: [
     [-486, <Palme key="a" h={94} neig={9} saat={3} />], [-430, bei(0, -3, <Haufen b={40} h={20} saat={5} />)], [-388, bei(0, -1, <Salzkorb />)], [-330, bei(0, -2, <Kubo b={44} pfahl={6} wand={17} dach={21} first={7} saat={9} />)], [-282, <Palme key="b" h={100} neig={-10} saat={6} />], [-246, bei(0, -2, <Busch b={28} h={11} saat={4} s={LAUB_KUEHL} />)],
     [178, bei(0, -3, <Haufen b={34} h={17} saat={8} />)], [214, <Palme key="c" h={98} neig={11} saat={5} />], [292, bei(0, -3, <Haufen b={44} h={22} saat={11} />)], [326, bei(0, -1, <Salzkorb />)], [404, bei(0, -2, <Busch b={34} h={12} saat={7} s={LAUB} />)], [436, <Palme key="d" h={88} neig={-8} saat={9} />], [520, bei(0, -3, <Haufen b={36} h={18} saat={3} />)],

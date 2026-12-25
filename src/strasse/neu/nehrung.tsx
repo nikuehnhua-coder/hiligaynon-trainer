@@ -57,10 +57,9 @@ function Inselwelt() {
       {an(24, 0, <Insel ruecken={[[0, 66, 84], [42, 62, 50], [-54, 52, 23], [98, 48, 15], [-94, 38, 8]]} fern={0.12} saat={3} fels={[[-16, 47, 8, 13], [22, 55, 9, 11], [48, 33, 8, 8]]} strand={[34, 128]}>
         {([[-66, 6], [-60, 7.5], [52, 7], [58, 9], [66, 7], [74, 8], [96, 7], [102, 6], [110, 7]] as const).map(([x, h], i) => an(x, 0.5, <Palme h={62} neig={i % 2 ? 6 : -6} saat={i + 2} />, h / 62))}
         {([[62, P.rot.grund], [70, BAMBUS.grund], [84, P.petrol.licht], [90, BAMBUS.grund]] as const).map(([x, f]) => <g key={x}><Fl d={re(x - 1.8, -3.6, 3.6, 2.6)} f={SANDHELL.schatten} /><Fl d={`M${x - 2.6} -3.300l1.200 -2h2.800l1.200 2z`} f={f} /></g>)}
-        <NurNacht>{[62, 70, 84, 90].map((x) => <g key={x}><circle cx={x} cy="-2" r="4" fill={SCHEIN} opacity="0.35" /><circle cx={x} cy="-2.400" r="0.900" fill={LAMPE} /><Fl d={re(x - 0.5, 1.5, 1, 7)} f={SCHEIN} o={0.45} /></g>)}</NurNacht>
       </Insel>)}
       {/* ferne Boote: nur Rumpf und Ausleger als Strich, nachts ein Licht */}
-      {([[-318, 3.5, 0.8], [-206, 5, 1], [-104, 4, 0.9], [150, 4.4, 0.9], [268, 5.5, 1.1], [452, 4, 0.9]] as const).map(([x, y, g], i) => an(x, y, <><Fl d="M-7 -1.400q7 2 14 0q-2 2.400 -5 2.400h-5q-3 0 -4 -2.400z" f={i % 2 ? N.weiss : P.rot.grund} /><Li d="M-6 1.400h11M-1 -1v-5" f={HOLZ.schatten} b={0.6} />{i % 3 === 0 && <Fl d="M-0.500 -9.500l5.500 7.500h-5.500z" f={N.weiss} />}<NurNacht><circle cx="-1" cy="-6" r="5" fill={SCHEIN} opacity="0.4" /><circle cx="-1" cy="-6" r="1.200" fill={LAMPE} /><Fl d="M-1.500 2h1v9h-1z" f={SCHEIN} o={0.5} /></NurNacht></>, g))}
+      {([[-318, 3.5, 0.8], [-206, 5, 1], [-104, 4, 0.9], [150, 4.4, 0.9], [268, 5.5, 1.1], [452, 4, 0.9]] as const).map(([x, y, g], i) => an(x, y, <><Fl d="M-7 -1.400q7 2 14 0q-2 2.400 -5 2.400h-5q-3 0 -4 -2.400z" f={i % 2 ? N.weiss : P.rot.grund} /><Li d="M-6 1.400h11M-1 -1v-5" f={HOLZ.schatten} b={0.6} />{i % 3 === 0 && <Fl d="M-0.500 -9.500l5.500 7.500h-5.500z" f={N.weiss} />}</>, g))}
     </g>
   )
 }
@@ -72,12 +71,12 @@ const Meerboote = () => (
     {an(152, 19, <Bangka f={P.petrol.licht} streifen={P.ocker.licht} leute={1} dach takt={8} />, 0.27)}
     {an(304, 13, <Bangka f={N.weiss} streifen={P.petrol.grund} leute={1} takt={11} />, 0.19)}
     {an(430, 20, <Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={1} takt={13} />, 0.28)}
-    <NurNacht>{([[-236, 17, 7], [-88, 12, 5], [152, 19, 8], [304, 13, 5], [430, 20, 8]] as const).map(([x, y, h]) => <g key={x}><circle cx={x} cy={y - h} r={h * 1.5} fill={SCHEIN} opacity="0.34" /><circle cx={x} cy={y - h} r="1.500" fill={LAMPE} /><Fl d={reihe(4, (i) => re(x - 2 + (i % 2), y + 2 + i * 3, 3.4 - i * 0.4, 1.4)).join('')} f={SCHEIN} o={0.55} /></g>)}</NurNacht>
   </g>
 )
 export const CONCEPCION: Flach = {
   art: 'meer', fern: 1,
   inseln: <Inselwelt />, mitte: <Meerboote />,
+  lampen: { inseln: [[-318, -1.5, 4], [-206, -0.5, 5], [-104, -1, 4], [150, -1, 4], [268, 0, 5.5], [452, -1, 4], [86, -2.4, 4], [94, -2.8, 4.5], [108, -2.4, 4]], mitte: [[-236, 10, 11], [-88, 7, 8], [152, 11, 12], [304, 7, 8], [430, 12, 12]] },
   ufer: [
     [-468, palmen([[-14, 96, 12, 4], [10, 74, -8, 9, 1]])], [-440, <Strandhafer key="a" b={34} h={14} saat={3} />],
     [-392, <Netztrockner key="b" b={64} saat={2} />], [-330, an(0, -3, <Bangka f={P.rot.grund} streifen={N.weiss} leute={0} trocken />, 0.56)],
@@ -175,7 +174,7 @@ export const AjuyTeiche = () => (
 const schilf = (b: number, h: number, saat: number) => <g><Fl d={graeser(-b / 2, b / 2, 1, h, saat, 1)} f={LAUB_KUEHL.schatten} /><Fl d={graeser(-b / 2 + 2, b / 2 - 2, 1, h * 0.8, saat + 4, 0.8)} f={LAUB_WARM.grund} /><Li d={reihe(Math.round(b / 7), (i) => `M${z(-b / 2 + 4 + i * 7)} 0l${i % 2 ? 1.5 : -1} ${z(-h * (0.9 + zufall(i + saat) * 0.3))}`).join('')} f={HOLZ.licht} b={0.8} /><Li d={reihe(Math.round(b / 7), (i) => { const l = h * (0.9 + zufall(i + saat) * 0.3); return `M${z(-b / 2 + 4 + i * 7 + (i % 2 ? 1.5 : -1))} ${z(-l)}v4.500` }).join('')} f={HOLZ.schatten} b={2} rund /></g>
 export const AJUY: Flach = {
   art: 'teich', fern: 0.5,
-  hinten: <Teichferne />, nah: <Teichnah />,
+  hinten: <Teichferne />, lampen: { hinten: [[-300, 7, 6], [150, 7, 6], [-120, 2.6, 4], [430, 8, 6]] }, nah: <Teichnah />,
   ufer: [
     [-500, palmen([[0, 96, 9, 5], [20, 78, -8, 9]])], [-440, schilf(40, 17, 3)], [-372, <Netztrockner key="a" b={60} saat={4} />],
     [-300, palmen([[0, 104, -10, 3]])], [-270, schilf(34, 16, 8)], [-226, an(0, 0, <Busch b={34} h={14} saat={6} s={LAUB} />)],

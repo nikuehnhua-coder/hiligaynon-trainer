@@ -1,22 +1,17 @@
-// Wahrzeichen der Linie 6, zweiter Teil: Höhle von Dingle, weißer Hengst von Barotac Nuevo, Fischteiche von Ajuy,
+// Wahrzeichen der Linie 6, zweiter Teil: Höhle von Dingle, weißer Hengst von Barotac Nuevo,
 // Dachfisch von Estancia, Leuchtturmfels von Carles. Frei gestaltet nach typischen Merkmalen.
 import { mische, N, P } from '../farben'
-import { BAMBUS, BETON, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, Text, z, zufall } from '../bauten/teile'
+import { BETON, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, Text, z, zufall } from '../bauten/teile'
 import { Band, Boden } from './bauteile-wz'
-import { Reiher } from './dorfleben'
 import { Farn, Felsblock, FELS_HELL, FELS_TROCKEN, Wurzeln } from './fels'
 import { Halde } from './haenge'
 import { rausch } from './kontur'
-import { TEICH } from './land'
-import { Baum, Busch, graeser, GRAS, HAUT, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
-import { Fahne, Kubo, ROSTB } from './provinz'
+import { Baum, Busch, graeser, GRAS, HAUT, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch } from './natur'
+import { ROSTB } from './provinz'
 import { NurNacht, NurTag } from './spaet'
 import { W } from './wahrzeichen'
 
-const ERDE = stufen(mische(P.holz.licht, P.ocker.grund, 0.4))
 type P2 = [number, number]
-/** geschlossene weiche Kurve durch die Kantenmitten */
-const rund = (p: P2[]) => { const m = (i: number) => { const [a, b] = [p[i % p.length], p[(i + 1) % p.length]]; return `${z((a[0] + b[0]) / 2)} ${z((a[1] + b[1]) / 2)}` }; return `M${m(p.length - 1)}` + p.map((q, i) => `Q${z(q[0])} ${z(q[1])} ${m(i)}`).join('') + 'z' }
 
 /* ---------------- Dingle: Höhle im Kalkfelsen ---------------- */
 /** Tropfstein: Ansatz [x, y], Breite, Länge (negativ = wächst vom Boden nach oben) */
@@ -157,74 +152,6 @@ export function BarotacPferd() {
   )
 }
 
-/* ---------------- Ajuy: Fischteiche mit Wächterhaus ---------------- */
-/** Punkt auf der flachen Teichebene: u = seitlich am vorderen Rand, y = Tiefe (24 vorn … −34 hinten) */
-const eben = (u: number, y: number): P2 => [u * (0.62 + ((y + 34) / 58) * 0.38) + 4, y]
-/** Teich zwischen zwei Dämmen; Ränder unregelmäßig, Ecken rund */
-function Teich({ u0, u1, y0, y1, saat }: { u0: number; u1: number; y0: number; y1: number; saat: number }) {
-  const g = (y1 + 40) / 64
-  const form = (d: number, dy: number) => {
-    const n = Math.max(6, Math.round((u1 - u0) / 12))
-    const w = (i: number, k: number) => (rausch(i * 7 + k * 31, 9, saat) - 0.5) * 4.4 * g
-    const oben = reihe(n + 1, (i): P2 => { const [x, y] = eben(u0 + ((u1 - u0) * i) / n, y0); return [x + (i === 0 ? -d : i === n ? d : 0), y - d * 0.5 + w(i, 1) * 0.5 + dy] })
-    const unten = reihe(n + 1, (i): P2 => { const [x, y] = eben(u0 + ((u1 - u0) * i) / n, y1); return [x + (i === 0 ? -d : i === n ? d : 0), y + d * 0.6 + w(i, 2) * 0.6 + dy] })
-    return rund([...oben, ...unten.reverse()])
-  }
-  const h = y1 - y0
-  const xs = (t: number, y: number) => eben(u0 + (u1 - u0) * t, y)[0]
-  return (
-    <g>
-      <Fl d={form(3.400 * g, 1.800 * g)} f={ERDE.schatten} /><Fl d={form(3 * g, 0)} f={mische(ERDE.licht, GRAS.licht, 0.45)} /><Fl d={form(0.6 * g, 0.300)} f={TEICH.tief} /><Fl d={form(-0.4 * g, 1.300 * g)} f={TEICH.grund} />
-      <Fl d={reihe(4, (i) => { const y = y0 + h * (0.24 + i * 0.18); const a = xs(0.1 + zufall(saat + i) * 0.3, y); const w = (xs(0.9, y) - a) * (0.4 + zufall(saat + i * 3) * 0.5); return `M${z(a)} ${z(y)}q${z(w * 0.5)} ${z(-1.600 * g)} ${z(w)} 0q${z(-w * 0.5)} ${z(1.800 * g)} ${z(-w)} 0z` }).join('')} f={TEICH.licht} />
-      <Fl d={reihe(7, (i) => { const y = y0 + h * (0.22 + zufall(saat + i * 5) * 0.6); const a = xs(0.08 + zufall(saat + i * 7) * 0.74, y); const w = (5 + zufall(i + saat) * 9) * g; return `M${z(a)} ${z(y)}q${z(w / 2)} ${z(-0.900 * g)} ${z(w)} 0q${z(-w / 2)} ${z(0.700 * g)} ${z(-w)} 0z` }).join('')} f={TEICH.kante} />
-      <Fl d={reihe(Math.round((u1 - u0) / 9), (i) => { if (zufall(saat + i * 2.3) < 0.4) return ''; const [x, y] = eben(u0 + i * 9, y1); return graeser(x, x + 5 * g, y + 2.400 * g, 6 * g, i + saat, 0.9) }).join('')} f={GRAS.schatten} /><Fl d={reihe(Math.round((u1 - u0) / 12), (i) => { if (zufall(saat + i * 3.7) < 0.5) return ''; const [x, y] = eben(u0 + i * 12, y0); return graeser(x, x + 4 * g, y - 0.500, 4.500 * g, i + saat, 0.9) }).join('')} f={GRAS.licht} />
-    </g>
-  )
-}
-/** Schaufelrad, das Luft ins Teichwasser schlägt */
-const Schaufelrad = ({ x, y, g }: { x: number; y: number; g: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${g})`}>
-    <Fl d="M-13 2.500q13 -4 26 0q-13 3.500 -26 0z" f={N.weiss} /><Fl d="M-11 -1h22v3h-22z" f={P.blau.schatten} /><Fl d="M-11 -1h22v1h-22z" f={P.blau.licht} />
-    {[-7, 7].map((a) => <g key={a}><circle cx={a} cy="-3" r="4.600" fill="none" stroke={P.ocker.grund} strokeWidth="1.300" /><Li d={`M${a} -8v10M${a - 5} -3h10M${a - 3.500} -6.500l7 7M${a + 3.500} -6.500l-7 7`} f={P.ocker.licht} b={1} /></g>)}
-    <Fl d={re(-3, -6, 6, 5)} f={EISEN.schatten} /><Fl d={re(-3, -6, 6, 1.200)} f={EISEN.licht} /><Fl d="M-14 0q-2 -5 1 -8q1 4 2 8zM14 0q2 -6 -1 -9q-1 4 -2 9zM-17 1q-2 -2 -1 -4q1 2 3 4z" f={N.weiss} />
-  </g>
-)
-export function AjuyTeiche() {
-  return (
-    <g>
-      {/* hinten: Nipapalmen und Gebüsch in lockeren Gruppen, davor die flache Ebene bis zur Straße */}
-      {[[-150, -22, 98, -12, 4], [-104, -32, 78, 7, 9], [92, -32, 86, -6, 3], [140, -24, 112, 10, 6]].map(([x, y, h, n, s]) => <g key={x} transform={`translate(${x} ${y})`}><Palme h={h} neig={n} saat={s} /></g>)}
-      <Fl d={`M-176 6Q-168 -20 -146 -28Q-120 -38 -84 -37Q-40 -42 4 -39Q56 -43 96 -38Q132 -37 152 -26Q174 -16 184 6z`} f={GRAS.schatten} /><Fl d="M-172 12Q-150 -28 -92 -33Q-30 -38 30 -36Q110 -38 146 -24Q172 -12 182 12Q180 30 150 32H-140Q-170 32 -172 12z" f={GRAS.grund} />
-      {[[-128, -27, 40, 19, 3], [-98, -31, 26, 12, 7], [-52, -34, 34, 14, 2], [40, -35, 28, 12, 8], [66, -34, 44, 18, 5], [118, -30, 30, 14, 9], [150, -21, 38, 19, 4]].map(([x, y, b, h, s], i) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={b} h={h} saat={s} s={[LAUB_KUEHL, LAUB, LAUB_WARM][i % 3]} /></g>)}
-      <Fl d={reihe(26, (i) => { const x = -140 + i * 11.400; return zufall(i * 3.1) < 0.3 ? '' : graeser(x, x + 7, -30 + Math.abs(x) * 0.030, 7, i, 0.8) }).join('')} f={GRAS.licht} />
-      {/* fünf Reihen Tiefe: hinten schmal, vorn breit; Mitte bleibt als Damm frei */}
-      <Teich u0={-168} u1={-22} y0={-30} y1={-23} saat={3} /><Teich u0={30} u1={176} y0={-30} y1={-23} saat={8} />
-      <Teich u0={-176} u1={-92} y0={-18} y1={-7} saat={5} /><Teich u0={-82} u1={-34} y0={-18} y1={-7} saat={12} /><Teich u0={40} u1={112} y0={-18} y1={-7} saat={9} /><Teich u0={122} u1={174} y0={-18} y1={-7} saat={14} />
-      <Teich u0={-164} u1={-34} y0={0} y1={21} saat={6} /><Teich u0={36} u1={166} y0={0} y1={21} saat={11} />
-      {/* Damm in der Mitte, vorn der Weg zur Straße, hinten verbreitert als Hof unter dem Haus */}
-      <Fl d="M-54 -11Q-44 -23 2 -24T62 -11Q56 -2 30 0H-24Q-48 -1 -54 -11z" f={mische(ERDE.schatten, GRAS.schatten, 0.35)} /><Fl d="M-51 -12.500Q-42 -22 2 -23T59 -12.500Q52 -5 28 -3.500H-22Q-46 -4 -51 -12.500z" f={mische(ERDE.grund, GRAS.grund, 0.3)} /><Fl d="M-38 -13Q-26 -19 4 -19.500T46 -13Q34 -8 6 -7.500T-38 -13z" f={ERDE.licht} />
-      <Fl d={graeser(-56, -40, -6, 7, 4, 0.8) + graeser(44, 62, -5, 8, 7, 0.8) + graeser(20, 30, 12, 7, 5, 0.8) + graeser(-22, -12, 18, 7, 9, 0.8)} f={GRAS.licht} />
-      {/* Wächterhaus auf hohen Pfählen */}
-      <Li d="M-32 -8L-25 -74M38 -8L30 -74" f={HOLZ.grund} b={4.200} /><Li d="M-14 -17v-56M20 -17v-56" f={HOLZ.schatten} b={3.600} /><Li d="M-30 -20L32 -62M36 -20L-28 -62" f={HOLZ.schatten} b={2} /><Li d="M-30.500 -8L-23.500 -74M39.500 -8L31.500 -74" f={HOLZ.kante} b={1} />
-      <Fl d="M-37 -5.500h9v-4h-9zM33.500 -5.500h9v-4h-9z" f={BETON.licht} /><g data-frei="" transform="translate(3 -68) scale(1.420)"><Kubo b={56} pfahl={5} wand={22} dach={32} first={10} veranda="rechts" blumen={P.rot.licht} saat={7} /></g><NurNacht><Fl d="M-34 -58h5v6.500h-5zM33 -66h5v6.500h-5z" f={LAMPE} /></NurNacht><Li d="M-53 -7L-32 -70M-46 -7L-25 -70" f={BAMBUS.licht} b={1.800} /><Li d={reihe(10, (i) => `M${z(-51.500 + i * 2.050)} ${-12 - i * 6.100}h7`).join('')} f={BAMBUS.kante} b={1.600} />
-      {/* unter dem Haus: Futtersäcke, Reusen, Netz an der Strebe */}
-      <g transform="translate(6 -9)"><Fl d="M-9 0q-2 -7 1 -9h8q3 2 1 9z" f={P.creme.grund} /><Fl d="M-9 0q-2 -7 1 -9h2q-2 4 -0.500 9z" f={P.creme.schatten} /><Fl d="M3 0q-2 -6 1 -8h8q3 2 1 8z" f={P.creme.licht} /><Fl d="M4.500 -4.500h7v1.300h-7z" f={P.blau.grund} /></g>
-      <Li d="M60 -150v141" f={EISEN.grund} b={1.600} /><Fahne x={60.6} y={-150} g={0.85} />
-      {/* Schleuse im Damm links, Schaufelräder rechts */}
-      <g transform="translate(-88 1)"><Fl d={re(-10, -14, 4, 19) + re(6, -14, 4, 19)} f={BETON.licht} /><Fl d={re(-10, -14, 1.300, 19) + re(6, -14, 1.300, 19)} f={BETON.schatten} /><Fl d={re(-6, -10, 12, 12)} f={HOLZ.grund} /><Fl d={re(-6, -6, 12, 0.900) + re(-6, -2, 12, 0.900)} f={HOLZ.schatten} /><Fl d={re(-12, -16, 24, 2.600)} f={BETON.kante} /><Li d="M0 -16v-7M-4 -23h8" f={EISEN.licht} b={1.600} /><Fl d="M-7 4q7 -3 14 0q1 4 -7 4.600q-8 -0.600 -7 -4.600z" f={N.weiss} o={0.85} /></g>
-      <Schaufelrad x={112} y={-12} g={0.7} /><Schaufelrad x={76} y={-13} g={0.62} />
-      {/* Fischer im Boot auf dem vorderen Teich, Wurfnetz vom Damm aus */}
-      <g transform="translate(128 12)"><Fl d="M-27 1.500q27 -5 56 0q-28 4.500 -56 0z" f={TEICH.tief} o={0.7} /><NurTag><Mensch x={6} y={-1} g={0.9} hemd={P.petrol.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={5} /><Li d="M12 -13L-6 5" f={BAMBUS.grund} b={1.300} /></NurTag><Fl d="M-27 -7q13 4.500 27 4.500t28 -4.500q-3 9 -11 9h-33q-8 0 -11 -9z" f={P.ocker.grund} /><Fl d="M-27 -7q13 4.500 27 4.500t28 -4.500l-0.700 2q-13 4.300 -27.300 4.300t-26 -4.300z" f={P.ocker.licht} /><Fl d="M-14 1.500q-1.500 0 -3 -1h34l-3 1z" f={P.ocker.schatten} /><NurNacht><Fl d="M-20 -13h5v7h-5z" f={LAMPE} /></NurNacht><Fl d="M-25 2.300q8 -1.500 14 0q12 1.400 24 0q8 -1.300 13 0q-8 1.700 -13 1.400t-38 -1.400z" f={N.weiss} o={0.8} /></g>
-      <NurTag><Mensch x={-112} y={-3} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" pose="winkt" saat={3} spiegel /><g transform="translate(-140 -14)"><Li d="M23 -7Q14 -14 8 -9" f={N.weiss} b={0.7} /><Li d="M8 -9Q-6 -13 -17 -3Q-10 6 2 6T17 -1Q14 -7 8 -9M8 -9Q-2 -6 -12 3M8 -9Q2 -2 -4 6M8 -9Q7 0 5 6M8 -9Q12 -4 13 3M-6 -9.500Q0 -3 15 -5M-13 -6Q-2 2 16.500 0" f={N.weiss} b={0.7} /></g></NurTag>
-      {/* springender Fisch mit Ringen */}
-      <g transform="translate(-58 9)"><Fl d="M-9 3q9 -3 18 0q-9 3 -18 0z" f={TEICH.kante} /><Fl d="M-6 3q6 -1.800 12 0q-6 1.800 -12 0z" f={TEICH.grund} /><g transform="translate(0 -5) rotate(-38) scale(0.7)"><Fl d="M-6 0q6 -4.500 13 0q-7 4 -13 0l-4 -3v6z" f={mische(P.petrol.schatten, N.glasS, 0.4)} /><Fl d="M-5 0.500q6 1 12 -0.500q-6 4 -12 0.500z" f={N.weiss} /><circle cx="4.500" cy="-0.800" r="0.700" fill={N.dunkel} /></g></g>
-      <g transform="translate(-74 -19)"><Reiher g={0.7} /></g><g transform="translate(150 -1)"><Reiher spiegel /></g><g transform="translate(-22 -22)"><Reiher g={0.7} spiegel /></g>
-      {[[-172, 4, 46, 30, 12], [-150, 11, 34, 18, 5], [176, 4, 48, 30, 7], [156, 12, 30, 15, 9]].map(([x, y, b, h, s], i) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={b} h={h} saat={s} s={i % 2 ? LAUB_WARM : LAUB_KUEHL} /></g>)}<Fl d={graeser(-176, -146, 14, 10, 6, 0.8) + graeser(154, 184, 14, 11, 8, 0.8)} f={GRAS.licht} />
-    </g>
-  )
-}
-
-/* ---------------- Estancia: der Dachfisch ---------------- */
 /** Makrele aus geschweißten Blechen auf einem Stahlgestell; Dachfirst bei y = 0 */
 export function Dachfisch() {
   const f = stufen(mische(P.petrol.grund, P.blau.licht, 0.45))

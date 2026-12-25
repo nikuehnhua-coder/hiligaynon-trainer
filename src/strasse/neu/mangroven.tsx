@@ -1,12 +1,12 @@
 // Mangrovenschule bei Escalante: flaches, breites Gewässer, das seitlich hinter Mangroven weiterläuft. Technik: weite.tsx.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { BAMBUS, Fl, HOLZ, LAMPE, Li, re, reihe, SCHEIN, z, zufall } from '../bauten/teile'
+import { BAMBUS, Fl, HOLZ, Li, reihe, z, zufall } from '../bauten/teile'
 import { Bangka, MEER } from './boote'
 import { Reiher } from './dorfleben'
 import { DUNST } from './ferne'
 import { graeser, LAUB, LAUB_KUEHL, Mensch, Palme } from './natur'
-import { NurNacht, NurTag } from './spaet'
+import { NurTag } from './spaet'
 import { Mangrove } from './ufer'
 import type { Flach } from './weite'
 
@@ -40,7 +40,6 @@ const Ferne = () => (
     <Saum von={-900} bis={-150} y={6} g={0.52} fern={0.26} saat={7} luecke={0.42} /><Saum von={90} bis={900} y={6.4} g={0.52} fern={0.26} saat={12} luecke={0.42} />
     <Saum von={-900} bis={-250} y={13} g={0.76} fern={0.12} saat={5} luecke={0.5} /><Saum von={210} bis={900} y={13.5} g={0.76} fern={0.12} saat={9} luecke={0.5} />
     <NurTag>{an(-70, 9, <Bangka f={N.weiss} streifen={P.rot.grund} leute={1} takt={3} />, 0.16)}</NurTag>
-    <NurNacht>{an(-70, 9, <><circle cy="-3" r="7" fill={SCHEIN} opacity="0.35" /><circle cy="-3" r="1.300" fill={LAMPE} /><Fl d={re(-1.2, 1, 2.4, 1) + re(-0.8, 3.4, 1.8, 1)} f={SCHEIN} o={0.6} /></>)}</NurNacht>
   </g>
 )
 /** Ebene der zweiten Häuserreihe; y in Weltkoordinaten */
@@ -57,7 +56,7 @@ const Reusen = () => <g><Li d={reihe(7, (i) => `M${i * 7} 1v${-13 - (i % 3)}`).j
 
 export const ESCALANTE: Flach = {
   art: 'mangrove', fern: 0.46,
-  hinten: <Ferne />, nah: <Nah />,
+  hinten: <Ferne />, lampen: { hinten: [[-70, 6, 8], [330, 5, 6]] }, nah: <Nah />,
   ufer: [
     [-506, an(0, -11, <Spiegelmangrove g={1.05} saat={6} />)], [-452, <Schlickgras key="a" saat={3} />], [-396, an(0, -12, <Spiegelmangrove g={1.15} saat={2} />)],
     [-338, an(0, -9, <Reusen />)], [-262, an(0, -12, <Spiegelmangrove g={1.1} saat={10} />)], [-214, <Schlickgras key="b" b={30} saat={6} />],

@@ -133,11 +133,11 @@ export function MangrovenKlasse() {
     <g>
       <Watt l={-134} r={146} saat={8} />
       {/* ---- hinten: kleinere, kühlere Mangroven und die Bücherhütte ---- */}
-      <Krone saat={3} s={LAUB_KUEHL} ballen={[[-116, -34, 24, 13], [-88, -40, 24, 14], [34, -36, 24, 13], [124, -38, 24, 14]]} />
+      <Fl d="M-140 -22q2 -14 16 -13q6 -11 20 -7q12 -8 22 2q8 6 4 18zM26 -24q4 -14 16 -13q14 -4 20 13zM104 -24q4 -16 18 -15q18 -4 24 15z" f={LAUB_KUEHL.grund} /><Fl d="M-128 -33q8 -6 18 -4q-8 4 -18 4zM-98 -41q10 -4 18 2q-10 2 -18 -2zM114 -36q8 -6 18 -2q-8 4 -18 2z" f={LAUB_KUEHL.licht} />
       <Fl d={re(-128, -30, 3, 30) + re(-104, -30, 3, 30)} f={HOLZ.schatten} /><Flechtwand x={-130} y={-56} b={34} h={26} s={BAMBUS} saat={3} /><Fl d={re(-122, -51, 12, 11)} f={INNEN_W} /><Li d="M-122 -51h12v11h-12z" f={HOLZ.licht} b={1.300} /><g transform="translate(-113 -55)"><Nipadach b={52} h={27} first={8} saat={4} wb={36} /></g><Fl d={re(-134, -31, 50, 2.800)} f={HOLZ.licht} /><Fl d={re(-134, -28.200, 50, 1.200)} f={HOLZ.dunkel} />
       <g transform="translate(-112 3)"><Mangrove saat={3} g={1} /></g>
       {/* ---- Pfähle und Schatten unter dem Klassenhaus ---- */}
-      <Fl d="M-84 -27H30V4H-78z" f={mische(P.petrol.schatten, N.dunkel, 0.45)} o={0.5} /><Fl d={reihe(5, (i) => re(-76 + i * 22, F, 3, 28)).join('')} f={HOLZ.dunkel} /><g transform="translate(-46 4)"><Mangrove saat={5} g={0.6} /></g>
+      <Fl d="M-84 -27H30V4H-78z" f={mische(P.petrol.schatten, N.dunkel, 0.45)} o={0.5} /><Fl d={reihe(5, (i) => re(-76 + i * 22, F, 3, 28)).join('')} f={HOLZ.dunkel} />
       <Fl d={reihe(6, (i) => re(-84 + i * 21.500, F, 4.200, 34)).join('')} f={HOLZ.schatten} /><Fl d={reihe(6, (i) => re(-81.500 + i * 21.500, F, 1.500, 34)).join('')} f={HOLZ.licht} /><Fl d={reihe(6, (i) => re(-84.500 + i * 21.500, -2, 5.200, 5)).join('')} f={LAUB_KUEHL.schatten} /><Li d="M-80 0l19 -24M-20 0l-19 -24" f={HOLZ.grund} b={1.500} />
       {/* ---- Klasse: links geschlossen, in der Mitte ganz offen ---- */}
       <Fl d={re(-80, -70, 100, 40)} f={S.grund} /><Fl d={reihe(17, (i) => re(-80 + i * 6, -70, 0.900, 40)).join('')} f={S.schatten} /><Fl d={re(-80, -70, 5, 40)} f={S.schatten} />

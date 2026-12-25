@@ -1,4 +1,5 @@
-// Die philippinische Sonne der App: acht Bündel aus je drei Strahlen, als flache, kantige Klingen mit scharfem Grat. Ein Maß für Intro
+// Die philippinische Sonne der App: acht Bündel aus je drei Strahlen, als flache, kantige Klingen mit scharfem Grat.
+// Wie auf der Flagge und im App-Logo: an der Scheibe schmal, nach außen breiter, am Ende eine kurze Spitze. Ein Maß für Intro
 // (zeichner.ts), Ladebild (Ladesonne.tsx) und Lektionsende (Sonne.tsx). Vier Tonstufen mit harter Grenze, keine Glanzpunkte, keine Verläufe.
 import { licht, mische, P } from '../strasse/farben.ts'
 
@@ -12,9 +13,9 @@ export const TOENE = [mische(GOLD_S, P.terra.schatten, 0.34), GOLD_S, GOLD, GOLD
 /** Alle Längen in Vielfachen des Scheibenradius: `b` = halbe Breite an der dicksten Stelle, `fuss` = Anteil davon am Fuß, `knick` = wo die
  *  dickste Stelle sitzt (Anteil der Länge), `grad` = Abstand von der Mitte des Bündels */
 export const MASS = {
-  von: 1.13,
-  mitte: { bis: 2.34, b: 0.158, fuss: 0.56, knick: 0.3, grad: 0 },
-  seite: { bis: 1.86, b: 0.102, fuss: 0.6, knick: 0.3, grad: 13.2 },
+  von: 1.14,
+  mitte: { bis: 2.3, b: 0.152, fuss: 0.5, knick: 0.76, grad: 0 },
+  seite: { bis: 1.84, b: 0.1, fuss: 0.54, knick: 0.76, grad: 13.4 },
 }
 export type Klinge = typeof MASS.mitte
 /** Licht kommt wie in der Szene von oben rechts */

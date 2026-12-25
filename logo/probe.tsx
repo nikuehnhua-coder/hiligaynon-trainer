@@ -78,5 +78,5 @@ if (q.has('folge')) {
       melden('vorbei')
     },
   })
-  flaeche.addEventListener('pointerdown', ueberspringen)
+  flaeche.addEventListener('click', ueberspringen)
 }

@@ -3,14 +3,11 @@
   overflow: hidden;
   touch-action: none;
   cursor: pointer;
-  transition:
-    opacity var(--weg, 0.6s) ease,
-    background-color 0.9s ease,
-    box-shadow 0.9s ease;
+  transition: opacity var(--weg, 0.6s) ease;
 }
 #intro.morgen {
   box-shadow: 0 0 0 200px #7b2632;
-  background-color: #7b2632; /* Safari färbt die Leiste hinter der Uhr danach */
+  background-color: #7b2632; /* Safari färbt die Leiste hinter der Uhr danach. Den Weg dorthin bewegt intro-spiel.ts */
 }
 /* Außerhalb der Fläche (iOS misst beim Start kurz zu klein) und in den Leisten von Safari ist die Farbe des body zu sehen */
 html:has(#intro:not(.oeffnet, .weg)) body {

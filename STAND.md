@@ -2,6 +2,15 @@
 
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
+## Pausiert am 2026-12-25 (Wunsch von Nikolas, Guthaben)
+Laufender Auftrag: `AUFTRAG-FEINSCHLIFF.md`. Blöcke 1 und 2 sind fertig und veröffentlicht (bis ae49a1a).
+- **Block 3 Startanimation: halb fertig, nur örtlich gesichert (Zweig `szene-qualitaet`), nicht veröffentlicht.** Gebaut: weicher Strahlenflug mit einer Biegung,
+  fließende Farben, Morgenrot, neue Strahlenform, Auflösung vorab per `probe`, kein Abbruch bei Größenänderung, weiches Antippen. In Einzelbildern (50 ms, 0,3 bis 2,25 s) angesehen.
+- Noch offen in Block 3: Ablauf wirklich laufen lassen, Übergang in die Szene, Zeitlupe, Leiste hinter der Uhr, Desktop, Ladebild und Lektionsende mit der neuen Form,
+  Berührung zwischen dem letzten Bündel und dem oberen (0,90 bis 1,05 s), `node tests/ablauf/alle.mjs intro`, `tests/szene/intro-tempo.mjs`. Danach Blöcke 4 bis 6.
+- `FEHLERLISTE.md`: Ergebnis der Fehlersuche (14 Fehler, 15 Texte/Knöpfe, 10 Geschmacksfragen), noch nichts davon behoben. Zeilennummern gelten für Commit 5422589.
+- In den Notizen (`AUFBAU.md`, `PRUEFEN.md`) fehlen Block 1 bis 3 noch.
+
 ## Neun Wahrzeichen getauscht (2026-12-25)
 - **Live:** Roxas City (Kathedrale, Museum), Pilar (Höhle), Dao (Baum, Kirche), Sigma (Plaza), Mambusao (Kirche), Bago (Balay ni Tan Juan), Himamaylan (Kota), Kabankalan (Mag-aso), Concepcion (Pan de Azucar).
   Alte Zeichnungen, Flussbrücke und Bambusfloß sind aus der App entfernt (in git). Entscheidungen und Erfundenes: `FRAGEN.md` 26, Regeln: `STIL.md` 33, Quellen: `referenzen/QUELLEN.md`.

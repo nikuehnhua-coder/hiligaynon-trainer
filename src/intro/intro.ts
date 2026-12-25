@@ -11,7 +11,7 @@ const flaeche = document.getElementById('intro')
 
 if (flaeche && !document.documentElement.classList.contains('ohne-intro')) {
   const taste = (e: KeyboardEvent) => {
-    if (!e.metaKey && !e.ctrlKey && !e.altKey) ueberspringen()
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && !/^(Shift|CapsLock|Fn)$/.test(e.key)) ueberspringen()
   }
   const { ueberspringen } = spielen(flaeche, {
     ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -27,7 +27,7 @@ if (flaeche && !document.documentElement.classList.contains('ohne-intro')) {
   })
   window.setTimeout(los, 700)
   window.addEventListener('keydown', taste)
-  flaeche.addEventListener('pointerdown', ueberspringen)
+  flaeche.addEventListener('click', ueberspringen) // ein echter Tipp, nicht schon ein aufgelegter Finger
 } else {
   flaeche?.remove()
   los()

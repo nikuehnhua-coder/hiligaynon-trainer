@@ -103,7 +103,7 @@ await Promise.all([
           }
           const waechter = new MutationObserver(da)
           waechter.observe(document, { childList: true, subtree: true })
-          document.querySelector('#intro')?.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+          document.querySelector('#intro')?.dispatchEvent(new Event('click', { bubbles: true }))
           da()
         }),
     )

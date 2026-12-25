@@ -1,7 +1,8 @@
 // Zeichnet das Intro auf der Grafikkarte: Die acht Strahlenbündel der Sonne kommen riesig vom Bildrand, ziehen in einer Spirale in die Tiefe
-// und rasten eines nach dem anderen an der Scheibe ein, die dort entsteht. Danach zeigt dieselbe Sonne, wie weit die App geladen ist, und
-// wandert an ihren Platz am Himmel der Szene. Jede Klinge ist von Anfang an genau der Strahl, der später an der Sonne sitzt (sonnenform.ts).
-// Alles flach und kantig: vier Tonstufen, harte Grenzen. Läuft in einem eigenen Arbeiter (arbeiter.ts). Längen in Scheibenradien, y nach unten.
+// und legen sich eines nach dem anderen weich an die Scheibe, die dort entsteht. Dabei wird aus der Nacht ein Morgenrot. Danach zeigt dieselbe
+// Sonne, wie weit die App geladen ist, und wandert an ihren Platz am Himmel der Szene. Jede Klinge ist von Anfang an genau der Strahl, der
+// später an der Sonne sitzt (sonnenform.ts), unterwegs nur größer, gedreht und als ein gleichmäßiger Bogen gebogen.
+// In der Bewegung laufen die Farben fließend, am Platz ist alles flach und kantig: vier Tonstufen, harte Grenzen. Läuft in einem eigenen Arbeiter (arbeiter.ts). Längen in Scheibenradien, y nach unten.
 import type { Landeplatz } from './buehne.ts'
 import { GOLD_L, GOLD_S, HELL, type Klinge, LICHT, MASS, SICHEL, TOENE, tonstufe } from './sonnenform.ts'
 
@@ -9,12 +10,27 @@ export const NACHT = '#0b3f45'
 export const ABEND = '#7b2632'
 /** Flache Ringe um die fertige Sonne, von außen nach innen: Farbe, Radius */
 const RINGE: [string, number][] = [
-  [ABEND, 0], // füllt das ganze Bild
+  [ABEND, 0], // füllt das ganze Bild; ring[0] ist die Deckkraft der beiden anderen
   ['#9a3a3a', 4.3],
   ['#bb4f3e', 3.15],
 ]
-/** Ablauf in Sekunden; ab `ende` darf der Übergang beginnen, er dauert `uebergang` */
-export const ZEIT = { flug: 1.24, rast: 0.98, abstand: 0.085, nach: 0.26, morgen: 1.02, name: 1.72, steht: 2.0, ende: 2.92, uebergang: 0.68 }
+/** Ablauf in Sekunden. Ein Bündel fliegt `flug` lang, das erste kommt bei `rast` an, die anderen je `abstand` später. Das Morgenrot läuft von
+ *  `morgen` an `rot` lang. Ab `ende` darf der Übergang beginnen, er dauert `uebergang` */
+export const ZEIT = { flug: 2.05, rast: 1.62, abstand: 0.1, morgen: 0.8, rot: 2.1, name: 2.4, steht: 3.1, ende: 3.5, uebergang: 0.85 }
+
+/** Farben des Sonnenaufgangs vom Nachthimmel bis zum fertigen Rot, gleichmäßig verteilt */
+const MORGEN = [NACHT, '#33434f', '#65464b', '#94473c', '#8d383a', ABEND]
+/** Wie weit der Morgen im Abstand `lr` von der Sonne ist (0–1): Er wandert von ihr nach außen und braucht an jeder Stelle gut eine Sekunde */
+const [SAUM, FERN] = [2.4, 8.5]
+const WEG = 0.62
+const morgenAn = (t: number, lr: number) => klemm(((t - ZEIT.morgen) / ZEIT.rot) * (1 + SAUM * WEG) - (lr / FERN) * SAUM * WEG)
+/** Himmelsfarbe des Intros im Abstand `lr` (Scheibenradien) zur Zeit t: für die Leiste hinter der Uhr, die der Browser färbt */
+export function morgenFarbe(t: number, lr: number) {
+  const x = weich(0, 1, morgenAn(t, lr)) * (MORGEN.length - 1)
+  const i = Math.min(MORGEN.length - 2, Math.floor(x))
+  const [a, b] = [rgb(MORGEN[i]), rgb(MORGEN[i + 1])]
+  return `rgb(${a.map((v, k) => Math.round((v + (b[k] - v) * (x - i)) * 255)).join(',')})`
+}
 
 /** Mitte und Scheibenradius in Bildpunkten */
 export function lage(b: number, h: number) {
@@ -27,10 +43,9 @@ const weich = (a: number, b: number, x: number) => {
   const t = klemm((x - a) / (b - a))
   return t * t * (3 - 2 * t)
 }
-/** Kurz über das Ziel hinaus und zurück */
-const feder = (x: number) => (x <= 0 ? 0 : 1 - Math.exp(-9 * x) * (Math.cos(9 * x) + Math.sin(9 * x)))
-
-const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]
+function rgb(h: string) {
+  return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number]
+}
 const v3 = (h: string) => `vec3(${rgb(h).map((n) => n.toFixed(4)).join(',')})`
 const f = (n: number) => n.toFixed(5)
 
@@ -39,15 +54,31 @@ interface Strahl { buendel: number; winkel: number; teil: Klinge }
 const STRAHLEN: Strahl[] = Array.from({ length: 8 }, (_, k) =>
   ([[-1, MASS.seite], [1, MASS.seite], [0, MASS.mitte]] as const).map(([s, teil]) => ({ buendel: k, winkel: ((k * 45 + s * teil.grad) * Math.PI) / 180, teil })),
 ).flat()
-/** Wann der Fuß des Bündels sitzt; die Spitze kommt `nach` später an, dadurch biegt sich die Klinge unterwegs wie ein Band */
-const RASTET = Array.from({ length: 8 }, (_, k) => ZEIT.rast + k * ZEIT.abstand)
-const STUFEN = 30
-/** Dicht am Fuß und genau am Knick teilen */
-const SCHNITTE = Array.from({ length: STUFEN + 1 }, (_, i) => i / STUFEN)
+/** Wann das Bündel sitzt. Gegen den Uhrzeigersinn: Wer ankommt, dreht sich über die noch leeren Plätze herein */
+const RASTET = Array.from({ length: 8 }, (_, k) => ZEIT.rast + ((8 - k) % 8) * ZEIT.abstand)
+/** Querschnitte einer Klinge, einer davon genau an der dicksten Stelle */
+const [VORN, SPITZE] = [20, 8]
+const STUFEN = VORN + SPITZE
+const schnitte = (knick: number) => Array.from({ length: STUFEN + 1 }, (_, i) => (i <= VORN ? (knick * i) / VORN : knick + ((1 - knick) * (i - VORN)) / SPITZE))
 const WERTE = 6 // x, y, r, g, b, vor
 const PUNKTE = STRAHLEN.length * STUFEN * (6 + 6 + 6)
 const TON = TOENE.map(rgb)
 const [HELLER, RUECKEN] = [rgb(HELL), rgb('#8a4a2a')]
+/** Farbe zwischen den vier Tonstufen, für die Bewegung */
+const tonFliessend = (wert: number) => {
+  const x = klemm((wert - 0.125) / 0.75) * 3
+  const i = Math.min(2, Math.floor(x))
+  return TON[i].map((v, k) => v + (TON[i + 1][k] - v) * (x - i))
+}
+
+/** Bahn eines Bündels, `u` = Rest des Weges (1 vorn an der Kamera, 0 am Platz). Alles läuft mit Tempo null aus. Die Drehung ist früher fertig als
+ *  die Größe: Auf dem letzten Stück kommt es gerade herein und streift seine Nachbarn nicht. */
+const bahn = (u: number) => ({
+  groesse: Math.exp(2.0 * Math.pow(u, 2.1)),
+  dreh: 3.1 * Math.pow(u, 4),
+  bogen: 2.3 * Math.pow(u, 2.6), // so viel krümmt sich ein Strahl insgesamt, überall gleich stark
+  laenge: 1 + 1.1 * Math.pow(u, 2.2), // vorn gestreckt, damit die Bündel als schlanke Klingen durchs Bild ziehen
+})
 
 /** Schreibt alle Klingen zum Zeitpunkt t in `ziel`; gibt die Zahl der Eckpunkte zurück. `glanz(k)`: 0 dunkel … 1 normal … 2 kurz aufleuchten */
 function klingen(ziel: Float32Array, t: number, rein: number, glanz: (k: number) => number, dunkel: readonly number[]) {
@@ -55,66 +86,66 @@ function klingen(ziel: Float32Array, t: number, rein: number, glanz: (k: number)
   const ecke = (x: number, y: number, c: readonly number[]) => {
     ziel[n++] = x; ziel[n++] = y; ziel[n++] = c[0]; ziel[n++] = c[1]; ziel[n++] = c[2]; ziel[n++] = 1
   }
-  /** Rest des Weges an der Stelle x der Klinge: 1 weit vorn an der Kamera, 0 am Platz */
-  const rest = (k: number, x: number) => (RASTET[k] + x * ZEIT.nach - t) / ZEIT.flug
-  const reihe = STRAHLEN.map((s, i) => ({ s, i, vorn: rest(s.buendel, 0.5) })).filter((q) => q.vorn < 1.12).sort((a, b) => a.vorn - b.vorn)
-  for (const { s } of reihe) {
+  const reihe = STRAHLEN.map((s) => ({ s, u: klemm((RASTET[s.buendel] - t) / ZEIT.flug) })).filter((q) => q.u < 1).sort((a, b) => a.u - b.u)
+  for (const { s, u } of reihe) {
     const { teil, winkel, buendel } = s
-    const seit = t - RASTET[buendel] - ZEIT.nach * 0.6
-    // Beim Einrasten kurz an die Scheibe gedrückt; im Übergang ziehen sich die Strahlen zurück
-    const druck = seit > 0 ? 0.07 * Math.exp(-11 * seit) * Math.sin(20 * seit) : 0
     const laenge = (teil.bis - MASS.von) * (1 - rein)
     if (laenge < 0.01) continue
-    const ort = (x: number): [number, number, number, number] => {
-      const m = Math.max(0, rest(buendel, x))
-      const z = Math.exp(2.5 * m * (0.5 + 0.5 * m) * (m < 1 ? 1 : 1 + (m - 1)))
-      const a = winkel - 4.1 * Math.pow(m, 1.25)
-      const r = (MASS.von - druck - rein * 0.4 + x * laenge) * z
-      return [Math.sin(a) * r, -Math.cos(a) * r, z, m]
+    const { groesse: g, dreh, bogen, laenge: streckung } = bahn(u)
+    // Fuß auf der Spirale; von dort ein Kreisbogen, dessen Spitze nachgezogen wird
+    const am = winkel - dreh
+    const fr = (MASS.von - rein * 0.4) * g
+    const [fx, fy] = [Math.sin(am) * fr, -Math.cos(am) * fr]
+    const start = am - bogen * 0.3
+    const l = laenge * g * streckung
+    const ort = (x: number) => {
+      const w = start - bogen * x
+      // Kreisbogen vom Fuß bis x; fast gerade: Sehne statt durch null zu teilen
+      const halb = (bogen * x) / 2
+      const sehne = l * x * (halb < 1e-3 ? 1 : Math.sin(halb) / halb)
+      return { x: fx + Math.sin(start - halb) * sehne, y: fy - Math.cos(start - halb) * sehne, tx: Math.sin(w), ty: -Math.cos(w) }
     }
-    // Unterwegs läuft auch der Fuß spitz zu, am Platz hat er die Breite der fertigen Sonne
-    const fuss = (m: number) => teil.fuss * (1 - Math.min(1, m * 3.2))
-    const breite = (x: number, m: number) => teil.b * (x < teil.knick ? fuss(m) + (1 - fuss(m)) * (x / teil.knick) : (1 - x) / (1 - teil.knick)) * (1 - 0.4 * rein)
-    const g = glanz(buendel)
-    const farbe = (stufe: number, m: number): readonly number[] => {
-      const c = TON[stufe]
-      if (g > 1) return c.map((v, i) => v + (HELLER[i] - v) * (g - 1))
-      const d = Math.min(1, g)
-      // Ganz vorn liegt die Klinge im Schatten, damit der Blick in die Tiefe geht
-      const tiefe = m > 0.66 ? 0.8 : m > 0.4 ? 0.92 : 1
-      return c.map((v, i) => (dunkel[i] + (v - dunkel[i]) * d) * tiefe)
+    const breite = (x: number) => teil.b * (x < teil.knick ? teil.fuss + (1 - teil.fuss) * (x / teil.knick) : (1 - x) / (1 - teil.knick)) * (1 - 0.4 * rein) * g
+    const hell = glanz(buendel)
+    // Am Platz gelten die festen Tonstufen der fertigen Sonne; je weiter weg, desto fließender
+    const lose = weich(0, 0.42, u)
+    const quer = Math.cos(winkel) * LICHT[0] + Math.sin(winkel) * LICHT[1]
+    const zu = Math.sin(winkel) * LICHT[0] - Math.cos(winkel) * LICHT[1]
+    // Ganz vorn liegt die Klinge im Schatten, damit der Blick in die Tiefe geht
+    const tiefe = 1 - 0.24 * weich(0.3, 0.95, u)
+    const farbe = (seite: number, qx: number, zx: number): number[] => {
+      const fest = TON[tonstufe(quer * seite, zu)]
+      const los = tonFliessend(0.56 + qx * seite * 0.46 + zx * 0.14)
+      return fest.map((v, i) => {
+        const c = (v + (los[i] - v) * lose) * tiefe
+        return hell > 1 ? c + (HELLER[i] - c) * (hell - 1) : dunkel[i] + (c - dunkel[i]) * hell
+      })
     }
-    // Querschnitte mit Richtung und Grat
-    const q = SCHNITTE.map((x) => {
-      const [px, py, z, m] = ort(x)
-      const [ax, ay] = ort(Math.max(0, x - 0.012))
-      const [bx, by] = ort(Math.min(1, x + 0.012))
-      const l = Math.hypot(bx - ax, by - ay) || 1
-      const [tx, ty] = [(bx - ax) / l, (by - ay) / l] // zur Spitze hin
-      const w = breite(x, m) * z
+    const q = schnitte(teil.knick).map((x) => {
+      const o = ort(x)
+      const w = breite(x)
+      const [nx, ny] = [-o.ty, o.tx]
       // In der Kurve legt sich die Klinge: Der Grat wandert zur Innenseite, eine Fläche wird breiter
-      const grat = Math.min(0.62, m * 2.1) * w
-      return { x: px, y: py, nx: -ty, ny: tx, tx, ty, w, z, m, grat }
+      const [qx, zx] = [nx * LICHT[0] + ny * LICHT[1], o.tx * LICHT[0] + o.ty * LICHT[1]]
+      return { x: o.x, y: o.y, nx, ny, w, grat: 0.5 * weich(0, 0.8, u) * w, links: farbe(-1, qx, zx), rechts: farbe(1, qx, zx) }
     })
     // Kante nach unten links: gibt der Klinge Dicke, solange sie nah ist
+    const dicke = 0.22 * weich(0.02, 0.5, u)
+    if (dicke > 0.001)
+      for (let i = 0; i < STUFEN; i++) {
+        const [a, b] = [q[i], q[i + 1]]
+        const [da, db] = [a.w * dicke, b.w * dicke]
+        const [ux, uy] = [-LICHT[0], -LICHT[1]]
+        ecke(a.x - a.nx * a.w + ux * da, a.y - a.ny * a.w + uy * da, RUECKEN); ecke(a.x + a.nx * a.w + ux * da, a.y + a.ny * a.w + uy * da, RUECKEN); ecke(b.x - b.nx * b.w + ux * db, b.y - b.ny * b.w + uy * db, RUECKEN)
+        ecke(a.x + a.nx * a.w + ux * da, a.y + a.ny * a.w + uy * da, RUECKEN); ecke(b.x + b.nx * b.w + ux * db, b.y + b.ny * b.w + uy * db, RUECKEN); ecke(b.x - b.nx * b.w + ux * db, b.y - b.ny * b.w + uy * db, RUECKEN)
+      }
     for (let i = 0; i < STUFEN; i++) {
       const [a, b] = [q[i], q[i + 1]]
-      const [da, db] = [a.w * 0.24 * Math.min(1, a.m * 3), b.w * 0.24 * Math.min(1, b.m * 3)]
-      if (da + db < 0.002) continue
-      const [ux, uy] = [-LICHT[0], -LICHT[1]]
-      ecke(a.x - a.nx * a.w + ux * da, a.y - a.ny * a.w + uy * da, RUECKEN); ecke(a.x + a.nx * a.w + ux * da, a.y + a.ny * a.w + uy * da, RUECKEN); ecke(b.x - b.nx * b.w + ux * db, b.y - b.ny * b.w + uy * db, RUECKEN)
-      ecke(a.x + a.nx * a.w + ux * da, a.y + a.ny * a.w + uy * da, RUECKEN); ecke(b.x + b.nx * b.w + ux * db, b.y + b.ny * b.w + uy * db, RUECKEN); ecke(b.x - b.nx * b.w + ux * db, b.y - b.ny * b.w + uy * db, RUECKEN)
-    }
-    for (let i = 0; i < STUFEN; i++) {
-      const [a, b] = [q[i], q[i + 1]]
-      const quer = a.nx * LICHT[0] + a.ny * LICHT[1]
-      const zu = a.tx * LICHT[0] + a.ty * LICHT[1]
       for (const seite of [-1, 1]) {
-        const c = farbe(tonstufe(quer * seite, zu), a.m)
-        const [ga, gb] = [a.grat, b.grat]
-        const [rx, ry, sx, sy] = [a.x + a.nx * ga, a.y + a.ny * ga, b.x + b.nx * gb, b.y + b.ny * gb]
+        const [ca, cb] = seite < 0 ? [a.links, b.links] : [a.rechts, b.rechts]
+        const [rx, ry, sx, sy] = [a.x + a.nx * a.grat, a.y + a.ny * a.grat, b.x + b.nx * b.grat, b.y + b.ny * b.grat]
         const [ox, oy, vx, vy] = [a.x + a.nx * a.w * seite, a.y + a.ny * a.w * seite, b.x + b.nx * b.w * seite, b.y + b.ny * b.w * seite]
-        ecke(rx, ry, c); ecke(ox, oy, c); ecke(sx, sy, c); ecke(ox, oy, c); ecke(vx, vy, c); ecke(sx, sy, c)
+        ecke(rx, ry, ca); ecke(ox, oy, ca); ecke(sx, sy, cb); ecke(ox, oy, ca); ecke(vx, vy, cb); ecke(sx, sy, cb)
       }
     }
   }
@@ -133,7 +164,7 @@ const ECKEN = `#version 300 es
 in vec2 e;void main(){gl_Position=vec4(e,0.,1.);}`
 const FARBE = `#version 300 es
 precision highp float;
-uniform vec2 mitte;uniform float r,t,scheibe,mass,hoehe;uniform float ring[${RINGE.length}];
+uniform vec2 mitte;uniform float r,t,fahrt,scheibe,mass,hoehe;uniform float ring[${RINGE.length}];uniform float morgen;uniform vec3 rot[${MORGEN.length}];
 uniform vec4 ueber;uniform vec3 stern,luft[4];uniform vec2 lage;uniform float mond,hof;
 out vec4 aus;
 float kante(float d,float w){return 1.-smoothstep(-w,w,d);}
@@ -145,11 +176,14 @@ void main(){
   // Nacht in Petrol: flache Ringe ziehen auf einen zu, so fliegt man in die Tiefe
   vec3 c=${v3(NACHT)};
   float zug=smoothstep(.02,.4,t);
-  if(ring[0]<40.&&zug>0.){float u=log2(max(lr,.05))*1.1+1.9*t*(1.-.22*t);float n=mod(floor(u),2.);float x=fract(u),wu=wr/max(lr,.05)*1.6;
+  // Morgenrot: wandert als weicher Verlauf von der Sonne nach außen, die Ringe der Nacht gehen darin auf
+  float m=clamp(morgen-lr*${f((SAUM * WEG) / FERN)},0.,1.);
+  if(m<1.&&zug>0.){float u=log2(max(lr,.05))*1.1+fahrt;float n=mod(floor(u),2.);float x=fract(u),wu=wr/max(lr,.05)*1.6;
     float hell=n<.5?smoothstep(0.,wu,x):1.-smoothstep(0.,wu,x);c=mix(c,${v3('#0f4d53')},hell*zug);
     c=mix(c,${v3('#17656a')},kante(lr-scheibe*1.9-.12,wr)*step(.03,scheibe));}
-  // Morgenrot in flachen Ringen aus der Scheibe heraus
-  ${RINGE.map(([farbe], i) => `c=mix(c,${v3(farbe)},kante(lr-ring[${i}],wr));`).join('\n  ')}
+  if(m>0.){float x=m*m*(3.-2.*m)*${f(MORGEN.length - 1.0001)};int i=int(x);vec3 warm=mix(rot[i],rot[i+1],fract(x));c=mix(c,warm,smoothstep(0.,.25,m));}
+  // Zwei flache Ringe wachsen aus der Scheibe heraus
+  ${RINGE.map(([farbe], i) => (i ? `c=mix(c,${v3(farbe)},kante(lr-ring[${i}],wr)*ring[0]);` : '')).join('\n  ')}
   // Übergang: Der Himmel der Uhrzeit breitet sich von der Sonne aus
   if(ueber.y>0.){vec3 h=himmel(oben),warm=${v3('#ec9d62')};float q=.2+ueber.y*.13;
     c=mix(c,mix(h,warm,.7),1.-smoothstep(-q,q,lr-ueber.y));c=mix(c,mix(h,warm,.3),1.-smoothstep(-q,q,lr-ueber.y*.74));c=mix(c,h,1.-smoothstep(-q,q,lr-ueber.y*.48));
@@ -174,8 +208,10 @@ export interface Leinwand {
 export interface Zeichnung {
   /** Zeitpunkt des ersten Bildes */
   ab: number
-  zeit: { morgen?: number; scheibe?: number; name: number; steht: number; ende: number; uebergang: number }
+  zeit: { morgen?: number; rot?: number; scheibe?: number; name: number; steht: number; ende: number; uebergang: number }
   groesse(b: number, h: number, dichte: number): void
+  /** Zeichnet zur Probe, bevor etwas zu sehen ist, und gibt die Dauer eines Bildes in Millisekunden zurück */
+  probe?(): number
   /** Wohin die Sonne im Übergang wandert; ohne Ziel (keine Szene) bleibt sie stehen und löst sich auf */
   zielen(z: Landeplatz | null): void
   /** Ladeanzeige: Anteil 0–1; die Bündel leuchten der Reihe nach auf */
@@ -221,7 +257,7 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
     gl.vertexAttribPointer(o, zahl, gl.FLOAT, false, WERTE * 4, ab)
   }
   const namen = (p: WebGLProgram, l: string[]) => Object.fromEntries(l.map((n) => [n, gl.getUniformLocation(p, n)]))
-  const u = namen(grund, ['mitte', 'r', 't', 'scheibe', 'mass', 'hoehe', 'ring', 'ueber', 'stern', 'luft', 'lage', 'mond', 'hof'])
+  const u = namen(grund, ['mitte', 'r', 't', 'scheibe', 'mass', 'hoehe', 'ring', 'ueber', 'morgen', 'rot', 'fahrt', 'stern', 'luft', 'lage', 'mond', 'hof'])
   const v = namen(klinge, ['mitte', 'bild', 'schub', 'r', 'ton', 'misch', 'deckt'])
   let ort = lage(b, h)
   let ziel: Landeplatz | null = null
@@ -244,15 +280,30 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
     ort = lage(b, h)
     gl.useProgram(grund)
     gl.uniform1f(u.hoehe, leinwand.height)
+    gl.uniform3fv(u.rot, MORGEN.flatMap(rgb))
     zielen(ziel)
   }
   groesse(b, h, dichte)
   const ringe = new Float32Array(RINGE.length)
   const dunkel = rgb('#8a4238')
-  return {
+  const zeichnung: Zeichnung = {
     ab: 0,
     zeit: ZEIT,
     groesse,
+    probe() {
+      const pixel = new Uint8Array(4)
+      const messen = (t: number) => {
+        const ab = performance.now()
+        zeichnung.bild(t)
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel) // wartet, bis die Grafikkarte fertig ist
+        return performance.now() - ab
+      }
+      messen(1.4) // das erste Mal richtet sie sich noch ein
+      const dauer = Math.min(messen(1.5), messen(1.6))
+      zeichnung.bild(0)
+      vorhin = 0
+      return dauer
+    },
     zielen,
     laden(n) {
       if (anteil < 0) gezeigt = n
@@ -276,18 +327,20 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
         return Math.max(l, naechstes)
       }
       const glanz = (k: number) => {
-        const seit = t - RASTET[k] - ZEIT.nach * 0.5
-        const blitz = seit > 0 && !ruhig ? klemm(1 - seit / 0.18) * 0.55 : 0
+        // Beim Anlegen leuchtet das Bündel einmal sanft auf
+        const seit = (t - RASTET[k] + 0.22) / 0.6
+        const blitz = seit > 0 && seit < 1 && !ruhig ? 0.42 * Math.sin(Math.PI * seit) ** 2 : 0
         return 1 - laedt * (1 - an(k)) * 0.78 + blitz
       }
-      // Scheibe entsteht weit weg und kommt näher; jeder einrastende Strahl gibt ihr einen kleinen Stoß
+      // Scheibe entsteht weit weg und kommt näher; jedes ankommende Bündel lässt sie ein klein wenig atmen
       let stoss = 0
-      for (const a of RASTET) { const s = t - a - 0.12; if (s > 0) stoss += 0.022 * Math.exp(-10 * s) * Math.sin(18 * s) }
-      const scheibe = ruhig ? 1 : Math.pow(klemm((t - 0.12) / 0.98), 1.7) * (1 + 0.06 * Math.sin(Math.PI * weich(0.95, 1.35, t))) - stoss
-      ringe.forEach((_, i) => {
-        const s = klemm((t - ZEIT.morgen - i * 0.13) / 0.62)
-        ringe[i] = s <= 0 ? -1 : i ? RINGE[i][1] * (ruhig ? 1 : feder(s * 0.62) * (1 + 0.012 * Math.sin(t * 2.2 - i))) : s >= 1 ? 99 : voll * 1.05 * (1 - Math.pow(1 - s, 2.2))
-      })
+      for (const a of RASTET) { const x = (t - a + 0.18) / 0.55; if (x > 0 && x < 1) stoss += 0.011 * Math.sin(Math.PI * x) ** 2 }
+      const scheibe = ruhig ? 1 : 1 - Math.pow(1 - klemm((t - 0.1) / 2.1), 2) + stoss
+      ringe[0] = ruhig ? 1 : weich(0, 0.9, t - ZEIT.morgen - 0.25)
+      for (const i of [1, 2]) {
+        const x = ruhig ? 1 : klemm((t - ZEIT.morgen - 0.15 - (i - 1) * 0.22) / 1.7)
+        ringe[i] = RINGE[i][1] * (1 - Math.pow(1 - x, 3)) * (1 + (ruhig ? 0 : 0.012 * Math.sin(t * 2.2 - i) * x))
+      }
       const [px, py] = [x * dichte, leinwand.height - y * dichte]
       gl.useProgram(grund)
       gl.uniform2f(u.mitte, px, py)
@@ -297,6 +350,9 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
       const deckt = ziel ? 1 - weich(0.62, 0.84, ueber) : 1 - weich(0.3, 0.9, ueber)
       gl.uniform4f(u.ueber, ziel ? weich(0.26, 0.64, ueber) : 0, ziel ? (weich(-0.1, 0.95, ueber) - weich(-0.1, 0.95, 0)) * voll * 2.7 : 0, ueber > 0 ? 1.02 - 1.4 * auf : 2, deckt)
       gl.uniform1f(u.t, t)
+      // Der Flug in die Tiefe wird langsamer und bleibt stehen, wenn die Sonne fertig ist
+      gl.uniform1f(u.fahrt, 2.3 * (1 - Math.pow(1 - klemm(t / 2.6), 2)))
+      gl.uniform1f(u.morgen, ruhig ? 9 : ((t - ZEIT.morgen) / ZEIT.rot) * (1 + SAUM * WEG))
       gl.uniform1f(u.scheibe, Math.max(0, scheibe))
       gl.uniform1fv(u.ring, ringe)
       gl.disable(gl.BLEND)
@@ -322,4 +378,5 @@ export function einrichten(leinwand: Leinwand, b: number, h: number, dichte: num
       gl.bindVertexArray(null)
     },
   }
+  return zeichnung
 }

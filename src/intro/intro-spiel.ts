@@ -5,7 +5,7 @@ import type { Buehne, Landeplatz } from './buehne.ts'
 import { MASS, sonne } from './sonnenform.ts'
 import type { Fassung } from './alt/zeichner.ts'
 import { beimLaden, ladeanteil, LANGE_MS, RUHIG_MS } from './ladestand.ts'
-import { einrichten, lage, ZEIT } from './zeichner.ts'
+import { einrichten, lage, morgenFarbe, ZEIT } from './zeichner.ts'
 
 export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; tempo?: number; fassung?: Fassung }) | { ziel: Landeplatz | null } | { laden: number } | Masse
 
@@ -65,6 +65,34 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     const id = window.setTimeout(stopp, ms + 20)
     aufraeumen.push(() => window.clearTimeout(id))
   }
+  /** Der Himmel am oberen Rand als Farbe der Seite: Danach färbt der Browser die Leiste hinter der Uhr. Im selben Takt wie auf der Leinwand */
+  const sonnenaufgang = () => {
+    const { b, h } = masse()
+    const o = lage(b, h)
+    const farbe = (x: number) => morgenFarbe(ZEIT.morgen + x * ZEIT.rot, o.y / o.r)
+    const zeit = { duration: (ZEIT.rot * 1000) / tempo }
+    const farben = Array.from({ length: 13 }, (_, i) => farbe(i / 12))
+    const laeufe = [
+      flaeche.animate(farben.map((f) => ({ backgroundColor: f, boxShadow: `0 0 0 200px ${f}` })), zeit),
+      document.body.animate(farben.map((f) => ({ backgroundColor: f })), zeit),
+    ]
+    const leiste = document.querySelector('meta[name="theme-color"]')
+    const vorher = leiste?.getAttribute('content')
+    const ab = performance.now()
+    const id = window.setInterval(() => {
+      const x = Math.min(1, (performance.now() - ab) / zeit.duration)
+      leiste?.setAttribute('content', farbe(x))
+      if (x === 1) window.clearInterval(id)
+    }, 100)
+    himmelWeg = () => {
+      himmelWeg = () => {}
+      window.clearInterval(id)
+      laeufe.forEach((a) => a.cancel())
+      if (vorher) leiste?.setAttribute('content', vorher)
+    }
+  }
+  let himmelWeg = () => {}
+  aufraeumen.push(() => himmelWeg())
   const ueberspringen = () => {
     if (uebersprungen) return
     uebersprungen = true
@@ -79,8 +107,9 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     if (vorbei) return
     const wo = bereit()
     if (uebersprungen && (wo || (performance.now() > geduld && bedienbar?.()))) {
-      bewegungen.forEach((a) => a.finish())
-      return ausblenden(140)
+      // Läuft der Übergang schon, darf er darunter zügig auslaufen statt zu springen
+      bewegungen.forEach((a) => (a.playbackRate = 2))
+      return ausblenden(280)
     }
     if (oeffnet) return
     if (!ende || !wo) {
@@ -95,14 +124,23 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     laedt?.classList.remove('da')
     const dauer = (uebergang * 1000) / tempo
     beimOeffnen = () => {
+      himmelWeg()
       flaeche.classList.add('oeffnet')
       if (wo !== 'einfach') bewegungen = wo.auftauchen(dauer)
       for (const el of document.querySelectorAll(BEDIENUNG))
         bewegungen.push(el.animate([{ translate: '0 44px' }, { translate: '0 0' }], { duration: dauer * 0.68, delay: dauer * 0.22, fill: 'backwards', easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' }))
     }
     oeffnen(ziel)
-    // Falls der Arbeiter nicht mehr antwortet
-    wecker = window.setTimeout(() => ausblenden(200), dauer + 900)
+    // Nur falls der Arbeiter gar nicht mehr antwortet. Ein langsames Gerät darf den Übergang in Ruhe zu Ende bringen
+    wecker = window.setTimeout(() => ausblenden(280), dauer * 3 + 2500)
+  }
+  const spaeter = (f: () => void, ms: number) => {
+    const id = window.setTimeout(f, ms)
+    return () => window.clearTimeout(id)
+  }
+  const neuZielen = () => {
+    const wo = bereit()
+    if (!vorbei && wo && wo !== 'einfach') oeffnen(wo.landeplatz())
   }
   let beimOeffnen = () => {}
   /** Seit wann auf die App gewartet wird; der Text darunter erscheint erst nach einem Moment */
@@ -133,7 +171,10 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     else if (m === 'ende') ende = true
     else if (m === 'oeffnet') beimOeffnen()
     else if (m === 'zu') stehenLassen()
-    else flaeche.classList.add(m)
+    else {
+      if (m === 'morgen' && !standbild && !fassung) sonnenaufgang()
+      flaeche.classList.add(m)
+    }
   }
   /** Die Leinwand ist jetzt durchsichtig. Kam die Szene unter Last später in Gang, darf sie noch zu Ende auftauchen */
   const stehenLassen = () => {
@@ -157,13 +198,13 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
   const groesse = (f: (m: Masse) => void) => {
     let vor = JSON.stringify(masse())
     const neu = () => {
-      // Gedreht mitten im Übergang: Das Ziel stimmt nicht mehr
-      if (oeffnet) return ausblenden(140)
       ausrichten()
       const jetzt = JSON.stringify(masse())
       if (jetzt === vor) return // iOS holt nur die richtige Höhe nach: nichts neu aufbauen
       vor = jetzt
       f(masse())
+      // Mitten im Übergang: Die Sonne fliegt zu dem Platz, den die Szene jetzt hat. Abgebrochen wird nur durch Antippen oder eine Taste
+      if (oeffnet) for (const ms of [0, 120, 300]) aufraeumen.push(spaeter(neuZielen, ms))
     }
     window.addEventListener('resize', neu)
     aufraeumen.push(() => window.removeEventListener('resize', neu))

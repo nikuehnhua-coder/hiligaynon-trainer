@@ -5,13 +5,13 @@ import { chromium, devices } from '../stumm.mjs'
 import { server } from './gemeinsam.mjs'
 
 const GRENZEN = {
-  'Elemente einer ruhenden Linie': 26_000, // gemessen am 26.12.: höchstens rund 20.000
-  'neu berechnete Elemente, wenn eins dazukommt': 400, // rund 25; über 10.000 heißt: eine CSS-Regel (oft :has oder *) trifft die ganze Seite
+  'Elemente einer ruhenden Linie': 26_000, // gemessen am 26.12.: rund 13.400
+  'neu berechnete Elemente, wenn eins dazukommt': 400, // 8 bis 24; über 10.000 heißt: eine CSS-Regel (oft :has oder *) trifft die ganze Seite
   'selbst laufende Bewegungen in Zeichnungen': 0, // alles Endlose in einem SVG gehört in den Takt (strasse/neu/puls.ts)
-  'Neuaufbauten je Sekunde in Ruhe': 30, // rund 16
-  'Rechenzeit in Ruhe (% des Hauptfadens)': 12, // rund 3
+  'Neuaufbauten je Sekunde in Ruhe': 30, // rund 24; früher 60
+  'Rechenzeit in Ruhe (% des Hauptfadens)': 12, // rund 4
   'Bewegungen, obwohl ein Blatt offen ist': 0,
-  'Knoten im Speicher beim Linienwechsel': 130_000, // rund 76.000; früher bis 947.000
+  'Knoten im Speicher beim Linienwechsel': 130_000, // 105.000 bis 120.000; früher 445.000, bei 100 Wechseln bis 947.000
   'Knoten danach, verglichen mit vorher': 1.6,
   'Bilder über 60 ms beim Wischen, vierfach gebremst': 12, // 0 bis 2
 }

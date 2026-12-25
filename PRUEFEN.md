@@ -23,6 +23,13 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 **Abgleich:** `node tests/abgleich.mjs <altes dist> dist` stellt den Cloud-Server örtlich nach (echte Daten verlassen den Rechner nie): altes und neues Gerät, Rückgängig, zwei Geräte gleichzeitig.
 **Bedienung:** `alle.mjs rueckgaengig` (Wischkarte, Rückgängig, Tippfehler), `alle.mjs linienwechsel` (wo steht der Jeepney?), `alle.mjs tasten` (Tasten, Esc, Rückfragen, Kleinigkeiten auf der Prüfseite).
 
+## Leistung und Stabilität
+- **Obergrenzen:** `node tests/ablauf/alle.mjs grenzen` (rund 1 Minute, Teil von `npm run ablauf`, läuft allein): Elemente, Neuberechnung, Ruhe, Linienwechsel, Wischen. Die Fassung `vor-leistung` reißt sieben der neun Grenzen.
+- **Messen:** `node tests/leistung.mjs [linien|wischen|ruhe|wege] [chromium|webkit]`, Schalter im Kopf der Datei (`DIST` alt gegen neu, `BREMSE=4`, `GPU=1`, `MINUTEN=10`, `SPUR=20`). Immer allein.
+  Ohne Last taktet der Mac herunter und dieselbe Arbeit sieht viermal so teuer aus; deshalb hält ein Rechenkern den Takt hoch (`heizer`).
+- **Gesperrter Mac-Bildschirm:** Die Testmaus in WebKit trifft dann daneben; `tests/stumm.mjs` misst das und gleicht es aus.
+- Es läuft nur eine Vite-Vorschau je Projekt: „Testserver startet nicht“ heißt meist, dass noch eine eigene offen ist.
+
 ## Überstehendes
 `node tests/ablauf/alle.mjs ueberstand` öffnet alle Seiten in vielen Größen, auf Deutsch und Englisch, mit 0 bis 1755 fälligen Wörtern, und meldet alles, was herausragt oder abgeschnitten ist.
 

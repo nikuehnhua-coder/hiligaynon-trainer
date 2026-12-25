@@ -262,10 +262,12 @@ function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, strahler, reihe, kla
   const ref = useRef<SVGSVGElement>(null)
   const licht = useRef<SVGSVGElement>(null)
   const gleich = useContext(Aufbau)
+  /** Rückt die Straße (andere Fenstergröße) oder wechselt die Szene in die Nacht, gehören die Lichter neu gesetzt */
+  const stand = [von, b, welt.s, welt.abstand, welt.spaet].join('|')
   useLayoutEffect(() => {
     const [bild, ziel] = [ref.current, licht.current]
-    if (!nacht || !bild || !ziel || ziel.dataset.fertig) return
-    ziel.dataset.fertig = '1'
+    if (!nacht || !bild || !ziel || ziel.dataset.fertig === stand) return
+    ziel.dataset.fertig = stand
     const lauf = (function* (): Generator<void, void> {
       const text = yield* lichterAus(bild, Math.round(von))
       ziel.innerHTML = text
@@ -274,7 +276,7 @@ function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, strahler, reihe, kla
     if (gleich) while (!lauf.next().done);
     else nachUndNach((function* () { while (bild.isConnected && !lauf.next().done) yield })())
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nacht, von])
+  }, [nacht, stand])
   const lage = { left: px, top: aufPixel(welt, (yo - welt.oben) * welt.s + RAND_OBEN_PX), width: breitePx, height: h * welt.s }
   return (
     <>
@@ -555,7 +557,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const ro = new ResizeObserver(() => {
       const neu = { b: el.clientWidth, h: el.clientHeight, dichte: window.devicePixelRatio || 1 }
       if (still === undefined && neu.b && neu.h) letztesMass = { fenster: fenstermass(), mass: neu }
-      setMass((alt) => (alt && alt.b === neu.b && alt.h === neu.h && alt.dichte === neu.dichte ? alt : neu))
+      // In breiten Fenstern ändert ein längerer Text darunter die Höhe um einen Punkt: Dafür nicht die ganze Straße neu berechnen, gezeichnet ist ohnehin über den Rand hinaus
+      setMass((alt) => (alt && alt.b === neu.b && Math.abs(alt.h - neu.h) <= 1 && alt.dichte === neu.dichte ? alt : neu))
     })
     ro.observe(el)
     return () => ro.disconnect()

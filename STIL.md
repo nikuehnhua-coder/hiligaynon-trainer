@@ -113,6 +113,9 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Gebäude liegen in `src/strasse/neu/` (Häuser, Läden, Wahrzeichen je Linie), gemeinsame Bauteile (Fenster, Gitter, Baluster,
   Dachbelag) in `src/strasse/bauten/teile.tsx` und `neu/bauteile-wz.tsx`. Bauteile dürfen sich wiederholen, Kompositionen nicht.
 - Muster immer als **ein** zusammengefasster Pfad, nicht als hundert Einzelteile. Richtwert: höchstens 250 Elemente je Gebäude.
+- **Bewegtes und Unbewegtes immer getrennt zeichnen** (Regel von Nikolas, 2026-12-26): Was sich bewegt, liegt in einer eigenen Gruppe und nie mitten in einem unbewegten Teil, sodass sich ein fertiger Halt später
+  ohne die bewegten Teile in ein Bild umwandeln lässt. Gilt für alles Neue; Bestehendes dafür nicht umbauen.
+- Endlose Bewegungen laufen über den Puls (`AUFBAU.md`), bewegt wird nur `transform` und `opacity`. Ob die Grenzen halten, sagt `node tests/ablauf/alle.mjs grenzen`: Reißt eine, die Ursache suchen, nicht die Zahl erhöhen.
 - Vor und nach größeren Änderungen `tests/szene/tempo.mjs` laufen lassen. Wird die Fahrt zäh: vorzeichnen und zwischenspeichern.
 
 ## 13. Prüfliste je Gebäude

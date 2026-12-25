@@ -108,7 +108,17 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   das Lampenlicht in Häppchen von 6 ms. Nie eine ganze Szene auf einmal nachladen, das gab Hänger bis 0,75 s. Messen: `tests/szene/blaettern.mjs`.
 - **Der Jeepney steht nur auf der Linie, auf der man wirklich ist**; auf anderen ist die Haltestelle leer, und der Stau gehört zum Jeepney. Beim Wechsel fährt er hinaus und auf der neuen Linie herein.
 - **Blätter und Rückfragen** (`blattTasten.ts`): Esc schließt, der Fokus geht hinein und zurück, und keine Taste erreicht die Aufgabe dahinter. Neue Blätter immer damit bauen.
-- **Linienwechsel** (`Linienwechsel` in `Strassenpfad.tsx`): Die alte Linie bleibt stehen, bis die neue fertig gezeichnet ist (`onBereit`).
+- **Linienwechsel** (`Linienwechsel` in `Strassenpfad.tsx`): Die alte Linie bleibt als ruhendes Bild stehen, bis die neue fertig gezeichnet ist (`onBereit`). Bei schnellem Tippen wird nur die zuletzt
+  gewählte Linie gezeichnet; Angefangenes bricht ab und wird freigegeben (`Abschied` in `neu/puls.ts`). Der Knopf ist sofort markiert.
+- **Puls** (`src/strasse/neu/puls.ts`): Alles, was sich endlos **in** Zeichnungen bewegt, läuft nicht selbst, sondern rückt gemeinsam alle 62 ms weiter (`taktgeber`, Wellen über `imTakt`). Einzeln laufende Animationen in
+  großen SVGs bauen sonst 60-mal je Sekunde das ganze Bild neu auf; das war die Hauptursache der Hitze. Räder und Flügel liegen als eigene Ebenen darüber (`neu/fahrend.tsx`).
+  Beim Wischen und Fahren (`wischen`), hinter Blättern, Lektionen, im Hintergrund und weggescrollt (`ruht`) steht der Takt; nach 40 s ohne Berührung schläft die Szene sanft ein, beim Antippen wacht sie auf.
+  Aufschiebbare Arbeit gehört in `inRuhe`. Nie während einer Bewegung `getAnimations`, `getCTM` oder `playState` abfragen: Das erzwingt eine Neuberechnung.
+- **Kein `:has(…)` und kein Klassenschalter mit allgemeinem Ziel** (`> *`, `> :not(…)`, `[class^=…]`) auf Vorfahren der Szene: Eine solche Regel ließ den Browser bei jedem neuen Element alle 13.000 Elemente neu berechnen.
+- **Schwache Geräte** (`neu/zaeh.ts`): Stockt es dauerhaft, fallen in drei Stufen Nebenbewegungen weg (erst Glitzern und Dampf, dann weniger Verkehr, zuletzt Boote und Fahnen). Nur nach unten, gilt für den Lerntag
+  (`localStorage` `zaeh`), am nächsten Tag eine Stufe höher. Ein vierfach gebremster Prozessor löst nichts aus.
+- **Nach einem Neustart** (`src/neustart.ts`): `ort` merkt sich Tab, Linie, Halt und offene Übung (nach Neuladen am selben Lerntag, nach Neuöffnen 30 Minuten), `entwurf` die Antworten einer angefangenen Lektion,
+  Grammatik oder Einstufung (12 h). Zwei Abstürze in 5 Minuten: sparsame Ansicht ohne Straße mit Knopf „Straße wieder zeigen“. Test: `tests/ablauf/neustart.mjs`. Skripte, die neu laden, landen deshalb auf dem letzten Tab.
 - **Untere Leiste** (`TabKnopf.tsx`, `TabSymbole.tsx`): drei Symbolsätze, eingebaut ist `GEWAEHLT`. Farben über `--ts-form/--ts-akzent/--ts-grund/--ts-fuell`, Bewegung `.ts-beweg`.
 - **Scrollen am Handy**: Die vier Hauptseiten scrollen in einem eigenen Bereich (`.rolle` in `styles.css`), die Seite selbst steht still. Sonst klappt Safari seine Leiste ein, die Szene wird mitten im Scrollen neu
   gezeichnet und alles springt. Höhe immer `lvh`, nie `dvh`. Der Himmel ist über den oberen Rand hinaus weitergezeichnet. Scrollstand nur über `gescrollt()`/`nachOben()` (`geraet.ts`) lesen und setzen.

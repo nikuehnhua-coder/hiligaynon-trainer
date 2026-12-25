@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26, 27 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 28 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -190,6 +190,16 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26, 27 sowie d
     - **Andere Jeepneys:** acht Stück mit erfundenen Namen (zum Beispiel BLUE MARLIN, LITTLE STAR, SAN ROQUE). Kein echtes Vorbild.
     - **Glocke in Pan-ay:** Die Inschrift ist nur angedeutet, weil Text dort niemand lesen könnte.
     - **Prüfseite:** Ein einzelnes Löschen fragt jetzt nach, und „Back“ stellt eine frühere Antwort wieder her statt sie zu löschen.
+
+## Leistung und Stabilität (26.12.)
+
+28. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Einschlafen:** Fasst du das Handy 40 Sekunden nicht an, wird die Szene sanft ruhig. Was gerade fährt, fährt noch zu Ende.
+    - **Wellen und Boote** bewegen sich in etwas gröberen Schritten (16 statt 60 Bilder je Sekunde). Das spart am meisten Hitze.
+    - **Nach einem Neuladen** bist du am selben Tag wieder genau dort, ohne Intro. Hast du die App ganz geschlossen, gilt das 30 Minuten lang, und das Intro läuft wie bisher einmal.
+    - **Angefangene Lektionen** bleiben 12 Stunden erhalten.
+    - **Stürzt die Seite zweimal kurz hintereinander ab**, startet die App ohne Straße, mit einem Knopf, der sie zurückholt.
+    - **Schwache Geräte** lassen nach und nach Glitzern, Dampf und einen Teil des Verkehrs weg und versuchen es am nächsten Tag wieder mit mehr.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

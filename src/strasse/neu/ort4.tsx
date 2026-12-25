@@ -3,12 +3,13 @@ import { muschelplatz, fischmarkt, hebenetz } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { flussBruecke } from './motive'
 import { CapizWerkstatt, MambusaoBambus, PanayGlocke, PilarBucht, SigmaStroemung, SigmaWasserfall, TapazHaus } from './wz4'
-import { DaoBruecke, DumaraoHuegel, RoxasKrabbe } from './wz4b'
+import { DaoBruecke, DumaraoHuegel } from './wz4b'
+import { RoxasKathedrale } from './wz-roxas'
 import { ARTDECO, BATO, BETON, haus, land } from './zeile'
 
 export const ORTE_4: Record<string, Ortsbild> = {
   'Roxas City': {
-    wz: { links: -132, rechts: 136, bild: <RoxasKrabbe /> }, dx: 32, motiv: fischmarkt, platz: 'plaza', wimpel: true,
+    wz: { links: -96, rechts: 158, bild: <RoxasKathedrale /> }, dx: 6, motiv: fischmarkt, platz: 'plaza', wimpel: true,
     links: [ARTDECO, haus(58, 'garkueche', ['balkone', 'wohnen'], 'terrasse', 'petrol', 'rot', 101, { name: 'Baybay Grill' })], rechts: [BETON, haus(60, 'blumen', ['erker'], 'walm', 'rose', 'gruen', 102, { name: 'Pearl & Shell' })],
   },
   Panay: {

@@ -3,7 +3,7 @@ import { mische, N, P, ton } from '../farben'
 import { Baluster, Balken, BAMBUS, BETON, blatt as blattform, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
 import type { Stufen } from '../bauten/teile'
 import { Arkade, Band, Boden, Haube, Lkw, Portal, Saeule, Stufenfuss, Wand } from './bauteile-wz'
-import { Bambus, Baumrunde, Carabao, Huhn, REIS, Reiher } from './dorfleben'
+import { Bambus, Reiher } from './dorfleben'
 import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
 import { Kubo, Nipadach } from './provinz'
 import { NurTag } from './spaet'
@@ -195,40 +195,6 @@ export function HimamaylanMangroven() {
   )
 }
 
-/* ---------------- Kabankalan: Reisernte ---------------- */
-export function KabankalanErnte() {
-  const garbe = (x: number, y: number, g: number) => <g key={`${x}${y}`} transform={`translate(${x} ${y}) scale(${g})`}><Fl d="M-7 0q3 -7 1 -13q-5 -6 -6 -12q8 -4 13 0q4 -3 8 1q-2 7 -6 11q-2 6 1 13z" f={REIS.grund} /><Fl d="M-7 0q3 -7 1 -13q-5 -6 -6 -12q4 -2 7 -1q0 9 3 13q-1 7 -1 13z" f={REIS.schatten} /><Fl d={re(-6.4, -14.6, 9.6, 2.4)} f={P.terra.grund} /></g>
-  const schober = (x: number, g: number) => {
-    const breite = (y: number) => 35 * Math.sin(Math.min(1, (84 + y) / 62) * 1.45) + 1
-    const halme = (n: number, sa: number, von: number, bis: number) => reihe(n, (i) => { const y = -4 - zufall(i * 7 + sa) * 74; const u = von + zufall(i * 3 + sa) * (bis - von); const w = breite(y); return `M${z(u * w)} ${z(y)}l${z(u * 4 + zufall(i) * 1.6 - 0.8)} ${z(5 + zufall(i * 5) * 5)}` }).join('')
-    const rand = (v: number) => reihe(16, (i) => { const y = -80 + i * 5; return `L${z(v * (breite(y) + (i % 2 ? 2.6 : -0.6)))} ${z(y + (i % 2 ? 2.4 : 0))}` })
-    return (
-      <g key={x} transform={`translate(${x} 0) scale(${g})`}>
-        <Li d="M0 -20v-76" f={BAMBUS.schatten} b={2.4} /><Fl d="M-38 1q38 9 80 0q-40 -5 -80 0z" f="#4d4632" o={0.3} />
-        <Fl d={'M0 -86' + rand(1).join('') + 'L0 3' + rand(-1).reverse().join('') + 'z'} f={REIS.grund} />
-        <Fl d={'M0 -86' + reihe(16, (i) => { const y = -80 + i * 5; return `L${z(-breite(y) * 0.34 + (i % 2) * 2)} ${y}` }).join('') + 'L-10 2' + rand(-1).reverse().join('') + 'z'} f={REIS.schatten} />
-        <Li d={halme(60, x + 200, 0.5, 0.98)} f={REIS.kante} b={1.1} /><Li d={halme(70, x + 300, -0.3, 0.9)} f={REIS.schatten} b={0.9} /><Li d={halme(34, x + 400, -0.98, -0.36)} f={REIS.tief} b={1} /><Li d={halme(26, x + 500, -0.96, -0.4)} f={REIS.grund} b={1} />
-        <Li d="M-29 -26q29 9 58 0M-21 -52q21 7 42 0" f={BAMBUS.tief} b={1.7} /><Fl d="M-6 -80q6 -9 12 0l3 7q-9 4 -18 0z" f={REIS.kante} />
-      </g>
-    )
-  }
-  return (
-    <g>
-      <g transform="translate(66 0)"><Baumrunde h={150} b={140} saat={4} /></g>
-      <Fl d="M-156 3Q-140 -20 -112 -30Q-60 -40 10 -37T122 -32Q146 -20 158 3z" f={REIS.grund} /><Fl d="M-130 -23Q-122 -27 -112 -30Q-60 -40 10 -37T122 -32Q130 -28 136 -24Q60 -32 6 -31T-130 -23z" f={REIS.schatten} /><Fl d={reihe(9, (i) => graeser(-138 + i * 30, -108 + i * 30, -14 + (i % 3) * 5, 7, i, 0.6)).join('')} f={REIS.tief} /><Fl d={reihe(9, (i) => graeser(-136 + i * 30, -106 + i * 30, -6 + (i % 2) * 5, 7, i + 9, 0.5)).join('')} f={REIS.kante} />
-      <Boden l={-130} r={130} o={0.14} />
-      {schober(-86, 1.05)}{schober(-26, 1.42)}{garbe(-112, 4, 1)}{garbe(26, -6, 1)}{garbe(44, -4, 1.1)}{garbe(-54, 5, 1.05)}
-      <Li d="M27 2L-4 -92M34 2L3 -92" f={BAMBUS.grund} b={2} /><Li d={reihe(12, (i) => `M${z(25 - i * 2.4)} ${-6 - i * 7.2}h7`).join('')} f={BAMBUS.kante} b={1.6} /><NurTag><Mensch x={8} y={-54} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" pose="winkt" saat={3} /></NurTag>
-      {/* Dreschplatz: Garben auf den Bock schlagen, Worfeln */}
-      <Fl d="M8 5q54 -11 116 0q-60 6 -116 0z" f={P.blau.licht} /><Fl d="M20 4q42 -13 86 0q-44 4 -86 0z" f={P.ocker.licht} />
-      <Fl d="M44 0l5 -17h22l5 17h-3.4l-4 -13H51l-4 13z" f={HOLZ.schatten} /><Fl d={reihe(5, (i) => re(48 + i * 5, -18.6, 3.4, 3)).join('')} f={BAMBUS.licht} /><NurTag><Mensch x={36} y={4} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" pose="winkt" saat={5} /><g transform="translate(47 -20) rotate(64)">{garbe(0, 0, 0.7)}</g>
-      <Mensch x={104} y={4} hemd={P.ocker.grund} hose={P.petrol.schatten} haar="zopf" pose="winkt" saat={7} spiegel /><Fl d="M84 -26q12 -5 22 0q-10 5 -22 0z" f={BAMBUS.schatten} /><Fl d={reihe(16, (i) => re(80 + zufall(i) * 20, -22 + i * 1.5, 1.4, 1.4)).join('')} f={P.ocker.licht} /></NurTag>
-      {/* Säcke, Hängematte im Schatten */}
-      {[[118, 3], [131, 3], [124, -7]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}><Fl d="M-7 0q-2 -8 1 -11h11q3 3 2 11z" f={P.creme.schatten} /><Fl d="M-7 0q-2 -8 1 -11h3q-2 4 -1 11z" f={P.holz.licht} o={0.6} /><Fl d="M-4 -11l2 -4h5l2 4z" f={P.creme.licht} /></g>)}
-      <g transform="translate(-122 5)"><Carabao /></g><g transform="translate(76 8)"><Huhn hahn /></g><g transform="translate(92 8)"><Huhn f={N.weiss} spiegel /></g>
-    </g>
-  )
-}
 
 /* ---------------- Sipalay: Strandhütten in der Abendsonne ---------------- */
 export function SipalayAbend() {

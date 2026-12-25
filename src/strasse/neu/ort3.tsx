@@ -4,8 +4,9 @@ import { kutterflotte, passagierschiff, zuckerkahn } from './hafenmotive'
 import { flussBruecke } from './motive'
 import type { Ortsbild } from './stationen'
 import { BootsWerft, CadizHafen, FaehreTerminal } from './hafenbauten2'
-import { BacolodMasken, BagoBruecke, HimamaylanMangroven, KabankalanErnte, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn } from './wz3'
+import { BacolodMasken, BagoBruecke, HimamaylanMangroven, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn } from './wz3'
 import { Zuckerfabrik } from './zucker'
+import { MagasoFaelle, MagasoStroemung } from './wz-magaso'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS, land } from './zeile'
 
 export const ORTE_3: Record<string, Ortsbild> = {
@@ -46,7 +47,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('fischerC', 3), land('netze', 6)], rechts: [land('teichHuette', 5), haus(60, 'botika', ['wohnen'], 'walm', 'rose', 'gruen', 89, { name: 'Bayfront Botika' })],
   },
   Kabankalan: {
-    wz: { links: -150, rechts: 146, bild: <KabankalanErnte /> }, dx: 32, platz: 'wiese', wege: [{ art: 'trampel', x: 60, y: 3, b: 13, bu: 21, fuss: 46, schwung: -5, spur: true, saat: 7 }], prov: 0.65, feld: 'reif',
+    wz: { links: -214, rechts: 214, bild: <MagasoFaelle />, bewegt: <MagasoStroemung /> }, dx: 8, platz: 'wiese', wege: [{ art: 'altstein', x: 126, y: 9, b: 11, bu: 17, fuss: 132, schwung: 3, saat: 7 }], prov: 0.65, feld: 'reif',
     links: [land('muehle', 5), land('plane', 3)], rechts: [land('kuboD', 6), land('pumpe', 4), haus(58, 'zu', ['loggia'], 'baluster', 'gelb', 'rot', 90)],
   },
   Sipalay: {

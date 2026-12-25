@@ -123,7 +123,7 @@ export const flussBruecke = (l: number, r: number, saat: number): Motiv => (x) =
 /* ---------------- Nacht am Strand ---------------- */
 
 /** Fischerboot mit Drucklampe am Ausleger: helle Laterne, Schein auf dem Wasser */
-const Laternenboot = ({ f, leute = 1 }: { f: string; leute?: number }) => (
+export const Laternenboot = ({ f, leute = 1 }: { f: string; leute?: number }) => (
   <Bangka f={f} leute={leute}><Li d="M34 -8v-22M34 -29l9 -3" f={BAMBUS.schatten} b={1.4} /><Li d="M43 -32v4" f={EISEN.schatten} b={0.8} /><Fl d="M40 -28h6v6.500h-6z" f={LAMPE} /><Fl d="M39 -29h8v1.500h-8zM39.500 -21.500h7v1.400h-7z" f={EISEN.schatten} /></Bangka>
 )
 /** Brennendes Feuer auf gekreuzten Scheiten: Die Flammen leuchten auch nachts */

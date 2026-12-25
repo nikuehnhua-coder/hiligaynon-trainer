@@ -251,10 +251,10 @@ export const PLAETZE: Record<string, Platzteil> = {
   /* Linie 5 */
   'Roxas City': {
     vorplatz: {
-      belag: { art: 'wellen', f: BELAG.sand, a: BELAG.rot }, saat: 3,
-      bild: <><Denkmal x={-56} y={28} art="muschel" f={BELAG.hell} g={1.15} /><Sitz x={92} y={24} b={34} art="mosaik" f={P.petrol.grund} leute={<Mensch x={-6} y={0} hemd={P.ocker.licht} hose={P.blau.schatten} haar="zopf" pose="sitzt" saat={6} />} /><Kuebel x={150} y={16} art="fass" saat={4} bluete={P.rot.licht} /></>,
+      belag: { art: 'ziegel', f: BELAG.warm }, achse: { art: 'granit', f: BELAG.hell, x: 27, b: 22 }, saat: 3,
+      bild: <><Rabatte x={-52} y={17} b={46} t={8} saat={4} bluete={P.rot.licht} f={BELAG.hell} /><Sitz x={-52} y={32} f={P.petrol.schatten} leute={<Mensch x={-5} y={0} hemd={P.ocker.licht} hose={P.blau.schatten} haar="zopf" pose="sitzt" saat={6} />} /><Kasten x={80} y={14} b={26} h={8} art="hecke" f={BELAG.hell} saat={5} /><Sitz x={166} y={22} art="stein" leute={<Mensch x={4} y={0} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" pose="sitzt" saat={2} spiegel />} /></>,
     },
-    laternen: [{ art: 'bogen', x: 184 }], zebraBei: 140,
+    laternen: [{ art: 'kugel', x: 186 }], zebraBei: 146,
   },
   Panay: {
     vorplatz: {

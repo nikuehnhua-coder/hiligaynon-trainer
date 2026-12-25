@@ -7,8 +7,9 @@ import { Kutter } from './fischerei'
 import { Reiher } from './dorfleben'
 import { Felsinsel } from './fels'
 import { kontur, rausch2 } from './kontur'
+import { Strandkrabbe } from './krabbe'
 import { Kistentraeger } from './markt'
-import { Feuer, type Motiv } from './motive'
+import { Feuer, Laternenboot, type Motiv } from './motive'
 import { graeser, LAUB, Mensch, Palme } from './natur'
 import { NurNacht, NurTag } from './spaet'
 import { Fischgestell, Netzgestell } from './stuecke'
@@ -184,11 +185,14 @@ export const muschelplatz: Motiv = (x) => (
     {M(x - 127, 2, 0, { pose: 'sitzt' })}{M(x - 80, 1, 1, { last: 'korb' })}{M(x + 106, 1, 3, { pose: 'sitzt' })}{bei(x + 4, 40, <><Bangka f={P.petrol.grund} streifen={N.weiss} leute={2} /></>)}{bei(x + 176, 30, <Boje f={P.ocker.grund} />)}
   </>
 )
-/** Fischmarkt am Wasser: Kisten, Käufer, Kutter kommt an */
+/** Fischmarkt am Wasser (Roxas City): Kisten, Käufer, die Krabbenskulptur, ein Kutter kommt an */
 export const fischmarkt: Motiv = (x) => (
   <>
-    {[-156, -122, 118].map((d, i) => <g key={d} transform={`translate(${x + d} -4)`}><Li d="M-15 0v-27M15 0v-27" f={HOLZ.schatten} b={1.4} /><Fl d="M-20 -25l5 -8h30l5 8z" f={[P.rot.grund, P.petrol.grund, P.ocker.grund][i]} /><Fl d="M-10 -25l2.6 -8h7l-0.6 8zM6 -25l-0.6 -8h7l2.6 8z" f={N.weiss} /><Fl d="M-15 -10h30v10h-30z" f={P.blau.grund} /><Fl d="M-15 -10h30v1.4h-30z" f={P.blau.licht} /><Fl d={reihe(4, (k) => `M${-13 + k * 7} -11.4q3 -2.6 5 0l1.6 -1.2v2.4l-1.6 -1q-2 2 -5 -0.2z`).join('')} f={k3(i)} /></g>)}
-    {M(x - 139, -7, 1)}{M(x - 98, -3, 0, { last: 'tasche', spiegel: true })}{M(x + 142, -3, 3, { last: 'korb' })}{M(x + 92, -3, 4)}{bei(x - 14, 36, <Kutter f={P.rot.grund} />)}{bei(x + 122, 43, <Bangka f={P.ocker.licht} streifen={P.rot.grund} leute={1} />, 0.8)}
+    {[-156, -122, 118].map((d, i) => <g key={d} transform={`translate(${x + d} -4)`}><Li d="M-15 0v-27M15 0v-27" f={HOLZ.schatten} b={1.4} /><Fl d="M-20 -25l5 -8h30l5 8z" f={[P.rot.grund, P.petrol.grund, P.ocker.grund][i]} /><Fl d="M-10 -25l2.6 -8h7l-0.6 8zM6 -25l-0.6 -8h7l2.6 8z" f={N.weiss} /><Fl d="M-15 -10h30v10h-30z" f={P.blau.grund} /><Fl d="M-15 -10h30v1.4h-30z" f={P.blau.licht} /><NurTag><Fl d={reihe(4, (k) => `M${-13 + k * 7} -11.4q3 -2.6 5 0l1.6 -1.2v2.4l-1.6 -1q-2 2 -5 -0.2z`).join('')} f={k3(i)} /></NurTag></g>)}
+    <Strandkrabbe x={x + 34} y={0} />
+    <NurTag>{M(x - 139, -7, 1)}{M(x - 98, -3, 0, { last: 'tasche', spiegel: true })}{M(x + 142, -3, 3, { last: 'korb' })}{M(x + 92, -3, 4)}{bei(x - 14, 36, <Kutter f={P.rot.grund} />)}{bei(x + 122, 43, <Bangka f={P.ocker.licht} streifen={P.rot.grund} leute={1} />, 0.8)}</NurTag>
+    {/* nachts sind die Stände leer, zwei sortieren noch Netze im Lampenschein */}
+    <NurNacht>{M(x - 100, -3, 1, { pose: 'sitzt' })}{M(x - 84, -3, 3, { pose: 'sitzt', spiegel: true })}{bei(x - 92, -3, <><Fl d="M-4 0q0 -4 4 -5t5 5z" f={P.petrol.schatten} /></>)}<Li d={`M${x - 107} -4v-24h8`} f={HOLZ.schatten} b={1.2} /><circle cx={x - 98} cy={-25} r="2.4" fill={LAMPE} />{bei(x - 20, 40, <Laternenboot f={P.rot.grund} leute={2} />)}{bei(x + 130, 34, <Laternenboot f={P.ocker.grund} />, 0.72)}</NurNacht>
   </>
 )
 const k3 = (i: number) => [N.weiss, P.rot.licht, P.ocker.licht][i]

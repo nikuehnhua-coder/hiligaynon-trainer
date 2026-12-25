@@ -5,11 +5,10 @@ import { blattAuf, bogenfeld, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_L, INNEN_W, 
 import { Boden, Glocke } from './bauteile-wz'
 import { Huhn } from './dorfleben'
 import { Busch, graeser, LAUB, LAUB_WARM, Mensch } from './natur'
+import { belag, ring, rundbogen, zungen } from './verwitterung'
 import { Kreuz } from './wahrzeichen'
 
 const HAUT = '#a9764f'
-const ring = (x: number, y: number, r: number) => `M${z(x - r)} ${z(y)}a${z(r)} ${z(r)} 0 1 0 ${z(2 * r)} 0a${z(r)} ${z(r)} 0 1 0 ${z(-2 * r)} 0z`
-const rundbogen = (x: number, u: number, b: number, h: number, a = 0) => bogenfeld(x - b / 2 - a, u - h - a, b + 2 * a, h + a, b / 2 + a)
 /** Ziegelwand: ruhige Lagen als feine Linien, dazu einzelne hellere und dunklere Steine, große verwaschene Flecken */
 function Ziegelwand({ felder, s, saat, lage = 3.2 }: { felder: [number, number, number, number][]; s: Stufen; saat: number; lage?: number }) {
   return (
@@ -117,10 +116,6 @@ const Heilige = ({ x, f, m }: { x: number; f: string; m: string }) => <g transfo
 const TURM = stufen(ton(mische(P.terra.schatten, P.rot.schatten, 0.26), 0.035, 0.66))
 const GRAU = stufen(mische(mische(N.asphaltL, N.betonS, 0.5), P.creme.schatten, 0.4))
 const RUSS = mische(N.asphaltS, P.holz.schatten, 0.3)
-/** Dunkle Regenspuren unter einem Gesims: schmale, weich auslaufende Bahnen, dichter an einigen Stellen */
-const zungen = (x0: number, x1: number, y: number, h: number, saat: number) => { const n = Math.max(3, Math.round((x1 - x0) / 2.6)); const w = (x1 - x0) / n; return reihe(n, (i) => { if (zufall(saat + Math.floor(i / 4) * 5.3) < 0.24) return ''; const t = h * (0.24 + zufall(saat + i * 1.9) * (0.3 + zufall(saat + Math.floor(i / 5) * 3.1) * 0.6)); const b = w * (0.6 + zufall(saat + i * 2.7) * 0.5); return `M${z(x0 + i * w)} ${z(y)}h${z(b)}l${z(-b * 0.16)} ${z(t * 0.7)}q${z(-b * 0.1)} ${z(t * 0.3)} ${z(-b * 0.34)} ${z(t * 0.3)}t${z(-b * 0.34)} ${z(-t * 0.3)}z` }).join('') }
-/** Fleckiger Belag auf waagrechten Kanten */
-const belag = (x0: number, x1: number, y: number, saat: number) => reihe(Math.round((x1 - x0) / 9), (i) => { const x = x0 + i * 9 + zufall(saat + i) * 5; const b = 4 + zufall(saat + i * 2) * 9; return `M${z(x)} ${z(y)}h${z(b)}q${z(-b * 0.2)} ${z(1.4 + zufall(i + saat) * 1.6)} ${z(-b * 0.6)} 1.200q${z(-b * 0.3)} 0.600 ${z(-b * 0.4)} -1.200z` }).join('')
 const Doppelpilaster = ({ x, o, u }: { x: number; o: number; u: number }) => <>{[-4.600, 1.200].map((d, i) => <g key={d}><Fl d={re(x + d, o, 4.600, u - o)} f={GRAU.licht} /><Fl d={re(x + d, o, 1.200, u - o)} f={GRAU.schatten} /><Fl d={re(x + d + 3.800, o, 0.800, u - o)} f={GRAU.kante} /><Fl d={re(x + d - 0.800, o, 6.200, 2.400) + re(x + d - 0.900, u - 5, 6.400, 5)} f={GRAU.kante} /><Fl d={re(x + d - 0.800, o + 2.200, 6.200, 0.800) + re(x + d - 0.900, u - 5.600, 6.400, 0.700)} f={GRAU.tief} /><Fl d={zungen(x + d + 0.400, x + d + 4.200, o + 3, (u - o) * 0.85, x + i * 3 + 60)} f={RUSS} o={0.46} /></g>)}</>
 /** Kräftiges, über den Pilastern verkröpftes Gesims */
 const Gesims = ({ y, w, vor }: { y: number; w: number; vor: number[] }) => { const lage = (a: number, o: number, h: number) => re(-w - a, y + o, 2 * (w + a), h) + vor.map((x) => re(x - 7.500 - a, y + o, 15 + 2 * a, h)).join(''); return <><Fl d={lage(0, 0, 7)} f={GRAU.grund} /><Fl d={lage(1.200, -3, 3.200)} f={GRAU.licht} /><Fl d={re(-w - 3, -5 + y, 2 * w + 6, 2.400) + vor.map((x) => re(x - 10, y - 5.600, 20, 3)).join('')} f={GRAU.kante} /><Fl d={re(-w - 1, y, 2 * w + 2, 1) + re(-w, y + 6.400, 2 * w, 0.900)} f={GRAU.tief} /><Fl d={belag(-w - 2, w - 4, y - 5, y + 200)} f={RUSS} o={0.7} /></> }

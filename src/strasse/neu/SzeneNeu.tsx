@@ -19,7 +19,7 @@ import { buehneMelden, type Landeplatz } from '../../intro/buehne'
 import { geschafft } from '../../intro/ladestand'
 import type { Zusatz, ZusatzBild } from './anschluss'
 import { strandNacht } from './motive'
-import { abendstrand, felsbucht, inselboote, netzkaefige, sandbank, zwillingsinseln } from './strandmotive'
+import { abendstrand, felsbucht, fischmarkt, inselboote, netzkaefige, sandbank, zwillingsinseln } from './strandmotive'
 import { phaseUm, Spaet, Tagesphase } from './spaet'
 import { Jeepney } from './jeepney'
 import { Laden } from './laden'
@@ -84,7 +84,7 @@ interface Welt {
   kueste: Verlauf
 }
 /** Uferbilder, die nachts bleiben (Inseln, Käfige, vertäute Boote); alle anderen Strände bekommen eine Nachtszene */
-const AUCH_NACHTS = new Set<unknown>([zwillingsinseln, netzkaefige, felsbucht, sandbank, abendstrand, inselboote])
+const AUCH_NACHTS = new Set<unknown>([fischmarkt, zwillingsinseln, netzkaefige, felsbucht, sandbank, abendstrand, inselboote])
 const xHalt = (w: { abstand: number }, i: number) => i * w.abstand
 
 function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: number, untenFrei: number, linie: number, stationen: Station[], versatz: number, spaet: boolean, vorlauf = 0): Welt {

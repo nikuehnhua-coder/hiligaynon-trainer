@@ -57,7 +57,7 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
   Laufen beim ganzen `npm run ablauf` wechselnde Abläufe in Zeitgrenzen (Last über etwa 20, siehe `uptime`), die roten einzeln nacheinander wiederholen:
   `node tests/ablauf/alle.mjs intro`. Bleibt einer allein rot, ist es ein echter Fehler. Nie zwei Durchläufe gleichzeitig starten.
 
-- **Szene alt gegen neu:** alte Fassung als `git worktree`, dort einen zweiten Dev-Server auf anderem Port, dann `URL_SZENE=http://localhost:<Port> node tests/szene/tempo.mjs 3:15 …` im Wechsel mit neu. Der letzte Halt einer Linie geht nicht (kein Weiterfahren).
+- **Szene alt gegen neu:** alte Fassung als `git worktree`, dort einen zweiten Dev-Server auf anderem Port, dann `URL_SZENE=http://localhost:<Port> node tests/szene/tempo.mjs 4:15 …` im Wechsel mit neu. Der letzte Halt einer Linie geht nicht (kein Weiterfahren).
   Stand nach den neuen Schiffen: rund 5 bis 15 % mehr Teile, Fahrt und Stand praktisch gleich (längster Hänger 100 bis 167 ms, vorher 83 bis 167).
 - Die Stau-Testseite zeigt gebaute Dateien: nach Änderungen an der Szene erst `npx vite build --config strasse-prototyp/stau/vite.config.ts`.
 

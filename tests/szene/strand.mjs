@@ -1,5 +1,5 @@
-// Stehen Menschen, Feuer, Stände, Liegen und Boote an Land über der höchsten Welle? Alle Strandhalte der fünf Linien, tags und nachts.
-//   node tests/szene/strand.mjs [bilderordner]     Dev-Server (sonst URL_SZENE). Mit Ordner: je Halt ein Bild, höchste Welle als rote Linie
+// Stehen Menschen, Feuer, Stände, Liegen und Boote an Land über der höchsten Welle? Alle Strandhalte aller Linien, tags und nachts.
+//   node tests/szene/strand.mjs [bilderordner] [3:4,2:8]     Dev-Server (sonst URL_SZENE). Mit Ordner: je Halt ein Bild, höchste Welle als rote Linie
 import { chromium } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
@@ -8,12 +8,15 @@ const nur = process.argv[3]
 const ZEITEN = [['tag', 11], ['nacht', 21]]
 const b = await chromium.launch()
 let [schlecht, halte] = [0, 0]
+const ANZAHL = [14, 14, 7, 19, 10, 13] // Halte je Linie
 const auftraege = [1, 2, 3, 4, 5, 6].flatMap((l) => ZEITEN.map((z) => [l, z]))
 const arbeiter = async () => {
   const s = await b.newPage({ viewport: { width: 1000, height: 560 }, deviceScaleFactor: 1 })
   for (let a = auftraege.shift(); a; a = auftraege.shift()) {
     const [linie, [name, zeit]] = a
     for (let halt = 0; ; halt++) {
+      if (halt > ANZAHL[linie - 1] - 1) break
+      if (nur && !nur.split(',').includes(`${linie}:${halt}`)) continue
       await s.goto(`${BASIS}/strasse-prototyp/neu/?linie=${linie}&zeit=${zeit}&still=${halt}&nur=1`)
       await s.waitForSelector('.neu-wellen canvas', { state: 'attached' })
       await s.addStyleTag({ content: '.neu-laden{display:none!important}' })
@@ -52,7 +55,7 @@ const arbeiter = async () => {
             const gruppe = el.closest('[data-fuss]') ?? el.closest('[data-ding] g[transform]') ?? el.closest('[data-ding]')
             const alt = treffer.get(gruppe)
             const tief = y1 - hoch
-            if (!alt || alt.tief < tief) treffer.set(gruppe, { was: gruppe.dataset.fuss ?? 'Teil', x: Math.round((x0 + x1) / 2), y: Math.round(y1), tief: Math.round(tief * 10) / 10, kante: Math.round(kante) })
+            if (!alt || alt.tief < tief) treffer.set(gruppe, { was: gruppe.dataset.fuss ?? `Teil ${el.getAttribute('d')?.slice(0, 24)} ${el.getAttribute('fill') ?? ''}`, x: Math.round((x0 + x1) / 2), y: Math.round(y1), tief: Math.round(tief * 10) / 10, kante: Math.round(kante) })
           }
         }
         return { n, linie, treffer: [...treffer.values()], ort: document.querySelectorAll('.halt-schild')[halt]?.textContent }
@@ -76,12 +79,10 @@ const arbeiter = async () => {
           await s.screenshot({ path: `${ordner}/${linie}-${String(halt).padStart(2, '0')}-${name}.png`, clip: { x: 0, y: 330, width: 1000, height: 230 } })
         }
       }
-      if (halt >= ANZAHL[linie - 1] - 1) break
     }
   }
   await s.close()
 }
-const ANZAHL = [14, 14, 7, 19, 10, 13]
 await Promise.all([arbeiter(), arbeiter(), arbeiter(), arbeiter()])
 await b.close()
 console.log(`${halte} Ansichten mit Strand geprüft, ${schlecht} Stellen unter der höchsten Welle`)

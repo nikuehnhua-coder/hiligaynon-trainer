@@ -20,9 +20,22 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   „nah“ (richtig, wenn es zur deutschen Vorgabe passt, sonst fast richtig), „verschieden“ (nur Vergleich). Erstes Wort der Gruppe kommt
   zuerst; gleich/nah stehen nie zusammen in einer Auswahl und möglichst nicht neu in derselben Lektion. Neue Wörter immer auf Dopplungen
   prüfen (`check-data` gibt Hinweise) und dort eintragen, danach `node scripts/aehnliche-liste.mjs`.
-- **Linien/Route** (`src/route.ts`): jede Stufe ist eine Jeepney-Linie, jeder Halt trägt einen echten Ortsnamen.
-  1 Iloilo City, 2 Panay & Guimaras, 3 Negros Occidental (Fähre), 4 Capiz,
-  5 Nord-Iloilo, 6 Soccsksargen (Flug, noch ohne Wörter).
+- **Linien/Route** (`src/route.ts`): **Niveau (Stufe) und Linie sind zweierlei** (seit 2026-12-25). Tabelle in `src/linien.ts`: Jede Linie gehört zu einem Niveau und nimmt sich
+  so viele Vokabelhalte davon, wie sie Orte hat. Die Themen bleiben immer in ihrer Reihenfolge; einen Ort verschieben heißt nur, ihn in `orte` umzustellen.
+  **Kennungen beginnen mit dem Niveau, nie mit der Linie** (`3-Tiere-1` liegt auf Linie 4); auch `linieN.json` bei Sätzen und `stufeN` bei Wörtern meint das Niveau.
+
+  | Linie | Niveau | Halte (mit Schulen) | Orte in Fahrtrichtung |
+  |---|---|---|---|
+  | 1 Iloilo City | 1 | 14 | Jaro, Molo, La Paz, Mandurriao, Arevalo, Lapuz, City Proper |
+  | 2 Rund um Iloilo | 2 | 14 | Pavia, Santa Barbara, Cabatuan, Janiuay, Oton, Tigbauan, Guimbal, Miag-ao, San Joaquin |
+  | 3 Guimaras (Boot) | 2 | 7 | Jordan, Buenavista, San Lorenzo, Sibunag, Nueva Valencia |
+  | 4 Negros Occidental (Fähre) | 3 | 19 | Bacolod, Talisay, Silay, Victorias, Cadiz, Sagay, Escalante, San Carlos, Bago, La Carlota, Himamaylan, Kabankalan, Sipalay |
+  | 5 Capiz | 4 | 10 | Roxas City, Panay, Pontevedra, Pilar, Dao, Sigma, Mambusao, Tapaz, Dumarao |
+  | 6 Nord-Iloilo (über die Grenze) | 5 | 13 | Passi, Dingle, Barotac Nuevo, Dumangas, Anilao, Banate, Barotac Viejo, Ajuy, Concepcion, Sara, San Dionisio, Estancia, Carles |
+  | 7 Soccsksargen (Flug) | 6 | noch ohne Wörter | |
+
+- **Geteilter Halt „Zuhause“:** `2-Zuhause-1` und `2-Zuhause-2`. Wer den alten Stempel hat, bekommt beide (`src/stempel.ts`, wird beim Lesen ergänzt, auch wenn ein altes Gerät den Stand
+  überschreibt). Einziger Fall, in dem `halte.json` umgebaut wurde. Tests: `tests/linien.test.ts`, `tests/pruef-kennungen.test.ts`, `tests/update.mjs` (alte Stände aus `tests/daten/pfad-24-12.json`).
 - **Grammatik-Halte** („Eskwelahan“, `data/grammatik/g*.json`, 21 Stück): Pflichthalte, der Jeepney kommt erst
   nach Abschluss weiter. `nach_halt` = hinter dem n-ten Vokabelhalt der Linie. Erklärkarten kurz, aber nicht
   künstlich verknappt; alle Beispiel- und Übungssätze aus *Hiligaynon Lessons* (Schreibweise modernisiert).
@@ -64,7 +77,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   `Strassenpfad.tsx`) und man kann weiterlernen. Kommt die ganze App nicht, zeigt `notausgang.ts` einen Knopf zum Neuladen. Test: `tests/ablauf/notfall.mjs`.
 - **Logo** „Sonne über Meer“ (`logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder.
   Sonne von Logo, Intro und Lektionsende kommt aus `src/intro/sonnenform.ts`.
-- **Einstufungstest** pro Linie; geschaffte Halte werden gutgeschrieben.
+- **Einstufungstest** pro Linie (Guimaras hat einen eigenen); geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
 - **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
   oben die Szene der gewählten Linie (nur rund um den gezeigten Halt gezeichnet, sonst zu zäh), darunter
@@ -104,13 +117,16 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   „matt“).
 
 ## Straßen-Szene: Aufbau (`src/strasse/neu/`)
-- **Station** = Eintrag in `ort1.tsx` … `ort5.tsx` (Felder in `stationen.tsx`: Wahrzeichen, Nachbarn, Platz, Weg, Motiv, Vordergrund).
+- **Station** = Eintrag in `ort1.tsx` … `ort5.tsx` (nach Niveau, nicht nach Linie; Felder in `stationen.tsx`: Wahrzeichen, Nachbarn, Platz, Weg, Motiv, Vordergrund).
   Zone, Küste und Zufallswert pro Ort stehen in `src/strasse/orte.json`, der Name des Wahrzeichens in `wahrzeichen-namen.ts`.
-  Schulen: `schulen.tsx`, `schulen2.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`, `markt.tsx` (Oton), `kirchen.tsx` (Pavia, Cabatuan), `hafenbauten.tsx` (Lapuz und Bauteile), `hafenbauten2.tsx` (Dumangas, Cadiz, San Carlos, Escalante, Estancia).
+  Schulen: `schulen.tsx`, `schulen2.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`, `guimaras.tsx` (San Lorenzo, Sibunag), `markt.tsx` (Oton), `kirchen.tsx` (Pavia, Cabatuan), `hafenbauten.tsx` (Lapuz und Bauteile), `hafenbauten2.tsx` (Dumangas, Cadiz, San Carlos, Escalante, Estancia).
   Lapuz ist breiter als andere Halte: `weite` und `becken` in `ort1.tsx` halten Platz für das Containerschiff frei.
 - **Häuserzeile**: `zeile.tsx`, `laeden.tsx`, `provinz.tsx`, `land.tsx`, `dorfleben.tsx`, `stuecke.tsx` (Verzeichnis), dazu
   `src/strasse/bauten/` mit den Bauteilen in `teile.tsx`.
 - **Wege und Plätze**: `wege.tsx` (Wege aus einem Stück, Feld `wege`), `vorplaetze.tsx` (Bausteine), `plaetze.tsx` (Stadtplatz je Station), `reisebene.tsx` (flaches Reisfeld in Pavia).
+- **Drehende Windräder** (San Lorenzo): Feld `raeder` am Wahrzeichen, `Rotor` in `SzeneNeu.tsx`; jedes Rad ist eine eigene kleine Ebene und steht still, wenn „Bewegung reduzieren“ an ist.
+- **Nichts doppelt je Linie**: `tests/szene-doppelt.test.ts` prüft Läden, Sonderbauten, Feldszenen, Vordergrund und Ufermotive. Nach jedem Umstellen von Orten laufen lassen.
+- **Pototan** ist seit 2026-12-25 keine Station mehr; die Zeichnung liegt in `aufgehoben.tsx`.
 - **Vorn**: `wiesenszenen.tsx` (eine Szene je Wiese, Zuordnung in `VORNE`), `vordergrund.tsx`, `feldszenen.tsx`, `geschichten.tsx`, `vorngruppen.tsx`, `rand.tsx` (Pflanzen am Bildrand); Ufer in `ufer.tsx`,
   `kaiecke.tsx`, `strandmotive.tsx`, `hafenmotive.tsx`; Boote in `boote.tsx`, Schiffe in `containerschiff.tsx`, `faehren.tsx`, `fischerei.tsx` mit gemeinsamen Teilen in `schiffsteile.tsx`, Wellen in `wellen.tsx`, Fels in `fels.tsx`.
 - **Himmel und Licht**: `himmel.tsx`, `wolken.tsx` (Reihenfolge der Formen je Linie in `FOLGE`), `Anstrahlung` in `SzeneNeu.tsx` (Stärke: `strahler` in `stationen.tsx`), `ferne.tsx` (Landschaft je Linie), `fernsicht.tsx` (große Bergkette und Kanlaon, Tabelle `AUSBLICK` je Ort), `tageszeit.ts` (Geräteuhr), `nachtlicht.tsx`, `spaet.tsx`

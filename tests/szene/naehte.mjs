@@ -7,7 +7,7 @@ import { chromium, webkit } from '../stumm.mjs'
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
 const linien = process.argv.slice(2).length ? process.argv.slice(2).map(Number) : [1, 2, 3, 4, 5, 6]
 const ZOOM = [1, 1.1, 1.25, 2.5]
-const HALTE = [0, 14, 20, 19, 10, 13]
+const HALTE = [0, 14, 14, 7, 19, 10, 13]
 const stellen = (l) => [0, 0.4, 0.85].map((u) => Math.round(u * (HALTE[l] - 1) * 2 + 0.3) / 2)
 // Safari zoomt die Seite selbst und meldet das nicht als Pixeldichte: deshalb dort zusätzlich mit CSS-Zoom
 const auftraege = [[webkit, 'Safari, Seitenzoom', true], [chromium, 'Chrome'], [webkit, 'Safari']].flatMap(([art, name, css]) => ZOOM.flatMap((z) => linien.map((l) => ({ art, name, css, z, l }))))

@@ -177,8 +177,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Wer hinter Theke oder Fensterbrett steht, ist eine Halbfigur (`halb` an `Mensch` und `Kind`).
 
 ## 19. Horizont
-- Jede Linie hat ihre Landschaft (`ferne.tsx`): 1 flache Küste, 2 schroffe Ketten, 3 Vulkanrücken, 4 runde Kuppen,
-  5 lange Grate. Dahinter liegen große Kette und Kanlaon (Abschnitt 26). Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.
+- Jede Linie hat ihre Landschaft (`ferne.tsx`): 1 flache Küste, 2 schroffe Ketten, 3 (Guimaras) niedrige Inselhügel, 4 Vulkanrücken, 5 runde Kuppen,
+  6 lange Grate. Auf Guimaras zeigt die Seite zu Iloilo die ferne Stadt (`FerneStadt`, nachts mit Lichtern), die Seite zu Negros den Kanlaon. Dahinter liegen große Kette und Kanlaon (Abschnitt 26). Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.
 
 ## 20. Wege (`wege.tsx`)
 - Ein Weg ist **ein Stück** von der Tür, Treppe oder dem Tor bis zum Straßenrand. Nie ein Pfad plus angesetztes Trapez.

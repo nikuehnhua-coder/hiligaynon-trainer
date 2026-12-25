@@ -93,13 +93,13 @@ sind doppelt belegt, die übrigen stehen nach der Datenregel auf „niedrig“.
 
 ## 7. Neue Halte
 Rund 120 Wörter füllen dünne Halte auf, für die übrigen 180 reichen 6–8 neue Halte auf einer neuen Linie.
-Soccsksargen rückt dann von Linie 5 auf 6; dort gibt es noch keine Wörter, also geht nichts verloren.
+Soccsksargen rückt dann ans Ende (seit 2026-12-25 Linie 7); dort gibt es noch keine Wörter, also geht nichts verloren.
 
 **A: Nord-Iloilo (Empfehlung)**, Hiligaynon-Gebiet und nah an seinem Jahr in Iloilo:
 
 | Ort | Zone | Küste | Wahrzeichen (erst Platzhalter) |
 |---|---|---|---|
-| Pototan | Vorort | nein | Lichterfest auf der Plaza |
+| Passi | Vorort | nein | Zuckerrohr |
 | Dingle | Provinz | nein | Höhlen im Bulabog-Putian-Park |
 | Barotac Nuevo | Vorort | nein | Plaza mit Fußballfeld |
 | Dumangas | Vorort | Kai | Fährhafen |

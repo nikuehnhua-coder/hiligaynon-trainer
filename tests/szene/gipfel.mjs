@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from '../stumm.mjs'
 
+const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
 const args = process.argv.slice(2)
 const ordner = args.find((a) => a.startsWith('--bilder='))?.split('=')[1]
 if (ordner) mkdirSync(ordner, { recursive: true })
@@ -11,7 +12,7 @@ const br = await chromium.launch()
 const zeilen = []
 await Promise.all((linien.length ? linien : ['1', '3', '4', '6']).flatMap((l) => [['Handy', 390, 422], ['Desktop', 1440, 436]].map((g) => [l, g])).map(async ([linie, [wo, b, h]]) => {
   const s = await br.newPage({ viewport: { width: b, height: h } })
-  await s.goto(`http://localhost:5173/strasse-prototyp/neu/?linie=${linie}&still=0&halt=0&zeit=12&nur=1`)
+  await s.goto(`${BASIS}/strasse-prototyp/neu/?linie=${linie}&still=0&halt=0&zeit=12&nur=1`)
   await s.waitForSelector('.neu-laden.weg', { state: 'attached' })
   await s.addStyleTag({ content: '.neu-laden{display:none!important} *{animation-play-state:paused!important;transition:none!important}' })
   const stil = await s.addStyleTag({ content: '/* */' })

@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 11, 13, 15 bis 20 und 22 sowie die Unterpunkte von 21, am wichtigsten sind 9 (Wahrzeichen) und 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 und 23 sowie die Unterpunkte von 21, am wichtigsten sind das Logo (21) und 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -21,9 +21,12 @@ Offen sind Punkt 3, 4, 6 bis 11, 13, 15 bis 20 und 22 sowie die Unterpunkte von 
 8. **Kirche von Cabatuan:** ohne Baugerüst gezeichnet. Den linken Turm verdeckt auf deinem Foto das Netz, ich habe ihn als Gegenstück zum rechten gezeichnet.
    Der Stand mit der Hühnersuppe vor der alten Kirche ist weg, weil die Kirche direkt am Gehweg steht. Soll er wieder irgendwo hin?
 
-## Wahrzeichen: Welche gibt es vor Ort gar nicht, welche kennt kaum jemand? (24.12., noch nichts ersetzt)
+## Wahrzeichen: Welche gibt es vor Ort gar nicht, welche kennt kaum jemand? (24.12., beantwortet 25.12., noch nichts ersetzt)
 
-9. **Welche davon soll ich austauschen?** Grundlage ist eine Suche im Netz, keine Ortskenntnis. „Nicht gefunden“ heißt nicht, dass es das nicht gibt.
+   **Antwort von Nikolas (25.12.), kommt als eigener Auftrag:** Ausgetauscht werden Sigma, Dao, Pilar (Höhle), Concepcion, Roxas City, Mambusao, Himamaylan, Kabankalan und Bago, jeweils nach meinem
+   Gegenvorschlag unten. Der Fischmarkt mit der Krabbe in Roxas City bleibt am Ufer. Alle anderen Orte bleiben.
+
+9. **Welche davon soll ich austauschen?** (beantwortet) Grundlage ist eine Suche im Netz, keine Ortskenntnis. „Nicht gefunden“ heißt nicht, dass es das nicht gibt.
 
    **A) Vor Ort nicht gefunden, hier würde ich tauschen**
 
@@ -131,6 +134,18 @@ Offen sind Punkt 3, 4, 6 bis 11, 13, 15 bis 20 und 22 sowie die Unterpunkte von 
     - **Ohne Foto vom Ort gezeichnet:** Eisfabrik in Cadiz, Bootswerft in Escalante und das Terminal in San Carlos. Vorbild waren typische Bauten der Region. Hast du Fotos, werden sie genauer.
     - **Bootswerft in Escalante** ist neu gezeichnet, obwohl sie in Punkt 9 zum Tausch steht. Willst du dort lieber ein anderes Wahrzeichen, bleibt die Werft für einen anderen Ort.
     - Alle Schiffsnamen, Reedereizeichen und Schilder sind erfunden.
+
+## Neue Linien (25.12.)
+
+23. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Zuhause geteilt:** Teil 1 ist das Haus selbst (Räume, Möbel, Bad), Teil 2 sind Dinge im Haushalt und Kleidung, je 25 Wörter. Wer den Halt schon geschafft hatte, hat jetzt beide Stempel.
+    - **Einstufungstest:** Guimaras hat einen eigenen, obwohl es dasselbe Niveau ist wie „Rund um Iloilo“. So ist jeder Test kürzer.
+    - **San Lorenzo:** sieben Windräder statt der 27 echten. Mehr wäre auf dem Handy ein Gewimmel geworden.
+    - **Sibunag:** Das Wahrzeichen sind Salzgärten mit Salzhaus, deine Flussmündung mit Mangroven, Stegen und Booten liegt davor am Ufer. So hat der Ort beides.
+    - **Ferne:** Von Jordan und Buenavista siehst du Iloilo City am Horizont, nachts mit Lichtern. Von San Lorenzo und Sibunag siehst du Negros mit dem Kanlaon.
+    - **Passi** ist mit seinem Zuckerrohr an die erste Stelle gerückt. Die Zeichnung von Pototan ist aufgehoben.
+    - **Umgetauschte Kleinigkeiten:** Weil manche Orte jetzt neue Nachbarn haben, kamen einige Läden und Feldszenen doppelt vor. Ich habe sie durch andere ersetzt, zum Beispiel in Silay, Bago,
+      La Carlota, Dumangas und Nueva Valencia. Die Wahrzeichen sind unverändert.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

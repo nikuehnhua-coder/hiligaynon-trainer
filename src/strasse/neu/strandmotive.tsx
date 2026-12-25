@@ -30,7 +30,7 @@ export const Segel = ({ f, a, b }: { f: string; a: string; b: string }) => (
 /** Regatta mit bunten Segeln */
 export const regatta: Motiv = (x) => <>{bei(x - 128, 33, <Segel f={P.blau.grund} a={P.ocker.licht} b={P.rot.licht} />, 0.8)}{bei(x + 26, 42, <Segel f={P.rot.grund} a={N.weiss} b={P.petrol.licht} />)}{bei(x + 168, 33, <Segel f={P.gruen.schatten} a={P.rot.licht} b={N.weiss} />, 0.74)}{M(x - 40, -3, 1, { pose: 'winkt' })}{M(x - 54, -3, 4)}</>
 /** Fische trocknen in langen Reihen */
-export const trockenplatz: Motiv = (x) => <>{bei(x - 150, -3, <Fischgestell b={56} saat={3} />)}{bei(x - 78, 1, <Fischgestell b={50} saat={6} />)}{bei(x + 128, -2, <Fischgestell b={60} saat={9} />)}{M(x - 112, 2, 0, { last: 'korb' })}{M(x + 76, -2, 3, { last: 'korb', pose: 'geht' })}{bei(x + 36, 38, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />)}</>
+export const trockenplatz: Motiv = (x) => <>{bei(x - 150, -3, <Fischgestell b={56} saat={3} />)}{bei(x - 78, -2, <Fischgestell b={50} saat={6} />)}{bei(x + 128, -2, <Fischgestell b={60} saat={9} />)}{M(x - 112, 2, 0, { last: 'korb' })}{M(x + 76, -2, 3, { last: 'korb', pose: 'geht' })}{bei(x + 36, 38, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />)}</>
 /** Offene Fischkiste mit Eis */
 const Fischkiste = ({ f = P.petrol.licht }: { f?: string }) => { const s = stufen(f); return <g data-fuss="Fischkiste"><Fl d="M-8 0v-7h16v7z" f={s.grund} /><Fl d="M-8 0v-7h3v7zM-8 -3.600h16v0.900h-16z" f={s.schatten} /><Fl d="M-7 -7q3 -3 7 -2t7 2z" f={N.weiss} /><Fl d="M-5 -8q3 -2.600 6 0q-3 2.400 -6 0l-1.800 -1.300v2.600zM2 -7.600q2.500 -2 5 0q-2.500 1.800 -5 0l-1.500 -1.100v2.200z" f={P.blau.licht} /></g> }
 /** Oton: Der Morgenfang kommt an Land. Boote laufen ein, am Strand wird umgeladen, Träger bringen die Kisten über die Straße zum Markt */
@@ -206,7 +206,7 @@ export const abendstrand: Motiv = (x) => (
   <>
     {bei(x - 216, -4, <Palme h={74} neig={-16} saat={2} />)}{bei(x + 214, -9, <Palme h={66} neig={14} saat={5} />)}
     {[-128, -100].map((d) => <g key={d} transform={`translate(${x + d} 0)`}><Fl d="M-10 -4h15l7 -7l1.6 1.2l-7 8h-16.6z" f={HOLZ.licht} /><Li d="M-7 -2.4v3M5 -2.4v3" f={HOLZ.schatten} b={1.2} /></g>)}{M(x - 128, -3, 1, { pose: 'sitzt' })}
-    {bei(x + 112, 0, <Feuer />, 0.9)}{M(x + 92, 1, 0, { pose: 'sitzt' })}{M(x + 134, 1, 3, { pose: 'sitzt', spiegel: true })}
+    {bei(x + 112, -2, <Feuer />, 0.9)}{M(x + 92, 1, 0, { pose: 'sitzt' })}{M(x + 134, 1, 3, { pose: 'sitzt', spiegel: true })}
     {bei(x + 16, 38, <Segel f={P.rot.grund} a={P.ocker.licht} b={P.terra.licht} />)}
   </>
 )

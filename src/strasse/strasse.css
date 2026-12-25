@@ -1311,7 +1311,8 @@
   .neu-boote .boot-kraus { animation: boot-kraus calc(var(--t) * 1.6) steps(8) var(--d) infinite; }
   .neu-boote .boot-ring { animation: boot-ring calc(var(--t) * 1.5) steps(12) var(--d) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
   .neu-boote .boot-ring.r1 { animation-delay: calc(var(--d) - var(--t) * 0.75); }
-  .neu-boote .boot-kiel { animation: boot-kiel 1.5s steps(16) infinite; stroke-dasharray: 9 5; }
+  .neu-boote .boot-kiel { animation: boot-kiel 3.4s steps(20) infinite; }
+  .neu-boote .boot-kiel.k1 { animation-delay: -1.7s; }
   .neu-boote .boot-bug { animation: boot-bug calc(var(--t) * 0.5) steps(6) var(--d) infinite; }
   .neu-boote .boje { animation: boje 4.4s steps(8) infinite; }
 
@@ -1485,7 +1486,9 @@
 }
 
 @keyframes boot-kiel {
-  to { stroke-dashoffset: -28; transform: translateX(-3px); }
+  0% { transform: translateX(9px); opacity: 0.2; }
+  30% { opacity: 1; }
+  100% { transform: translateX(-9px); opacity: 0; }
 }
 
 @keyframes boot-bug {

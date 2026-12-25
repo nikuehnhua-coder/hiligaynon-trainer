@@ -42,7 +42,7 @@ export const fischfang: Motiv = (x) => (
     {bei(x - 92, 24, <Bangka f={P.blau.grund} streifen={P.ocker.licht} leute={0} name="MARITES"><Fl d="M-14 -9q4 -7 12 -6t13 6z" f={P.gruen.schatten} /><Fl d="M-9 -10q4 -4 9 -3t8 3z" f={P.gruen.grund} /></Bangka>, 0.92)}
     {bei(x - 26, -3, <Fischkiste />)}{bei(x - 9, -2, <Fischkiste f={P.rot.licht} />)}{bei(x - 18, -10, <Fischkiste f={P.blau.licht} />)}
     {M(x - 42, 0, 1, { spiegel: true })}{bei(x + 20, -8, <Kistentraeger x={0} y={0} saat={2} />, 0.88)}{bei(x + 70, -2, <Kistentraeger x={0} y={0} saat={1} f={P.rot.licht} spiegel />, 0.88)}
-    {bei(x + 62, 40, <Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={2} name="ESTRELLA" fahrt />)}
+    {bei(x + 62, 40, <Bangka f={P.rot.grund} streifen={P.ocker.licht} leute={2} name="ESTRELLA" />)}
     {bei(x + 178, 30, <Bangka f={P.petrol.grund} streifen={P.rot.licht} leute={1} />, 0.7)}
     {bei(x + 208, -5, <Netzgestell b={48} saat={4} />)}{M(x + 176, -3, 3, { spiegel: true })}
   </>
@@ -202,7 +202,7 @@ const k3 = (i: number) => [N.weiss, P.rot.licht, P.ocker.licht][i]
 /** Mangrovensteg mit Leuten, Reiher und Paddelboot */
 export const mangrovensteg = (saat: number): Motiv => (x) => (
   <>
-    {bei(x - 170, 16, <Mangrove saat={saat} g={1} />)}{bei(x + 176, 17, <Mangrove saat={saat + 3} g={1.05} />)}{bei(x + 104, 24, <Mangrove saat={saat + 5} g={0.72} />)}
+    {bei(x - 214, 12, <Mangrove saat={saat + 1} g={1.32} />)}{bei(x - 176, 25, <Mangrove saat={saat + 4} g={0.7} />)}{bei(x + 86, 13, <Mangrove saat={saat + 5} g={0.56} />)}{bei(x + 152, 15, <Mangrove saat={saat + 3} g={0.96} />)}{bei(x + 193, 24, <Mangrove saat={saat + 2} g={1.28} />)}{bei(x + 122, 31, <Mangrove saat={saat + 7} g={0.42} />)}
     <g data-nass transform="translate(0 9)"><Fl d={reihe(8, (i) => re(x - 136 + i * 24, 6, 2.6, 22)).join('')} f={HOLZ.schatten} /><Pfahlschaum an={reihe(8, (i) => [x - 134.700 + i * 24, 27])} b={2.600} /><Fl d={`M${x - 62} 3l7 -17h16l-5 17z`} f={HOLZ.grund} /><Li d={reihe(5, (i) => `M${z(x - 60.6 + i * 1.4)} ${-0.8 - i * 3.2}h17`).join('')} f={HOLZ.tief} b={0.8} /><Fl d={re(x - 142, 2, 182, 3.4)} f={HOLZ.licht} /><Fl d={re(x - 142, 5.4, 182, 1.6)} f={HOLZ.tief} /><Li d={`M${x - 142} -9h80M${x - 43} -9h83` + reihe(8, (i) => `M${x - 138 + i * 25} 2v-11`).join('')} f={HOLZ.grund} b={1.3} />
     <g data-nass>{M(x - 96, 2, saat, { pose: 'geht' })}{M(x - 80, 2, saat + 1, { pose: 'geht' })}{M(x + 26, 2, saat + 2, { pose: 'winkt' })}</g></g>{bei(x + 62, 24, <Reiher spiegel />)}
     {bei(x - 20, 42, <Schwimmend art="klein" von={-24} bis={24} f={P.rot.grund} tiefe={5}><Fl d="M-32 -5q8 3 32 3t32 -3q-5 9 -13 9h-38q-8 0 -13 -9z" f={P.rot.grund} /><Fl d="M-32 -5q8 3 32 3t32 -3l-1 2q-8 2.6 -31 2.6t-31 -2.6z" f={P.rot.licht} /><Mensch x={-8} y={3} hemd={P.ocker.licht} hose={P.holz.schatten} pose="sitzt" haar="hut" saat={saat} /><Li d="M2 -12l20 18" f={HOLZ.licht} b={1.4} /></Schwimmend>)}

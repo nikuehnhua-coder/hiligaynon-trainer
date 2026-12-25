@@ -9,6 +9,8 @@ import type { Ufer } from './ufer'
 
 const [G0, G1, G2, G3] = [mische(N.dunkel, P.gruen.schatten, 0.3), mische(N.dunkel, P.gruen.schatten, 0.55), mische(N.dunkel, P.gruen.grund, 0.72), mische(N.dunkel, P.gruen.licht, 0.68)]
 const H = stufen(mische(N.dunkel, P.holz.grund, 0.62))
+/** ausgeblichenes Treibholz */
+const B = stufen(mische(N.dunkel, mische(P.holz.licht, P.creme.schatten, 0.5), 0.8))
 const BLUETE = stufen(mische(N.dunkel, P.rot.licht, 0.82))
 
 /** Punkt auf einem gebogenen Stiel */
@@ -79,27 +81,36 @@ const kiesel = (s: number): ReactNode => (
   </g>
 )
 const nadel = (s: number): ReactNode => <g><Felsblock x={18} y={-8} b={44} h={58} saat={s + 4} s={FM} moos={0.7} /><Felsblock x={-14} y={-7} b={40} h={24} saat={s + 7} s={FM} moos={0.4} /><Halme x={8} y={-62} saat={s} n={10} l={19} /><Halme x={-24} y={-29} saat={s + 5} n={6} l={11} /><Schaum von={-42} bis={48} saat={s + 1} /></g>
+/** Gestrandeter Baum: ausgeblichener, schlanker Stamm, links der Wurzelteller mit Ausläufern, rechts Astgabeln; Sägefläche und Risse */
 const treibholz = (s: number): ReactNode => (
-  <g>
-    <Fl d="M-70 -13q24 -10 62 -9l54 -9q12 -3 14 -14l5 1q1 11 -4 17l13 5l-1 5l-19 0l-46 13q-42 5 -78 -9z" f={H.grund} /><Fl d="M-70 -13q30 4 72 -1l58 -13l-20 13l-46 13q-42 5 -78 -9z" f={H.schatten} />
-    <Fl d="M-62 -15.500q24 -7 56 -6l52 -8.500q-24 8 -52 10.500q-28 1 -56 4z" f={H.licht} /><Fl d="M-34 -21q-4 -13 -16 -21l3 -2q14 8 19 22zM-12 -21q2 -12 11 -18l2 2q-7 7 -8 16z" f={H.grund} /><Fl d="M-31 -21q-4 -13 -16 -21l0 -2q14 8 19 22z" f={H.licht} />
-    <Li d="M-52 -12q18 2 38 0M-4 -13q20 -2 38 -8M-40 -8.500q18 1.500 34 -0.500" f={H.tief} b={1} />
-    {/* Seeschwalbe ruht sich aus */}
-    <g transform="translate(20 -27)"><Li d="M-1.500 0v-4M1.500 0v-4" f={BLUETE.licht} b={0.900} /><Fl d="M-13 -5q4 -8 12 -8q3 -5 7 -3l5 2l-5 1.400q-1 6 -7 8q-6 1 -12 -0.400z" f={SCH} /><Fl d="M-16 -4.500q7 -7 16 -5.500q-4 5 -16 5.500z" f={mische(N.dunkel, N.betonS, 0.72)} /><Fl d="M0 -14.500q3 -3 7 -1.200l-1 1.400q-3 -0.800 -6 0.600z" f={N.dunkel} /></g>
-    <Schaum von={-76} bis={52} y={-7} saat={s} />
+  <g transform={s % 2 ? undefined : 'scale(-1 1)'}>
+    <Li d="M-58 -16Q-70 -22 -74 -38M-59 -19Q-62 -34 -56 -47M-56 -20Q-48 -34 -46 -43M-62 -14Q-76 -16 -85 -25M-60 -10Q-74 -8 -83 -5" f={H.grund} b={4} rund /><Li d="M-57 -17Q-68.500 -23 -72.500 -38M-57.500 -20Q-60.500 -34 -54.500 -46.500M-55 -21Q-47 -34.500 -45 -42.500" f={B.licht} b={1.400} rund /><Li d="M-73 -30l-8 -3M-60 -38l-6 -4M-50 -34l5 -2" f={H.grund} b={1.800} rund />
+    <Fl d="M-64 -8Q-68 -21 -56 -24Q-46 -23 -30 -21Q4 -19 34 -24L62 -31L64 -27L38 -17Q8 -9 -26 -9Q-50 -5 -64 -8z" f={B.grund} /><Fl d="M-64 -8Q-66 -13 -64 -17Q-40 -11 -8 -13Q20 -15 48 -23L64 -27L38 -17Q8 -9 -26 -9Q-50 -5 -64 -8z" f={H.schatten} /><Fl d="M-58 -23.500Q-46 -23 -30 -21Q4 -19 34 -24L62 -31l0.700 1.300Q30 -20 2 -17.500Q-30 -17 -58 -21z" f={B.licht} />
+    <Li d="M-48 -17Q-24 -14 -4 -15.500M-34 -19.500Q-14 -17.500 4 -18M10 -16Q26 -18 40 -22M-54 -13q10 2 18 1.500" f={H.tief} b={0.900} rund />
+    <Li d="M18 -21Q24 -36 38 -45M27 -31Q26 -42 20 -50M-14 -20Q-10 -30 -14 -39M60 -29l13 -9M58 -28l14 3" f={B.grund} b={3} rund /><Li d="M19.500 -22Q25.500 -36 39 -44.500M-12.700 -21Q-8.700 -30 -12.700 -38.500M60.500 -30l12 -8.500" f={B.licht} b={1.100} rund />
+    <Fl d="M-17.500 -38.500a3.200 2 0 1 0 6.400 0a3.200 2 0 1 0 -6.400 0z" f={B.kante} /><Fl d="M-15.800 -38.500a1.500 0.900 0 1 0 3 0a1.500 0.900 0 1 0 -3 0z" f={H.licht} />
+    {/* Seeschwalbe ruht sich auf dem Stamm aus */}
+    <g transform="translate(2 -19)"><Li d="M-1.500 0v-4M1.500 0v-4" f={BLUETE.licht} b={0.900} /><Fl d="M-13 -5q4 -8 12 -8q3 -5 7 -3l5 2l-5 1.400q-1 6 -7 8q-6 1 -12 -0.400z" f={SCH} /><Fl d="M-16 -4.500q7 -7 16 -5.500q-4 5 -16 5.500z" f={mische(N.dunkel, N.betonS, 0.72)} /><Fl d="M0 -14.500q3 -3 7 -1.200l-1 1.400q-3 -0.800 -6 0.600z" f={N.dunkel} /></g>
+    <Schaum von={-74} bis={36} y={-7} saat={s} />
   </g>
 )
-const mangrove = (s: number): ReactNode => (
-  <g>
-    <Li d="M6 -52Q-8 -34 -38 -6M4 -48Q0 -26 -18 -4M8 -52Q26 -34 46 -7M8 -48Q18 -26 28 -4M6 -44V-4M-12 -30Q-26 -24 -30 -7M22 -32Q34 -26 38 -6" f={H.schatten} b={4.2} rund /><Li d="M8.500 -51Q26.500 -34 46.500 -8M7.500 -44V-6M9 -47Q19 -26 29 -5" f={H.licht} b={1.300} rund />
-    {/* Krone aus Ballen: unten dunkel, oben rechts hell, Blätter lösen den Rand auf */}
-    <Fl d={reihe(40, (i) => { const w = (i / 40) * 6.283; return blattAuf(3 + Math.cos(w) * 35, -60 + Math.sin(w) * 13, (w * 180) / Math.PI - 24 + zufall(s + i) * 48, 9, 4.6) }).join('') + 'M-42 -58q2 -13 16 -14q4 -15 24 -15q18 -2 24 10q20 -2 26 15q2 14 -14 16h-62q-14 -2 -14 -12zM-38 -60a41 16 0 1 0 82 0a41 16 0 1 0 -82 0z'} f={G0} />
-    <Fl d="M-34 -62q4 -10 16 -10q5 -12 20 -12q16 -1 20 11q-26 4 -30 14q-14 -2 -26 -3zM8 -58q4 -14 20 -15q14 1 18 12q-14 10 -38 3z" f={G1} />
-    <Fl d="M-26 -67q3 -5 11 -5q-3 6 -11 5zM-9 -75q4 -8 14 -8q8 0 11 5q-14 -1 -25 3zM20 -66q6 -6 13 -5q7 1 9 7q-11 -5 -22 -2z" f={G2} />
-    <Fl d={reihe(22, (i) => { const [q, r] = [zufall(s + i * 2.9) * 6.283, Math.sqrt(zufall(s + i * 4.3))]; return blattAuf(7 + Math.cos(q) * 34 * r, -66 + Math.sin(q) * 13 * r, 200 + zufall(i * 3 + s) * 140, 8, 2.8) }).join('')} f={G3} />
-    <Schaum von={-46} bis={56} y={-6} saat={s + 2} />
-  </g>
-)
+const oval = (l: [number, number, number, number][]) => l.map(([x, y, a, b]) => `M${z(x - a)} ${z(y)}a${z(a)} ${z(b)} 0 1 0 ${z(2 * a)} 0a${z(a)} ${z(b)} 0 1 0 ${z(-2 * a)} 0z`).join('')
+/** Große Mangrove: Stelzwurzeln in klaren Bögen, darüber eine dichte, geschlossene Krone aus Ballen */
+const mangrove = (s: number): ReactNode => {
+  const ballen: [number, number, number, number][] = [[-38, -60, 21, 13], [-16, -73, 24, 16], [12, -79, 25, 17], [38, -68, 23, 15], [54, -56, 16, 10], [-2, -59, 32, 13], [26, -56, 30, 12]]
+  const laub = (n: number, k: number, r: number, l: number, b: number) => ballen.flatMap(([x, y, a, c], i) => reihe(n, (j) => { const w = (j / n) * 6.283 + zufall(s + i * 5 + k) * 2; return blattAuf(x + Math.cos(w) * a * r, y + Math.sin(w) * c * r, (w * 180) / Math.PI - 20 + zufall(s + i + j * 3 + k) * 40, l, b) })).join('')
+  const licht = (dx: number, dy: number, g: number) => oval(ballen.slice(0, 5).map(([x, y, a, c]) => [x + a * dx, y - c * dy, a * g, c * g * 0.9]))
+  return (
+    <g>
+      <Li d="M2 -46Q-24 -40 -44 -5M0 -40Q-14 -34 -26 -4M-2 -34Q-7 -20 -10 -4M8 -47Q32 -42 52 -6M8 -40Q24 -34 34 -4M6 -34Q13 -20 17 -4M-24 -30Q-40 -28 -56 -6M30 -31Q46 -30 64 -7" f={H.tief} b={5.200} rund /><Li d="M2 -46Q-24 -40 -44 -5M0 -40Q-14 -34 -26 -4M8 -47Q32 -42 52 -6M8 -40Q24 -34 34 -4M6 -34Q13 -20 17 -4M30 -31Q46 -30 64 -7" f={H.grund} b={3.600} rund /><Li d="M10 -47Q33.500 -42 53 -7M10 -40Q25.500 -34 35 -5M8 -34Q14.500 -20 18 -5M32 -31.500Q47 -30 64.500 -8M3 -47.500Q-22 -42 -42 -8" f={H.licht} b={1.200} rund />
+      <Li d="M4 -32V-60M3 -48Q-12 -56 -26 -60M6 -48Q22 -54 36 -60" f={H.schatten} b={8} rund /><Li d="M6.500 -34V-54" f={H.licht} b={1.600} rund />
+      <Fl d={oval(ballen)} f={G0} /><Fl d={laub(13, 0, 0.98, 9, 4.4)} f={G0} />
+      <Fl d={licht(0.12, 0.16, 0.82)} f={G1} /><Fl d={laub(9, 3, 0.72, 8, 3.600)} f={G1} /><Fl d={licht(0.28, 0.36, 0.52)} f={G2} /><Fl d={laub(5, 7, 0.45, 8, 3)} f={G2} />
+      <Fl d={ballen.slice(0, 5).flatMap(([x, y, a, c], i) => reihe(5, (j) => blattAuf(x + a * (0.1 + zufall(s + i * 3 + j) * 0.55), y - c * (0.2 + zufall(s + i + j * 7) * 0.5), 200 + zufall(i * 3 + j + s) * 130, 7, 2.600))).join('')} f={G3} />
+      <Schaum von={-60} bis={68} y={-6} saat={s + 2} />
+    </g>
+  )
+}
 /** Nipapalme: lange Wedel direkt aus dem Schlick */
 const nipa = (s: number): ReactNode => {
   const w = reihe(8, (i) => ({ w: -62 + i * 17 + zufall(s + i) * 8, l: 62 + zufall(s + i * 3) * 26, x: (i - 3.5) * 2.6 }))

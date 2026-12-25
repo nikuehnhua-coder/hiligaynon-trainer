@@ -5,6 +5,7 @@ import { blatt, blattAuf, fleck, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } fr
 import { kontur, rausch2 } from './kontur'
 import { graeser, GRAS, LAUB } from './natur'
 import { glatt, raster } from './raster'
+import { fund, FUND_SCHRITT } from './strandfunde'
 import type { Verlauf } from './ufer'
 
 export const SANDF = stufen(mische(P.ocker.licht, P.creme.grund, 0.42))
@@ -75,7 +76,7 @@ export function Sand({ v, von, bis, unten, oben: O0 }: { v: Verlauf; von: number
   const streuung = (schritt: number, saat: number, dy: number, dichte: number) => reihe(Math.ceil((Math.min(tiefst, unten + 8) - O0) / dy), (r) => raster(von, bis, schritt, saat + r * 3, dichte, 20).map((s) => { const y = O0 + 1 + (r + zufall(s.i * 1.9 + r * 4.1)) * dy; return { x: s.x, y, r: s.r, n: s.i * 7 + r * 3 + saat, f: feld(s.x, y) } }).filter((k) => q(k.x) > 0.005 && q(k.x) < 0.9995 && k.y < kante(k.x) - 1.5)).flat()
   const korn = streuung(7, 77, 5.2, 0.85)
   const duenen = streuung(29, 91, 9, 0.8).filter((k) => k.f > 0.45 && k.f < 1.45 && zufall(k.n * 4.3) > (k.f - 0.45) * 0.8 && k.y < kante(k.x) - 9)
-  const winden = raster(von, bis, 71, 78, 0.55, 40).filter((s) => q(s.x) > 0.3 && breit(s.x) > 20)
+  const winden = raster(von, bis, 97, 78, 0.5, 40).filter((s) => q(s.x) > 0.3 && breit(s.x) > 20)
   const saum = st(7, 31, 0.72, 10).filter((s) => breit(s.x) > 12)
   const spur = Math.floor((von + bis) / 2 / 620)
   return (
@@ -105,17 +106,11 @@ export function Sand({ v, von, bis, unten, oben: O0 }: { v: Verlauf; von: number
       <Fl d={streu(62, 5, 2, 0.6, 0.4, 0.85).map((s) => `M${z(s.x + 1.2)} ${z(s.y - 0.2)}l0.5 -1.600h0.400l-0.300 1.700zM${z(s.x + 2.900)} ${z(s.y - 0.2)}l0.200 -1.800h0.400l0.100 1.800z`).join('')} f={P.creme.schatten} />
       <Fl d={streu(170, 9, 1, 0.7, 0.4, 0.7).map((s) => stern(s.x, s.y)).join('')} f={P.terra.licht} />
       <Fl d={streu(54, 21, 1, 0.5, 0.3, 0.8).map((s) => kreis(s.x, s.y, 1.7, 1.2)).join('')} f={mische(P.creme.schatten, N.asphalt, 0.45)} />
-      {/* Treibholz mit Schatten */}
-      {streu(360, 14, 1, 0.7, 0.35, 0.6).filter((s) => v.halt(s.x) > 235).map((s) => (
-        <g key={s.i} transform={`translate(${z(s.x)} ${z(s.y)}) scale(${s.i % 2 ? 1 : -1} 1)`}>
-          <Fl d="M-15 1.4q14 2 34 0.600l-4 1.600q-16 1 -30 -2.200z" f={SANDF.tief} o={0.5} />
-          <Fl d="M-14 0q12 -4 26 -1.400l5 -4l-0.600 3.800l4 1.400q-18 1.600 -34.400 1.800z" f={HOLZ.licht} /><Fl d="M-14 0q16 0.400 34 -0.800l0.400 0.600q-18 1.600 -34.400 1.800z" f={HOLZ.schatten} />
-        </g>
-      ))}
-      {/* Krabbe vor ihrem Loch */}
-      {streu(290, 33, 1, 0.6, 0.3, 0.6).map((s) => (
-        <g key={s.i} transform={`translate(${z(s.x)} ${z(s.y)})`}><ellipse cx="7" cy="0.4" rx="2" ry="1" fill={SANDF.tief} /><Li d="M-3.600 -0.600l-1.600 1.600M-2.400 0l-0.800 1.500M3.600 -0.600l1.600 1.600M2.400 0l0.800 1.500M-3 -1.800l-2 -1.600M3 -1.800l2 -1.600" f={P.terra.schatten} b={0.7} rund /><ellipse cx="0" cy="-1.200" rx="3.200" ry="2" fill={P.terra.grund} /><path d="M-1.600 -2.600q1.800 -0.900 3.400 0.200" stroke={P.terra.licht} strokeWidth="0.700" fill="none" /></g>
-      ))}
+      {/* Strandgut zwischen den Halten: jedes Mal etwas anderes (strandfunde.tsx) */}
+      {raster(von, bis, FUND_SCHRITT, 14, 1, 70).filter((s) => q(s.x) > 0.9 && q(s.x - 26) > 0.8 && q(s.x + 26) > 0.8 && v.halt(s.x) > 245 && breit(s.x) > 15).map((s) => {
+        const y = oben(s.x) + breit(s.x) * (0.34 + s.r * 0.24)
+        return y < unten + 4 && <g key={s.i} transform={`translate(${z(s.x)} ${z(y)}) scale(${zufall(s.i * 2.3) > 0.5 ? 1 : -1} 1)`}>{fund(s.i, breit(s.x))}</g>
+      })}
       {/* Fußspuren laufen schräg zum Wasser */}
       <Fl d={reihe(3, (k) => { const x0 = (spur + k - 1) * 620 + zufall(spur + k) * 260; return reihe(16, (i) => { const x = x0 + i * 7.4; if (x < von - 8 || x > bis + 8 || q(x) < 0.7 || breit(x) < 16) return ''; const y = oben(x) + breit(x) * (0.26 + i * 0.026) + (i % 2) * 2.400; return kreis(x, y, 1.500, 0.800) + kreis(x + 2, y - 0.200, 0.700, 0.600) }).join('') }).join('')} f={SANDF.tief} o={0.55} />
       {/* Strandwinden: grüne Ranken mit rosa Blüten im trockenen Sand */}
@@ -124,7 +119,7 @@ export function Sand({ v, von, bis, unten, oben: O0 }: { v: Verlauf; von: number
           <Li d={`M${z(s.x - 14)} ${z(y + 1)}q8 -3 16 0t16 0`} f={LAUB.schatten} b={0.8} />
           <Fl d={reihe(n, (i) => kreis(s.x - 15 + (i * 32) / n, y + (zufall(s.i + i) - 0.5) * 4, 2, 1.300)).join('')} f={LAUB.schatten} />
           <Fl d={reihe(n, (i) => kreis(s.x - 14.400 + (i * 32) / n, y - 0.500 + (zufall(s.i + i) - 0.5) * 4, 1.500, 0.900)).join('')} f={LAUB.licht} />
-          <Fl d={reihe(3, (i) => kreis(s.x - 9 + i * 9 + s.r * 4, y - 1.800 + (i % 2) * 1.600, 1.300, 1.100)).join('')} f={WINDE} />
+          <Fl d={reihe(3, (i) => kreis(s.x - 9 + i * 9 + s.r * 4, y - 1.800 + (i % 2) * 1.600, 1.300, 1.100)).join('')} f={s.i % 3 === 0 ? P.creme.licht : s.i % 3 === 1 ? P.ocker.licht : WINDE} />
         </g>
       ) })}
       {/* Dünengras: hohe, helle Horste auf dem Sand, zum Strand hin seltener */}

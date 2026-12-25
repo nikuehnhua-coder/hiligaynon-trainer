@@ -1,7 +1,8 @@
 // Wahrzeichen der Linie 5 (Capiz): Meer, Muscheln, Bambus, Hügelland. Im Einzelnen frei gestaltet.
 import { mische, N, P } from '../farben'
-import { Balken, Baluster, BAMBUS, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { Balken, BAMBUS, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Band, Boden, Fassade, Glocke, Portal, Stufenfuss, Turm } from './bauteile-wz'
+import { Glockenstube } from './glocke-panay'
 import { NurNacht } from './spaet'
 import { Bambus, Huhn } from './dorfleben'
 import { Baum, Busch, graeser, LAUB, Mensch } from './natur'
@@ -23,11 +24,10 @@ export function PanayGlocke() {
         {[-38, 2].map((x) => <g key={x}><Fl d={re(x - 3, -44, 6, 40)} f={Q.licht} /><Fl d={re(x - 3, -44, 2, 40)} f={Q.schatten} /></g>)}<Portal x={-18} b={28} h={42} s={Q} auf={s.grund} />
         <circle cx="-18" cy="-128" r="1" fill={Q.kante} />
       </Fassade>
-      {/* fünfstöckiger Turm, mittleres Geschoss offen für die Riesenglocke */}
-      <Turm x={86} s={s} haube="kuppel" d={ROT} hh={20} kreuz ecken="pfeiler" stein={7} saat={8} stock={[{ b: 72, h: 44, innen: 'dunkel', f: [15, 25] }, { b: 68, h: 66, innen: 'leer' }, { b: 50, h: 28, innen: 'glocke', f: [13, 20] }, { b: 38, h: 22, innen: 'glocke', f: [10, 15] }]} />
-      <Fl d="M62 -50v-34a24 24 0 0 1 48 0v34z" f={Q.licht} /><Fl d="M65 -50v-33a21 21 0 0 1 42 0v33z" f={INNEN} /><Fl d="M65 -50v-33a21 21 0 0 1 8 -15v48z" f={INNEN_W} />
-      <Li d="M66 -98h40" f={HOLZ.licht} b={4} /><g transform="translate(86 -97) scale(2.700)"><Glocke x={0} y={0} g={1} /></g><Fl d={re(60, -51, 52, 3)} f={Q.kante} /><Baluster x={62} y={-59} b={48} h={8} s={Q} schritt={4} />
-      <Fl d={graeser(52, 70, -44, 8, 3, 0.8) + graeser(104, 120, -110, 7, 6, 0.8) + graeser(-74, -64, -91, 7, 9, 0.8)} f={LAUB.grund} /><Fahnen l={[[-70, -84, 5, 22], [34, -84, 4, 16], [54, -106, 5, 26], [114, -100, 4, 20]]} auf={s.grund} o={0.34} />
+      {/* Turm; zweites Geschoss weit offen für die Riesenglocke */}
+      <Turm x={86} s={s} haube="kuppel" d={ROT} hh={18} kreuz ecken="pfeiler" stein={7} saat={8} stock={[{ b: 80, h: 38, innen: 'dunkel', f: [15, 24] }, { b: 76, h: 76, innen: 'leer' }, { b: 52, h: 26, innen: 'glocke', f: [13, 18] }, { b: 40, h: 20, innen: 'glocke', f: [10, 14] }]} />
+      <g transform="translate(86 -47)"><Glockenstube s={s} q={Q} /></g><Fl d={re(52, -48, 68, 3.4)} f={Q.kante} /><Fl d={re(52, -44.600, 68, 1.4)} f={Q.schatten} />
+      <Fl d={graeser(44, 52, -38, 8, 3, 0.8) + graeser(114, 124, -118, 7, 6, 0.8) + graeser(-74, -64, -91, 7, 9, 0.8)} f={LAUB.grund} /><Fahnen l={[[-70, -84, 5, 22], [34, -84, 4, 16], [50, -112, 3, 26], [119, -106, 3, 20]]} auf={s.grund} o={0.34} />
       <Stufenfuss x={-18} b={70} s={Q} />
       {/* Glockengießer-Denkmal: Münzen und Tafel */}
       <g transform="translate(26 5)"><Fl d={re(-11, -11, 22, 11)} f={Q.grund} /><Fl d={re(-13, -13, 26, 3)} f={Q.kante} /><g transform="translate(0 -29)"><Glocke x={0} y={0} g={1.1} s={GOLD} /></g></g>

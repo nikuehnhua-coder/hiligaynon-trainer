@@ -116,15 +116,24 @@ export function Steinwurf({ steine, saat = 1, s = FELS, gischt }: { steine: [num
   )
 }
 
-/** Mangrove: Stelzwurzeln im Wasser, niedrige breite Krone */
+/** Wuchsformen: Wurzelbögen [Ansatz x, y, Fuß x, y], Stamm, Kronenballen */
+const WUCHS: { stamm: string; wurzeln: [number, number, number, number][]; ballen: [number, number, number, number][] }[] = [
+  { stamm: 'M-2 -12Q-3 -20 -7 -27M1 -13Q3 -21 9 -29', wurzeln: [[-2, -15, -19, 3], [-1, -12, -10, 5], [1, -14, 15, 2], [1, -11, 7, 5], [-1, -9, -3, 4], [2, -17, 23, 4]], ballen: [[-15, -28, 13, 8], [-1, -36, 13, 9], [13, -31, 15, 9], [1, -27, 12, 7]] },
+  { stamm: 'M0 -14Q5 -24 -3 -34M2 -18Q9 -23 14 -26', wurzeln: [[0, -20, -14, 4], [0, -14, -6, 5], [1, -18, 20, 3], [1, -13, 11, 5], [0, -11, 2, 4]], ballen: [[-5, -40, 13, 10], [6, -33, 13, 8], [18, -28, 11, 7], [-13, -31, 9, 6]] },
+  { stamm: 'M-1 -10Q-9 -16 -16 -24M2 -11Q9 -17 13 -22', wurzeln: [[-3, -13, -24, 3], [-2, -11, -15, 5], [0, -10, -6, 4], [2, -12, 12, 5], [1, -9, 3, 5], [3, -14, 22, 3], [-10, -18, -31, 4]], ballen: [[-23, -26, 13, 7], [-9, -31, 14, 8], [9, -29, 15, 8], [24, -24, 11, 6]] },
+]
+/** Mangrove: klare Stelzwurzeln im Wasser, dichte breite Krone. Jede dritte wächst gleich, dazu gespiegelt */
 export function Mangrove({ g = 1, saat = 1 }: { g?: number; saat?: number }) {
+  const w = WUCHS[saat % 3]
+  const v = zufall(saat * 3.7) > 0.5 ? 1 : -1
+  const wurzel = ([x, y, a, b]: [number, number, number, number]) => `M${x} ${y}Q${z(x + (a - x) * 0.72)} ${z(y + (b - y) * 0.08)} ${a} ${b}`
   return (
-    <g transform={`scale(${g})`}>
-      <Fl d="M-26 3q26 -5 54 0q-26 5 -54 0z" f={MEER.tief} o={0.6} />
-      <Li d="M0 -22Q-6 -10 -17 3M0 -20Q-3 -8 -8 4M1 -22Q8 -10 18 2M1 -20Q5 -8 9 4M0 -16V4M-5 -10Q-10 -8 -13 4M7 -10Q12 -8 14 4" f={HOLZ.schatten} b={2} rund />
-      <Li d="M1.6 -22Q8.6 -10 18.6 2M0.6 -16V4M1.4 -20Q5.6 -8 9.6 4" f={HOLZ.licht} b={0.8} rund />
-      <Fl d={reihe(6, (i) => `M${-20 + i * 7.4} 4q2 -1.6 5 0q-2.4 1.4 -5 0z`).join('')} f={N.weiss} />
-      <Krone saat={saat} s={LAUB_KUEHL} lappen={4} ballen={[[-13, -27, 13, 9], [14, -27, 14, 9], [1, -34, 15, 10]]} />
+    <g transform={`scale(${z(g * v)} ${g})`}>
+      <Fl d="M-30 4q30 -6 60 0q-30 6 -60 0z" f={MEER.tief} o={0.6} />
+      <Li d={w.wurzeln.map(wurzel).join('')} f={HOLZ.tief} b={2.1} rund /><Li d={w.wurzeln.filter((q) => (q[2] - q[0]) * v > 0).map(wurzel).join('')} f={HOLZ.licht} b={0.8} rund />
+      <Li d={'M0 -9V-17' + w.stamm} f={HOLZ.schatten} b={3.4} rund /><Li d="M1 -10V-17" f={HOLZ.licht} b={0.9} rund />
+      <Fl d={w.wurzeln.map(([, , x, y]) => `M${z(x - 3)} ${y}q2.600 -1.700 5.800 0q-2.800 1.500 -5.800 0z`).join('')} f={N.weiss} />
+      <g transform={`scale(${v} 1)`}><Krone saat={saat} s={LAUB_KUEHL} lappen={4} ballen={w.ballen.map(([x, y, a, b]) => [x * v, y, a, b])} /></g>
     </g>
   )
 }

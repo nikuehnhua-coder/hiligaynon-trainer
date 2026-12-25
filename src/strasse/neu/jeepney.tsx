@@ -20,6 +20,8 @@ const Chrom = ({ x, y, b, h }: { x: number; y: number; b: number; h: number }) =
     <Fl d={re(x, y + h * 0.86, b, h * 0.14)} f={CHROM.schatten} />
   </>
 )
+/** Lange Namen („RUND UM ILOILO“) stehen auf dem Linienschild in zwei Zeilen statt klein in einer */
+const zeilen = (t: string) => { const i = t.length > 12 ? t.lastIndexOf(' ') : -1; return i > 0 ? [t.slice(0, i), t.slice(i + 1)] : [t] }
 const stern = (x: number, y: number, r: number) => reihe(10, (i) => { const w = -Math.PI / 2 + (i * Math.PI) / 5; const q = i % 2 ? r * 0.42 : r; return `${i ? 'L' : 'M'}${z(x + Math.cos(w) * q)} ${z(y + Math.sin(w) * q)}` }).join('') + 'z'
 
 /** Kopf und Schultern im Fenster; blick 1 = nach vorn, 0 = mit dem Rücken zu uns */
@@ -239,9 +241,11 @@ export function Jeepney({ route, name = 'ISLAND QUEEN' }: { route: string; name?
         <Fl d={re(-34, -40.6, 52, 14)} f={R.grund} />
         <Fl d={re(-32.6, -39.2, 49.2, 11.2)} f={W.licht} />
         <Fl d={re(-32.6, -39.2, 49.2, 1.4)} f={W.kante} />
-        <text x="-8" y={-31.2} textAnchor="middle" className="jeep-schrift" fill={R.schatten} style={{ fontSize: route.length > 12 ? Math.min(6.6, 66 / route.length) : 6.6, letterSpacing: '0.05em' }}>
-          {route}
-        </text>
+        {zeilen(route).map((t, i, l) => (
+          <text key={i} x="-8" y={l.length > 1 ? -33.5 + i * 5 : -31.2} textAnchor="middle" className="jeep-schrift" fill={R.schatten} style={{ fontSize: l.length > 1 ? 5.4 : 6.6, letterSpacing: '0.05em' }}>
+            {t}
+          </text>
+        ))}
         {/* Chrom mit Katzenaugen */}
         <Chrom x={L} y={-26} b={154} h={4.4} />
         {reihe(6, (i) => (

@@ -21,6 +21,8 @@ import { AnmeldeDialog } from './Abgleich'
 import type { Lektion as LektionT } from './lernpfad'
 import { tx, useSpracheGeladen } from './sprache'
 import { nachOben, randfarbe } from './geraet'
+import { holeEinstellung } from './db'
+import { tagNachtSetzen } from './strasse/neu/tageszeit'
 import { aktualisierungPausieren } from './aktualisierung'
 
 const KURZ_MINUTEN = 5 // „5 Minuten“ für unterwegs
@@ -43,6 +45,9 @@ export default function App() {
   const faellig = useLiveQuery(() => faelligAnzahl('beide')) ?? 0
 
   const sprache = useSpracheGeladen()
+  // Auch wenn ein anderes Gerät den Schalter umgelegt hat
+  const tagNacht = useLiveQuery(() => holeEinstellung('tag-nacht', true))
+  useEffect(() => { if (tagNacht !== undefined) tagNachtSetzen(tagNacht) }, [tagNacht])
 
   useEffect(nachOben, [tab, vollbild, setId])
 

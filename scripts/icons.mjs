@@ -8,14 +8,14 @@ const id = process.argv[2] ?? GEWAEHLT
 /** Abgerundet mit durchsichtigen Ecken: Browser-Tab und Installation am Rechner. iPhone und Android runden selbst. */
 const rund = (t) => t.replace(/^(<svg[^>]*>)(.*)(<\/svg>)$/s, '$1<clipPath id="e"><rect width="1024" height="1024" rx="230"/></clipPath><g clip-path="url(#e)">$2</g>$3')
 const bilder = [
-  ['icon-32.png', 32, rund(svg(id, { klein: true }))],
-  ['icon-192.png', 192, rund(svg(id))],
-  ['icon-512.png', 512, rund(svg(id))],
-  ['icon-maskable-192.png', 192, svg(id, { rand: true })],
-  ['icon-maskable-512.png', 512, svg(id, { rand: true })],
-  ['apple-touch-icon.png', 180, svg(id)],
+  ['logo-sonne-32.png', 32, rund(svg(id, { klein: true }))],
+  ['logo-sonne-192.png', 192, rund(svg(id))],
+  ['logo-sonne-512.png', 512, rund(svg(id))],
+  ['logo-sonne-maskable-192.png', 192, svg(id, { rand: true })],
+  ['logo-sonne-maskable-512.png', 512, svg(id, { rand: true })],
+  ['logo-sonne-180.png', 180, svg(id)],
 ]
-writeFileSync('public/icon.svg', rund(svg(id, { klein: true })))
+writeFileSync('public/logo-sonne.svg', rund(svg(id, { klein: true })))
 const br = await chromium.launch()
 for (const [name, g, text] of bilder) {
   const s = await br.newPage({ viewport: { width: g, height: g } })
@@ -46,4 +46,4 @@ for (const [b, h, d] of IPHONES) {
   const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), block('IHDR', kopf), block('IDAT', deflateSync(Buffer.concat(Array(h * d).fill(zeile)), { level: 9 })), block('IEND', Buffer.alloc(0))])
   writeFileSync(`public/start/${b * d}x${h * d}.png`, png)
 }
-console.log(`Icons aus Entwurf „${id}“ geschrieben: icon.svg, ${bilder.map((b) => b[0]).join(', ')}`)
+console.log(`Icons aus Entwurf „${id}“ geschrieben: logo-sonne.svg, ${bilder.map((b) => b[0]).join(', ')}`)

@@ -30,7 +30,7 @@ import { Fluegel, type Windrad } from './guimaras'
 import { landschaftVon, stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
 import { Strassenleben, WZ_DX } from './strassenleben'
-import { lichtUm, stundeJetzt } from './tageszeit'
+import { istImmerTag, lichtUm, stundeJetzt, WECHSEL } from './tageszeit'
 import { stegUmrisse } from './kaiecke'
 import { amKai, Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
 import { Verkehr } from './verkehr'
@@ -470,14 +470,13 @@ const sanft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 const stufe = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
 const ANFAHREN = 0.34
 const BREMSEN = 0.36
-const FLAECHE = ANFAHREN / 2 + (1 - ANFAHREN - BREMSEN) + BREMSEN / 2
-/** Weg (0–1), Tempo (0–1) und Beschleunigung (−1 bis 1) zum Zeitanteil p */
-function fahrprofil(p: number): [number, number, number] {
-  const [a, b] = [ANFAHREN, BREMSEN]
-  if (p < a) return [(p / 2 - (a / (2 * Math.PI)) * Math.sin((Math.PI * p) / a)) / FLAECHE, 0.5 - 0.5 * Math.cos((Math.PI * p) / a), Math.sin((Math.PI * p) / a)]
-  if (p < 1 - b) return [(a / 2 + p - a) / FLAECHE, 1, 0]
+/** Weg (0–1), Tempo (0–1) und Beschleunigung (−1 bis 1) zum Zeitanteil p; a und b: Anteil fürs Anfahren und fürs Bremsen (0 = er fährt schon oder noch) */
+function fahrprofil(p: number, a = ANFAHREN, b = BREMSEN): [number, number, number] {
+  const flaeche = a / 2 + (1 - a - b) + b / 2
+  if (p < a) return [(p / 2 - (a / (2 * Math.PI)) * Math.sin((Math.PI * p) / a)) / flaeche, 0.5 - 0.5 * Math.cos((Math.PI * p) / a), Math.sin((Math.PI * p) / a)]
+  if (p < 1 - b || !b) return [(a / 2 + p - a) / flaeche, 1, 0]
   const q = p - (1 - b)
-  return [Math.min(1, (a / 2 + (1 - a - b) + q / 2 + (b / (2 * Math.PI)) * Math.sin((Math.PI * q) / b)) / FLAECHE), 0.5 + 0.5 * Math.cos((Math.PI * q) / b), -Math.sin((Math.PI * q) / b) * (a / b)]
+  return [Math.min(1, (a / 2 + (1 - a - b) + q / 2 + (b / (2 * Math.PI)) * Math.sin((Math.PI * q) / b)) / flaeche), 0.5 + 0.5 * Math.cos((Math.PI * q) / b), -Math.sin((Math.PI * q) / b) * ((a || 0.34) / b)]
 }
 /** Wie straff die Kamera beim Blättern und Wischen einrastet (je ms) */
 const FEDER = 0.0085
@@ -507,9 +506,11 @@ export interface SzeneNeuProps {
   onBereit?: () => void
   /** hängt etwas in die Szene ein (anschluss.ts) */
   zusatz?: Zusatz
+  /** Der Jeepney steht nur auf seiner Linie. `abfahrt`: fährt nach rechts aus dem Bild, `ankunft`: kommt von links herein (beide melden `onAngekommen`) */
+  jeep?: 'da' | 'weg' | 'abfahrt' | 'ankunft'
 }
 
-export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit, onEinfach, onBereit, zusatz }: SzeneNeuProps) {
+export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit, onEinfach, onBereit, zusatz, jeep: jeepney = 'da' }: SzeneNeuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [mass, setMass] = useState<{ b: number; h: number; dichte: number } | null>(null)
   useLayoutEffect(() => {
@@ -520,10 +521,14 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   }, [])
   // Tageszeit: einmal pro Minute nachsehen genügt
   const [uhr, setUhr] = useState(stundeJetzt)
+  /** Schalter „Tag und Nacht nach Uhrzeit“ aus: überall heller Tag, auch an den Abendorten */
+  const [nurTag, setNurTag] = useState(istImmerTag)
   useEffect(() => {
     if (zeit !== undefined) return
-    const id = setInterval(() => setUhr(stundeJetzt()), 60_000)
-    return () => clearInterval(id)
+    const schau = () => { setUhr(stundeJetzt()); setNurTag(istImmerTag()) }
+    const id = setInterval(schau, 60_000)
+    window.addEventListener(WECHSEL, schau)
+    return () => { clearInterval(id); window.removeEventListener(WECHSEL, schau) }
   }, [zeit])
   const licht = useMemo(() => lichtUm(zeit ?? uhr), [zeit, uhr])
   const nacht = licht.lampen > 0.05
@@ -532,7 +537,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
 
   const schluessel = `${linie}|${halte.map((h) => h.ort).join('|')}`
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const stationen = useMemo(() => stationenDer(linie, halte), [schluessel])
+  const stationen = useMemo(() => stationenDer(linie, halte).map((o) => (nurTag ? { ...o, abend: false } : o)), [schluessel, nurTag])
   const vorlauf = zusatz?.vorlauf ?? 0
   const welt = useMemo(() => (mass && mass.b && mass.h ? baueWelt(mass, massstab, untenFrei, linie, stationen, versatz, spaet, vorlauf) : null), [mass, massstab, untenFrei, linie, stationen, versatz, spaet, vorlauf])
 
@@ -568,7 +573,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const abgas = useRef<Abgas | null>(null)
   if (!abgas.current) abgas.current = new Abgas(() => rauchRef.current)
   useEffect(() => () => abgas.current?.stopp(), [])
-  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false })
+  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false, jeepney, amZiel: false })
   zeichner.kamera(() => zustand.current.kamera / (welt?.abstand ?? 1), faehrt)
   const rahmen = useRef<HTMLDivElement>(null)
   const fernsicht = useRef<FernsichtGriff>(null)
@@ -620,11 +625,18 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       zeichner.wuensche([Math.max(0, q.blick - 1), Math.min(letzter, q.blick + 1)])
       rahmen.current?.animate([{ opacity: 0 }, { opacity: 1 }], 260)
     }
-    const x = xHalt(welt, q.halt)
-    zustand.current.jeep = x + JEEP_DX
+    if (q.jeepney !== jeepney) { q.jeepney = jeepney; q.amZiel = false }
+    const x = xHalt(welt, q.halt) + jeepDx(welt)
+    zustand.current.jeep = x
     if (still !== undefined) zeichne(still * welt.abstand, still * welt.abstand + JEEP_DX)
-    else zeichne(xHalt(welt, zustand.current.blick), x + JEEP_DX)
+    else zeichne(xHalt(welt, zustand.current.blick), x)
   })
+  /** Wo der Jeepney neben seinem Halt steht: Vor der Ankunft und nach der Abfahrt ist er gerade eben nicht mehr im Bild */
+  const jeepDx = (w: Welt) => {
+    const draussen = w.breite / 2 + 125 * JEEP_GROESSE + 10
+    const { amZiel } = zustand.current
+    return jeepney === 'ankunft' && !amZiel ? -draussen : jeepney === 'abfahrt' && amZiel ? draussen : JEEP_DX
+  }
 
   /** Gleitet weich nach `ziel` (Einheiten) und nimmt den Schwung `v` (Einheiten je ms) mit. Nie weiter, als gezeichnet ist. */
   const gleiten = (ziel: number, v: number, fertig?: () => void) => {
@@ -723,6 +735,76 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   }, [blick, welt])
   useEffect(() => () => zustand.current.ab?.(), [welt])
 
+  /** Eine Fahrt des Jeepneys mit Wippen, Rucklern, Rauch und Nachfedern. Gibt zurück, wie man sie abbricht. */
+  const fahre = ({ kamera: [k0, k1], jeep: [j0, j1], art, fertig }: { kamera: [number, number]; jeep: [number, number]; art?: 'ankunft' | 'abfahrt'; fertig?: () => void }) => {
+    const q = zustand.current
+    const strecke = j1 - j0
+    const [an, br] = art === 'ankunft' ? [0, 0.62] : art === 'abfahrt' ? [0.7, 0] : [ANFAHREN, BREMSEN]
+    const flaeche = 1 - an / 2 - br / 2
+    const anlassen = art === 'ankunft' ? 0 : 550
+    const dauer = art ? 1500 + strecke * 1.9 : 2900 + Math.abs(strecke) * 1.4
+    const ausrollen = art === 'abfahrt' ? 0 : 900
+    const ende = anlassen + dauer
+    const g = jeepEbene.current
+    const rauch = abgas.current!
+    g?.classList.add('faehrt')
+    q.faehrt = true
+    setFaehrt(true)
+    let [angekommen, id, zuletzt, ausstoss, vornAlt, hintenAlt, t0] = [false, 0, 0, 0, NaN, NaN, 0]
+    const stoesse: { t: number; vorn: boolean }[] = []
+    const buckel = (x: number) => Math.floor((x - 37) / 150)
+    const stoss = (tau: number) => (tau < 0 ? 0 : Math.exp(-tau / 110) * Math.sin((Math.PI * tau) / 130))
+    const schritt = (jetzt: number) => {
+      t0 ||= jetzt
+      const t = jetzt - t0
+      const dt = zuletzt ? Math.min(0.05, (t - zuletzt) / 1000) : 0
+      zuletzt = t
+      const p = Math.min(1, Math.max(0, (t - anlassen) / dauer))
+      const [weg, tempo, beschl] = fahrprofil(p, an, br)
+      const jeep = j0 + strecke * weg
+      const kamera = k0 + (k1 - k0) * (weg * 0.75 + sanft(p) * 0.25)
+      const motor = stufe(0, 120, t) * (1 - stufe(ende, ende + 1 + ausrollen * 0.6, t))
+      let huepf = -(motor * (0.32 + 0.6 * tempo)) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 190))
+      huepf -= (anlassen ? Math.sin(Math.PI * Math.min(1, t / anlassen)) : 0) * 0.55 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 110)) + 0.9 * stoss(t - anlassen)
+      let neigung = -beschl * 0.9 + Math.sin((2 * Math.PI * t) / 380) * 0.22 * tempo - 1.3 * stoss(t - anlassen)
+      const nach = t - ende
+      if (nach > 0) neigung += 1.1 * Math.exp(-nach / 230) * Math.sin((2 * Math.PI * nach) / 420)
+      const [vornX, hintenX] = [jeep + RAD_VORN * JEEP_GROESSE, jeep + RAD_HINTEN * JEEP_GROESSE]
+      if (!Number.isNaN(vornAlt) && buckel(vornX) !== buckel(vornAlt)) stoesse.push({ t, vorn: true })
+      if (!Number.isNaN(hintenAlt) && buckel(hintenX) !== buckel(hintenAlt)) stoesse.push({ t, vorn: false })
+      vornAlt = vornX
+      hintenAlt = hintenX
+      for (const st of stoesse) {
+        const k = stoss(t - st.t) * (0.4 + 0.6 * tempo)
+        neigung += (st.vorn ? -0.9 : 0.9) * k
+        huepf -= 1.1 * k
+      }
+      const [rate, dichte] = anlassen && t < 160 ? [14, 0.7] : anlassen && t >= anlassen - 40 && t < anlassen + 260 ? [22, 1] : p > 0 && p < 1 ? [2.5 + 9 * Math.max(0, beschl) + 2.5 * tempo, 0.25 + 0.6 * Math.max(0, beschl)] : [0, 0.3]
+      ausstoss += rate * dt
+      while (ausstoss >= 1) {
+        ausstoss -= 1
+        rauch.ausstossen(jeep - 104 * JEEP_GROESSE, JEEP_Y + (huepf - 14) * JEEP_GROESSE, (tempo * strecke) / (dauer / 1000) / flaeche, dichte)
+      }
+      zeichne(kamera, jeep, neigung, huepf)
+      if (t >= ende && !angekommen) { angekommen = true; fertig?.() }
+      if (t < ende + ausrollen) id = requestAnimationFrame(schritt)
+      else {
+        g?.classList.remove('faehrt')
+        q.faehrt = false
+        zeichne(k1, j1)
+        setFaehrt(false)
+      }
+    }
+    id = requestAnimationFrame(schritt)
+    return () => {
+      cancelAnimationFrame(id)
+      g?.classList.remove('faehrt')
+      q.faehrt = false
+      q.unterbrochen = !angekommen
+      setFaehrt(false)
+    }
+  }
+
   useEffect(() => {
     if (!welt) return
     const q = zustand.current
@@ -745,73 +827,30 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       onAngekommen?.()
       return
     }
-    const k0 = xHalt(welt, vonHalt)
-    const k1 = xHalt(welt, position)
-    const strecke = k1 - k0
-    const anlassen = 550
-    const dauer = 2900 + Math.abs(strecke) * 1.4
-    const ausrollen = 900
-    const ende = anlassen + dauer
-    const g = jeepEbene.current
-    const rauch = abgas.current!
-    g?.classList.add('faehrt')
-    q.faehrt = true
-    setFaehrt(true)
-    let [angekommen, id, zuletzt, ausstoss, vornAlt, hintenAlt, t0] = [false, 0, 0, 0, NaN, NaN, 0]
-    const stoesse: { t: number; vorn: boolean }[] = []
-    const buckel = (x: number) => Math.floor((x - 37) / 150)
-    const stoss = (tau: number) => (tau < 0 ? 0 : Math.exp(-tau / 110) * Math.sin((Math.PI * tau) / 130))
-    const schritt = (jetzt: number) => {
-      t0 ||= jetzt
-      const t = jetzt - t0
-      const dt = zuletzt ? Math.min(0.05, (t - zuletzt) / 1000) : 0
-      zuletzt = t
-      const p = Math.min(1, Math.max(0, (t - anlassen) / dauer))
-      const [weg, tempo, beschl] = fahrprofil(p)
-      const jeep = k0 + JEEP_DX + strecke * weg
-      const kamera = k0 + strecke * (weg * 0.75 + sanft(p) * 0.25)
-      const motor = stufe(0, 120, t) * (1 - stufe(ende, ende + ausrollen * 0.6, t))
-      let huepf = -(motor * (0.32 + 0.6 * tempo)) * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 190))
-      huepf -= Math.sin(Math.PI * Math.min(1, t / anlassen)) * 0.55 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 110)) + 0.9 * stoss(t - anlassen)
-      let neigung = -beschl * 0.9 + Math.sin((2 * Math.PI * t) / 380) * 0.22 * tempo - 1.3 * stoss(t - anlassen)
-      const nach = t - ende
-      if (nach > 0) neigung += 1.1 * Math.exp(-nach / 230) * Math.sin((2 * Math.PI * nach) / 420)
-      const [vornX, hintenX] = [jeep + RAD_VORN * JEEP_GROESSE, jeep + RAD_HINTEN * JEEP_GROESSE]
-      if (!Number.isNaN(vornAlt) && buckel(vornX) !== buckel(vornAlt)) stoesse.push({ t, vorn: true })
-      if (!Number.isNaN(hintenAlt) && buckel(hintenX) !== buckel(hintenAlt)) stoesse.push({ t, vorn: false })
-      vornAlt = vornX
-      hintenAlt = hintenX
-      for (const st of stoesse) {
-        const k = stoss(t - st.t) * (0.4 + 0.6 * tempo)
-        neigung += (st.vorn ? -0.9 : 0.9) * k
-        huepf -= 1.1 * k
-      }
-      const [rate, dichte] = t < 160 ? [14, 0.7] : t >= anlassen - 40 && t < anlassen + 260 ? [22, 1] : p > 0 && p < 1 ? [2.5 + 9 * Math.max(0, beschl) + 2.5 * tempo, 0.25 + 0.6 * Math.max(0, beschl)] : [0, 0.3]
-      ausstoss += rate * dt
-      while (ausstoss >= 1) {
-        ausstoss -= 1
-        rauch.ausstossen(jeep - 104 * JEEP_GROESSE, JEEP_Y + (huepf - 14) * JEEP_GROESSE, (tempo * strecke) / (dauer / 1000) / FLAECHE, dichte)
-      }
-      zeichne(kamera, jeep, neigung, huepf)
-      if (t >= ende && !angekommen) { angekommen = true; onAngekommen?.() }
-      if (t < ende + ausrollen) id = requestAnimationFrame(schritt)
-      else {
-        g?.classList.remove('faehrt')
-        q.faehrt = false
-        zeichne(k1, k1 + JEEP_DX)
-        setFaehrt(false)
-      }
-    }
-    id = requestAnimationFrame(schritt)
-    return () => {
-      cancelAnimationFrame(id)
-      g?.classList.remove('faehrt')
-      q.faehrt = false
-      q.unterbrochen = !angekommen
-      setFaehrt(false)
-    }
+    const [k0, k1] = [xHalt(welt, vonHalt), xHalt(welt, position)]
+    return fahre({ kamera: [k0, k1], jeep: [k0 + JEEP_DX, k1 + JEEP_DX], fertig: onAngekommen })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [position, welt])
+
+  // Ankunft von einer anderen Linie und Abfahrt dorthin: Die Kamera bleibt stehen, der Jeepney fährt herein oder hinaus
+  useEffect(() => {
+    const q = zustand.current
+    if (!welt || !bereit || q.amZiel || (jeepney !== 'ankunft' && jeepney !== 'abfahrt')) return
+    q.ab?.()
+    const k = xHalt(welt, position)
+    const von = k + jeepDx(welt)
+    const fertig = () => { q.amZiel = true; onAngekommen?.() }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      fertig()
+      setNeu((n) => n + 1)
+      return
+    }
+    q.amZiel = true
+    const bis = k + jeepDx(welt)
+    q.amZiel = false
+    return fahre({ kamera: [k, k], jeep: [von, jeepney === 'ankunft' ? k + JEEP_DX : bis], art: jeepney, fertig })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jeepney, welt, bereit])
 
   // Tiefe Sonne: lange Schatten (morgens und abends, nicht wenn sie schon weg ist)
   const tief = licht.mond > 0.3 ? 0 : Math.min(1, Math.max(0, (0.62 - licht.hoehe) / 0.4)) * (1 - Math.max(0, licht.lampen - 0.45) / 0.45)
@@ -895,13 +934,13 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           <svg className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
             <g ref={rauchKamera}><AbgasWolken ref={rauchRef} /></g>
           </svg>
-          <svg ref={jeepEbene} className="neu-ebene jeep" style={{ filter: 'var(--bild)' }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">
-            <Jeepney route={(halte[0]?.linie ?? '').toUpperCase()} />
-          </svg>
+          {jeepney !== 'weg' && <svg ref={jeepEbene} className="neu-ebene jeep" style={{ filter: 'var(--bild)' }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">
+            <Jeepney route={(halte[0]?.schild ?? '').toUpperCase()} />
+          </svg>}
           {zb && zusatz?.davor && <div ref={anmelden('davor', 1)} className="neu-ebene">{bereit && zusatz.davor(zb)}</div>}
           {/* Dunst der Tageszeit liegt über Häusern, Verkehr und Jeepney gleich; erst darüber kommen seine Lampen */}
           <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
-          {nacht && <svg ref={jeepLicht} className="neu-ebene jeep neu-lichter" style={{ opacity: licht.lampen }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true"><JeepLicht /></svg>}
+          {nacht && jeepney !== 'weg' && <svg ref={jeepLicht} className="neu-ebene jeep neu-lichter" style={{ opacity: licht.lampen }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true"><JeepLicht /></svg>}
           {zb && zusatz?.lichter && <div ref={anmelden('stau-lichter', 1)} className="neu-ebene neu-lichter">{bereit && zusatz.lichter(zb)}</div>}
           <div style={{ filter: hell }}><Schilder teil="tafel" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" key={`v${spaet}`} nacht={nacht} still={still !== undefined} />

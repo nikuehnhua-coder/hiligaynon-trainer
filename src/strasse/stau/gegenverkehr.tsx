@@ -63,7 +63,8 @@ const Teil = memo(function Teil({ q, s, oben, nacht, linie }: { q: Teilnehmer; s
   else if (q.art === 'geher') {
     const p = { hemd: HEMD[q.saat % 5], hose: HOSE[q.saat % 3], haar: (['lang', 'kappe', 'zopf', 'kurz', 'hut'] as const)[(q.saat * 3) % 5], last: ([undefined, 'tasche', undefined, 'schirm', 'korb'] as const)[(q.saat * 7) % 5], saat: q.saat }
     bild = <g transform={q.rechts ? undefined : 'scale(-1 1)'}><g className="schritt-a"><Mensch {...p} pose="geht" /></g><g className="schritt-b"><Mensch {...p} /></g></g>
-  } else bild = <Gespiegelt.Provider value><g transform="scale(-1 1)"><Bild art={q.art} saat={q.saat} linie={linie} prov={q.prov} /></g></Gespiegelt.Provider>
+  } else if (q.art === 'tri') bild = <Bild art={q.art} saat={q.saat} linie={linie} prov={q.prov} /> // dreht sich mit `links` selbst um
+  else bild = <Gespiegelt.Provider value><g transform="scale(-1 1)"><Bild art={q.art} saat={q.saat} linie={linie} prov={q.prov} /></g></Gespiegelt.Provider>
   const mass = { width: b * s, height: (h + 4) * s, viewBox: `${-b / 2} ${-h} ${b} ${h + 4}` }
   return <>
     <svg className={`neu-leben quer v-${q.art}`} data-verkehr={q.id} data-art={q.art} style={{ ...stil, filter: 'var(--bild)' }} {...mass} aria-hidden="true">{bild}</svg>

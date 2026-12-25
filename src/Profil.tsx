@@ -14,6 +14,7 @@ import { Stempel } from './Jeepney'
 import { Blitz, Buch, Flamme, HoerSymbol, PausenSymbol, StempelSymbol, ZahnradSymbol } from './Symbole'
 import { SPRACHEN, spracheSetzen, tx, type Sprache } from './sprache'
 import { heutigerLerntag, montagVon } from './lerntag'
+import { tagNachtSetzen } from './strasse/neu/tageszeit'
 import { Segmente } from './Schalter'
 import { alleWoerter } from './vokabeln'
 import Abgleich, { AbgleichZeile } from './Abgleich'
@@ -37,6 +38,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
       grammatik: await fertigeGrammatik(),
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
+      tagNacht: await holeEinstellung('tag-nacht', true),
       stau: {
         'stau': await holeEinstellung('stau', true),
         'stau-fahrt': await holeEinstellung('stau-fahrt', true),
@@ -138,6 +140,21 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
         <section className="bereich">
           <h2 className="abschnitt">{tx('Straße', 'Street')}</h2>
           <div className="gruppe">
+            <label className="zeile">
+              <span className="zeile-text">
+                {tx('Tag und Nacht nach Uhrzeit', 'Day and night by the clock')}
+                <small>{tx('Aus: Auf der Straße ist immer heller Tag', 'Off: it is always bright day on the street')}</small>
+              </span>
+              <input
+                type="checkbox"
+                className="schalter-knopf"
+                checked={daten.tagNacht}
+                onChange={(e) => {
+                  tagNachtSetzen(e.target.checked)
+                  setzeEinstellung('tag-nacht', e.target.checked)
+                }}
+              />
+            </label>
             {(
               [
                 ['stau', tx('Stau hinter dem Jeepney', 'Traffic jam behind the jeepney'), tx('Wächst, solange du keine Lektion machst. Eine Lektion löst ihn auf.', 'Grows while you do no lessons. A lesson clears it.')],

@@ -109,7 +109,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt', // wann gewechselt wird, entscheidet src/aktualisierung.ts
       injectRegister: null,
-      includeAssets: ['icon.svg', 'icon-32.png', 'apple-touch-icon.png'],
+      includeAssets: ['logo-sonne.svg', 'logo-sonne-32.png', 'logo-sonne-180.png'],
       manifest: {
         name: 'Hiligaynon-Trainer',
         short_name: 'Hiligaynon',
@@ -119,10 +119,10 @@ export default defineConfig({
         background_color: '#0b3f45',
         display: 'standalone',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'logo-sonne-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'logo-sonne-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'logo-sonne-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'logo-sonne-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {

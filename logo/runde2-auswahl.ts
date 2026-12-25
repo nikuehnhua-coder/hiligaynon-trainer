@@ -1,6 +1,6 @@
 // Bogen zum Auswählen: jede Fassung groß, dann nebeneinander in echter Symbolgröße (hell und dunkel) und als winziges Browser-Symbol
 import { RUNDE2, runde2 } from './runde2'
-const heute = '/apple-touch-icon.png'
+const heute = '/logo-sonne-180.png'
 const k = (g: number, b: string) => `<div class="form" style="width:${g}px;height:${g}px;border-radius:${g * 0.225}px">${b}</div>`
 const alt = `<img src="${heute}" width="100%">`
 const an = (id: string, h: string) => { document.getElementById(id)!.innerHTML = h }

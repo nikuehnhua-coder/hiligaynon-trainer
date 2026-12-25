@@ -118,6 +118,8 @@ export interface HaltInfo {
   nummer: number // Position auf der Linie, ab 1
   vonInsgesamt: number
   linie: string
+  /** Aufschrift am Jeepney */
+  schild: string
   zustand: 'aktuell' | 'fertig' | 'gesperrt'
   szene: OrtSzene
   /** Grammatik-Halt (Eskwelahan): Erklärung statt Lektionen. */
@@ -161,6 +163,7 @@ export function halteMitSzene(
       nummer: i + 1,
       vonInsgesamt: halte.length,
       linie: linieVon(linie).name,
+      schild: linieVon(linie).schild ?? linieVon(linie).name,
       zustand: st ? st.zustand : i < aktuell ? 'fertig' : i === aktuell ? 'aktuell' : 'gesperrt',
       szene: {
         ...wuensche,

@@ -7,6 +7,7 @@ export interface Linie {
   stufe: number // Niveau, zu dem die Linie gehört
   name: string
   nameEn?: string // nur wenn der Name übersetzt werden muss
+  schild?: string // kürzer für das Schild am Jeepney, wie auf echten Schildern
   anreise?: { de: string; en: string } // Hinweis beim Umsteigen, z. B. Fähre
   orte: string[]
 }
@@ -32,6 +33,7 @@ export const LINIEN: Record<number, Linie> = {
   4: {
     stufe: 3,
     name: 'Negros Occidental',
+    schild: 'Negros Occ.',
     anreise: { de: 'Mit der Fähre nach Bacolod', en: 'By ferry to Bacolod' },
     orte: ['Bacolod', 'Talisay', 'Silay', 'Victorias', 'Cadiz', 'Sagay', 'Escalante', 'San Carlos', 'Bago', 'La Carlota', 'Himamaylan', 'Kabankalan', 'Sipalay'],
   },

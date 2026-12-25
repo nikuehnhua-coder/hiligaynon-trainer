@@ -44,4 +44,17 @@ export function lichtUm(stunde: number): Licht {
   const f = <T extends string[]>(x: T, y: T) => x.map((c, i) => mische(c, y[i], t)) as T
   return { himmel: f(a.himmel, b.himmel), wolken: f(a.wolken, b.wolken), bild: [z(a.bild[0], b.bild[0]), z(a.bild[1], b.bild[1]), z(a.bild[2], b.bild[2])], hauch: mische(a.hauch, b.hauch, t), dunst: z(a.dunst, b.dunst), lampen: z(a.lampen, b.lampen), hoehe: z(a.hoehe, b.hoehe), sonne: mische(a.sonne, b.sonne, t), mond: z(a.mond, b.mond), sterne: z(a.sterne, b.sterne) }
 }
-export const stundeJetzt = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 }
+
+// „Tag und Nacht nach Uhrzeit“ (Profil, Einstellung `tag-nacht`). Der Schalter liegt im Lernstand und zusätzlich im Browser: Intro und
+// Ladebild brauchen ihn, bevor die Datenbank offen ist.
+const MERKER = 'immer-tag'
+let immerTag = (() => { try { return localStorage.getItem(MERKER) === '1' } catch { return false } })()
+export const istImmerTag = () => immerTag
+export const WECHSEL = 'tageszeit-schalter'
+export function tagNachtSetzen(nachUhr: boolean) {
+  if (immerTag === !nachUhr) return
+  immerTag = !nachUhr
+  try { if (immerTag) localStorage.setItem(MERKER, '1'); else localStorage.removeItem(MERKER) } catch { /* dann gilt es bis zum Schließen */ }
+  window.dispatchEvent(new Event(WECHSEL))
+}
+export const stundeJetzt = () => { if (immerTag) return ZEITEN.mittag; const d = new Date(); return d.getHours() + d.getMinutes() / 60 }

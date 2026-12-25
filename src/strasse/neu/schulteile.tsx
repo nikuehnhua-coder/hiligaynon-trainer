@@ -98,7 +98,7 @@ export function Klasse({ x, y, b, h, saat = 1, tafel = 'a² + b²', wand = P.gru
       <g data-dunkel="">
         <Fl d={re(x, y - h, b, h)} f={hinten} /><Fl d={re(x, y - h, b, h * 0.16)} f={mische(hinten, N.dunkel, 0.5)} /><Fl d={re(x + b - 2, y - h, 2, h)} f={mische(hinten, N.dunkel, 0.35)} />
         <Fl d={re(tx - 0.8, y - h * 0.8 - 0.8, tb + 1.6, th + 1.6)} f={HOLZ.grund} /><Fl d={re(tx, y - h * 0.8, tb, th)} f={mische(P.gruen.schatten, N.dunkel, 0.5)} />
-        {tb > 17 ? <Text x={z(tx + tb / 2)} y={z(y - h * 0.8 + th * 0.62)} g={6} f={N.weiss} t={tafel} /> : <Li d={`M${z(tx + 2)} ${z(y - h * 0.8 + th * 0.35)}h${z(tb * 0.6)}M${z(tx + 2)} ${z(y - h * 0.8 + th * 0.65)}h${z(tb * 0.4)}`} f={N.weiss} b={0.7} o={0.8} />}
+        {tb > 17 && tafel ? <Text x={z(tx + tb / 2)} y={z(y - h * 0.8 + th * 0.62)} g={6} f={N.weiss} t={tafel} /> : <Li d={`M${z(tx + 2)} ${z(y - h * 0.8 + th * 0.35)}h${z(tb * 0.6)}M${z(tx + 2)} ${z(y - h * 0.8 + th * 0.65)}h${z(tb * 0.4)}`} f={N.weiss} b={0.7} o={0.8} />}
         {b > 26 && [0, 1].map((i) => { const px = saat % 2 ? x + 2 + i * 5 : x + b - 11 + i * 5; return <Fl key={i} d={re(px, y - h * (0.78 - i * 0.05), 3.8, 5)} f={[P.ocker.licht, P.rot.licht, P.blau.licht][(saat + i) % 3]} /> })}
       </g>
       {licht && <NurTag><circle cx={z(x + b * 0.72)} cy={z(y - h * 0.86)} r="1.5" fill={LAMPE} /></NurTag>}

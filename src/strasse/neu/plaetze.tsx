@@ -18,7 +18,7 @@ const G = (x: number, y: number, k: ReactNode, g = 1) => <g transform={`translat
 /** Schulkind auf dem Hof */
 const Kind = ({ x, y, i, pose = 'steht', spiegel }: { x: number; y: number; i: number; pose?: 'steht' | 'geht' | 'winkt' | 'sitzt'; spiegel?: boolean }) => <NurTag><Mensch x={x} y={y} g={0.8} hemd={N.weiss} hose={i % 2 ? P.blau.schatten : P.rot.schatten} haar={(['kurz', 'zopf', 'lang', 'kappe'] as const)[i % 4]} pose={pose} saat={i} spiegel={spiegel} /></NurTag>
 /** weiche Bodenflecken aus Gummi auf dem Spielhof */
-const Spielboden = ({ l }: { l: [number, number, number, string][] }) => <>{l.map(([x, y, r, f], i) => <g key={i}>{[[1.6, mische(f, N.dunkel, 0.3)], [0, f]].map(([d, c]) => <Fl key={d} d={kontur((a, b) => 1 - Math.hypot((a - x) / r, (b - y - Number(d)) / (r * 0.27)) + (rausch2(a, b, 13, 5, i) - 0.5) * 0.35, 0, x - r - 9, x + r + 9, 1, 37, 3, 1.5)} f={String(c)} />)}</g>)}</>
+const Spielboden = ({ l }: { l: [number, number, number, string][] }) => <>{l.map(([x, y, r, f], i) => <g key={i}>{[[0.7, mische(f, N.dunkel, 0.14)], [0, f]].map(([d, c]) => <Fl key={d} d={kontur((a, b) => 1 - Math.hypot((a - x) / r, (b - y - Number(d)) / (r * 0.27)) + (rausch2(a, b, 13, 5, i) - 0.5) * 0.35, 0, x - r - 9, x + r + 9, 1, 37, 3, 1.5)} f={String(c)} />)}</g>)}</>
 
 /** Fischkisten mit Eis, dazu ein Eisblock */
 const Eiskisten = () => <g data-fuss="Eiskisten"><Fl d="M-22 0v-8h16v8zM-4 0v-8h16v8zM-14 -9v-8h16v8z" f={P.petrol.licht} /><Fl d="M-22 0v-8h4v8zM-4 0v-8h4v8zM-14 -9v-8h4v8z" f={P.petrol.grund} /><Fl d="M-21 -8q3 -3 7 -2t7 2zM-3 -8q3 -3 7 -2t7 2zM-13 -17q3 -3 7 -2t7 2z" f={N.weiss} /><Fl d="M16 0v-10l3 -2h9v10l-3 2z" f={mische(N.glas, N.weiss, 0.45)} /><Fl d="M16 -10l3 -2h9l-3 2z" f={N.weiss} /></g>
@@ -124,7 +124,7 @@ export const PLAETZE: Record<string, Platzteil> = {
       boden: <Planetenweg x={52} y={20} />,
       bild: <><Kasten x={2} y={8} b={52} art="farn" f={BELAG.blau} saat={4} /><Denkmal x={-38} y={31} art="globus" f={BELAG.kuehl} g={1.1} /><Kind x={-12} y={32} i={2} pose="winkt" spiegel /></>,
     },
-    laternen: [{ art: 'solar', x: 128 }], zebraBei: 150,
+    laternen: [{ art: 'solar', x: 104 }], zebraBei: 150,
   },
   'Schule City Proper': {
     vorplatz: {
@@ -185,7 +185,7 @@ export const PLAETZE: Record<string, Platzteil> = {
       belag: { art: 'kies', f: BELAG.warm }, achse: { art: 'granit', f: BELAG.hell, x: 41, b: 18 }, saat: 6,
       bild: <><Rabatte x={-26} y={17} b={62} saat={4} bluete={P.rot.licht} /><Rabatte x={108} y={17} b={62} saat={7} bluete={P.rot.licht} />{G(-58, 28, <Flagge x={0} h={84} />)}<Baumring x={168} y={24} h={60} b={46} saat={5} /></>,
     },
-    laternen: [{ art: 'schmiede', x: 128 }], zebraBei: 144,
+    laternen: [{ art: 'schmiede', x: 104 }], zebraBei: 144,
   },
   /* Linie 4 */
   Bacolod: {
@@ -198,8 +198,8 @@ export const PLAETZE: Record<string, Platzteil> = {
   },
   'Schule Bacolod': {
     vorplatz: {
-      belag: { art: 'rauten', f: BELAG.hell, a: BELAG.rot }, saat: 5,
-      bild: <><Spieltisch x={-56} y={29} saat={2} /><Kasten x={102} y={12} b={42} art="hecke" f={BELAG.hell} saat={4} /><Kasten x={36} y={12} b={42} art="hecke" f={BELAG.hell} saat={7} /><Sitz x={134} y={28} b={34} art="mosaik" f={P.rot.grund} leute={<Mensch x={-7} y={0} hemd={P.blau.licht} hose={P.petrol.schatten} haar="lang" pose="sitzt" saat={4} />} /></>,
+      belag: { art: 'wellen', f: BELAG.hell, a: BELAG.rot }, saat: 5,
+      bild: <><Spieltisch x={-56} y={29} saat={2} /><Kasten x={102} y={12} b={42} art="hecke" f={BELAG.hell} saat={4} /><Kasten x={36} y={12} b={42} art="hecke" f={BELAG.hell} saat={7} /><Sitz x={64} y={28} b={34} art="mosaik" f={P.rot.grund} leute={<Mensch x={-7} y={0} hemd={P.blau.licht} hose={P.petrol.schatten} haar="lang" pose="sitzt" saat={4} />} /></>,
     },
     laternen: [{ art: 'kugel', x: -74 }], zebraBei: 188,
   },
@@ -219,7 +219,7 @@ export const PLAETZE: Record<string, Platzteil> = {
   'Schule Silay': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.warm }, saat: 10,
-      boden: <><Spielboden l={[[-34, 21, 36, P.ocker.licht], [36, 24, 40, P.terra.licht], [104, 21, 36, P.rot.licht]]} /><Hopse x={-76} y={34} /></>,
+      boden: <><Kleckse x0={-60} x1={150} saat={6} /><Hopse x={-76} y={34} /></>,
       bild: <><Kind x={-36} y={24} i={1} pose="winkt" /><Kind x={-22} y={26} i={2} pose="winkt" spiegel /><Kind x={104} y={24} i={4} pose="winkt" /><Baumring x={200} y={20} h={62} b={44} saat={2} f={stufen(P.rot.grund)} /></>,
     },
     laternen: [{ art: 'solar', x: 178 }], zebraBei: 122,

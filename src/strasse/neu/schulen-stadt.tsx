@@ -262,7 +262,7 @@ export function KunstMusikSchule() {
       {/* ---- Malwerkstatt: zwei Geschosse, flaches Dach mit Sonnensegel, das Wandbild ---- */}
       <Fl d={re(-134, -98, 84, 98)} f={A.grund} /><Fl d={re(-134, -98, 6, 98)} f={A.schatten} /><Fl d={re(-53, -98, 3, 98)} f={A.kante} />
       <Fl d="M-130 -102l14 -20h50l14 20z" f={P.rot.licht} /><Fl d="M-130 -102l14 -20h12l-9 20zM-92 -102l3 -20h12l2 20z" f={N.weiss} /><Li d="M-129 -98v-5M-116 -98v-23M-66 -98v-23M-53 -98v-5" f={EISEN.licht} b={1.300} /><NurTag><Mensch x={-84} y={-91} hemd={P.petrol.licht} hose={N.dunkel} haar="lang" halb saat={2} /></NurTag><Fl d={re(-104, -111, 12, 10)} f={N.weiss} /><Fl d="M-103 -103l4 -5l3 3l3 -2v4z" f={P.gruen.grund} />
-      <Balken x={-137} y={-101} b={90} h={5} t={5} s={W} auf={A.grund} />
+      <Balken x={-137} y={-101} b={90} h={5} t={5} s={W} auf={A.grund} links={-134} rechts={-50} />
       {/* Bild: Sonne, Kanlaon, Paraw, Reisfeld und tanzende Figuren */}
       <Fl d={re(-126, -90, 68, 56)} f={W.schatten} /><Fl d={re(-125, -91, 68, 56)} f={P.blau.licht} /><Fl d={re(-125, -91, 68, 14)} f={mische(P.ocker.licht, P.rot.licht, 0.35)} /><circle cx="-76" cy="-74" r="10" fill={P.ocker.licht} /><Li d={reihe(9, (i) => { const w = Math.PI + (i * Math.PI) / 8; return `M${z(-76 + Math.cos(w) * 12)} ${z(-74 + Math.sin(w) * 12)}L${z(-76 + Math.cos(w) * 16)} ${z(-74 + Math.sin(w) * 16)}` }).join('')} f={P.ocker.licht} b={1.500} />
       <Fl d="M-125 -60L-108 -80L-103 -78L-84 -58V-35H-125z" f={P.blau.grund} /><Fl d="M-103 -78L-84 -58h-14z" f={P.blau.schatten} /><Fl d="M-125 -58q17 -5 34 0t34 -1V-35H-125z" f={P.petrol.licht} /><Fl d="M-125 -48q17 -6 34 0t34 -1V-35H-125z" f={P.gruen.grund} /><Li d="M-125 -52q17 -5 34 0t34 -1" f={N.weiss} b={1} o={0.7} />
@@ -386,7 +386,7 @@ export function ScienceHigh() {
         </g>
       ))}
       <Fl d={reihe(5, (i) => re(-86 + i * 28.500, -148, 5, 148)).join('')} f={C.licht} /><Fl d={reihe(5, (i) => re(-86 + i * 28.500, -148, 1.700, 148)).join('')} f={C.schatten} />
-      <Balken x={-115} y={-152} b={150} h={5} t={5} s={C} auf={S.grund} /><Fl d={re(-36, -160, 42, 8)} f={S.licht} />
+      <Balken x={-115} y={-152} b={150} h={5} t={5} s={C} auf={S.grund} links={-112} rechts={32} /><Fl d={re(-36, -160, 42, 8)} f={S.licht} />
       <Fahnen l={[[-84, -145, 5, 20], [24, -110, 5, 18], [-40, -75, 5, 12], [-108, -148, 6, 10]]} auf={S.grund} o={0.36} />
       <Fl d={re(-78, -52, 100, 11)} f={K.schatten} /><Fl d={re(-78, -52, 100, 1.200)} f={K.licht} /><Fl d="M-70 -46.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" f={P.ocker.licht} /><Li d="M-74 -46.500a6 2.500 0 1 0 12 0a6 2.500 0 1 0 -12 0M-71 -51q4 2 6 9" f={N.weiss} b={0.600} /><Text x={-23} y={-43.700} g={8} f={N.weiss} t="SCIENCE HIGH" sperr={0.05} />
       {/* Erdgeschoss: offene Halle mit Vitrinen, Modell des Sonnensystems, Treppe */}
@@ -396,7 +396,7 @@ export function ScienceHigh() {
       <Fl d={re(-88, -4, 124, 5)} f={BETON.licht} /><Fl d={re(-88, -4, 124, 1.200)} f={BETON.kante} />
       {/* ---- Laborflügel rechts: Gewächshaus auf dem Dach, große Fenster, Versuchstische ---- */}
       <Fl d="M52 -72v-19l16 -12h42l16 12v19z" f={N.glas} o={0.55} /><Fl d={reihe(6, (i) => `M${57 + i * 12} -72q-5 -10 1 -14q6 4 1 14zM${60 + i * 12} -72q5 -8 4 -13q-6 3 -4 13z`).join('')} f={LAUB.grund} /><Fl d={reihe(5, (i) => `M${63 + i * 12} -78a1.400 1.400 0 1 0 2.800 0a1.400 1.400 0 1 0 -2.800 0z`).join('')} f={P.rot.licht} /><Li d="M52 -72v-19l16 -12h42l16 12v19M52 -91h74M66 -72v-31M81 -72v-31M97 -72v-31M112 -72v-31" f={N.weiss} b={1.200} />
-      <Fl d={re(27, -70, 7, 70)} f={S.tief} o={0.4} /><Fl d={re(32, -70, 100, 70)} f={O.grund} /><Fl d={re(32, -70, 6, 70)} f={O.schatten} /><Fl d={re(128, -70, 4, 70)} f={O.kante} /><Balken x={29} y={-73} b={106} h={5} t={5} s={C} auf={O.grund} />
+      <Fl d={re(27, -70, 7, 70)} f={S.tief} o={0.4} /><Fl d={re(32, -70, 100, 70)} f={O.grund} /><Fl d={re(32, -70, 6, 70)} f={O.schatten} /><Fl d={re(128, -70, 4, 70)} f={O.kante} /><Balken x={29} y={-73} b={106} h={5} t={5} s={C} auf={O.grund} links={32} rechts={132} />
       <Fl d={re(41, -56, 84, 32)} f={C.licht} /><g data-dunkel=""><Fl d={re(43, -54, 80, 28)} f={mische(P.petrol.licht, N.dunkel, 0.32)} /><Fl d={re(43, -54, 80, 5)} f={mische(P.petrol.schatten, N.dunkel, 0.4)} /><Fl d={re(48, -47, 22, 11)} f={mische(P.gruen.schatten, N.dunkel, 0.45)} /></g><Text x={59} y={-39} g={6.500} f={N.weiss} t="E=mc²" />
       <Fl d={reihe(4, (j) => reihe(6 - j, (i) => re(78 + i * 5 + j * 2.500, -46 + j * 3, 4, 2.400)).join('')).join('')} f={P.ocker.licht} o={0.9} /><NurNacht><Fl d={re(43, -54, 80, 28)} f={INNEN_W} o={0.5} /></NurNacht><circle cx="66" cy="-51" r="1.500" fill={LAMPE} /><circle cx="100" cy="-51" r="1.500" fill={LAMPE} />
       <Zeit mittag={<><Schueler l={[[56, -19, 0.8, 'l'], [76, -19, 0.8, '.'], [112, -19, 0.8, 'L']]} u={GRUENE} halb /><Lehrkraft x={92} y={-18} f={N.weiss} i={3} halb /></>} abend={<Schueler l={[[100, -19, 0.8, 'L']]} u={GRUENE} halb saat={1} />} morgen={<Lehrkraft x={92} y={-18} f={N.weiss} i={3} halb />} />
@@ -424,7 +424,7 @@ export function Seefahrtschule() {
       <Boden l={-136} r={140} />
       {/* ---- Übungsbrücke auf dem Dach: schräge Fenster, Nock, Radarmast ---- */}
       <Li d="M-86 -146v-34M-96 -168h20M-91 -146l5 -30l5 30" f={B.licht} b={1.500} /><Fl d="M-98 -181h24v3h-24z" f={N.weiss} /><Fl d="M-87.500 -186h3v5h-3z" f={B.licht} /><circle cx="-96" cy="-164.500" r="2" fill={P.rot.licht} /><circle cx="-76" cy="-164.500" r="2" fill={P.gruen.licht} />
-      <Fl d={[[-69, -172], [-60, -162], [-51, -152]].map(([x, y]) => re(x, y, 6, 5)).join('')} f={P.rot.licht} /><Fl d={[[-65, -167], [-56, -157]].map(([x, y]) => re(x, y, 6, 5)).join('')} f={P.ocker.licht} /><Li d="M-78 -180L-38 -138" f={EISEN.licht} b={0.500} />
+      <Fl d={[[-70, -173], [-61, -165], [-52, -157]].map(([x, y]) => re(x, y, 6, 5)).join('')} f={P.rot.licht} /><Fl d={[[-65.500, -169], [-56.500, -161]].map(([x, y]) => re(x, y, 6, 5)).join('')} f={P.ocker.licht} /><Li d="M-76 -179L-42 -149" f={EISEN.licht} b={0.600} />
       <Fl d="M-126 -146h84l-5 24h-74z" f={W.grund} /><Fl d="M-126 -146h7l3 24h-5z" f={W.schatten} /><Fl d="M-128 -149h88v4h-88z" f={B.grund} /><Fl d="M-128 -149h88v1.200h-88z" f={B.kante} />
       <g data-dunkel=""><Fl d="M-121 -142h74l-3 11h-68z" f={mische(P.petrol.schatten, N.dunkel, 0.4)} /></g><Fl d="M-108 -142h12l-6 11h-12zM-72 -142h9l-6 11h-9z" f={N.glas} o={0.5} /><Li d={reihe(6, (i) => `M${-109 + i * 12} -142l${z(0.6 - i * 0.200)} 11`).join('')} f={W.kante} b={1.600} />
       <NurTag><Mensch x={-90} y={-122} hemd={N.weiss} hose={N.dunkel} haar="kappe" halb saat={2} g={0.8} /><Mensch x={-66} y={-122} hemd={N.weiss} hose={N.dunkel} halb saat={3} g={0.8} /></NurTag><Fl d="M-121 -131h71l-0.500 2h-70z" f={W.kante} />
@@ -448,7 +448,7 @@ export function Seefahrtschule() {
       <Fl d={re(74, -5, 58, 5)} f={BETON.licht} /><Fl d={re(74, -5, 58, 1.200)} f={BETON.kante} /><Li d="M82 -5v-44q0 -10 9 -11M124 -5v-44q0 -10 -9 -11" f={W.schatten} b={4} /><Li d="M83 -5v-44q0 -9 8 -10M125 -5v-44q0 -10 -9 -11" f={W.kante} b={1.400} /><Li d="M91 -60v18M115 -60v18" f={EISEN.licht} b={0.900} />
       <Fl d="M82 -42q21 4 42 0q-1 13 -9 17h-24q-8 -4 -9 -17z" f={O.grund} /><Fl d="M82 -42q21 4 42 0q-0.500 5 -2 8q-19 3 -38 0q-1.500 -3 -2 -8z" f={O.licht} /><Fl d="M89 -42q2 -9 14 -9.500q12 0.500 14 9.500q-14 2.500 -28 0z" f={O.schatten} /><Fl d="M94 -46h5v3h-5zM101 -46.500h5v3h-5zM108 -46h5v3h-5z" f={N.glasS} /><Li d="M84 -33q19 4 38 0" f={N.weiss} b={1.300} /><Fl d="M99 -25h8v3h-8z" f={O.tief} />
       <circle cx="78" cy="-15" r="5" fill={P.rot.licht} /><circle cx="78" cy="-15" r="2.400" fill={BETON.schatten} /><Li d="M73.500 -17l3 1M79.500 -11l1.500 -3" f={N.weiss} b={1.600} />
-      <g transform="translate(134 0)"><Fl d={re(-1, -104, 2, 104)} f={W.licht} /><Fl d={re(-1, -104, 0.800, 104)} f={W.schatten} /><Li d="M-14 -82h28" f={W.kante} b={1.300} /><Fahne x={1} y={-102} /><Fl d="M-12 -80l7 2.500l-7 2.500z" f={P.ocker.licht} /></g><Lichtmast x={70} h={78} />
+      <g transform="translate(134 0)"><Fl d={re(-1, -104, 2, 104)} f={W.licht} /><Fl d={re(-1, -104, 0.800, 104)} f={W.schatten} /><Li d="M-14 -82h28" f={W.kante} b={1.300} /><Fahne x={1} y={-102} /><Li d="M-12 -82v8" f={EISEN.licht} b={0.600} /><Fl d="M-12 -80l7 2.500l-7 2.500z" f={P.ocker.licht} /></g><Lichtmast x={70} h={78} />
       {/* Kadetten in Weiß */}
       <Zeit
         morgen={<><Schueler l={reihe(12, (i): [number, number, number, string] => [-118 + (i % 6) * 10, 6 + (i > 5 ? 5 : 0), 0.9, '.'])} u={KADETT} /><Schueler l={reihe(4, (i): [number, number, number, string] => [84 + i * 10, 6, 0.9, 'h'])} u={KADETT} /><Mensch x={-52} y={8} hemd={N.weiss} hose={N.dunkel} haar="kappe" saat={5} spiegel pose="winkt" /></>}

@@ -54,11 +54,11 @@ export function Akademie() {
       <Rippendach x={-126} y={-95} b={216} h={40} e={46} s={D} saat={4} rost={ROSTB.licht} />
       <Fl d="M-22 -112L2 -138L26 -112z" f={H.grund} /><Fl d="M-22 -112L2 -138v7L-14 -112z" f={H.schatten} /><Fl d="M-28 -110L2 -143L32 -110h-7L2 -135L-21 -110z" f={D.schatten} /><Fl d="M2 -143L32 -110h-3L2 -140z" f={D.kante} /><Fl d={rund(2, -112, 12, 15)} f={C.licht} /><Fl d={rund(2, -112, 9, 13)} f={INNEN} /><Glocke x={2} y={-122} g={0.42} />
       {/* Außentreppe vor dem Terrassenflügel */}
-      <Fl d="M74 -48h9L104 0H74z" f={Q.grund} /><Fl d="M74 -48h4v48h-4z" f={Q.schatten} /><Fl d={reihe(8, (i) => re(80 + i * 2.700, -47 + i * 5.900, 5, 1.600)).join('')} f={Q.kante} /><Li d="M82 -61L106 -12V0M90 -45v15M98 -29v15" f={H.licht} b={1.900} />
+      <Fl d={reihe(8, (i) => re(74, -48 + i * 6, 10 + i * 2.100, 48 - i * 6)).join('')} f={Q.licht} /><Fl d={re(74, -48, 4, 48)} f={Q.schatten} /><Fl d={reihe(8, (i) => re(i ? 82 + i * 2.100 : 74, -46.500 + i * 6, 2, 4.500)).join('')} f={Q.tief} /><Fl d={reihe(8, (i) => re(i ? 80.500 + i * 2.100 : 74, -48 + i * 6, i ? 4 : 10, 1.600)).join('')} f={Q.kante} /><Li d="M84 -61L99 -17V-5M91.500 -39v12" f={H.licht} b={1.700} />
       {[-94, 60].map((x, i) => <g key={x} transform={`translate(${x} 3)`}><Busch b={24} h={13} saat={i + 4} bluete={i ? P.ocker.licht : P.rot.licht} /></g>)}
       <Zeit
-        morgen={<Schueler l={[...reihe(6, (i): [number, number, number, string] => [-78 + i * 9, 6, 0.84, 'H']), [6, 1, 0.8, '.'], [90, -20, 0.78, '.']]} u={STADT} ranzen />}
-        mittag={<Schueler l={[[-66, 6, 0.84, 'l'], [-56, 6, 0.84, '.'], [8, 1, 0.8, 'W'], [91, -22, 0.78, '.'], [36, 6, 0.84, 'r']]} u={STADT} />}
+        morgen={<Schueler l={[...reihe(6, (i): [number, number, number, string] => [-78 + i * 9, 6, 0.84, 'H']), [6, 1, 0.8, '.'], [89, -24, 0.78, '.']]} u={STADT} ranzen />}
+        mittag={<Schueler l={[[-66, 6, 0.84, 'l'], [-56, 6, 0.84, '.'], [8, 1, 0.8, 'W'], [89, -24, 0.78, '.'], [36, 6, 0.84, 'r']]} u={STADT} />}
         abend={<><Feger x={-60} y={6} i={1} u={STADT} /><Schueler l={[[4, 2, 0.8, '.'], [38, 6, 0.84, '.'], [47, 6, 0.84, 'W']]} u={STADT} ranzen /></>}
         nacht={<Wachmann x={34} y={3} spiegel />}
       />
@@ -103,7 +103,7 @@ export function InselKindergarten() {
       {/* ---- Rutschenhaus auf Stelzen ---- */}
       <Fl d={re(72, -30, 40, 30)} f={mische(HOLZ.dunkel, N.dunkel, 0.4)} o={0.55} /><Fl d={[70, 90, 110].map((x) => re(x, -32, 3.400, 32)).join('')} f={BAMBUS.schatten} /><Li d="M72 -2l19 -26M111 -2l-19 -26" f={BAMBUS.grund} b={1.500} />
       <Flechtwand x={72} y={-56} b={40} h={25} s={T} saat={4} /><g data-dunkel=""><Fl d={re(78, -52, 13, 13)} f={INNEN_W} /><Fl d={re(97, -54, 11, 23)} f={INNEN} /></g><Li d="M78 -52h13v13h-13zM97 -31v-23h11v23" f={BAMBUS.kante} b={1.400} /><Fl d={re(67, -32, 52, 3.400)} f={BAMBUS.licht} /><Fl d={re(67, -28.600, 52, 1.200)} f={BAMBUS.tief} />
-      <Zeit mittag={<Schueler l={[[84.500, -34, 0.62, 'w'], [103, -32, 0.6, '.']]} u={klein} />} abend={<Schueler l={[[103, -32, 0.6, 'w']]} u={klein} saat={2} />} />
+      <Zeit mittag={<><Schueler l={[[103, -32, 0.6, '.']]} u={klein} /><Schueler l={[[84.500, -33, 0.62, 'w']]} u={klein} halb /><Fl d={re(77, -40, 15, 2)} f={BAMBUS.kante} /></>} abend={<Schueler l={[[103, -32, 0.6, 'w']]} u={klein} saat={2} />} />
       <g transform="translate(92 -55)"><Nipadach b={64} h={36} first={8} saat={8} frisch wb={44} /></g>
       <path d="M112 -31q8 2 13 16t15 14h5v-4h-4q-9 -1 -13 -14t-14 -16z" fill={P.rot.licht} /><path d="M112 -31q8 2 13 16t15 14h5v-1.500h-5q-10 -1 -14.500 -14.500t-12 -15.500z" fill={stufen(P.rot.licht).kante} /><Li d="M62 0L69 -32M70 0L76 -32" f={BAMBUS.licht} b={1.600} /><Li d={reihe(5, (i) => `M${63.500 + i * 1.200} ${-5 - i * 5.500}h7.500`).join('')} f={BAMBUS.licht} b={1.300} />
       {/* Schaukel am Mangoast */}
@@ -141,7 +141,7 @@ export function MangrovenKlasse() {
       <Fl d={reihe(6, (i) => re(-84 + i * 21.500, F, 4.200, 34)).join('')} f={HOLZ.schatten} /><Fl d={reihe(6, (i) => re(-81.500 + i * 21.500, F, 1.500, 34)).join('')} f={HOLZ.licht} /><Fl d={reihe(6, (i) => re(-84.500 + i * 21.500, -2, 5.200, 5)).join('')} f={LAUB_KUEHL.schatten} /><Li d="M-80 0l19 -24M-20 0l-19 -24" f={HOLZ.grund} b={1.500} />
       {/* ---- Klasse: links geschlossen, in der Mitte ganz offen ---- */}
       <Fl d={re(-80, -70, 100, 40)} f={S.grund} /><Fl d={reihe(17, (i) => re(-80 + i * 6, -70, 0.900, 40)).join('')} f={S.schatten} /><Fl d={re(-80, -70, 5, 40)} f={S.schatten} />
-      <Fl d={re(-72, -64, 52, 27)} f={C.licht} /><Klasse x={-70} y={-39} b={48} h={23.500} saat={3} wand={P.ocker.licht} u={DORF} tafel="H2O" kinder={6} /><Li d="M-46 -63v24" f={C.licht} b={1.600} /><Fl d={re(-74, -38.500, 56, 2.200)} f={C.kante} />
+      <Fl d={re(-72, -64, 52, 27)} f={C.licht} /><Klasse x={-70} y={-39} b={48} h={23.500} saat={3} wand={P.ocker.licht} u={DORF} tafel="H₂O" kinder={6} /><Li d="M-32 -63v24" f={C.licht} b={1.600} /><Fl d={re(-74, -38.500, 56, 2.200)} f={C.kante} />
       <Fl d={re(1, -62, 15, 32)} f={C.licht} /><Fl d={re(2.500, -60.500, 12, 30.500)} f={INNEN_W} /><Fl d={re(2.500, -60.500, 4.500, 30.500)} f={B.grund} /><Fl d={re(-14, -57, 11, 13)} f={HOLZ.schatten} /><Fl d={re(-13, -56, 9, 11)} f={N.weiss} /><Fl d="M-11 -47q2 -6 4 -6t2 6z" f={P.gruen.grund} />
       <Fl d={re(-80, -70, 100, 10)} f={mische(S.dunkel, N.dunkel, 0.4)} o={0.7} /><Nachtlampe x={-8} y={-60} h={28} />
       <Fl d={re(-92, F - 1, 124, 3.600)} f={HOLZ.licht} /><Fl d={re(-92, F - 1, 124, 1.200)} f={HOLZ.kante} /><Fl d={re(-92, F + 2.600, 124, 1.600)} f={HOLZ.dunkel} />
@@ -163,7 +163,7 @@ export function MangrovenKlasse() {
       <Fl d={re(61, -102, 48, 2.200) + reihe(8, (i) => re(62 + i * 6.300, -101, 1.400, 12)).join('')} f={HOLZ.kante} /><Li d="M65 -90v-30M105 -90v-30" f={HOLZ.schatten} b={2.300} /><g transform="translate(85 -117)"><Nipadach b={64} h={25} first={6} saat={3} wb={40} frisch /></g>
       <Li d="M80 2V-46M89 2V-46" f={HOLZ.licht} b={1.600} /><Li d={reihe(8, (i) => `M80 ${-3 - i * 5.700}h9`).join('')} f={HOLZ.licht} b={1.300} />
       {/* ---- Bohlentreppe und Steg bis zum Sandweg ---- */}
-      <Li d="M-7 -28L-10 30M15 -28L18 30" f={HOLZ.dunkel} b={2.200} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -27 + i * 4.300, 23 + i * 0.500, 2.600)).join('')} f={HOLZ.kante} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -24.400 + i * 4.300, 23 + i * 0.500, 1.300)).join('')} f={HOLZ.tief} /><Fl d={reihe(8, (i) => re(-9 - i * 0.350, 3.500 + i * 3.500, 26 + i * 0.700, 2.900)).join('')} f={HOLZ.licht} /><Fl d={reihe(8, (i) => re(-9 - i * 0.350, 6.200 + i * 3.500, 26 + i * 0.700, 0.700)).join('')} f={HOLZ.schatten} /><Li d="M-8 -30v-13L-12 -5v14M16 -30v-13L20 -5v14" f={HOLZ.licht} b={1.700} />
+      <Li d="M-7 -28L-10 30M15 -28L18 30" f={HOLZ.dunkel} b={2.200} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -27 + i * 4.300, 23 + i * 0.500, 2.600)).join('')} f={HOLZ.kante} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -24.400 + i * 4.300, 23 + i * 0.500, 1.300)).join('')} f={HOLZ.tief} /><Fl d={reihe(11, (i) => re(-9 - i * 0.350, 3.500 + i * 3.500, 26 + i * 0.700, 2.900)).join('')} f={HOLZ.licht} /><Fl d={reihe(11, (i) => re(-9 - i * 0.350, 6.200 + i * 3.500, 26 + i * 0.700, 0.700)).join('')} f={HOLZ.schatten} /><Li d="M-8 -30v-13L-12 -5v14M16 -30v-13L20 -5v14" f={HOLZ.licht} b={1.700} />
       {/* ---- Vordergrund: Einbaum, Setzlinge, große Mangrove ---- */}
       <g transform="translate(66 20)"><Fl d="M-26 -5q26 6 52 0q-4 8 -10 8h-32q-6 0 -10 -8z" f={P.rot.grund} /><Fl d="M-26 -5q26 6 52 0l-1.500 2.600q-25 5 -49 0z" f={P.rot.licht} /><Li d="M-10 -2L-2 -14" f={BAMBUS.licht} b={1.200} /></g>
       <Fl d={reihe(5, (i) => `M${-74 + i * 11} 27v-6l-2.600 -2.400l2.600 0.800l0.800 -3l0.800 3l2.600 -0.800l-2.600 2.400v6z`).join('')} f={LAUB.grund} />
@@ -214,7 +214,7 @@ export function Flussschule() {
       {/* ---- Flügel rechts, eine Raumtiefe weiter vorn ---- */}
       <Fl d={re(54, F, 10, 30)} f={N.dunkel} o={0.35} /><Fl d={[62, 90, 120].map((x) => re(x, F + 2, 7, 30)).join('')} f={BETON.grund} /><Fl d={[62, 90, 120].map((x) => re(x, F + 2, 2.300, 30)).join('')} f={BETON.schatten} /><Fl d={[62, 90, 120].map((x) => re(x + 5.500, F + 2, 1.500, 30) + re(x - 1.500, -1, 10, 3)).join('')} f={BETON.licht} />
       <Fl d={re(60, -76, 68, 46)} f={W.grund} /><Fl d={re(60, -76, 5, 46)} f={W.schatten} /><Fl d={re(125, -76, 3, 46)} f={W.kante} /><Fl d={re(60, F - 12, 68, 12)} f={G.grund} /><Fl d={re(60, F - 13, 68, 1.600)} f={G.kante} /><Fl d={re(60, -76, 68, 7)} f={W.tief} o={0.7} />
-      <Fl d={re(68, F - 36, 53, 23)} f={C.licht} /><Klasse x={70} y={F - 14.500} b={49} h={19.500} saat={2} wand={P.petrol.licht} u={STADT} tafel="B = 5 m" kinder={6} /><Li d={`M86 ${F - 35}v21M102.500 ${F - 35}v21`} f={C.licht} b={1.800} /><Fl d={re(66, F - 14, 57, 2.200)} f={C.kante} /><Fahnen l={[[62, F - 10, 5, 8], [121, F - 34, 4, 18]]} auf={W.grund} o={0.35} />
+      <Fl d={re(68, F - 36, 53, 23)} f={C.licht} /><Klasse x={70} y={F - 14.500} b={49} h={19.500} saat={2} wand={P.petrol.licht} u={STADT} tafel="B = 5 m" kinder={6} /><Li d={`M104 ${F - 35}v21`} f={C.licht} b={1.800} /><Fl d={re(66, F - 14, 57, 2.200)} f={C.kante} /><Fahnen l={[[62, F - 10, 5, 8], [121, F - 34, 4, 18]]} auf={W.grund} o={0.35} />
       <Fl d={re(57, F - 1, 74, 4.500)} f={BETON.licht} /><Fl d={re(57, F - 1, 74, 1.400)} f={BETON.kante} /><Fl d={re(57, F + 3.500, 74, 2)} f={BETON.tief} />
       <Rippendach x={50} y={-75} b={88} h={30} e={30} s={D} saat={7} rost={ROSTB.licht} />
       <Fl d={re(-76, -86, 96, 12)} f={P.rot.schatten} /><Fl d={re(-76, -86, 96, 1.300)} f={P.rot.licht} /><Text x={-28} y={-77.300} g={7.600} f={N.weiss} t="RIVERSIDE SCHOOL" sperr={0.02} />

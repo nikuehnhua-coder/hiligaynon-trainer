@@ -175,6 +175,21 @@ Salzgärten in Sebaste, Algenzucht in Sabang und der Sibunag River mit seiner M�
 | schulen/halle-fernando.jpg | 0828ajfBarangay School Hall Fernando Pampangafvf 02 | Judgefloro | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3A0828ajfBarangay_School_Hall_Fernando_Pampangafvf_02.jpg) |
 | schulen/halle-klasse.jpg | BukSU-CAT at the Alubijid Central School Covered Court | Ahri.boy | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ABukSU-CAT_at_the_Alubijid_Central_School_Covered_Court.jpg) |
 | schulen/halle-buehne.jpg | Alubijid National Comprehensive High School Covered Court | Ahri Boy | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AAlubijid_National_Comprehensive_High_School_Covered_Court.jpg) |
+| schulen/guisi-turm.jpg | Guisi Lighthouse 4 | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AGuisi_Lighthouse_4.jpg) |
+| schulen/guisi-turm-unten.jpg | Guisi Lighthouse 3 | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AGuisi_Lighthouse_3.jpg) |
+| schulen/guisi-ruine.jpg | Guisi Point Lighthouse and ruins (Nueva Valencia, Guimaras; 01-25-2023) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AGuisi_Point_Lighthouse_and_ruins_(Nueva_Valencia%2C_Guimaras%3B_01-25-2023).jpg) |
+| schulen/guisi-tor.jpg | Guisi Point Lighthouse gate (Nueva Valencia, Guimaras; 01-25-2023) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AGuisi_Point_Lighthouse_gate_(Nueva_Valencia%2C_Guimaras%3B_01-25-2023).jpg) |
+| schulen/guisi-schief.jpg | Ruins of the Guisi Lighthouse | A.C.T. Alejandre | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ARuins_of_the_Guisi_Lighthouse.jpg) |
+| schulen/zucker-tarlac.jpg | Central Azucarera de Tarlac | Markadan | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ACentral_Azucarera_de_Tarlac.jpg) |
+| schulen/zucker-la-carlota.jpg | URC La Carlota Sugar Mill (RSB, La Carlota, Negros Occidental; 10-20-2023) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AURC_La_Carlota_Sugar_Mill_(RSB%2C_La_Carlota%2C_Negros_Occidental%3B_10-20-2023).jpg) |
+| schulen/zucker-lkw-schlange.jpg | URC La Carlota Sugar Mill with trucks (RSB, La Carlota, Negros Occidental; 10-20-2023) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AURC_La_Carlota_Sugar_Mill_with_trucks_(RSB%2C_La_Carlota%2C_Negros_Occidental%3B_10-20-2023).jpg) |
+| schulen/barotac-rathaus-pferd.jpg | Barotac Nuevo Municipal Hall front (Provincial Road, Barotac Nuevo, Iloilo; 01-26-2023) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ABarotac_Nuevo_Municipal_Hall_front_(Provincial_Road%2C_Barotac_Nuevo%2C_Iloilo%3B_01-26-2023).jpg) |
+| schulen/gigantes-spitze.jpg | Top of the New North Gigantes Medium Lighthouse | Franz Miko G. Verzon | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ATop_of_the_New_North_Gigantes_Medium_Lighthouse.jpg) |
+| schulen/gigantes-haus.jpg | Old Quarters Near the New North Gigantes Medium Lighthouse | Franz Miko G. Verzon | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AOld_Quarters_Near_the_New_North_Gigantes_Medium_Lighthouse.jpg) |
+| schulen/gigantes-alt.jpg | Old spanish lighthouse @Gigantes Norte, Carles, Iloilo, Philippines | Mark Onod | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AOld_spanish_lighthouse_%40Gigantes_Norte%2C_Carles%2C_Iloilo%2C_Philippines.jpg) |
+| schulen/rohr-lkw.jpg | Trucks delivery of sugarcane | Markadan | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ATrucks_delivery_of_sugarcane.jpg) |
+| schulen/rohr-ernte-banate.jpg | Sugarcane harvesting in Banate | Dandy1022 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ASugarcane_harvesting_in_Banate.jpg) |
+| schulen/rohr-lkw-bikol.jpg | Sugarcane Truck from Ocampo, Camarines Sur | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ASugarcane_Truck_from_Ocampo%2C_Camarines_Sur.jpg) |
 
 **Was philippinische Schulen typisch macht (an diesen Fotos geprüft)**
 - **Alte High School der Provinz** (iloilo-high, negros-high, capiz-high): lang und niedrig auf hohem Sockel; tiefe Bogengalerie, dahinter farbige Rückwand mit dunklen Türen; gerade Attika mit
@@ -192,4 +207,3 @@ Salzgärten in Sebaste, Algenzucht in Sabang und der Sibunag River mit seiner M�
 
 **Mandurriao** (mandurriao-*, esplanade-*): keine einzelnen Türme, sondern eine Gruppe ungleich hoher Häuser: Wohnturm mit Balkonrastern in Hell und Anthrazit, blaues Glasbürohaus, breites
 Bürohaus mit Fensterbändern, Rohbau mit Kran; davor viel Grün und Mangroven. Esplanade: Ziegelpflaster in zwei Farben, weiße Betonpoller mit schwarzen Laternen, Pergola mit zwei Gittertürmen.
-

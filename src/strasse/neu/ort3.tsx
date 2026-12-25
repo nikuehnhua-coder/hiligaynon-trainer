@@ -4,7 +4,8 @@ import { kutterflotte, passagierschiff, zuckerkahn } from './hafenmotive'
 import { flussBruecke } from './motive'
 import type { Ortsbild } from './stationen'
 import { BootsWerft, CadizHafen, FaehreTerminal } from './hafenbauten2'
-import { BacolodMasken, BagoBruecke, HimamaylanMangroven, KabankalanErnte, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn, Zuckermuehle } from './wz3'
+import { BacolodMasken, BagoBruecke, HimamaylanMangroven, KabankalanErnte, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn } from './wz3'
+import { Zuckerfabrik } from './zucker'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS, land } from './zeile'
 
 export const ORTE_3: Record<string, Ortsbild> = {
@@ -21,7 +22,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [BATO, haus(58, 'baeckerei', ['erker'], 'volute', 'gelb', 'petrol', 83, { name: 'El Ideal Bakes', text: '1920' })], rechts: [land('mango', 5), { art: 'garten', b: 44, saat: 7 }],
   },
   Victorias: {
-    wz: { links: -156, rechts: 142, bild: <Zuckermuehle /> }, dx: 36, platz: 'erde', wege: [{ art: 'erde', x: 36, b: 20, bu: 32, fuss: 44, schwung: 3, hof: [{ x: 30, b: 110, von: -6, bis: 26 }], spur: true, saat: 5 }], prov: 0.5, feld: 'rohr', zebra: false,
+    wz: { links: -184, rechts: 164, bild: <Zuckerfabrik /> }, dx: 36, platz: 'erde', wege: [{ art: 'erde', x: 36, b: 20, bu: 32, fuss: 44, schwung: 3, hof: [{ x: 30, b: 110, von: -6, bis: 26 }], spur: true, saat: 5 }], prov: 0.5, feld: 'rohr', zebra: false,
     links: [land('rohrErnte', 3), land('halle', 6)], rechts: [haus(66, 'eisenwaren', ['wohnen'], 'blech', 'sand', 'blau', 84, { name: 'Mill Supply' }), land('holzB', 5)],
   },
   Cadiz: {

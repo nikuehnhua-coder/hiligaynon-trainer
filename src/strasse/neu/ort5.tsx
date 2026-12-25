@@ -3,14 +3,15 @@ import { lampenboot, lkwFaehre } from './hafenmotive'
 import { fangtag, kajaks, netzkaefige, zwillingsinseln } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { DumangasHafen, EstanciaHalle } from './hafenbauten2'
-import { AnilaoKirche, BanateKirche, BarotacViejo, CarlesLeuchtturm, ConcepcionTurm, Regenbaum, SaraRathaus } from './wz5'
-import { Passi } from './wz2'
+import { AnilaoKirche, BanateKirche, BarotacViejo, ConcepcionTurm, Regenbaum, SaraRathaus } from './wz5'
+import { GigantesTurm } from './leuchttuerme'
+import { Umladestation } from './zucker'
 import { AjuyTeiche, BarotacPferd, DingleHoehle } from './wz5b'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
 export const ORTE_5: Record<string, Ortsbild> = {
   Passi: {
-    wz: { links: -184, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', wege: [{ art: 'erde', x: 30, b: 16, bu: 30, fuss: 22, schwung: -3, hof: [{ x: 26, b: 104, von: -6, bis: 27 }], spur: true, pfuetze: [0.66, 0.9], saat: 6 }], prov: 0.6, feld: 'rohr',
+    wz: { links: -184, rechts: 152, bild: <Umladestation /> }, dx: 30, platz: 'erde', wege: [{ art: 'erde', x: 30, b: 16, bu: 30, fuss: 22, schwung: -3, hof: [{ x: 26, b: 104, von: -6, bis: 27 }], spur: true, pfuetze: [0.66, 0.9], saat: 6 }], prov: 0.6, feld: 'rohr',
     links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Dingle: {
@@ -58,7 +59,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'petrol', 'ocker', 122, { name: 'Ropes & Ice' })], rechts: [haus(62, 'garkueche', ['balkone'], 'terrasse', 'ocker', 'blau', 123, { name: 'Fresh Catch' }), land('bootsbock', 7)],
   },
   Carles: {
-    wz: { links: -140, rechts: 146, bild: <CarlesLeuchtturm /> }, dx: 34, platz: 'gras', wege: [{ art: 'trampel', x: 90, y: 4, b: 11, bu: 19, fuss: 94, schwung: 2, rand: 'feldsteine', saat: 6 }], motiv: zwillingsinseln, horizont: 'insel',
+    wz: { links: -140, rechts: 146, bild: <GigantesTurm /> }, dx: 34, platz: 'gras', wege: [{ art: 'trampel', x: 90, y: 4, b: 11, bu: 19, fuss: 94, schwung: 2, rand: 'feldsteine', saat: 6 }], motiv: zwillingsinseln, horizont: 'insel',
     links: [land('palmen', 6), land('fischerC', 5)], rechts: [land('bootsbock', 8), land('kuboC', 7)],
   },
 }

@@ -1,7 +1,8 @@
 // Linie 2 und 3: rund um Iloilo und Guimaras. Wahrzeichen und Nachbarschaft je Station.
 import { anleger, bootsreihe, felsbucht, inselboote, netzzug, reusen, fischfang, volleyball } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
+import { GuisiTurm } from './leuchttuerme'
+import { CampoSanto, Guimbal, Janiuay, JordanMangos, Miagao, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
 import { CabatuanKirche, PaviaKirche } from './kirchen'
 import { Reisebene } from './reisebene'
 import { flussmuendung, SalzSibunag, WindparkSanLorenzo, WINDPARK } from './guimaras'
@@ -62,7 +63,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [land('fischerB', 15), land('palmen', 16)], rechts: [land('bananen', 17), land('fischerA', 18)],
   },
   'Nueva Valencia': {
-    wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', wege: [{ art: 'trampel', x: 46, y: 2, b: 8, bu: 19, fuss: 52, schwung: -5, saat: 5 }],
+    wz: { links: -140, rechts: 142, bild: <GuisiTurm /> }, dx: 26, motiv: felsbucht, platz: 'gras', wege: [{ art: 'trampel', x: -14, y: 5, b: 17, bu: 24, fuss: 0, schwung: -5, saat: 5 }],
     links: [land('payag', 3), land('palmen', 6)], rechts: [land('waesche', 7), land('kuboC', 8)],
   },
 }

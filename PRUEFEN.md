@@ -26,7 +26,8 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
   offenen Lektion, ebenso `@…/starten.js` (Lektion öffnen) und `@…/frisch.js` (nach einem Build die neue Fassung holen); `rundgang.mjs <Geräte-ID> bogen.png` fährt 17 Stationen ab und fotografiert sie; `film.mjs` macht aus einer Aufnahme (`xcrun simctl io booted recordVideo`) einen Bilderbogen. Der Simulator rechnet mit der
   Leistung des Macs: **ob etwas auf dem echten iPhone flüssig läuft, belegt er nicht.**
   Der Mac hat 8 GB: nur ein Simulator zugleich und nichts Schweres daneben, sonst dauert alles Minuten und Tests scheitern an der Zeit.
-  Auf Seite 2 des Homescreens liegen zwei Symbole „Hiligaynon“; das in der zweiten Reihe links (111, 580) ist der Teststand.
+  Auf Seite 2 des Homescreens liegen zwei Symbole „Hiligaynon“; das in der zweiten Reihe links (111, 580) ist der Teststand. Seite 2 erreicht man mit `touch_path` (sechs Punkte zu je 40 ms); ein einfaches `swipe` greift oft nicht.
+  Hohe Bauten immer in der Homescreen-App ansehen: Dort liegen Uhrleiste und schwarze Insel über dem oberen Rand der Szene (`STIL.md` 32).
   Stolperstellen: Beide Apps dort haben nur Teststände (dürfen weg). `fern.mjs` erreicht nur die App, die gerade zu sehen ist. Zum Homescreen-App-Beenden
   `xcrun simctl terminate booted com.apple.webapp`. Nach dem Drehen gelten Tippkoordinaten quer, bis neu gestartet wird: vorher ein Bildschirmfoto.
   Geräte: „iPhone 17“, klein „iPhone 17e“, groß „iPhone 18 Pro Max“ (alle freigegeben). Verweigert die Steuerung ein Gerät, ihn um die Freigabe im

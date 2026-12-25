@@ -304,3 +304,15 @@ Vor dem Zeichnen aus Fotos aufgeschrieben (`referenzen/QUELLEN.md`, „Schiffe u
 - **Tiefe innen** immer mit `Tiefe` (Rückwand, Seitenwände, Boden mit Fluchtlinien, Deckenträger) und dann in Schichten: hintere Stände und kleine Leute, Lampen in zwei Größen, vordere Tische, zuletzt Stützen und Schild.
 - Materialien mischen: Wellblech (ausgebesserte Platten), Beton (Kratzer, freiliegende Ziegel), Stahlgitter, alter Anstrich mit farbigem Sockel. Dach muss an Wand oder Träger anschließen, kein Himmel dazwischen.
 - Eine Arbeitsszene, die den Zweck zeigt (Fischwannen, Eisblöcke, Kiel auf Pallen, Fahrkartenschalter), und ein passendes Fahrzeug oder eine Karre. Schilder liegen vor den Stützen; Kleinschrift wird zu Balken.
+
+## 32. Schulen und Zweckbauten (`schulen-*.tsx`, `zucker.tsx`, `leuchttuerme.tsx`)
+- Erst das echte Vorbild (`referenzen/QUELLEN.md`), dann zeichnen. Jede Schule zeigt ihren Zweck ohne Schild: Labor und Teleskop, Beete und Gewächshaus, Anker und Rettungsboot, Masken, Noten und Gitarren.
+- Aus zwei bis drei verschieden hohen Baukörpern zusammensetzen, nie eine symmetrische Front mit Schild in der Mitte. Ein Teil tritt vor und wirft Schatten auf den nächsten. Schlagschatten nur so hoch und breit wie die Wand
+  dahinter, sonst liegt er auf dem Himmel (`Balken`: `links`/`rechts` angeben).
+- Innen immer etwas los: Tafel, Lehrkraft, Kinder als Halbfiguren hinter der Brüstung, mittags anders als morgens, abends und nachts. Fensterpfosten nie vor die Tafelschrift.
+- Tür genau in einem Bogen oder zwischen zwei Säulen, nie hinter einer Säule. Der Weg endet an der Treppe.
+- **Höhe:** Nichts Wichtiges höher als etwa y = -212 (samt Hügel). Darüber liegen als Homescreen-App Uhrleiste und schwarze Insel. Türme deshalb immer dort ansehen.
+- **Ortstafel:** verdeckt links einen Teil des Gebäudes, bei zwei Zeilen Text mehr. Namensschild deshalb in die rechte Hälfte des linken Baukörpers oder weiter nach rechts.
+- Laternen, Fahnen und Bänke vor dem Gebäude auf freie Stellen: nicht vor Treppen, Tischen, Köpfen oder gleichfarbigen Dingen (blaue Fahne vor blauem Tank).
+- Industrie wirkt groß durch kleine Leute, Rohre, Leitern und Rost in Läufern, nicht durch größere Teile. Dampf an zwei bis drei Stellen, Förderbänder enden in einem Gebäude.
+- Leuchttürme der Region: schlanke weiße Betonsäule mit Solarlampe neben altem Wärterhaus (Gigantes), rostiger Eisenturm neben überwachsener Ruine (Guisi). Keine rot-weißen Nordsee-Türme als Wahrzeichen.

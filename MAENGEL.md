@@ -25,6 +25,12 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Schiffe: Die Rampe von STRAIT RUNNER und der zweite Rumpf von ILOILO EXPRESS sind nach dem Prüfer nachgebessert, aber nicht noch einmal von einem Unbeteiligten gesehen worden.
 - Hafengebäude: Der Jeepney verdeckt im Stand den unteren Teil der Innenräume.
 
+- Schulen, ähnlicher Grundaufbau: Miag-ao und Pavia (Veranda links, Giebel rechts), Science High und Tech School (Block links, Halle rechts), Glockentürme von College und Bell Tower School.
+- Tech School: Der Jeepney im Bau ist heller, liest sich aus der Ferne aber weiter eher als Werkstatt. Der Hof davor ist recht leer, solange kein Jeepney davor steht.
+- Tagesstätte: Die drei Gebäudeteile hängen gestalterisch wenig zusammen. Riverside School: Der Fluss liegt nur vorn am Ufer, nicht am Haus.
+- Wiederkehrende Leute und Dinge an mehreren Schulen: Paar mit Schirm, Eimerträger, Reifenbeete, Radfahrer.
+- Kleinigkeiten: College mit angeklebt wirkenden Dachdreiecken am Turm; Farbeimer in Mandurriao kaum zu erkennen; Vogelscheuche der Farm School wirkt wie eine Person auf der Veranda.
+
 ## Bewusst so gelassen
 - Während der Fahrt ziehen Bäume und Laternen des Vordergrunds kurz vor Jeepney und Zebrastreifen vorbei; im Stand ist beides frei.
 - Zwischen zwei Stationen stehen je nach Fensterbreite andere Füllhäuser. Füllhäuser mit Wäscheleine können zweimal im breiten Bild stehen.

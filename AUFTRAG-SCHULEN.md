@@ -9,7 +9,7 @@ Gebäude mit Fotos als Vorlage (Cabatuan, Pavia, Oton, Hafen von Lapuz) sind her
 Mitte, Tür, Fenster, fertig. Das gilt für fast alle Eskwelahan. Manche sehen westlich aus statt philippinisch: Bibliothek als griechischer Tempel, Sternwarte, Schule aus Containern.
 
 ## Referenzen zuerst
-- [ ] Bis zu 50 frei lizenzierte Fotos (z. B. Wikimedia Commons), zusammen höchstens 120 MB. Nur in `referenzen/fotos`, Eintrag in `QUELLEN.md`, nie in die App oder ins öffentliche Repo.
+- [x] Bis zu 50 frei lizenzierte Fotos (z. B. Wikimedia Commons), zusammen höchstens 120 MB. Nur in `referenzen/fotos`, Eintrag in `QUELLEN.md`, nie in die App oder ins öffentliche Repo.
       Nicht abzeichnen: Bauform, Proportionen und typische Details übernehmen.
 - [x] Echte Schulen auf den Philippinen, am liebsten Iloilo, Guimaras, Capiz, Negros: Gabaldon-Schulhäuser aus der amerikanischen Zeit, staatliche Schulen mit offenen Laubengängen,
       mehrstöckige High Schools, Universitäten und Colleges in Iloilo City, Dorfschulen, Kindertagesstätten im Barangay
@@ -29,26 +29,26 @@ Mitte, Tür, Fenster, fertig. Das gilt für fast alle Eskwelahan. Manche sehen w
 ## 2. Weitere Gebäude ohne Vorbild
 Für jedes das echte Vorbild am Ort suchen, sonst ein typisches aus der Region.
 - [x] Mandurriao: Hochhäuser sind glatte Kästen. Vorbild: heutiges Geschäftsviertel und Esplanade am Fluss, ohne echte Firmennamen
-- [ ] Victorias: Zuckerfabrik wirkt wie Spielzeug; braucht echte Größe, Rohre, Förderbänder, Rost, Dampf
-- [ ] Barotac Nuevo: Pferdestatue und Tribüne nach den echten Vorbildern
-- [ ] Carles und Nueva Valencia: Leuchttürme sehen nach Nordsee aus; echte Leuchttürme der Gigantes-Inseln und von Guisi nehmen
-- [ ] Passi: Turm und Verladung nach echter Zuckerrohrernte; soll als erster Halt von Nord-Iloilo etwas hermachen
+- [x] Victorias: Zuckerfabrik wirkt wie Spielzeug; braucht echte Größe, Rohre, Förderbänder, Rost, Dampf
+- [x] Barotac Nuevo: Pferdestatue und Tribüne nach den echten Vorbildern
+- [x] Carles und Nueva Valencia: Leuchttürme sehen nach Nordsee aus; echte Leuchttürme der Gigantes-Inseln und von Guisi nehmen
+- [x] Passi: Turm und Verladung nach echter Zuckerrohrernte; soll als erster Halt von Nord-Iloilo etwas hermachen
 - **Nicht anfassen:** Sigma, Dao, Pilar, Concepcion, Roxas City, Mambusao, Himamaylan, Kabankalan, Bago (eigener Auftrag)
 
 ## 3. Maßstab für alle
-- [ ] Detailgrad und Stil wie Cabatuan, Pavia, Oton: klare Silhouette, mehrere Tonstufen, echte Materialien, Alterungsspuren, große ruhige Flächen neben dichten Stellen
-- [ ] Kein Gebäude ist nur eine symmetrische Front mit Schild in der Mitte
+- [x] Detailgrad und Stil wie Cabatuan, Pavia, Oton: klare Silhouette, mehrere Tonstufen, echte Materialien, Alterungsspuren, große ruhige Flächen neben dichten Stellen
+- [x] Kein Gebäude ist nur eine symmetrische Front mit Schild in der Mitte
 
 ## Reihenfolge und Veröffentlichen
 Nach jedem der drei Schritte veröffentlichen, sobald die Tests durchlaufen. Halb Fertiges geht nie online.
 - [x] Schritt 1: eine Stadtschule auf Linie 1, eine Dorfschule auf Linie 2 und Mandurriao ganz fertig; mit den Fotos und mit Cabatuan vergleichen. Erst wenn sie mithalten, weiter.
 - [x] Schritt 2: übrige Schulen
-- [ ] Schritt 3: die anderen Gebäude
+- [x] Schritt 3: die anderen Gebäude
 
 ## Prüfen und Abschluss
 - [x] Alle Schulen auf einen Bogen. Wirken zwei verwandt oder fällt eine ab, überarbeiten.
-- [ ] Prüfer ohne Vorwissen raten lassen: in welchem Land stehen die Schulen, welche Art Schule ist es?
-- [ ] Jeepney, Ortstafel und Startknopf bleiben frei, auch bei langem Stau, tags und nachts, Handy und Desktop
-- [ ] Fahrt und Wischen so flüssig wie vorher, gemessen mit gebremstem Gerät und im iPhone-Simulator
-- [ ] `STIL.md` ergänzen. Alle Tests, dann veröffentlichen.
-- [ ] Bericht kurz und ohne Fachsprache: was live ist, was mir noch nicht gefällt, was nicht fertig geworden ist
+- [x] Prüfer ohne Vorwissen raten lassen: in welchem Land stehen die Schulen, welche Art Schule ist es?
+- [x] Jeepney, Ortstafel und Startknopf bleiben frei, auch bei langem Stau, tags und nachts, Handy und Desktop
+- [x] Fahrt und Wischen so flüssig wie vorher, gemessen mit gebremstem Gerät und im iPhone-Simulator
+- [x] `STIL.md` ergänzen. Alle Tests, dann veröffentlichen.
+- [x] Bericht kurz und ohne Fachsprache: was live ist, was mir noch nicht gefällt, was nicht fertig geworden ist

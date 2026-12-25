@@ -8,8 +8,15 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 **Danach am selben Tag:**
 - `AUFTRAG-LOGO.md`: vier Fassungen mit der echten Flaggensonne sind gezeichnet und ihm geschickt (Empfehlung Nummer 3). **Wartet auf seine Nummer**, dann beim nächsten Zwischenstand einbauen.
 - `AUFTRAG-LINIEN.md`: **fertig und live.** Abschnitt „Neue Linien“.
-- `AUFTRAG-SCHULEN.md`: **das ist jetzt dran.** Schulen und Zweckbauten mit echten Vorbildern neu zeichnen, in drei Schritten, jeder wird für sich veröffentlicht. Vor dem Start `STIL.md` und die Liste neu lesen.
+- `AUFTRAG-SCHULEN.md`: **fertig und live** (alle drei Schritte). Abschnitt „Schulen und Zweckbauten“.
 - Später, eigener Auftrag von ihm: neun Wahrzeichen tauschen (`FRAGEN.md` 9). Diese neun bis dahin nicht anfassen.
+
+## Schulen und Zweckbauten (2026-12-25)
+- **Live:** alle 21 Schulen neu nach echten Vorbildern, dazu Mandurriao, Victorias (Zuckerfabrik), Passi (Umladestation), Barotac Nuevo (weißer Hengst, Tribüne), Carles und Nueva Valencia (Leuchttürme von
+  Gigantes und Guisi). Vulkangipfel in Lapuz am Desktop frei. Lange Titel sind am Handy etwas kleiner, damit der Startknopf auch in Safari frei bleibt. Regeln: `STIL.md` 32. Entscheidungen: `FRAGEN.md` 24.
+- Geprüft: Bilder Handy und Desktop, Tag und Nacht; zehn Halte mit 17 Tagen Stau; Tempo gebremst alt gegen neu gleichwertig; Update ohne Verlust; alle Abläufe (einzelne nur unter Last rot, allein grün); Simulator in Safari
+  und vom Homescreen. Ein Prüfer nannte bei allen Schulen Land und Art richtig, kannte aber die Projektnotizen und las die Schilder; seine deutlichen Funde sind behoben. **Nicht geprüft:** echtes iPhone.
+- Fotos: 50 von 50 erlaubten geladen (18 MB). Für weitere braucht es ein neues OK. Was noch nicht gefällt: `MAENGEL.md`.
 
 ## Neue Linien (2026-12-25)
 - **Live:** sechs Linien statt fünf (Übersicht: `AUFBAU.md`), Guimaras eigene Linie, „Zuhause“ in zwei Halten, neue Orte San Lorenzo und Sibunag, Passi statt Pototan, neue Reihenfolge in Negros und Capiz.

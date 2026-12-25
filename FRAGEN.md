@@ -147,6 +147,15 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 und 23 sowie die Unter
     - **Umgetauschte Kleinigkeiten:** Weil manche Orte jetzt neue Nachbarn haben, kamen einige Läden und Feldszenen doppelt vor. Ich habe sie durch andere ersetzt, zum Beispiel in Silay, Bago,
       La Carlota, Dumangas und Nueva Valencia. Die Wahrzeichen sind unverändert.
 
+## Schulen und Zweckbauten (25.12.)
+
+24. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Schulen sind Typen, keine bestimmten Schulen:** Jede folgt einer echten Bauart (zum Beispiel alte Holzschulen mit Veranda, mehrstöckige Betonbauten), steht aber nicht genau so in dem Ort. Namen auf den Schildern sind allgemein und englisch.
+    - **Barotac Nuevo:** Das Pferd Tamasak ist jetzt ein weißer Hengst, so wie in der Legende. Ein freies Foto der Statue habe ich nicht gefunden, die Haltung ist frei gezeichnet. Auch die Tribüne ist frei: Der Ort ist
+      für Fußball bekannt, eine solche Tribüne konnte ich nicht belegen. Weißt du, wie es dort aussieht?
+    - **Passi:** Umladestation für Zuckerrohr mit Kran statt Turm. Solche Stationen gab es dort früher, das Aussehen ist frei.
+    - **Leuchttürme** von Carles und Nueva Valencia sind etwas niedriger gezeichnet als im echten Verhältnis, sonst verschwindet die Spitze auf dem iPhone hinter der Uhrzeit.
+
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 
 Intro und Korrekturen kommen mit dem normalen Update. Nur das Icon wechselt erst, wenn du die App neu anlegst. **Dabei löscht das iPhone den Lernstand

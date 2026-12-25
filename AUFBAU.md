@@ -119,7 +119,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 ## Straßen-Szene: Aufbau (`src/strasse/neu/`)
 - **Station** = Eintrag in `ort1.tsx` … `ort5.tsx` (nach Niveau, nicht nach Linie; Felder in `stationen.tsx`: Wahrzeichen, Nachbarn, Platz, Weg, Motiv, Vordergrund).
   Zone, Küste und Zufallswert pro Ort stehen in `src/strasse/orte.json`, der Name des Wahrzeichens in `wahrzeichen-namen.ts`.
-  Schulen: `schulen.tsx`, `schulen2.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`, `guimaras.tsx` (San Lorenzo, Sibunag), `markt.tsx` (Oton), `kirchen.tsx` (Pavia, Cabatuan), `hafenbauten.tsx` (Lapuz und Bauteile), `hafenbauten2.tsx` (Dumangas, Cadiz, San Carlos, Escalante, Estancia).
+  Schulen: Zuordnung und Umgebung in `schulen.tsx`, Zeichnungen in `schulen-stadt.tsx`, `schulen-dorf.tsx`, `schulen-land.tsx`, `schulen-insel.tsx`, `schulen-negros.tsx`, gemeinsame Teile (Klasse, Schüler, Dächer) in `schulteile.tsx`. Zucker (Victorias, Passi): `zucker.tsx`. Leuchttürme (Carles, Nueva Valencia): `leuchttuerme.tsx`. Wahrzeichen: `wz1.tsx` … `wz5b.tsx`, `guimaras.tsx` (San Lorenzo, Sibunag), `markt.tsx` (Oton), `kirchen.tsx` (Pavia, Cabatuan), `hafenbauten.tsx` (Lapuz und Bauteile), `hafenbauten2.tsx` (Dumangas, Cadiz, San Carlos, Escalante, Estancia).
   Lapuz ist breiter als andere Halte: `weite` und `becken` in `ort1.tsx` halten Platz für das Containerschiff frei.
 - **Häuserzeile**: `zeile.tsx`, `laeden.tsx`, `provinz.tsx`, `land.tsx`, `dorfleben.tsx`, `stuecke.tsx` (Verzeichnis), dazu
   `src/strasse/bauten/` mit den Bauteilen in `teile.tsx`.

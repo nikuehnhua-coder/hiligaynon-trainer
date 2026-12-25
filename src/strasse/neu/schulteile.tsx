@@ -247,3 +247,20 @@ export const Stuehle = ({ l, f = N.weiss }: { l: [number, number][]; f?: string 
 export const rund = (x: number, u: number, b: number, h: number) => bogenfeld(x - b / 2, u - h, b, h, b / 2)
 /** Edelstahl- oder Plastiktank auf Eisengestell */
 export const Wassertank = ({ x, y = 0, h = 60, f = BLECH, gestell = P.rot.schatten }: { x: number; y?: number; h?: number; f?: Stufen; gestell?: string }) => <g transform={`translate(${x} ${y})`}><Li d={`M-9 0L-7 ${-h}M9 0L7 ${-h}M-8.500 ${-h * 0.2}L7.500 ${-h * 0.55}M8.500 ${-h * 0.2}L-7.500 ${-h * 0.55}M-7.500 ${-h * 0.58}L7 ${-h * 0.95}M7.500 ${-h * 0.58}L-7 ${-h * 0.95}M-8 ${-h * 0.56}H8`} f={gestell} b={1.300} /><Fl d={re(-10, -h - 1.500, 20, 2.500)} f={HOLZ.schatten} /><Fl d={re(-7.500, -h - 19, 15, 17.500)} f={f.grund} /><Fl d={re(-7.500, -h - 19, 4, 17.500)} f={f.schatten} /><Fl d={re(3, -h - 19, 2.500, 17.500)} f={f.kante} /><Fl d={`M-8 ${-h - 19}q8 -6 16 0z`} f={f.licht} /><Fl d={re(-7.500, -h - 14, 15, 0.900) + re(-7.500, -h - 8, 15, 0.900)} f={f.tief} o={0.6} /></g>
+
+/** Walmdach aus Rippenblech von vorn: Traufe auf y von x bis x+b, First um e eingerückt, einzelne hellere und rostige Bahnen, Schatten darunter */
+export function Rippendach({ x, y, b, h, e, er = e, s, saat = 1, rost, traufe }: { x: number; y: number; b: number; h: number; e: number; er?: number; s: Stufen; saat?: number; rost?: string; traufe?: string }) {
+  const n = Math.round(b / 5.4)
+  const ob = (k: number) => x + e + (b - e - er) * k, un = (k: number) => x + b * k
+  const bahn = (k: number, w: number, o = 0, u = 1) => { const [a, c] = [ob(k) + (un(k) - ob(k)) * o, ob(k + w) + (un(k + w) - ob(k + w)) * o]; const [a2, c2] = [ob(k) + (un(k) - ob(k)) * u, ob(k + w) + (un(k + w) - ob(k + w)) * u]; return `M${z(a)} ${z(y - h + h * o)}H${z(c)}L${z(c2)} ${z(y - h + h * u)}H${z(a2)}z` }
+  return (
+    <g>
+      <Fl d={bahn(0, 1)} f={s.grund} />
+      <Fl d={reihe(3, (i) => bahn(0.08 + i * 0.3 + zufall(saat + i) * 0.14, 0.07 + zufall(saat * 2 + i) * 0.04)).join('')} f={s.licht} o={0.55} />
+      {rost && <Fl d={reihe(4, (i) => { const o = zufall(saat * 5 + i) * 0.55; return bahn(0.05 + i * 0.24 + zufall(saat * 3 + i) * 0.1, 0.045, o, o + 0.32) }).join('')} f={rost} o={0.7} />}
+      <Fl d={reihe(n - 1, (i) => bahn((i + 1) / n, 0.0035)).join('')} f={s.schatten} />
+      <Fl d={re(x + e - 1, y - h - 1.500, b - e - er + 2, 2.600)} f={s.kante} /><Fl d={re(x + e - 1, y - h + 1.100, b - e - er + 2, 0.900)} f={s.tief} />
+      <Fl d={re(x - 1.500, y - 1.500, b + 3, 3)} f={traufe ?? s.licht} /><Fl d={re(x - 1.500, y + 1.500, b + 3, 1.100)} f={s.dunkel} />
+    </g>
+  )
+}

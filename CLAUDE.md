@@ -84,6 +84,7 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - Ebenen mit Parallax: Himmel → Berge → Hinterland → blasse zweite Häuserreihe → vordere Häuserzeile mit
   Wahrzeichen → Straße mit Jeepney, Haltestellen, Strommasten → unterer Rand → dunkle Pflanzen vorn.
 - Gesperrte Nachbarhalte grau. Startschild nur am Linienanfang.
+- **Linie und Niveau sind zweierlei** (Tabelle in `AUFBAU.md`): Orte umstellen nur in `src/linien.ts`; Themen, Wörter und Kennungen bleiben, wie sie sind.
 - **Jeepney bewusst so groß**: Hauptfigur, steht im Mittelpunkt. Alles andere untereinander stimmig (Haus <
   Kirche/Mall; Menschen, Tricycles, Bäume, Masten, Schilder passend). Das **Wahrzeichen ist klar das größte
   und wichtigste Gebäude** der Szene. Schrift am Wahrzeichen nicht tiefer als y ≈ -45, sonst verdeckt sie der Jeepney.

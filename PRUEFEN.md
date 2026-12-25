@@ -7,7 +7,7 @@ Realistischer Lernstand für Tests: `tests/daten/lesen.mjs` (`lernstand`, `lerns
 Im Simulator: Lernstand als `dist/stand.json` ablegen (verschwindet beim nächsten Build), dann `node tests/simulator/fern.mjs @tests/simulator/stand.js 40`.
 Vor `npm run ablauf` den Simulator herunterfahren (`xcrun simctl shutdown <Gerät>`), sonst hängen Browser beim Start.
 Hohe Rechnerlast lässt `neu`, `einstufung`, `notfall` und `intro` zufällig scheitern: einzeln wiederholen (`node tests/ablauf/alle.mjs neu`), erst dann nach Fehlern suchen.
-Vor jedem Veröffentlichen, das den Start oder Daten berührt, den Update-Weg prüfen: Live-Fassung als `git worktree` bauen, dann `node tests/update.mjs <altes dist> dist` (0, 5 und 21 Tage Pause, alle Einträge gleich, danach offline eine Lektion; 40 s, Simulator vorher aus). Bei Rot liegt ein Bild in `tests/ablauf/bilder/`.
+Vor jedem Veröffentlichen, das den Start oder Daten berührt, den Update-Weg prüfen: Live-Fassung als `git worktree` bauen, dann `node tests/update.mjs <altes dist> dist [a|b]` (sieben Lernstände; `a` und `b` sind je eine Hälfte und dürfen mit verschiedenem `PORT` nebeneinander laufen, je 1 Minute; 0, 5 und 21 Tage Pause, alle Einträge gleich, danach offline eine Lektion; 40 s, Simulator vorher aus). Bei Rot liegt ein Bild in `tests/ablauf/bilder/`.
 Beim Veröffentlichen nie mit `| tail … && git push` verketten: Das Ergebnis des Tests geht dabei verloren und auch Rot wird veröffentlicht (am 2026-12-25 passiert). Erst Ergebnis lesen, dann pushen.
 Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich sonst mit dem alten. Für den Stau `m.lernstand(-21)` als `dist/stand.json` ablegen.
 

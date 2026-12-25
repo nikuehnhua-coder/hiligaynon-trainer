@@ -5,7 +5,19 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 ## Aufträge vom 2026-12-25: alle fünf fertig und live
 Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`.
 
-**Als Nächstes: `AUFTRAG-LOGO.md`** (Logo, zweite Runde). Seine Wünsche stehen dort, gezeichnet ist noch nichts.
+**Danach am selben Tag:**
+- `AUFTRAG-LOGO.md`: vier Fassungen mit der echten Flaggensonne sind gezeichnet und ihm geschickt (Empfehlung Nummer 3). **Wartet auf seine Nummer**, dann beim nächsten Zwischenstand einbauen.
+- `AUFTRAG-LINIEN.md`: **fertig und live.** Abschnitt „Neue Linien“.
+- `AUFTRAG-SCHULEN.md`: **das ist jetzt dran.** Schulen und Zweckbauten mit echten Vorbildern neu zeichnen, in drei Schritten, jeder wird für sich veröffentlicht. Vor dem Start `STIL.md` und die Liste neu lesen.
+- Später, eigener Auftrag von ihm: neun Wahrzeichen tauschen (`FRAGEN.md` 9). Diese neun bis dahin nicht anfassen.
+
+## Neue Linien (2026-12-25)
+- **Live:** sechs Linien statt fünf (Übersicht: `AUFBAU.md`), Guimaras eigene Linie, „Zuhause“ in zwei Halten, neue Orte San Lorenzo und Sibunag, Passi statt Pototan, neue Reihenfolge in Negros und Capiz.
+  Entscheidungen: `FRAGEN.md` 23.
+- Geprüft: Update von der vorigen Live-Fassung mit sieben Lernständen (0, 5, 21 Tage Pause, mitten in Körper und Zuhause, Bacolod, Capiz): Karten, Antworten, Lektionen, Stempel, Serie und XP gleich, Jeepney am
+  selben Thema; altes und neues Gerät im Wechsel; Stau gleich lang; jede Kennung der Prüfseite gehört noch zum selben Eintrag. Alle Halte als Bild, Tempo wie vorher, Simulator in Safari und vom Homescreen mit
+  einer ganzen Lektion. **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto.
+- Sicherung der alten Fassung: git-Tag `vor-linien-umbau`.
 
 ## Schiffe und Häfen (Auftrag 5)
 - **Live:** langes Containerschiff in Lapuz, acht weitere Schiffe und drei Kutter mit je eigener Bauform, sechs neue Hafengebäude mit Tiefe und Arbeitsszenen. Regeln: `STIL.md` 30 und 31.
@@ -16,7 +28,7 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 ## Ladebild, Intro, Strand, Wischen (Auftrag 4)
 - **Live:** Intro mit kantigen Klingen (rund 3 s), Ladebild mit derselben Sonne und echtem Fortschritt (erscheint nur, wenn es länger dauert), Sonne wandert an ihren Platz am Himmel,
   nachts als Mond; breitere Strände, kürzere Wellen, Feuer in Sipalay brennt nachts; Wischen durch die Halte mit Finger, Maus und Trackpad, auch am Stau entlang.
-- **Logo:** Vier Entwürfe hat er gesehen, keiner wird so eingebaut. Zweite Runde: `AUFTRAG-LOGO.md`.
+- **Logo:** zweite Runde, `AUFTRAG-LOGO.md`.
 - Blättern gemessen, längster Hänger: Chrome vierfach gebremst mit langem Stau vorher bis 750 ms, jetzt 50 bis 100 ms. Safari im Simulator wie vorher (etwa 70 bis 90 ms, einzelne Ausreißer).
   Lehre: Ebenen, deren Breite sich beim Nachzeichnen ändert, malt Safari komplett neu; deshalb die feste Breite (`Weite` in `SzeneNeu.tsx`).
 - Geprüft: alle Abläufe, Update von der vorigen Fassung ohne Verlust, Simulator in Safari und als Homescreen-App. **Nicht geprüft:** echtes iPhone.
@@ -43,11 +55,11 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er sie schickt: `node scripts/pruefung-einarbeiten.mjs …`, dann `node scripts/aehnliche-liste.mjs`, `npm run check-data`, und die
    Korrekturen aus `data/pruefung/offen.json` von Hand übernehmen (auch in Beispielen und anderen Sätzen), danach dort löschen.
-2. **Logo, zweite Runde:** `AUFTRAG-LOGO.md`. Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
+2. **Logo:** wartet auf seine Wahl. Dabei fragen, ob Intro, Ladebild und Lektionsende auch die Flaggensonne bekommen. Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
    Seine Rückmeldung zur Länge des Intros steht noch aus.
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).
-4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 9: welche Wahrzeichen er ersetzt haben will.
+4. **Seine Antworten zu `FRAGEN.md`**, vor allem Logo und Punkt 17.
 5. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git
@@ -77,9 +89,9 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 - Erreicht man einen Halt, erscheint weiter der Stempel statt der Sonne.
 
 ## Wahrzeichen der neuen Orte
-- Nach echtem Vorbild: Pototan (Lichterfest), Dingle (Bulabog-Putian), Barotac Nuevo (Pferd Tamasak, Fußballplatz), Dumangas
+- Nach echtem Vorbild: San Lorenzo (Windpark), Sibunag (Salzgärten), Dingle (Bulabog-Putian), Barotac Nuevo (Pferd Tamasak, Fußballplatz), Dumangas
   (Fährhafen), Banate (Steinkirche, Aussehen frei), Ajuy (Fischteiche), Carles (Leuchtturm Gigantes Norte), Tapaz (Balay Turun-an).
-- **Frei gestaltet oder ohne belegtes Vorbild:** Liste mit Gegenvorschlägen in `FRAGEN.md`, Punkt 9.
+- **Frei gestaltet oder ohne belegtes Vorbild:** Liste in `FRAGEN.md`, Punkt 9, mit seiner Antwort.
 - Lage am Wasser unsicher (Feld `unsicher` in `orte.json`): Anilao, Barotac Viejo, Ajuy, San Dionisio, Banate.
 
 ## Offen

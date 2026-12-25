@@ -1,6 +1,8 @@
 # Auftrag: Linien neu aufteilen, Guimaras wird eine eigene Linie (von Nikolas, 2026-12-25)
 
-Läuft nach der zweiten Logo-Runde (`AUFTRAG-LOGO.md`). Nach jedem Punkt committen. Im Zweifel selbst entscheiden, in `FRAGEN.md` notieren, weitermachen. Alle Tests stumm.
+**Fertig und live seit 2026-12-25.** Nächster Auftrag: `AUFTRAG-SCHULEN.md`.
+
+Lief nach der zweiten Logo-Runde (`AUFTRAG-LOGO.md`). Nach jedem Punkt committen. Im Zweifel selbst entscheiden, in `FRAGEN.md` notieren, weitermachen. Alle Tests stumm.
 Nennt er eine Logo-Nummer: beim nächsten Zwischenstand einbauen, veröffentlichen und erklären, wie das Icon ohne Verlust des Lernstands aufs iPhone kommt.
 
 **Warum:** „Panay & Guimaras“ ergibt keinen Sinn: Fast alle anderen Linien liegen auch auf Panay, Guimaras ist eine eigene Insel und Provinz. Mit 20 Halten ist es die längste Linie.
@@ -65,6 +67,6 @@ Technischer Grund: Jede Linie ist bisher gleichzeitig ein Sprachniveau. Das tren
       jeweils nach Gegenvorschlag. Fischmarkt mit Krabbe in Roxas City bleibt am Ufer. Alle anderen Orte bleiben.
 
 ## Abschluss
-- [ ] Alle geänderten Linien komplett abfahren, Handy und Desktop, tags und nachts. Fahrt und Wischen so flüssig wie vorher.
-- [ ] Alle Tests, auch im iPhone-Simulator. Dann veröffentlichen.
-- [ ] Bericht kurz und ohne Fachsprache: neue Linienübersicht, was mit dem Lernstand geprüft wurde, was aufgefallen ist
+- [x] Alle geänderten Linien komplett abfahren, Handy und Desktop, tags und nachts. Fahrt und Wischen so flüssig wie vorher.
+- [x] Alle Tests, auch im iPhone-Simulator. Dann veröffentlichen.
+- [x] Bericht kurz und ohne Fachsprache: neue Linienübersicht, was mit dem Lernstand geprüft wurde, was aufgefallen ist

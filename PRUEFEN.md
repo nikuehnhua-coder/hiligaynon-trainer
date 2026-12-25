@@ -27,6 +27,25 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 `node tests/ablauf/alle.mjs pruefen` geht den ganzen Weg am Handy und Desktop: antworten, neu laden, zwei Tabs, verschicken, einarbeiten in eine Kopie der Daten,
 `check-data`, zurückholen. `tests/pruefung.test.ts` prüft mehrere Dateien, falsche Reihenfolge und geänderte Meinungen. Eigene Datenkopie: Umgebungsvariable `DATEN`.
 
+## Dateien seiner Freundin einarbeiten
+Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbeite die Dateien ein“. Alles Weitere ohne Rückfrage:
+1. `node scripts/aufnahmen.mjs einarbeiten`: Antworten und Aufnahmen aus allen Dateien, zweimal einlesen schadet nicht, das Neueste gilt. Ausgabe ganz lesen: fehlende Teile einer Sendung, „bitte anhören“, „wartet“.
+2. Korrekturen aus `data/pruefung/offen.json` von Hand übernehmen (auch in Beispielen und anderen Sätzen), dort löschen; danach `node scripts/aufnahmen.mjs stand` (schaltet Aufnahmen frei, die auf die Korrektur warten).
+3. `node scripts/aehnliche-liste.mjs`, `npm run check-data`, `npm run test`.
+4. `node scripts/aufnahmen.mjs veroeffentlichen` (Töne in den Zweig `ton`), **dann** `data/` committen und `main` veröffentlichen, sonst fehlen der App die Dateien.
+5. Ihm die Kontrollseite öffnen: Server `kontrolle` aus `.claude/launch.json` (http://localhost:4300, hier ist Ton gewollt, nur er startet sie). „Falsch“ wirft die Aufnahme sofort raus und stellt sie bei ihr wieder auf offen.
+   Danach Schritt 4 noch einmal.
+- Alles von einer Person entfernen: `node scripts/aufnahmen.mjs entfernen <Name>`, dann Schritt 4. Ihre späteren Dateien werden nicht mehr benutzt.
+- Die alten `*.m4a` in `audio-eingang/` sind die verworfenen Rohaufnahmen: nie benutzen.
+- Bricht das Skript ab, ist nichts geändert. Nur wirklich kaputte Aufnahmen werden aussortiert.
+
+## Ton prüfen (immer mit künstlicher Stimme, nie mit dem echten Mikrofon)
+- `node tests/ton-weg.mjs` (nach `npm run build`, 80 s): einsprechen, schließen, offline, senden, einarbeiten, hören, aussortieren, löschen, alles in einer Kopie des Projekts.
+- `node tests/ton-testbau.mjs <Ordner> && node tests/ablauf/hoeren.mjs <Ordner>` (1 Minute): Höraufgaben in Lektion und Wiederholen, „Gerade kein Ton“, Aufnahme nicht zu laden. Den Testbau nie veröffentlichen.
+- `node tests/update-pruefung.mjs <altes dist> <neues dist>`: Ihre Antworten überstehen das Update.
+- Simulator: `fern.mjs @tests/simulator/einsprechen.js` schaltet das künstliche Mikrofon ein, danach mit echten Tipps bedienen (Safari gibt Ton sonst nicht frei). Gleich nach dem Hochfahren reagiert er bis zu einer Minute nicht.
+- Der Test-Chromium kann kein AAC: Abspielen immer in WebKit prüfen.
+
 ## iPhone-Simulator
 - Immer in Safari **und** als App vom Homescreen: beide verhalten sich bei Uhrleiste, Tastatur und Höhe verschieden und haben getrennte Lernstände. Gerät „iPhone 17“, erst `npm run build`, dann Server
   `simulator` aus `.claude/launch.json` (http://localhost:4185/, stumm, nicht anmelden). Es läuft immer nur eine Vorschau: vor `npm run ablauf` beenden.
@@ -46,9 +65,11 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 ## Szene und Intro
 - Läuft schon eine Vorschau dieses Projekts (Port 4185), startet `npm run ablauf` keine zweite: `URL_APP=http://localhost:4185/ npm run ablauf`. Ausgabe ganz lesen, nicht nur das Ende.
 - **Strand:** `node tests/szene/strand.mjs [bilderordner] [linie:halt,…]` (1 Minute): steht an Land etwas unter der höchsten Welle? Alle Strandhalte, tags und nachts; mit Ordner je ein Bild mit der Welle als roter Linie.
-- **Wischen:** `node tests/ablauf/alle.mjs wischen` (Finger, Maus, Trackpad, Stau, Linienwechsel, leere Stellen), `node tests/szene/blaettern.mjs [pfeile|wischen] [0|1|2]` (Bildrate über fünf Halte, viermal
+- **Wischen:** `node tests/ablauf/alle.mjs wischen` (drei Teile: `bedienung`, `zwanzig`, `zwanzig-stau`; einzeln mit `GERAET=iphone node tests/ablauf/wischen.mjs bedienung`), `node tests/szene/blaettern.mjs [pfeile|wischen] [0|1|2]` (Bildrate über fünf Halte, viermal
   gebremst, 0 ohne Stau, 1 langer Stau, 2 langer Stau nachts; allein laufen lassen). Stand 25.12.: längster Hänger 83 ms, vorher bis 750 ms.
   Der Testfinger schickt seine Ereignisse an das Element unter dem Finger, wenn das getroffene mitten im Wisch neu gezeichnet wurde (so macht es ein echter Finger); vorher war `wischen/d1280` in 3 von 7 Läufen grundlos rot.
+- **Scrollen messen:** `fern.mjs @tests/simulator/scrollmessen.js`: Beim Scrollen und Dehnen darf nichts seine Größe ändern oder springen.
+- **Zugeklappter Mac:** Tests laufen dann in Zeitüberschreitungen. Sind mehrere Abläufe rot, zuerst `pmset -g log | grep -E "Entering Sleep|Wake" | tail` ansehen, dann einzeln wiederholen.
 - **Bildrate in Safari:** `node tests/simulator/fern.mjs @tests/simulator/blaettern.js 60` (Homepage offen, 20 s; je Fassung mindestens dreimal, die Werte schwanken). Chrome und Safari haben
   verschiedene Schwächen: Eine Verbesserung in dem einen kann den anderen langsamer machen, deshalb immer beide messen, alt gegen neu.
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):

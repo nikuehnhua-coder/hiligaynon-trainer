@@ -70,7 +70,7 @@ await laufen('verwechslung', 4191, ['iphone', 'd1280'], async ({ seite, bild, pr
   const zeilen = await seite.$$eval('.rueckblick-zahlen tbody th', (z) => z.map((x) => x.textContent))
   pruefe(zeilen.join() === 'Neu gelernt,Wiederholt,Lernzeit,Richtig', `Rückblick: ${zeilen}`)
   pruefe((await seite.$$('.klappe.offen')).length === 2, 'Es soll nur die aktuelle Linie offen sein')
-  pruefe((await seite.textContent('.pausentag')).includes('Pausentag'), 'Pausentag fehlt')
+  pruefe((await seite.textContent('.pausentag:not(.mit-hoeren)')).includes('Pausentag'), 'Pausentag fehlt')
   await bild('5-profil', { fullPage: true })
   await seite.click('.segmente button:has-text("Letzte Woche")')
   await seite.waitForSelector('.rueckblick-zahlen th:has-text("Woche davor")')

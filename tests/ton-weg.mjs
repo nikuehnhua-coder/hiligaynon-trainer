@@ -38,7 +38,7 @@ const stimme = Buffer.from(new Float32Array(silben(4)).buffer).toString('base64'
 const mikrofon = ({ stimme }) => {
   const werte = new Float32Array(Uint8Array.from(atob(stimme), (c) => c.charCodeAt(0)).buffer)
   let [c, ziel] = []
-  const strom = async () => {
+  const anlegen = () => {
     if (!c) {
       c = new AudioContext({ sampleRate: 48000 })
       ziel = c.createMediaStreamDestination()
@@ -50,12 +50,13 @@ const mikrofon = ({ stimme }) => {
       q.connect(ziel)
       q.start()
     }
-    await c.resume()
-    return ziel.stream.clone()
+    c.resume()
   }
-  const da = navigator.mediaDevices ?? {}
-  Object.defineProperty(da, 'getUserMedia', { value: strom, configurable: true })
-  if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: da })
+  // Safari lässt Ton erst nach einem Tipp zu, deshalb schon beim Antippen anlegen
+  document.addEventListener('click', anlegen, true)
+  const strom = async () => ziel.stream.clone()
+  // Am Prototyp: WebKit vergisst Eigenschaften am Objekt selbst
+  Object.defineProperty(MediaDevices.prototype, 'getUserMedia', { value: strom, configurable: true })
   window.rede = (laut = 1, mal = 1) => new Promise((ja) => {
     const b = c.createBuffer(1, werte.length, 48000)
     b.getChannelData(0).set(werte.map((v) => v * laut))
@@ -112,7 +113,7 @@ try {
   await s.waitForSelector('.sprechen.laeuft')
   await bild(s, '4-laeuft')
   const wie = await sprechen(1, 1)
-  pruefe(/^Recorded/.test(wie), `Gute Aufnahme ist sofort gespeichert (${wie})`)
+  pruefe(wie.startsWith('Recorded'), `Gute Aufnahme ist sofort gespeichert (${wie})`)
   await bild(s, '5-fertig')
   await s.click('.sprech-taten .modus-chip:has-text("Listen")')
   await s.waitForTimeout(200)
@@ -123,11 +124,11 @@ try {
   await bild(s, '6-zweifel')
   const leise = await sprechen(0.02, 1)
   pruefe(/quiet|noise|hear anything/.test(leise), `Zu leise: ${leise}`)
-  pruefe(/^Recorded/.test(await sprechen(1, 1)), 'Danach klappt es')
+  pruefe((await sprechen(1, 1)).startsWith('Recorded'), 'Danach klappt es')
   for (let i = 1; i < WOERTER; i++) {
     await s.click('.sprechen .haupt')
     const h = await sprechen(1, 1, true)
-    if (!/^Recorded/.test(h)) pruefe(false, `Wort ${i + 1}: ${h}`)
+    if (!h.startsWith('Recorded')) pruefe(false, `Wort ${i + 1}: ${h}`)
   }
   pruefe((await s.textContent('.wh-zaehler')).startsWith(`${WOERTER} `), `${WOERTER} Wörter hintereinander (${zeit()})`)
   // ---------- 2. Schließen, offline weitermachen ----------
@@ -143,7 +144,7 @@ try {
     await s.waitForSelector('.pruefmodus')
   }
   await reihe(2)
-  pruefe(/^Recorded/.test(await sprechen(1, 1)), 'Offline einen Satz eingesprochen')
+  pruefe((await sprechen(1, 1)).startsWith('Recorded'), 'Offline einen Satz eingesprochen')
   await s.click('.schliessen')
   const offen = await s.textContent('.pruef-offen')
   pruefe(offen.includes(`${WOERTER + 1} recordings`), `Anzeige: ${offen}`)

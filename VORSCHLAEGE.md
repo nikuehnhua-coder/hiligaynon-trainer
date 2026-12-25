@@ -5,11 +5,8 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
 
 ## 1. Zuerst: größter Gewinn beim Lernen
 
-1. **Muttersprachler prüfen lassen und gleich aufnehmen** (mittel, braucht eine Person). Von 1755 Wörtern sind 52 geprüft und 52 vertont,
-   575 gelten als unsicher. Mehr als jede neue Funktion hilft es, wenn jemand aus Iloilo den Prüflink öffnet. Dazu ein Aufnahmeknopf im
-   Prüfmodus: Wort antippen, sprechen, fertig. Reihenfolge: zuerst die Wörter der Linie 1.
-2. **Hören üben** (mittel, nach 1). Wort oder Satz hören, dann Bedeutung wählen oder tippen. Bisher wird nur gelesen und geschrieben;
-   im Gespräch in Iloilo braucht man zuerst das Ohr.
+1. **Muttersprachlerin prüfen und einsprechen lassen:** gebaut am 25.12. (`?review`). Jetzt fehlen nur ihre Dateien. 575 von 1755 Wörtern gelten als unsicher.
+2. **Hören üben:** gebaut am 25.12., wird frei, sobald 15 deiner gelernten Wörter Ton haben.
 3. **Fehler erklären statt nur zeigen** (klein). Bei einer falschen Auswahl zusätzlich sagen, was das gewählte Wort heißt:
    „utan heißt Gemüse“. So lernt man aus einem Fehler zwei Wörter. Die Daten sind alle schon da.
 4. **Beide Richtungen nicht am selben Tag** (klein). Nach einer Lektion werden Hiligaynon → Deutsch und Deutsch → Hiligaynon gleichzeitig

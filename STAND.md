@@ -2,6 +2,13 @@
 
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
+## Korrekturen, Einsprechen, Hören (2026-12-25)
+- **Live:** Ein Wisch ist genau ein Halt; Scrollen am Handy ohne Springen (eigener Scrollbereich); alle 52 alten Aufnahmen gelöscht. Einsprechen auf `…/?review`, Einarbeiten mit Kontrollseite, Hör-Modus,
+  Höraufgaben in Lektion und Wiederholen, „Gerade kein Ton“. Aufbau: `AUFBAU.md` („Ton“, „Einsprechen“, „Hören“), Ablauf beim Einarbeiten: `PRUEFEN.md`, Entscheidungen: `FRAGEN.md` 25.
+- **Es gibt noch keine Aufnahme.** Der Hör-Modus zeigt deshalb nur, wie viele Wörter fehlen; Höraufgaben und Lautsprecher erscheinen von selbst, sobald Dateien von ihr eingearbeitet sind.
+- Geprüft: ganzer Weg mit künstlicher Stimme (Chromium, WebKit, Simulator), 1200 Aufnahmen auf einmal, ihre Antworten nach dem Update unverändert, Update von der vorigen Fassung, alle Abläufe.
+  **Nicht geprüft:** echtes Mikrofon, echte Stimme, echtes iPhone und Android, das Teilen-Menü mit großen Dateien, das Veröffentlichen echter Töne in den Zweig `ton`.
+
 ## Aufträge vom 2026-12-25: alle fünf fertig und live
 Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`.
 
@@ -26,42 +33,8 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
   einer ganzen Lektion. **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto.
 - Sicherung der alten Fassung: git-Tag `vor-linien-umbau`.
 
-## Schiffe und Häfen (Auftrag 5)
-- **Live:** langes Containerschiff in Lapuz, acht weitere Schiffe und drei Kutter mit je eigener Bauform, sechs neue Hafengebäude mit Tiefe und Arbeitsszenen. Regeln: `STIL.md` 30 und 31.
-- Geprüft: alle Bilder Handy und Desktop, Tag und Nacht; langer Stau an acht Häfen; Tempo gebremst alt gegen neu praktisch gleich; Simulator in Safari und als Homescreen-App. Ein Prüfer ohne Vorwissen
-  hat alle Schiffstypen richtig benannt, seine Hinweise sind eingearbeitet. **Nicht geprüft:** echtes iPhone.
-- Was noch nicht gefällt: `MAENGEL.md`. Entscheidungen: `FRAGEN.md` 22.
-
-## Ladebild, Intro, Strand, Wischen (Auftrag 4)
-- **Live:** Intro mit kantigen Klingen (rund 3 s), Ladebild mit derselben Sonne und echtem Fortschritt (erscheint nur, wenn es länger dauert), Sonne wandert an ihren Platz am Himmel,
-  nachts als Mond; breitere Strände, kürzere Wellen, Feuer in Sipalay brennt nachts; Wischen durch die Halte mit Finger, Maus und Trackpad, auch am Stau entlang.
-- **Logo:** fertig, `AUFTRAG-LOGO.md`.
-- Blättern gemessen, längster Hänger: Chrome vierfach gebremst mit langem Stau vorher bis 750 ms, jetzt 50 bis 100 ms. Safari im Simulator wie vorher (etwa 70 bis 90 ms, einzelne Ausreißer).
-  Lehre: Ebenen, deren Breite sich beim Nachzeichnen ändert, malt Safari komplett neu; deshalb die feste Breite (`Weite` in `SzeneNeu.tsx`).
-- Geprüft: alle Abläufe, Update von der vorigen Fassung ohne Verlust, Simulator in Safari und als Homescreen-App. **Nicht geprüft:** echtes iPhone.
-
-## Stau (Auftrag 3)
-- **Teil 1 fertig, live:** eingebaut in die Startseite, richtet sich nach echten Lektionen, drei Schalter unter Profil → Zahnrad → „Straße“. Aufbau: `AUFBAU.md`, Prüfung: `PRUEFEN.md`.
-- Geprüft: Update von der vorigen Live-Fassung mit 0, 5 und 21 Tagen Pause (`tests/update.mjs`, Lernstand unverändert), Lektion offline, Absturz und Ladefehler, Simulator Safari und Homescreen.
-- **Teile 2 bis 6 fertig, live:** eng, unordentlich, viele Füllfahrzeuge (bis 70 statt 22), Steigerung am Handy, sichtbares Aufrücken. Kleinigkeiten: `MAENGEL.md`. Nicht geprüft: echtes iPhone.
-
-## Davor (Auftrag „Bedienung“, 2026-12-25)
-- Übersichtskarte am Desktop, vier Symbole in der unteren Leiste, natives Federn am Handy. Entscheidungen: `FRAGEN.md` 20. Ein Prüfer ohne Vorwissen hat alle vier Symbole richtig gedeutet;
-  danach bekam das Wörterbuch ein A und der Hut mehr Kontrast.
-- **Nicht geprüft:** wie sich das Scrollen auf dem echten iPhone anfühlt.
-
-## Davor (Auftrag „Lernen und Wiederholen verbessern“, 2026-12-25)
-- Hinweise bei Fehlern, Set „Verwechsle ich oft“, Sätze für sichere Wörter, „5 Minuten“, Pausentag, Wochenrückblick, Zahnrad im Profil, Quellen hinter Knopf, neue Symbole und
-  Stempel. Aufbau: `AUFBAU.md`, eigene Entscheidungen: `FRAGEN.md` 19.
-- Geprüft: Update von der alten Live-Fassung auf derselben Adresse (Karten, Protokolle, XP, Stempel unverändert; die Serie kann durch den Pausentag länger werden), Woche, Zeitzonen
-  und zwei Geräte als Simulation (`tests/wiederholen.test.ts`), Simulator in Safari und als Homescreen-App, Prüfer ohne Vorwissen (Funde behoben).
-- **Nicht geprüft:** echter Abgleich mit seinem Konto, echtes iPhone.
-- Vom Prüfer genannt, bewusst offen: „lakat“ ist „gehen; Reise“ und trotzdem Substantiv (Angabe aus der Quelle, klärt die Muttersprachlerin); manche Beispielsätze haben nur eine
-  englische Übersetzung, weil die Quelle keine andere hat.
-
 ## Nächste Schritte
-1. **Dateien seiner Freundin einarbeiten**, sobald er sie schickt: `node scripts/pruefung-einarbeiten.mjs …`, dann `node scripts/aehnliche-liste.mjs`, `npm run check-data`, und die
-   Korrekturen aus `data/pruefung/offen.json` von Hand übernehmen (auch in Beispielen und anderen Sätzen), danach dort löschen.
+1. **Dateien seiner Freundin einarbeiten**, sobald er „Arbeite die Dateien ein“ schreibt: Ablauf in `PRUEFEN.md`. Beim ersten Mal genau hinsehen, die Grenzwerte der technischen Prüfung (`src/ton.ts`) kennen noch keine echte Stimme.
 2. **Neues Icon auf sein iPhone:** Dafür muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
    Seine Rückmeldung zur Länge des Intros steht noch aus.
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
@@ -120,7 +93,6 @@ Nur wieder aufnehmen, wenn er danach fragt.
 
 ## Ideen und Aufgeschobenes (nur auf seinen Wunsch starten, erst Entwürfe zeigen)
 - **Eigene Wörter hinzufügen:** unterwegs Gehörtes notieren, landet als eigenes Set im Tab Vokabeln.
-- **Aufnehmen im Prüfmodus:** der Muttersprachler spricht Wort und Satz gleich ein; daraus wird ein **Hör-Modus**.
 - **Lese-Station:** Dialoge aus *Hiligaynon Lessons*, Wörter antippbar.
 - **Affix-Übersicht:** mag-, nag-, ga-, ma-, -on, -an, i- … mit Beispielen aus den Sätzen.
 - Weitere Grammatik-Halte aus *Hiligaynon Lessons*, soweit noch nicht abgedeckt.

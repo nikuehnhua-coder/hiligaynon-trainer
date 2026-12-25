@@ -39,8 +39,9 @@ const profil = async (s) => {
   let [t, gleich] = ['', 0]
   for (let i = 0; i < 40 && gleich < 4; i++) { await s.waitForTimeout(250); const jetzt = await lies(); gleich = jetzt === t && /WOCHENRÜCKBLICK/i.test(jetzt) ? gleich + 1 : 0; t = jetzt }
   await s.click('.tab:has-text("Lernen")')
-  // Verglichen wird, was er sich erarbeitet hat; Orte, Liniennummern und die Zahl der Stempelfelder dürfen sich ändern
+  // Verglichen wird, was er sich erarbeitet hat; Orte, Liniennummern, Ton und die Zahl der Stempelfelder dürfen sich ändern
   return t.split(/STEMPELHEFT/i)[0].replace(/\d+ von \d+ Stempeln/, '')
+    .replace(/\d+ von deinen \d+ Wörtern haben Ton (Ab 15 gibt|Üben kannst).*?„Hören“\. ?/, '') // neue Zeile seit dem Hör-Modus
 }
 /** Woran es weitergeht: Thema des Halts, an dem der Jeepney steht */
 const thema = async (s) => {

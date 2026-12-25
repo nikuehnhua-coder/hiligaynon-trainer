@@ -9,7 +9,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Neue Wörter dürfen nie Codeänderungen erfordern. Felder pro Eintrag:
   `id, hil, en, de, wortart, wurzel, affixe, beispiel_hil, beispiel_en, thema, stufe (1–5),
   nutzung ("alltag"|"formell"|"veraltet"|"ersetzt"), stattdessen, quellen[], vertrauen ("hoch"|"mittel"|"niedrig"),
-  muttersprachler_geprueft, audio (Pfad, optional), notizen`.
+  muttersprachler_geprueft, notizen`. Ton steht nicht im Eintrag, sondern in `data/aufnahmen/` (Abschnitt „Ton“).
 - **Lernpfad** (`src/lernpfad.ts`, `src/pfadbau.ts`): `data/pfad/halte.json` legt fest, welches Wort zu welchem Halt
   gehört (nur anhängen, nie verschieben, sonst wandert der Fortschritt). Lektionen haben 8–10 neue Wörter. Wörter, die
   dort fehlen, bekommen automatisch einen Halt.
@@ -78,7 +78,15 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Logo** „Sonne halb im Meer“ (`untergang` in `logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder. `glanz` legt ein Licht genau auf eine Wellenkante.
   Sonne von Intro, Ladebild und Lektionsende: `src/intro/sonnenform.ts` (Klingen); Sonne des Logos: `src/intro/alt/sonnenform.ts` (rund).
 - **Einstufungstest** pro Linie (Guimaras hat einen eigenen); geschaffte Halte werden gutgeschrieben.
-- **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
+- **Ton**: Nur echte Aufnahmen, nie eine Computerstimme. `data/aufnahmen/liste.json` (Kennung → Datei) sagt der App, was es gibt; `stand.json` merkt sich je Kennung Text, Zeitpunkt, Zufallskennung der Person
+  (nie ein Name), aussortiert oder gelöscht. Beides schreibt nur `scripts/aufnahmen.mjs`. Die Tondateien liegen **nicht** auf `main`, sondern im Zweig `ton` ohne Verlauf (gelöscht heißt damit wirklich gelöscht);
+  der GitHub-Action holt ihn beim Bauen nach `public/ton/` (gitignored).
+  `aufnahmen.ts` = was es gibt, `tonspeicher.ts` = eigener Offline-Speicher `ton` (gehört = gespeichert; 8 s nach dem Start kommt die aktuelle Linie, dann Linien mit gelernten Wörtern), `ton.ts` = Rechnen
+  mit Tonproben ohne Browser (Mängel erkennen, zuschneiden, −20 dB, langsamer ohne tiefere Stimme), `Aussprache.tsx` = abspielen (`sprich`, `Vorlesen`).
+- **Einsprechen** (`Einsprechen.tsx`, `sprechspeicher.ts`, Teil von `?review`): Aufnahmen liegen in einer eigenen IndexedDB `einsprechen`, getrennt von ihren Antworten in `localStorage`. Wozu eine Aufnahme gehört, steht
+  vor dem ersten Ton fest. `lage` sagt, was offen ist; `packen` legt Antworten und neue Aufnahmen in Dateien zu höchstens 6 MB; Gelöschtes, das schon verschickt war, geht als Vermerk mit.
+- **Hören** (`HoerModus.tsx`, `Hoeren.tsx`, `hoerplan.ts`): Übung im Tab Vokabeln ab 15 gelernten Wörtern mit Ton (`HOEREN_AB`), ändert keine Wiederholungstermine. Dazu bis zu zwei Höraufgaben je Lektion und rund 30 % der
+  Karten Hiligaynon → Deutsch beim Wiederholen. „Gerade kein Ton“ (`keinTon.ts`) gilt auf diesem Gerät bis zum Ende des Lerntags; ist eine Aufnahme nicht zu laden, wird aus der Aufgabe still eine zum Lesen.
 - **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
   oben die Szene der gewählten Linie (nur rund um den gezeigten Halt gezeichnet, sonst zu zäh), darunter
   Linienauswahl, Infos zum Halt (Blättern ‹ ›, Schilder antippbar), Wiederholen-Karte, Statusleiste,
@@ -86,13 +94,15 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Nach einer geschafften Lektion fährt der Jeepney zum nächsten Halt. Der alte senkrechte Pfad (`Pfad.tsx`,
   `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
 
-- **Wischen** (`src/strasse/neu/wischen.ts`): Finger, Maus und Trackpad bewegen dieselbe Kamera wie die Pfeile und die Fahrt am Stau entlang; `zielHalt` entscheidet, wie viele Halte ein Wisch weit
-  geht. Senkrechtes Scrollen bleibt beim Browser (`touch-action: pan-y`), nach einem Wisch wird der Klick verschluckt. Während der Jeepney fährt, ist Wischen aus (`fest`).
+- **Wischen** (`src/strasse/neu/wischen.ts`): Finger, Maus und Trackpad bewegen dieselbe Kamera wie die Pfeile und die Fahrt am Stau entlang; `zielHalt` (`wischregeln.ts`): Ein
+  Wisch ist immer genau ein Halt, der Nachlauf des Trackpads zählt nie doppelt. Weiter als bis zum fertig gezeichneten Halt geht es erst, wenn der nächste gezeichnet ist (`zeige`). Senkrechtes Scrollen bleibt beim Browser (`touch-action: pan-y`), nach einem Wisch wird der Klick verschluckt. Während der Jeepney fährt, ist Wischen aus (`fest`).
 - **`Weite`** (`SzeneNeu.tsx`): unsichtbare Linie, die den Ebenen `mitte` und `strand` eine feste Breite gibt. Ohne sie malt Safari beim Nachzeichnen und Wegräumen die ganze Ebene neu (bis 290 ms Stillstand).
 - **Portionen** (`portionen.ts`): `useBereich` zeichnet um den gezeigten Halt herum in Viertelhalten nach, beide Nachbarn stehen bereit, Entferntes fliegt nach 0,9 s raus; `nachUndNach` rechnet
   das Lampenlicht in Häppchen von 6 ms. Nie eine ganze Szene auf einmal nachladen, das gab Hänger bis 0,75 s. Messen: `tests/szene/blaettern.mjs`.
 - **Linienwechsel** (`Linienwechsel` in `Strassenpfad.tsx`): Die alte Linie bleibt stehen, bis die neue fertig gezeichnet ist (`onBereit`).
 - **Untere Leiste** (`TabKnopf.tsx`, `TabSymbole.tsx`): drei Symbolsätze, eingebaut ist `GEWAEHLT`. Farben über `--ts-form/--ts-akzent/--ts-grund/--ts-fuell`, Bewegung `.ts-beweg`.
+- **Scrollen am Handy**: Die vier Hauptseiten scrollen in einem eigenen Bereich (`.rolle` in `styles.css`), die Seite selbst steht still. Sonst klappt Safari seine Leiste ein, die Szene wird mitten im Scrollen neu
+  gezeichnet und alles springt. Höhe immer `lvh`, nie `dvh`. Der Himmel ist über den oberen Rand hinaus weitergezeichnet. Scrollstand nur über `gescrollt()`/`nachOben()` (`geraet.ts`) lesen und setzen.
 - **Dehnen am Rand (iOS)**: `overscroll-behavior: none contain` (senkrecht federn, aber kein Neuladen durch Ziehen). iOS zeigt dabei den Hintergrund von html und body, deshalb haben beide
   `--rand`; die Farbe setzt `randfarbe` in `geraet.ts`, auf der Startseite meldet die Szene ihre Oberkante über `himmelsrand`. Unten deckt `body::after` (feste Sandfläche) ab.
   `body::before` ist schon der Schatten hinter der Uhr: nicht überschreiben.

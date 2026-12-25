@@ -25,7 +25,9 @@ const pruefe = (ok, text) => { if (!ok) { schlecht++; console.log(`✗ ${text}`)
 s.on('pageerror', (e) => pruefe(false, `ABSTURZ ${e.message}`))
 const roh = () => s.evaluate(() => localStorage.getItem('pruefung'))
 const zahlen = () => s.$$eval('.vk-gruppe', (g) => Object.fromEntries(g.map((x) => [x.querySelector('h2').textContent, [...x.querySelectorAll('.set-zahl')].map((z) => z.textContent)])))
-const skript = () => s.evaluate(() => performance.getEntriesByType('resource').map((x) => x.name).find((x) => /\/assets\/main-.*\.js/.test(x)))
+const lesen = () => s.evaluate(() => performance.getEntriesByType('resource').map((x) => x.name).find((x) => /\/assets\/main-.*\.js/.test(x)))
+// Beim Update lädt sich die Seite selbst neu; fällt das genau in die Frage, noch einmal fragen
+const skript = () => lesen().catch(async () => { await s.waitForSelector('.pruefmodus'); return lesen() })
 
 await s.goto(url)
 await s.waitForSelector('.pruefmodus')

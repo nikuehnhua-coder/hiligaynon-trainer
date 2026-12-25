@@ -106,10 +106,10 @@ await laufen('ueberstand', 4192, ['iphone', 'd1280'], async ({ seite, bild, prue
       }
     }
     await tab(1)
-    await seite.waitForSelector('.set-zeile')
+    await seite.waitForSelector('.set-zeile:not(.vk-hoeren)')
     await messen(`${sprache} Vokabeln`, wenige)
     for (const nr of [0, 1, 2]) {
-      await seite.locator('.set-zeile').nth(nr).click()
+      await seite.locator('.set-zeile:not(.vk-hoeren)').nth(nr).click()
       if (await seite.$('.set-ansicht')) await messen(`${sprache} Set ${nr}`, wenige)
       await tab(1)
     }

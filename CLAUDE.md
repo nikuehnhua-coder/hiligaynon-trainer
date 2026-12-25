@@ -46,11 +46,12 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Das gehört in `nutzung`/`stattdessen`. Unsichere Fälle markieren, nicht entscheiden.
 - Sätze sind noch heikler als Wörter: bevorzugt wörtlich aus den Quellen (`mittel`), selbst gebaute nur nach einfachen
   sicheren Mustern und immer `niedrig`. Lieber kein Satz als ein erfundener.
-- Endgültige Prüfung macht eine Muttersprachlerin im **Prüfmodus** (Link `…/?review`). Ihre Dateien arbeitet `node scripts/pruefung-einarbeiten.mjs datei1 datei2 …`
-  ein (danach `node scripts/aehnliche-liste.mjs`, `npm run check-data`). Ihr Name kommt nie ins Repo, es ist öffentlich. Kennungen (`id`) von Wörtern, Sätzen
+- Endgültige Prüfung macht eine Muttersprachlerin im **Prüfmodus** (Link `…/?review`), dort spricht sie auch ein. Schreibt er **„Arbeite die Dateien ein“**, liegen ihre Dateien in `audio-eingang/`:
+  Ablauf in `PRUEFEN.md`, ohne Rückfrage bis zum Veröffentlichen. Ihr Name und Rohdateien kommen nie ins Repo, es ist öffentlich. Kennungen (`id`) von Wörtern, Sätzen
   und Grammatik nie ändern oder neu vergeben: Daran hängen ihre Antworten.
 - `data/pfad/halte.json` nur anhängen, nie verschieben, sonst wandert der Lernfortschritt. Neue Wörter auf Dopplungen prüfen und in `data/aehnlich/gruppen.json`
   eintragen. Neue Wörter dürfen nie Codeänderungen erfordern (Felder: `AUFBAU.md`).
+- Ton nur aus echten Aufnahmen einzelner Wörter und Sätze, nie Computerstimme, nie lange Aufnahmen zerschneiden, die alten Rohaufnahmen nie mehr benutzen.
 - Auch Schilder/Texte in Illustrationen: keine erfundenen Hiligaynon-Wörter; englisch/spanisch klingende Namen.
 
 ## Technik

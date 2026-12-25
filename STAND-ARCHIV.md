@@ -75,3 +75,38 @@ Nur bei Bedarf lesen. Aktueller Stand: `STAND.md`.
 - **585 neue Wörter** (Stufe 5 und ein Halt Musik auf Linie 4), zusammen 1755. Nur 11 davon sind doppelt belegt.
 - **Linie 5 Nord-Iloilo** mit 13 Halten, dazu Tapaz auf Linie 4; Soccsksargen ist jetzt Linie 6 und wartet auf Wörter.
 - **Desktop-Startseite** mit waagrechtem Fahrplan, größere Satzaufgaben am Desktop.
+
+# Aus STAND.md, Aufträge 1 bis 5 vom 2026-12-25
+
+## Schiffe und Häfen (Auftrag 5)
+- **Live:** langes Containerschiff in Lapuz, acht weitere Schiffe und drei Kutter mit je eigener Bauform, sechs neue Hafengebäude mit Tiefe und Arbeitsszenen. Regeln: `STIL.md` 30 und 31.
+- Geprüft: alle Bilder Handy und Desktop, Tag und Nacht; langer Stau an acht Häfen; Tempo gebremst alt gegen neu praktisch gleich; Simulator in Safari und als Homescreen-App. Ein Prüfer ohne Vorwissen
+  hat alle Schiffstypen richtig benannt, seine Hinweise sind eingearbeitet. **Nicht geprüft:** echtes iPhone.
+- Was noch nicht gefällt: `MAENGEL.md`. Entscheidungen: `FRAGEN.md` 22.
+
+## Ladebild, Intro, Strand, Wischen (Auftrag 4)
+- **Live:** Intro mit kantigen Klingen (rund 3 s), Ladebild mit derselben Sonne und echtem Fortschritt (erscheint nur, wenn es länger dauert), Sonne wandert an ihren Platz am Himmel,
+  nachts als Mond; breitere Strände, kürzere Wellen, Feuer in Sipalay brennt nachts; Wischen durch die Halte mit Finger, Maus und Trackpad, auch am Stau entlang.
+- **Logo:** fertig, `AUFTRAG-LOGO.md`.
+- Blättern gemessen, längster Hänger: Chrome vierfach gebremst mit langem Stau vorher bis 750 ms, jetzt 50 bis 100 ms. Safari im Simulator wie vorher (etwa 70 bis 90 ms, einzelne Ausreißer).
+  Lehre: Ebenen, deren Breite sich beim Nachzeichnen ändert, malt Safari komplett neu; deshalb die feste Breite (`Weite` in `SzeneNeu.tsx`).
+- Geprüft: alle Abläufe, Update von der vorigen Fassung ohne Verlust, Simulator in Safari und als Homescreen-App. **Nicht geprüft:** echtes iPhone.
+
+## Stau (Auftrag 3)
+- **Teil 1 fertig, live:** eingebaut in die Startseite, richtet sich nach echten Lektionen, drei Schalter unter Profil → Zahnrad → „Straße“. Aufbau: `AUFBAU.md`, Prüfung: `PRUEFEN.md`.
+- Geprüft: Update von der vorigen Live-Fassung mit 0, 5 und 21 Tagen Pause (`tests/update.mjs`, Lernstand unverändert), Lektion offline, Absturz und Ladefehler, Simulator Safari und Homescreen.
+- **Teile 2 bis 6 fertig, live:** eng, unordentlich, viele Füllfahrzeuge (bis 70 statt 22), Steigerung am Handy, sichtbares Aufrücken. Kleinigkeiten: `MAENGEL.md`. Nicht geprüft: echtes iPhone.
+
+## Davor (Auftrag „Bedienung“, 2026-12-25)
+- Übersichtskarte am Desktop, vier Symbole in der unteren Leiste, natives Federn am Handy. Entscheidungen: `FRAGEN.md` 20. Ein Prüfer ohne Vorwissen hat alle vier Symbole richtig gedeutet;
+  danach bekam das Wörterbuch ein A und der Hut mehr Kontrast.
+- **Nicht geprüft:** wie sich das Scrollen auf dem echten iPhone anfühlt.
+
+## Davor (Auftrag „Lernen und Wiederholen verbessern“, 2026-12-25)
+- Hinweise bei Fehlern, Set „Verwechsle ich oft“, Sätze für sichere Wörter, „5 Minuten“, Pausentag, Wochenrückblick, Zahnrad im Profil, Quellen hinter Knopf, neue Symbole und
+  Stempel. Aufbau: `AUFBAU.md`, eigene Entscheidungen: `FRAGEN.md` 19.
+- Geprüft: Update von der alten Live-Fassung auf derselben Adresse (Karten, Protokolle, XP, Stempel unverändert; die Serie kann durch den Pausentag länger werden), Woche, Zeitzonen
+  und zwei Geräte als Simulation (`tests/wiederholen.test.ts`), Simulator in Safari und als Homescreen-App, Prüfer ohne Vorwissen (Funde behoben).
+- **Nicht geprüft:** echter Abgleich mit seinem Konto, echtes iPhone.
+- Vom Prüfer genannt, bewusst offen: „lakat“ ist „gehen; Reise“ und trotzdem Substantiv (Angabe aus der Quelle, klärt die Muttersprachlerin); manche Beispielsätze haben nur eine
+  englische Übersetzung, weil die Quelle keine andere hat.

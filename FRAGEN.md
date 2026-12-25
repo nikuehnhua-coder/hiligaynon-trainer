@@ -123,7 +123,7 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24 sowie die Unter
     **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
     - **Strände breiter:** An allen Stränden liegt das Wasser jetzt ein Stück tiefer und die Wellen laufen kürzer aus. So bleibt alles an Land trocken, ohne dass Leute wegfallen. Stege und
       schwimmende Boote sind mit hinausgerückt.
-    - **Wischen:** kurzer Wisch ein Halt, kräftiger zwei, sehr kräftiger drei. Mehr auf einmal geht nicht, sonst verliert man die Orientierung. Während der Jeepney fährt, ist Wischen aus.
+    - **Wischen:** Ein Wisch ist immer genau ein Halt (seit deinem Auftrag vom 25.12.). Während der Jeepney fährt, ist Wischen aus.
     - **Ladebild:** Unter etwa einer Drittelsekunde siehst du gar nichts, ab fünf Sekunden steht dort, dass es heute länger dauert.
 
 ## Schiffe und Häfen (25.12.)
@@ -155,6 +155,18 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24 sowie die Unter
       für Fußball bekannt, eine solche Tribüne konnte ich nicht belegen. Weißt du, wie es dort aussieht?
     - **Passi:** Umladestation für Zuckerrohr mit Kran statt Turm. Solche Stationen gab es dort früher, das Aussehen ist frei.
     - **Leuchttürme** von Carles und Nueva Valencia sind etwas niedriger gezeichnet als im echten Verhältnis, sonst verschwindet die Spitze auf dem iPhone hinter der Uhrzeit.
+
+## Einsprechen und Hören (25.12.)
+
+25. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Reihenfolge beim Einsprechen:** zuerst Linie 1, danach die Wörter, die in unseren 1528 Sätzen am häufigsten vorkommen. Eine echte Häufigkeitsliste für Hiligaynon haben wir nicht.
+    - **Gute Aufnahmen sind sofort gespeichert**, ohne Nachfrage. So kommt sie schnell voran. Nur bei Zweifeln (zu leise, zweimal gesprochen …) erscheint ein Hinweis, sie kann die Aufnahme trotzdem behalten.
+    - **Nach dem ersten Wort startet die Aufnahme beim nächsten von selbst.** Sie tippt also nur „fertig“ und „Next“.
+    - **„Gerade kein Ton“ gilt bis zum nächsten Lerntag** und nur auf dem Gerät, danach kommen Höraufgaben von selbst wieder.
+    - **Der Hör-Modus ändert keine Wiederholungstermine**, er ist reine Übung. In Lektionen kommen höchstens zwei Höraufgaben vor.
+    - **Beim Hören zählt genau das gesprochene Wort.** Ein Wort mit gleicher Bedeutung ist beim Schreiben falsch, weil du ja etwas anderes gehört hast.
+    - **Gelöscht heißt gelöscht:** Aufnahmen liegen so auf GitHub, dass keine alte Fassung zurückbleibt. Kopien, die jemand vorher heruntergeladen hat, kann ich natürlich nicht zurückholen.
+    - **Oben in Safari** (nicht in der App vom Homescreen) bleibt der schmale Streifen hinter der Uhr einfarbig, den zeichnet Safari selbst.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

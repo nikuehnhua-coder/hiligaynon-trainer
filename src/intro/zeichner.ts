@@ -74,8 +74,8 @@ const tonFliessend = (wert: number) => {
 /** Bahn eines Bündels, `u` = Rest des Weges (1 vorn an der Kamera, 0 am Platz). Alles läuft mit Tempo null aus. Die Drehung ist früher fertig als
  *  die Größe: Auf dem letzten Stück kommt es gerade herein und streift seine Nachbarn nicht. */
 const bahn = (u: number) => ({
-  groesse: Math.exp(2.0 * Math.pow(u, 2.1)),
-  dreh: 3.1 * Math.pow(u, 4),
+  groesse: Math.exp(2.2 * u * u),
+  dreh: 3.1 * Math.pow(u, 4.8),
   bogen: 2.3 * Math.pow(u, 2.6), // so viel krümmt sich ein Strahl insgesamt, überall gleich stark
   laenge: 1 + 1.1 * Math.pow(u, 2.2), // vorn gestreckt, damit die Bündel als schlanke Klingen durchs Bild ziehen
 })

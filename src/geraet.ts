@@ -18,7 +18,8 @@ export function randfarbe(flaeche: keyof typeof FLAECHEN | 'himmel') {
   const farbe = flaeche === 'himmel' ? (himmelOben ?? lichtUm(stundeJetzt()).himmel[0]) : FLAECHEN[flaeche]
   document.documentElement.style.backgroundColor = farbe
   document.documentElement.style.setProperty('--rand', farbe) // Safari färbt die Leiste oben nach dem Seitenhintergrund (styles.css)
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe)
+  // Solange das Intro läuft, gehört die Leiste ihm; es holt sich die Farbe am Ende aus --rand (intro/intro-spiel.ts)
+  if (!document.querySelector('#intro:not(.oeffnet)')) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe)
 }
 
 export function geraetEinrichten() {

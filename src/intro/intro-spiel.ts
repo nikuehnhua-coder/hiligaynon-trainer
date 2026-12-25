@@ -76,8 +76,6 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
       flaeche.animate(farben.map((f) => ({ backgroundColor: f, boxShadow: `0 0 0 200px ${f}` })), zeit),
       document.body.animate(farben.map((f) => ({ backgroundColor: f })), zeit),
     ]
-    const leiste = document.querySelector('meta[name="theme-color"]')
-    const vorher = leiste?.getAttribute('content')
     const ab = performance.now()
     const id = window.setInterval(() => {
       const x = Math.min(1, (performance.now() - ab) / zeit.duration)
@@ -85,13 +83,18 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
       if (x === 1) window.clearInterval(id)
     }, 100)
     himmelWeg = () => {
-      himmelWeg = () => {}
       window.clearInterval(id)
       laeufe.forEach((a) => a.cancel())
-      if (vorher) leiste?.setAttribute('content', vorher)
+      leisteFrei()
     }
   }
-  let himmelWeg = () => {}
+  const leiste = document.querySelector('meta[name="theme-color"]')
+  /** Ab jetzt gilt wieder die Farbe der App (geraet.ts) */
+  const leisteFrei = () => {
+    const farbe = document.documentElement.style.getPropertyValue('--rand')
+    if (farbe) leiste?.setAttribute('content', farbe)
+  }
+  let himmelWeg = leisteFrei
   aufraeumen.push(() => himmelWeg())
   const ueberspringen = () => {
     if (uebersprungen) return

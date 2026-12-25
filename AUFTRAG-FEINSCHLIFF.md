@@ -4,13 +4,13 @@ Alles ist freigegeben, keine Entwürfe vorher zeigen. Er ist eventuell nicht da:
 Vor jedem Block den Abschnitt hier noch einmal lesen. Nur abhaken, was im fertigen Bild oder in der Bewegung gesehen wurde.
 
 ## Vorab
-- [ ] `STAND.md`, `STIL.md`, `MAENGEL.md`, passende Abschnitte in `AUFBAU.md` und `PRUEFEN.md` lesen. Diesen Auftrag vollständig als Checkliste speichern.
+- [x] `STAND.md`, `STIL.md`, `MAENGEL.md`, passende Abschnitte in `AUFBAU.md` und `PRUEFEN.md` lesen. Diesen Auftrag vollständig als Checkliste speichern.
 - Nach jedem Punkt Zwischenstand sichern, nach jedem Block veröffentlichen, wenn die passenden Tests durchlaufen.
 - Lernstand ist das Wichtigste: Karten, Termine, Punkte, Serie und Fortschritt bleiben erhalten. Alle Tests bleiben stumm.
 
 ## Nebenher: Fehlersuche
-- [ ] Gleich zu Beginn einen Helfer parallel die ganze App durchgehen lassen wie jemand, der sie zum ersten Mal öffnet: Start, Lektion, Wiederholen, Vokabeln, Hör-Modus, Wörterbuch, Profil, Einstellungen, Prüfseite. Deutsch und Englisch, Handy und Desktop, leerer und voller Lernstand, offline.
-- [ ] Er sucht echte Fehler, unklare Texte, Abgeschnittenes, zu kleine Knöpfe, Umwege und Hänger. Er ändert nichts, sondern schreibt nur eine Liste. Nicht gleichzeitig mit Tempotests oder Simulator, der Mac hat nur 8 GB.
+- [x] Gleich zu Beginn einen Helfer parallel die ganze App durchgehen lassen wie jemand, der sie zum ersten Mal öffnet: Start, Lektion, Wiederholen, Vokabeln, Hör-Modus, Wörterbuch, Profil, Einstellungen, Prüfseite. Deutsch und Englisch, Handy und Desktop, leerer und voller Lernstand, offline.
+- [x] Er sucht echte Fehler, unklare Texte, Abgeschnittenes, zu kleine Knöpfe, Umwege und Hänger. Er ändert nichts, sondern schreibt nur eine Liste. Nicht gleichzeitig mit Tempotests oder Simulator, der Mac hat nur 8 GB.
 - [ ] Am Ende das Eindeutige beheben. Größeres und Geschmacksfragen nach Wichtigkeit sortiert in `VORSCHLAEGE.md`. Keine neuen Funktionen.
 
 ## Block 1: Kleine Dinge zuerst
@@ -18,7 +18,7 @@ Vor jedem Block den Abschnitt hier noch einmal lesen. Nur abhaken, was im fertig
 - [x] **Einsprechen:** Automatische Tonbewertung (zu leise, mehrere Geräusche, abgeschnitten) kommt ganz weg, auch beim Einarbeiten. Nach jeder Aufnahme immer anhören, neu aufnehmen, weiter. Zu hören ist genau die Fassung, die in der App landet. Einzige Meldung: Es kam überhaupt kein Ton an. Beim Zuschneiden lieber etwas mehr Rand lassen. Bisherige Antworten auf der Prüfseite bleiben erhalten.
 - [x] **Jeepney:** Er steht am Anfang jeder Linie, auch wenn ich dort noch gar nicht bin. Er soll nur dort stehen, wo ich wirklich bin, auf anderen Linien ist die Haltestelle leer. Der Stau gehört zum Jeepney. Fahre ich auf eine andere Linie, kommt er dort nachvollziehbar an.
 - [x] **Tricycles im Gegenverkehr** fahren in der echten App rückwärts, weil sie doppelt gespiegelt werden (`stau/gegenverkehr.tsx` und `tricycle.tsx`). Jede Fahrzeugart in der App selbst prüfen, nicht auf der alten Testseite.
-- [ ] **Browser-Tab:** Dort sieht er noch das ganz alte Logo, wahrscheinlich hat der Browser es sich gemerkt. Den Symbolen neue Dateinamen geben und die veröffentlichte Fassung prüfen.
+- [x] **Browser-Tab:** Dort sieht er noch das ganz alte Logo, wahrscheinlich hat der Browser es sich gemerkt. Den Symbolen neue Dateinamen geben und die veröffentlichte Fassung prüfen.
 - [x] **Panay in Capiz** heißt auf Schildern und in Listen jetzt „Pan-ay“.
 - [x] **Linienschild „Negros Occidental“** am Jeepney ist viel zu klein. Kürzer oder zweizeilig, so gut lesbar wie „Capiz“.
 - [x] **Passi:** Das Haltestellenschild verdeckt das Schild „Weighing“.
@@ -36,16 +36,16 @@ Vor jedem Block den Abschnitt hier noch einmal lesen. Nur abhaken, was im fertig
 
 ## Block 3: Startanimation
 Sie gefällt ihm, ruckelt aber, stockt und wirkt manchmal abgebrochen. Diese Ursachen fallen im Code auf, prüfen:
-- [ ] Die Strahlen kommen mit voller Geschwindigkeit an und stoppen hart. Sie sollen weich abbremsen und sanft einrasten.
-- [ ] Der Fuß eines Strahls ist schon gerade, während die Spitze noch fliegt. Dadurch entsteht ein Knick wie ein S. Jeder Strahl hat in jedem Bild eine einzige gleichmäßige Biegung, die sich langsam aufrichtet.
-- [ ] Die Farbflächen springen unterwegs hart um. In der Bewegung fließend, erst am Platz wieder kantig.
-- [ ] Die Strahlen überdecken sich zu stark. Mehr Abstand, klar lesbare Bündel, trotzdem ein dichter Strudel.
-- [ ] Der Hintergrund springt fast schlagartig von Petrol auf Weinrot. Er soll über mindestens eine Sekunde wie ein Sonnenaufgang wandern, mit warmen Zwischentönen, im Takt der einrastenden Strahlen, auch in der Leiste hinter der Uhr.
-- [ ] Bei langsamen Geräten wird mitten im Flug die Auflösung umgestellt. Vorher entscheiden oder unsichtbar machen.
-- [ ] Ändert sich im Übergang kurz die Fenstergröße, bricht das Intro sofort ab. Es darf nur durch echtes Antippen oder eine Taste enden, und auch dann weich.
-- [ ] Am Ende ein ruhiger Moment mit der fertigen Sonne. Höchstens etwa 5 Sekunden, das Laden der App wird nicht langsamer.
-- [ ] Form der Strahlen: etwas näher an der philippinischen Flagge. Dort sind sie an der Scheibe schmal, werden nach außen breiter und enden in einer kurzen Spitze. Vorlage ist das neue App-Logo. Das Kantige bleibt. Ladebild und Lektionsende ziehen mit, das Logo bleibt unverändert.
-- [ ] Prüfen: alle 50 Millisekunden ein Einzelbild auf einen Bogen, dazu einmal in Zeitlupe. Kein Knick, kein Farbsprung, kein Ruck.
+- [x] Die Strahlen kommen mit voller Geschwindigkeit an und stoppen hart. Sie sollen weich abbremsen und sanft einrasten.
+- [x] Der Fuß eines Strahls ist schon gerade, während die Spitze noch fliegt. Dadurch entsteht ein Knick wie ein S. Jeder Strahl hat in jedem Bild eine einzige gleichmäßige Biegung, die sich langsam aufrichtet.
+- [x] Die Farbflächen springen unterwegs hart um. In der Bewegung fließend, erst am Platz wieder kantig.
+- [x] Die Strahlen überdecken sich zu stark. Mehr Abstand, klar lesbare Bündel, trotzdem ein dichter Strudel.
+- [x] Der Hintergrund springt fast schlagartig von Petrol auf Weinrot. Er soll über mindestens eine Sekunde wie ein Sonnenaufgang wandern, mit warmen Zwischentönen, im Takt der einrastenden Strahlen, auch in der Leiste hinter der Uhr.
+- [x] Bei langsamen Geräten wird mitten im Flug die Auflösung umgestellt. Vorher entscheiden oder unsichtbar machen.
+- [x] Ändert sich im Übergang kurz die Fenstergröße, bricht das Intro sofort ab. Es darf nur durch echtes Antippen oder eine Taste enden, und auch dann weich.
+- [x] Am Ende ein ruhiger Moment mit der fertigen Sonne. Höchstens etwa 5 Sekunden, das Laden der App wird nicht langsamer.
+- [x] Form der Strahlen: etwas näher an der philippinischen Flagge. Dort sind sie an der Scheibe schmal, werden nach außen breiter und enden in einer kurzen Spitze. Vorlage ist das neue App-Logo. Das Kantige bleibt. Ladebild und Lektionsende ziehen mit, das Logo bleibt unverändert.
+- [x] Prüfen: alle 50 Millisekunden ein Einzelbild auf einen Bogen, dazu einmal in Zeitlupe. Kein Knick, kein Farbsprung, kein Ruck.
 
 ## Block 4: Concepcion wird ein besonderer Halt
 Jetzt wirkt es wie ein aufgestelltes Bild: Das Meer hinter der Straße liegt auf Dachhöhe und scheint zu schweben, links und rechts läuft die Wiese einfach weiter. Ganz neu aufbauen. Es muss nicht genau der Wirklichkeit entsprechen.

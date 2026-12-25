@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import { Nachlauf, zielHalt } from '../src/strasse/neu/wischregeln'
+
+describe('ein Wisch, ein Halt', () => {
+  it('egal wie schnell und wie weit', () => {
+    for (const v of [0.3, 1, 2.5, 6, 40]) for (const zug of [0.02, 0.3, 1, 4]) {
+      expect(zielHalt({ von: 5, zug, v, letzter: 12 })).toBe(6)
+      expect(zielHalt({ von: 5, zug: -zug, v: -v, letzter: 12 })).toBe(4)
+    }
+    expect(zielHalt({ von: 5, zug: 3.4, v: 0, letzter: 12 })).toBe(6)
+  })
+  it('bleibt bei kurzem Ziehen, beim Zurückziehen und an den Enden', () => {
+    expect(zielHalt({ von: 5, zug: 0.1, v: 0.1, letzter: 12 })).toBe(5)
+    expect(zielHalt({ von: 5, zug: 0.6, v: -1, letzter: 12 })).toBe(5)
+    expect(zielHalt({ von: 12, zug: 1, v: 3, letzter: 12 })).toBe(12)
+    expect(zielHalt({ von: 0, zug: -1, v: -3, letzter: 12 })).toBe(0)
+  })
+})
+
+/** Nachlauf wie auf dem Mac: alle 8 ms eine Meldung, das Tempo fällt gleichmäßig */
+const auslauf = (dx0: number, n = 160) => Array.from({ length: n }, (_, i) => ({ t: 1000 + i * 8, dx: Math.max(1, Math.round(dx0 * Math.exp(-i / 34))) }))
+/** Der Rechner stockt: Meldungen innerhalb von `ms` kommen als eine an */
+const stockt = (l: { t: number; dx: number }[], ab: number, ms: number) => {
+  const drin = l.filter((e) => e.t >= ab && e.t < ab + ms)
+  return [...l.filter((e) => e.t < ab), { t: drin.at(-1)!.t, dx: drin.reduce((s, e) => s + e.dx, 0) }, ...l.filter((e) => e.t >= ab + ms)]
+}
+const zaehle = (l: { t: number; dx: number }[]) => {
+  const n = new Nachlauf()
+  let [vor, neu] = [l[0].t - 8, 0]
+  for (const [i, e] of l.entries()) {
+    const tempo = Math.abs(e.dx) / Math.max(8, Math.min(400, e.t - vor))
+    vor = e.t
+    if (i === 0) n.sperren(e.t, e.dx, tempo)
+    else if (!n.schluckt(e.t, e.dx, tempo)) { neu++; n.sperren(e.t, e.dx, tempo) }
+  }
+  return neu
+}
+
+describe('Nachlauf am Trackpad', () => {
+  it('löst nie einen zweiten Halt aus, auch wenn der Rechner stockt', () => {
+    for (const dx of [12, 40, 120, 400]) {
+      expect(zaehle(auslauf(dx))).toBe(0)
+      for (const ab of [1040, 1200, 1500, 1900]) for (const ms of [40, 120, 400]) expect(zaehle(stockt(auslauf(dx), ab, ms))).toBe(0)
+      // Meldungen mal nach 8, mal nach 16 ms und leicht verrauscht
+      expect(zaehle(auslauf(dx).filter((_, i) => i % 5 !== 3).map((e, i) => ({ ...e, dx: e.dx + (i % 3) - 1 || 1 })))).toBe(0)
+    }
+  })
+  it('der Finger wird nach dem Zählen noch schneller: bleibt ein Wisch', () => {
+    const l = [10, 20, 34, 50, 70, 90, 100, 100].map((dx, i) => ({ t: 900 + i * 8, dx }))
+    expect(zaehle([...l, ...auslauf(96)])).toBe(0)
+  })
+  it('ein neuer Wisch wird erkannt: nach dem Anhalten und in die andere Richtung', () => {
+    const l = auslauf(90, 60)
+    const neu = [1, 3, 8, 16, 28, 40].map((dx, i) => ({ t: l.at(-1)!.t + 60 + i * 8, dx }))
+    expect(zaehle([...l, ...neu])).toBe(1)
+    expect(zaehle([...l.slice(0, 12), ...neu.map((e, i) => ({ t: l[12].t + i * 8, dx: -e.dx }))])).toBe(1)
+  })
+})

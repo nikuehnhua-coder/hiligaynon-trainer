@@ -688,6 +688,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
         zeichner.wuensche(richtung > 0 ? [k - 0.2, Math.min(letzter, k + 1.6)] : [Math.max(Math.min(0, linksRuf?.() ?? 0) / welt.abstand, k - 1.6), k + 0.2], true)
       },
       gezeichnet: () => { const [a, b] = zeichner.steht.current; return [a * welt.abstand, b * welt.abstand] },
+      vorzeichnen(halt) { const k = q.kamera / welt.abstand; zeichner.wuensche([Math.min(k, halt), Math.max(k, halt)], true) },
       gleite(ziel, v, halt, fertig) {
         if (halt !== undefined) q.blick = halt
         q.frei = false

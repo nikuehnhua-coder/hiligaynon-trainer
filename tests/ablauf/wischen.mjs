@@ -1,4 +1,6 @@
 // Durch die Halte wischen: Finger, Maus und Trackpad; Enden der Linie, Schilder, Stau, Linienwechsel. Nirgends darf die Straße leer sein.
+//   node tests/ablauf/wischen.mjs [bedienung|zwanzig|zwanzig-stau]: drei unabhängige Teile. GERAET=iphone|d1280: nur eins davon.
+//   Höchstens zwei Browser zugleich. Stillstand streng messen: GRENZE=700, allein und bei ruhigem Mac
 import { lernstand } from '../daten/lesen.mjs'
 import { laden, laufen } from './gemeinsam.mjs'
 
@@ -30,7 +32,7 @@ const finger = (seite, { x, y = 230, dx, dy = 0, ms, halten = 0, ziel }) => seit
   // Zeichnet die Szene das getroffene Männchen neu, schickt der Browser den Finger an das, was jetzt darunter liegt (mit echten Berührungen nachgeprüft)
   const an = (px, py) => (el.isConnected ? el : document.elementFromPoint(px, py) ?? document.body)
   const los = (art, px, py, zeit) => an(px, py).dispatchEvent(Object.defineProperty(new PointerEvent(art, { bubbles: true, cancelable: true, isPrimary: true, pointerId: 7, pointerType: 'touch', button: 0, clientX: px, clientY: py }), 'timeStamp', { value: t0 + zeit }))
-  const bild = () => new Promise((f) => requestAnimationFrame(f))
+  const bild = () => new Promise((f) => setTimeout(f, 16)) // wie ein echter Finger: wartet nicht auf langsame Bilder
   los('pointerdown', x, y, 0)
   for (let t = 0; t < ms;) { await bild(); t = Math.min(ms, t + 16); los('pointermove', x + (dx * t) / ms, y + (dy * t) / ms, t) }
   const unterwegs = new DOMMatrix(getComputedStyle(document.querySelector('.linien-bild:not(.alt) .neu-e-mitte')).transform).m41
@@ -40,7 +42,8 @@ const finger = (seite, { x, y = 230, dx, dy = 0, ms, halten = 0, ziel }) => seit
   return unterwegs
 }, { x, y, dx, dy, ms, halten, ziel })
 
-await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe, geraet }) => {
+const teil = process.argv[2] ?? 'bedienung'
+await laufen(`wischen-${teil}`, { bedienung: 4196, zwanzig: 4197, 'zwanzig-stau': 4198 }[teil], process.env.GERAET ? [process.env.GERAET] : ['iphone', 'd1280'], async ({ seite, bild, pruefe, geraet }) => {
   const iphone = geraet === 'iphone'
   const [b, y] = [seite.viewportSize().width, 230]
   await seite.waitForSelector('.neu-laden.weg', { state: 'attached' })
@@ -48,9 +51,67 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
   await waechter(seite)
   const nummer = async () => Number((await seite.evaluate(() => document.querySelector('.halt-kicker')?.textContent ?? document.querySelector('.fahrplan')?.textContent ?? '')).match(/Halt (\d+)/)?.[1])
   const start = await kamera(seite)
-  const ruhe = () => seite.waitForTimeout(1300)
+  /** Wartet, bis das Bild steht (statt fester Zeit: schneller, und auf langsamen Rechnern trotzdem sicher) */
+  const ruhe = () => seite.evaluate(async () => {
+    const lage = () => new DOMMatrix(getComputedStyle(document.querySelector('.linien-bild:not(.alt) .neu-e-mitte')).transform).m41
+    let [vor, still] = [NaN, 0]
+    for (let i = 0; i < 160 && still < 7; i++) { await new Promise((f) => setTimeout(f, 50)); const l = lage(); still = l === vor && !document.querySelector('.neu-haelt') ? still + 1 : 0; vor = l }
+  })
   /** Wartet, bis etwas stimmt: Neben anderen Abläufen zeichnet der Rechner manchmal langsamer */
   const bis = async (f) => { for (let i = 0; i < 25; i++) { if (await f()) return true; await seite.waitForTimeout(200) } return false }
+  /** 20 schnelle Wische in jede Richtung: Der Halt ändert sich nie um mehr als einen auf einmal und insgesamt höchstens einmal je Wisch */
+  const zwanzig = async (wann, trackpad = false) => {
+    for (const r of [1, -1]) {
+      const von = await nummer()
+      await seite.evaluate(() => {
+        const lies = () => Number((document.querySelector('.halt-kicker')?.textContent ?? document.querySelector('.fahrplan')?.textContent ?? '').match(/Halt (\d+)/)?.[1])
+        window.spur = [lies()]; window.haenger = 0; window.spurt = true
+        let vor = performance.now()
+        const f = (t) => { const n = lies(); if (n !== window.spur.at(-1)) window.spur.push(n); window.haenger = Math.max(window.haenger, t - vor); vor = t; if (window.spurt) requestAnimationFrame(f) }
+        requestAnimationFrame(f)
+      })
+      for (let i = 0; i < 20; i++) {
+        if (trackpad) await wische(r)
+        else await finger(seite, { x: r > 0 ? b * 0.9 : b * 0.1, y, dx: -r * b * 0.75, ms: 60 + (i % 4) * 30 })
+        await seite.waitForTimeout([30, 90, 200][i % 3])
+      }
+      await ruhe()
+      const { spur, haenger } = await seite.evaluate(() => { window.spurt = false; return { spur: window.spur, haenger: Math.round(window.haenger) } })
+      const wo = await nummer()
+      pruefe(spur.every((n, i) => !i || Math.abs(n - spur[i - 1]) === 1) && spur.length <= 21, `20 Wische ${wann}${trackpad ? ' (Trackpad)' : ''}: Sprung ${spur.join(' ')}`)
+      pruefe(wo !== von || von === (r > 0 ? 14 : 1), `20 Wische ${wann}${trackpad ? ' (Trackpad)' : ''}: bewegt sich nicht (${von})`)
+      pruefe(haenger < (process.env.GRENZE ?? 1500), `20 Wische ${wann}${trackpad ? ' (Trackpad)' : ''}: ${haenger} ms Stillstand`)
+      console.log(`   20 Wische ${wann}${trackpad ? ' am Trackpad' : ''}: ${spur.join(' ')}, längster Hänger ${haenger} ms`)
+    }
+  }
+  /** Kräftiger Wisch am Trackpad mit Nachlauf wie auf dem Mac, der mitten im nächsten abreißt */
+  const wische = (r) => seite.evaluate(async (r) => {
+    const hoch = [2, 9, 26, 60, 95, 120, 118]
+    const t0 = performance.now()
+    let i = 0
+    for (const d of [...hoch, ...Array.from({ length: 26 }, (_, k) => Math.max(1, Math.round(105 * Math.exp(-k / 7))))]) {
+      if (i % 2 === 0) await new Promise((f) => setTimeout(f, 16))
+      document.querySelector('.st-szene').dispatchEvent(Object.defineProperty(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaX: r * d }), 'timeStamp', { value: t0 + i++ * 8 }))
+    }
+  }, r)
+  const stauLaden = async () => {
+    await laden(seite, { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lernstand(-21))) })
+    await seite.reload()
+    await seite.waitForSelector('.neu-laden.weg', { state: 'attached' })
+    await seite.waitForTimeout(1500)
+    if (await seite.$('.st-unterwegs')) { await seite.mouse.click(b / 2, y); await seite.waitForTimeout(700) }
+    await waechter(seite)
+    await seite.waitForTimeout(1500)
+  }
+  if (teil !== 'bedienung') {
+    if (teil === 'zwanzig-stau') await stauLaden()
+    const wann = teil === 'zwanzig' ? 'ohne Stau' : 'mit langem Stau'
+    // Am Handy der Finger, am Desktop das Trackpad
+    await zwanzig(wann, !iphone)
+    const leer = await seite.evaluate(() => [...new Set(window.leer)])
+    pruefe(!leer.length, `Leere Stellen: ${leer.slice(0, 4).join(', ')}`)
+    return
+  }
   pruefe(await nummer() === 1, `Startet nicht am ersten Halt (${await kopf(seite)})`)
 
   // Am Anfang der Linie gibt die Straße nach und federt zurück
@@ -72,16 +133,19 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
   pruefe(abstand > 300, `Kamera steht nicht am zweiten Halt (${abstand})`)
   await bild('1-ein-halt')
 
-  // Kräftig: mehrere. Zweimal schnell hintereinander: jedes Mal weiter
+  // Kräftig und weit: trotzdem nur einer. Zweimal schnell hintereinander: jedes Mal einer
   await finger(seite, { x: b * 0.9, y, dx: -b * 0.8, ms: iphone ? 80 : 330 })
-  await ruhe(); await ruhe()
-  const weit = await nummer()
-  pruefe(weit >= 4 && weit <= 5, `Kräftiger Wisch: Halt ${weit}`)
+  await ruhe()
+  pruefe(await nummer() === 3, `Kräftiger Wisch: Halt ${await nummer()} statt 3`)
+  await finger(seite, { x: b * 0.95, y, dx: -b * 0.9, ms: 40 })
+  await ruhe()
+  pruefe(await nummer() === 4, `Sehr schneller Wisch: Halt ${await nummer()} statt 4`)
+  const weit = 4
   await finger(seite, { x: b * 0.3, y, dx: 90, ms: 110 })
   await seite.waitForTimeout(120)
   await finger(seite, { x: b * 0.3, y, dx: 90, ms: 110 })
   await ruhe()
-  pruefe(await nummer() === weit - 2, `Zweimal schnell zurück: Halt ${await nummer()} statt ${weit - 2}`)
+  pruefe(await bis(async () => await nummer() === weit - 2), `Zweimal schnell zurück: Halt ${await nummer()} statt ${weit - 2}`)
 
   // Senkrecht: nichts passiert. Wisch auf einem Schild: kein Tipp
   const vor = await kamera(seite)
@@ -110,7 +174,7 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
     const rad = (r) => seite.evaluate(async (r) => {
       const t0 = performance.now()
       for (const [i, d] of [8, 24, 40, 44, 30, 18, 12, 8, 6, 4, 3, 2, 1, 1].entries()) {
-        await new Promise((f) => requestAnimationFrame(f))
+        await new Promise((f) => setTimeout(f, 14))
         document.querySelector('.st-szene').dispatchEvent(Object.defineProperty(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaX: r * d }), 'timeStamp', { value: t0 + i * 14 }))
       }
     }, r)
@@ -144,13 +208,7 @@ await laufen('wischen', 4196, ['iphone', 'd1280'], async ({ seite, bild, pruefe,
   await bild('2-andere-linie')
 
   // Mit langem Stau: am Stau vorbei zu früheren Halten, vor dem ersten Halt frei an ihm entlang
-  await laden(seite, { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lernstand(-21))) })
-  await seite.reload()
-  await seite.waitForSelector('.neu-laden.weg', { state: 'attached' })
-  await seite.waitForTimeout(1500)
-  if (await seite.$('.st-unterwegs')) { await seite.mouse.click(b / 2, y); await seite.waitForTimeout(700) }
-  await waechter(seite)
-  await seite.waitForTimeout(1500)
+  await stauLaden()
   const bei = await nummer()
   await bild('3-stau')
   await finger(seite, { x: b * 0.3, y, dx: 90, ms: 110 })

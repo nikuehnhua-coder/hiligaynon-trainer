@@ -39,6 +39,8 @@ export interface SzenenGriff {
   fassen: (richtung: number) => void
   /** Bereich, in den die Kamera schon darf (Einheiten) */
   gezeichnet: () => [number, number]
+  /** Diesen Halt jetzt gleich zeichnen, auch wenn die Kamera noch woanders ist */
+  vorzeichnen: (halt: number) => void
   /** Weich nach `ziel` gleiten, mit dem Schwung `v` (Einheiten je ms); `halt`: der Halt, der dann gezeigt wird */
   gleite: (ziel: number, v: number, halt?: number, fertig?: () => void) => void
 }

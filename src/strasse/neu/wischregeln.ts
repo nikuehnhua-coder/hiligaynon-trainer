@@ -1,0 +1,52 @@
+// Regeln fürs Wischen, ohne Bildschirm und deshalb einzeln prüfbar (tests/wischen.test.ts): Ein Wisch geht genau einen Halt weiter.
+
+/** Schwung (Bildpunkte je ms), ab dem ein kurzer Wisch zählt */
+export const SCHWUNG = 0.28
+/** So weit muss man langsam ziehen, damit es zum Nachbarn geht (Anteil am Abstand zweier Halte) */
+export const WEIT = 0.17
+
+/** Zielhalt nach dem Loslassen: der angepeilte Halt `von` oder einer seiner Nachbarn, nie mehr.
+ *  `zug` = so weit wurde gezogen, in Halten (zu späteren positiv), `v` = Schwung in Bildpunkten je ms */
+export function zielHalt({ von, zug, v, letzter }: { von: number; zug: number; v: number; letzter: number }) {
+  // Wer am Ende zurückzieht, meint es nicht so: Dann geht es nicht weiter
+  const schritt = Math.abs(v) >= SCHWUNG ? (Math.sign(v) === Math.sign(zug) ? Math.sign(v) : 0) : Math.abs(zug) >= WEIT ? Math.sign(zug) : 0
+  return Math.max(0, Math.min(letzter, von + schritt))
+}
+
+/** Erkennt am Trackpad, wann nach einem gezählten Wisch wirklich ein neuer beginnt. Der Browser meldet nicht, wann die Finger weg sind, und das
+ *  System schickt danach noch bis zu zwei Sekunden Nachlauf. Der wird nur langsamer und wechselt nie die Richtung; ein neuer Wisch beginnt nach einer
+ *  Pause, in die andere Richtung, oder er wird nach fast völligem Stillstand wieder deutlich schneller. Verglichen wird das Tempo, nicht die
+ *  einzelne Meldung: Stockt der Rechner, fasst der Browser mehrere zusammen, und die sieht dann groß aus. */
+export class Nachlauf {
+  private an = false
+  private seite = 0
+  private hoch = 0
+  private tief = 0
+  private steigt = 0
+  private anders = 0
+  private vorher = 0
+  private seit = 0
+
+  get gesperrt() { return this.an }
+  /** Ein Wisch ist gezählt; `dx`, `tempo`: seine letzte Bewegung */
+  sperren(t: number, dx: number, tempo: number) {
+    ;[this.an, this.seite, this.hoch, this.tief, this.steigt, this.anders, this.vorher, this.seit] = [true, Math.sign(dx), tempo, tempo, 0, 0, tempo, t]
+  }
+  /** Es kam eine Weile gar nichts mehr */
+  pause() { this.an = false }
+  /** Gehört diese Bewegung noch zum gezählten Wisch? `tempo` in Bildpunkten je ms */
+  schluckt(t: number, dx: number, tempo: number) {
+    if (!this.an) return false
+    if (Math.sign(dx) !== this.seite && Math.abs(dx) >= 2) {
+      if (++this.anders >= 2) this.an = false
+      return this.an
+    }
+    this.anders = 0
+    this.hoch = Math.max(this.hoch, tempo)
+    this.tief = Math.min(this.tief, tempo)
+    this.steigt = tempo > this.vorher * 1.08 ? this.steigt + 1 : 0
+    this.vorher = tempo
+    if (t - this.seit > 250 && this.tief < this.hoch * 0.25 && this.steigt >= 3 && tempo > this.tief * 3 + 0.25) this.an = false
+    return this.an
+  }
+}

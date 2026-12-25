@@ -6,7 +6,8 @@ import type { ZusatzBild } from '../neu/anschluss'
 import { FAHRZEUG_GROESSE, FahrradFahrt, Krad, Tricycle } from '../neu/tricycle'
 import { SPUR_VORN, type Fueller } from './anordnung'
 import { Dampf, Figur, Hupen, Zzz, type FigurProps, type Haar, type Pose } from './figur'
-import { AndererJeep, Auto, Kanister, Saecke, Van } from './wagen'
+import { AndererJeep } from './jeeps'
+import { Auto, Kanister, Saecke, Van } from './wagen'
 
 const V = 8
 const HAARE: Haar[] = ['kappe', 'lang', 'kurz', 'hut', 'zopf', 'tuch', 'kurz']
@@ -47,7 +48,7 @@ function Bild({ f, spaet, ruhig }: { f: Fueller; spaet: boolean; ruhig: boolean 
     </>
   }
   if (art === 'van') return <><Van saat={saat} schlafen={spaet && laune > 0} raus={wut ? (saat % 2 ? 'winkt' : 'faust') : undefined} />{saat % 2 === 0 && <Dachgepaeck x={-14} y={-45.500} saat={saat} />}<Beule x={-30} y={-13} /></>
-  return <><AndererJeep saat={2 + (saat % 3)} schlafen={spaet && laune > 0} raus={wut ? 'faust' : undefined} />{voll ? <><Figur x={-38} y={-53} saat={saat} beine="sitzt" pose="hoch" haar={HAARE[saat % 7]} mund g={1} /><Figur x={-24} y={-53} saat={saat + 2} beine="sitzt" pose="haengt" haar="lang" g={1} /><Dachgepaeck x={4} y={-53.500} saat={saat} /></> : <Dachgepaeck x={-20} y={-53.500} saat={saat} />}</>
+  return <><AndererJeep saat={2 + (saat % 6)} schlafen={spaet && laune > 0} raus={wut ? 'faust' : undefined} />{voll ? <><Figur x={-38} y={-53} saat={saat} beine="sitzt" pose="hoch" haar={HAARE[saat % 7]} mund g={1} /><Figur x={-24} y={-53} saat={saat + 2} beine="sitzt" pose="haengt" haar="lang" g={1} /><Dachgepaeck x={4} y={-53.500} saat={saat} /></> : <Dachgepaeck x={-20} y={-53.500} saat={saat} />}</>
 }
 /** Wo Rücklicht und Scheinwerfer sitzen */
 export const LAMPEN: Record<Fueller['art'], [[number, number], [number, number]]> = { krad: [[15, -15], [-17, -12]], trio: [[15, -15], [-17, -12]], rad: [[13, -14], [-13, -9]], tri: [[19, -15], [-24, -7]], auto: [[40, -16], [-39, -16]], kombi: [[40, -16], [-39, -16]], van: [[45, -18], [-44, -21]], jeep: [[59, -23], [-59, -23]] }

@@ -10,7 +10,8 @@ import { Mensch } from '../neu/natur'
 import { GEHWEG, FAHRBAHN } from '../neu/strasse'
 import { FAHRZEUG_GROESSE, FahrradFahrt, Krad, Tricycle, tricycleArt } from '../neu/tricycle'
 import { SPUR_GEGEN, type Aufstellung } from './anordnung'
-import { AndererJeep, Auto, Bus, Eiswagen, Gespiegelt, Kleinlaster, Melonen, Pickup, Rohrlaster, Saecke, Van } from './wagen'
+import { AndererJeep } from './jeeps'
+import { Auto, Bus, Eiswagen, Gespiegelt, Kleinlaster, Melonen, Pickup, Rohrlaster, Saecke, Van } from './wagen'
 
 type Fahrzeug = 'auto' | 'kombi' | 'van' | 'pickup' | 'laster' | 'rohr' | 'bus' | 'eis' | 'jeep' | 'tri' | 'motor' | 'rad'
 type Art = Fahrzeug | 'geher' | 'vogel'
@@ -18,7 +19,7 @@ interface Teilnehmer { id: number; art: Art; rechts: boolean; x0: number; v: num
 
 /** halbe Länge, Höhe, Scheinwerfer [x, y] in Fahrtrichtung */
 const MASS: Record<Art, [number, number, [number, number]?]> = {
-  auto: [40, 34, [39, -16]], kombi: [40, 34, [39, -16]], van: [45, 47, [44, -18]], pickup: [46, 40, [45, -19]], laster: [54, 53, [52, -21]], rohr: [74, 68, [70, -20]], bus: [77, 66, [74, -17]], eis: [42, 68, [37, -17]], jeep: [61, 56, [58, -23]],
+  auto: [40, 39, [39, -16]], kombi: [40, 52, [39, -16]], van: [45, 62, [44, -18]], pickup: [46, 46, [45, -19]], laster: [54, 58, [52, -21]], rohr: [74, 68, [70, -20]], bus: [77, 79, [74, -17]], eis: [42, 68, [37, -17]], jeep: [63, 70, [59, -23]],
   tri: [31, 44, [22, -18]], motor: [20, 36, [15, -17]], rad: [18, 34], geher: [11, 32], vogel: [30, 30],
 }
 /** Wie oft was fährt: in der Stadt mehr Autos, auf dem Land mehr Tricycles und Laster */
@@ -38,14 +39,14 @@ const FARBE = [P.rot.grund, P.blau.grund, P.petrol.grund, P.gruen.schatten, P.te
 /** Ein fahrendes Fahrzeug, Blick nach rechts */
 function Bild({ art, saat, linie, prov }: { art: Fahrzeug; saat: number; linie: number; prov: number }) {
   const g = FAHRZEUG_GROESSE
-  if (art === 'auto' || art === 'kombi') return <Auto saat={saat} kombi={art === 'kombi'} />
-  if (art === 'van') return <Van saat={saat} />
-  if (art === 'pickup') return <Pickup saat={saat}>{saat % 3 === 0 ? <g transform="translate(-43 -17)"><Melonen /></g> : saat % 3 === 1 ? <g transform="translate(-42 -17)"><Saecke n={3} breit={12} /></g> : null}</Pickup>
+  if (art === 'auto' || art === 'kombi') return <Auto saat={saat} kombi={art === 'kombi'} dach={saat % 3 !== 0} />
+  if (art === 'van') return <Van saat={saat} dach={saat % 3 !== 0} />
+  if (art === 'pickup') return <Pickup saat={saat}>{saat % 3 === 0 ? <g transform="translate(-43 -17)"><Melonen /></g> : saat % 3 === 1 ? <g transform="translate(-42 -17)"><Saecke n={7} breit={9} /></g> : null}</Pickup>
   if (art === 'laster') return <Kleinlaster saat={saat} plane={saat % 2 ? [P.creme.schatten, P.petrol.grund, P.terra.grund][saat % 3] : undefined}>{saat % 2 ? null : <g transform="translate(-51 -21)"><Saecke n={7} breit={14} /></g>}</Kleinlaster>
   if (art === 'rohr') return <Rohrlaster saat={saat} />
-  if (art === 'bus') return <Bus saat={saat} />
+  if (art === 'bus') return <Bus saat={saat} dach={saat % 2 === 0} />
   if (art === 'eis') return <Eiswagen saat={saat} />
-  if (art === 'jeep') return <AndererJeep saat={2 + (saat % 3)} />
+  if (art === 'jeep') return <AndererJeep saat={saat} dach />
   if (art === 'tri') return <g transform={`scale(${g})`}><Tricycle art={tricycleArt(linie, saat, prov)} saat={saat} gast={zufall(saat * 1.7) < 0.85} links /></g>
   if (art === 'motor') return <g transform={`scale(${g})`}><path d="M-22 0.600q20 -2.400 44 0l-6 2.600h-32z" fill="#2c3a3a" opacity="0.26" /><Krad f={FARBE[saat % 5]} saat={saat} hut={prov > 0.5 && saat % 2 === 0} /></g>
   return <g transform={`scale(${g})`}><FahrradFahrt f={FARBE[(saat + 2) % 5]} saat={saat} /></g>

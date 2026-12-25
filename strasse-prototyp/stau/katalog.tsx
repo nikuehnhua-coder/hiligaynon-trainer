@@ -6,7 +6,8 @@ import '../../src/styles.css'
 import '../../src/strasse/strasse.css'
 import '../../src/strasse/stau/stau.css'
 import { Figur, Hahn, type Haar, type Pose } from '../../src/strasse/stau/figur'
-import { AndererJeep, Auto, Bus, Eiswagen, Kleinlaster, Pickup, Rohrlaster, Saecke, Van, Kanister, Melonen } from '../../src/strasse/stau/wagen'
+import { AndererJeep } from '../../src/strasse/stau/jeeps'
+import { Auto, Bus, Eiswagen, Kleinlaster, Pickup, Rohrlaster, Saecke, Van, Kanister, Melonen } from '../../src/strasse/stau/wagen'
 import { Jeepney } from '../../src/strasse/neu/jeepney'
 import { P } from '../../src/strasse/farben'
 import { ROLLEN, SPAETE_SZENEN, type RollenName } from '../../src/strasse/stau/rollen'
@@ -33,7 +34,13 @@ const rollenBild = () => (
   </div>
 )
 createRoot(document.getElementById('root')!).render(
-  namen.length ? rollenBild() : <div id="bild" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, width: 1500, background: '#fff' }}>
+  namen.length ? rollenBild() : q.has('wagen') ? <div id="bild" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, width: 1500, background: '#fff' }}>
+    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Feld key={i} b={132} h={74}><AndererJeep saat={i} dach /></Feld>)}
+    {[1, 3, 5].map((i) => <Feld key={`a${i}`} b={92} h={52}><Auto saat={i} dach /></Feld>)}{[0, 2, 5].map((i) => <Feld key={`k${i}`} b={92} h={52}><Auto saat={i} kombi dach /></Feld>)}
+    {[0, 1, 2, 7].map((i) => <Feld key={`v${i}`} b={104} h={64}><Van saat={i} dach /></Feld>)}{[2, 4].map((i) => <Feld key={`p${i}`} b={104} h={52}><Pickup saat={i}><g transform="translate(-42 -17)"><Saecke n={7} breit={9} /></g></Pickup></Feld>)}
+    <Feld b={120} h={64}><Kleinlaster saat={3}><g transform="translate(-51 -21)"><Saecke n={7} breit={14} /></g></Kleinlaster></Feld><Feld b={120} h={64}><Kleinlaster saat={5} plane={P.petrol.grund} /></Feld><Feld b={166} h={82}><Bus saat={0} dach /></Feld><Feld b={156} h={76}><Rohrlaster saat={2} /></Feld><Feld b={92} h={76}><Eiswagen saat={2} offen /></Feld>
+    <Feld b={200} h={96}><g transform="scale(1)"><Jeepney route="ILOILO CITY" /></g></Feld>
+  </div> : <div id="bild" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, width: 1500, background: '#fff' }}>
     <Feld b={92}><Auto saat={0} raus="faust" /></Feld>
     <Feld b={92}><Auto saat={1} kombi /></Feld>
     <Feld b={100}><Van saat={0} schild="TIGERS" /></Feld>

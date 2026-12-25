@@ -8,7 +8,8 @@ import { ROHR } from '../neu/rohr'
 import { Karren } from '../neu/strasse'
 import { FAHRZEUG_GROESSE, FahrradFahrt, Krad, Tricycle } from '../neu/tricycle'
 import { Dampf, Eis, Figur, Hahn, hand, HAUT, Hocker, Hupen, Kochtopf, Kopf, Korb, Schirm, Zzz, type FigurProps, type Pose } from './figur'
-import { AndererJeep, Auto, Bus, Eiswagen, Insasse, Kanister, Kleinlaster, Melonen, Pickup, Rohrlaster, Saecke, Van } from './wagen'
+import { AndererJeep } from './jeeps'
+import { Auto, Bus, Eiswagen, Insasse, Kanister, Kleinlaster, Melonen, Pickup, Rohrlaster, Saecke, Van } from './wagen'
 
 /** Straßenrand vorn, gemessen von der Rollfläche */
 export const V = 8

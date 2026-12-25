@@ -4139,6 +4139,12 @@ html.tastatur-offen .app {
   justify-content: flex-start;
 }
 
+@media (pointer: coarse) {
+  html.tastatur-offen .rolle {
+    height: calc(100lvh - var(--tastatur)); /* das Ende langer Listen bleibt über der Tastatur erreichbar */
+  }
+}
+
 html.tastatur-offen .tabs {
   display: none;
 }

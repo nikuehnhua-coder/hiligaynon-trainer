@@ -105,6 +105,10 @@ await Promise.all(
       const fehlt = vorher[t].filter((x) => !jetzt.has(JSON.stringify(x)))
       pruefe(!fehlt.length && nachher[t].length === vorher[t].length, `${t}: ${fehlt.length} verändert, ${vorher[t].length} → ${nachher[t].length}`)
     }
+    // Offline-Speicher: nichts mehr von der alten Fassung, auch keine Aufnahmen
+    const reste = await s.evaluate(async () => (await Promise.all((await caches.keys()).map(async (n) => (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname)))).flat())
+    const fremd = reste.filter((p) => !existsSync(join(neu, p === '/' ? 'index.html' : decodeURIComponent(p))))
+    pruefe(reste.length > 5 && !fremd.length, `Im Offline-Speicher liegt noch Altes: ${fremd.slice(0, 3)} (${fremd.length} von ${reste.length})`)
     const danach = await profil(s)
     pruefe(danach === text, `Profil anders:\n  ${text.slice(0, 300)}\n  ${danach.slice(0, 300)}`)
 

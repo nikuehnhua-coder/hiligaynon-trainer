@@ -5,7 +5,7 @@ import { GuisiTurm } from './leuchttuerme'
 import { CampoSanto, Guimbal, Janiuay, JordanMangos, Miagao, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
 import { CabatuanKirche, PaviaKirche } from './kirchen'
 import { Reisebene } from './reisebene'
-import { flussmuendung, SalzSibunag, WindparkSanLorenzo, WINDPARK } from './guimaras'
+import { flussmuendung, SalzSibunag, SIBUNAG, WindparkSanLorenzo, WINDPARK } from './guimaras'
 import { OtonMarkt } from './markt'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
@@ -59,7 +59,7 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [land('kuboE', 11)], rechts: [land('gemuese', 13), land('holzB', 14)],
   },
   Sibunag: {
-    wz: { links: -158, rechts: 204, bild: <SalzSibunag /> }, dx: 34, motiv: flussmuendung, platz: 'gras', strahlt: [-112, 44], wege: [{ art: 'erde', x: 0, y: 2, b: 20, bu: 26, fuss: 6, schwung: 3, hof: [{ x: 0, b: 86, von: -5, bis: 12 }], saat: 7 }],
+    wz: { links: -200, rechts: 120, bild: <SalzSibunag /> }, dx: 16, motiv: flussmuendung, flach: SIBUNAG, strahlt: [-123, 48],
     links: [land('fischerB', 15), land('palmen', 16)], rechts: [land('bananen', 17), land('fischerA', 18)],
   },
   'Nueva Valencia': {

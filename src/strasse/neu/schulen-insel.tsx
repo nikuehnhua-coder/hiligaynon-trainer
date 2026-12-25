@@ -3,10 +3,11 @@
 import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BETON, blattAuf, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Text, Topf, z } from '../bauten/teile'
 import { Boden, Glocke } from './bauteile-wz'
-import { Watt } from './flusslauf'
 import { Baum, Busch, LAUB, LAUB_KUEHL, Krone, Mensch, Palme } from './natur'
 import { Flagge, Flechtwand, Nipadach, ROSTB } from './provinz'
 import { DORF, Feger, Klasse, Lehrkraft, Nachtlampe, Reifen, Rippendach, rund, Schueler, SPORT, STADT, Wachmann, Zeit } from './schulteile'
+import { MEER } from './boote'
+import { Setzlinge, Spiegel } from './mangroven'
 import { Mangrove } from './ufer'
 import { Q } from './wahrzeichen'
 
@@ -130,10 +131,9 @@ export function MangrovenKlasse() {
   const B = stufen(P.blau.grund)
   const F = -30
   return (
-    <g>
-      <Watt l={-134} r={146} saat={8} />
+    <g transform="translate(0 21)">
+      <Spiegel an={[...reihe(6, (i): [number, number, number] => [-82 + i * 21.500, 4, 9]), [-125, 0, 7], [-101, 0, 7], [66, 1, 8], [105, 2, 8], [84, 2, 10]]} n={4} /><Spiegel an={[[-27, 5, 112]]} n={3} f={MEER.schatten} o={0.4} />
       {/* ---- hinten: kleinere, kühlere Mangroven und die Bücherhütte ---- */}
-      <Fl d="M-140 -22q2 -14 16 -13q6 -11 20 -7q12 -8 22 2q8 6 4 18zM26 -24q4 -14 16 -13q14 -4 20 13zM104 -24q4 -16 18 -15q18 -4 24 15z" f={LAUB_KUEHL.grund} /><Fl d="M-128 -33q8 -6 18 -4q-8 4 -18 4zM-98 -41q10 -4 18 2q-10 2 -18 -2zM114 -36q8 -6 18 -2q-8 4 -18 2z" f={LAUB_KUEHL.licht} />
       <Fl d={re(-128, -30, 3, 30) + re(-104, -30, 3, 30)} f={HOLZ.schatten} /><Flechtwand x={-130} y={-56} b={34} h={26} s={BAMBUS} saat={3} /><Fl d={re(-122, -51, 12, 11)} f={INNEN_W} /><Li d="M-122 -51h12v11h-12z" f={HOLZ.licht} b={1.300} /><g transform="translate(-113 -55)"><Nipadach b={52} h={27} first={8} saat={4} wb={36} /></g><Fl d={re(-134, -31, 50, 2.800)} f={HOLZ.licht} /><Fl d={re(-134, -28.200, 50, 1.200)} f={HOLZ.dunkel} />
       <g transform="translate(-112 3)"><Mangrove saat={3} g={1} /></g>
       {/* ---- Pfähle und Schatten unter dem Klassenhaus ---- */}
@@ -163,11 +163,11 @@ export function MangrovenKlasse() {
       <Fl d={re(61, -102, 48, 2.200) + reihe(8, (i) => re(62 + i * 6.300, -101, 1.400, 12)).join('')} f={HOLZ.kante} /><Li d="M65 -90v-30M105 -90v-30" f={HOLZ.schatten} b={2.300} /><g transform="translate(85 -117)"><Nipadach b={64} h={25} first={6} saat={3} wb={40} frisch /></g>
       <Li d="M80 2V-46M89 2V-46" f={HOLZ.licht} b={1.600} /><Li d={reihe(8, (i) => `M80 ${-3 - i * 5.700}h9`).join('')} f={HOLZ.licht} b={1.300} />
       {/* ---- Bohlentreppe und Steg bis zum Sandweg ---- */}
-      <Li d="M-7 -28L-10 30M15 -28L18 30" f={HOLZ.dunkel} b={2.200} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -27 + i * 4.300, 23 + i * 0.500, 2.600)).join('')} f={HOLZ.kante} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -24.400 + i * 4.300, 23 + i * 0.500, 1.300)).join('')} f={HOLZ.tief} /><Fl d={reihe(11, (i) => re(-9 - i * 0.350, 3.500 + i * 3.500, 26 + i * 0.700, 2.900)).join('')} f={HOLZ.licht} /><Fl d={reihe(11, (i) => re(-9 - i * 0.350, 6.200 + i * 3.500, 26 + i * 0.700, 0.700)).join('')} f={HOLZ.schatten} /><Li d="M-8 -30v-13L-12 -5v14M16 -30v-13L20 -5v14" f={HOLZ.licht} b={1.700} />
+      <Li d="M-7 -28L-10 17M15 -28L18 17" f={HOLZ.dunkel} b={2.200} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -27 + i * 4.300, 23 + i * 0.500, 2.600)).join('')} f={HOLZ.kante} /><Fl d={reihe(7, (i) => re(-7.500 - i * 0.250, -24.400 + i * 4.300, 23 + i * 0.500, 1.300)).join('')} f={HOLZ.tief} /><Fl d={reihe(4, (i) => re(-9 - i * 0.350, 3.500 + i * 3.500, 26 + i * 0.700, 2.900)).join('')} f={HOLZ.licht} /><Fl d={reihe(4, (i) => re(-9 - i * 0.350, 6.200 + i * 3.500, 26 + i * 0.700, 0.700)).join('')} f={HOLZ.schatten} /><Li d="M-8 -30v-13L-12 -5v14M16 -30v-13L20 -5v14" f={HOLZ.licht} b={1.700} />
       {/* ---- Vordergrund: Einbaum, Setzlinge, große Mangrove ---- */}
-      <g transform="translate(66 20)"><Fl d="M-26 -5q26 6 52 0q-4 8 -10 8h-32q-6 0 -10 -8z" f={P.rot.grund} /><Fl d="M-26 -5q26 6 52 0l-1.500 2.600q-25 5 -49 0z" f={P.rot.licht} /><Li d="M-10 -2L-2 -14" f={BAMBUS.licht} b={1.200} /></g>
-      <Fl d={reihe(5, (i) => `M${-74 + i * 11} 27v-6l-2.600 -2.400l2.600 0.800l0.800 -3l0.800 3l2.600 -0.800l-2.600 2.400v6z`).join('')} f={LAUB.grund} />
-      <Zeit mittag={<><Schueler l={[[-100, 26, 0.8, 'k'], [-90, 27, 0.8, '.']]} u={SPORT} /><Lehrkraft x={-81} y={27} f={P.ocker.licht} i={2} pose="winkt" spiegel /></>} morgen={<Schueler l={[[4, 8, 0.84, '.'], [4, 24, 0.86, '.']]} u={DORF} ranzen />} abend={<Schueler l={[[4, 20, 0.86, '.'], [-88, 27, 0.8, 'k']]} u={DORF} ranzen />} />
+      <g transform="translate(62 11)"><Fl d="M-26 -5q26 6 52 0q-4 8 -10 8h-32q-6 0 -10 -8z" f={P.rot.grund} /><Fl d="M-26 -5q26 6 52 0l-1.500 2.600q-25 5 -49 0z" f={P.rot.licht} /><Li d="M-10 -2L-2 -14" f={BAMBUS.licht} b={1.200} /></g>
+      <g transform="translate(-76 11)"><Setzlinge n={5} saat={2} /></g>
+      <Zeit mittag={<><Schueler l={[[-104, 14, 0.8, 'k'], [-94, 15, 0.8, '.']]} u={SPORT} /><Lehrkraft x={-85} y={15} f={P.ocker.licht} i={2} pose="winkt" spiegel /></>} morgen={<Schueler l={[[4, 8, 0.84, '.'], [4, 17, 0.86, '.']]} u={DORF} ranzen />} abend={<Schueler l={[[4, 15, 0.86, '.'], [-92, 15, 0.8, 'k']]} u={DORF} ranzen />} />
       <g transform="translate(126 5)"><Mangrove saat={8} g={0.95} /></g>
     </g>
   )

@@ -5,7 +5,7 @@ import { Fl, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import type { Zone } from '../strassenzug'
 import { graeser, LAUB, wolke } from './natur'
 import { dunst, HORIZONT, type Fernblick } from './ferne'
-import { raster } from './raster'
+import { raster, zug } from './raster'
 
 /* ---------------- Hügel, Palmen, Skyline ---------------- */
 
@@ -167,12 +167,16 @@ function Hinterhaus({ x, w, i, q }: { x: number; w: number; i: number; q: Zone }
 /** eigene Farbe, damit die Lampen am Abend diese Fenster finden */
 export const FERNFENSTER = dunst(mische(N.dunkel, P.petrol.grund, 0.6), 0.42)
 
-export function Hinterhaeuser({ von, bis, zone }: { von: number; bis: number; zone: (x: number) => Zone }) {
+/** `land`: 1 = Land, 0 = offene Fläche (weite.tsx): Dort läuft das Land flach aus, Bäume werden kleiner, Häuser hören vorher auf */
+export function Hinterhaeuser({ von, bis, zone, land = () => 1 }: { von: number; bis: number; zone: (x: number) => Zone; land?: (x: number) => number }) {
+  const boden = (x: number) => FUSS - 1 + (1 - land(x)) * 26
   return (
     <g>
       {/* Baumgürtel auf ganzer Länge: In der Provinz füllt er, was in der Stadt Häuser füllen */}
       {raster(von, bis, 36, 3, 1, 50).filter((q) => zone(q.x0) !== 'stadt').map(({ x, i, r }) => {
-        const h = zone(x) === 'provinz' ? 46 + r * 26 : 38 + r * 20
+        const n = land(x)
+        if (n < 0.22) return null
+        const h = (zone(x) === 'provinz' ? 46 + r * 26 : 38 + r * 20) * (0.35 + 0.65 * n)
         return zufall(i * 2.3) < 0.24 ? (
           <Fl key={i} d={palme(x, FUSS, h * 1.7, i)} f={dunst(LAUB.schatten, 0.3)} />
         ) : (
@@ -185,11 +189,12 @@ export function Hinterhaeuser({ von, bis, zone }: { von: number; bis: number; zo
       })}
       {raster(von, bis, 57, 5, 1, 90).map(({ x0, i, r }) => {
         const q = zone(x0)
+        if (land(x0 - 20) < 0.99 || land(x0 + 70) < 0.99) return null
         if (zufall(i * 7.1) < (q === 'stadt' ? 0.04 : q === 'vorort' ? 0.34 : 0.8)) return null
         return <Hinterhaus key={i} x={x0 + (q === 'stadt' ? 0 : r * 12)} w={q === 'stadt' ? 58 : 38 + r * 14} i={i + 400} q={q} />
       })}
-      <Fl d={re(von - 2, FUSS - 1, bis - von + 4, 60)} f={dunst(LAUB.grund, 0.3)} />
-      <Fl d={raster(von, bis, 40).map(({ x0, i }) => graeser(x0, x0 + 40, FUSS, 7, i, 0.12)).join('')} f={dunst(LAUB.schatten, 0.3)} />
+      <Fl d={land(von) === 1 && land(bis) === 1 && land((von + bis) / 2) === 1 ? re(von - 2, FUSS - 1, bis - von + 4, 60) : `${zug(von - 2, bis + 2, boden, 6, 'M')}V${FUSS + 59}H${von - 2}z`} f={dunst(LAUB.grund, 0.3)} />
+      <Fl d={raster(von, bis, 40).filter(({ x0 }) => land(x0) > 0.97 && land(x0 + 40) > 0.97).map(({ x0, i }) => graeser(x0, x0 + 40, FUSS, 7, i, 0.12)).join('')} f={dunst(LAUB.schatten, 0.3)} />
     </g>
   )
 }

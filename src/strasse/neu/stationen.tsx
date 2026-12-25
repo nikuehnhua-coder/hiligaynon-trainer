@@ -21,6 +21,7 @@ import type { Feldart, Vorn } from './vordergrund'
 import { AM_FELDRAND, VORNE, type Vorderbild } from './wiesenszenen'
 import type { Lampenart, Platzbild } from './vorplaetze'
 import type { Weg } from './wege'
+import type { Flach } from './weite'
 import type { Region, Teil } from './zeile'
 
 /** Bild einer Station; alles außer `wz` ist freiwillig */
@@ -34,6 +35,8 @@ export interface Ortsbild {
   wege?: Weg[]
   /** eigenes Pflaster und eigene Möbel (vorplaetze.tsx), statt des schlichten Platzes aus `platz` */
   vorplatz?: Platzbild
+  /** weite, flache Landschaft hinter der Straße statt Häuserzeile und Wiese (weite.tsx) */
+  flach?: Flach
   /** Zufahrt: abgesenkter Bordstein von–bis (Koordinaten wie bei den Wegen) */
   einfahrt?: [number, number]
   /** Laternen am Gehweg; x von der Haltestelle aus */

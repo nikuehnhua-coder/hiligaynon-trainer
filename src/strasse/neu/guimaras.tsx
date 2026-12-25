@@ -9,12 +9,13 @@ import { Reiher } from './dorfleben'
 import { DUNST } from './ferne'
 import { Mangobaum } from './land'
 import type { Motiv } from './motive'
-import { Banane, Busch, graeser, GRAS, Krone, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
+import { Banane, Busch, graeser, GRAS, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
 import { Holzhaus, Kubo, Nipadach } from './provinz'
 import { NurNacht, NurTag } from './spaet'
 import { Netzgestell } from './stuecke'
 import { Mangrove } from './ufer'
 import { ERDWEG } from './wege'
+import type { Flach } from './weite'
 
 const bei = (x: number, y: number, kind: ReactNode, g = 1) => <g transform={`translate(${z(x)} ${z(y)})${g === 1 ? '' : ` scale(${g})`}`}>{kind}</g>
 
@@ -162,37 +163,43 @@ const Haufen = ({ b, h, saat = 1 }: { b: number; h: number; saat?: number }) => 
 }
 /** Weidenkorb voller Salz */
 const Salzkorb = ({ g = 1 }: { g?: number }) => <g transform={`scale(${g})`} data-fuss="Salzkorb"><Fl d="M-7 -8q3 -5 7 -5t7 5z" f={SALZ.grund} /><Fl d="M-7 -8q3 -5 7 -5q-3 2 -3 5z" f={mische(SALZ.schatten, P.blau.licht, 0.3)} /><Fl d="M-8 -8h16l-2.200 8h-11.600z" f={BAMBUS.grund} /><Fl d="M-8 -8h4.400l1 8h-3.200z" f={BAMBUS.schatten} /><Li d="M-7.300 -5.400h14.600M-6.600 -2.800h13.200" f={BAMBUS.tief} b={0.7} /></g>
-/** Salzbeete auf Straßenhöhe: Tiefe d = 1 liegt an der Straße, alles läuft auf einen Punkt weit hinten zu */
-function Beete({ l, r, fx }: { l: number; r: number; fx: number }) {
-  const [HOR, VORN] = [-46, 27]
-  const T = [1, 1.340, 1.820, 2.500, 3.500]
-  const y = (d: number) => HOR + (VORN - HOR) / d
-  const x = (u: number, d: number) => fx + (u - fx) / d
-  const n = 4
-  const u = (i: number) => l + ((r - l) * i) / n
-  const zelle = (i: number, k: number, rand: number) => { const [a, b, v, h] = [u(i) + rand, u(i + 1) - rand, T[k] * (1 + rand * 0.004), T[k + 1] * (1 - rand * 0.004)]; return `M${z(x(a, h))} ${z(y(h) + rand * 0.12)}L${z(x(b, h))} ${z(y(h) + rand * 0.12)}L${z(x(b, v))} ${z(y(v) - rand * 0.24)}L${z(x(a, v))} ${z(y(v) - rand * 0.24)}z` }
-  /** 0 frisch geflutet, 1 Kruste wächst, 2 weiß, zum Ernten bereit */
-  const art = (i: number, k: number) => [[2, 1, 2, 0], [0, 2, 1, 2], [1, 0, 2, 1], [2, 2, 0, 1]][k][i]
+/** Salzbeete als flache, waagerechte Streifen: y = 0 ist das ferne Ufer, bei y = 30 beginnt der Weg an der Straße. Nach hinten werden
+ *  sie schmaler, blasser und enger; alle Querdämme laufen auf einen Punkt knapp über dem Ufer zu */
+const REIHEN = [1.6, 3.6, 6.6, 11, 17.2, 26, 38.6]
+const gross = (y: number) => (y + 7.5) / 46
+function Salzfeld() {
+  const B = 900
+  const x = (u: number, y: number) => u * gross(y)
+  const kern = (k: number, art: number) => {
+    const [o, un] = [REIHEN[k], REIHEN[k + 1]]
+    const d = (un - o) * 0.13
+    const n = Math.ceil(B / gross(o) / 74)
+    return reihe(2 * n, (i) => { const u = (i - n) * 74 + k * 23; return { u, k: (Math.floor(zufall(i * 1.7 + k * 5.3) * 5) + k) % 3, i } }).filter((q) => q.k === art && Math.abs(x(q.u, un)) < B).map((q) => ({ ...q, a: q.u + 3.4, b: q.u + 70.6, o: o + d, un: un - d * 1.4 }))
+  }
+  const feld = (q: { a: number; b: number; o: number; un: number }) => `M${z(x(q.a, q.o))} ${z(q.o)}H${z(x(q.b, q.o))}L${z(x(q.b, q.un))} ${z(q.un)}H${z(x(q.a, q.un))}z`
   return (
     <g>
-      {/* Wiese rundherum, die nach außen ausläuft; der Lehmdamm schließt an sie an */}
-      <Fl d={`M${l - 26} ${VORN + 5}Q${l - 16} 2 ${z(x(l, 3.500) - 14)} ${z(y(3.500) - 3)}Q${fx} ${z(y(3.500) - 9)} ${z(x(r, 3.500) + 14)} ${z(y(3.500) - 2)}Q${r + 14} 4 ${r + 24} ${VORN + 5}z`} f={GRAS.grund} />
-      <Fl d={`M${l - 5} ${VORN + 1.500}L${z(x(l, 3.500) - 3)} ${z(y(3.500) - 1.500)}H${z(x(r, 3.500) + 3)}L${r + 5} ${VORN + 1.500}q${-(r - l) / 2} 3 ${-(r - l) - 10} 0z`} f={LEHM.licht} />
-      {reihe(4, (k) => 3 - k).flatMap((k) => reihe(n, (i) => {
-        const [a, d] = [art(i, k), (T[k] + T[k + 1]) / 2]
-        const [mx, my] = [x((u(i) + u(i + 1)) / 2, d), y(d)]
+      <Fl d={`M${-B} 0.600H${B}V44H${-B}z`} f={mische(LEHM.licht, GRAS.grund, 0.22)} />
+      {reihe(6, (k) => {
+        const f = (c: string) => mische(c, DUNST, 0.42 * (1 - k / 5) ** 1.5)
+        const [sole, kruste, weiss] = [kern(k, 0), kern(k, 1), kern(k, 2)]
+        const h = REIHEN[k + 1] - REIHEN[k]
         return (
-          <g key={`${k}${i}`}>
-            <Fl d={zelle(i, k, 2.200)} f={LEHM.schatten} /><Fl d={zelle(i, k, 3.400)} f={a === 2 ? SALZ.grund : a ? mische(SOLE.grund, SALZ.grund, 0.55) : SOLE.grund} />
-            {a === 0 && <Fl d={reihe(3, (j) => { const q = (u(i + 1) - u(i)) / d; return re(mx - q * 0.3 + zufall(i * 5 + k + j) * q * 0.3, my - 3 / d + (j * 3.400) / d, q * (0.2 + zufall(j + i) * 0.2), 0.900 / d + 0.15) }).join('')} f={N.weiss} o={0.85} />}
-            {a === 1 && <Fl d={reihe(9, (j) => { const q = (u(i + 1) - u(i)) / d; return `M${z(mx + (zufall(i * 7 + k * 3 + j) - 0.5) * q * 0.66)} ${z(my + ((zufall(j * 3 + k) - 0.5) * 8) / d)}l${z(3.400 / d)} ${z(-0.900 / d)}l${z(2.200 / d)} ${z(1 / d)}l${z(-3 / d)} ${z(0.900 / d)}z` }).join('')} f={SALZ.kante} />}
-            {a === 2 && <Fl d={reihe(5, (j) => { const q = (u(i + 1) - u(i)) / d; return re(mx - q * 0.36 + (j * q) / 6.500, my + (j % 2 ? 1.500 : -2.200) / d, q * 0.1, 0.700 / d) }).join('')} f={mische(SALZ.schatten, P.blau.licht, 0.3)} />}
+          <g key={k}>
+            <Fl d={`M${-B} ${z(REIHEN[k + 1] - h * 0.18)}H${B}v${z(h * 0.22)}H${-B}z`} f={f(LEHM.schatten)} />
+            <Fl d={sole.map(feld).join('')} f={f(SOLE.grund)} /><Fl d={kruste.map(feld).join('')} f={f(mische(SOLE.licht, SALZ.grund, 0.5))} /><Fl d={weiss.map(feld).join('')} f={f(SALZ.grund)} />
+            {/* Glitzern und Kruste: kurze waagerechte Striche */}
+            <Fl d={[...sole, ...kruste].flatMap((q) => reihe(3, (j) => { const y = q.o + (q.un - q.o) * (0.2 + zufall(q.i + j * 2.1) * 0.6); const w = (8 + zufall(q.i * 2 + j) * 14) * gross(y); return re(x(q.a + 8 + zufall(q.i * 3 + j) * 36, y), y, w, 0.12 + h * 0.07) })).join('')} f={N.weiss} o={0.85} />
+            <Fl d={weiss.flatMap((q) => reihe(3, (j) => { const y = q.o + (q.un - q.o) * (0.25 + j * 0.26); return re(x(q.a + 6 + j * 13, y), y, 20 * gross(y), 0.1 + h * 0.05) })).join('')} f={f(mische(SALZ.schatten, P.blau.licht, 0.3))} />
+            {/* zusammengeharkte Häufchen, hinten nur noch weiße Spitzen */}
+            {k < 3 ? <Fl d={weiss.map((q) => { const [m, g] = [x(q.a + 34, q.un), gross(q.un)]; return `M${z(m - 9 * g)} ${z(q.un)}q${z(5 * g)} ${z(-10 * g)} ${z(9 * g)} ${z(-11 * g)}q${z(4 * g)} ${z(2 * g)} ${z(9 * g)} ${z(11 * g)}z` }).join('')} f={f(SALZ.kante)} /> : weiss.map((q) => [22, 48].map((v) => { const y = q.o + (q.un - q.o) * 0.74; return <g key={`${q.i}-${v}`} transform={`translate(${z(x(q.a + v, y))} ${z(y)}) scale(${z(gross(y))})`}><Haufen b={18} h={11 + zufall(q.i + v) * 3} saat={q.i + v} /></g> }))}
           </g>
         )
-      }))}
-      {/* zusammengeharkte Häufchen in den weißen Beeten, hinten kleiner */}
-      {reihe(4, (k) => 3 - k).flatMap((k) => reihe(n, (i) => art(i, k) === 2 && k > 0 && <g key={`h${k}${i}`} transform={`translate(${z(x((u(i) + u(i + 1)) / 2 + 3, (T[k] + T[k + 1]) / 2))} ${z(y((T[k] + T[k + 1]) / 2) + 1.500)}) scale(${z(1.200 / ((T[k] + T[k + 1]) / 2))})`}><Haufen b={17} h={10} saat={k * 4 + i} /></g>))}
-      <Fl d={graeser(l - 24, l + 2, VORN + 4, 8, 3, 1) + graeser(r - 2, r + 22, VORN + 4, 8, 7, 1)} f={GRAS.schatten} /><Fl d={graeser(l - 20, l, VORN + 5, 6, 13, 1) + graeser(r, r + 18, VORN + 5, 6, 17, 1)} f={GRAS.licht} />
+      })}
+      <NurTag>
+        {([[-196, 10.8, P.rot.licht, 3, 0], [-60, 6.5, N.weiss, 5, 1], [178, 10.8, P.petrol.licht, 7, 1], [236, 6.4, P.ocker.licht, 9, 0], [-330, 17, P.ocker.licht, 2, 1], [134, 17, N.weiss, 11, 0], [360, 17, P.rot.licht, 13, 1]] as const).map(([px, y, c, saat, art]) => <g key={px} transform={`translate(${px} ${y}) scale(${z(gross(y))})`}>{art ? <><Mensch hemd={c} hose={P.blau.schatten} haar="hut" saat={saat} spiegel /><Li d="M-4 -12L-18 0" f={HOLZ.licht} b={1.4} /><Fl d="M-22 -1.500h7v2.200h-7z" f={HOLZ.kante} /></> : <Mensch hemd={c} hose={P.holz.schatten} haar="hut" last="korb" pose="geht" saat={saat} />}</g>)}
+      </NurTag>
+      <NurNacht>{([[-240, 10.8], [152, 17], [330, 10.8]] as const).map(([px, y]) => <g key={px} transform={`translate(${px} ${y}) scale(${z(gross(y))})`}><circle cy="-24" r="22" fill={LAMPE} opacity="0.16" /><Li d="M0 0v-22" f={HOLZ.schatten} b={1.500} /><Fl d="M-2.400 -28h4.800v6h-4.800z" f={LAMPE} /></g>)}</NurNacht>
     </g>
   )
 }
@@ -209,12 +216,9 @@ export function SalzSibunag() {
   const [l, r, traufe] = [-112, 44, -60]
   const mitte = (l + r) / 2
   return (
-    <g>
-      {/* hinten: Mangroven und Kokospalmen an der Flussmündung */}
-      {([[-150, 60, -8, 3], [66, 84, 7, 5], [118, 72, -6, 8], [178, 80, 9, 2]] as const).map(([x, h, n, s]) => <g key={x} transform={`translate(${x} -12)`}><Palme h={h} neig={n} saat={s} s={s % 2 ? LAUB : LAUB_KUEHL} /></g>)}
-      <Krone saat={4} s={LAUB_KUEHL} lappen={5} ballen={[[60, -24, 26, 15], [96, -28, 30, 18], [136, -25, 30, 16], [172, -26, 28, 17], [116, -18, 34, 13], [154, -17, 34, 12], [72, -15, 28, 11]]} />
-      <Krone saat={9} s={LAUB} lappen={5} ballen={[[-148, -20, 24, 17], [-126, -26, 24, 17], [-138, -12, 26, 12]]} />
-      <Beete l={52} r={196} fx={122} />
+    <g transform="translate(0 25) scale(1.1)">
+      {/* festgetretener Lehmplatz: flach, läuft seitlich in den Uferstreifen aus */}
+      <Fl d={`M${l - 74} 9q30 -5 58 -9.500q${(r - l) / 2} -3 ${r - l + 34} 0q34 4 62 9.500z`} f={LEHM.licht} /><Fl d={`M${l - 60} 9q26 -3 48 -6h${r - l + 26}q26 3 50 6z`} f={LEHM.grund} />
       <Boden l={l - 12} r={r + 8} />
       {/* offenes Salzhaus: Rückwand aus Flechtwerk im Schatten, darin die großen Haufen */}
       <g data-dunkel=""><Fl d={re(l + 6, traufe - 6, r - l - 12, 66)} f={INNEN} /><Fl d={reihe(13, (i) => re(l + 9 + i * 11, traufe, 5.500, 58)).join('')} f={mische(INNEN, BAMBUS.dunkel, 0.45)} /><Fl d={re(l + 6, -4, r - l - 12, 4)} f={LEHM.tief} /></g>
@@ -239,11 +243,18 @@ export function SalzSibunag() {
       {/* Säcke zum Abholen, Körbe, Brennholz; rechts wird geharkt und getragen */}
       {bei(-128, 4, <g data-fuss="Säcke">{[[-14, 0], [0, 0], [14, 0], [-7, -9], [7, -9], [0, -18]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><Fl d="M-7 0q-1.500 -5 0 -9q7 -2 14 0q1.500 4 0 9q-7 1.500 -14 0z" f={i % 3 ? P.creme.licht : N.weiss} /><Fl d="M-7 0q-1.500 -5 0 -9q2.500 -0.900 5 -1q-2.600 5 -1 10.600q-2 0 -4 0.400z" f={P.creme.schatten} /><Fl d="M-2.500 -6h6v2.600h-6z" f={P.blau.licht} /></g>)}</g>)}
       {bei(-150, 6, <Salzkorb />)}{bei(-104, 7, <Salzkorb g={0.9} />)}
-      <NurTag>{bei(128, 14, <Traeger hemd={P.rot.licht} saat={3} />)}{bei(172, 2, <><Mensch x={0} y={0} g={0.8} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" saat={6} spiegel /><Li d="M-4 -10L-16 0" f={HOLZ.licht} b={1.1} /><Fl d="M-19 -1.500h6v2h-6z" f={HOLZ.kante} /></>)}{bei(84, -8, <Mensch x={0} y={0} g={0.62} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={9} />)}</NurTag>
-      <NurNacht>{bei(118, 4, <><Li d="M0 0v-24" f={HOLZ.schatten} b={1.500} /><Fl d="M-2.400 -30h4.800v6h-4.800z" f={LAMPE} /><Fl d="M-3.600 -30h7.200l-3.600 -3z" f={EISEN.grund} /></>)}</NurNacht>
-      <Fl d={graeser(-172, -112, 4, 7, 4, 0.6)} f={GRAS.schatten} />
     </g>
   )
+}
+
+export const SIBUNAG: Flach = {
+  art: 'salz', fern: 0.6, hinten: <Salzfeld />,
+  ufer: [
+    [-486, <Palme key="a" h={94} neig={9} saat={3} />], [-430, bei(0, -3, <Haufen b={40} h={20} saat={5} />)], [-388, bei(0, -1, <Salzkorb />)], [-330, bei(0, -2, <Kubo b={44} pfahl={6} wand={17} dach={21} first={7} saat={9} />)], [-282, <Palme key="b" h={100} neig={-10} saat={6} />], [-246, bei(0, -2, <Busch b={28} h={11} saat={4} s={LAUB_KUEHL} />)],
+    [178, bei(0, -3, <Haufen b={34} h={17} saat={8} />)], [214, <Palme key="c" h={98} neig={11} saat={5} />], [292, bei(0, -3, <Haufen b={44} h={22} saat={11} />)], [326, bei(0, -1, <Salzkorb />)], [404, bei(0, -2, <Busch b={34} h={12} saat={7} s={LAUB} />)], [436, <Palme key="d" h={88} neig={-8} saat={9} />], [520, bei(0, -3, <Haufen b={36} h={18} saat={3} />)],
+    [262, <NurTag key="e"><Traeger hemd={P.rot.licht} saat={3} /></NurTag>], [-206, <NurTag key="f"><Traeger hemd={N.weiss} saat={6} spiegel /></NurTag>], [158, <NurTag key="g"><Mensch hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" last="korb" saat={6} spiegel /></NurTag>],
+    [148, <NurNacht key="h">{bei(0, 0, <><Li d="M0 0v-24" f={HOLZ.schatten} b={1.5} /><Fl d="M-2.400 -30h4.800v6h-4.800z" f={LAMPE} /><Fl d="M-3.600 -30h7.200l-3.600 -3z" f={EISEN.grund} /></>)}</NurNacht>],
+  ],
 }
 
 /** Sibunag: Der Bach mündet zwischen Mangroven ins Meer, daneben ein Steg mit Fischerhütte und vertäute Auslegerboote */

@@ -4,10 +4,10 @@ import { fangtag, kajaks, netzkaefige, zwillingsinseln } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { DumangasHafen, EstanciaHalle } from './hafenbauten2'
 import { AnilaoKirche, BanateKirche, BarotacViejo, Regenbaum, SaraRathaus } from './wz5'
-import { BuchtBoote, PanDeAzucar } from './wz-concepcion'
+import { AJUY, AjuyTeiche, CONCEPCION, NehrungStrand } from './nehrung'
 import { GigantesTurm } from './leuchttuerme'
 import { Umladestation } from './zucker'
-import { AjuyTeiche, BarotacPferd, DingleHoehle } from './wz5b'
+import { BarotacPferd, DingleHoehle } from './wz5b'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
 export const ORTE_5: Record<string, Ortsbild> = {
@@ -40,12 +40,10 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [ARTDECO, land('bananen', 4)], rechts: [land('kapelleB', 5), haus(60, 'botika', ['loggia'], 'baluster', 'sand', 'rot', 119, { name: 'Old Town Botika' })],
   },
   Ajuy: {
-    wz: { links: -152, rechts: 154, bild: <AjuyTeiche /> }, dx: 38, platz: 'gras', wege: [{ art: 'erde', x: 40, y: -9, b: 9, bu: 21, fuss: 44, schwung: 4, vorn: true, saat: 4 }], motiv: netzkaefige,
-    links: [land('teichHuette', 4), land('fischerA', 6)], rechts: [land('teich', 5), land('payag', 7)],
+    wz: { links: -190, rechts: 220, bild: <AjuyTeiche /> }, flach: AJUY, belebt: true, motiv: netzkaefige,
   },
   Concepcion: {
-    wz: { links: -222, rechts: 222, bild: <PanDeAzucar />, bewegt: <BuchtBoote /> }, dx: 6, platz: 'sand', wege: [{ art: 'sand', x: 122, y: 12, b: 18, bu: 26, fuss: 126, schwung: 3, saat: 20 }], motiv: kajaks,
-    links: [land('bootsbock', 5), land('kuboF', 4)], rechts: [land('sari', 6), land('netze', 8)],
+    wz: { links: -232, rechts: 240, bild: <NehrungStrand /> }, flach: CONCEPCION, belebt: true, motiv: kajaks,
   },
   Sara: {
     wz: { links: -126, rechts: 128, bild: <SaraRathaus /> }, dx: 34, platz: 'plaza', wimpel: true, feld: 'pflaster',

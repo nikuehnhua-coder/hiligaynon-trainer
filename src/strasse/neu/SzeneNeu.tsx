@@ -38,6 +38,7 @@ import { Brandung } from './wellen'
 import { Platz } from './vorplaetze'
 import { WegHinten } from './wege'
 import { fuelleZeile, Zeile, type Gesetzt } from './zeile'
+import { fernUm, flachzonen, type Flachzone, grenzen, landBei, LANDFUSS, landLage, Nahwasser, Sandrand, Uferstreifen, Fernflaeche, type WeiteGriff } from './weite'
 
 const FAKTOR = { himmel: 0.17, berge: 0.22, hinterland: 0.5, hinterhaeuser: 0.78, mitte: 1, strand: 1.15, vorn: 1.4 }
 type EbenenName = keyof typeof FAKTOR
@@ -82,6 +83,8 @@ interface Welt {
   zone: (x: number) => Zone
   ufer: Uferhalt[]
   kueste: Verlauf
+  /** weite Flächen hinter der Straße (weite.tsx) */
+  flach: Flachzone[]
 }
 /** Uferbilder, die nachts bleiben (Inseln, Käfige, vertäute Boote); alle anderen Strände bekommen eine Nachtszene */
 const AUCH_NACHTS = new Set<unknown>([fischmarkt, zwillingsinseln, netzkaefige, felsbucht, sandbank, abendstrand, inselboote])
@@ -106,11 +109,20 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
   // Häuserzeilen zwischen den Plätzen der Wahrzeichen
   const platz = stationen.map((o, i) => [i * abstand + WZ_DX + o.wz.links - 10, i * abstand + WZ_DX + o.wz.rechts + 10])
   const gedaechtnis = new Map<string, number>()
+  const flach = flachzonen(stationen, breite, abstand)
   const abschnitte = Array.from({ length: n + 1 }, (_, i): Abschnitt => {
     const [l, r] = [stationen[i - 1], stationen[i]]
     const luft = (q: Station) => (q.zone === 'provinz' ? 4 : 20)
-    const von = l ? platz[i - 1][1] + luft(l) : -rand
-    const bis = r ? platz[i][0] - luft(r) : (n - 1) * abstand + rand
+    let von = l ? platz[i - 1][1] + luft(l) : -rand
+    let bis = r ? platz[i][0] - luft(r) : (n - 1) * abstand + rand
+    // Neben einer weiten Fläche hört die Häuserzeile vorher auf
+    for (const q of flach) {
+      const [a, b] = grenzen(q, abstand)
+      if (i > q.a && i <= q.b) von = bis
+      else if (i === q.a) bis = Math.max(von, Math.min(bis, a - 46))
+      else if (i === q.b + 1) von = Math.min(bis, Math.max(von, b + 46))
+    }
+    if (bis - von < 46) return { von, bis: von, zeile: [], ecken: {} }
     const naechste = r ?? l
     return { von, bis, zeile: fuelleZeile(von, bis, l?.rechts ?? [], r?.links ?? [], zone, 7 + i * 13 + naechste.saat, naechste.region, (l?.ufer === 'strand' || r?.ufer === 'strand'), gedaechtnis, stationen.map((_, j) => j * abstand + HALT_DX), [...(l?.links ?? []), ...(r?.rechts ?? [])]), ecken: { links: !!l, rechts: !!r } }
   })
@@ -122,7 +134,7 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
   let nachtstrand = landschaftVon(linie)
   const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, gruppe: o.gruppe, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, szene: o.szene, bucht: o.bucht, vorne: o.vorne, weite: o.weite, becken: o.becken, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
-  return { linie, spaet, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
+  return { linie, spaet, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten), flach }
 }
 
 /* ---------------- Zellen ---------------- */
@@ -284,7 +296,7 @@ const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: 
       {name === 'himmel' ? <Wolken von={von} bis={bis} linie={landschaftVon(welt.linie)} oben={welt.oben} frei={gipfel(welt.stationen.map((o) => o.ort), welt.breite < 520).flatMap((g, k): [number, number][] => (g ? [[k * welt.abstand * f + g[0], g[1]]] : []))} />
         : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} linie={landschaftVon(welt.linie)} />
         : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
-        : <Hinterhaeuser von={von} bis={bis} zone={zone} />}
+        : <>{welt.flach.length > 0 && <Nahwasser von={von} bis={bis} zonen={welt.flach} abstand={welt.abstand} f={f} />}<Hinterhaeuser von={von} bis={bis} zone={zone} land={welt.flach.length ? landBei(welt.flach, welt.abstand, f) : undefined} /></>}
     </Zelle>
   )
 })
@@ -300,7 +312,7 @@ const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i:
   const x = xHalt(welt, i) + WZ_DX
   return (<>
     <Zelle welt={welt} von={x + o.wz.links - 80} bis={x + o.wz.rechts + 80} yo={-400} yu={FAHRBAHN + 2} nacht={nacht} strahler={o.strahler ? { id: `wz-${welt.linie}-${i}`, mitte: x, x0: x + (o.strahlt?.[0] ?? o.wz.links + 10), x1: x + (o.strahlt?.[1] ?? o.wz.rechts - 10), y: BODEN + 2, staerke: o.strahler } : undefined}>
-      {o.vorplatz ? <g transform={`translate(${x} ${BODEN + 2})`}><Platz p={o.vorplatz} x0={o.wz.links - 34} x1={o.wz.rechts + 34} /></g> : <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.wege && o.platz !== 'plaza' && o.platz !== 'garten' ? 'gras' : o.platz} />}
+      {o.flach ? null : o.vorplatz ? <g transform={`translate(${x} ${BODEN + 2})`}><Platz p={o.vorplatz} x0={o.wz.links - 34} x1={o.wz.rechts + 34} /></g> : <Vorplatz x0={x + o.wz.links - 34} x1={x + o.wz.rechts + 34} oben={BODEN} art={o.wege && o.platz !== 'plaza' && o.platz !== 'garten' ? 'gras' : o.platz} />}
       <g transform={`translate(${x} ${BODEN + 2})`}>{o.wege?.map((w, k) => !w.vorn && <WegHinten key={k} w={w} prov={o.prov} />)}<g id={`wz-${welt.linie}-${i}`}>{o.wz.bild}</g>{o.wege?.map((w, k) => <g key={k}>{w.vorn && <WegHinten w={w} prov={o.prov} />}{w.neben}</g>)}{o.vorplatz?.bild}</g>
     </Zelle>
     {o.wz.bewegt && <Zelle welt={welt} von={x + o.wz.links} bis={x + o.wz.rechts} yo={-300} yu={BODEN} klasse="neu-stroemung"><g transform={`translate(${x} ${BODEN + 2})`}>{o.wz.bewegt}</g></Zelle>}
@@ -315,11 +327,22 @@ const ZeilenZelle = memo(function ZeilenZelle({ welt, i, nacht }: { welt: Welt; 
     </Zelle>
   )
 })
+/** Uferstreifen einer weiten Fläche samt allem, was neben dem Wahrzeichen darauf steht */
+const StreifenZelle = memo(function StreifenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
+  const [von, bis] = [naht(welt, (i - 0.5) * welt.abstand), naht(welt, (i + 0.5) * welt.abstand)]
+  return (
+    <Zelle welt={welt} von={von} bis={bis} yo={-290} yu={FAHRBAHN + 2} nacht={nacht}>
+      <Uferstreifen von={von - 4} bis={bis + 4} zonen={welt.flach} abstand={welt.abstand} g={GEHWEG} />
+      {welt.flach.flatMap((q) => q.halte.map((h): [Flachzone, typeof h] => [q, h])).flatMap(([q, { i: k, flach }]) => { const [a, b] = grenzen(q, welt.abstand); return (flach.ufer ?? []).map(([dx, bild], j) => { const x = k * welt.abstand + dx; return x > von - 90 && x < bis + 90 && x > a - 20 && x < b + 30 && <g key={`${k}-${j}`} transform={`translate(${x} ${GEHWEG})`}>{bild}</g> }) })}
+    </Zelle>
+  )
+})
 const StrassenZelle = memo(function StrassenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
   const [von, bis] = [naht(welt, (i - 0.5) * welt.abstand), naht(welt, (i + 0.5) * welt.abstand)]
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={-250} yu={MAUER + 12} nacht={nacht} reihe>
       <Strassenband von={von - 2} bis={bis + 3} p={welt.p} />
+      {welt.flach.length > 0 && <Sandrand von={von - 2} bis={bis + 3} zonen={welt.flach} abstand={welt.abstand} oben={FAHRBAHN + 6.4} unten={MAUER - 5} />}
       <Strassenleben von={von} bis={bis} stationen={welt.stationen} abschnitte={welt.abschnitte} abstand={welt.abstand} p={welt.p} schildDx={HALT_DX} linie={landschaftVon(welt.linie)} />
     </Zelle>
   )
@@ -407,7 +430,7 @@ const Weite = ({ welt, f }: { welt: Welt; f: number }) => {
   return <div className="neu-weite" aria-hidden="true" style={{ left: Math.round(a), width: Math.round(b - a) }} />
 }
 /** `fenster` = Kamerabereich in Halten, dessen Abschnitte gezeichnet sind */
-const Kulisse = memo(function Kulisse({ welt, fernsicht, fenster, anmelden, teil, nacht, still, tief = false }: { welt: Welt; fernsicht?: Ref<FernsichtGriff>; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean; tief?: boolean }) {
+const Kulisse = memo(function Kulisse({ welt, fernsicht, weite, fenster, anmelden, teil, nacht, still, tief = false }: { welt: Welt; fernsicht?: Ref<FernsichtGriff>; weite?: Ref<WeiteGriff>; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean; tief?: boolean }) {
   const n = welt.stationen.length
   const orte = useMemo(() => welt.stationen.map((o) => o.ort), [welt])
   const bereich = (f: number): [number, number] => [fenster[0] * welt.abstand * f - welt.rand, fenster[1] * welt.abstand * f + welt.rand]
@@ -434,9 +457,11 @@ const Kulisse = memo(function Kulisse({ welt, fernsicht, fenster, anmelden, teil
       <Fernsicht ref={fernsicht} orte={orte} breite={welt.breite} abstand={welt.abstand} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} handy={welt.breite < 520} />
       {hinten('berge')}
       {hinten('hinterland')}
+      <Fernflaeche ref={weite} zonen={welt.flach} halte={welt.stationen} breite={welt.breite} abstand={welt.abstand} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} />
       {hinten('hinterhaeuser')}
       {ebene('mitte', (
         <>
+          {welt.flach.length > 0 && von_bis(Math.round(a / welt.abstand), Math.round(b / welt.abstand)).filter((i) => welt.flach.some((q) => i >= q.a - 1 && i <= q.b + 1)).map((i) => <StreifenZelle key={`f${i}`} welt={welt} i={i} nacht={nacht} />)}
           {platz.map(([, , i]) => <PlatzZelle key={`p${i}`} welt={welt} i={i} nacht={nacht} />)}
           {zeilen.map(([, , i]) => <ZeilenZelle key={`z${i}`} welt={welt} i={i} nacht={nacht} />)}
           {von_bis(Math.round(a / welt.abstand), Math.round(b / welt.abstand)).map((i) => <StrassenZelle key={`s${i}`} welt={welt} i={i} nacht={nacht} />)}
@@ -577,6 +602,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   zeichner.kamera(() => zustand.current.kamera / (welt?.abstand ?? 1), faehrt)
   const rahmen = useRef<HTMLDivElement>(null)
   const fernsicht = useRef<FernsichtGriff>(null)
+  const weite = useRef<WeiteGriff>(null)
   const kameraJetzt = useCallback(() => zustand.current.kamera, [])
   const [neu, setNeu] = useState(0)
 
@@ -595,7 +621,15 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const rast = (k: number, f: number) => Math.round(lage(k, f) / RAST) * RAST - lage(k, f)
     const seite = (f: number) => lage(kamera, f) + (still !== undefined ? rast(kamera, f) : rast(i0 * welt.abstand, f) * (1 - (u - i0)) + rast(i1 * welt.abstand, f) * (u - i0))
     const ruht = (v: number) => (q.faehrt ? v : aufPixel(welt, v))
-    for (const [name, [el, f]] of ebenen.current) el.style.transform = `translate3d(${ruht(seite(f))}px, ${ruht(name === 'vorn' || name === 'himmel' ? 0 : -senkung * s)}px, 0)`
+    // Über offener Fläche rückt das ferne Land zum Horizont und wird dabei flacher (weite.tsx)
+    const [uferY, k] = landLage(welt.flach.length ? fernUm(stationen, u) : 0)
+    for (const [name, [el, f]] of ebenen.current) {
+      const hinten = name === 'berge' || name === 'hinterland'
+      const y = name === 'vorn' || name === 'himmel' ? 0 : -senkung * s
+      if (hinten && welt.flach.length) el.style.visibility = k < 0.01 ? 'hidden' : 'visible'
+      el.style.transform = hinten && k < 1 ? `translate3d(${ruht(seite(f))}px, ${(y + (uferY - welt.oben) * s + RAND_OBEN_PX - k * ((LANDFUSS - welt.oben) * s + RAND_OBEN_PX)).toFixed(2)}px, 0) scale(1, ${k.toFixed(4)})` : `translate3d(${ruht(seite(f))}px, ${ruht(y)}px, 0)`
+    }
+    weite.current?.zeige(u, RAND_SEITE_PX, senkung)
     fernsicht.current?.zeige(u, RAND_SEITE_PX)
     const j = jeepEbene.current
     if (j) {
@@ -924,7 +958,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           <Himmel l={licht} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} rand={oberkante} flach={flach(licht)} />
           {/* Besondere Orte zeigen tagsüber schon den Sonnenuntergang */}
           <div className={`neu-abend ${amAbend ? 'an' : ''}`}>{stationen.some((o) => o.abend) && <Himmel name="abend" l={ABEND} horizont={(HORIZONT - welt.oben) * welt.s + RAND_OBEN_PX} b={welt.breite * welt.s + 2 * RAND_SEITE_PX} s={welt.s} rand={oberkante} flach={flach(ABEND)} />}</div>
-          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} fernsicht={fernsicht} teil="hinten" key={`h${spaet}`} nacht={nacht} still={still !== undefined} tief={tief > 0.04} />
+          <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} fernsicht={fernsicht} weite={weite} teil="hinten" key={`h${spaet}`} nacht={nacht} still={still !== undefined} tief={tief > 0.04} />
           <div className={`neu-hauch neu-abend ${amAbend ? 'an' : ''}`} style={{ background: 'linear-gradient(rgb(240 150 80 / 0.1), rgb(226 120 60 / 0.2))' }} />
           <Schilder key={`s${spaet}`} teil="haus" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} />
           {/* Alles, was fährt und geht: vor Häusern, Gehweg und Schildern, hinter dem Jeepney und dem Ufer */}

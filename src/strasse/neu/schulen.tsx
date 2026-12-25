@@ -3,6 +3,7 @@
 import { BogenHighSchool, CentralSchool, College, KunstMusikSchule, ScienceHigh, Seefahrtschule, Tagesstaette } from './schulen-stadt'
 import { GabaldonSchule } from './schulen-dorf'
 import { FarmSchool, FreiluftKlasse, StrandSchule, TorHighSchool } from './schulen-land'
+import { ESCALANTE } from './mangroven'
 import { Akademie, Flussschule, InselKindergarten, MangrovenKlasse } from './schulen-insel'
 import { Buecherei, HangSchule, MaskenWerkstatt, TechSchule, TurmSchule } from './schulen-negros'
 import type { ReactNode } from 'react'
@@ -39,7 +40,7 @@ export const SCHULEN: Record<string, Ortsbild> = {
   'Schule Silay': bild(150, <MaskenWerkstatt />, { links: [land('holzD', 3)], rechts: [{ art: 'garten', b: 50, saat: 5 }], vorn: ['spielplatz', 'rabatte', 'bank'] }),
   'Schule Bago': bild(150, <Flussschule />, { motiv: badestelle, platz: 'wiese', wege: [{ art: 'beton', x: 40, b: 17, bu: 25, fuss: 36, schwung: -2, saat: 8 }], prov: 0.5, links: [land('holzC', 6)], rechts: [land('rohr', 4)] }),
   'Schule Kabankalan': bild(152, <HangSchule />, { platz: 'wiese', wege: [{ art: 'trampel', x: 19, b: 11, bu: 20, fuss: 27, schwung: -6, rand: 'feldsteine', saat: 9 }], prov: 0.7, vorn: ['rohrrand', 'gemuese', 'ziege', 'rohrbund'], links: [land('rohr', 7)], rechts: [land('kuboC', 5)] }),
-  'Schule Escalante': bild(142, <MangrovenKlasse />, { motiv: fischzaun(3), platz: 'sand', wege: [{ art: 'sand', x: 44, y: 29, b: 14, bu: 21, fuss: 43, schwung: 0, saat: 12 }], prov: 0.7, links: [land('fischerC', 3)], rechts: [land('netze', 5), land('palmen', 8)] }),
+  'Schule Escalante': bild(142, <MangrovenKlasse />, { motiv: fischzaun(3), flach: ESCALANTE, prov: 0.7 }),
   'Schule San Carlos': bild(148, <TechSchule />, { motiv: fischdampfer, tiefe: 46, platz: 'hafen', links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 53, { name: 'Marine Parts' })] }),
   // Linie 5: Capiz
   'Schule Pan-ay': bild(140, <TurmSchule />, { platz: 'gras', wege: [{ art: 'platten', x: 38, b: 19, bu: 26, fuss: 34, schwung: 3, rand: 'blumensteine', saat: 11 }], prov: 0.6, links: [land('teich', 4)], rechts: [land('holzA', 8)] }),

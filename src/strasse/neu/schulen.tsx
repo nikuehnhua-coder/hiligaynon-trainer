@@ -1,12 +1,13 @@
-// Die Schulen am Weg („Eskwelahan“): zwölf Grundentwürfe, je nach Ort in anderer Form, Farbe und Umgebung.
-// Schlüssel: Linie.laufende Nummer der Schule auf der Linie.
+// Die Schulen am Weg („Eskwelahan“): jede mit eigenem Vorbild (referenzen/QUELLEN.md) und eigener Umgebung.
+// Schlüssel: „Schule “ + Ort davor.
 import { BogenHighSchool, CentralSchool, College, KunstMusikSchule, ScienceHigh, Seefahrtschule, Tagesstaette } from './schulen-stadt'
 import { GabaldonSchule } from './schulen-dorf'
 import { FarmSchool, FreiluftKlasse, StrandSchule, TorHighSchool } from './schulen-land'
+import { Akademie, Flussschule, InselKindergarten, MangrovenKlasse } from './schulen-insel'
+import { Buecherei, HangSchule, MaskenWerkstatt, TechSchule, TurmSchule } from './schulen-negros'
 import type { ReactNode } from 'react'
 import { flussSchule } from './motive'
 import { Baumrunde } from './dorfleben'
-import { Bergschule, Containerschule, Escuela, Glockenschule, Inselkinder, Laubengang, Lesehalle, Mangrovenschule, Maskenschule } from './schulen2'
 import { fischzaun, regatta, sandbank, sandburg, seetang, trockenplatz } from './strandmotive'
 import { angler, badestelle, fischdampfer, schulkutter } from './hafenmotive'
 import type { Ortsbild } from './stationen'
@@ -31,15 +32,15 @@ export const SCHULEN: Record<string, Ortsbild> = {
   'Schule Janiuay': bild(144, <TorHighSchool />, { prov: 0.22, platz: 'plaza', vorn: ['raeder', 'spielplatz', 'baum'], links: [land('sari', 4)], rechts: [{ art: 'garten', b: 50, saat: 9 }] }),
   'Schule Oton': bild(148, <FreiluftKlasse />, { motiv: trockenplatz, platz: 'erde', wege: [{ art: 'trampel', x: 40, b: 10, bu: 18, fuss: 34, schwung: 6, hof: [{ x: 42, b: 72, von: -8, bis: 15 }], saat: 4, neben: <><g transform="translate(-62 16)"><Baumrunde h={118} b={92} saat={5} /></g><g transform="translate(142 19)"><Baumrunde h={108} b={84} saat={8} /></g></> }], prov: 0.8, links: [land('kuboB', 3)], rechts: [land('bambus', 5)] }),
   'Schule Miag-ao': bild(142, <StrandSchule />, { motiv: sandburg, platz: 'sand', wege: [{ art: 'sand', x: 37, b: 12, bu: 23, fuss: 31, schwung: 4, rand: 'muscheln', saat: 6 }], prov: 0.7, links: [land('palmen', 3)], rechts: [land('fischerA', 4)] }),
-  'Schule Jordan': bild(136, <Escuela />, { motiv: seetang, platz: 'garten', prov: 0.5, links: [land('holzC', 9)], rechts: [land('mango', 7)] }),
-  'Schule Nueva Valencia': bild(146, <Inselkinder />, { motiv: sandbank, platz: 'sand', wege: [{ art: 'sand', x: 14, b: 13, bu: 24, fuss: 24, schwung: -4, hof: [{ x: 52, b: 80, von: -8, bis: 14 }], rand: 'feldsteine', saat: 3 }], links: [land('bootsbock', 4)], rechts: [land('kuboD', 6)] }),
+  'Schule Jordan': bild(140, <Akademie />, { motiv: seetang, platz: 'garten', prov: 0.5, links: [land('holzC', 9)], rechts: [land('mango', 7)] }),
+  'Schule Nueva Valencia': bild(150, <InselKindergarten />, { motiv: sandbank, platz: 'sand', wege: [{ art: 'sand', x: 14, b: 13, bu: 24, fuss: 24, schwung: -4, hof: [{ x: 52, b: 80, von: -8, bis: 14 }], rand: 'feldsteine', saat: 3 }], links: [land('bootsbock', 4)], rechts: [land('kuboD', 6)] }),
   // Linie 4: Negros
-  'Schule Bacolod': bild(138, <Lesehalle />, { motiv: angler(2), platz: 'plaza', links: [haus(60, 'baeckerei', ['erker'], 'walm', 'petrol', 'rot', 51, { name: 'Napoleones' })], rechts: [ARTDECO] }),
-  'Schule Silay': bild(146, <Maskenschule />, { links: [land('holzD', 3)], rechts: [{ art: 'garten', b: 50, saat: 5 }], vorn: ['spielplatz', 'rabatte', 'bank'] }),
-  'Schule Bago': bild(148, <Laubengang />, { motiv: badestelle, platz: 'wiese', wege: [{ art: 'beton', x: 40, b: 17, bu: 25, fuss: 36, schwung: -2, saat: 8 }], prov: 0.5, links: [land('holzC', 6)], rechts: [land('rohr', 4)] }),
-  'Schule Kabankalan': bild(144, <Bergschule />, { platz: 'wiese', wege: [{ art: 'trampel', x: 19, b: 11, bu: 20, fuss: 27, schwung: -6, rand: 'feldsteine', saat: 9 }], prov: 0.7, vorn: ['rohrrand', 'gemuese', 'ziege', 'rohrbund'], links: [land('rohr', 7)], rechts: [land('kuboC', 5)] }),
-  'Schule Escalante': bild(138, <Mangrovenschule />, { motiv: fischzaun(3), platz: 'sand', wege: [{ art: 'sand', x: 44, y: 29, b: 14, bu: 21, fuss: 43, schwung: 0, saat: 12 }], prov: 0.7, links: [land('fischerC', 3)], rechts: [land('netze', 5), land('palmen', 8)] }),
-  'Schule San Carlos': bild(140, <Containerschule />, { motiv: fischdampfer, tiefe: 46, platz: 'hafen', links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 53, { name: 'Marine Parts' })] }),
+  'Schule Bacolod': bild(142, <Buecherei />, { motiv: angler(2), platz: 'plaza', links: [haus(60, 'baeckerei', ['erker'], 'walm', 'petrol', 'rot', 51, { name: 'Napoleones' })], rechts: [ARTDECO] }),
+  'Schule Silay': bild(150, <MaskenWerkstatt />, { links: [land('holzD', 3)], rechts: [{ art: 'garten', b: 50, saat: 5 }], vorn: ['spielplatz', 'rabatte', 'bank'] }),
+  'Schule Bago': bild(150, <Flussschule />, { motiv: badestelle, platz: 'wiese', wege: [{ art: 'beton', x: 40, b: 17, bu: 25, fuss: 36, schwung: -2, saat: 8 }], prov: 0.5, links: [land('holzC', 6)], rechts: [land('rohr', 4)] }),
+  'Schule Kabankalan': bild(152, <HangSchule />, { platz: 'wiese', wege: [{ art: 'trampel', x: 19, b: 11, bu: 20, fuss: 27, schwung: -6, rand: 'feldsteine', saat: 9 }], prov: 0.7, vorn: ['rohrrand', 'gemuese', 'ziege', 'rohrbund'], links: [land('rohr', 7)], rechts: [land('kuboC', 5)] }),
+  'Schule Escalante': bild(142, <MangrovenKlasse />, { motiv: fischzaun(3), platz: 'sand', wege: [{ art: 'sand', x: 44, y: 29, b: 14, bu: 21, fuss: 43, schwung: 0, saat: 12 }], prov: 0.7, links: [land('fischerC', 3)], rechts: [land('netze', 5), land('palmen', 8)] }),
+  'Schule San Carlos': bild(148, <TechSchule />, { motiv: fischdampfer, tiefe: 46, platz: 'hafen', links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 53, { name: 'Marine Parts' })] }),
   // Linie 5: Capiz
-  'Schule Panay': bild(136, <Glockenschule />, { platz: 'gras', wege: [{ art: 'platten', x: 38, b: 19, bu: 26, fuss: 34, schwung: 3, rand: 'blumensteine', saat: 11 }], prov: 0.6, links: [land('teich', 4)], rechts: [land('holzA', 8)] }),
+  'Schule Panay': bild(140, <TurmSchule />, { platz: 'gras', wege: [{ art: 'platten', x: 38, b: 19, bu: 26, fuss: 34, schwung: 3, rand: 'blumensteine', saat: 11 }], prov: 0.6, links: [land('teich', 4)], rechts: [land('holzA', 8)] }),
 }

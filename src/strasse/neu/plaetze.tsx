@@ -199,7 +199,7 @@ export const PLAETZE: Record<string, Platzteil> = {
   'Schule Bacolod': {
     vorplatz: {
       belag: { art: 'rauten', f: BELAG.hell, a: BELAG.rot }, saat: 5,
-      bild: <><Spieltisch x={-56} y={29} saat={2} /><Kasten x={98} y={12} b={42} art="hecke" f={BELAG.hell} saat={4} /><Kasten x={-22} y={12} b={42} art="hecke" f={BELAG.hell} saat={7} /><Sitz x={134} y={28} b={34} art="mosaik" f={P.rot.grund} leute={<Mensch x={-7} y={0} hemd={P.blau.licht} hose={P.petrol.schatten} haar="lang" pose="sitzt" saat={4} />} /></>,
+      bild: <><Spieltisch x={-56} y={29} saat={2} /><Kasten x={102} y={12} b={42} art="hecke" f={BELAG.hell} saat={4} /><Kasten x={36} y={12} b={42} art="hecke" f={BELAG.hell} saat={7} /><Sitz x={134} y={28} b={34} art="mosaik" f={P.rot.grund} leute={<Mensch x={-7} y={0} hemd={P.blau.licht} hose={P.petrol.schatten} haar="lang" pose="sitzt" saat={4} />} /></>,
     },
     laternen: [{ art: 'kugel', x: -74 }], zebraBei: 188,
   },
@@ -220,9 +220,9 @@ export const PLAETZE: Record<string, Platzteil> = {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.warm }, saat: 10,
       boden: <><Spielboden l={[[-34, 21, 36, P.ocker.licht], [36, 24, 40, P.terra.licht], [104, 21, 36, P.rot.licht]]} /><Hopse x={-76} y={34} /></>,
-      bild: <><Kind x={-36} y={24} i={1} pose="winkt" /><Kind x={-22} y={26} i={2} pose="winkt" spiegel /><Kind x={104} y={24} i={4} pose="winkt" /><Baumring x={164} y={22} h={62} b={46} saat={2} f={stufen(P.rot.grund)} /></>,
+      bild: <><Kind x={-36} y={24} i={1} pose="winkt" /><Kind x={-22} y={26} i={2} pose="winkt" spiegel /><Kind x={104} y={24} i={4} pose="winkt" /><Baumring x={200} y={20} h={62} b={44} saat={2} f={stufen(P.rot.grund)} /></>,
     },
-    laternen: [{ art: 'solar', x: 132 }], zebraBei: 122,
+    laternen: [{ art: 'solar', x: 178 }], zebraBei: 122,
   },
   Cadiz: {
     vorplatz: {
@@ -244,7 +244,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.dunkel }, saat: 15,
       boden: <Spielfeld x={34} b={98} f={P.ocker.licht} />,
-      bild: <><Kasten x={-50} y={15} b={36} h={11} art="farn" f={stufen(P.rot.grund)} saat={3} /><Kasten x={132} y={15} b={36} h={11} art="farn" f={stufen(P.blau.grund)} saat={6} /><Kind x={8} y={24} i={3} pose="winkt" /><Kind x={36} y={20} i={1} pose="geht" spiegel /></>,
+      bild: <><Kasten x={-84} y={15} b={36} h={11} art="farn" f={stufen(P.rot.grund)} saat={3} /><Kasten x={176} y={15} b={36} h={11} art="farn" f={stufen(P.blau.grund)} saat={6} /><Kind x={8} y={24} i={3} pose="winkt" /><Kind x={36} y={20} i={1} pose="geht" spiegel /></>,
     },
     laternen: [{ art: 'hafen', x: 188 }], zebraBei: 142,
   },

@@ -1,6 +1,11 @@
 # Nächster Auftrag: Logo, zweite Runde (von Nikolas, 2026-12-25)
 
-**Offen, noch nichts gezeichnet.** Beginnt, wenn er nach dem Logo fragt oder „weiter“ sagt. Erst Entwürfe zeigen, er wählt, dann einbauen.
+**Vier Fassungen gezeichnet und ihm am 2026-12-25 als Bilder geschickt (`logo/runde2.ts`), er muss noch eine Nummer nennen.** Empfehlung: 3.
+1 Ruhig (gerade Linie, Streifen, Sonne einfarbig), 2 Dünung (zwei runde Wellen, zweifarbig), 3 Spiegelung (gerade Linie, Sonne als Streifen im Wasser, einfarbig), 4 Klingen im Wasser (große Sonne, zweifarbig).
+Nennt er eine: beim nächsten Zwischenstand einbauen, veröffentlichen, Anleitung fürs iPhone geben (Ende von `FRAGEN.md`). Bilder neu: `/logo/runde2-bild.html`.
+
+**Maße der Flaggensonne** (Executive Order 23 von 1936, Bauzeichnung auf Wikimedia Commons): Scheibe 18, großer Strahl 10, kleine 8 Einheiten; Bündel 22,5° breit = kleiner Strahl 1, Lücke 1, großer 2,
+Lücke 1, kleiner 1 Teile zu 3,75°; Kanten laufen auf die Mitte zu, Enden von zwei gekreuzten Quadraten gerade abgeschnitten; einfarbig.
 
 ## Was er gesagt hat (zu den vier Entwürfen auf `/logo/`)
 - Er will eine **Mischung** aus den Entwürfen. Grundlage ist **Nummer 2 „Klingen“**: „sieht ganz gut aus“.
@@ -14,13 +19,13 @@ Farbwerte von Nummer 2 (`logo/entwuerfe.ts`, `klingen`): Grund `#7b2632`, Sonne 
 Einfach und flach, harte Kanten, wenige Farben. Kein Glanz, keine Verläufe, keine Ringe, kein Schriftzug, nichts, was nach KI-Bild aussieht. Auch in 32 und 16 Bildpunkten erkennbar.
 
 ## Checkliste
-- [ ] Zuerst die echte Flaggensonne nachschlagen (amtliche Bauzeichnung oder Flaggengesetz, nicht aus dem Gedächtnis): Zahl und Aufbau der Strahlenbündel, Breite des mittleren Strahls zu den
+- [x] Zuerst die echte Flaggensonne nachschlagen (amtliche Bauzeichnung oder Flaggengesetz, nicht aus dem Gedächtnis): Zahl und Aufbau der Strahlenbündel, Breite des mittleren Strahls zu den
       seitlichen, Länge, Form der Spitzen, Abstand zur Scheibe. Dateien nur nach seinem OK herunterladen, Ansehen genügt.
-- [ ] Sonne danach zeichnen und neben die Flaggensonne legen: Man muss sie sofort wiedererkennen. Halb im Meer stehend wie bisher.
-- [ ] Meer neu: mehrere klar verschiedene Lösungen statt der Zacken von Nummer 2, alle im Türkis der App
-- [ ] Drei bis vier Fassungen, alle rot, gelb, türkis mit Flaggensonne. Unterschiede nur im Meer, im Ausschnitt und darin, ob die Sonne einfarbig ist (wie auf der Flagge) oder zweifarbig wie in Nummer 2
-- [ ] Auf die Prüfseite `/logo/`, die alten vier unter `?alle`: groß, klein, rund, einfarbig, neben dem alten Logo, auf dem Homescreen
-- [ ] **Als Bilder in den Chat schicken**, nicht nur den Link: `localhost` ging bei ihm nicht auf, weil der Dev-Server aus war
+- [x] Sonne danach zeichnen und neben die Flaggensonne legen: Man muss sie sofort wiedererkennen. Halb im Meer stehend wie bisher.
+- [x] Meer neu: mehrere klar verschiedene Lösungen statt der Zacken von Nummer 2, alle im Türkis der App
+- [x] Drei bis vier Fassungen, alle rot, gelb, türkis mit Flaggensonne. Unterschiede nur im Meer, im Ausschnitt und darin, ob die Sonne einfarbig ist (wie auf der Flagge) oder zweifarbig wie in Nummer 2
+- [x] Auf die Prüfseite `/logo/`, die alten vier unter `?alle`: groß, klein, rund, einfarbig, neben dem alten Logo, auf dem Homescreen
+- [x] **Als Bilder in den Chat schicken**, nicht nur den Link: `localhost` ging bei ihm nicht auf, weil der Dev-Server aus war
 - [ ] Fragen, ob Intro, Ladebild und Lektionsende dieselbe Flaggensonne bekommen sollen. Sie haben jetzt die Klingen (`src/intro/sonnenform.ts`); davon hat er nichts gesagt, also nicht von selbst ändern
 - [ ] Nach seiner Wahl: einbauen (`node scripts/icons.mjs`, siehe `AUFBAU.md`), prüfen, veröffentlichen
 - [ ] Ihm erklären, wie er das neue Icon aufs iPhone bekommt, **ohne den Lernstand zu verlieren**: erst Abgleich und Sicherungsdatei, Anleitung am Ende von `FRAGEN.md`

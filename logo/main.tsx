@@ -7,7 +7,8 @@ import { Ladesonne } from '../src/strasse/neu/laden'
 import '../src/strasse/strasse.css'
 import Sonne from '../src/Sonne'
 import altesLogo from './altes-logo.svg'
-import { neu, NEUE } from './entwuerfe'
+import { neu as neuAlt, NEUE as NEUE_ALT } from './entwuerfe'
+import { runde2, RUNDE2 } from './runde2'
 import { ENTWUERFE, GEWAEHLT, svg } from './varianten'
 
 const q = new URLSearchParams(location.search)
@@ -81,6 +82,9 @@ document.getElementById('drei')!.innerHTML = [
 
 // ---- Logo: jeder Entwurf in 1024, 180, 60 und 32 Bildpunkten, abgerundet (iPhone), rund und beschnitten (Android) ----
 const nur = q.get('nur')
+// Zweite Runde zuerst, die vier ersten Entwürfe unter ?alle
+const NEUE: readonly { id: string; name: string; text: string }[] = [...RUNDE2, ...(q.has('alle') ? NEUE_ALT : [])]
+const neu: typeof neuAlt = (id, art) => (RUNDE2.some((e) => e.id === id) ? runde2(id, art) : neuAlt(id, art))
 const kachel = (g: number, bild: string, rund = false) => `<div class="form" style="width:${g}px;height:${g}px;border-radius:${rund ? '50%' : `${g * 0.225}px`}">${bild}</div>`
 /** Erfundene Nachbar-Symbole, damit man sieht, wie sich das Logo auf dem Homescreen behauptet */
 const app = (grund: string, d: string, strich = '#fff') => `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="${grund}"/><path d="${d}" fill="none" stroke="${strich}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`

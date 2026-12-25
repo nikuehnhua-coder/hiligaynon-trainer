@@ -865,7 +865,7 @@ export function Abschluss({
   )
 
   return (
-    <main className="abschluss">
+    <main className="abschluss mit-sonne">
       <div className="konfetti" aria-hidden="true">
         {konfetti.map((k, i) => (
           <span

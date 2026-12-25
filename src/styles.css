@@ -1966,27 +1966,27 @@ textarea {
   overflow: visible;
 }
 /* Die Szene reicht bis an alle Ränder, der Rest bleibt in der gewohnten Spalte */
-.app:has(> .abschluss > .abschluss-sonne) {
+.app:has(> .abschluss.mit-sonne) {
   max-width: none;
   padding: 0 0 calc(var(--sicher-unten) + 16px);
 }
-.abschluss:has(> .abschluss-sonne) {
+.abschluss.mit-sonne {
   padding-top: 0;
   overflow: clip; /* schneidet das Konfetti ab, ohne „Weiter“ am Haften zu hindern */
 }
-.abschluss:has(> .abschluss-sonne) > :not(.abschluss-sonne, .konfetti) {
+.abschluss.mit-sonne > :not(.abschluss-sonne, .konfetti) {
   width: calc(100% - 32px);
   max-width: 540px;
 }
 
 /* „Weiter“ bleibt sichtbar, auch wenn viele neue Wörter darunter stehen */
-.abschluss:has(> .abschluss-sonne) > .abschluss-weiter {
+.abschluss.mit-sonne > .abschluss-weiter {
   position: sticky;
   bottom: calc(var(--sicher-unten) + 12px);
   z-index: 2;
 }
 /* Was darunter durchläuft, wird weich ausgeblendet statt hart abgeschnitten */
-.abschluss:has(> .abschluss-sonne) > .abschluss-weiter::before {
+.abschluss.mit-sonne > .abschluss-weiter::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -1995,7 +1995,7 @@ textarea {
   background: linear-gradient(transparent, var(--sand) 24px);
   pointer-events: none;
 }
-.abschluss:has(> .abschluss-sonne) > .abschluss-weiter::after {
+.abschluss.mit-sonne > .abschluss-weiter::after {
   content: '';
   position: absolute;
   z-index: -1;
@@ -2004,11 +2004,11 @@ textarea {
   background: inherit;
 }
 @media (max-height: 520px) {
-  .abschluss:has(> .abschluss-sonne) > .abschluss-weiter {
+  .abschluss.mit-sonne > .abschluss-weiter {
     position: relative;
     bottom: 0;
   }
-  .abschluss:has(> .abschluss-sonne) > .abschluss-weiter::before {
+  .abschluss.mit-sonne > .abschluss-weiter::before {
     display: none;
   }
 }

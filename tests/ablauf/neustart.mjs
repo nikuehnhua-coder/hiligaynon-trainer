@@ -5,7 +5,7 @@ await laufen('neustart', 4192, ['iphone', 'd1280'], async ({ seite, bild, pruefe
   const da = () => seite.waitForSelector('.neu-laden.weg', { state: 'attached' })
   const neuLaden = async (warte = da) => { await seite.reload(); await warte() }
   /** Ändert den Speicher als Letztes, nachdem die Seite sich verabschiedet hat */
-  const zuletzt = (f) => seite.evaluate((t) => { const g = eval(t); addEventListener('pagehide', g); document.addEventListener('visibilitychange', g) }, `(${f})`)
+  const zuletzt = (f) => seite.evaluate(`addEventListener('pagehide', ${f}); document.addEventListener('visibilitychange', ${f})`)
   /** Wie ein Absturz: Die Seite war zu sehen und konnte sich nicht mehr verabschieden */
   const abstuerzen = () => zuletzt(() => localStorage.setItem('laeuft', sessionStorage.getItem('fenster')))
   const wo = () => seite.evaluate(() => [document.querySelector('.linien-chip.aktiv, .fp-linie.aktiv')?.textContent, document.querySelector('.halt-titel, .fp-titel, h1')?.textContent].join(' | '))

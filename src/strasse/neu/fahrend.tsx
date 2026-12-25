@@ -1,6 +1,7 @@
 // Ein Teilnehmer des Verkehrs als eigene Ebene, die der Grafikchip allein verschiebt. Räder und Flügel liegen als kleine eigene Ebenen darauf:
 // Drehten sie sich in der Zeichnung, müsste der Browser in jedem Bild alles neu aufbauen.
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { inRuhe } from './puls'
 
 /** Alles, was in der Zeichnung weiter vorn liegt und das Rad berührt (Beiwagen, Auspuff, Schutzblech): Es kommt auch vor das gehobene Rad */
 function verdeckt(g: SVGGElement, m: DOMMatrix, k: DOMRect) {
@@ -62,6 +63,10 @@ function heben(huelle: HTMLElement, g: SVGGElement) {
 interface Props { id: number; art: string; stil: CSSProperties; mass: { width: number; height: number; viewBox: string }; children: ReactNode }
 export function Fahrend({ id, art, stil, mass, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => { for (const g of ref.current!.querySelectorAll<SVGGElement>('g.neu-rad, g.fluegel')) heben(ref.current!, g) }, [])
+  // Messen zwingt den Browser, die ganze Seite neu zu berechnen: nie, während die Straße geschoben wird. Bis dahin dreht sich das Rad in der Zeichnung
+  useEffect(() => {
+    const huelle = ref.current!
+    return inRuhe(() => { for (const g of huelle.querySelectorAll<SVGGElement>('g.neu-rad, g.fluegel')) heben(huelle, g) })
+  }, [])
   return <div ref={ref} className={`neu-leben quer v-${art}`} data-verkehr={id} data-art={art} style={{ ...stil, width: mass.width, height: mass.height }} aria-hidden="true"><svg {...mass}>{children}</svg></div>
 }

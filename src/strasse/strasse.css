@@ -1347,9 +1347,6 @@
   .neu-boote .boot-bug { animation: boot-bug calc(var(--t) * 0.5) steps(6) var(--d) infinite; }
   .neu-boote .boje { animation: boje 4.4s steps(8) infinite; }
 
-  /* Während der Fahrt halten die Boote still, ohne in die Ausgangslage zu springen */
-  .neu-haelt [class^='boot-'], .neu-haelt .boje { animation-play-state: paused; }
-
   /* Wasserfall: Strähnen laufen nach unten; eigene Ebene, damit das Wahrzeichen nicht mitgezeichnet wird */
   .neu-lebt .fliesst path {
     --weg: -44px;
@@ -1412,7 +1409,8 @@
 
   /* Alles ruht (puls.ts): Was der Grafikchip allein bewegt, hält hier an, alles andere stellt der Puls */
   .neu-ruht .neu-leben.quer,
-  .neu-ruht .neu-gehoben > *,
+  .neu-ruht .neu-gehoben > .neu-rad,
+  .neu-ruht .neu-gehoben > .fluegel,
   .neu-ruht .neu-rotor,
   .neu-ruht .st-lauf {
     animation-play-state: paused;

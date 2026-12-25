@@ -1,7 +1,7 @@
 // Leistung und Stabilität der gebauten App messen (vorher npm run build). Ganz allein laufen lassen, bei ruhigem Mac.
 //   node tests/leistung.mjs [linien|wischen|ruhe|wege] [chromium|webkit]     ohne Angabe: alle vier in Chromium, zusammen rund 4 Minuten
 //   DIST=<Ordner> misst einen anderen Bau (alt gegen neu), LINIE=4 HALT=2 eine andere Stelle, BREMSE=4 bremst den Prozessor (nur Chromium),
-//   MINUTEN=10 (oder SEKUNDEN=10) ändert die Dauer von „ruhe“, STIL='.boje{animation:none}' schaltet dort zum Suchen etwas ab, STAU=1 mit langem Stau, WECHSEL=100 und WISCHE=50 ändern die Anzahl, ZEIT=21 die Uhrzeit, JSON=1 gibt nur Zahlen aus.
+//   MINUTEN=10 (oder SEKUNDEN=10) ändert die Dauer von „ruhe“, STIL='.boje{animation:none}' schaltet dort zum Suchen etwas ab, STAU=1 mit langem Stau, WARTE=100 lässt „ruhe“ erst nach 100 s messen (dann döst die Szene), WECHSEL=100 und WISCHE=50 ändern die Anzahl, ZEIT=21 die Uhrzeit, JSON=1 gibt nur Zahlen aus.
 // Speicher: ganzer Prozess der Seite (das zählt für das Handy). Last: Rechenzeit aller Prozesse des Browsers, 100 % = ein Kern voll.
 import { execFileSync } from 'node:child_process'
 import { createReadStream, existsSync, statSync } from 'node:fs'
@@ -66,6 +66,7 @@ async function start({ stau = !!U.STAU, bremse = Number(U.BREMSE ?? 1) } = {}) {
   await s.click('.zahnrad')
   await s.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lernstand(stau ? -21 : 0))) })
   await s.waitForSelector('.meldung')
+  await s.click('.tab:has-text("Lernen")') // nach dem Neuladen geht es dort weiter, wo man war
   await s.reload()
   await s.waitForSelector('.neu-laden.weg', { state: 'attached', timeout: 60_000 })
   // Der Jeepney fährt nach dem Laden erst an seinen Halt, so lange sind die Linien gesperrt
@@ -199,7 +200,7 @@ const ablaeufe = {
   async ruhe() {
     const { s, c, zahlen, ende } = await start()
     if (U.STIL) await s.addStyleTag({ content: U.STIL }) // zum Suchen: einzelne Bewegungen abschalten
-    await pause(6000)
+    await pause(Number(U.WARTE ?? 6) * 1000)
     const ms = U.MINUTEN ? Number(U.MINUTEN) * 60_000 : Number(U.SEKUNDEN ?? 20) * 1000
     if (U.ZEIGEN) console.log(await s.evaluate(() => { const m = {}; for (const a of document.getAnimations()) if (a.playState === 'running') { const k = `${a.animationName ?? a.transitionProperty ?? a.id} ${a.effect.target?.getAttribute?.('class')} ${a.effect.getTiming().duration}`; m[k] = (m[k] ?? 0) + 1 } return m }))
     // Ein Rechenkern hat immer zu tun: Sonst taktet der Mac herunter, wenn die Seite wenig tut, und dieselbe Arbeit sähe teurer aus

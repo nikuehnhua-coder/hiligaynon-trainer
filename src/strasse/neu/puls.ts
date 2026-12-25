@@ -45,6 +45,12 @@ function eis(ja: boolean) {
   else { versatz += jetzt() - eisSeit; eisSeit = 0 }
   for (const el of rahmen) el.classList.toggle('neu-ruht', ja)
 }
+/** Arbeit, die warten darf, bis der Finger die Straße loslässt: eine je Schlag */
+const spaeter = new Set<() => void>()
+export function inRuhe(f: () => void) {
+  spaeter.add(f)
+  return () => void spaeter.delete(f)
+}
 const malen = () => { if (!wischt && !ruht()) for (const f of schlaege) f(zeit, nr) }
 function schlag() {
   const t = jetzt()
@@ -59,6 +65,7 @@ function schlag() {
   zeit += (dt / 1000) * weich
   nr++
   if (weich > 0 && !wischt) requestAnimationFrame(malen)
+  if (!wischt) for (const f of spaeter) { spaeter.delete(f); f(); break }
   if (doestSeit && tempo === 0 && (frei || t - doestSeit > TIEF_NACH)) { eis(true); halten() }
 }
 const halten = () => { window.clearInterval(uhr); uhr = 0 }
@@ -119,24 +126,40 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
     const p = plaetze.get(g.wo)
     if (p && --p.n === 0) { plaetze.delete(g.wo); io.unobserve(g.wo) }
   }
+  /** Unterwegs dazugekommen: Sie halten nur still und werden erst danach aufgenommen, denn `getAnimations` kostet viel Zeit */
+  const warten = new Map<Element, Set<string>>()
   const kommt = (e: AnimationEvent) => {
-    const el = e.target as Element
+    const el = e.target as SVGElement
     if (!imBild(el, e.animationName)) return
+    if (!haelt()) return aufnehmen(el, e.animationName)
+    el.style.animationPlayState = 'paused'
+    warten.set(el, (warten.get(el) ?? new Set()).add(e.animationName))
+  }
+  const aufnehmen = (el: Element, name: string) => {
     for (const a of el.getAnimations()) {
-      if ((a as CSSAnimation).animationName !== e.animationName || gaeste.has(a) || a.effect?.getTiming().iterations !== Infinity) continue
+      if ((a as CSSAnimation).animationName !== name || gaeste.has(a) || a.effect?.getTiming().iterations !== Infinity) continue
       const wo = el.closest('.neu-zelle, .st-bild, .neu-leben, .jeep') ?? el
       const p = plaetze.get(wo)
       if (p) p.n++
       else { plaetze.set(wo, { sichtbar: true, n: 1 }); io.observe(wo) }
       const ab = Number(a.currentTime ?? 0)
       a.pause()
-      const leit = /^st-(dreht|dreht-schimpf|rennt|tobt)$/.test(e.animationName) ? el.closest('.st-lauf')?.getAnimations()[0] : undefined
-      gaeste.set(a, { a, el, wo, ab, seit: zeit, langsam: e.animationName === 'neu-dampf', leit })
+      const leit = /^st-(dreht|dreht-schimpf|rennt|tobt)$/.test(name) ? el.closest('.st-lauf')?.getAnimations()[0] : undefined
+      gaeste.set(a, { a, el, wo, ab, seit: zeit, langsam: name === 'neu-dampf', leit })
     }
   }
   const endet = (e: AnimationEvent) => { for (const g of gaeste.values()) if (g.el === e.target && (g.a as CSSAnimation).animationName === e.animationName) geht(g) }
   const stelle = (t: number, n: number) => {
-    if (n % 2 || haelt()) return
+    if (haelt()) return
+    let platz = 16
+    for (const [el, namen] of warten) {
+      if (platz-- === 0) break
+      warten.delete(el)
+      if (!el.isConnected) continue
+      for (const name of namen) aufnehmen(el, name)
+      ;(el as SVGElement).style.animationPlayState = ''
+    }
+    if (n % 2) return
     for (const g of gaeste.values()) {
       // `playState` hier nie abfragen: Das rechnet jedes Mal die ganze Seite neu
       if (!g.el.isConnected) { geht(g); continue }
@@ -156,6 +179,7 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
     wurzel.removeEventListener('animationcancel', endet)
     rahmen.delete(wurzel)
     gaeste.clear()
+    warten.clear()
     plaetze.clear()
     pruefe()
   }

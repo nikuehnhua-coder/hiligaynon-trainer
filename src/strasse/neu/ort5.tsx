@@ -3,7 +3,8 @@ import { lampenboot, lkwFaehre } from './hafenmotive'
 import { fangtag, kajaks, netzkaefige, zwillingsinseln } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { DumangasHafen, EstanciaHalle } from './hafenbauten2'
-import { AnilaoKirche, BanateKirche, BarotacViejo, ConcepcionTurm, Regenbaum, SaraRathaus } from './wz5'
+import { AnilaoKirche, BanateKirche, BarotacViejo, Regenbaum, SaraRathaus } from './wz5'
+import { BuchtBoote, PanDeAzucar } from './wz-concepcion'
 import { GigantesTurm } from './leuchttuerme'
 import { Umladestation } from './zucker'
 import { AjuyTeiche, BarotacPferd, DingleHoehle } from './wz5b'
@@ -43,7 +44,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [land('teichHuette', 4), land('fischerA', 6)], rechts: [land('teich', 5), land('payag', 7)],
   },
   Concepcion: {
-    wz: { links: -142, rechts: 144, bild: <ConcepcionTurm /> }, dx: 32, platz: 'wiese', wege: [{ art: 'trampel', x: 37, y: 2, b: 11, bu: 20, fuss: 42, schwung: -5, rand: 'feldsteine', saat: 20 }], motiv: kajaks, horizont: 'insel',
+    wz: { links: -222, rechts: 222, bild: <PanDeAzucar />, bewegt: <BuchtBoote /> }, dx: 6, platz: 'sand', wege: [{ art: 'sand', x: 122, y: 12, b: 18, bu: 26, fuss: 126, schwung: 3, saat: 20 }], motiv: kajaks,
     links: [land('bootsbock', 5), land('kuboF', 4)], rechts: [land('sari', 6), land('netze', 8)],
   },
   Sara: {

@@ -75,16 +75,15 @@
   "Bago": {
     "zone": "vorort",
     "nr": 8, "kueste": false,
-    "ufer": "fluss",
     "saat": 229,
-    "unsicher": "Die Stadt grenzt im Westen ans Meer, die Flussbrücke und das Zentrum liegen landeinwärts."
+    "unsicher": "Die Stadt grenzt im Westen ans Meer, das Museum Balay ni Tan Juan steht aber im Zentrum landeinwärts."
   },
   "La Carlota": { "zone": "vorort", "nr": 10, "kueste": false, "saat": 233 },
   "Himamaylan": {
     "zone": "vorort",
     "nr": 12, "kueste": true,
     "saat": 239,
-    "unsicher": "Wahrzeichen sind die Mangroven an der Küste; das Zentrum selbst liegt etwas landeinwärts."
+    "unsicher": "Das alte Fort (Kota) steht nahe am Wasser, das Zentrum selbst liegt etwas landeinwärts."
   },
   "Kabankalan": { "zone": "vorort", "nr": 14, "kueste": false, "saat": 241 },
   "Sipalay": { "zone": "provinz", "nr": 15, "kueste": true, "saat": 251 },

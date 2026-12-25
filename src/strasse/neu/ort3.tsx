@@ -1,11 +1,12 @@
 // Linie 4: Negros Occidental. Zuckerrohr, Herrenhäuser, Häfen; im Hintergrund der Kanlaon.
 import { abendstrand, mangrovensteg, riff, stapellauf } from './strandmotive'
 import { kutterflotte, passagierschiff, zuckerkahn } from './hafenmotive'
-import { flussBruecke } from './motive'
 import type { Ortsbild } from './stationen'
 import { BootsWerft, CadizHafen, FaehreTerminal } from './hafenbauten2'
-import { BacolodMasken, BagoBruecke, HimamaylanMangroven, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn } from './wz3'
+import { BacolodMasken, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zuckerbahn } from './wz3'
 import { Zuckerfabrik } from './zucker'
+import { BagoHaus } from './wz-bago'
+import { HimamaylanKota } from './wz-himamaylan'
 import { MagasoFaelle, MagasoStroemung } from './wz-magaso'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS, land } from './zeile'
 
@@ -35,15 +36,15 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('bootsbock', 3), land('sari', 4)], rechts: [land('fischerB', 6), land('netze', 5)],
   },
   Bago: {
-    wz: { links: -142, rechts: 142, bild: <BagoBruecke /> }, dx: 38, platz: 'gras', furt: [-62, 146], motiv: flussBruecke(-62, 146, 7), prov: 0.5, zebra: false,
-    links: [land('bambus', 5), haus(60, 'garkueche', ['balkone'], 'schrift', 'blau', 'terra', 88, { name: 'River Grill' })], rechts: [land('weide', 6), land('kuboE', 8)],
+    wz: { links: -150, rechts: 170, bild: <BagoHaus /> }, dx: 8, platz: 'garten', wege: [{ art: 'platten', x: 24, y: 4, b: 26, bu: 32, fuss: 28, schwung: 0, saat: 6 }], feld: 'reis', szene: 0, prov: 0.5,
+    links: [land('bambus', 5), haus(60, 'garkueche', ['balkone'], 'schrift', 'blau', 'terra', 88, { name: 'Rice Bowl Grill' })], rechts: [land('weide', 6), land('kuboE', 8)],
   },
   'La Carlota': {
     wz: { links: -156, rechts: 150, bild: <Zuckerbahn /> }, dx: 40, platz: 'erde', wege: [{ art: 'erde', x: 40, y: 4, b: 18, bu: 28, fuss: 30, schwung: -4, hof: [{ x: 34, b: 106, von: -4, bis: 24 }], spur: true, pfuetze: [0.7, -0.9], saat: 10 }], horizont: 'muehle', prov: 0.6, feld: 'rohr', zebra: false,
     links: [land('pumpe', 7), land('rohr', 3)], rechts: [land('hacienda', 3), land('rohrErnte', 6)],
   },
   Himamaylan: {
-    wz: { links: -136, rechts: 140, bild: <HimamaylanMangroven /> }, dx: 30, platz: 'gras', wege: [{ art: 'trampel', x: -59, y: 27, b: 14, bu: 20, fuss: -58, schwung: 0, saat: 3 }], prov: 0.55, motiv: mangrovensteg(4),
+    wz: { links: -152, rechts: 166, bild: <HimamaylanKota /> }, dx: 8, platz: 'gras', wege: [{ art: 'trampel', x: -12, y: 2, b: 18, bu: 24, fuss: 116, schwung: 5, saat: 3 }], prov: 0.55, motiv: mangrovensteg(4),
     links: [land('fischerC', 3), land('netze', 6)], rechts: [land('teichHuette', 5), haus(60, 'botika', ['wohnen'], 'walm', 'rose', 'gruen', 89, { name: 'Bayfront Botika' })],
   },
   Kabankalan: {

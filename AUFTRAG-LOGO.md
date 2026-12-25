@@ -1,5 +1,15 @@
 # Nächster Auftrag: Logo, zweite Runde (von Nikolas, 2026-12-25)
 
+## Dritte Runde (2026-12-25), gilt vor allem, was weiter unten steht
+Er hat die zweite Runde (1 bis 5) abgelehnt: „zu simpel und zu starr“. Das jetzige Icon ist ihm „ein bisschen zu verspielt und zu rundlich“. Gesucht ist der Mittelweg:
+- **Sonne halb untergegangen** (steht fest), weniger rundlich und plump, etwas weniger Details als jetzt
+- **Meer des jetzigen Icons „eigentlich perfekt“**, die leichte Spiegelung bleibt
+- **Himmel ohne Ringe**, stattdessen ein weicher Übergang. Damit gilt „keine Verläufe“ von früher nicht mehr
+Gezeichnet in `logo/runde3.ts`, Bogen `/logo/runde3-auswahl.html`: **A Schlanke Klingen** (Empfehlung), **B Glut** (einfarbig, Strahlen an der Scheibe), **C Nah an der Flagge** (breite Strahlenenden).
+Als Bild geschickt, **er muss noch einen Buchstaben nennen**. Danach einbauen: `scripts/icons.mjs` nimmt bisher `logo/varianten.ts`, muss dann `runde3` nehmen (`klein` und `rand` gibt es schon).
+
+# Zweite Runde (abgelehnt)
+
 **Vier Fassungen gezeichnet und ihm am 2026-12-25 als Bilder geschickt (`logo/runde2.ts`), er muss noch eine Nummer nennen.** Frühere Empfehlung: 3.
 1 Ruhig (gerade Linie, Streifen, Sonne einfarbig), 2 Dünung (zwei runde Wellen, zweifarbig), 3 Spiegelung (gerade Linie, Sonne als Streifen im Wasser, einfarbig), 4 Klingen im Wasser (große Sonne, zweifarbig).
 5 Spiegelung groß (wie 3, Sonne füllt das Bild; am 2026-12-25 dazugekommen). **Neue Empfehlung: 5.** Am selben Tag noch einmal alle fünf neben dem jetzigen Icon geschickt (`/logo/runde2-auswahl.html`).

@@ -148,7 +148,7 @@ export function CentralSchool() {
       {/* unten zwei Klassen offen: Unterricht mit Tafel, Werkraum */}
       <Fl d={re(-122.500, -31.500, 22, 21)} f={C.schatten} /><Klasse x={-121} y={-12} b={19} h={18} saat={1} tafel="" wand={P.ocker.licht} u={STADT} kinder={3} /><Fl d={re(-123.500, -12, 24, 1.800)} f={C.kante} />
       <Balken x={-148} y={-85.500} b={140} h={3.500} t={5} s={C} auf={S.schatten} />
-      <Fl d="M-125 -58h90v11h-90z" f={P.blau.schatten} /><Fl d="M-125 -58h90v1.200h-90z" f={P.blau.licht} /><Fl d="M-125 -48h90v1h-90z" f={P.blau.schatten} /><Text x={-80} y={-49.500} g={8} f={N.weiss} t="CENTRAL SCHOOL" sperr={0.03} />
+      <Fl d="M-103 -58h79v11h-79z" f={P.blau.schatten} /><Fl d="M-103 -58h79v1.200h-79z" f={P.blau.licht} /><Fl d="M-103 -48h79v1h-79z" f={P.blau.schatten} /><Text x={-63.500} y={-49.800} g={7.400} f={N.weiss} t="CENTRAL SCHOOL" sperr={0.01} />
       {/* Treppe außen am Bau, unten Stauraum mit Fahrrad */}
       <Fl d={re(-22, -84, 26, 84)} f={C.schatten} /><Fl d={re(-22, -84, 26, 6)} f={C.tief} /><Fl d="M-20 -3L2 -24V-30L-20 -9zM2 -24L-20 -45v-6L2 -30z" f={C.licht} /><Fl d={reihe(8, (i) => re(-19 + i * 2.700, -6 - i * 2.600, 2.700, 2.600) + re(0 - i * 2.700, -27 - i * 2.600, 2.700, 2.600)).join('')} f={BETON.tief} />
       <Li d="M-20 -18L2 -39L-20 -60M-9 -28.500v9M-9 -49.500v9M-20 -18v9M2 -39v9" f={K.licht} b={1.200} /><Schueler l={[[-8, -13, 0.74, '.'], [-12, -38, 0.74, 'W']]} u={STADT} saat={2} ranzen />

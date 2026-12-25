@@ -591,7 +591,7 @@ function HaltInfoBereich({
           </button>
         </div>
       </div>
-      <h1 className={`halt-titel${halt.ort.length + einheitTitel(einheit).length + (halt.grammatik ? 11 : 0) > 26 ? ' lang' : ''}`}>
+      <h1 className={`halt-titel${halt.ort.length + einheitTitel(einheit).length + (halt.grammatik ? 11 : 0) > 21 ? ' lang' : ''}`}>
         {halt.ort}{' '}
         <span>
           – {halt.grammatik ? `${tx('Grammatik', 'Grammar')}: ` : ''}

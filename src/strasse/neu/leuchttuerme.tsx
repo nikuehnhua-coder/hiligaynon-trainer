@@ -71,7 +71,7 @@ export function GuisiTurm() {
       <Fl d={[0, 1, 2].map((i) => re(-53 - i * 2, Y - 4 + i * 2.600, 22 + i * 4, 2.600)).join('')} f={GRAUSTEIN.kante} /><Fl d={[0, 1, 2].map((i) => re(-53 - i * 2, Y - 2.600 + i * 2.600, 22 + i * 4, 1.200)).join('')} f={GRAUSTEIN.tief} />
       {/* Eisenturm auf gestuftem Steinsockel, leicht geneigt */}
       <Fl d={re(28, Y - 13, 62, 15)} f={GRAUSTEIN.grund} /><Fl d={re(28, Y - 13, 10, 15)} f={GRAUSTEIN.schatten} /><Fl d={re(25, Y - 15, 68, 3.600)} f={GRAUSTEIN.kante} /><Fl d={re(34, Y - 21, 50, 6.400)} f={GRAUSTEIN.licht} /><Fl d={re(34, Y - 21, 9, 6.400)} f={GRAUSTEIN.schatten} /><Fl d={re(34, Y - 21, 50, 1.400)} f={GRAUSTEIN.kante} /><Fl d={fleck(66, Y - 8, 16, 8, 4) + fleck(48, Y - 17, 14, 4, 7)} f={ROST.licht} o={0.5} />
-      <g transform={`translate(59 ${Y - 21}) rotate(1.800) scale(1.060)`}>
+      <g transform={`translate(59 ${Y - 21}) rotate(1.800) scale(0.920)`}>
         <Fl d={seite(0, 1)} f={ROST.tief} /><Fl d={seite(1, 2)} f={ROST.schatten} /><Fl d={seite(2, 3)} f={ROST.grund} />
         <Fl d={fleck(1, -112, 9, 18, 3) + fleck(12, -84, 8, 26, 6) + fleck(0, -62, 11, 12, 11) + fleck(12, -128, 6, 12, 14)} f={ROST.licht} o={0.75} /><Fl d={fleck(-12, -98, 7, 20, 8) + fleck(2, -90, 6, 16, 17)} f={ROST.dunkel} o={0.55} />
         {/* aufgerissene Stelle: Wendeltreppe im Dunkeln, hinten blitzt der Himmel durch */}
@@ -111,14 +111,14 @@ export function GigantesTurm() {
       <g transform="translate(-116 -30)"><Baum h={82} b={62} saat={12} frei /></g>
       <Leuchtturmfels />
       {/* Betonsäule: schlank, oben zum Kelch verbreitert, Plattform, kleine Laterne mit Solartafeln */}
-      <Fl d={`M30 ${Y}V-186Q30 -196 22 -204H62Q54 -196 54 -186V${Y}z`} f={w.grund} /><Fl d={`M30 ${Y}V-186Q30 -196 22 -204h9Q36.500 -196 36.500 -186V${Y}z`} f={w.schatten} /><Fl d={`M54 ${Y}V-186Q54 -196 62 -204h-6Q50 -196 50 -186V${Y}z`} f={w.kante} />
-      <Fl d={reihe(7, (i) => re(30, -66 - i * 19, 24, 0.900)).join('')} f={w.tief} /><Fl d={reihe(8, (i) => `M${z(33 + zufall(i + 3) * 17)} ${z(-60 - i * 17)}h1.700l-0.500 ${z(9 + zufall(i) * 8)}z`).join('') + 'M26 -200l3 16l0.500 -16zM44 -203l1 20l2 -20z'} f={mische(w.schatten, ROST.licht, 0.45)} o={0.65} />
-      <Fl d={re(39, -158, 6, 10) + re(39, -120, 6, 10)} f={w.tief} /><Fl d={re(40.500, -157, 4.500, 9) + re(40.500, -119, 4.500, 9)} f={INNEN} /><Fl d={bogen(42, Y, 13, 25)} f={w.tief} /><Fl d={bogen(42.700, Y, 11, 23.500)} f={P.petrol.schatten} /><circle cx="46" cy={Y - 10} r="0.900" fill={P.ocker.licht} />
-      <Li d={reihe(21, (i) => `M55 ${z(Y - 26 - i * 5.400)}h4.400`).join('') + `M55 ${Y - 22}V-182M59.400 ${Y - 22}V-182`} f={BETON.schatten} b={0.900} />
-      <Fl d={re(18, -208, 48, 4.600)} f={w.licht} /><Fl d={re(18, -208, 48, 1.300)} f={w.kante} /><Fl d={re(18, -204.600, 48, 1.200)} f={w.tief} /><Li d={'M19 -219h46M19 -213.500h46' + reihe(9, (i) => `M${19 + i * 5.750} -208v-11`).join('')} f={BETON.licht} b={1.100} />
+      <Fl d={`M30 ${Y}V-163Q30 -173 22 -181H62Q54 -173 54 -163V${Y}z`} f={w.grund} /><Fl d={`M30 ${Y}V-163Q30 -173 22 -181h9Q36.500 -173 36.500 -163V${Y}z`} f={w.schatten} /><Fl d={`M54 ${Y}V-163Q54 -173 62 -181h-6Q50 -173 50 -163V${Y}z`} f={w.kante} />
+      <Fl d={reihe(6, (i) => re(30, -66 - i * 19, 24, 0.900)).join('')} f={w.tief} /><Fl d={reihe(7, (i) => `M${z(33 + zufall(i + 3) * 17)} ${z(-60 - i * 17)}h1.700l-0.500 ${z(9 + zufall(i) * 8)}z`).join('') + 'M26 -177l3 16l0.500 -16zM44 -180l1 20l2 -20z'} f={mische(w.schatten, ROST.licht, 0.45)} o={0.65} />
+      <Fl d={re(39, -146, 6, 10) + re(39, -108, 6, 10)} f={w.tief} /><Fl d={re(40.500, -145, 4.500, 9) + re(40.500, -107, 4.500, 9)} f={INNEN} /><Fl d={bogen(42, Y, 13, 25)} f={w.tief} /><Fl d={bogen(42.700, Y, 11, 23.500)} f={P.petrol.schatten} /><circle cx="46" cy={Y - 10} r="0.900" fill={P.ocker.licht} />
+      <Li d={reihe(17, (i) => `M55 ${z(Y - 26 - i * 5.400)}h4.400`).join('') + `M55 ${Y - 22}V-160M59.400 ${Y - 22}V-160`} f={BETON.schatten} b={0.900} />
+      <g transform="translate(0 23)"><Fl d={re(18, -208, 48, 4.600)} f={w.licht} /><Fl d={re(18, -208, 48, 1.300)} f={w.kante} /><Fl d={re(18, -204.600, 48, 1.200)} f={w.tief} /><Li d={'M19 -219h46M19 -213.500h46' + reihe(9, (i) => `M${19 + i * 5.750} -208v-11`).join('')} f={BETON.licht} b={1.100} />
       <Fl d={re(35, -224, 14, 16)} f={BETON.schatten} /><Fl d={re(37, -222, 10, 12)} f={N.glasS} /><circle cx="42" cy="-216" r="3.600" fill={LAMPE} /><Fl d="M33 -224q9 -10 18 0z" f={w.licht} /><Li d="M42 -229v-9" f={EISEN.grund} b={1.200} />
       <Fl d="M20 -221l10 -7l2 6l-10 7z" f={P.blau.schatten} /><Li d="M23.500 -223.500l2 6M27 -226l2 6" f={P.blau.licht} b={0.700} /><Li d="M27 -218v9" f={EISEN.grund} b={1.200} />
-      <NurNacht><circle cx="42" cy="-216" r="11" fill={LAMPE} opacity="0.35" /><circle cx="42" cy="-216" r="6" fill={LAMPE} /></NurNacht>
+      <NurNacht><circle cx="42" cy="-216" r="11" fill={LAMPE} opacity="0.35" /><circle cx="42" cy="-216" r="6" fill={LAMPE} /></NurNacht></g>
       {/* altes Wärterhaus: lange Quadermauer mit vier Bogentüren, Bäumchen auf der Krone */}
       <Fl d={re(-104, Y - 3, 124, 5)} f={ALTWEISS.schatten} /><Fl d={re(-104, Y - 3, 124, 1.400)} f={ALTWEISS.kante} />
       {tuer(-86, <><Fl d={bogen(-86, Y - 3, 15, 33)} f={mische(P.petrol.licht, BETON.grund, 0.5)} /><Li d={`M-86 ${Y - 3}v-32M-93 ${Y - 28}h14`} f={BETON.tief} b={1.100} /></>, 1)}

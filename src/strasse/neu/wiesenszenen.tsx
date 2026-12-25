@@ -283,11 +283,12 @@ export function Vorderszenen({ halte, v, von, bis }: { halte: Halt[]; v: Kante; 
 
 /** Welche Szene zu welcher Station gehört; auf einer Linie jede nur einmal */
 export const VORNE: Record<string, Vorderbild> = {
-  Jaro: 'blumenmarkt', Molo: 'teichpromenade', '1.1': 'gaertnerei', 'La Paz': 'marktallee', '1.2': 'tribuene', '1.3': 'leseteich',
-  Pavia: 'carroza', '2.1': 'spielplatz', 'Santa Barbara': 'picknickpark', Cabatuan: 'gemuesegarten', '2.2': 'gefluegelhof', Janiuay: 'blumenstand', '2.3': 'pausenhof', '2.4': 'bambuswerkstatt',
-  Talisay: 'obstgarten', Silay: 'musikpavillon', '3.2': 'maltisch',
-  '4.1': 'fussballwiese', Sigma: 'bananenhain', Tapaz: 'rastbaum',
-  Pototan: 'tribuene', 'Barotac Nuevo': 'leseteich', Dingle: 'bueffelrast', Anilao: 'feldlager', 'San Dionisio': 'rastbaum', Sara: 'platzkonzert',
+  Jaro: 'blumenmarkt', Molo: 'teichpromenade', 'Schule Molo': 'gaertnerei', 'La Paz': 'marktallee', 'Schule La Paz': 'tribuene', 'Schule La Paz 2': 'leseteich',
+  Pavia: 'carroza', 'Schule Pavia': 'spielplatz', 'Santa Barbara': 'picknickpark', Cabatuan: 'gemuesegarten', 'Schule Cabatuan': 'gefluegelhof', Janiuay: 'blumenstand', 'Schule Janiuay': 'pausenhof', 'Schule Oton': 'bambuswerkstatt',
+  'San Lorenzo': 'ziegenhirt',
+  Talisay: 'obstgarten', Silay: 'musikpavillon', 'Schule Silay': 'maltisch',
+  'Schule Panay': 'fussballwiese', Sigma: 'bananenhain', Tapaz: 'rastbaum',
+  'Barotac Nuevo': 'leseteich', Dingle: 'bueffelrast', Anilao: 'feldlager', 'San Dionisio': 'rastbaum', Sara: 'platzkonzert',
 }
 /** Felder ohne eigenen Eintrag bekommen der Reihe nach eine Szene am Feldrand */
 export const AM_FELDRAND: Vorderbild[] = ['rastbaum', 'feldlager', 'bananenhain', 'ziegenhirt', 'kokoslager', 'bueffelrast', 'gaertnerei']

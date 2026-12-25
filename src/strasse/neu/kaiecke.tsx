@@ -137,13 +137,15 @@ const slip = (g: number, gras: boolean): ReactNode => {
   )
 }
 const BAU = [rampe, treppe, bohlwerk, boeschung, slip]
-/** Bauweise je Grenze „Linie/Nummer der Grenze“, passend zum Ort */
-const KAIECKE_AN: Record<string, number> = { '1/9': 1, '3/1': 3, '3/5': 4, '3/6': 0, '3/15': 2, '3/17': 1, '5/2': 2, '5/3': 3, '5/10': 4, '5/11': 0 }
+/** Bauweise je Hafenende: „Ort<“ ist das linke Ende des Hafens, „Ort>“ das rechte */
+const KAIECKE_AN: Record<string, number> = { 'Lapuz<': 1, 'Bacolod>': 3, 'Cadiz<': 4, 'Cadiz>': 0, 'San Carlos<': 2, 'San Carlos>': 1, 'Dumangas<': 2, 'Dumangas>': 3, 'Estancia<': 4, 'Estancia>': 0 }
 /** Stege, über die keine Wellen gezeichnet werden: Umriss je Grenze (Weltkoordinaten) */
-export const stegUmrisse = (linie: number, g: number[], spiegel: (i: number) => boolean) => g.flatMap((x, i) => (KAIECKE_AN[`${linie}/${i}`] === 2 ? [[[-35, 5], [3, 5], [21, 49], [-53, 49]].map(([a, b]) => [x + (spiegel(i) ? -a : a), b])] : []))
+/** Schlüssel der Grenze zwischen zwei Halten: der Hafenort mit seiner Seite */
+export const hafenende = (halte: { gruppe: string; ufer: unknown }[], i: number) => (halte[i].ufer === 'kai' ? `${halte[i].gruppe}>` : `${halte[i + 1].gruppe}<`)
+export const stegUmrisse = (halte: { gruppe: string; ufer: unknown }[], g: number[], spiegel: (i: number) => boolean) => g.flatMap((x, i) => (KAIECKE_AN[hafenende(halte, i)] === 2 ? [[[-35, 5], [3, 5], [21, 49], [-53, 49]].map(([a, b]) => [x + (spiegel(i) ? -a : a), b])] : []))
 const HINTEN = [STEIN.schatten, S.schatten, HOLZ.schatten, STEIN.schatten, mische(ERDE.schatten, STEIN.schatten, 0.5)]
-export const kaiecke = (linie: string, i: number, g: number, gras: boolean) => {
-  const n = KAIECKE_AN[`${linie}/${i}`] ?? 0
+export const kaiecke = (ende: string, g: number, gras: boolean) => {
+  const n = KAIECKE_AN[ende] ?? 0
   // schmaler Streifen dahinter: schließt an Gehweg bzw. Straßenrand an, sonst blitzt dort Wasser durch
   return <g><Fl d={re(g - 98, SAND - 5, 174, 5)} f={HINTEN[n]} />{BAU[n](g, gras)}<Fl d={graeser(g - 106, g - 86, SAND + 1, 7, n + 2, 1.100)} f={GRAS.schatten} /><Fl d={graeser(g - 104, g - 88, SAND + 1.500, 6, n + 6, 0.900)} f={GRAS.licht} /></g>
 }

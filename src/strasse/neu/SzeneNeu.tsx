@@ -26,7 +26,8 @@ import { Laden } from './laden'
 import { glatt } from './raster'
 import { nachUndNach, useBereich } from './portionen'
 import { randDing } from './rand'
-import { stationenDer, type Station } from './stationen'
+import { Fluegel, type Windrad } from './guimaras'
+import { landschaftVon, stationenDer, type Station } from './stationen'
 import { FAHRBAHN, GEHWEG, Haltestelle, MAUER, Strassenband, Vorplatz } from './strasse'
 import { Strassenleben, WZ_DX } from './strassenleben'
 import { lichtUm, stundeJetzt } from './tageszeit'
@@ -117,8 +118,8 @@ function baueWelt(mass: { b: number; h: number; dichte: number }, massstab: numb
     abschnitte.push({ von, bis, zeile: fuelleZeile(von, bis, [], [], k > 1 && stationen[0].zone === 'stadt' ? () => 'vorort' : zone, 211 + k * 17 + stationen[0].saat, stationen[0].region, stationen[0].ufer === 'strand', gedaechtnis, []), ecken: { links: true, rechts: true } })
   }
   const unten = sicht + Math.max(...stationen.map((o) => o.tiefe ?? 0)) + 6
-  let nachtstrand = linie
-  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, szene: o.szene, furt: o.furt, bucht: o.bucht, vorne: o.vorne, weite: o.weite, becken: o.becken, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
+  let nachtstrand = landschaftVon(linie)
+  const ufer = stationen.map((o, i): Uferhalt => ({ ort: o.key, gruppe: o.gruppe, x: i * abstand * FAKTOR.strand, ufer: o.ufer, prov: o.prov, saat: o.saat, vorn: o.vorn, feld: o.feld, szene: o.szene, furt: o.furt, bucht: o.bucht, vorne: o.vorne, weite: o.weite, becken: o.becken, spaet, motiv: spaet && o.ufer === 'strand' && !AUCH_NACHTS.has(o.motiv) ? strandNacht(nachtstrand++) : o.motiv }))
   return { linie, spaet, s, dichte: mass.dichte, versatz, breite, sicht, unten, oben: sicht - mass.h / s, abstand, hoehePx: mass.h, rand, stationen, abschnitte, p, zone, ufer, kueste: verlauf(ufer, unten) }
 }
 
@@ -278,14 +279,20 @@ const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: 
   const oben = Math.min(welt.oben - RAND_OBEN_PX / welt.s, name === 'himmel' ? -700 : -420)
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'} reihe>
-      {name === 'himmel' ? <Wolken von={von} bis={bis} linie={welt.linie} oben={welt.oben} frei={gipfel(welt.stationen.map((o) => o.ort), welt.breite < 520).flatMap((g, k): [number, number][] => (g ? [[k * welt.abstand * f + g[0], g[1]]] : []))} />
-        : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} linie={welt.linie} />
+      {name === 'himmel' ? <Wolken von={von} bis={bis} linie={landschaftVon(welt.linie)} oben={welt.oben} frei={gipfel(welt.stationen.map((o) => o.ort), welt.breite < 520).flatMap((g, k): [number, number][] => (g ? [[k * welt.abstand * f + g[0], g[1]]] : []))} />
+        : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} linie={landschaftVon(welt.linie)} />
         : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
         : <Hinterhaeuser von={von} bis={bis} zone={zone} />}
     </Zelle>
   )
 })
 
+/** Flügel eines Windrads als eigenes kleines Bild: Es dreht sich, ohne dass etwas neu gezeichnet wird */
+const Rotor = ({ welt, rad, x, y }: { welt: Welt; rad: Windrad; x: number; y: number }) => {
+  const r = rad.r + 1.5
+  const [px, b] = [aufPixel(welt, (x - r) * welt.s), 2 * r * welt.s]
+  return <div className="neu-rotor neu-bild" style={{ left: px, top: aufPixel(welt, (y - r - welt.oben) * welt.s + RAND_OBEN_PX), width: b, height: b, '--dauer': `${rad.dauer}s`, '--winkel': `${rad.winkel}deg` } as CSSProperties} aria-hidden="true"><svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} width={b} height={b}><Fluegel r={rad.r} dunst={rad.dunst} /></svg></div>
+}
 const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
   const o = welt.stationen[i]
   const x = xHalt(welt, i) + WZ_DX
@@ -295,6 +302,7 @@ const PlatzZelle = memo(function PlatzZelle({ welt, i, nacht }: { welt: Welt; i:
       <g transform={`translate(${x} ${BODEN + 2})`}>{o.wege?.map((w, k) => !w.vorn && <WegHinten key={k} w={w} prov={o.prov} />)}<g id={`wz-${welt.linie}-${i}`}>{o.wz.bild}</g>{o.wege?.map((w, k) => <g key={k}>{w.vorn && <WegHinten w={w} prov={o.prov} />}{w.neben}</g>)}{o.vorplatz?.bild}</g>
     </Zelle>
     {o.wz.bewegt && <Zelle welt={welt} von={x + o.wz.links} bis={x + o.wz.rechts} yo={-300} yu={BODEN} klasse="neu-stroemung"><g transform={`translate(${x} ${BODEN + 2})`}>{o.wz.bewegt}</g></Zelle>}
+    {o.wz.raeder?.map((q, k) => <Rotor key={k} welt={welt} rad={q} x={x + q.x} y={BODEN + 2 + q.y} />)}
   </>  )
 })
 const ZeilenZelle = memo(function ZeilenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
@@ -310,7 +318,7 @@ const StrassenZelle = memo(function StrassenZelle({ welt, i, nacht }: { welt: We
   return (
     <Zelle welt={welt} von={von} bis={bis} yo={-250} yu={MAUER + 12} nacht={nacht} reihe>
       <Strassenband von={von - 2} bis={bis + 3} p={welt.p} />
-      <Strassenleben von={von} bis={bis} stationen={welt.stationen} abschnitte={welt.abschnitte} abstand={welt.abstand} p={welt.p} schildDx={HALT_DX} linie={welt.linie} />
+      <Strassenleben von={von} bis={bis} stationen={welt.stationen} abschnitte={welt.abschnitte} abstand={welt.abstand} p={welt.p} schildDx={HALT_DX} linie={landschaftVon(welt.linie)} />
     </Zelle>
   )
 })
@@ -330,7 +338,7 @@ const WellenZelle = memo(function WellenZelle({ welt, i, still }: { welt: Welt; 
   const left = aufPixel(welt, von0 * welt.s)
   const width = aufPixel(welt, bis0 * welt.s) - left
   const lage = { left, width, top: aufPixel(welt, (WELLEN_OBEN - welt.oben) * welt.s + RAND_OBEN_PX), height: aufPixel(welt, (welt.unten + 4 - WELLEN_OBEN) * welt.s) }
-  return <Brandung v={welt.kueste} von={left / welt.s} bis={(left + width) / welt.s} unten={welt.unten} s={welt.s} dichte={welt.dichte} lage={lage} oben={WELLEN_OBEN} kai={amKai(welt.ufer, welt.kueste)} frei={stegUmrisse(welt.linie, welt.kueste.g, (k) => welt.kueste.art(k) === 'kai').filter((f) => f[0][0] > left / welt.s - 90 && f[0][0] < (left + width) / welt.s + 90)} still={still} />
+  return <Brandung v={welt.kueste} von={left / welt.s} bis={(left + width) / welt.s} unten={welt.unten} s={welt.s} dichte={welt.dichte} lage={lage} oben={WELLEN_OBEN} kai={amKai(welt.ufer, welt.kueste)} frei={stegUmrisse(welt.ufer, welt.kueste.g, (k) => welt.kueste.art(k) === 'kai').filter((f) => f[0][0] > left / welt.s - 90 && f[0][0] < (left + width) / welt.s + 90)} still={still} />
 })
 /** Licht auf dem Wasser: nachts Mond und Lampen, an den Abendorten die tiefe Sonne; dazu Glühwürmchen im Gras */
 const GlanzZelle = memo(function GlanzZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
@@ -372,7 +380,7 @@ const RandZelle = memo(function RandZelle({ welt, i }: { welt: Welt; i: number }
         // an einer Uferkante stünde ein Wasserding halb auf der Wiese, eine Wiesenpflanze halb im Wasser
         const daneben = welt.stationen[i + v]
         if (daneben && (daneben.ufer ?? null) !== (o.ufer ?? null)) return null
-        const ding = randDing(i * 2 + (v > 0 ? 1 : 0), o.ufer, welt.linie)
+        const ding = randDing(i * 2 + (v > 0 ? 1 : 0), o.ufer, landschaftVon(welt.linie))
         if (!ding) return null
         return (
           <Zelle key={v} welt={welt} von={x - 110} bis={x + 110} yo={welt.sicht - 110} yu={welt.sicht + 8}>
@@ -875,7 +883,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           <Schilder key={`s${spaet}`} teil="haus" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} />
           {/* Alles, was fährt und geht: vor Häusern, Gehweg und Schildern, hinter dem Jeepney und dem Ufer */}
           <div ref={anmelden('verkehr', 1)} className="neu-ebene">
-            {zb && zusatz?.verkehr ? bereit && zusatz.verkehr(zb) : still === undefined && bereit && <Verkehr stationen={stationen} linie={linie} abstand={welt.abstand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} nacht={licht.lampen > 0.7} kamera={kameraJetzt} neu={neu} />}
+            {zb && zusatz?.verkehr ? bereit && zusatz.verkehr(zb) : still === undefined && bereit && <Verkehr stationen={stationen} linie={landschaftVon(linie)} abstand={welt.abstand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} nacht={licht.lampen > 0.7} kamera={kameraJetzt} neu={neu} />}
           </div>
           {zb && zusatz?.hinten && <div ref={anmelden('stau', 1)} className="neu-ebene">{bereit && zusatz.hinten(zb)}</div>}
           <svg className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">

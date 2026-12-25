@@ -23,7 +23,7 @@ import {
   type PruefStueck,
   type Urteil,
 } from './pruefdaten'
-import { LINIEN, linieVon } from './route'
+import { LINIEN, linienDerStufe } from './linien'
 import { Segmente } from './Schalter'
 
 const URTEILE: { wert: Urteil; text: string; klein: string }[] = [
@@ -54,7 +54,7 @@ const ARTEN: Record<PruefArt, string> = { vergleich: 'Similar words', satz: 'Sen
 const teilName = ({ art, stufe, halt }: Auswahl) => {
   if (art === 'grammatik') return alleGrammatik.find((g) => g.id === halt)?.titel.en ?? ''
   if (art === 'vergleich') return stufe === 1 ? 'We are unsure – please help' : 'Backed by the dictionary'
-  return `Level ${stufe} · ${LINIEN[stufe]?.nameEn ?? linieVon(stufe).name}`
+  return `Level ${stufe} · ${linienDerStufe(stufe).map((l) => LINIEN[l]?.nameEn ?? LINIEN[l]?.name ?? '').join(' and ')}`
 }
 // Browser in Messenger, Instagram und ähnlichen Apps: eigener Speicher, der leicht verloren geht, und Dateien verschicken klappt dort oft nicht
 const inAndererApp = /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger|TikTok|Viber|; wv\)/i.test(navigator.userAgent)

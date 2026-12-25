@@ -28,7 +28,7 @@ type Tab = (typeof TABS)[number]
 type Vollbild =
   | { art: 'lektion'; lektion: LektionT }
   | { art: SetModus; set: VokabelSet | null; minuten?: number }
-  | { art: 'einstufung'; stufe: number }
+  | { art: 'einstufung'; linie: number }
   | { art: 'grammatik'; grammatik: GrammatikT; nurLesen?: boolean }
   | null
 
@@ -66,7 +66,7 @@ export default function App() {
             onEnde={() => setVollbild(null)}
           />
         ) : vollbild.art === 'einstufung' ? (
-          <Einstufung stufe={vollbild.stufe} onEnde={() => setVollbild(null)} />
+          <Einstufung linie={vollbild.linie} onEnde={() => setVollbild(null)} />
         ) : (
           <Ueben {...vollbild} onEnde={() => setVollbild(null)} />
         )}
@@ -79,7 +79,7 @@ export default function App() {
       {tab === 'pfad' && (
         <Strassenpfad
           onLektion={(lektion) => setVollbild({ art: 'lektion', lektion })}
-          onEinstufung={(stufe) => setVollbild({ art: 'einstufung', stufe })}
+          onEinstufung={(linie) => setVollbild({ art: 'einstufung', linie })}
           onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik })}
           onWiederholen={() => setVollbild({ art: 'lernen', set: null })}
           onKurz={() => setVollbild({ art: 'lernen', set: null, minuten: KURZ_MINUTEN })}

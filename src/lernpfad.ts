@@ -1,10 +1,11 @@
 // Der Lernpfad wird automatisch aus den Vokabeldaten gebaut – neue Wörter landen von selbst
 // in der passenden Einheit, ohne Codeänderung.
 //
-// Aufbau: Stufe → Halt (ein Thema) → Lektionen mit 8–10 Wörtern. Welches Wort zu welchem Halt gehört, steht
+// Aufbau: Niveau (Stufe) → Halt (ein Thema) → Lektionen mit 8–10 Wörtern. Welches Wort zu welchem Halt gehört, steht
 // fest in data/pfad/halte.json, damit neue Wörter den Fortschritt nie verschieben (siehe pfadbau.ts).
 import festeHalte from '../data/pfad/halte.json'
 import { bauePfad, type FesterHalt } from './pfadbau'
+import { linienVerteilen } from './linien'
 import { getrennteGruppen } from './aehnlich'
 import { alleWoerter, type Wort } from './vokabeln'
 import { alleGrammatik, type Grammatik } from './grammatikDaten'
@@ -18,7 +19,8 @@ export interface Lektion {
 export interface Einheit {
   id: string
   nummer: number
-  stufe: number
+  stufe: number // Niveau
+  linie: number // Jeepney-Linie (linien.ts); ein Niveau kann mehrere haben
   thema: string
   titel: string // z. B. „Essen 2“
   farbe: string // Themenfarbe für Haltestelle, Lektion und Stempel
@@ -85,10 +87,12 @@ function baue(): Einheit[] {
     const k = `${h.stufe}-${h.thema}`
     halteProThema.set(k, (halteProThema.get(k) ?? 0) + 1)
   }
+  const linien = linienVerteilen(roh)
   return roh.map((h, i) => ({
     id: h.id,
     nummer: i + 1,
     stufe: h.stufe,
+    linie: linien[i],
     thema: h.thema,
     titel: h.grammatik
       ? h.grammatik.titel.de

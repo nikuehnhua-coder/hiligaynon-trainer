@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import type { HaltInfo } from '../szenen'
 import type { Zone } from '../strassenzug'
 import type { Horizont } from './ferne'
+import type { Windrad } from './guimaras'
 import { fluss, kai, strand, type Motiv } from './motive'
 import { ORTE_1 } from './ort1'
 import { ORTE_2 } from './ort2'
@@ -25,7 +26,7 @@ import type { Region, Teil } from './zeile'
 /** Bild einer Station; alles außer `wz` ist freiwillig */
 export interface Ortsbild {
   /** Wahrzeichen: Ausdehnung links/rechts der Mitte, Fußlinie y = 0 */
-  wz: { links: number; rechts: number; bild: ReactNode; /** bewegter Teil (fließendes Wasser), eigene kleine Ebene direkt darüber */ bewegt?: ReactNode }
+  wz: { links: number; rechts: number; bild: ReactNode; /** bewegter Teil (fließendes Wasser), eigene kleine Ebene direkt darüber */ bewegt?: ReactNode; /** drehende Windräder, jedes eine eigene Ebene (guimaras.tsx) */ raeder?: Windrad[] }
   /** rückt das Wahrzeichen nach rechts, damit das Haltestellenschild nichts verdeckt */
   dx?: number
   platz?: Platzart
@@ -75,6 +76,8 @@ export interface Ortsbild {
 export interface Station extends Ortsbild {
   key: string
   ort: string
+  /** der Ort selbst, bei Schulen der Ort davor */
+  gruppe: string
   zone: Zone
   ufer: Ufer
   saat: number
@@ -85,39 +88,42 @@ export interface Station extends Ortsbild {
   strahler: number
 }
 
-const REGION: Region[] = ['panay', 'panay', 'negros', 'capiz', 'nord']
-const GUIMARAS = ['Jordan', 'Buenavista', 'Nueva Valencia']
+const REGION: Region[] = ['panay', 'panay', 'guimaras', 'negros', 'capiz', 'nord']
+/** Landschaft je Linie (Berge, Wolken, Fahrzeuge): 1 Iloilo City, 2 Panay, 3 Negros, 4 Capiz, 5 Nord-Iloilo, 6 Guimaras */
+export const landschaftVon = (linie: number) => [1, 2, 6, 3, 4, 5][linie - 1] ?? linie
 const ORTE: Record<string, Ortsbild> = { ...ORTE_1, ...ORTE_2, ...ORTE_3, ...ORTE_4, ...ORTE_5 }
 const FELDER: Feldart[] = ['reis', 'kanal', 'teich']
 /** Hütten, Brücken und Bäume: nur ein paar schwache Lampen */
-const SCHWACH: Record<string, number> = { Bago: 0.26, Dao: 0.26, Oton: 0.62, Passi: 0.6, Jordan: 0.6, Mambusao: 0.55, Ajuy: 0.4, 'San Dionisio': 0.4 }
+const SCHWACH: Record<string, number> = { Bago: 0.26, Dao: 0.26, Oton: 0.62, Passi: 0.6, Jordan: 0.6, Sibunag: 0.55, Mambusao: 0.55, Ajuy: 0.4, 'San Dionisio': 0.4 }
 /** Natur, Felder und einfache Hütten bleiben nachts im Mondlicht */
-const OHNE_STRAHLER = ['Himamaylan', 'Kabankalan', 'Sipalay', 'Sigma', 'Dumarao', 'Dingle', 'Dumalag']
+const OHNE_STRAHLER = ['Himamaylan', 'Kabankalan', 'Sipalay', 'San Lorenzo', 'Sigma', 'Dumarao', 'Dingle', 'Dumalag']
 const LEER: Ortsbild = { wz: { links: -60, rechts: 60, bild: <Kapelle saat={1} b={88} /> } }
 
-export function stationenDer(stufe: number, halte: HaltInfo[]): Station[] {
-  let [schule, davor, rand] = [0, '', stufe]
+export function stationenDer(linie: number, halte: HaltInfo[]): Station[] {
+  let [schule, davor, rand] = [0, '', linie]
   return halte.map((h, i) => {
-    if (!h.grammatik) davor = h.ort
-    const { zone, ufer, saat } = h.szene
-    const schluessel = h.grammatik ? `${stufe}.${++schule}` : h.ort
+    if (!h.grammatik) [davor, schule] = [h.ort, 0]
+    else schule++
+    const { zone, ufer, saat, nr } = h.szene
+    const schluessel = h.grammatik ? `Schule ${davor}${schule > 1 ? ` ${schule}` : ''}` : h.ort
     const b = { ...((h.grammatik ? SCHULEN[schluessel] : ORTE[schluessel]) ?? LEER), ...PLAETZE[schluessel] }
-    const auto: Motiv | undefined = ufer === 'strand' ? strand(saat + i) : ufer === 'kai' ? kai(saat + i) : ufer === 'fluss' ? fluss(saat + i) : undefined
+    const auto: Motiv | undefined = ufer === 'strand' ? strand(saat + nr) : ufer === 'kai' ? kai(saat + nr) : ufer === 'fluss' ? fluss(saat + nr) : undefined
     const dx = b.dx ?? (h.grammatik ? 40 : 0)
-    const feld = b.feld ?? (ufer === null && zone === 'provinz' ? FELDER[(saat + i) % 3] : undefined)
+    const feld = b.feld ?? (ufer === null && zone === 'provinz' ? FELDER[(saat + nr) % 3] : undefined)
     return {
       ...b,
       // Zuckerrohr und reifer Reis reichen bis an die Straße, davor passt nichts
       vorne: feld === 'rohr' || feld === 'reif' ? 'nichts' : VORNE[schluessel] ?? (ufer === null ? AM_FELDRAND[rand++ % AM_FELDRAND.length] : undefined),
-      wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild, bewegt: b.wz.bewegt && <g transform={`translate(${dx} 0)`}>{b.wz.bewegt}</g> },
-      key: `${stufe}/${i}`,
+      wz: { links: b.wz.links + dx, rechts: b.wz.rechts + dx, bild: dx ? <g transform={`translate(${dx} 0)`}>{b.wz.bild}</g> : b.wz.bild, raeder: b.wz.raeder?.map((q) => ({ ...q, x: q.x + dx })), bewegt: b.wz.bewegt && <g transform={`translate(${dx} 0)`}>{b.wz.bewegt}</g> },
+      key: `${linie}/${i}`,
+      gruppe: davor,
       ort: h.ort,
       strahler: OHNE_STRAHLER.includes(schluessel) ? 0 : SCHWACH[schluessel] ?? (h.grammatik ? (zone === 'provinz' ? 0.5 : 0.8) : 1),
       zone,
       ufer,
-      saat: saat + i,
+      saat: saat + nr,
       prov: b.prov ?? (zone === 'stadt' ? 0 : zone === 'vorort' ? 0.22 : 1),
-      region: GUIMARAS.includes(davor) ? 'guimaras' : (REGION[stufe - 1] ?? 'panay'),
+      region: REGION[linie - 1] ?? 'panay',
       platz: b.platz ?? (zone === 'provinz' ? 'wiese' : ufer === 'kai' ? 'hafen' : 'garten'),
       tiefe: b.tiefe ?? (ufer === 'kai' ? 34 : ufer ? 20 : 0),
       motiv: b.motiv ?? auto,

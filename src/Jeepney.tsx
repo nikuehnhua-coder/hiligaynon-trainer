@@ -34,9 +34,10 @@ export function Jeepney({ className = '' }: { className?: string }) {
 const LANDSCHAFT: Record<number, { himmel: string; berg: string; land: string; landS: string; band: string; bandS: string }> = {
   1: { himmel: '#f3d9a4', berg: '#dba98a', land: '#c9764f', landS: '#a85a3a', band: '#9b2f3a', bandS: '#7a2029' },
   2: { himmel: '#cfe6e4', berg: '#9cc4c0', land: '#5f9a66', landS: '#477c52', band: '#3b5b8c', bandS: '#2b456d' },
-  3: { himmel: '#f6dfb4', berg: '#a9bfae', land: '#8fa84c', landS: '#6f8836', band: '#b8653a', bandS: '#944c27' },
-  4: { himmel: '#d3e8ee', berg: '#a3c3cf', land: '#3f94a0', landS: '#2b7682', band: '#4c7a50', bandS: '#375e3c' },
-  5: { himmel: '#ecd9de', berg: '#c5aec6', land: '#4f8f86', landS: '#38716a', band: '#6d5690', bandS: '#523f70' },
+  3: { himmel: '#f7e3a8', berg: '#a8cdb0', land: '#e0a63e', landS: '#c08423', band: '#2f7d6d', bandS: '#1f5f52' },
+  4: { himmel: '#f6dfb4', berg: '#a9bfae', land: '#8fa84c', landS: '#6f8836', band: '#b8653a', bandS: '#944c27' },
+  5: { himmel: '#d3e8ee', berg: '#a3c3cf', land: '#3f94a0', landS: '#2b7682', band: '#4c7a50', bandS: '#375e3c' },
+  6: { himmel: '#ecd9de', berg: '#c5aec6', land: '#4f8f86', landS: '#38716a', band: '#6d5690', bandS: '#523f70' },
 }
 const BERGE = [
   'M6 50 24 33l11 9 17-16 20 20 10-7 12 11v14H6Z',
@@ -57,7 +58,7 @@ export function Stempel({
   const ort = ortVon(einheit)
   const zahl = ort.length * 37 + einheit.nummer * 13
   const schraeg = (zahl % 9) - 4 // immer gleich, aber verschieden
-  const f = LANDSCHAFT[einheit.stufe] ?? LANDSCHAFT[1]
+  const f = LANDSCHAFT[einheit.linie] ?? LANDSCHAFT[1]
   const thema = einheitTitel(einheit)
   const passt = (text: string, groesse: number, breite: number) => Math.min(groesse, breite / (text.length * 0.6))
   return (

@@ -8,7 +8,7 @@ import { BETON, blattAuf, BLECH, EISEN, Fahnen, Fl, fleck, HOLZ, INNEN_W, LAMPE,
 import { Boje, MEER, Schwimmend } from './boote'
 import { Kutter } from './fischerei'
 import { Felsblock, FELS_NASS } from './fels'
-import { kaiecke } from './kaiecke'
+import { hafenende, kaiecke } from './kaiecke'
 import { rausch } from './kontur'
 import { graeser, GRAS, Krone, LAUB, LAUB_KUEHL } from './natur'
 import { glatt, raster, vorn, zug } from './raster'
@@ -20,6 +20,8 @@ import { Feldrand, Geschichten, Vordergrund, type Feldart, type Vorn } from './v
 
 export type Ufer = 'strand' | 'kai' | 'fluss' | null
 export interface Uferhalt {
+  /** der Ort selbst, bei Schulen der Ort davor */
+  gruppe: string
   /** Nacht: andere kleine Szenen */
   spaet?: boolean
   ort: string
@@ -556,8 +558,8 @@ const HAFENECKE: ((g: number) => ReactNode)[] = [
     </>
   ),
 ]
-/** Hafenecke je Grenze „Linie/Halt davor“: Mole 0, Pfähle 1, Wrack 2, Schwimmsteg 3, nichts -1 */
-const ECKE_AN: Record<string, number> = { '1/9': 0, '3/1': 3, '3/5': -1, '3/6': 0, '3/15': -1, '3/17': 1, '5/2': -1, '5/3': 1, '5/10': 2, '5/11': 0 }
+/** Hafenecke je Hafenende (kaiecke.tsx): Mole 0, Pfähle 1, Wrack 2, Schwimmsteg 3, nichts -1 */
+const ECKE_AN: Record<string, number> = { 'Lapuz<': 0, 'Bacolod>': 3, 'Cadiz<': -1, 'Cadiz>': 0, 'San Carlos<': -1, 'San Carlos>': 1, 'Dumangas<': -1, 'Dumangas>': 1, 'Estancia<': 2, 'Estancia>': 0 }
 /** Liegt weiter vorn als Strand und Kai, deshalb eigene Zeichnung zum Schluss */
 function Hafenecke({ g, art, gras, mangroven, bis }: { g: number; art: number; gras: boolean; mangroven: boolean; bis?: number }) {
   // An der Grasseite reicht das Land weiter hinunter: dort keine Bojen
@@ -606,8 +608,8 @@ export function Uferlauf({ halte, v, von, bis, unten, teil }: { halte: Uferhalt[
     const land = a === 'kai' ? b : a
     return [{ x, i, land, spiegel: a === 'kai' }]
   })
-  const mitMangroven = (i: number) => ['3/6', '3/15', '5/3', '5/11'].includes(`${halte[0].ort.split('/')[0]}/${i}`)
-  const ecke = (i: number) => ECKE_AN[`${halte[0].ort.split('/')[0]}/${i}`] ?? 0
+  const mitMangroven = (i: number) => ['Cadiz>', 'San Carlos<', 'Dumangas>', 'Estancia>'].includes(hafenende(halte, i))
+  const ecke = (i: number) => ECKE_AN[hafenende(halte, i)] ?? 0
   const wrap = (x: number, spiegel: boolean, kind: ReactNode) => (spiegel ? <g transform={`translate(${2 * x} 0) scale(-1 1)`}>{kind}</g> : kind)
   if (teil === 'grund')
     return (
@@ -621,7 +623,7 @@ export function Uferlauf({ halte, v, von, bis, unten, teil }: { halte: Uferhalt[
         <Geschichten halte={halte} von={von} bis={bis} />
         <Vorderszenen halte={halte} v={v} von={von} bis={bis} />
         {grenzen.filter((q) => q.land === null).map((q) => <Steilufer key={`s${q.i}`} kante={v.kante} a={q.spiegel ? q.x + 60 : q.x - 262} e={q.spiegel ? q.x + 262 : q.x - 60} v={q.spiegel ? 1 : -1} saat={q.i * 7 + 3} unten={unten} />)}
-        {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, kaiecke(halte[0].ort.split('/')[0], q.i, q.x, q.land !== 'strand'))}</g>)}
+        {grenzen.map((q) => <g key={q.i}>{wrap(q.x, q.spiegel, kaiecke(hafenende(halte, q.i), q.x, q.land !== 'strand'))}</g>)}
         {kais.map((k, i) => <Kai key={i} x0={k.x0} x1={k.x1} von={von} bis={bis} links={k.l} rechts={k.r} mitten={halte.map((h) => h.x)} />)}
       </g>
     )

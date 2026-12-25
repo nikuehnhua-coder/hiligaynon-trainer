@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
+import { NACHTRAG, stempelLesen } from './stempel'
 import { belohnungsStand, xpFuerLektion } from './belohnung'
 import {
   haltFertig,
@@ -31,14 +32,6 @@ const OBEN = 112
 const xVon = (i: number) => (i % 2 === 0 ? 96 : STRECKE - 96)
 const yVon = (i: number) => OBEN + i * ABSTAND
 
-/** Dateien, deren Wörter bestehende Themen erweitert haben (siehe Stempel-Nachtrag). */
-export const NACHTRAG = new Set([
-  'stufe2-3-monate',
-  'stufe2-4-zusatzlisten',
-  'stufe3-4-zusatzlisten',
-  'stufe4-2-capiz',
-])
-
 export default function Pfad({
   onLektion,
   onWiederholen,
@@ -47,18 +40,19 @@ export default function Pfad({
 }: {
   onLektion: (l: Lektion) => void
   onWiederholen: () => void
-  onEinstufung: (stufe: number) => void
+  onEinstufung: (linie: number) => void
   onGrammatik: (g: Grammatik) => void
 }) {
   const daten = useLiveQuery(async () => {
     const karten = await db.karten.toArray()
     const jetzt = Date.now()
+    const gelernt = new Set(karten.map((k) => k.wortId))
     return {
-      gelernt: new Set(karten.map((k) => k.wortId)),
+      gelernt,
       faellig: karten.filter((k) => k.faellig <= jetzt && wortNachId.has(k.wortId)).length,
       stand: await belohnungsStand(),
       grammatik: await fertigeGrammatik(),
-      stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
+      stempel: await stempelLesen(gelernt),
     }
   })
   const [offen, setOffen] = useState<Einheit | null>(null)
@@ -110,7 +104,7 @@ export default function Pfad({
       const alt = pfad.findIndex((e) => e.id === bei)
       const neu = pfad.findIndex((e) => e.id === aktuellId)
       if (bei && alt >= 0 && alt < neu) {
-        const gleicheLinie = pfad[alt].stufe === pfad[neu].stufe
+        const gleicheLinie = pfad[alt].linie === pfad[neu].linie
         setFahrt({ von: gleicheLinie ? bei : null, nach: aktuellId })
       }
       setzeEinstellung('jeepneyBei', aktuellId)
@@ -129,7 +123,7 @@ export default function Pfad({
     fertig(e) ? 'fertig' : daten.stempel.has(e.id) ? 'wieder' : e === aktuell ? 'aktuell' : 'gesperrt'
   const erledigt = (e: Einheit) => zustand(e) === 'fertig' || zustand(e) === 'wieder'
   const zielAnteil = Math.min(1, stand.xpHeute / stand.tagesziel)
-  const stufen = [...new Set(pfad.map((e) => e.stufe))]
+  const linien = [...new Set(pfad.map((e) => e.linie))]
 
   return (
     <main className="start">
@@ -187,26 +181,26 @@ export default function Pfad({
       )}
 
       <div className="route">
-        {stufen.map((stufe) => {
-          const halte = halteDerLinie(stufe)
+        {linien.map((nummer) => {
+          const halte = halteDerLinie(nummer)
           const orte = halte.filter((e) => !e.grammatik)
-          const linie = linieVon(stufe)
+          const linie = linieVon(nummer)
           const erreicht = halte.some((e) => zustand(e) !== 'gesperrt')
           // bis wohin die Strecke schon gefahren ist (Index des aktuellen Halts, sonst alles/nichts)
           const iAktuell = halte.findIndex((e) => zustand(e) === 'aktuell')
           const bis = halte.every(erledigt) ? halte.length - 1 : iAktuell - 1
           const hoehe = yVon(halte.length - 1) + 170
           return (
-            <section key={stufe} className={`linie linie-${stufe} ${erreicht ? 'erreicht' : ''}`}>
+            <section key={nummer} className={`linie linie-${nummer} ${erreicht ? 'erreicht' : ''}`}>
               {linie.anreise && <p className="anreise">{tx(linie.anreise.de, linie.anreise.en)}</p>}
               <div className="linien-schild">
-                <span className="linien-nummer">{stufe}</span>
+                <span className="linien-nummer">{nummer}</span>
                 <div>
                   <strong>
                     {ortVon(orte[0])} – {ortVon(orte[orte.length - 1])}
                   </strong>
                   <small>
-                    {linie.name} · {tx('Stufe', 'Level')} {stufe}: {stufeName(stufe)}
+                    {linie.name} · {tx('Stufe', 'Level')} {halte[0].stufe}: {stufeName(halte[0].stufe)}
                   </small>
                 </div>
                 <span className="linien-stand">
@@ -214,7 +208,7 @@ export default function Pfad({
                 </span>
               </div>
               {!halte.every(erledigt) && (
-                <button className="einstufung-knopf" onClick={() => onEinstufung(stufe)}>
+                <button className="einstufung-knopf" onClick={() => onEinstufung(nummer)}>
                   {tx('Schon bekannt? Einstufungstest', 'Know these already? Placement test')}
                 </button>
               )}
@@ -253,7 +247,7 @@ export default function Pfad({
                       />
                       {i < halte.length - 1 && (
                         <Deko
-                          nummer={e.nummer + stufe * 3}
+                          nummer={e.nummer + nummer * 3}
                           style={{ top: y + 72, ...(links ? { right: 0 } : { left: 0 }) }}
                         />
                       )}
@@ -582,7 +576,7 @@ export function HaltBlatt({
   onSchliessen: () => void
 }) {
   const modus = useLektionsmodus()
-  const halte = halteDerLinie(einheit.stufe)
+  const halte = halteDerLinie(einheit.linie)
   const geschafft = (l: Lektion) => lektionGeschafft(l, gelernt)
   const [wahl, setWahl] = useState<Lektion>(
     () => einheit.lektionen.find((l) => !geschafft(l)) ?? einheit.lektionen[0],
@@ -597,7 +591,7 @@ export function HaltBlatt({
         <div className="halt-kopf">
           <div>
             <small className="blatt-ueber">
-              {tx('Linie', 'Route')} {einheit.stufe} · {tx('Halt', 'Stop')} {halte.indexOf(einheit) + 1}{' '}
+              {tx('Linie', 'Route')} {einheit.linie} · {tx('Halt', 'Stop')} {halte.indexOf(einheit) + 1}{' '}
               {tx('von', 'of')} {halte.length}
             </small>
             <h2>{ortVon(einheit)}</h2>
@@ -687,7 +681,7 @@ export function GrammatikBlatt({
   onStart: (g: Grammatik) => void
   onSchliessen: () => void
 }) {
-  const halte = halteDerLinie(einheit.stufe)
+  const halte = halteDerLinie(einheit.linie)
   return (
     <div className="blatt-hintergrund" onClick={onSchliessen}>
       <div className="blatt" onClick={(e) => e.stopPropagation()}>
@@ -695,7 +689,7 @@ export function GrammatikBlatt({
         <div className="halt-kopf">
           <div>
             <small className="blatt-ueber">
-              {tx('Linie', 'Route')} {einheit.stufe} · {tx('Halt', 'Stop')} {halte.indexOf(einheit) + 1}{' '}
+              {tx('Linie', 'Route')} {einheit.linie} · {tx('Halt', 'Stop')} {halte.indexOf(einheit) + 1}{' '}
               {tx('von', 'of')} {halte.length} · {tx('Pflichthalt', 'Required stop')}
             </small>
             <h2>{einheitTitel(einheit)}</h2>

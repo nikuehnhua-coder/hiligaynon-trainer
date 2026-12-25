@@ -1170,6 +1170,18 @@
   will-change: transform;
 }
 
+/* Windräder: Die ganze Ebene dreht sich, gezeichnet wird sie nur einmal */
+.neu-rotor {
+  position: absolute;
+  transform: rotate(var(--winkel));
+  will-change: transform;
+}
+
+.neu-rotor svg {
+  display: block;
+  overflow: visible;
+}
+
 .neu-lange-schatten {
   opacity: var(--tief);
 }
@@ -1256,6 +1268,10 @@
     animation-duration: 0.9s;
   }
 
+  .neu-lebt .neu-rotor {
+    animation: neu-rotor var(--dauer) linear infinite;
+  }
+
   .neu-lebt .weht-fahne {
     animation: neu-fahne 2.4s steps(4) infinite alternate;
     transform-box: fill-box;
@@ -1309,6 +1325,10 @@
   .neu-leben {
     display: none;
   }
+}
+
+@keyframes neu-rotor {
+  to { transform: rotate(calc(var(--winkel) + 360deg)); }
 }
 
 @keyframes neu-weht {

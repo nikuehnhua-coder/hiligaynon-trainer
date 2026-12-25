@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Nachfrage } from './Nachfrage'
-import { db, holeEinstellung, stempelSammeln, type Richtung } from './db'
+import { db, stempelSammeln, type Richtung } from './db'
+import { stempelLesen } from './stempel'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
 import { klang } from './klang'
 import { lektionsWoerterSpeichern } from './lernen'
@@ -123,10 +124,10 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
       const n = new Set(lektion.woerter.filter((w) => !gelernt.has(w.id)).map((w) => w.id))
       // Schon fertig – oder schon gestempelt und nur durch neue Wörter wieder offen
-      const gestempelt = await holeEinstellung<string[]>('stempel', [])
+      const gestempelt = await stempelLesen(gelernt)
       haltVorherFertig.current =
         (einheit?.lektionen.every((l) => lektionGeschafft(l, gelernt)) ?? false) ||
-        (!!einheit && gestempelt.includes(einheit.id))
+        (!!einheit && gestempelt.has(einheit.id))
       vorherRef.current = await belohnungsStand()
       // Für Sätze zählt nur wirklich abgeschlossene Grammatik
       const g = await fertigeGrammatik()

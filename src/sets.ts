@@ -1,6 +1,6 @@
-// Vokabel-Sets für den Tab „Vokabeln“: aus dem Lernpfad gebaut, nach Linie (= je ein Halt), Thema oder Stufe.
+// Vokabel-Sets für den Tab „Vokabeln“: aus dem Lernpfad gebaut, nach Linie (= je ein Halt), Thema oder Niveau.
 import { farbeVon, lektionGeschafft, pfad, type Einheit } from './lernpfad'
-import { linieVon, ortVon } from './route'
+import { alleLinien, linieVon, ortVon } from './route'
 import { stufeName, themaName, tx } from './sprache'
 import { alleWoerter, type Wort } from './vokabeln'
 import type { Paar } from './verwechslung'
@@ -48,10 +48,10 @@ const woerterVon = (e: Einheit) => e.lektionen.flatMap((l) => l.woerter)
 export function baueSets(art: Gruppierung, erreicht: Set<string> | null): SetGruppe[] {
   const halte = pfad.filter((e) => !e.grammatik && (!erreicht || erreicht.has(e.id)))
   if (art === 'linie')
-    return [...new Set(halte.map((e) => e.stufe))].map((stufe) => ({
-      titel: `${tx('Linie', 'Route')} ${stufe} · ${linieVon(stufe).name}`,
+    return alleLinien.map((linie) => ({
+      titel: `${tx('Linie', 'Route')} ${linie} · ${linieVon(linie).name}`,
       sets: halte
-        .filter((e) => e.stufe === stufe)
+        .filter((e) => e.linie === linie)
         .map((e) => ({
           id: `halt:${e.id}`,
           titel: ortVon(e),

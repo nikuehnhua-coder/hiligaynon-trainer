@@ -6,7 +6,7 @@ import { klang } from './klang'
 import { lektionsWoerterSpeichern } from './lernen'
 import { lektionGeschafft, type Einheit } from './lernpfad'
 import { auswahl } from './pruefen'
-import { halteDerLinie, linieVon, ortVon } from './route'
+import { halteDerLinie, LINIEN, linieVon, ortVon } from './route'
 import { bedeutung, einheitTitel, stufeName, tx } from './sprache'
 import { ThemenIcon } from './ThemenIcons'
 import { alleWoerter, type Wort } from './vokabeln'
@@ -27,7 +27,7 @@ const mischen = <T,>(a: T[]) =>
     .sort((p, q) => p[0] - q[0])
     .map((p) => p[1])
 
-export default function Einstufung({ stufe, onEnde }: { stufe: number; onEnde: () => void }) {
+export default function Einstufung({ linie, onEnde }: { linie: number; onEnde: () => void }) {
   const [fragen, setFragen] = useState<Frage[] | null>(null)
   const [nr, setNr] = useState(0)
   const [fehler, setFehler] = useState<Map<string, number>>(new Map()) // Wort-ID → 1
@@ -39,7 +39,7 @@ export default function Einstufung({ stufe, onEnde }: { stufe: number; onEnde: (
   useEffect(() => {
     ;(async () => {
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
-      const offen = halteDerLinie(stufe).filter(
+      const offen = halteDerLinie(linie).filter(
         (e) => !e.lektionen.every((l) => lektionGeschafft(l, gelernt)),
       )
       let i = 0
@@ -51,7 +51,7 @@ export default function Einstufung({ stufe, onEnde }: { stufe: number; onEnde: (
         ),
       )
     })()
-  }, [stufe])
+  }, [linie])
 
   const halte = useMemo(() => [...new Set((fragen ?? []).map((f) => f.halt))], [fragen])
 
@@ -197,8 +197,8 @@ export default function Einstufung({ stufe, onEnde }: { stufe: number; onEnde: (
       </div>
       <div className="lektion-zeile">
         <p className="lektion-titel">
-          {tx('Einstufungstest', 'Placement test')} · {tx('Linie', 'Route')} {stufe} · {linieVon(stufe).name}{' '}
-          · {stufeName(stufe)}
+          {tx('Einstufungstest', 'Placement test')} · {tx('Linie', 'Route')} {linie} · {linieVon(linie).name}{' '}
+          · {stufeName(LINIEN[linie]?.stufe ?? 0)}
         </p>
       </div>
 

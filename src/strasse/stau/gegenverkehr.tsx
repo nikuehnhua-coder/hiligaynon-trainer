@@ -4,6 +4,7 @@
 import { memo, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { N, P } from '../farben'
 import { Li, zufall } from '../bauten/teile'
+import { landschaftVon } from '../neu/stationen'
 import type { ZusatzBild } from '../neu/anschluss'
 import { Mensch } from '../neu/natur'
 import { GEHWEG, FAHRBAHN } from '../neu/strasse'
@@ -206,5 +207,5 @@ export function Gegenverkehr({ b, griff, auf }: { b: ZusatzBild; griff?: RefObje
       },
     }
   })
-  return <div ref={wurzel}>{liste.map((q) => <Teil key={`${q.id}|${s}|${oben}`} q={q} s={s} oben={oben} nacht={nacht} linie={linie} />)}</div>
+  return <div ref={wurzel}>{liste.map((q) => <Teil key={`${q.id}|${s}|${oben}`} q={q} s={s} oben={oben} nacht={nacht} linie={landschaftVon(linie)} />)}</div>
 }

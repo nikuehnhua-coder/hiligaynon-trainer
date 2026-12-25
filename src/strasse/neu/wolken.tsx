@@ -108,13 +108,14 @@ const FOLGE: (Art | 'schaefchen' | 'schleier')[][] = [
   ['bank', 'doppel', 'schleier', 'flach', 'turm', 'keil', 'schaefchen', 'haufen'],
   ['schaefchen', 'keil', 'bank', 'haufen', 'schleier', 'doppel', 'flach', 'turm'],
   ['doppel', 'schaefchen', 'turm', 'schleier', 'bank', 'haufen', 'keil', 'flach'],
+  ['keil', 'schleier', 'haufen', 'schaefchen', 'doppel', 'flach', 'bank', 'turm'],
 ]
 const BREIT = { haufen: 150, turm: 132, bank: 196, doppel: 164, keil: 152, flach: 96, schaefchen: 160, schleier: 190 }
 const mod = (a: number, n: number) => ((a % n) + n) % n
 
 /** `oben` = oberster sichtbarer Punkt: Jede Wolke bleibt ganz darunter */
 export function Wolken({ von, bis, linie, oben, frei = [] }: { von: number; bis: number; linie: number; oben: number; /** Gipfel, um die herum keine Wolke steht */ frei?: [number, number][] }) {
-  const folge = FOLGE[(linie - 1) % 5]
+  const folge = FOLGE[(linie - 1) % 6]
   const im = (schritt: number, rand: number) => reihe(Math.ceil((bis - von + 2 * rand) / schritt) + 1, (k) => Math.floor((von - rand) / schritt) + k)
   const spanne = HORIZONT - 120 - (oben + 14)
   // Über den Bergen klein und blass, dann die großen in wechselnder Höhe

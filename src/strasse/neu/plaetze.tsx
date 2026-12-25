@@ -2,7 +2,7 @@
 // Bausteine und Koordinaten: vorplaetze.tsx. Die Mitte (x −70 … 130) verdeckt im Stand der Jeepney; das Besondere steht daneben oder ist hoch.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { Fl, GRUEN, HOLZ, LAMPE, Li, reihe, stufen } from '../bauten/teile'
+import { Fl, GRUEN, HOLZ, Li, reihe, stufen } from '../bauten/teile'
 import { Obststand } from './dorfleben'
 import { kontur, rausch2 } from './kontur'
 import { Hund, LAUB_WARM, Mensch } from './natur'
@@ -80,14 +80,14 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'doppel', x: 140 }], zebraBei: 188,
   },
-  '1.1': {
+  'Schule Molo': {
     vorplatz: {
       belag: { art: 'ziegel', f: BELAG.ziegel }, achse: { art: 'granit', f: BELAG.hell, x: 39, b: 22 }, saat: 3,
       bild: <><Rabatte x={-34} y={17} b={74} t={12} f={BELAG.hell} saat={3} bluete={P.ocker.licht} /><Rabatte x={112} y={17} b={74} t={12} f={BELAG.hell} saat={6} bluete={P.ocker.licht} />{G(-34, 13, <Flagge x={0} h={96} />)}<Denkmal x={-66} y={30} art="bueste" f={BELAG.warm} /><Sitz x={-20} y={31} art="stein" /><Kind x={-26} y={31} i={1} pose="sitzt" /></>,
     },
     laternen: [{ art: 'kugel', x: 182 }], zebraBei: 124,
   },
-  '1.2': {
+  'Schule La Paz': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.kuehl }, saat: 5,
       boden: <><Spielfeld x={0} b={84} zone={BELAG.petrol.grund} /><Hopse x={112} y={34} /></>,
@@ -95,14 +95,14 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'solar', x: -88 }], zebraBei: 138,
   },
-  '1.3': {
+  'Schule La Paz 2': {
     vorplatz: {
       belag: { art: 'rauten', f: BELAG.hell, a: BELAG.petrol }, saat: 4,
       bild: <><Kasten x={0} y={8} b={48} art="hecke" f={BELAG.petrol} saat={2} /><Kasten x={98} y={8} b={48} art="hecke" f={BELAG.petrol} saat={5} /><Denkmal x={-30} y={30} art="buch" f={BELAG.hell} g={1.1} /><Sitz x={44} y={27} b={34} art="mosaik" leute={<Mensch x={-4} y={0} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="lang" pose="sitzt" saat={2} />} /><Spieltisch x={152} y={31} saat={4} /></>,
     },
     laternen: [{ art: 'kugel', x: -64 }], zebraBei: 164,
   },
-  '1.4': {
+  'Schule Mandurriao': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.hell }, saat: 11,
       boden: <Kleckse x0={-84} x1={176} saat={2} />,
@@ -110,7 +110,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'bogen', x: 186 }], zebraBei: 130,
   },
-  '1.5': {
+  'Schule Arevalo': {
     vorplatz: {
       belag: { art: 'rasen' }, achse: { art: 'granit', f: BELAG.sand, x: 45, b: 15 }, saat: 6,
       boden: <Spielboden l={[[-26, 20, 44, P.terra.licht], [-62, 28, 24, P.ocker.licht], [106, 19, 42, P.rot.licht], [142, 28, 24, P.ocker.licht]]} />,
@@ -118,7 +118,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'solar', x: 176 }], zebraBei: 126,
   },
-  '1.6': {
+  'Schule Lapuz': {
     vorplatz: {
       belag: { art: 'sechseck', f: BELAG.hell, a: BELAG.blau }, saat: 8,
       boden: <Planetenweg x={52} y={20} />,
@@ -126,7 +126,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'solar', x: 128 }], zebraBei: 150,
   },
-  '1.7': {
+  'Schule City Proper': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.grau }, saat: 12,
       boden: <Kompass x={34} y={20} r={52} />,
@@ -135,7 +135,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     laternen: [{ art: 'hafen', x: 178 }], zebraBei: 126,
   },
   /* Linie 2 */
-  '2.3': {
+  'Schule Janiuay': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.grau }, saat: 7,
       boden: <Spielfeld x={40} b={118} f={P.ocker.licht} zone={BELAG.ocker.grund} />,
@@ -180,7 +180,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'kugel', x: 132 }], zebraBei: 158,
   },
-  '2.6': {
+  'Schule Jordan': {
     vorplatz: {
       belag: { art: 'kies', f: BELAG.warm }, achse: { art: 'granit', f: BELAG.hell, x: 41, b: 18 }, saat: 6,
       bild: <><Rabatte x={-26} y={17} b={62} saat={4} bluete={P.rot.licht} /><Rabatte x={108} y={17} b={62} saat={7} bluete={P.rot.licht} />{G(-58, 28, <Flagge x={0} h={84} />)}<Baumring x={168} y={24} h={60} b={46} saat={5} /></>,
@@ -196,7 +196,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'bogen', x: 186 }], zebraBei: 146,
   },
-  '3.1': {
+  'Schule Bacolod': {
     vorplatz: {
       belag: { art: 'rauten', f: BELAG.hell, a: BELAG.rot }, saat: 5,
       bild: <><Spieltisch x={-56} y={29} saat={2} /><Kasten x={98} y={12} b={42} art="hecke" f={BELAG.hell} saat={4} /><Kasten x={-22} y={12} b={42} art="hecke" f={BELAG.hell} saat={7} /><Sitz x={134} y={28} b={34} art="mosaik" f={P.rot.grund} leute={<Mensch x={-7} y={0} hemd={P.blau.licht} hose={P.petrol.schatten} haar="lang" pose="sitzt" saat={4} />} /></>,
@@ -216,7 +216,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'schmiede', x: -76 }, { art: 'schmiede', x: 176 }], zebraBei: 134,
   },
-  '3.2': {
+  'Schule Silay': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.warm }, saat: 10,
       boden: <><Spielboden l={[[-34, 21, 36, P.ocker.licht], [36, 24, 40, P.terra.licht], [104, 21, 36, P.rot.licht]]} /><Hopse x={-76} y={34} /></>,
@@ -240,7 +240,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'bogen', x: 182 }], zebraBei: 132,
   },
-  '3.6': {
+  'Schule San Carlos': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.dunkel }, saat: 15,
       boden: <Spielfeld x={34} b={98} f={P.ocker.licht} />,
@@ -264,14 +264,6 @@ export const PLAETZE: Record<string, Platzteil> = {
     laternen: [{ art: 'schmiede', x: 178 }], zebraBei: 152,
   },
   /* Linie 5 */
-  Pototan: {
-    vorplatz: {
-      belag: { art: 'granit', f: BELAG.kuehl }, saat: 9,
-      boden: <Medaillon x={-4} y={17} r={56} f={BELAG.rot} a={BELAG.ocker} n={16} />,
-      bild: <>{[-72, -36, 36, 72].map((x, i) => <g key={x} transform={`translate(${x - 4} ${29 - (i % 3 ? 0 : 5)})`} data-fuss="Laternchen"><Fl d="M-4 0h8v-2h-8zM-0.600 -2h1.200v-6h-1.200z" f={HOLZ.schatten} /><Fl d="M0 -19l5 3.500l-1.500 7h-7l-1.500 -7z" f={[P.rot.licht, P.ocker.licht, P.petrol.licht][i % 3]} /><circle cx="0" cy="-12" r="2.200" fill={LAMPE} /></g>)}</>,
-    },
-    laternen: [{ art: 'kugel', x: -84 }], zebraBei: 164,
-  },
   'Barotac Nuevo': {
     vorplatz: {
       belag: { art: 'sechseck', f: BELAG.grau, a: BELAG.rot }, achse: { art: 'granit', f: BELAG.hell, x: 29, b: 28 }, saat: 8,

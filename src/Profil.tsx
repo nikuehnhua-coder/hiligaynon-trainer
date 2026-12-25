@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
+import { stempelLesen } from './stempel'
 import { belohnungsStand, STANDARD_TAGESZIEL, TAGESZIELE } from './belohnung'
 import { toeneSetzen } from './klang'
 import { lektionGeschafft, pfad } from './lernpfad'
-import { linieVon, ortVon, vokabelHalte } from './route'
-import { alleGrammatik, fertigeGrammatik, type Grammatik } from './grammatikDaten'
+import { alleLinien, halteDerLinie, linieVon, ortVon, vokabelHalte } from './route'
+import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { Stempel } from './Jeepney'
 import { Blitz, Buch, Flamme, PausenSymbol, StempelSymbol, ZahnradSymbol } from './Symbole'
 import { SPRACHEN, spracheSetzen, tx, type Sprache } from './sprache'
@@ -24,7 +25,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
       gelernt: gelernt.size,
       // Nur lesen: Schreiben ist in einer Live-Abfrage verboten. Gemerkt werden neue Stempel im Lernen-Tab.
       gesammelt: new Set([
-        ...(await holeEinstellung<string[]>('stempel', [])),
+        ...(await stempelLesen(gelernt)),
         ...pfad
           .filter((e) => !e.grammatik && e.lektionen.every((l) => lektionGeschafft(l, gelernt)))
           .map((e) => e.id),
@@ -47,11 +48,10 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
   }, [einstellungen])
   if (!daten) return null
   const { stand } = daten
-  const stufen = [...new Set(pfad.map((e) => e.stufe))]
   // Die Linie, auf der es gerade weitergeht, ist aufgeklappt
   const aktuell =
-    pfad.find((e) => (e.grammatik ? !daten.grammatik.has(e.grammatik.id) : !daten.gesammelt.has(e.id)))?.stufe ??
-    stufen.at(-1)
+    pfad.find((e) => (e.grammatik ? !daten.grammatik.has(e.grammatik.id) : !daten.gesammelt.has(e.id)))?.linie ??
+    alleLinien.at(-1)
   const pause = stand.pausen.find((p) => montagVon(p) === daten.montag)
 
   if (einstellungen)
@@ -232,13 +232,13 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
       <section className="bereich">
         <h2 className="abschnitt">{tx('Stempelheft', 'Stamp book')}</h2>
         <div className="gruppe klappliste">
-          {stufen.map((stufe) => {
-            const halte = vokabelHalte(stufe)
+          {alleLinien.map((linie) => {
+            const halte = vokabelHalte(linie)
             return (
               <Klappe
-                key={`${stufe}-${stufe === aktuell}`}
-                offen={stufe === aktuell}
-                titel={`${tx('Linie', 'Route')} ${stufe} · ${linieVon(stufe).name}`}
+                key={`${linie}-${linie === aktuell}`}
+                offen={linie === aktuell}
+                titel={`${tx('Linie', 'Route')} ${linie} · ${linieVon(linie).name}`}
                 zahl={`${halte.filter((e) => daten.gesammelt.has(e.id)).length}/${halte.length}`}
               >
                 <div className="stempelheft">
@@ -261,20 +261,22 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
       <section className="bereich">
         <h2 className="abschnitt">{tx('Grammatik-Heft', 'Grammar notebook')}</h2>
         <div className="gruppe klappliste">
-          {stufen.map((stufe) => {
-            const hier = alleGrammatik.filter((g) => g.stufe === stufe)
+          {alleLinien.map((linie) => {
+            const strecke = halteDerLinie(linie)
+            const hier = strecke.flatMap((e) => (e.grammatik ? [e.grammatik] : []))
             if (!hier.length) return null
             const geschafft = hier.filter((g) => daten.grammatik.has(g.id))
             const kommen = hier.filter((g) => !daten.grammatik.has(g.id))
             return (
               <Klappe
-                key={`${stufe}-${stufe === aktuell}`}
-                offen={stufe === aktuell}
-                titel={`${tx('Linie', 'Route')} ${stufe} · ${linieVon(stufe).name}`}
+                key={`${linie}-${linie === aktuell}`}
+                offen={linie === aktuell}
+                titel={`${tx('Linie', 'Route')} ${linie} · ${linieVon(linie).name}`}
                 zahl={`${hier.filter((g) => daten.grammatik.has(g.id)).length}/${hier.length}`}
               >
                   {[...geschafft, ...kommen.slice(0, 1)].map((g) => {
                     const offen = daten.grammatik.has(g.id)
+                    const davor = strecke.slice(0, strecke.findIndex((e) => e.grammatik === g)).findLast((e) => !e.grammatik)
                     return (
                       <button
                         key={g.id}
@@ -288,8 +290,8 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
                             {offen
                               ? tx(g.kurz.de, g.kurz.en)
                               : tx(
-                                  `Kommt nach ${ortVon(vokabelHalte(g.stufe)[g.nach_halt - 1])} (Linie ${g.stufe})`,
-                                  `Comes after ${ortVon(vokabelHalte(g.stufe)[g.nach_halt - 1])} (route ${g.stufe})`,
+                                  `Kommt nach ${davor ? ortVon(davor) : ''} (Linie ${linie})`,
+                                  `Comes after ${davor ? ortVon(davor) : ''} (route ${linie})`,
                                 )}
                           </small>
                         </span>

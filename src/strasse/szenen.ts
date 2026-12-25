@@ -13,6 +13,8 @@ interface OrtDaten {
   zone: Zone
   kueste: boolean
   saat: number
+  /** zweiter Zufallswert, gehört zum Ort: Er sieht gleich aus, egal an welcher Stelle der Strecke er liegt */
+  nr?: number
   unsicher?: string
   /** Hafenort: Kaimauer und Anlegestelle statt Strand; fluss: vorn liegt ein Fluss */
   ufer?: 'kai' | 'fluss'
@@ -42,6 +44,7 @@ export interface OrtSzene extends OrtWuensche {
   ufer: 'strand' | 'kai' | 'fluss' | null
   /** Fester Zufallswert: jeder Halt sieht anders aus, aber jedes Mal gleich. */
   saat: number
+  nr: number
   /** Abnutzung 0–1: Risse, Flecken, Rost und Flickwerk an Straße und Häusern, Patina am Wahrzeichen. */
   patina: number
 }
@@ -130,19 +133,22 @@ export interface HaltStand {
 /** Alle Halte einer Linie mit allem, was die Szene braucht. Ohne `stand` (Prototyp) gelten alle Halte
  *  vor `aktuell` als geschafft, alle danach als gesperrt. */
 export function halteMitSzene(
-  stufe: number,
+  linie: number,
   aktuell = 0,
   stand?: (e: Einheit, i: number) => HaltStand,
 ): HaltInfo[] {
-  const halte = halteDerLinie(stufe)
+  const halte = halteDerLinie(linie)
   // Eskwelahan-Halte liegen zwischen zwei Orten und übernehmen Zone und Küste vom Ort davor
   let vorher: OrtDaten = { zone: 'vorort', kueste: false, saat: 0 }
+  let seit = 0
   return halte.map((e, i) => {
     const ort = ortVon(e)
     const daten = e.grammatik
       ? vorher
       : (ORT_DATEN[ort] ?? { zone: 'vorort', kueste: false, saat: hash(ort) })
-    if (!e.grammatik) vorher = daten
+    if (!e.grammatik) [vorher, seit] = [daten, 0]
+    else seit++
+    const nr = (daten.nr ?? i) + seit
     const wuensche = ORTE[ort] ?? {}
     const st = stand?.(e, i)
     return {
@@ -154,14 +160,15 @@ export function halteMitSzene(
       woerter: e.lektionen.reduce((n, l) => n + l.woerter.length, 0),
       nummer: i + 1,
       vonInsgesamt: halte.length,
-      linie: linieVon(stufe).name,
+      linie: linieVon(linie).name,
       zustand: st ? st.zustand : i < aktuell ? 'fertig' : i === aktuell ? 'aktuell' : 'gesperrt',
       szene: {
         ...wuensche,
         zone: daten.zone,
         kueste: daten.kueste,
         ufer: daten.ufer ?? (daten.kueste ? 'strand' : null),
-        saat: e.grammatik ? daten.saat * 7 + i : daten.saat,
+        saat: e.grammatik ? daten.saat * 7 + nr : daten.saat,
+        nr,
         patina: e.grammatik ? PATINA_STANDARD : (daten.patina ?? PATINA_STANDARD),
       },
       grammatik: !!e.grammatik,

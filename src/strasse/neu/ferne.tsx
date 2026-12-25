@@ -1,5 +1,6 @@
 // Ganz hinten: Wolken und Berge. Jede Linie hat ihre eigene Landschaft, damit man schon am Horizont sieht, wo man ist:
-// 1 Iloilo City flache Küstenebene, 2 Panay lange Grate, 3 Negros breite Vulkanrücken, 4 Capiz runde Kuppen, 5 Nord-Iloilo kurze Grate.
+// 1 Iloilo City flache Küstenebene, 2 Panay lange Grate, 3 Negros breite Vulkanrücken, 4 Capiz runde Kuppen, 5 Nord-Iloilo kurze Grate,
+// 6 Guimaras niedrige Inselhügel. Die Zahl ist die Landschaft (stationen.tsx, `landschaftVon`), nicht die Nummer der Linie.
 // Die hohe Kette dahinter und der Kanlaon stehen in fernsicht.tsx.
 import { mische, P, ton } from '../farben'
 import { Fl, re, z, zufall } from '../bauten/teile'
@@ -101,11 +102,13 @@ export function Berge({ von, bis, fern, linie }: { von: number; bis: number; fer
         <Ruecken {...w} form="kuppen" basis={H + 34} hoehe={72} l={132} saat={8} f={F(mitte, 0.57)} />
       </> : linie === 5 ? <>
         <Ruecken {...w} form="grat" basis={H + 34} hoehe={72} l={210} saat={12} f={F(mitte, 0.57)} />
+      </> : linie === 6 ? <>
+        <Ruecken {...w} form="sanft" basis={H + 32} hoehe={34} l={176} saat={23} f={F(mitte, 0.6)} />
       </> : <>
         <Ruecken {...w} form="grat" basis={H + 32} hoehe={92} l={280} saat={9} f={F(mitte, 0.58)} />
       </>}
       <Nebel {...w} y={H + 12} saat={linie * 5 + 1} dichte={0.7} />
-      <Ruecken {...w} form={linie === 4 ? 'kuppen' : 'sanft'} basis={H + 44} hoehe={linie === 1 ? 36 : 50} l={linie === 4 ? 104 : 130} saat={15 + linie} f={F(gruen, 0.43)} />
+      <Ruecken {...w} form={linie === 4 ? 'kuppen' : 'sanft'} basis={H + 44} hoehe={linie === 1 ? 36 : linie === 6 ? 40 : 50} l={linie === 4 ? 104 : 130} saat={15 + linie} f={F(gruen, 0.43)} />
       {fern.filter((f) => f.art === 'insel' && f.x > von - 160 && f.x < bis + 160).map((f) => <Insel key={f.x} x={f.x} />)}
     </g>
   )

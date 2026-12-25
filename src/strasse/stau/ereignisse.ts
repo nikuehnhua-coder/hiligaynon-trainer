@@ -19,11 +19,12 @@ export function lektionsEreignisse({ lektionen, gelerntAm, tagVon, einheiten = p
   const l = [...lektionen].sort((a, b) => a.zeit - b.zeit)
   const geschafft = new Set<Eintrag>()
   for (const e of einheiten) {
-    const ids = new Set(e.grammatik ? [`g:${e.grammatik.id}`] : e.lektionen.map((x) => x.id))
+    // Am Halt festgemacht, nicht an der Lektionsliste: Früher hatte „Zuhause“ fünf Lektionen, heute sind es zwei Halte mit je drei
+    const gehoert = (id: string) => (e.grammatik ? id === `g:${e.grammatik.id}` : id.startsWith(`${e.id}-`))
     const zeiten = e.grammatik ? [0] : e.lektionen.flatMap((x) => x.woerter.map((w) => gelerntAm.get(w.id) ?? Infinity))
     const ab = zeiten.reduce((m, z) => Math.max(m, z), 0)
     // Die letzten Wörter werden kurz vor dem Eintrag der Lektion gespeichert. Kamen sie anders dazu (Set, Einstufung), gab es keine solche Lektion
-    const letzte = Number.isFinite(ab) && l.find((x) => ids.has(x.lektionId) && x.zeit >= ab)
+    const letzte = Number.isFinite(ab) && l.find((x) => gehoert(x.lektionId) && x.zeit >= ab)
     if (letzte && (e.grammatik || letzte.zeit - ab < 60_000)) geschafft.add(letzte)
   }
   return l.map((x) => ({ zeit: x.zeit, art: geschafft.has(x) ? 'halt' : 'lektion', tag: tagVon(x) }))

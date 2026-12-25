@@ -1,7 +1,7 @@
 // Lernen-Tab als Straßen-Ansicht: oben die Szene mit Jeepney und Wahrzeichen, darunter der gewählte Halt.
 // Fortschritt, Stempel und Sperren kommen aus dem Lernpfad (gleiche Regeln wie im alten senkrechten Pfad).
 import { geschafft } from './intro/ladestand'
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
 import { belohnungsStand } from './belohnung'
@@ -16,9 +16,10 @@ import {
 } from './lernpfad'
 import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { anzahl, einheitTitel, tx } from './sprache'
-import { halteDerLinie, linieVon } from './route'
+import { alleLinien, halteDerLinie, linieVon } from './route'
 import { Buch, Flamme, UhrSymbol } from './Symbole'
-import { GrammatikBlatt, HaltBlatt, NACHTRAG, Ring, type Zustand } from './Pfad'
+import { GrammatikBlatt, HaltBlatt, Ring, type Zustand } from './Pfad'
+import { NACHTRAG, stempelLesen } from './stempel'
 import { wortDatei } from './vokabeln'
 import { motor } from './klang'
 import { Laden } from './strasse/neu/laden'
@@ -69,29 +70,29 @@ class SzenenGrenze extends Component<{ children: ReactNode; onEinfach: (ja: bool
 }
 
 /** Beim Wechsel der Linie bleibt die alte Straße stehen, bis die neue gezeichnet ist. Dauert das länger, erscheint das Ladebild. */
-function Linienwechsel({ stufe, children }: { stufe: number; children: (onBereit: () => void) => ReactNode }) {
-  const [jetzt, setJetzt] = useState(stufe)
-  const [alt, setAlt] = useState<{ stufe: number; bild: ReactNode; geht: boolean } | null>(null)
+function Linienwechsel({ linie, children }: { linie: number; children: (onBereit: () => void) => ReactNode }) {
+  const [jetzt, setJetzt] = useState(linie)
+  const [alt, setAlt] = useState<{ linie: number; bild: ReactNode; geht: boolean } | null>(null)
   const letztes = useRef<ReactNode>(null)
-  if (jetzt !== stufe) {
+  if (jetzt !== linie) {
     // Eine Linie, die noch als alte dasteht, wird einfach wieder die gezeigte
     // oxlint-disable-next-line react/refs -- das zuletzt gezeigte Bild, unverändert weitergereicht
-    setAlt({ stufe: jetzt, bild: letztes.current, geht: false })
-    setJetzt(stufe)
+    setAlt({ linie: jetzt, bild: letztes.current, geht: false })
+    setJetzt(linie)
   }
   const [bereit] = useState(() => () => setAlt((a) => a && { ...a, geht: true }))
-  const altStufe = alt?.stufe
+  const alteLinie = alt?.linie
   const geht = !!alt?.geht
   useEffect(() => {
-    if (altStufe === undefined) return
+    if (alteLinie === undefined) return
     const id = window.setTimeout(geht ? () => setAlt(null) : bereit, geht ? 260 : 3000)
     return () => window.clearTimeout(id)
-  }, [altStufe, geht, bereit])
+  }, [alteLinie, geht, bereit])
   const neu = children(bereit)
   useEffect(() => { letztes.current = neu })
-  const bilder: [number, ReactNode][] = [...(alt && alt.stufe !== stufe ? [[alt.stufe, alt.bild] as [number, ReactNode]] : []), [stufe, neu]]
+  const bilder: [number, ReactNode][] = [...(alt && alt.linie !== linie ? [[alt.linie, alt.bild] as [number, ReactNode]] : []), [linie, neu]]
   return bilder.map(([s, bild]) => (
-    <div key={s} className={`linien-bild ${s === stufe ? '' : `alt ${geht ? 'geht' : ''}`}`} inert={s !== stufe}>
+    <div key={s} className={`linien-bild ${s === linie ? '' : `alt ${geht ? 'geht' : ''}`}`} inert={s !== linie}>
       {bild}
     </div>
   ))
@@ -130,7 +131,7 @@ export default function Strassenpfad({
   faellig,
 }: {
   onLektion: (l: Lektion) => void
-  onEinstufung: (stufe: number) => void
+  onEinstufung: (linie: number) => void
   onGrammatik: (g: Grammatik) => void
   onWiederholen: () => void
   onKurz: () => void
@@ -144,7 +145,7 @@ export default function Strassenpfad({
       gelernt,
       stand: await belohnungsStand(),
       grammatik: mitNachgereichten(await fertigeGrammatik(), gelernt),
-      stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
+      stempel: await stempelLesen(gelernt),
     }
   })
   // Gewählte Linie und gewählter Halt (null: Linie bzw. Halt des Jeepneys)
@@ -192,7 +193,7 @@ export default function Strassenpfad({
       if (abbruch) return
       const alt = pfad.findIndex((e) => e.id === bei)
       const neu = pfad.findIndex((e) => e.id === aktuellId)
-      if (bei && alt >= 0 && alt < neu && pfad[alt].stufe === pfad[neu].stufe) {
+      if (bei && alt >= 0 && alt < neu && pfad[alt].linie === pfad[neu].linie) {
         setFahrt({ von: bei, nach: aktuellId, los: false })
         setLinieWahl(null)
         setHaltWahl(null)
@@ -245,17 +246,15 @@ export default function Strassenpfad({
   const szene = useRef({ onHalt: (() => {}) as (i: number) => void, onAngekommen() {} })
   const [szenenRufe] = useState(() => ({ onHalt: (i: number) => szene.current.onHalt(i), onAngekommen: () => szene.current.onAngekommen() }))
 
-  const stufen = useMemo(() => [...new Set(pfad.map((e) => e.stufe))], [])
-
   // Gewählte Linie im Wischbereich ganz zeigen (nur der Bereich bewegt sich, nicht die Seite)
   const linienRef = useRef<HTMLElement>(null)
-  const gezeigteStufe = daten ? (linieWahl ?? pfad.find((e) => e.id === aktuellId)?.stufe ?? 0) : null
+  const gezeigteLinie = daten ? (linieWahl ?? pfad.find((e) => e.id === aktuellId)?.linie ?? 0) : null
   useEffect(() => {
     const leiste = linienRef.current
     const chip = leiste?.querySelector<HTMLElement>('.linien-chip.aktiv')
     if (!leiste || !chip) return
     leiste.scrollTo({ left: chip.offsetLeft - (leiste.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
-  }, [gezeigteStufe])
+  }, [gezeigteLinie])
 
   if (!daten) return <Klemmt />
   const { gelernt, stand, grammatik } = daten
@@ -268,8 +267,8 @@ export default function Strassenpfad({
   const lektionenFertig = (e: Einheit) =>
     e.grammatik ? Number(fertig(e)) : e.lektionen.filter((l) => lektionGeschafft(l, gelernt)).length
 
-  const stufe = linieWahl ?? aktuell?.stufe ?? stufen[stufen.length - 1]
-  const einheiten = halteDerLinie(stufe)
+  const nummer = linieWahl ?? aktuell?.linie ?? alleLinien[alleLinien.length - 1]
+  const einheiten = halteDerLinie(nummer)
   const index = (id: string | null | undefined) => einheiten.findIndex((e) => e.id === id)
 
   // Wo steht der Jeepney auf dieser Linie?
@@ -283,7 +282,7 @@ export default function Strassenpfad({
       : aktuellId
   const jeepBei = index(jeepId) >= 0 ? index(jeepId) : einheiten.every(erledigt) ? einheiten.length - 1 : 0
 
-  const halte = halteMitSzene(stufe, 0, (e) => {
+  const halte = halteMitSzene(nummer, 0, (e) => {
     const z = zustand(e)
     // Unterwegs ist der Zielhalt noch zu, er öffnet sich bei der Ankunft
     const unterwegs = fahrtHier && e.id === fahrtHier.nach
@@ -302,12 +301,12 @@ export default function Strassenpfad({
   const iWahl = haltWahl && index(haltWahl) >= 0 ? index(haltWahl) : jeepBei
   const halt = halte[iWahl]
   const einheit = einheiten[iWahl]
-  const linie = linieVon(stufe)
+  const linie = linieVon(nummer)
   const zielAnteil = Math.min(1, stand.xpHeute / stand.tagesziel)
 
   const linieWechseln = (s: number) => {
     if (fahrtHier) return
-    setLinieWahl(s === aktuell?.stufe ? null : s)
+    setLinieWahl(s === aktuell?.linie ? null : s)
     setHaltWahl(null)
   }
   const haltWaehlen = (i: number) => {
@@ -341,8 +340,8 @@ export default function Strassenpfad({
     >
       <div className="buehne">
         {bereit && stau.da && (
-          <Linienwechsel stufe={stufe}>
-          {(onBereit) => <SzenenGrenze key={stufe} onEinfach={setOhneSzene}>
+          <Linienwechsel linie={nummer}>
+          {(onBereit) => <SzenenGrenze key={nummer} onEinfach={setOhneSzene}>
             <Suspense
               fallback={
                 <div className="szene szene-neu">
@@ -351,10 +350,10 @@ export default function Strassenpfad({
               }
             >
               <Szene
-                key={stufe}
+                key={nummer}
                 onBereit={onBereit}
                 fest={!!fahrtHier}
-                linie={stufe}
+                linie={nummer}
                 halte={halte}
                 position={jeepBei}
                 blick={fahrtHier ? jeepBei : iWahl}
@@ -391,11 +390,11 @@ export default function Strassenpfad({
 
       {breit ? (
         <Fahrplan
-          linien={stufen.map((s) => {
+          linien={alleLinien.map((s) => {
             const h = halteDerLinie(s)
-            return { stufe: s, fertig: h.filter(erledigt).length, halte: h.length }
+            return { linie: s, fertig: h.filter(erledigt).length, halte: h.length }
           })}
-          stufe={stufe}
+          linie={nummer}
           halte={halte}
           wahl={iWahl}
           jeep={index(jeepId) >= 0 ? jeepBei : null}
@@ -407,22 +406,22 @@ export default function Strassenpfad({
           onLinie={linieWechseln}
           onHalt={haltWaehlen}
           onOeffnen={() => setOffen(einheit)}
-          onEinstufung={einheiten.every(erledigt) ? undefined : () => onEinstufung(stufe)}
+          onEinstufung={einheiten.every(erledigt) ? undefined : () => onEinstufung(nummer)}
           onWiederholen={onWiederholen}
           onKurz={onKurz}
         />
       ) : (
         <>
           <nav className="linien-wahl" ref={linienRef} aria-label={tx('Linien', 'Routes')}>
-            {stufen.map((s) => {
+            {alleLinien.map((s) => {
               const h = halteDerLinie(s)
               const fertigAnteil = h.filter(erledigt).length
               return (
                 <button
                   key={s}
-                  className={`linien-chip ${s === stufe ? 'aktiv' : ''}`}
+                  className={`linien-chip ${s === nummer ? 'aktiv' : ''}`}
                   onClick={() => linieWechseln(s)}
-                  aria-pressed={s === stufe}
+                  aria-pressed={s === nummer}
                 >
                   <span className="linien-nummer">{s}</span>
                   <span className="linien-chip-text">
@@ -440,7 +439,7 @@ export default function Strassenpfad({
             {fahrtHier ? (
               <section className="halt-info unterwegs" key="unterwegs">
                 <p className="halt-kicker">
-                  {tx('Linie', 'Route')} {stufe} · {linie.name}
+                  {tx('Linie', 'Route')} {nummer} · {linie.name}
                 </p>
                 <h1 className="halt-titel">
                   {tx('Weiter nach', 'On to')} {halte[index(fahrtHier.nach)].ort}
@@ -453,11 +452,11 @@ export default function Strassenpfad({
               </section>
             ) : (
               <HaltInfoBereich
-                key={`${stufe}-${iWahl}`}
+                key={`${nummer}-${iWahl}`}
                 halt={halt}
                 einheit={einheit}
                 zustand={zustand(einheit)}
-                stufe={stufe}
+                linie={nummer}
                 naechster={halte[iWahl + 1]}
                 zurueck={iWahl > 0 ? () => haltWaehlen(iWahl - 1) : undefined}
                 vor={iWahl < halte.length - 1 ? () => haltWaehlen(iWahl + 1) : undefined}
@@ -494,7 +493,7 @@ export default function Strassenpfad({
               </section>
 
               {!einheiten.every(erledigt) && (
-                <button className="einstufung-knopf" onClick={() => onEinstufung(stufe)}>
+                <button className="einstufung-knopf" onClick={() => onEinstufung(nummer)}>
                   {tx('Schon bekannt? Einstufungstest', 'Know these already? Placement test')}
                 </button>
               )}
@@ -522,7 +521,7 @@ export default function Strassenpfad({
           sperre={sperrendeGrammatik(offen, grammatik)}
           onZurSperre={(e) => {
             setOffen(e)
-            if (e.stufe === stufe) setHaltWahl(e.id)
+            if (e.linie === nummer) setHaltWahl(e.id)
           }}
           zustand={zustand(offen)}
           gelernt={gelernt}
@@ -541,7 +540,7 @@ function HaltInfoBereich({
   halt,
   einheit,
   zustand,
-  stufe,
+  linie,
   naechster,
   zurueck,
   vor,
@@ -554,7 +553,7 @@ function HaltInfoBereich({
   halt: HaltInfo
   einheit: Einheit
   zustand: Zustand
-  stufe: number
+  linie: number
   naechster?: HaltInfo
   zurueck?: () => void
   vor?: () => void
@@ -579,7 +578,7 @@ function HaltInfoBereich({
     <section className="halt-info">
       <div className="halt-kopfzeile">
         <p className="halt-kicker">
-          {tx('Linie', 'Route')} {stufe} · {tx('Halt', 'Stop')} {halt.nummer} {tx('von', 'of')}{' '}
+          {tx('Linie', 'Route')} {linie} · {tx('Halt', 'Stop')} {halt.nummer} {tx('von', 'of')}{' '}
           {halt.vonInsgesamt}
           {zustand === 'fertig' || zustand === 'wieder' ? ` · ${tx('geschafft', 'done')}` : ''}
         </p>
@@ -650,7 +649,7 @@ function HaltInfoBereich({
       {!naechster && !zumJeepney && (
         <p className="halt-danach">
           <span>
-            {stufe < Math.max(...pfad.map((e) => e.stufe))
+            {linie < alleLinien[alleLinien.length - 1]
               ? tx(
                   'Endstation dieser Linie – weiter geht es auf der nächsten.',
                   'End of this route – carry on with the next one.',

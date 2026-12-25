@@ -25,7 +25,7 @@ const thema = (h: HaltInfo) => (h.grammatik ? `${tx('Grammatik', 'Grammar')}: ${
 
 export default function Fahrplan({
   linien,
-  stufe,
+  linie,
   halte,
   wahl,
   jeep,
@@ -41,8 +41,8 @@ export default function Fahrplan({
   onWiederholen,
   onKurz,
 }: {
-  linien: { stufe: number; fertig: number; halte: number }[]
-  stufe: number
+  linien: { linie: number; fertig: number; halte: number }[]
+  linie: number
   halte: HaltInfo[]
   wahl: number
   /** Halt, an dem der Jeepney steht; null auf anderen Linien */
@@ -68,13 +68,13 @@ export default function Fahrplan({
         <nav className="fp-linien" aria-label={tx('Linien', 'Routes')}>
           {linien.map((l) => (
             <button
-              key={l.stufe}
-              className={`fp-linie ${l.stufe === stufe ? 'aktiv' : ''}`}
-              onClick={() => onLinie(l.stufe)}
-              aria-pressed={l.stufe === stufe}
+              key={l.linie}
+              className={`fp-linie ${l.linie === linie ? 'aktiv' : ''}`}
+              onClick={() => onLinie(l.linie)}
+              aria-pressed={l.linie === linie}
             >
-              <span className="fp-nummer">{l.stufe}</span>
-              <strong>{linieVon(l.stufe).name}</strong>
+              <span className="fp-nummer">{l.linie}</span>
+              <strong>{linieVon(l.linie).name}</strong>
               <small>
                 {l.fertig}/{l.halte}
               </small>
@@ -143,7 +143,7 @@ export default function Fahrplan({
           <section className="fp-karte fp-halt halt-info unterwegs" key="unterwegs">
             <div className="fp-halt-text">
               <p className="halt-kicker">
-                {tx('Linie', 'Route')} {stufe} · {linieVon(stufe).name}
+                {tx('Linie', 'Route')} {linie} · {linieVon(linie).name}
               </p>
               <h1 className="halt-titel">
                 {tx('Weiter nach', 'On to')} {unterwegsNach}
@@ -159,7 +159,7 @@ export default function Fahrplan({
           <section className="fp-karte fp-halt halt-info" key={h.einheit.id}>
             <div className="fp-halt-text">
               <p className="halt-kicker">
-                {tx('Linie', 'Route')} {stufe} · {tx('Halt', 'Stop')} {h.nummer} {tx('von', 'of')} {h.vonInsgesamt}
+                {tx('Linie', 'Route')} {linie} · {tx('Halt', 'Stop')} {h.nummer} {tx('von', 'of')} {h.vonInsgesamt}
                 {zustand === 'fertig' || zustand === 'wieder' ? ` · ${tx('geschafft', 'done')}` : ''}
               </p>
               <h1 className="halt-titel">

@@ -116,3 +116,21 @@ Mit ausdrücklicher Erlaubnis von Nikolas geladen (bis 40 Fotos), 33 Bilder, 10 
 | pumpboot-guimaras.jpg | Pumpboot mit hohem Mast und bunten Auslegern, Terminaldach auf Säulen | Bruce Hall | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Buenavista_Guimaras_ferry_terminal_with_pump_boat.jpg) |
 | pumpboot-san-carlos.jpg | Fährboot von San Carlos: blaue Plane, bunte Masten, Rettungsring | airforcefe from Richmond | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Banca_between_San_Carlos_City,_Negros_and_Sipaway_Island_(6493767417).jpg) |
 | schlepper-pasig.jpg | Schlepper und offener Lastkahn | Judgefloro | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:0001jfSandoval_Bridge_Tugboats_Ugong_Maybunga_River_Pasig_Cityfv_f_08.jpg) |
+
+## Guimaras: San Lorenzo und Sibunag (2026-12-25)
+
+Mit ausdrücklicher Erlaubnis von Nikolas geladen (bis 10 Fotos), 8 Bilder, 2 MB, in `referenzen/fotos/guimaras/`. Nur Vorlage, nie in der App, nie im Repo.
+
+| Datei | Wofür | Urheber | Lizenz | Original |
+|---|---|---|---|---|
+| wind-1.jpg | San Lorenzo: Windrad auf dem Hügel, davor Wald, Reisfelder in Stufen, heller Weg | Parizfranz | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Energy_3.jpg) |
+| wind-2.jpg | dasselbe, andere Flügelstellung | Parizfranz | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Sustainability_in_Daily_Life.jpg) |
+| mangroven-1.jpg | Mangroven von Guimaras: dichter Vorhang aus Stelzwurzeln, tote Äste, Spiegelung | Mhlayson | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Guimaras_Mangroves.jpg) |
+| mangroven-2.jpg | einzelner Baum mit bogenförmigen Wurzeln neben einem Felsen | Mhlayson | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mangrove_of_Guimaras.jpg) |
+| mangroven-3.jpg | Wurzeln aus der Nähe | Mhlayson | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mangroves_in_Guimaras.jpg) |
+| mangroven-4.jpg | Mangroven neben einem Damm von oben | Mhlayson | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mangroves_in_Guimaras_3.jpg) |
+| sibunag-mangobaum.jpg | Sibunag: alter Mangobaum an der Ringstraße | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mango_tree_along_Guimaras_Circumferencial_Road,_Ravina_(Sibunag,_Guimaras;_01-25-2023).jpg) |
+| salz.jpg | Salzgewinnung von Hand: Salzwasser wird auf den Boden gesprengt (nicht aus Sibunag, Ort nicht angegeben) | Parizfranz | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Salt_Water_in_Salt_Making.jpg) |
+
+Belege ohne Bild: Windpark San Lorenzo, 27 Windräder ([Wikipedia](https://en.wikipedia.org/wiki/Wind_power_in_the_Philippines), [Betreiber](https://www.acenrenewables.com/project/guimaras-wind/));
+Salzgärten in Sebaste, Algenzucht in Sabang und der Sibunag River mit seiner Mündung ([Kulturkarte der UP Visayas](https://cmpg.upv.edu.ph/heritage-location/guimaras/sibunag/)).

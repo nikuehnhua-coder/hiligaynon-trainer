@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Vorlesen } from './Aussprache'
 import { db, holeEinstellung, setzeEinstellung } from './db'
+import { stempelLesen } from './stempel'
 import { heutePlan } from './lernen'
 import { useBreit } from './Fahrplan'
 import { Segmente } from './Schalter'
@@ -38,10 +39,11 @@ export default function Vokabeln({
   const daten = useLiveQuery(async () => {
     const staende = await wortStaende()
     const plan = await heutePlan('beide')
+    const gelernt = new Set(staende.keys())
     return {
       staende,
-      gelernt: new Set(staende.keys()),
-      stempel: new Set(await holeEinstellung<string[]>('stempel', [])),
+      gelernt,
+      stempel: await stempelLesen(gelernt),
       faellig: plan.dran.length,
       heute: new Set(plan.dran.map((k) => k.wortId)),
       paare: await paareLaden(),

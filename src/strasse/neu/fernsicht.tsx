@@ -14,10 +14,14 @@ type Blick = 'west' | 'sued' | 'ost'
 export interface Ausblick {
   /** Bergkette und ihre Höhe in Einheiten */
   kette?: [Kettenart, number]
+  /** Iloilo City jenseits der Meerenge; Nachbarn mit Stadt haben dieselbe Kette in derselben Höhe */
+  stadt?: boolean
   /** Entfernung in km, Blickrichtung, x = Platz des Gipfels ab Bildmitte (Handy, Desktop), hoch = um so viel angehoben */
   kanlaon?: { km: number; blick?: Blick; x?: [number, number]; hoch?: number }
 }
 const K = (km: number, hoch = 0, x: [number, number] = [118, 178], blick: Blick = 'west'): Ausblick['kanlaon'] => ({ km, hoch, x, blick })
+/** Höhe der Kette hinter der fernen Stadt */
+const STADT_H = 112
 /** Was von wo zu sehen ist. Schulen übernehmen den Ausblick des Halts davor */
 const AUSBLICK: Record<string, Ausblick> = {
   // Iloilo City: über die Meerenge nach Osten auf das Rückgrat von Negros
@@ -26,14 +30,15 @@ const AUSBLICK: Record<string, Ausblick> = {
   // Panay: die westliche Bergkette kommt bis Janiuay immer näher, entlang der Südküste bis San Joaquin auch
   Pavia: { kette: ['panay', 128] }, 'Santa Barbara': { kette: ['panay', 138] }, Cabatuan: { kette: ['panay', 152] }, Janiuay: { kette: ['panay', 178] }, Passi: { kette: ['panay', 124] },
   Oton: { kette: ['panay', 128] }, Tigbauan: { kette: ['panay', 138] }, Guimbal: { kette: ['panay', 146] }, 'Miag-ao': { kette: ['panay', 158] }, 'San Joaquin': { kette: ['panay', 172] },
-  Jordan: { kette: ['negros', 118], kanlaon: K(62, 30) }, Buenavista: { kette: ['negros', 120], kanlaon: K(63, 30) }, 'Nueva Valencia': { kette: ['negros', 116], kanlaon: K(65, 30) },
+  // Guimaras: im Westen über die Meerenge auf Iloilo City und die Berge von Panay, im Osten auf Negros mit dem Kanlaon, ganz im Süden wieder auf Panay
+  Jordan: { kette: ['panay', STADT_H], stadt: true }, Buenavista: { kette: ['panay', STADT_H], stadt: true }, 'San Lorenzo': { kette: ['negros', 122], kanlaon: K(51, 26) }, Sibunag: { kette: ['negros', 118], kanlaon: K(57, 28, [132, 196]) }, 'Nueva Valencia': { kette: ['panay', 104] },
   Bacolod: { kette: ['mandalagan', 150], kanlaon: K(35, 26) }, Talisay: { kette: ['mandalagan', 164], kanlaon: K(40, 22) }, Silay: { kette: ['mandalagan', 170], kanlaon: K(46, 26) }, Victorias: { kette: ['mandalagan', 166], kanlaon: K(54, 30, undefined, 'ost') },
   Cadiz: { kette: ['mandalagan', 178] }, Sagay: { kette: ['mandalagan', 172] }, Escalante: { kette: ['mandalagan', 146], kanlaon: K(62, 30, undefined, 'ost') }, 'San Carlos': { kette: ['mandalagan', 124], kanlaon: K(32, 8, undefined, 'ost') },
   Bago: { kette: ['mandalagan', 122], kanlaon: K(35, 26) }, 'La Carlota': { kette: ['suednegros', 112], kanlaon: K(23) }, Himamaylan: { kette: ['suednegros', 128], kanlaon: K(45, 16, [32, 216], 'sued') }, Kabankalan: { kette: ['suednegros', 136], kanlaon: K(58, 22, undefined, 'sued') },
   Sipalay: {},
   // Capiz: dieselbe Kette von Osten, an der Küste weit weg, in Tapaz ganz nah
   'Roxas City': { kette: ['panay', 100] }, Panay: { kette: ['panay', 104] }, Pontevedra: { kette: ['panay', 106] }, Pilar: { kette: ['panay', 100] }, Mambusao: { kette: ['panay', 146] }, Sigma: { kette: ['panay', 138] }, Dao: { kette: ['panay', 134] }, Dumarao: { kette: ['panay', 134] }, Tapaz: { kette: ['panay', 180] },
-  Pototan: { kette: ['panay', 126] }, Dingle: { kette: ['panay', 120] }, 'Barotac Nuevo': { kette: ['negros', 112], kanlaon: K(68, 34, [130, 178]) }, Dumangas: { kette: ['negros', 116], kanlaon: K(64, 34, [70, 232]) }, Anilao: { kette: ['negros', 114], kanlaon: K(73, 34) }, Banate: { kette: ['negros', 114], kanlaon: K(74, 34) }, 'Barotac Viejo': { kette: ['negros', 112], kanlaon: K(76, 34) }, Ajuy: { kette: ['negros', 112], kanlaon: K(85, 32, [130, 226]) }, Concepcion: { kette: ['negros', 104], kanlaon: K(88, 30) },
+  Dingle: { kette: ['panay', 120] }, 'Barotac Nuevo': { kette: ['negros', 112], kanlaon: K(68, 34, [130, 178]) }, Dumangas: { kette: ['negros', 116], kanlaon: K(64, 34, [70, 232]) }, Anilao: { kette: ['negros', 114], kanlaon: K(73, 34) }, Banate: { kette: ['negros', 114], kanlaon: K(74, 34) }, 'Barotac Viejo': { kette: ['negros', 112], kanlaon: K(76, 34) }, Ajuy: { kette: ['negros', 112], kanlaon: K(85, 32, [130, 226]) }, Concepcion: { kette: ['negros', 104], kanlaon: K(88, 30) },
   Sara: {}, 'San Dionisio': {}, Estancia: {}, Carles: {},
 }
 export const ausblicke = (orte: string[]): Ausblick[] => {
@@ -102,6 +107,31 @@ const Kettenberg = ({ x, h, l, r, saat, d }: { x: number; h: number; l: number; 
     </g>
   )
 }
+/** Iloilo City von Guimaras aus: blasse Silhouette am anderen Ufer. x ab Bildmitte, Fuß hinter den Inselhügeln. `licht` = Fenster bei Nacht */
+const FerneStadt = memo(function FerneStadt({ licht }: { licht?: boolean }) {
+  const q = (i: number) => zufall(i * 5.3 + 2.7)
+  const haeuser = (n: number, k: number, grund: number, hoch: number) => Array.from({ length: n }, (_, i) => {
+    const x = -330 + (660 * (i + 0.5 + (q(i + k) - 0.5) * 0.5)) / n
+    // zwei dichte Viertel, nach außen flacher
+    const mitte = Math.max(Math.exp(-(((x + 128) / 62) ** 2)), 0.85 * Math.exp(-(((x - 150) / 74) ** 2)))
+    return { x, b: (660 / n) * (0.62 + q(i * 3 + k) * 0.5), h: grund + hoch * mitte * (0.45 + q(i * 7 + k) * 0.75) + q(i + k * 3) * 5, i }
+  })
+  const [hinten, vorn] = [haeuser(36, 40, 46, 46), haeuser(28, 90, 38, 32)]
+  const w = mische(P.creme.schatten, FERN, 0.42)
+  const [f0, f1] = [dunst(ton(w, -0.02), 0.36), dunst(ton(w, -0.07), 0.2)]
+  const kasten = (l: typeof hinten, a: number, e: number) => l.map((g) => `M${z(g.x + g.b * a)} 6V${z(-g.h)}H${z(g.x + g.b * e)}V6z`).join('')
+  const fenster = (l: typeof hinten, dicht: number) => l.flatMap((g) => Array.from({ length: Math.floor((g.h - 8) / 5) * 3 }, (_, k) => (q(g.i * 11 + k * 1.7) > dicht ? '' : `M${z(g.x + g.b * (0.16 + (k % 3) * 0.26))} ${z(-g.h + 3 + Math.floor(k / 3) * 5)}h${z(g.b * 0.15)}v1.8h${z(-g.b * 0.15)}z`))).join('')
+  return (
+    <g transform={`scale(1 ${z(KH / STADT_H)})`}>
+      {licht ? <><Fl d={fenster(hinten, 0.42)} f="#f6cf7a" o={0.75} /><Fl d={fenster(vorn, 0.5)} f="#ffe09a" /></> : <>
+        <Fl d={kasten(hinten, 0, 1)} f={f0} /><Fl d={kasten(hinten, 0, 0.32)} f={dunst(ton(w, -0.08), 0.34)} />
+        {/* Kirchtürme, Wassertank, Sendemast */}
+        <Fl d="M-46 6V-60h9V6zM-47 -60l5.500 -12l5.500 12zM60 6V-58h8V6zM59 -58l5 -10l5 10zM74 6V-58h8V6zM73 -58l5 -10l5 10zM68 6V-48h6V6z" f={f1} /><Fl d="M214 6V-84h1.600V6zM209 -68h11.600v1.200h-11.600zM211 -76h7.600v1h-7.600z" f={f1} />
+        <Fl d={kasten(vorn, 0, 1)} f={f1} /><Fl d={kasten(vorn, 0.68, 1)} f={dunst(ton(w, 0.02), 0.2)} /><Fl d={fenster(vorn, 0.7)} f={dunst(ton(w, -0.16), 0.2)} o={0.6} />
+      </>}
+    </g>
+  )
+})
 /** Die große Kette: hinten wenige hohe Berge, davor ein niedrigerer, etwas klarerer Zug; alles überlappt, dazwischen liegt Dunst */
 const Grosskette = memo(function Grosskette({ von, bis, art }: { von: number; bis: number; art: Kettenart }) {
   const s = SAAT[art]
@@ -174,7 +204,8 @@ export const Kanlaon = memo(function Kanlaon({ blick }: { blick: Blick }) {
       <g className="neu-glut"><path d={weg} fill="#5d4c86" opacity="0.5" /><Fl d={licht} f="#ff9f63" o={0.55} /><Fl d={reihe(1, (u) => u > -0.35, 0.074)} f="#ffc58c" /></g>
       {/* Krater: eingesunkener Rand, dunkle Innenwand */}
       <path d={`M${z(l[0][0] * GH)} ${z(-l[0][1] * GH)}L${z(-0.008 * GH)} ${z(-0.955 * GH)}L${z(0.035 * GH)} ${z(-0.95 * GH)}L${z(r[0][0] * GH)} ${z(-r[0][1] * GH)}L${z(0.052 * GH)} ${z(-0.93 * GH)}L${z(0.01 * GH)} ${z(-0.915 * GH)}L${z(-0.03 * GH)} ${z(-0.945 * GH)}z`} fill={f(-0.17, 0.1)} />
-      <rect x={-2.7 * GH} y={-0.5 * GH} width={5.4 * GH} height={0.5 * GH + 3} fill="url(#neu-fern)" />
+      {/* Dunst am Fuß: folgt dem Umriss, sonst steht seine Seitenkante als Linie vor der Kette */}
+      <path d={weg} fill="url(#neu-fern-fuss)" />
     </g>
   )
 })
@@ -191,8 +222,8 @@ const F = 0.09
 /** `zeige(u, …)`: u = Kamera in Halten. Gleiche Ketten benachbarter Halte sind ein Bild; andere blenden im Dunst über */
 export const Fernsicht = memo(forwardRef<FernsichtGriff, Props>(function Fernsicht({ orte, breite, abstand, s, oben, handy }, ref) {
   const l = ausblicke(orte)
-  const gruppen: { art: Kettenart; a: number; b: number }[] = []
-  l.forEach((q, i) => { const g = gruppen.at(-1); if (q.kette && g?.art === q.kette[0] && g.b === i - 1) g.b = i; else if (q.kette) gruppen.push({ art: q.kette[0], a: i, b: i }) })
+  const gruppen: { art: Kettenart; a: number; b: number; stadt?: boolean }[] = []
+  l.forEach((q, i) => { const g = gruppen.at(-1); if (q.kette && g?.art === q.kette[0] && g.b === i - 1) g.b = i; else if (q.kette) gruppen.push({ art: q.kette[0], a: i, b: i, stadt: q.stadt }) })
   const blicke = [...new Set(l.flatMap((q) => (q.kanlaon ? [q.kanlaon.blick ?? 'west'] : [])))]
   const el = useRef(new Map<string, HTMLElement>())
   const merke = (n: string) => (e: HTMLElement | null) => { if (e) el.current.set(n, e); else el.current.delete(n) }
@@ -237,8 +268,8 @@ export const Fernsicht = memo(forwardRef<FernsichtGriff, Props>(function Fernsic
   const svg = (k: ReactNode, i: number, r?: (e: SVGSVGElement | null) => void) => <svg key={i} ref={r} className={i === 2 ? undefined : 'neu-bild'} width={1} height={1} aria-hidden="true"><g transform={`scale(${s})`}>{k}</g></svg>
   return (
     <div className="neu-fernsicht">
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><linearGradient id="neu-fern" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={DUNST} stopOpacity="0" /><stop offset="1" stopColor={DUNST} stopOpacity="0.82" /></linearGradient></defs></svg>
-      {gruppen.map((g, k) => { const [von, bis] = [-mitte - 30, mitte + 30 + (g.b - g.a + 1) * abstand * F]; return <div key={`${g.art}${g.a}`} ref={merke(`k${k}`)} data-fern={g.art}>{svg(<Grosskette von={von - abstand * F} bis={bis} art={g.art} />, 0)}{svg(<Hangwolken von={von} bis={bis} s={SAAT[g.art] + g.a} h={KH} />, 2)}</div> })}
+      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true"><defs><linearGradient id="neu-fern" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={DUNST} stopOpacity="0" /><stop offset="1" stopColor={DUNST} stopOpacity="0.82" /></linearGradient><linearGradient id="neu-fern-fuss" x1="0" x2="0" y1="0" y2="1"><stop offset="0.5" stopColor={DUNST} stopOpacity="0" /><stop offset="1" stopColor={DUNST} stopOpacity="0.82" /></linearGradient></defs></svg>
+      {gruppen.map((g, k) => { const [von, bis] = [-mitte - 30, mitte + 30 + (g.b - g.a + 1) * abstand * F]; return <div key={`${g.art}${g.a}`} ref={merke(`k${k}`)} data-fern={g.art}>{svg(<Grosskette von={von - abstand * F} bis={bis} art={g.art} />, 0)}{svg(<Hangwolken von={von} bis={bis} s={SAAT[g.art] + g.a} h={KH} />, 2)}{g.stadt && <>{svg(<g transform={`translate(${z(mitte)} 0)`}><FerneStadt /></g>, 3)}<svg width={1} height={1} style={{ opacity: 'var(--lampen)' }} aria-hidden="true"><g transform={`scale(${s}) translate(${z(mitte)} 0)`}><FerneStadt licht /></g></svg></>}</div> })}
       {blicke.map((w) => <div key={w} ref={merke(w)} data-fern="kanlaon">{svg(<Kanlaon blick={w} />, 0)}{svg(<path d={umrissVon(w).weg} fill={DUNST} />, 1, (e) => { if (e) dunstEl.current.set(w, e) })}{svg(<Dampf />, 2)}</div>)}
     </div>
   )

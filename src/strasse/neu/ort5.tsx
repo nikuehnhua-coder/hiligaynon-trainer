@@ -1,16 +1,17 @@
-// Linie 5: Nord-Iloilo bis hinauf zu den Inseln. Kirchen, Fischteiche, Häfen, Leuchttürme.
+// Linie 6: Nord-Iloilo von Passi bis hinauf zu den Inseln. Kirchen, Fischteiche, Häfen, Leuchttürme.
 import { lampenboot, lkwFaehre } from './hafenmotive'
 import { fangtag, kajaks, netzkaefige, zwillingsinseln } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { DumangasHafen, EstanciaHalle } from './hafenbauten2'
-import { AnilaoKirche, BanateKirche, BarotacViejo, CarlesLeuchtturm, ConcepcionTurm, PototanLichter, Regenbaum, SaraRathaus } from './wz5'
+import { AnilaoKirche, BanateKirche, BarotacViejo, CarlesLeuchtturm, ConcepcionTurm, Regenbaum, SaraRathaus } from './wz5'
+import { Passi } from './wz2'
 import { AjuyTeiche, BarotacPferd, DingleHoehle } from './wz5b'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
 export const ORTE_5: Record<string, Ortsbild> = {
-  Pototan: {
-    wz: { links: -134, rechts: 122, bild: <PototanLichter /> }, dx: 36, platz: 'plaza', wimpel: true, feld: 'platz',
-    links: [haus(58, 'blumen', ['loggia'], 'baluster', 'rose', 'gruen', 111, { name: 'Festival Gifts' }), BATO], rechts: [haus(62, 'garkueche', ['balkone'], 'terrasse', 'gelb', 'rot', 112, { name: 'Lights Cafe' }), land('palmen', 5)],
+  Passi: {
+    wz: { links: -184, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', wege: [{ art: 'erde', x: 30, b: 16, bu: 30, fuss: 22, schwung: -3, hof: [{ x: 26, b: 104, von: -6, bis: 27 }], spur: true, pfuetze: [0.66, 0.9], saat: 6 }], prov: 0.6, feld: 'rohr',
+    links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Dingle: {
     wz: { links: -138, rechts: 142, bild: <DingleHoehle /> }, dx: 32, platz: 'wiese', wege: [{ art: 'altstein', x: 32, y: 2, b: 14, bu: 23, fuss: 26, schwung: 5, saat: 6 }], feld: 'kanal',

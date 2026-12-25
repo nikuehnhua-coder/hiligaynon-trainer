@@ -1,9 +1,10 @@
 // Linie 2: Panay und Guimaras. Wahrzeichen und Nachbarschaft je Station.
 import { anleger, bootsreihe, felsbucht, inselboote, netzzug, reusen, fischfang, volleyball } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, Passi, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
+import { CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'
 import { CabatuanKirche, PaviaKirche } from './kirchen'
 import { Reisebene } from './reisebene'
+import { flussmuendung, SalzSibunag, WindparkSanLorenzo, WINDPARK } from './guimaras'
 import { OtonMarkt } from './markt'
 import { ARTDECO, BATO, haus, land } from './zeile'
 
@@ -23,10 +24,6 @@ export const ORTE_2: Record<string, Ortsbild> = {
   Janiuay: {
     wz: { links: -146, rechts: 150, bild: <Janiuay /> }, dx: 30, platz: 'wiese', wege: [{ art: 'altstein', x: 30, b: 20, bu: 27, fuss: 24, schwung: 3, saat: 4 }], prov: 0.45, feld: 'blumen', zebra: false,
     links: [haus(56, 'blumen', [], 'walm', 'rose', 'gruen', 64, { name: 'Candles & Flowers' }), land('bambus', 3)], rechts: [land('kapelleG', 6), land('holzB', 3)],
-  },
-  Passi: {
-    wz: { links: -184, rechts: 152, bild: <Passi /> }, dx: 30, platz: 'erde', wege: [{ art: 'erde', x: 30, b: 16, bu: 30, fuss: 22, schwung: -3, hof: [{ x: 26, b: 104, von: -6, bis: 27 }], spur: true, pfuetze: [0.66, 0.9], saat: 6 }], prov: 0.6, feld: 'rohr',
-    links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Oton: {
     wz: { links: -146, rechts: 262, bild: <OtonMarkt /> }, dx: 38, motiv: fischfang, platz: 'plaza', belebt: true, strahlt: [-136, 180],
@@ -53,8 +50,16 @@ export const ORTE_2: Record<string, Ortsbild> = {
     links: [land('plantage', 3)], rechts: [haus(58, 'garkueche', [], 'walm', 'gelb', 'gruen', 71, { name: 'Mango Shake' }), land('mangostand', 6)],
   },
   Buenavista: {
-    wz: { links: -118, rechts: 122, bild: <RocaEncantada /> }, dx: 20, motiv: inselboote, platz: 'sand', wege: [{ art: 'sand', x: 40, y: 5, b: 11, bu: 23, fuss: 34, schwung: -4, rand: 'feldsteine', saat: 2 }], horizont: 'insel',
+    wz: { links: -118, rechts: 122, bild: <RocaEncantada /> }, dx: 20, motiv: inselboote, platz: 'sand', wege: [{ art: 'sand', x: 40, y: 5, b: 11, bu: 23, fuss: 34, schwung: -4, rand: 'feldsteine', saat: 2 }],
     links: [land('bootsbock', 4), land('kuboF', 5)], rechts: [land('fischerC', 6), land('mango', 9)],
+  },
+  'San Lorenzo': {
+    wz: { links: -176, rechts: 206, bild: <WindparkSanLorenzo />, raeder: WINDPARK }, dx: 30, platz: 'gras', feld: 'reis', wege: [{ art: 'erde', x: 52, y: 3, b: 3, bu: 11, fuss: 66, schwung: 5, saat: 5 }],
+    links: [land('kuboE', 11)], rechts: [land('gemuese', 13), land('holzB', 14)],
+  },
+  Sibunag: {
+    wz: { links: -158, rechts: 204, bild: <SalzSibunag /> }, dx: 34, motiv: flussmuendung, platz: 'gras', strahlt: [-112, 44], wege: [{ art: 'erde', x: 0, y: 2, b: 20, bu: 26, fuss: 6, schwung: 3, hof: [{ x: 0, b: 86, von: -5, bis: 12 }], saat: 7 }],
+    links: [land('fischerB', 15), land('palmen', 16)], rechts: [land('bananen', 17), land('fischerA', 18)],
   },
   'Nueva Valencia': {
     wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', wege: [{ art: 'trampel', x: 46, y: 2, b: 8, bu: 19, fuss: 52, schwung: -5, saat: 5 }],

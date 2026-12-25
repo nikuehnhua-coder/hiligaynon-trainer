@@ -6,6 +6,7 @@ import { Ausflugsboot, Kutter } from './fischerei'
 import { Bangka, Schwimmend, Pfahlschaum } from './boote'
 import { Fischgestell, Netzgestell } from './stuecke'
 import { graeser, Hund, LAUB, Mensch, Palme } from './natur'
+import { NurTag } from './spaet'
 
 const O = stufen(P.ocker.grund)
 const FELS = stufen(mische(P.creme.schatten, N.asphalt, 0.45))
@@ -100,11 +101,11 @@ export const flussStadt: Motiv = (x) => (
   </>
 )
 /** Fluss auf dem Schulweg nach Mandurriao: Einbaum mit Kokosnüssen */
-export const flussSchule: Motiv = (x) => <><g transform={`translate(${x + 34} 36)`}>{einbaum(3, P.rot.grund, true)}</g><Angler x={x - 128} saat={3} spiegel />{schilfstand(x + 172, 3)}</>
+export const flussSchule: Motiv = (x) => <><NurTag><g transform={`translate(${x + 34} 36)`}>{einbaum(3, P.rot.grund, true)}</g></NurTag><Angler x={x - 128} saat={3} spiegel />{schilfstand(x + 172, 3)}</>
 /** Fluss: Bambusfloß oder Einbaum, Angler am Wasser */
 export const fluss = (saat: number): Motiv => (x) => (
   <>
-    <g transform={`translate(${x + (saat % 2 ? 40 : -30)} 33)`}>{saat % 2 ? floss(saat) : einbaum(saat, P.holz.grund, false)}</g>
+    <NurTag><g transform={`translate(${x + (saat % 2 ? 40 : -30)} 33)`}>{saat % 2 ? floss(saat) : einbaum(saat, P.holz.grund, false)}</g></NurTag>
     <Angler x={x + 142} saat={saat} />
     {schilfstand(x - 150, saat)}{schilfstand(x + 206, saat + 1)}
   </>

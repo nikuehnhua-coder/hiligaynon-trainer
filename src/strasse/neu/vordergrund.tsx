@@ -13,6 +13,7 @@ import { Stillwasser } from './wasserpflanzen'
 import { Banane, Baum, Busch, graeser, GRAS, Hund, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
 import { findlinge, holzplatz, kokosplatz, rastplatz, reistransport, steinecke, wasserstelle, zaunecke } from './vorngruppen'
 import { Bank, ERDE, Fahrrad, Hydrant, Laterne, Tonne, Verkehrsschild } from './strasse'
+import { NurTag } from './spaet'
 
 interface Ding {
   b: number
@@ -39,7 +40,7 @@ const wippe = (s: number) => (
   <g>
     <Fl d="M-36 1h74l-5 3h-74z" f={ERDE.licht} /><Fl d="M-9 1l6 -11h4l6 11z" f={P.rot.grund} /><Fl d="M-9 1l6 -11h1.6l-5 11z" f={P.rot.schatten} />
     <Li d="M-31 -4L29 -16" f={P.ocker.grund} b={2.6} rund /><Li d="M-31 -4.900L29 -16.900" f={P.ocker.licht} b={0.9} rund /><Li d="M-23 -6v-6M21 -15v-6" f={P.blau.grund} b={1.4} rund />
-    {kind(-28, 1, s, 'sitzt')}{kind(26, -11, s + 1, 'sitzt', true)}
+    <NurTag>{kind(-28, 1, s, 'sitzt')}{kind(26, -11, s + 1, 'sitzt', true)}</NurTag>
   </g>
 )
 /** Rutsche mit Leiter und Podest */
@@ -48,7 +49,7 @@ const rutsche = (s: number) => (
     <Fl d="M-34 1h74l-5 3h-74z" f={ERDE.licht} />
     <Li d="M-24 1V-33M-10 1V-33" f={P.gruen.grund} b={2} /><Li d="M-24 -5h14M-24 -11h14M-24 -17h14" f={P.gruen.licht} b={1.4} /><Fl d="M-27 -23h20v2.400h-20z" f={P.ocker.grund} /><Li d="M-24 -29h14" f={P.gruen.licht} b={1.2} />
     <path d="M-8 -23q13 3 20 13q5 8.500 17 8v3.600q-16 1.600 -21.500 -8.600q-5 -9 -15.500 -12.600z" fill={P.rot.licht} /><path d="M-8 -23q13 3 20 13q5 8.500 17 8v1.300q-14 0.700 -19 -8.300q-6 -9.500 -18 -12.600z" fill={P.rot.grund} />
-    {kind(-15, -23, s, 'winkt')}{kind(35, 2, s + 2, 'geht', true)}
+    <NurTag>{kind(-15, -23, s, 'winkt')}{kind(35, 2, s + 2, 'geht', true)}</NurTag>
   </g>
 )
 
@@ -66,7 +67,7 @@ export const DINGE = {
   schild: { b: 20, y: 2, hoch: true, bild: (s) => <Verkehrsschild art={(['kinder', 'tempo', 'park'] as const)[s % 3]} /> },
   rabatte: { b: 84, bild: (s) => <g>{reihe(5, (i) => <Fl key={i} d={reihe(7, (k) => blattAuf(-34 + i * 17, 2, 206 + k * 21, 15 - Math.abs(k - 3) * 1.4, 2.6)).join('')} f={(i + s) % 2 ? LAUB_KUEHL.schatten : LAUB.schatten} />)}{reihe(5, (i) => <Fl key={i} d={reihe(4, (k) => blattAuf(-33.4 + i * 17, 2, 226 + k * 29, 12, 1.6)).join('')} f={(i + s) % 2 ? LAUB_KUEHL.licht : LAUB_WARM.licht} />)}<Li d={reihe(9, (i) => `M${-40 + i * 9} 2a4.5 4.4 0 0 1 9 0`).join('')} f={N.weiss} b={1.2} /></g> },
   hund: { b: 40, bild: (s) => <g><Hund liegt={s % 2 === 0} f={[P.ocker.grund, P.holz.licht][s % 2]} /><Fl d={graeser(-18, 18, 3, 6, s, 0.5)} f={GRAS.schatten} /></g> },
-  spielplatz: { b: 74, hoch: true, y: 15, bild: (s) => (s % 3 === 1 ? wippe(s) : s % 3 === 2 ? rutsche(s) : <g><Fl d="M-34 1h70l-5 3h-70z" f={ERDE.licht} /><Li d="M-26 1l7 -36l7 36M14 1l7 -36l7 36M-20 -34H22" f={P.blau.grund} b={2} /><Li d="M-7 -34l-3 24M-1 -34l-3 24M9 -34v24M15 -34v24" f={EISEN.licht} b={0.6} /><Fl d="M-11 -10h8v1.8h-8zM8 -10h8v1.8h-8z" f={P.rot.grund} /><Mensch x={-7} y={-3} g={0.72} hemd={P.ocker.licht} hose={P.blau.schatten} pose="sitzt" saat={s} /></g>) },
+  spielplatz: { b: 74, hoch: true, y: 15, bild: (s) => (s % 3 === 1 ? wippe(s) : s % 3 === 2 ? rutsche(s) : <g><Fl d="M-34 1h70l-5 3h-70z" f={ERDE.licht} /><Li d="M-26 1l7 -36l7 36M14 1l7 -36l7 36M-20 -34H22" f={P.blau.grund} b={2} /><Li d="M-7 -34l-3 24M-1 -34l-3 24M9 -34v24M15 -34v24" f={EISEN.licht} b={0.6} /><Fl d="M-11 -10h8v1.8h-8zM8 -10h8v1.8h-8z" f={P.rot.grund} /><NurTag><Mensch x={-7} y={-3} g={0.72} hemd={P.ocker.licht} hose={P.blau.schatten} pose="sitzt" saat={s} /></NurTag></g>) },
   /* Provinz */
   zaun: { b: 90, bild: (s) => <g><Bambuszaun x0={-42} x1={42} h={14} saat={s} kreuz={s % 2 === 0} /><g transform="translate(26 -4)"><Busch b={24} h={14} saat={s} bluete={P.rot.licht} /></g></g> },
   reisrand: { b: 134, y: 20, bild: (s) => <g><Fl d="M-64 -4q4 -13 26 -14q30 -4 58 -1q32 0 43 11q4 9 -14 12q-46 5 -92 1q-20 -2 -21 -9z" f={mische(ERDE.grund, GRAS.schatten, 0.4)} /><Fl d="M-60 -4q5 -10 24 -11q28 -4 56 -1q28 0 38 9q3 6 -12 8q-44 4.6 -88 1q-17 -1.6 -18 -6z" f={mische(TEICH.licht, N.glas, 0.4)} /><Fl d="M-60 -4q5 -10 24 -11q28 -4 56 -1q28 0 38 9q-14 -6 -38 -6.6q-30 -2 -56 1q-16 1 -24 8.6z" f={mische(TEICH.grund, LAUB_KUEHL.licht, 0.4)} />{[0, 1, 2].map((r) => <Fl key={r} d={reihe([11, 13, 11][r], (i) => { const x = [-42, -51, -42][r] + i * 8.4; return graeser(x, x + 3, -7 + r * 4.6, 6.6 + r, s + i + r, 1) }).join('')} f={[LAUB_WARM.licht, GRAS.licht, GRAS.kante][r]} />)}<g transform="translate(34 -6)"><Reiher g={0.9} spiegel={s % 2 === 0} /></g><Fl d={graeser(-58, 56, 5.4, 6, s + 5, 0.5)} f={GRAS.schatten} /></g> },

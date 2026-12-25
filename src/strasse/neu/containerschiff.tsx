@@ -194,7 +194,7 @@ export function Containerschiff({ von, bis }: { von: number; bis: number }) {
         <Rost l={SPEI.filter((x, i) => i % 3 !== 1 && da(x, x + 8)).map((x, i) => [x + 0.6, DECK + 4.4, 4, 11 + zufall(i + x) * 16])} o={0.6} />
         <Fl d={SPEI.filter((x, i) => i % 3 === 1 && da(x, x + 8)).map((x) => `M${x + 1} ${DECK + 4.4}h4l-1 26h-2z`).join('')} f={N.weiss} o={0.16} />
         {/* Name groß mittschiffs, an Bug und Heck klein; Ladelinie, Tiefgang */}
-        {da(-90, 170) && <g>{[...'PANAY STAR'].map((c, i) => c !== ' ' && <Text key={i} x={-72 + i * 25} y={-15.4} g={19} f={i === 7 ? W.tief : W.kante} t={c} />)}</g>}
+        {da(-90, 170) && <g>{[...'PANAY STAR'].map((c, i) => c !== ' ' && <Text key={i} x={-72 + i * 25} y={-15.4} g={19} f={W.kante} t={c} />)}</g>}
         {da(520, 580) && <Text x={548} y={-49.600} g={6.400} f={W.kante} t="PANAY STAR" />}
         {da(-300, -250) && <><Text x={-268} y={-36} g={5.600} f={W.kante} t="PANAY STAR" /><Text x={-268} y={-29.500} g={4.400} f={W.schatten} t="ILOILO" /></>}
         {da(-290, -276) && <Marken x={-274} y={-24} n={5} />}{da(545, 560) && <Marken x={552} y={-26} n={6} />}
@@ -209,9 +209,9 @@ export function Containerschiff({ von, bis }: { von: number; bis: number }) {
       {da(-306, -240) && <Reling an={[[-305, -51], [-246, -51]]} h={5} schritt={6} />}
       {/* Fallreep an der Bordwand mit einem Matrosen */}
       {da(-215, -140) && <g><Li d="M-206 -42L-152 -9" f={EISEN.kante} b={3} /><Li d="M-206 -42L-152 -9" f={EISEN.grund} b={1.200} /><Li d={reihe(10, (i) => `M${z(-204 + i * 5.7)} ${z(-41 + i * 3.480)}v-5`).join('') + 'M-204 -46L-153 -14.800'} f={W.kante} b={0.6} /><Li d="M-156 -11V-44M-184 -29V-44" f={EISEN.licht} b={0.5} /><Fl d="M-155 -9.500h11v1.800h-11z" f={EISEN.kante} /><Matrose x={-181} y={-27.500} i={0} pose="geht" /><Matrose x={-148} y={-9.500} i={4} spiegel /></g>}
-      {/* Zwei Maler auf der Stellage streichen das R nach */}
+      {/* Zwei Maler auf der Stellage bessern den Rumpf links neben dem Namen aus */}
       {da(-215, -140) && <NurNacht>{[-196, -172, -151].map((k, i) => <circle key={k} cx={k} cy={[-43, -28, -15][i]} r="1.200" fill={LAMPE} />)}</NurNacht>}
-      {da(84, 160) && <NurTag><g><Li d="M97 -44V-12M139 -44V-12" f={HOLZ.licht} b={0.7} /><Fl d={re(94, -12, 48, 1.800)} f={HOLZ.licht} /><Fl d={re(94, -10.600, 48, 0.700)} f={HOLZ.tief} /><Matrose x={106} y={-12} i={1} g={0.56} pose="winkt" /><Matrose x={133} y={-12} i={3} g={0.56} pose="winkt" spiegel /><Fl d={re(119, -15, 3.600, 3)} f={P.rot.licht} /><Li d="M111 -20l3 -5" f={HOLZ.schatten} b={0.6} /></g></NurTag>}
+      {da(-135, -85) && <NurTag><g transform="translate(-228 0)"><Fl d={re(106, -37, 17, 9) + re(116, -32, 13, 11)} f={RUMPF.kante} o={0.55} /><Li d="M103 -44V-12M133 -44V-12" f={HOLZ.licht} b={0.7} /><Fl d={re(100, -12, 36, 1.800)} f={HOLZ.licht} /><Fl d={re(100, -10.600, 36, 0.700)} f={HOLZ.tief} /><Matrose x={109} y={-12} i={1} g={0.56} pose="winkt" /><Matrose x={128} y={-12} i={3} g={0.56} pose="winkt" spiegel /><Fl d={re(117, -15, 3.600, 3)} f={P.rot.licht} /><Li d="M111 -20l3 -5" f={HOLZ.schatten} b={0.6} /></g></NurTag>}
       {b > v && <Saumlinie von={v} bis={b} />}
       {da(560, 620) && <Fl d="M560 1.500q9 -3 16 -1.500q9 -1 16 1.500q-14 2.500 -32 0z" f={N.weiss} />}
       <Lichtspiegel l={([[-150, 8, 18], [-176, 10, 16], [-204, 7, 14], [127, 6, 12], [548, 7, 16]] as [number, number, number][]).filter(([x]) => da(x - 8, x + 8))} />

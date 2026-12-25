@@ -1,4 +1,5 @@
 // Eigene Szene für jeden Strandort: was vor der Straße am Wasser passiert. Mitte x; Sand etwa y −22 bis 4, Wasser ab 6.
+import { useContext } from 'react'
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
 import { BAMBUS, BETON, blattAuf, EISEN, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
@@ -11,7 +12,7 @@ import { Strandkrabbe } from './krabbe'
 import { Kistentraeger } from './markt'
 import { Feuer, Laternenboot, type Motiv } from './motive'
 import { graeser, LAUB, Mensch, Palme } from './natur'
-import { NurNacht, NurTag } from './spaet'
+import { NurNacht, NurTag, Spaet } from './spaet'
 import { Fischgestell, Netzgestell } from './stuecke'
 import { Mangrove } from './ufer'
 
@@ -138,15 +139,17 @@ export const felsbucht: Motiv = (x) => (
   <>
     {bei(x - 142, 24, <Felsinsel b={98} h={47} saat={4} hoehle />)}{bei(x + 158, 32, <Felsinsel b={66} h={34} saat={9} />)}
     <NurTag>{[x - 60, x - 34].map((q, i) => <g key={q}><Fl d={`M${q - 5} 33a5 5 0 0 1 10 0z`} f={P.holz.schatten} /><Fl d={re(q - 5.4, 30, 9, 2.4)} f={P.blau.licht} /><Li d={`M${q + 4.6} 32v-9`} f={i ? P.rot.licht : P.ocker.licht} b={1.4} /><Fl d={`M${q - 11} 33.4h22l-3 1.6h-16z`} f={N.weiss} o={0.8} /></g>)}</NurTag>
-    {bei(x + 58, 44, <Bangka f={P.ocker.licht} streifen={P.petrol.grund} dach leute={1} />)}<NurTag>{M(x + 100, -4, 3, { last: 'schirm' })}</NurTag>
+    {bei(x + 58, 44, <Gaesteboot f={P.ocker.licht} streifen={P.petrol.grund} leute={1} />)}<NurTag>{M(x + 100, -4, 3, { last: 'schirm' })}</NurTag>
   </>
 )
+/** Ausflugsboot mit Sonnendach: Nachts liegt es leer da */
+const Gaesteboot = ({ leute, ...b }: { f: string; streifen?: string; leute: number; name?: string }) => <Bangka {...b} dach leute={useContext(Spaet) ? 0 : leute} />
 /** Sandbank mit Hütte und Palme draußen im Wasser */
 export const sandbank: Motiv = (x) => (
   <>
     <Fl d={`M${x - 128} 40q30 -13 76 -12q48 0 80 12q-30 7 -78 7t-78 -7z`} f={mische(MEER.licht, N.glas, 0.6)} /><Fl d={`M${x - 112} 38q28 -9 60 -9q38 0 64 9q-26 5 -62 5t-62 -5z`} f={mische(P.ocker.licht, P.creme.licht, 0.45)} /><Fl d={`M${x - 112} 38q28 -9 60 -9q-22 3 -30 9q8 4 32 5q-36 0 -62 -5z`} f={mische(P.ocker.licht, P.creme.grund, 0.2)} />
     {bei(x - 34, 36, <Palme h={58} neig={12} saat={3} />)}{bei(x - 74, 37, <><Fl d={re(-14, -16, 2, 16) + re(12, -16, 2, 16)} f={BAMBUS.schatten} /><Fl d="M-20 -15L0 -29L20 -15z" f={mische(P.ocker.schatten, P.holz.licht, 0.5)} /><Fl d="M0 -29L20 -15h-9z" f={mische(P.ocker.licht, P.holz.licht, 0.5)} /><Fl d={re(-12, -6, 24, 2)} f={BAMBUS.licht} /></>)}
-    {M(x - 56, 38, 1, { pose: 'winkt' })}{bei(x + 88, 36, <Bangka f={P.blau.grund} streifen={P.ocker.licht} dach leute={2} />)}{M(x + 150, -4, 0, { pose: 'geht' })}{M(x + 164, -4, 3, { pose: 'geht' })}
+    <NurTag>{M(x - 56, 38, 1, { pose: 'winkt' })}</NurTag>{bei(x + 88, 36, <Gaesteboot f={P.blau.grund} streifen={P.ocker.licht} leute={2} />)}{M(x + 150, -4, 0, { pose: 'geht' })}{M(x + 164, -4, 3, { pose: 'geht' })}
   </>
 )
 /** Reusenzaun aus Bambus und Austernflöße in der Bucht */
@@ -215,7 +218,7 @@ export const abendstrand: Motiv = (x) => (
   </>
 )
 /** Ausflugsboote liegen in einer Reihe und warten auf Gäste */
-export const inselboote: Motiv = (x) => <>{bei(x - 150, 28, <Bangka f={P.blau.grund} dach leute={0} name="CORAL" />, 0.84)}{bei(x + 172, 30, <Bangka f={P.gruen.schatten} dach leute={0} name="PEARL" />, 0.86)}{bei(x + 14, 42, <Bangka f={P.rot.grund} dach leute={3} name="ISLA" />, 1.1)}{M(x - 86, -2, 4, { last: 'tasche' })}{M(x - 70, -2, 3, { last: 'tasche' })}{M(x + 74, -2, 0, { pose: 'winkt' })}<Li d={`M${x + 100} 0v-26`} f={HOLZ.schatten} b={1.5} /><Fl d={`M${x + 90} -27h26l5 4l-5 4h-26z`} f={P.ocker.licht} /><Fl d={`M${x + 94} -21.500h11l-2 2.200h-7zM${x + 99} -22.200v-3.600l4 3.600zM${x + 109} -25l4.500 2l-4.500 2z`} f={P.petrol.schatten} /></>
+export const inselboote: Motiv = (x) => <>{bei(x - 150, 28, <Bangka f={P.blau.grund} dach leute={0} name="CORAL" />, 0.84)}{bei(x + 172, 30, <Bangka f={P.gruen.schatten} dach leute={0} name="PEARL" />, 0.86)}{bei(x + 14, 42, <Gaesteboot f={P.rot.grund} leute={3} name="ISLA" />, 1.1)}<NurTag>{M(x - 86, -2, 4, { last: 'tasche' })}{M(x - 70, -2, 3, { last: 'tasche' })}{M(x + 74, -2, 0, { pose: 'winkt' })}</NurTag><Li d={`M${x + 100} 0v-26`} f={HOLZ.schatten} b={1.5} /><Fl d={`M${x + 90} -27h26l5 4l-5 4h-26z`} f={P.ocker.licht} /><Fl d={`M${x + 94} -21.500h11l-2 2.200h-7zM${x + 99} -22.200v-3.600l4 3.600zM${x + 109} -25l4.500 2l-4.500 2z`} f={P.petrol.schatten} /></>
 /** Riff unter klarem Wasser: helle Sandflächen und Korallenstöcke mit unregelmäßigem Rand, vom Wasser gefärbt, je tiefer desto blasser */
 function Riffgrund({ x }: { x: number }) {
   const feld = (a: number, y: number) => 1 - Math.abs((a - x - 6) / 196) ** 2.6 - Math.abs((y - 40) / 21) ** 2 * 0.8 + (rausch2(a, y, 44, 9, 5) - 0.5) * 1.3 + (rausch2(a, y, 15, 4.5, 8) - 0.5) * 0.6

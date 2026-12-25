@@ -172,8 +172,18 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
   rahmen.add(wurzel)
   wurzel.classList.toggle('neu-ruht', eisSeit > 0)
   const ab = imTakt(stelle)
+  // Safari meldet Bewegungen manchmal schon, bevor hier jemand zuhört: Nachzügler einsammeln
+  const nachsehen = () => {
+    for (const a of wurzel.getAnimations({ subtree: true })) {
+      const [el, name] = [(a.effect as KeyframeEffect | null)?.target, (a as CSSAnimation).animationName]
+      if (el && name && !gaeste.has(a) && imBild(el, name)) aufnehmen(el, name)
+    }
+  }
+  const spaet = [600, 5000].map((ms) => window.setTimeout(() => inRuhe(nachsehen), ms))
   return () => {
     ab()
+    spaet.forEach((id) => window.clearTimeout(id))
+    spaeter.delete(nachsehen)
     io.disconnect()
     wurzel.removeEventListener('animationstart', kommt)
     wurzel.removeEventListener('animationcancel', endet)

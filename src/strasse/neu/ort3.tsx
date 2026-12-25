@@ -1,4 +1,4 @@
-// Linie 3: Negros Occidental. Zuckerrohr, Herrenhäuser, Häfen; im Hintergrund der Kanlaon.
+// Linie 4: Negros Occidental. Zuckerrohr, Herrenhäuser, Häfen; im Hintergrund der Kanlaon.
 import { abendstrand, mangrovensteg, riff, stapellauf } from './strandmotive'
 import { kutterflotte, passagierschiff, zuckerkahn } from './hafenmotive'
 import { flussBruecke } from './motive'

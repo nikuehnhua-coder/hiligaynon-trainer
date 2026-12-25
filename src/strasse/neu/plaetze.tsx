@@ -134,7 +134,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'hafen', x: 178 }], zebraBei: 126,
   },
-  /* Linie 2 */
+  /* Linie 2 und 3 */
   'Schule Janiuay': {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.grau }, saat: 7,
@@ -187,7 +187,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'schmiede', x: 128 }], zebraBei: 144,
   },
-  /* Linie 3 */
+  /* Linie 4 */
   Bacolod: {
     vorplatz: {
       belag: { art: 'granit', f: BELAG.hell }, saat: 8,
@@ -248,7 +248,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'hafen', x: 188 }], zebraBei: 142,
   },
-  /* Linie 4 */
+  /* Linie 5 */
   'Roxas City': {
     vorplatz: {
       belag: { art: 'wellen', f: BELAG.sand, a: BELAG.rot }, saat: 3,
@@ -263,7 +263,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'schmiede', x: 178 }], zebraBei: 152,
   },
-  /* Linie 5 */
+  /* Linie 6 */
   'Barotac Nuevo': {
     vorplatz: {
       belag: { art: 'sechseck', f: BELAG.grau, a: BELAG.rot }, achse: { art: 'granit', f: BELAG.hell, x: 29, b: 28 }, saat: 8,

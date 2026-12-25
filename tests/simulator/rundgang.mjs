@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { chromium } from '../stumm.mjs'
 
 const [geraet, ziel, hoehe = 420, ...wahl] = process.argv.slice(2)
-const ORTE = wahl.length ? wahl : ['1:Jaro', '1:Molo', '1:City Proper', '2:Pavia', '2:Cabatuan', '2:Janiuay', '2:Oton', '2:Jordan', '3:Bacolod', '3:Silay', '3:Bago', '4:Roxas City', '4:Sigma', '4:Dao', '5:Pototan', '5:Banate', '5:Estancia']
+const ORTE = wahl.length ? wahl : ['1:Jaro', '1:Molo', '1:City Proper', '2:Pavia', '2:Cabatuan', '2:Janiuay', '2:Oton', '3:Jordan', '3:San Lorenzo', '3:Sibunag', '4:Bacolod', '4:Silay', '4:Bago', '5:Roxas City', '5:Sigma', '5:Dao', '6:Passi', '6:Banate', '6:Estancia']
 const ordner = mkdtempSync(`${tmpdir()}/rundgang-`)
 const fern = async (text) => (await fetch('http://localhost:4185/__fern/neu', { method: 'POST', headers: { 'x-fern': '1' }, body: text, signal: AbortSignal.timeout(20000) })).text()
 const bilder = []

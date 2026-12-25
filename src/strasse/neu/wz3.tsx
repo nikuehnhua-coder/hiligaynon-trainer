@@ -1,4 +1,4 @@
-// Wahrzeichen der Linie 3 (Negros Occidental): Zucker, Herrenhäuser, Häfen. Im Einzelnen frei gestaltet.
+// Wahrzeichen der Linie 4 (Negros Occidental): Zucker, Herrenhäuser, Häfen. Im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
 import { Baluster, Balken, BAMBUS, BETON, blatt as blattform, BLECH, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
 import type { Stufen } from '../bauten/teile'

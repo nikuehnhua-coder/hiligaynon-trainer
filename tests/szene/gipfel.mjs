@@ -9,7 +9,7 @@ if (ordner) mkdirSync(ordner, { recursive: true })
 const linien = args.filter((a) => !a.startsWith('--'))
 const br = await chromium.launch()
 const zeilen = []
-await Promise.all((linien.length ? linien : ['1', '2', '3', '5']).flatMap((l) => [['Handy', 390, 422], ['Desktop', 1440, 436]].map((g) => [l, g])).map(async ([linie, [wo, b, h]]) => {
+await Promise.all((linien.length ? linien : ['1', '3', '4', '6']).flatMap((l) => [['Handy', 390, 422], ['Desktop', 1440, 436]].map((g) => [l, g])).map(async ([linie, [wo, b, h]]) => {
   const s = await br.newPage({ viewport: { width: b, height: h } })
   await s.goto(`http://localhost:5173/strasse-prototyp/neu/?linie=${linie}&still=0&halt=0&zeit=12&nur=1`)
   await s.waitForSelector('.neu-laden.weg', { state: 'attached' })

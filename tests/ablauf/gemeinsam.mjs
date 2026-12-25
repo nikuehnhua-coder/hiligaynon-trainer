@@ -135,8 +135,11 @@ async function lueckeLoesen(seite, wie) {
     return [t(l.previousSibling), t(l.nextSibling)]
   })
   const de = (await seite.textContent('.vorgabe-satz')).trim()
-  const satz = saetze.find((x) => x.de === de && x.hil.startsWith(vor.trim()) && x.hil.endsWith(nach) && x.hil.length > (vor + nach).trim().length)
-  const loesung = satz.hil.slice(vor.length, satz.hil.length - nach.length).trim()
+  // Zwei Sätze können dieselbe Übersetzung haben (Essig: suka, langgaw): Dann entscheidet, was zur Wahl steht
+  const passend = saetze.filter((x) => x.de === de && x.hil.startsWith(vor.trim()) && x.hil.endsWith(nach) && x.hil.length > (vor + nach).trim().length)
+    .map((x) => x.hil.slice(vor.length, x.hil.length - nach.length).trim())
+  const wahl = await seite.$$eval('.wahl', (l) => l.map((x) => x.lastChild.textContent))
+  const loesung = passend.find((x) => wahl.includes(x)) ?? passend[0]
   if (wie === 'aufgeben') await seite.click('.weiss-nicht')
   else if (await seite.$('.lektion-fuss .eingabe')) {
     await seite.fill('.eingabe', wie === 'falsch' ? 'xyzxyz' : loesung)

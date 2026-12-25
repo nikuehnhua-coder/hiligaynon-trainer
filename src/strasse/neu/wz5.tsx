@@ -1,4 +1,4 @@
-// Wahrzeichen der Linie 5 (Nord-Iloilo). Formen nach echten Merkmalen, im Einzelnen frei gestaltet.
+// Wahrzeichen der Linie 6 (Nord-Iloilo). Formen nach echten Merkmalen, im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
 import { Balken, Baluster, BAMBUS, blatt as blattform, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Band, Boden, Fassade, Glas, Haube, Portal, Rosette, spitz, Spitzfenster, Stufenfuss, Turm, Wand } from './bauteile-wz'

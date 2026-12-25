@@ -5,7 +5,7 @@
 import { chromium, webkit } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
-const linien = process.argv.slice(2).length ? process.argv.slice(2).map(Number) : [1, 2, 3, 4, 5]
+const linien = process.argv.slice(2).length ? process.argv.slice(2).map(Number) : [1, 2, 3, 4, 5, 6]
 const ZOOM = [1, 1.1, 1.25, 2.5]
 const HALTE = [0, 14, 20, 19, 10, 13]
 const stellen = (l) => [0, 0.4, 0.85].map((u) => Math.round(u * (HALTE[l] - 1) * 2 + 0.3) / 2)

@@ -3,7 +3,7 @@
 import { chromium } from '../stumm.mjs'
 
 const BASIS = process.env.URL_SZENE ?? 'http://localhost:5173'
-const orte = process.argv.slice(2).length ? process.argv.slice(2) : ['1:0', '2:7', '3:12', '4:6', '5:3']
+const orte = process.argv.slice(2).length ? process.argv.slice(2) : ['1:0', '2:7', '3:3', '4:12', '5:6', '6:3']
 const b = await chromium.launch()
 const p = (l, q) => l.sort((x, y) => x - y)[Math.floor(l.length * q)] ?? 0
 // Nacheinander: Nebeneinander würden sich die Messungen gegenseitig stören

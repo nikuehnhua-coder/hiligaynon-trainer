@@ -65,7 +65,7 @@ export function Seite() {
 
   const einheiten = halteDerLinie(linie)
   const halte = useMemo(() => halteMitSzene(linie, 0, (e) => { const i = halteDerLinie(linie).indexOf(e); return { zustand: i < halt ? 'fertig' : i === halt ? 'aktuell' : 'gesperrt', geschafft: i < halt ? Math.max(1, e.lektionen.length) : i === halt ? Math.min(schritte, Math.max(0, e.lektionen.length - 1)) : 0 } }), [linie, halt, schritte])
-  const orte = useMemo(() => [1, 2, 3, 4, 5].map((l) => ({ l, halte: halteMitSzene(l, 0) })), [])
+  const orte = useMemo(() => [1, 2, 3, 4, 5, 6].map((l) => ({ l, halte: halteMitSzene(l, 0) })), [])
 
   // Erfundene Lerngeschichte: Der Stau folgt daraus genau so, wie er es in der App täte
   const ereignisse = useMemo((): Ereignis[] => (vorher.length ? vorher : [{ zeit: START + saat * 977_000, art: 'halt', tag: lerntag(START + saat * 977_000) }]), [vorher, saat])
@@ -147,7 +147,7 @@ export function Seite() {
         </div>
         <div className="st-unterzeile" aria-hidden={!unterwegs}>{zeile && hinweis}<span>Tippen zum Überspringen</span></div>
         {breit ? (
-          <Fahrplan linien={orte.map((o) => ({ stufe: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} stufe={linie} halte={halte} wahl={schau} jeep={halt} zustand={schau < halt ? 'fertig' : schau === halt ? 'aktuell' : 'gesperrt'} stand={{ serie: steht >= 1.5 ? 0 : 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={blaettern} onOeffnen={lektion} onWiederholen={() => {}} onKurz={() => {}} />
+          <Fahrplan linien={orte.map((o) => ({ linie: o.l, fertig: o.l === linie ? halt : 0, halte: o.halte.length }))} linie={linie} halte={halte} wahl={schau} jeep={halt} zustand={schau < halt ? 'fertig' : schau === halt ? 'aktuell' : 'gesperrt'} stand={{ serie: steht >= 1.5 ? 0 : 12, heuteAktiv: false, xpHeute: 0, tagesziel: 30 } as never} woerter={148} faellig={0} onLinie={(l) => station(l, 0)} onHalt={blaettern} onOeffnen={lektion} onWiederholen={() => {}} onKurz={() => {}} />
         ) : (
           <>
             <nav className="linien-wahl" aria-label="Linien">{orte.map((o) => <button key={o.l} type="button" className={`linien-chip ${o.l === linie ? 'aktiv' : ''}`} onClick={() => station(o.l, 0)}><span className="linien-nummer">{o.l}</span><span className="linien-chip-text"><strong>{linieVon(o.l).name}</strong><small>{o.l === linie ? halt : 0}/{o.halte.length}</small></span></button>)}</nav>

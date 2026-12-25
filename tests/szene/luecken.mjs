@@ -162,7 +162,7 @@ const s0 = await br.newPage()
 await s0.goto(SEITE)
 const alle = await s0.evaluate(async () => {
   const { halteMitSzene } = await import('/src/strasse/szenen.ts')
-  return [1, 2, 3, 4, 5].map((l) => halteMitSzene(l).map((q) => q.ort))
+  return [1, 2, 3, 4, 5, 6].map((l) => halteMitSzene(l).map((q) => q.ort))
 })
 await s0.close()
 // Eine Seite je Linie und Größe: einmal laden, dann nur noch die Stelle wechseln. So bleibt der Rechner frei.

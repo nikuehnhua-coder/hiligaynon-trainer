@@ -1,4 +1,4 @@
-// Wahrzeichen der Linie 4, zweite Fassung: Krabbenskulptur (Roxas City), Hängebrücke über dem Fluss (Dao), Weidehügel (Dumarao).
+// Wahrzeichen der Linie 5, zweite Fassung: Krabbenskulptur (Roxas City), Hängebrücke über dem Fluss (Dao), Weidehügel (Dumarao).
 // Im Einzelnen frei gestaltet. Regeln: STIL.md, Abschnitte „Fels und Wasser“ und „Standfest“.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'

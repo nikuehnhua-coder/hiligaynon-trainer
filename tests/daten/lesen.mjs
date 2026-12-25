@@ -23,3 +23,36 @@ export const lernstandDatei = (vorTagen = 1) => ({
   mimeType: 'application/json',
   buffer: Buffer.from(JSON.stringify(lernstand(Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(ENDE)) / 864e5) - vorTagen))),
 })
+
+/** Lernstand, wie ihn die Fassung vom 24.12.2026 hinterlässt, wenn alles bis vor Halt `bis` geschafft ist (Kennung, z. B. "2-Körper-1"), dazu
+ *  `lektionen` Lektionen dieses Halts. Ein Halt am Tag, der letzte Lerntag ist gestern. Grundlage: der alte Pfad in pfad-24-12.json. */
+export function lernstandBis(bis, lektionen = 0) {
+  const pfad = JSON.parse(readFileSync(new URL('./pfad-24-12.json', import.meta.url)))
+  const d = lernstand(0)
+  const [karte, antwort] = [d.karten[0], d.wiederholungen[0]]
+  const ende = pfad.findIndex((h) => h.id === bis)
+  const halte = pfad.slice(0, ende + (lektionen ? 1 : 0))
+  const heute = Date.now()
+  Object.assign(d, { karten: [], wiederholungen: [], lektionen: [] })
+  halte.forEach((h, i) => {
+    let zeit = heute - (halte.length - i) * 864e5
+    const tag = tagPlus(new Date(zeit).toISOString().slice(0, 10), 0)
+    const eintragen = (lektionId, neueWoerter) => { zeit += 6e4; d.lektionen.push({ id: `${lektionId}|${zeit}`, zeit, tag, lektionId, xp: 12, fehler: 1, aufgaben: 20, neueWoerter }) }
+    if (h.grammatik) eintragen(`g:${h.grammatik}`, 0)
+    const l = h.lektionen ?? []
+    ;(i === ende ? l.slice(0, lektionen) : l).forEach((ids, n) => {
+      for (const wortId of ids) for (const richtung of ['de-hil', 'hil-de']) {
+        const id = `${wortId}|${richtung}`
+        if (d.karten.some((k) => k.id === id)) continue
+        const fsrs = { ...karte.fsrs, lastReviewAt: new Date(zeit).toISOString(), dueAt: new Date(heute + 9 * 864e5).toISOString(), cardId: id }
+        d.karten.push({ ...karte, id, wortId, richtung, fsrs, faellig: heute + 9 * 864e5, erstelltAm: zeit })
+        d.wiederholungen.push({ ...antwort, karteId: id, wortId, richtung, zeit: zeit++, tag })
+      }
+      eintragen(`${h.id}-${n + 1}`, ids.length)
+    })
+  })
+  const setze = (schluessel, wert) => { d.einstellungen = [...d.einstellungen.filter((e) => e.schluessel !== schluessel), { schluessel, wert }] }
+  setze('stempel', pfad.slice(0, ende).filter((h) => !h.grammatik).map((h) => h.id))
+  setze('jeepneyBei', bis)
+  return d
+}

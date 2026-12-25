@@ -1,4 +1,4 @@
-// Linie 4: Capiz. Fischteiche, Muscheln, Fischerdörfer, dann Hügel und Bambus im Inland.
+// Linie 5: Capiz. Fischteiche, Muscheln, Fischerdörfer, dann Hügel und Bambus im Inland.
 import { muschelplatz, fischmarkt, hebenetz } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { flussBruecke } from './motive'

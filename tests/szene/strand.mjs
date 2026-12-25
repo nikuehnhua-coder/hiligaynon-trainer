@@ -8,7 +8,7 @@ const nur = process.argv[3]
 const ZEITEN = [['tag', 11], ['nacht', 21]]
 const b = await chromium.launch()
 let [schlecht, halte] = [0, 0]
-const auftraege = [1, 2, 3, 4, 5].flatMap((l) => ZEITEN.map((z) => [l, z]))
+const auftraege = [1, 2, 3, 4, 5, 6].flatMap((l) => ZEITEN.map((z) => [l, z]))
 const arbeiter = async () => {
   const s = await b.newPage({ viewport: { width: 1000, height: 560 }, deviceScaleFactor: 1 })
   for (let a = auftraege.shift(); a; a = auftraege.shift()) {
@@ -81,7 +81,7 @@ const arbeiter = async () => {
   }
   await s.close()
 }
-const ANZAHL = [14, 20, 19, 10, 13]
+const ANZAHL = [14, 14, 7, 19, 10, 13]
 await Promise.all([arbeiter(), arbeiter(), arbeiter(), arbeiter()])
 await b.close()
 console.log(`${halte} Ansichten mit Strand geprüft, ${schlecht} Stellen unter der höchsten Welle`)

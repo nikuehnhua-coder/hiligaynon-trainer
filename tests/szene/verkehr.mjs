@@ -52,7 +52,7 @@ const lauf = async (name, linie, halt, fenster) => {
   if (rad.length && rad[Math.floor(rad.length / 2)] > 0.25) fehler.push(`${name}: Räder drehen nicht passend (${rad[Math.floor(rad.length / 2)].toFixed(2)})`)
   console.log(`${name}: ${w.length} Messungen, ${new Set(w.flatMap((x) => x.da.map((q) => q.id))).size} Teilnehmer (${[...arten].join(', ')}), längster Stillstand ${Math.round(laengster * 1000)} ms, Räder ${rad.length ? 'gemessen' : 'keine im Bild'}`)
 }
-await Promise.all([lauf('desktop-1', 1, 2, { width: 1280, height: 800 }), lauf('desktop-3', 3, 9, { width: 1280, height: 800 }), lauf('iphone-1', 1, 0, { width: 390, height: 844 }), lauf('iphone-4', 4, 5, { width: 390, height: 844 })])
+await Promise.all([lauf('desktop-1', 1, 2, { width: 1280, height: 800 }), lauf('desktop-4', 4, 9, { width: 1280, height: 800 }), lauf('iphone-1', 1, 0, { width: 390, height: 844 }), lauf('iphone-5', 5, 5, { width: 390, height: 844 })])
 await browser.close()
 if (fehler.length) { console.log([...new Set(fehler)].slice(0, 30).join('\n')); process.exit(1) }
 console.log('Verkehr in Ordnung')

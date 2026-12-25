@@ -1,14 +1,16 @@
 // Echter Update-Test: Lernstand in der veröffentlichten Fassung, dann kommt auf derselben Adresse die neue. Karten, Protokolle, Serie, XP und
-// Stempel müssen gleich bleiben, ohne Pause, nach 5 Tagen und nach 3 Wochen. Danach offline: eine Lektion und zurück auf die Startseite.
-//   node tests/update.mjs <Ordner mit altem dist> <Ordner mit neuem dist>     (Dauer etwa eine Minute)
-import { createReadStream, existsSync, statSync } from 'node:fs'
+// Stempel müssen gleich bleiben, ohne Pause, nach 5 Tagen, nach 3 Wochen und an vier Stellen der alten Strecke (vor der neuen Aufteilung
+// der Linien vom 25.12.2026). Aus dem alten Stempel „Zuhause“ dürfen zwei werden, sonst kommt nichts dazu. Danach offline: eine Lektion und zurück auf die Startseite.
+//   node tests/update.mjs <Ordner mit altem dist> <Ordner mit neuem dist>     
+//   Mit „a“ oder „b“ dahinter nur eine Hälfte; beide dürfen nebeneinander laufen (PORT verschieden setzen). Dauer je etwa eine Minute.
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
-import { lernstand } from './daten/lesen.mjs'
+import { lernstand, lernstandBis } from './daten/lesen.mjs'
 import { lektionLoesen, starten } from './ablauf/gemeinsam.mjs'
 import { chromium } from './stumm.mjs'
 
-const [, , alt, neu] = process.argv
+const [, , alt, neu, teil] = process.argv
 let ordner = alt
 const TYP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' }
 const server = createServer((a, r) => {
@@ -37,13 +39,24 @@ const profil = async (s) => {
   let [t, gleich] = ['', 0]
   for (let i = 0; i < 40 && gleich < 4; i++) { await s.waitForTimeout(250); const jetzt = await lies(); gleich = jetzt === t && /WOCHENRÜCKBLICK/i.test(jetzt) ? gleich + 1 : 0; t = jetzt }
   await s.click('.tab:has-text("Lernen")')
-  return t
+  // Verglichen wird, was er sich erarbeitet hat; Orte, Liniennummern und die Zahl der Stempelfelder dürfen sich ändern
+  return t.split(/STEMPELHEFT/i)[0].replace(/\d+ von \d+ Stempeln/, '')
+}
+/** Woran es weitergeht: Thema des Halts, an dem der Jeepney steht */
+const thema = async (s) => {
+  await s.waitForSelector('.halt-info:not(.unterwegs) .halt-titel', { timeout: 25000 }).catch(() => {})
+  return s.evaluate(() => document.querySelector('.halt-info')?.innerText.replace(/\s+/g, ' ').slice(0, 160) ?? '')
 }
 /** Welche gebauten Dateien laufen (ihre Namen ändern sich mit jedem Bau) */
 const skripte = (s) => s.evaluate(() => [...new Set(performance.getEntriesByType('resource').map((x) => x.name).filter((x) => /\/assets\/main-.*\.js/.test(x)))].join())
 let schlecht = 0
+const CAPIZ = JSON.parse(readFileSync(new URL('./daten/pfad-24-12.json', import.meta.url))).filter((h) => h.stufe === 4)[5].id
 const auf = await Promise.all(
-  [0, 5, 21].map(async (pause) => {
+  [
+    ...[0, 5, 21].map((p) => [p, () => lernstand(-p)]),
+    ['mitten in Körper', () => lernstandBis('2-Körper-1', 1)], ['mitten in Zuhause', () => lernstandBis('2-Zuhause-1', 3)],
+    ['Bacolod', () => lernstandBis('3-Gespräche-1')], ['Capiz', () => lernstandBis(CAPIZ, 1)],
+  ].filter((_, i) => !teil || (teil === 'a' ? i < 4 : i >= 4)).map(async ([pause, stand]) => {
     const k = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE' })
     await k.route(/dexie\.cloud/, (r) => r.abort())
     const s = await k.newPage()
@@ -53,18 +66,18 @@ const auf = await Promise.all(
     await s.waitForSelector('.szene')
     await s.click('.tab:has-text("Profil")')
     await s.click('.zahnrad')
-    await s.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lernstand(-pause))) })
+    await s.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(stand())) })
     await s.waitForSelector('.meldung')
     await s.evaluate(() => navigator.serviceWorker.ready.then(() => 1))
     await s.reload()
     await s.waitForSelector('.szene')
     await s.waitForTimeout(800)
-    return { pause, k, s, pruefe, vorher: await lesen(s), text: await profil(s), skript: await skripte(s) }
+    return { pause, k, s, pruefe, vorher: await lesen(s), text: await profil(s), halt: await thema(s), skript: await skripte(s) }
   }),
 )
 ordner = neu
 await Promise.all(
-  auf.map(async ({ pause, k, s, pruefe, vorher, text, skript }) => {
+  auf.map(async ({ pause, k, s, pruefe, vorher, text, halt, skript }) => {
     let da = false
     for (let i = 0; i < 12 && !da; i++) {
       // Kommt die neue Fassung an, lädt die App sich selbst neu, auch mitten in einer Abfrage
@@ -80,12 +93,23 @@ await Promise.all(
     const nachher = await lesen(s)
     pruefe(vorher.version === nachher.version, `Datenbank von Version ${vorher.version} auf ${nachher.version}`)
     for (const t of ['karten', 'lernlog', 'lektionslog', 'einstellungen']) {
+      if (t === 'einstellungen') {
+        const wert = (l, k) => l.find((x) => x.schluessel === k)?.wert
+        const [a, b] = [vorher, nachher].map((q) => wert(q[t], 'stempel') ?? [])
+        const mehr = b.filter((x) => !a.includes(x))
+        pruefe(a.every((x) => b.includes(x)) && mehr.every((x) => x === '2-Zuhause-2' && a.includes('2-Zuhause-1')), `Stempel anders: ${a.length} → ${b.length}, neu ${mehr}`)
+        vorher[t] = vorher[t].filter((x) => x.schluessel !== 'stempel')
+        nachher[t] = nachher[t].filter((x) => x.schluessel !== 'stempel')
+      }
       const jetzt = new Set(nachher[t].map((x) => JSON.stringify(x)))
       const fehlt = vorher[t].filter((x) => !jetzt.has(JSON.stringify(x)))
       pruefe(!fehlt.length && nachher[t].length === vorher[t].length, `${t}: ${fehlt.length} verändert, ${vorher[t].length} → ${nachher[t].length}`)
     }
     const danach = await profil(s)
     pruefe(danach === text, `Profil anders:\n  ${text.slice(0, 300)}\n  ${danach.slice(0, 300)}`)
+
+    const jetzt = await thema(s)
+    console.log(`${pause}:\n  vorher  ${halt}\n  nachher ${jetzt}`)
 
     await k.setOffline(true)
     await s.reload()

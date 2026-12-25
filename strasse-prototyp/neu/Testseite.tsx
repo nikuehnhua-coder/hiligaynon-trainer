@@ -1,4 +1,4 @@
-// Testversion: alle Linien im neuen Stil. ?linie=1–5, ?halt=0 …, ?still=1.5 (Kamera dazwischen), ?zeit=21, ?nur=1 (ohne Bedienung)
+// Testversion: alle Linien im neuen Stil. ?linie=1–6, ?halt=0 …, ?still=1.5 (Kamera dazwischen), ?zeit=21, ?nur=1 (ohne Bedienung)
 import { useEffect, useMemo, useState } from 'react'
 import { halteMitSzene, type HaltInfo } from '../../src/strasse/szenen'
 import { SzeneNeu } from '../../src/strasse/neu/SzeneNeu'
@@ -46,7 +46,7 @@ export function Testseite() {
             {halte.map((q, i) => <option key={i} value={i}>{i + 1}. {q.ort}</option>)}
           </select>
           <select aria-label="Linie" value={linie} onChange={(e) => linieWaehlen(Number(e.target.value))}>
-            {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Linie {n}</option>)}
+            {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>Linie {n}</option>)}
           </select>
           <select aria-label="Tageszeit" value={TAGESZEITEN.findIndex(([, t]) => t === zeit)} onChange={(e) => setZeit(TAGESZEITEN[Number(e.target.value)]?.[1])}>
             {TAGESZEITEN.map(([n], i) => <option key={n} value={i}>{n}</option>)}

@@ -1,4 +1,4 @@
-// Wahrzeichen der Linie 4 (Capiz): Meer, Muscheln, Bambus, Hügelland. Im Einzelnen frei gestaltet.
+// Wahrzeichen der Linie 5 (Capiz): Meer, Muscheln, Bambus, Hügelland. Im Einzelnen frei gestaltet.
 import { mische, N, P } from '../farben'
 import { Balken, Baluster, BAMBUS, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, z, zufall } from '../bauten/teile'
 import { Band, Boden, Fassade, Glocke, Portal, Stufenfuss, Turm } from './bauteile-wz'

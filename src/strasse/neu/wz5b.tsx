@@ -1,4 +1,4 @@
-// Wahrzeichen der Linie 5, zweiter Teil: Höhle von Dingle, Bronzepferd von Barotac Nuevo, Fischteiche von Ajuy,
+// Wahrzeichen der Linie 6, zweiter Teil: Höhle von Dingle, Bronzepferd von Barotac Nuevo, Fischteiche von Ajuy,
 // Dachfisch von Estancia, Leuchtturmfels von Carles. Frei gestaltet nach typischen Merkmalen.
 import { mische, N, P } from '../farben'
 import { BAMBUS, BETON, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'

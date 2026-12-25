@@ -1,4 +1,4 @@
-// Linie 2: Panay und Guimaras. Wahrzeichen und Nachbarschaft je Station.
+// Linie 2 und 3: rund um Iloilo und Guimaras. Wahrzeichen und Nachbarschaft je Station.
 import { anleger, bootsreihe, felsbucht, inselboote, netzzug, reusen, fischfang, volleyball } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { CampoSanto, Guimbal, GuisiLeuchtturm, Janiuay, JordanMangos, Miagao, RocaEncantada, SantaBarbara, Tigbauan } from './wz2'

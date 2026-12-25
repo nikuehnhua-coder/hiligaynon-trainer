@@ -6,6 +6,8 @@ import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { N, P } from '../farben'
 import { Li, zufall } from '../bauten/teile'
 import { Mensch } from './natur'
+import { doest, ruht, verkehrFrei, verkehrszeit } from './puls'
+import { Fahrend } from './fahrend'
 import type { Station } from './stationen'
 import { FAHRBAHN, GEHWEG } from './strasse'
 import { FAHRZEUG_GROESSE, FahrradFahrt, Krad, Tricycle, tricycleArt } from './tricycle'
@@ -18,7 +20,7 @@ const HOSE = [P.blau.schatten, P.holz.schatten, P.petrol.schatten]
 const FARBE = [P.rot.grund, P.blau.grund, P.petrol.grund, P.gruen.schatten, P.terra.grund]
 /** Spuren: nach links hinten, nach rechts davor; der Jeepney steht noch weiter vorn */
 const SPUR = { links: FAHRBAHN + 11, rechts: FAHRBAHN + 19 }
-const jetzt = () => performance.now() / 1000
+const jetzt = verkehrszeit
 const ort = (q: Teilnehmer, t = jetzt()) => q.x0 + (q.rechts ? 1 : -1) * q.v * (t - q.t0)
 
 const Bild = memo(function Bild({ q, s, oben, nacht }: { q: Teilnehmer; s: number; oben: number; nacht: boolean }) {
@@ -41,7 +43,7 @@ const Bild = memo(function Bild({ q, s, oben, nacht }: { q: Teilnehmer; s: numbe
     bild = <g transform={q.rechts ? undefined : 'scale(-1 1)'}><g className="schritt-a"><Mensch {...p} pose="geht" /></g><g className="schritt-b"><Mensch {...p} /></g></g>
   }
   const mass = { width: b * s, height: (h + 4) * s, viewBox: `${-b / 2} ${-h} ${b} ${h + 4}` }
-  return <><svg className={`neu-leben quer v-${q.art}`} data-verkehr={q.id} style={{ ...stil, filter: 'var(--bild)' }} {...mass} aria-hidden="true">{bild}</svg>{lampe && <svg className="neu-leben quer neu-lichter" style={stil} {...mass} aria-hidden="true"><g transform={`scale(${q.rechts ? g : -g} ${g})${q.art === 'tri' ? ' translate(11 -1)' : ''}`}>{lampe}<circle cx="17" cy="-20" r="6" fill="url(#neu-schein)" /></g></svg>}</>
+  return <><Fahrend id={q.id} art={q.art} stil={stil} mass={mass}>{bild}</Fahrend>{lampe && <svg className="neu-leben quer neu-lichter" style={stil} {...mass} aria-hidden="true"><g transform={`scale(${q.rechts ? g : -g} ${g})${q.art === 'tri' ? ' translate(11 -1)' : ''}`}>{lampe}<circle cx="17" cy="-20" r="6" fill="url(#neu-schein)" /></g></svg>}</>
 })
 
 interface Props {
@@ -87,7 +89,9 @@ export function Verkehr({ stationen, linie, abstand, halb, s, oben, nacht, kamer
       alles.current = [...alles.current, ...l]
     }
     const schau = () => {
+      if (ruht()) return
       const [k, t] = [kamera(), jetzt()]
+      if (doest()) return verkehrFrei(!alles.current.some((q) => q.art !== 'geher' && Math.abs(ort(q, t) - k) < halb + 60))
       let l = alles.current.filter((q) => Math.abs(ort(q, t) - k) < weit)
       let anders = l.length !== alles.current.length
       const dazu = (q: Teilnehmer) => { l = [...l, q]; anders = true }

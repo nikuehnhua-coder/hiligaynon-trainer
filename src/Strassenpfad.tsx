@@ -1,7 +1,7 @@
 // Lernen-Tab als Straßen-Ansicht: oben die Szene mit Jeepney und Wahrzeichen, darunter der gewählte Halt.
 // Fortschritt, Stempel und Sperren kommen aus dem Lernpfad (gleiche Regeln wie im alten senkrechten Pfad).
 import { geschafft } from './intro/ladestand'
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { Component, lazy, startTransition, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung, stempelSammeln } from './db'
 import { belohnungsStand } from './belohnung'
@@ -23,6 +23,7 @@ import { NACHTRAG, stempelLesen } from './stempel'
 import { wortDatei } from './vokabeln'
 import { motor } from './klang'
 import { Laden } from './strasse/neu/laden'
+import { Abschied, ruheSetzen } from './strasse/neu/puls'
 import { buehneMelden } from './intro/buehne'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
@@ -69,33 +70,57 @@ class SzenenGrenze extends Component<{ children: ReactNode; onEinfach: (ja: bool
   }
 }
 
-/** Beim Wechsel der Linie bleibt die alte Straße stehen, bis die neue gezeichnet ist. Dauert das länger, erscheint das Ladebild. */
+/** Wer schnell weitertippt, bekommt erst nach dieser Pause eine neue Straße gezeichnet (ms) */
+const TIPPPAUSE = 240
+interface Strassen {
+  /** Linie, deren Straße fertig dasteht */
+  steht: number
+  /** Linie, die gerade darunter gezeichnet wird */
+  neu: number | null
+  /** Die neue ist fertig, die alte blendet aus */
+  geht: boolean
+}
+/** Beim Wechsel der Linie bleibt die alte Straße als ruhiges Bild stehen, bis die neue gezeichnet ist. Gezeichnet wird nur die zuletzt gewählte:
+ *  Wer weitertippt, bricht eine angefangene ab. Mehr als zwei stehen nie da, und keine bewegt sich, bis der Wechsel vorbei ist. */
 function Linienwechsel({ linie, children }: { linie: number; children: (onBereit: () => void) => ReactNode }) {
-  const [jetzt, setJetzt] = useState(linie)
-  const [alt, setAlt] = useState<{ linie: number; bild: ReactNode; geht: boolean } | null>(null)
-  const letztes = useRef<ReactNode>(null)
-  if (jetzt !== linie) {
-    // Eine Linie, die noch als alte dasteht, wird einfach wieder die gezeigte
-    // oxlint-disable-next-line react/refs -- das zuletzt gezeigte Bild, unverändert weitergereicht
-    setAlt({ linie: jetzt, bild: letztes.current, geht: false })
-    setJetzt(linie)
-  }
-  const [bereit] = useState(() => () => setAlt((a) => a && { ...a, geht: true }))
-  const alteLinie = alt?.linie
-  const geht = !!alt?.geht
+  const [z, setZ] = useState<Strassen>({ steht: linie, neu: null, geht: false })
+  const bilder = useRef(new Map<number, ReactNode>())
+  const getippt = useRef(-1e9)
+  // Schon wieder eine andere gewählt: Die angefangene Straße sofort weg. War sie fertig, ist sie jetzt die, die stehen bleibt
+  if (z.neu !== null && z.neu !== linie) setZ(z.geht ? { steht: z.neu, neu: null, geht: false } : { ...z, neu: null })
+  const [bereit] = useState(() => () => setZ((q) => (q.neu === null || q.geht ? q : { ...q, geht: true })))
+  const wechselt = z.steht !== linie
   useEffect(() => {
-    if (alteLinie === undefined) return
-    const id = window.setTimeout(geht ? () => setAlt(null) : bereit, geht ? 260 : 3000)
+    if (!wechselt) return
+    const jetzt = performance.now()
+    const eilig = jetzt - getippt.current < 500
+    getippt.current = jetzt
+    // Ein einzelner Tipp gilt sofort
+    const id = window.setTimeout(() => startTransition(() => setZ((q) => (q.steht === linie ? q : { steht: q.steht, neu: linie, geht: false }))), eilig ? TIPPPAUSE : 0)
     return () => window.clearTimeout(id)
-  }, [alteLinie, geht, bereit])
-  const neu = children(bereit)
-  useEffect(() => { letztes.current = neu })
-  const bilder: [number, ReactNode][] = [...(alt && alt.linie !== linie ? [[alt.linie, alt.bild] as [number, ReactNode]] : []), [linie, neu]]
-  return bilder.map(([s, bild]) => (
-    <div key={s} className={`linien-bild ${s === linie ? '' : `alt ${geht ? 'geht' : ''}`}`} inert={s !== linie}>
-      {bild}
-    </div>
-  ))
+  }, [linie, wechselt])
+  const { neu, geht } = z
+  useEffect(() => {
+    if (neu === null) return
+    // Dauert es sehr lange, macht die alte Platz für das Ladebild
+    const id = window.setTimeout(geht ? () => setZ((q) => (q.neu === null ? q : { steht: q.neu, neu: null, geht: false })) : bereit, geht ? 260 : 3000)
+    return () => window.clearTimeout(id)
+  }, [neu, geht, bereit])
+  useEffect(() => {
+    ruheSetzen('wechsel', wechselt)
+    return () => ruheSetzen('wechsel', false)
+  }, [wechselt])
+  const da = neu === null ? [z.steht] : [z.steht, neu]
+  const zeigen = da.map((s): [number, ReactNode] => [s, s === linie ? children(bereit) : bilder.current.get(s)])
+  useEffect(() => { bilder.current = new Map(zeigen) })
+  return zeigen.map(([s, bild]) => {
+    const alt = neu !== null && s !== neu
+    return (
+      <div key={s} className={`linien-bild ${s !== linie || alt ? `alt ${geht ? 'geht' : ''}` : ''}`} inert={s !== linie}>
+        <Abschied.Provider value={alt}>{bild}</Abschied.Provider>
+      </div>
+    )
+  })
 }
 
 /** Der Lernstand lässt sich nicht öffnen (Speicher des Browsers hängt): nicht endlos leer bleiben */
@@ -265,6 +290,21 @@ export default function Strassenpfad({
     leiste.scrollTo({ left: chip.offsetLeft - (leiste.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' })
   }, [gezeigteLinie])
 
+  // Liegt ein Blatt darüber oder ist die Szene weggescrollt, ruht alles
+  const verdeckt = !!offen || !!stau.karte
+  useEffect(() => {
+    ruheSetzen('blatt', verdeckt)
+    return () => ruheSetzen('blatt', false)
+  }, [verdeckt])
+  const buehne = useRef<HTMLDivElement>(null)
+  const szeneDa = bereit && stau.da
+  useEffect(() => {
+    if (!szeneDa || !buehne.current) return
+    const io = new IntersectionObserver((e) => ruheSetzen('weg', !e[e.length - 1].isIntersecting), { rootMargin: '-24px 0px 0px 0px' })
+    io.observe(buehne.current)
+    return () => { io.disconnect(); ruheSetzen('weg', false) }
+  }, [szeneDa])
+
   if (!daten) return <Klemmt />
   const { gelernt, stand, grammatik } = daten
 
@@ -351,8 +391,8 @@ export default function Strassenpfad({
         if (stau.unterwegs && !(e.target as Element).closest('.st-szene')) stau.griff.current?.ueberspringen()
       }}
     >
-      <div className="buehne">
-        {bereit && stau.da && (
+      <div className="buehne" ref={buehne}>
+        {szeneDa && (
           <Linienwechsel linie={nummer}>
           {(onBereit) => <SzenenGrenze key={nummer} onEinfach={setOhneSzene}>
             <Suspense

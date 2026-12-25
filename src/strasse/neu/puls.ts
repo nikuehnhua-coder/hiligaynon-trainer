@@ -1,0 +1,162 @@
+// Der Puls der Szene: eine gemeinsame Uhr für alles, was sich bewegt, damit das Telefon kühl bleibt.
+//  - Was sich INNERHALB einer großen Zeichnung bewegt (Boote, Fahnen, Schritte), muss neu gezeichnet werden. Liefe es als gewöhnliche Animation,
+//    baute der Browser dafür 60-mal je Sekunde das ganze Bild neu auf (gemessen: ein Drittel eines Prozessorkerns). Hier rückt es achtmal je Sekunde vor,
+//    und nur, was gerade zu sehen ist (`taktgeber`).
+//  - Was als eigene Ebene nur verschoben oder gedreht wird (Verkehr, Räder, Windräder), läuft allein auf dem Grafikchip weiter.
+//  - `ruht`: App im Hintergrund, Fenster darüber, Szene weggescrollt: Alles steht sofort still.
+//  - `doest`: Eine Weile nichts angefasst: Das Wasser wird langsamer, niemand kommt mehr dazu, zuletzt steht alles. Die erste Berührung weckt die Szene.
+
+import { createContext } from 'react'
+
+/** Die Szene geht gleich: Sie steht nur noch als ruhiges Bild da, bis die neue Linie gezeichnet ist */
+export const Abschied = createContext(false)
+
+/** ein Schlag in ms: Wellen bei jedem, Bewegtes in Zeichnungen bei jedem zweiten */
+const SCHLAG = 62
+/** so lange nichts angefasst, dann wird es ruhiger */
+export const DOEST_NACH = 40_000
+/** spätestens so lange danach steht auch der Verkehr */
+const TIEF_NACH = 45_000
+
+const gruende = new Set<string>()
+let [zeit, tempo, uhr, letzter, nr] = [typeof performance === 'undefined' ? 0 : performance.now() / 1000, 1, 0, 0, 0]
+let [beruehrt, doestSeit, frei, wischt] = [0, 0, true, false]
+/** `tempo` mit weichem Anfang und Ende */
+let weich = 1
+/** Zeit des Verkehrs: läuft wie die echte, außer wenn alles eingefroren ist */
+let [versatz, eisSeit] = [0, 0]
+
+const schlaege = new Set<(zeit: number, nr: number) => void>()
+const rahmen = new Set<HTMLElement>()
+
+const jetzt = () => performance.now()
+export const ruht = () => gruende.size > 0
+export const doest = () => doestSeit > 0
+/** 1 = alles wie immer, 0 = steht; in Zehnteln */
+export const gemach = () => Math.round(weich * 10) / 10
+/** Der Finger schiebt die Straße: In dieser Zeit wird nichts neu gezeichnet */
+export const wischen = (ja: boolean) => { wischt = ja }
+/** Sekunden für den Verkehr. Steht zusammen mit seinen Animationen still */
+export const verkehrszeit = () => ((eisSeit || jetzt()) - versatz) / 1000
+
+function eis(ja: boolean) {
+  if (ja === eisSeit > 0) return
+  if (ja) eisSeit = jetzt()
+  else { versatz += jetzt() - eisSeit; eisSeit = 0 }
+  for (const el of rahmen) el.classList.toggle('neu-ruht', ja)
+}
+const malen = () => { if (!wischt && !ruht()) for (const f of schlaege) f(zeit, nr) }
+function schlag() {
+  const t = jetzt()
+  const dt = Math.min(250, t - letzter)
+  letzter = t
+  if (!doestSeit && t - beruehrt > DOEST_NACH) { doestSeit = t; frei = false }
+  // Einschlafen dauert gut drei Sekunden, Aufwachen eine halbe
+  const vorher = tempo
+  tempo = doestSeit ? Math.max(0, tempo - dt / 3400) : Math.min(1, tempo + dt / 500)
+  weich = tempo * tempo * (3 - 2 * tempo)
+  if (tempo !== vorher && (nr % 3 === 0 || tempo === 0 || tempo === 1)) for (const el of rahmen) for (const q of el.querySelectorAll('.neu-rotor, .st-lauf')) for (const a of q.getAnimations()) a.updatePlaybackRate(weich)
+  zeit += (dt / 1000) * weich
+  nr++
+  if (weich > 0 && !wischt) requestAnimationFrame(malen)
+  if (doestSeit && tempo === 0 && (frei || t - doestSeit > TIEF_NACH)) { eis(true); halten() }
+}
+const halten = () => { window.clearInterval(uhr); uhr = 0 }
+function pruefe() {
+  if (ruht()) { halten(); eis(true); return }
+  if (doestSeit && tempo === 0 && eisSeit) return
+  eis(false)
+  if (!uhr && (schlaege.size || rahmen.size)) { letzter = jetzt(); uhr = window.setInterval(schlag, SCHLAG) }
+  else if (uhr && !schlaege.size && !rahmen.size) halten()
+}
+
+/** Etwas liegt über der Szene oder sie ist nicht zu sehen */
+export function ruheSetzen(grund: string, ja: boolean) {
+  if (ja === gruende.has(grund)) return
+  if (ja) gruende.add(grund)
+  else { gruende.delete(grund); wecken() }
+  pruefe()
+}
+/** Kein Fahrzeug und kein Vogel mehr im Bild: Dann darf eine dösende Szene ganz stehen bleiben */
+export const verkehrFrei = (ja: boolean) => { frei = ja }
+
+export function wecken() {
+  beruehrt = jetzt()
+  if (!doestSeit) return
+  doestSeit = 0
+  pruefe()
+}
+/** Bei jedem Schlag aufgerufen, solange die Szene lebt: mit der Zeit der Szene in Sekunden */
+export function imTakt(f: (zeit: number, nr: number) => void) {
+  schlaege.add(f)
+  pruefe()
+  return () => { schlaege.delete(f); pruefe() }
+}
+export const szenenzeit = () => zeit
+
+if (typeof document !== 'undefined') {
+  beruehrt = jetzt()
+  const hinten = () => ruheSetzen('hintergrund', document.hidden)
+  document.addEventListener('visibilitychange', hinten)
+  hinten()
+  for (const art of ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown', 'scroll']) window.addEventListener(art, wecken, { passive: true, capture: true })
+}
+
+/* ---------- Bewegtes in Zeichnungen ---------- */
+/** Nur für einen Augenblick da (Jubel, Winken, Anfahren): läuft gewöhnlich, auch während die Kamera fährt */
+const KURZ = /^(st-hopp|st-winkt|neu-rad)$/
+/** Alles Endlose in einer Zeichnung kommt in den Takt, auch was später dazukommt; dazu zwei ganze Bilder, die nur langsam schimmern */
+const imBild = (el: Element, name: string) => (el instanceof SVGElement && !!el.ownerSVGElement && !KURZ.test(name)) || name === 'neu-glitzern' || name === 'neu-dampf'
+interface Gast { a: Animation; el: Element; wo: Element; ab: number; seit: number; langsam: boolean; /** läuft genau wie diese Verschiebung (Leute, die umdrehen) */ leit?: Animation }
+
+/** Übernimmt die Animationen unter `wurzel`, die der Grafikchip nicht allein kann: Sie stehen auf Pause und werden von Hand weitergestellt. `haelt`: gerade nicht (Kamera unterwegs) */
+export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
+  const gaeste = new Map<Animation, Gast>()
+  const plaetze = new Map<Element, { sichtbar: boolean; n: number }>()
+  const io = new IntersectionObserver((l) => { for (const e of l) { const p = plaetze.get(e.target); if (p) p.sichtbar = e.isIntersecting } })
+  const geht = (g: Gast) => {
+    gaeste.delete(g.a)
+    const p = plaetze.get(g.wo)
+    if (p && --p.n === 0) { plaetze.delete(g.wo); io.unobserve(g.wo) }
+  }
+  const kommt = (e: AnimationEvent) => {
+    const el = e.target as Element
+    if (!imBild(el, e.animationName)) return
+    for (const a of el.getAnimations()) {
+      if ((a as CSSAnimation).animationName !== e.animationName || gaeste.has(a) || a.effect?.getTiming().iterations !== Infinity) continue
+      const wo = el.closest('.neu-zelle, .st-bild, .neu-leben, .jeep') ?? el
+      const p = plaetze.get(wo)
+      if (p) p.n++
+      else { plaetze.set(wo, { sichtbar: true, n: 1 }); io.observe(wo) }
+      const ab = Number(a.currentTime ?? 0)
+      a.pause()
+      const leit = /^st-(dreht|dreht-schimpf|rennt|tobt)$/.test(e.animationName) ? el.closest('.st-lauf')?.getAnimations()[0] : undefined
+      gaeste.set(a, { a, el, wo, ab, seit: zeit, langsam: e.animationName === 'neu-dampf', leit })
+    }
+  }
+  const endet = (e: AnimationEvent) => { for (const g of gaeste.values()) if (g.el === e.target && (g.a as CSSAnimation).animationName === e.animationName) geht(g) }
+  const stelle = (t: number, n: number) => {
+    if (n % 2 || haelt()) return
+    for (const g of gaeste.values()) {
+      // `playState` hier nie abfragen: Das rechnet jedes Mal die ganze Seite neu
+      if (!g.el.isConnected) { geht(g); continue }
+      if ((g.langsam && n % 8) || !plaetze.get(g.wo)?.sichtbar) continue
+      g.a.currentTime = g.leit ? g.leit.currentTime : g.ab + (t - g.seit) * 1000
+    }
+  }
+  wurzel.addEventListener('animationstart', kommt)
+  wurzel.addEventListener('animationcancel', endet)
+  rahmen.add(wurzel)
+  wurzel.classList.toggle('neu-ruht', eisSeit > 0)
+  const ab = imTakt(stelle)
+  return () => {
+    ab()
+    io.disconnect()
+    wurzel.removeEventListener('animationstart', kommt)
+    wurzel.removeEventListener('animationcancel', endet)
+    rahmen.delete(wurzel)
+    gaeste.clear()
+    plaetze.clear()
+    pruefe()
+  }
+}

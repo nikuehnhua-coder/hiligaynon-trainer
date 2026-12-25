@@ -6,6 +6,8 @@ import { N, P } from '../farben'
 import { Li, zufall } from '../bauten/teile'
 import { landschaftVon } from '../neu/stationen'
 import type { ZusatzBild } from '../neu/anschluss'
+import { doest, gemach, ruht, verkehrFrei, verkehrszeit } from '../neu/puls'
+import { Fahrend } from '../neu/fahrend'
 import { Mensch } from '../neu/natur'
 import { GEHWEG, FAHRBAHN } from '../neu/strasse'
 import { FAHRZEUG_GROESSE, FahrradFahrt, Krad, Tricycle, tricycleArt } from '../neu/tricycle'
@@ -28,7 +30,7 @@ const LAND: [Fahrzeug, number][] = [['tri', 30], ['motor', 15], ['laster', 13], 
 /** Neben einem Stau fährt nichts Auffälliges, das dort schon steht */
 const SCHLICHT = new Set<Fahrzeug>(['eis', 'bus', 'rohr'])
 const TEMPO = 54
-const jetzt = () => performance.now() / 1000
+const jetzt = verkehrszeit
 const ort = (q: Teilnehmer, t = jetzt()) => q.x0 + (q.rechts ? 1 : -1) * q.v * (t - q.t0)
 const istWagen = (q: Teilnehmer) => q.art !== 'geher' && q.art !== 'vogel'
 
@@ -68,7 +70,7 @@ const Teil = memo(function Teil({ q, s, oben, nacht, linie }: { q: Teilnehmer; s
   else bild = <Gespiegelt.Provider value><g transform="scale(-1 1)"><Bild art={q.art} saat={q.saat} linie={linie} prov={q.prov} /></g></Gespiegelt.Provider>
   const mass = { width: b * s, height: (h + 4) * s, viewBox: `${-b / 2} ${-h} ${b} ${h + 4}` }
   return <>
-    <svg className={`neu-leben quer v-${q.art}`} data-verkehr={q.id} data-art={q.art} style={{ ...stil, filter: 'var(--bild)' }} {...mass} aria-hidden="true">{bild}</svg>
+    <Fahrend id={q.id} art={q.art} stil={stil} mass={mass}>{bild}</Fahrend>
     {nacht && licht && <svg className="neu-leben quer neu-lichter" data-verkehr={q.id} style={stil} {...mass} aria-hidden="true"><g transform="scale(-1 1)"><path d={`M${licht[0]} ${licht[1] - 1}L${licht[0] + 48} ${licht[1] - 9}V${licht[1] + 15}L${licht[0]} ${licht[1] + 2}z`} fill="url(#neu-kegel)" /><circle cx={licht[0]} cy={licht[1]} r="7" fill="url(#neu-schein)" /><circle cx={-halb + 2} cy={licht[1]} r="5" fill="#c8402e" opacity="0.4" /></g></svg>}
   </>
 })
@@ -97,6 +99,9 @@ export function Gegenverkehr({ b, griff, auf }: { b: ZusatzBild; griff?: RefObje
   }
   /** Neben dem Stau wird es zäh: Wer an einem Festsitzenden auf der Gegenspur vorbeimuss, bremst, weicht aus und quetscht sich durch. Dahinter staut es sich kurz */
   const zaeh = () => {
+    if (ruht()) return
+    // Wird es ruhig, bleiben auch die Leute stehen
+    for (const q of alles.current) if (q.art === 'geher') tempo(q, gemach())
     const q0 = stau.current
     if (gesperrt.current) return
     const engen = q0?.fueller.filter((f) => f.lage === 'gegen') ?? []
@@ -137,7 +142,9 @@ export function Gegenverkehr({ b, griff, auf }: { b: ZusatzBild; griff?: RefObje
       alles.current = [...alles.current, ...l]
     }
     const schau = () => {
+      if (ruht()) return
       const [k, t] = [kamera(), jetzt()]
+      if (doest() && !strecke.current) return verkehrFrei(!alles.current.some((q) => q.art !== 'geher' && Math.abs(ort(q, t) - k) < halb + 90))
       const [von, bis] = strecke.current ?? [k, k]
       const weit = halb + 760
       if (!strecke.current && gesperrt.current) return
@@ -185,7 +192,7 @@ export function Gegenverkehr({ b, griff, auf }: { b: ZusatzBild; griff?: RefObje
           tempo(q, 1)
           const ziel = linieX + halbe
           linieX = ziel + halbe + 14
-          g.warten.push(window.setTimeout(() => { laeufe(q).forEach((a) => a.pause()); g.steht.set(q, ort(q)) }, Math.max(0, (hier - ziel) / q.v) * 1000))
+          g.warten.push(window.setTimeout(() => { laeufe(q).forEach((a) => a.updatePlaybackRate(0)); g.steht.set(q, ort(q)) }, Math.max(0, (hier - ziel) / q.v) * 1000))
         }
         return dauer
       },
@@ -193,7 +200,7 @@ export function Gegenverkehr({ b, griff, auf }: { b: ZusatzBild; griff?: RefObje
         const g = gesperrt.current
         if (!g) return
         g.warten.forEach(clearTimeout)
-        for (const [q, x] of g.steht) { q.x0 = x; q.t0 = jetzt(); laeufe(q).forEach((a) => a.play()) }
+        for (const [q, x] of g.steht) { q.x0 = x; q.t0 = jetzt(); laeufe(q).forEach((a) => a.updatePlaybackRate(q.rate)) }
         gesperrt.current = null
       },
       fuellen(von, bis) {

@@ -6,6 +6,7 @@ import { flushSync } from 'react-dom'
 import './stau.css'
 import type { SzenenGriff, Zusatz, ZusatzBild } from '../neu/anschluss'
 import { SzeneNeu, type SzeneNeuProps } from '../neu/SzeneNeu'
+import { doest, ruht } from '../neu/puls'
 import type { Station } from '../neu/stationen'
 import { useWischen } from '../neu/wischen'
 import { aufstellen, JEEP_HECK, SPUR_VORN, type Aufstellung, type Strecke } from './anordnung'
@@ -156,7 +157,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     const zuletzt: string[] = []
     const id = setInterval(() => {
       const q = letztes.current
-      if (!q || modus.current === 'fahrt' || modus.current === 'loest' || document.hidden || performance.now() < frei) return
+      if (!q || modus.current === 'fahrt' || modus.current === 'loest' || ruht() || doest() || performance.now() < frei) return
       if (ablage.lesen().length >= (schmal(q.b) ? 1 : 3)) return
       const k = kamera.current?.kamera() ?? 0
       const l = sprecher().filter((p) => p.laune >= 1 && Math.abs(p.x - k) < q.b.breite / 2 - 12 && !zuletzt.slice(-2).includes(p.id) && !ablage.lesen().some((a) => a.wer.id === p.id))

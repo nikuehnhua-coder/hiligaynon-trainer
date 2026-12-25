@@ -7,6 +7,7 @@ import { mische, N } from '../farben'
 import { zufall } from '../bauten/teile'
 import { MEER } from './boote'
 import { rausch } from './kontur'
+import { imTakt, szenenzeit } from './puls'
 import { glatt } from './raster'
 import { NASS, SANDF } from './strand'
 import type { Verlauf } from './ufer'
@@ -192,15 +193,6 @@ function male(c: CanvasRenderingContext2D, { p, von, bis, unten }: Feld, t: numb
   c.globalAlpha = 1
 }
 
-/* ---- gemeinsamer Takt für alle Zeichenflächen: 30 Bilder je Sekunde, nur solange etwas zu sehen ist ---- */
-const maler = new Set<(t: number) => void>()
-let [laeuft, zuletzt] = [0, 0]
-function schritt(jetzt: number) {
-  laeuft = maler.size ? requestAnimationFrame(schritt) : 0
-  if (jetzt - zuletzt < 30) return
-  zuletzt = jetzt
-  for (const m of maler) m(jetzt / 1000)
-}
 const RUHIG = 63.4 // ein schöner Augenblick für Standbilder und „Bewegung reduzieren“
 
 export interface BrandungProps {
@@ -255,7 +247,7 @@ export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, frei,
       for (const f of frei) { c.beginPath(); f.forEach(([x, y]) => c.lineTo(x, y)); c.fill() }
       c.globalCompositeOperation = 'source-over'
     }
-    zeichne(RUHIG)
+    zeichne(still ? RUHIG : szenenzeit())
     if (still) {
       const stelle = (e: Event) => zeichne((e as CustomEvent<number>).detail)
       window.addEventListener('wellen-zeit', stelle)
@@ -263,15 +255,17 @@ export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, frei,
     }
     const ruhe = matchMedia('(prefers-reduced-motion: reduce)')
     let sichtbar = false
+    let ab: (() => void) | undefined
     const pruefe = () => {
-      if (sichtbar && !ruhe.matches) maler.add(zeichne)
-      else { maler.delete(zeichne); if (ruhe.matches) zeichne(RUHIG) }
-      if (maler.size && !laeuft) laeuft = requestAnimationFrame(schritt)
+      ab?.()
+      ab = undefined
+      if (sichtbar && !ruhe.matches) { zeichne(szenenzeit()); ab = imTakt(zeichne) }
+      if (ruhe.matches) zeichne(RUHIG)
     }
     const io = new IntersectionObserver((e) => { sichtbar = e[e.length - 1].isIntersecting; pruefe() })
     io.observe(el)
     ruhe.addEventListener('change', pruefe)
-    return () => { io.disconnect(); ruhe.removeEventListener('change', pruefe); maler.delete(zeichne) }
+    return () => { io.disconnect(); ruhe.removeEventListener('change', pruefe); ab?.() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [v, von, bis, unten, s, dichte, lage.width, lage.height, still])
   return <canvas ref={ref} style={lage} aria-hidden="true" />

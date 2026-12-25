@@ -6,8 +6,8 @@ Er schläft, keine Fragen stellen. Alles ist freigegeben. Im Zweifel eine sinnvo
 
 ## Vorab
 - [x] Diesen Auftrag sofort vollständig als Checkliste in `AUFTRAG-LEISTUNG.md` speichern, dann mit dem Feinschliff weitermachen.
-- [ ] Direkt vor dem Start: `CLAUDE.md`, `STAND.md`, die passenden Abschnitte in `AUFBAU.md` und `PRUEFEN.md` und diese Checkliste neu lesen, nicht auf das Gedächtnis verlassen.
-- [ ] Den fertigen Feinschliff mit einem git-Tag „vor-leistung“ sichern.
+- [x] Direkt vor dem Start: `CLAUDE.md`, `STAND.md`, die passenden Abschnitte in `AUFBAU.md` und `PRUEFEN.md` und diese Checkliste neu lesen, nicht auf das Gedächtnis verlassen.
+- [x] Den fertigen Feinschliff mit einem git-Tag „vor-leistung“ sichern.
 - Ziel ist eine App, die man veröffentlichen könnte: flüssig, kühl und stabil auf möglichst jedem Handy, iPhone und Android, nicht auf ein bestimmtes Gerät zugeschnitten.
 - Am Aussehen ändert sich nichts. Noch keine Halte in fertige Bilder umwandeln, das kommt viel später. Lernstand bleibt erhalten, Tests bleiben stumm.
 
@@ -68,3 +68,8 @@ Er schläft, keine Fragen stellen. Alles ist freigegeben. Im Zweifel eine sinnvo
 - [ ] Bericht kurz und ohne Fachsprache: eine kleine Tabelle mit vorher und nachher, was er morgen an zwei echten Handys testen soll und was eine Umwandlung in Bilder nach diesen Messungen noch bringen würde.
 
 ## Protokoll
+
+- **26.12., Ausgangswerte** (Tag `vor-leistung`, `tests/leistung.mjs`, Chromium 390×844): 100 schnelle Linienwechsel: Speicher 472 → 2264 MB, 10 s danach 2069, Knoten 13.500 → 947.000, längster Hänger 200 ms. Wischen vierfach gebremst: ruhig längster 67 ms, schnell 83 ms, 49 Bilder über 50 ms. Tabs und Lektion: 471 → 835 MB. WebKit, 30 Wechsel: 445 → 794 MB, längster Hänger 176 ms. In Ruhe (mit Grafikchip, gleicher Prozessortakt, `GPU=1`): Seite 21 % (nachts 17), Hauptfaden 16,5 % (12,9), Grafik 5,3 % (8,3).
+- Woher die Last in Ruhe kam: kleine Bewegungen mitten in großen Zeichnungen (Räder, Boote, Dampf, Schritte) bauen 60-mal je Sekunde das ganze Bild neu auf. Dazu ein unsichtbares Abendlicht über dem Meer, das der Grafikchip immer mitmischte.
+- Gebaut: gemeinsamer Puls (`neu/puls.ts`), Räder und Flügel als eigene Ebenen (`neu/fahrend.tsx`), Linienwechsel zeichnet nur die zuletzt gewählte Linie und lässt sich abbrechen.
+- Der Mac-Bildschirm ist seit etwa 0:50 Uhr gesperrt; WebKit-Tests brauchen dann den Mausausgleich in `tests/stumm.mjs`.

@@ -1160,8 +1160,10 @@
   position: absolute;
   inset: 0;
   opacity: 0;
+  /* Nur durchsichtig genügt nicht: Der Grafikchip mischte das Abendlicht trotzdem in jedem Bild mit */
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 2.4s ease;
+  transition: opacity 2.4s ease, visibility 0s 2.4s;
 }
 
 .neu-mit-abend .neu-e-himmel path {
@@ -1170,16 +1172,21 @@
 
 .neu-abend.an {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 2.4s ease;
 }
 
 /* goldene Spiegelung auf dem Meer: nur solange der Himmel glüht */
 .nur-abend {
   opacity: 0;
-  transition: opacity 2.4s ease;
+  visibility: hidden;
+  transition: opacity 2.4s ease, visibility 0s 2.4s;
 }
 
 .abend-an .nur-abend {
   opacity: 1;
+  visibility: visible;
+  transition: opacity 2.4s ease;
 }
 
 .neu-hauch {
@@ -1293,6 +1300,30 @@
   will-change: transform;
 }
 
+/* Der Farbton der Tageszeit gehört zur Zeichnung, nicht zur bewegten Ebene: Sonst rechnet ihn der Grafikchip in jedem Bild neu */
+.neu-leben > svg,
+.neu-gehoben svg {
+  display: block;
+  overflow: visible;
+  filter: var(--bild);
+}
+
+/* Räder und Flügel, aus der Zeichnung gehoben (fahrend.tsx) */
+.neu-gehoben {
+  position: absolute;
+}
+
+/* nur so groß wie das Rad, der Rest steht schon in der Zeichnung darunter */
+.neu-gehoben > .neu-davor {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(50%);
+}
+
+.neu-ersetzt {
+  display: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .neu-lebt .weht {
     animation: neu-weht 2.8s steps(4) infinite alternate;
@@ -1367,14 +1398,24 @@
     animation-delay: -0.36s;
   }
 
-  .neu-leben .neu-rad {
-    animation: neu-rad var(--rad, 0.6s) linear infinite;
+  .neu-gehoben > .neu-rad {
+    /* 500 Umdrehungen am Stück: Jede Wiederholung einer Animation weckt den Browser einmal auf */
+    animation: neu-rad-lang calc(var(--rad, 0.6s) * 500) linear infinite;
+    will-change: transform;
   }
 
-  .neu-leben .fluegel {
-    animation: neu-fluegel 0.9s ease-in-out infinite alternate;
-    transform-box: fill-box;
+  .neu-gehoben > .fluegel {
+    animation: neu-fluegel 18s ease-in-out infinite;
     transform-origin: 50% 60%;
+    will-change: transform;
+  }
+
+  /* Alles ruht (puls.ts): Was der Grafikchip allein bewegt, hält hier an, alles andere stellt der Puls */
+  .neu-ruht .neu-leben.quer,
+  .neu-ruht .neu-gehoben > *,
+  .neu-ruht .neu-rotor,
+  .neu-ruht .st-lauf {
+    animation-play-state: paused;
   }
 
 }
@@ -1522,9 +1563,33 @@
   50% { opacity: 0; }
 }
 
+@keyframes neu-rad-lang {
+  to { transform: rotate(180000deg); }
+}
+
+/* zehn Schläge am Stück, je 0,9 s hin und 0,9 s zurück */
 @keyframes neu-fluegel {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(0.35); }
+  0% { transform: scaleY(1); }
+  5% { transform: scaleY(0.35); }
+  10% { transform: scaleY(1); }
+  15% { transform: scaleY(0.35); }
+  20% { transform: scaleY(1); }
+  25% { transform: scaleY(0.35); }
+  30% { transform: scaleY(1); }
+  35% { transform: scaleY(0.35); }
+  40% { transform: scaleY(1); }
+  45% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+  55% { transform: scaleY(0.35); }
+  60% { transform: scaleY(1); }
+  65% { transform: scaleY(0.35); }
+  70% { transform: scaleY(1); }
+  75% { transform: scaleY(0.35); }
+  80% { transform: scaleY(1); }
+  85% { transform: scaleY(0.35); }
+  90% { transform: scaleY(1); }
+  95% { transform: scaleY(0.35); }
+  100% { transform: scaleY(1); }
 }
 
 /* Kurzer Ladebildschirm: Jeepney-Umriss rollt über eine Linie, weicht weich der Szene */

@@ -25,6 +25,7 @@ import { Jeepney } from './jeepney'
 import { Laden } from './laden'
 import { glatt } from './raster'
 import { nachUndNach, useBereich } from './portionen'
+import { Abschied, taktgeber, wischen } from './puls'
 import { randDing } from './rand'
 import { Fluegel, type Windrad } from './guimaras'
 import { landschaftVon, stationenDer, type Station } from './stationen'
@@ -540,15 +541,24 @@ export interface SzeneNeuProps {
   jeep?: 'da' | 'weg' | 'abfahrt' | 'ankunft'
 }
 
+interface Mass { b: number; h: number; dichte: number }
+let letztesMass: { fenster: string; mass: Mass } | undefined
+const fenstermass = () => `${window.innerWidth}x${window.innerHeight}x${window.devicePixelRatio}`
+
 export function SzeneNeu({ halte, linie, position, blick = position, onAngekommen, untenFrei = 0, massstab = 400, onHalt, still, versatz = 0, zeit, onEinfach, onBereit, zusatz, jeep: jeepney = 'da' }: SzeneNeuProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [mass, setMass] = useState<{ b: number; h: number; dichte: number } | null>(null)
+  // Beim Linienwechsel ist die Größe schon bekannt: Dann gehört das Zeichnen zum Wechsel und lässt sich abbrechen, wenn schon die nächste Linie gewählt ist
+  const [mass, setMass] = useState<Mass | null>(() => (still === undefined && letztesMass?.fenster === fenstermass() ? letztesMass.mass : null))
   useLayoutEffect(() => {
     const el = ref.current!
-    const ro = new ResizeObserver(() => setMass({ b: el.clientWidth, h: el.clientHeight, dichte: window.devicePixelRatio || 1 }))
+    const ro = new ResizeObserver(() => {
+      const neu = { b: el.clientWidth, h: el.clientHeight, dichte: window.devicePixelRatio || 1 }
+      if (still === undefined && neu.b && neu.h) letztesMass = { fenster: fenstermass(), mass: neu }
+      setMass((alt) => (alt && alt.b === neu.b && alt.h === neu.h && alt.dichte === neu.dichte ? alt : neu))
+    })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [])
+  }, [still])
   // Tageszeit: einmal pro Minute nachsehen genügt
   const [uhr, setUhr] = useState(stundeJetzt)
   /** Schalter „Tag und Nacht nach Uhrzeit“ aus: überall heller Tag, auch an den Abendorten */
@@ -595,7 +605,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   useEffect(() => { if (bereit) onBereit?.() }, [bereit, onBereit])
 
   const ebenen = useRef(new Map<string, [HTMLElement, number]>())
-  const anmelden = useCallback<Anmelden>((name, f) => (el) => { if (el) ebenen.current.set(name, [el, f]) }, [])
+  const anmelden = useCallback<Anmelden>((name, f) => (el) => { if (el) ebenen.current.set(name, [el, f]); else ebenen.current.delete(name) }, [])
   const jeepEbene = useRef<SVGSVGElement>(null)
   const jeepLicht = useRef<SVGSVGElement>(null)
   const rauchKamera = useRef<SVGGElement>(null)
@@ -608,6 +618,11 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const rahmen = useRef<HTMLDivElement>(null)
   const fernsicht = useRef<FernsichtGriff>(null)
   const weite = useRef<WeiteGriff>(null)
+  // Bewegtes in den Zeichnungen stellt der gemeinsame Puls; während die Kamera unterwegs ist, bleibt es stehen
+  const steht = still !== undefined
+  useEffect(() => (da && !steht && rahmen.current ? taktgeber(rahmen.current, () => zustand.current.faehrt) : undefined), [da, steht])
+  const geht = useContext(Abschied)
+  useEffect(() => { if (geht) { zeichner.stoppen(true); zeichner.setze([zustand.current.blick, zustand.current.blick]) } else zeichner.stoppen(false) }, [geht, zeichner])
   const kameraJetzt = useCallback(() => zustand.current.kamera, [])
   const [neu, setNeu] = useState(0)
 
@@ -683,6 +698,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     if (!welt) return
     const { abstand } = welt
     q.ab?.()
+    wischen(true)
     q.faehrt = true
     setFaehrt(true)
     zeichner.wuensche([Math.min(ziel, q.kamera) / abstand, Math.max(ziel, q.kamera) / abstand], true)
@@ -690,6 +706,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const ende = () => {
       cancelAnimationFrame(id)
       q.ab = null
+      wischen(false)
       q.faehrt = false
       setFaehrt(false)
     }
@@ -728,12 +745,13 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       zeige: (k) => zeichne(k, q.jeep),
       beginne() { q.ab?.(); zeichner.stoppen(true); q.frei = true; q.faehrt = true; setFaehrt(true) },
       ruht(ja) { q.faehrt = !ja; setFaehrt(!ja) },
-      ende() { q.frei = false; q.faehrt = false; zeichne(xHalt(welt, q.blick), q.jeep); setFaehrt(false); zeichner.stoppen(false) },
+      ende() { wischen(false); q.frei = false; q.faehrt = false; zeichne(xHalt(welt, q.blick), q.jeep); setFaehrt(false); zeichner.stoppen(false) },
       fenster: (von, bis) => zeichner.setze(([a, b]) => (a === von && b === bis ? [a, b] : [von, bis])),
       bild: () => ({ s: welt.s, abstand: welt.abstand, breite: welt.breite, ziel: xHalt(welt, q.blick) }),
       wischbar: () => !q.frei && !q.sprung && (!q.faehrt || !!q.ab),
       fassen(richtung) {
         q.ab?.()
+        wischen(true)
         q.frei = false
         q.faehrt = true
         setFaehrt(true)
@@ -772,7 +790,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     gleiten(xHalt(welt, blick), 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blick, welt])
-  useEffect(() => () => zustand.current.ab?.(), [welt])
+  useEffect(() => () => { zustand.current.ab?.(); wischen(false) }, [welt])
 
   /** Eine Fahrt des Jeepneys mit Wippen, Rucklern, Rauch und Nachfedern. Gibt zurück, wie man sie abbricht. */
   const fahre = ({ kamera: [k0, k1], jeep: [j0, j1], art, fertig }: { kamera: [number, number]; jeep: [number, number]; art?: 'ankunft' | 'abfahrt'; fertig?: () => void }) => {
@@ -981,14 +999,14 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           </svg>}
           {zb && zusatz?.davor && <div ref={anmelden('davor', 1)} className="neu-ebene">{bereit && zusatz.davor(zb)}</div>}
           {/* Dunst der Tageszeit liegt über Häusern, Verkehr und Jeepney gleich; erst darüber kommen seine Lampen */}
-          <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />
+          {licht.dunst > 0.004 && <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />}
           {nacht && jeepney !== 'weg' && <svg ref={jeepLicht} className="neu-ebene jeep neu-lichter" style={{ opacity: licht.lampen }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true"><JeepLicht /></svg>}
           {zb && zusatz?.lichter && <div ref={anmelden('stau-lichter', 1)} className="neu-ebene neu-lichter">{bereit && zusatz.lichter(zb)}</div>}
           <div style={{ filter: hell }}><Schilder teil="tafel" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" key={`v${spaet}`} nacht={nacht} still={still !== undefined} />
           {/* Abendorte: Auch Strand und Meer bekommen das warme Licht des Himmels */}
           <div className={`neu-hauch neu-abend neu-abendmeer ${amAbend ? 'an' : ''}`} style={{ top: (GEHWEG - welt.oben) * welt.s + RAND_OBEN_PX }} />
-          <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />
+          {licht.dunst > 0.004 && <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst * 0.5 }} />}
           {zb && zusatz?.vorn && <div ref={anmelden('stau-vorn', 1)} className="neu-ebene">{bereit && zusatz.vorn(zb)}</div>}
         </div>
       )}

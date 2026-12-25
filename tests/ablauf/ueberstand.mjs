@@ -133,6 +133,8 @@ await laufen('ueberstand', 4192, ['iphone', 'd1280'], async ({ seite, bild, prue
     await messen(`${sprache} Paar-Antwort`, wenige)
     if (sprache === 'en') await bild('ende')
     await seite.goto(url)
+    // Nach dem Neuladen geht die angefangene Übung weiter: erst verlassen
+    await seite.click('.schliessen')
     await seite.waitForSelector('.szene')
   }
 })

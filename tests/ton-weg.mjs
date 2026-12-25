@@ -194,12 +194,13 @@ try {
   const wortIds = Object.keys(da).filter((id) => inhalt.aufnahmen.some((x) => x.id === id) && id !== inhalt.aufnahmen.at(-1).id)
   const laden = async (ids, faellig = false) => {
     await a.goto(url)
-    await a.waitForSelector('.szene')
+    await a.waitForSelector('.tab')
     await a.click('.tab:has-text("Profil")')
     await a.click('.zahnrad')
     await a.setInputFiles('input[type=file]', await sicherung({ ids, grammatikIds: grammatik.map((g) => g.id), faellig }))
     await a.waitForSelector('.meldung')
     await a.reload()
+    await a.locator('.tab').first().click()
     await a.waitForSelector('.szene')
   }
   geladen.length = 0

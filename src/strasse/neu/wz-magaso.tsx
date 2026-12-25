@@ -42,11 +42,11 @@ function Vorhangfels({ x, o, u, b, saat, s = SINTER, moos = true }: { x: number;
 }
 
 const STRAENGE: Strang[] = [
-  [[-37, -159, 3.500], [-34, -128, 5], [-26, -92, 6.500], [-23, -64, 7], [-23, -29, 8]],
-  [[-20, -146, 0.500], [-15, -118, 1.700], [-11, -80, 2.400], [-9, -29, 3]],
-  [[78, -150, 6], [73, -124, 8.500], [62, -86, 11.500], [54, -56, 14], [49, -26, 17]],
+  [[-37, -159, 3.500], [-34, -128, 5], [-26, -92, 6.500], [-23, -64, 7], [-23, -17, 8.5]],
+  [[-20, -146, 0.500], [-15, -118, 1.700], [-11, -80, 2.400], [-9, -17, 3]],
+  [[68, -150, 7], [67, -124, 9], [65.500, -86, 12], [64.500, -56, 14], [64, -14, 17]],
 ]
-const SCHLEIER: Strang = [[-46, -138, 0.400], [-43, -106, 1.300], [-41, -70, 1.800], [-41, -29, 2.400]]
+const SCHLEIER: Strang = [[-46, -138, 0.400], [-43, -106, 1.300], [-41, -70, 1.800], [-41, -17, 2.400]]
 
 type Paar = readonly [number, number]
 const am = (p: Strang, t: number): [number, number, number] => { const y = p[0][1] + (p[p.length - 1][1] - p[0][1]) * t; const i = Math.min(p.length - 1, Math.max(1, p.findIndex((q) => q[1] >= y - 0.01))); const [a, b] = [p[i - 1], p[i]]; const u = (y - a[1]) / Math.max(0.1, b[1] - a[1]); return [a[0] + (b[0] - a[0]) * u, y, a[2] + (b[2] - a[2]) * u] }
@@ -73,7 +73,7 @@ function Schleier({ p, saat, kraft = 1 }: { p: Strang; saat: number; kraft?: num
 export const MagasoStroemung = () => (
   <g>
     <Stroemung straenge={[...STRAENGE, SCHLEIER]} saat={5} />
-    <g className="nebelt"><ellipse cx="42" cy="-40" rx="40" ry="15" fill={`url(#${NEBEL})`} /><ellipse cx="-20" cy="-36" rx="30" ry="11" fill={`url(#${NEBEL})`} /><ellipse cx="22" cy="-60" rx="34" ry="13" fill={`url(#${NEBEL})`} /></g>
+    <g className="nebelt"><ellipse cx="60" cy="-28" rx="40" ry="15" fill={`url(#${NEBEL})`} /><ellipse cx="-20" cy="-24" rx="30" ry="11" fill={`url(#${NEBEL})`} /><ellipse cx="40" cy="-48" rx="34" ry="13" fill={`url(#${NEBEL})`} /></g>
   </g>
 )
 
@@ -132,7 +132,7 @@ export function MagasoFaelle() {
       {/* der Bauch, über den der linke Fall läuft */}
       <Vorhangfels x={-25} o={-157} u={-60} b={52} saat={21} s={GRAUSINTER} />
       {/* Höhlung unter der Wand, Tropfsteine an der Kante */}
-      <Fl d="M-86 -22q2 -22 20 -24q14 6 24 -8q16 -8 34 2q14 10 30 0q16 -4 30 6q22 -2 32 6q14 4 14 18z" f={mische(FELS_NASS.dunkel, P.petrol.schatten, 0.25)} />
+      <Fl d="M-88 -26h182v16h-182z" f={mische(FELS_NASS.dunkel, P.petrol.schatten, 0.25)} /><Fl d="M-86 -22q2 -22 20 -24q14 6 24 -8q16 -8 34 2q14 10 30 0q16 -4 30 6q22 -2 32 6q14 4 14 18z" f={mische(FELS_NASS.dunkel, P.petrol.schatten, 0.25)} />
       <Fl d={reihe(15, (i) => { const x = -70 + i * 11.500; const h = 5 + zufall(i * 3.3) * 11; const y = -50 + Math.sin(i * 0.9) * 4; return `M${z(x - 2.500)} ${z(y - 3)}h5l-1.600 ${z(h)}q-0.900 1.500 -1.800 0z` }).join('')} f={SINTER.schatten} /><Fl d={reihe(15, (i) => { const x = -69 + i * 11.500; const h = 4 + zufall(i * 3.3) * 10; const y = -50 + Math.sin(i * 0.9) * 4; return `M${z(x)} ${z(y - 3)}h1.600l-0.800 ${z(h)}z` }).join('')} f={SINTER.licht} />
 
       {/* ---- Wasser ---- */}
@@ -158,16 +158,16 @@ export function MagasoFaelle() {
       <g transform="translate(-128 0)"><Palme h={118} neig={-8} saat={3} s={LAUB_KUEHL} /></g>
 
       {/* ---- Becken mit Badenden ---- */}
-      <Becken />
-      <Gischt x={-24} y={-28} b={34} saat={4} h={5} /><Gischt x={48} y={-25} b={48} saat={9} h={7.500} />
-      <Li d="M-52 -20q28 7 56 0M-60 -17q36 10 72 0M14 -17q34 9 68 0M6 -13q42 11 84 0" f={TUERKIS.kante} b={0.900} o={0.9} />
-      <ellipse cx="34" cy="-34" rx="66" ry="24" fill={`url(#${NEBEL})`} /><ellipse cx="50" cy="-52" rx="40" ry="30" fill={`url(#${NEBEL})`} /><ellipse cx="-22" cy="-38" rx="34" ry="17" fill={`url(#${NEBEL})`} />
+      <g transform="translate(0 4) scale(1.240 0.700)"><Becken /></g>
+      <Gischt x={-24} y={-16} b={34} saat={4} h={5} /><Gischt x={64} y={-13} b={48} saat={9} h={7.500} />
+      <Li d="M-52 -10q28 4 56 0M-62 -7q38 6 76 0M30 -7q34 5 68 0M22 -4q42 6 84 0" f={TUERKIS.kante} b={0.900} o={0.9} />
+      <ellipse cx="48" cy="-26" rx="66" ry="24" fill={`url(#${NEBEL})`} /><ellipse cx="64" cy="-44" rx="40" ry="30" fill={`url(#${NEBEL})`} /><ellipse cx="-22" cy="-28" rx="34" ry="17" fill={`url(#${NEBEL})`} />
       <NurTag>
-        <ImWasser x={0} y={-15} tief={9} id="mag-a"><Mensch g={0.84} hemd={P.rot.licht} hose={P.blau.schatten} pose="winkt" saat={1} /></ImWasser>
-        <ImWasser x={13} y={-13} tief={12} id="mag-b"><Mensch g={0.84} hemd={HAUT[1]} hose={P.blau.schatten} saat={1} spiegel /></ImWasser>
-        <ImWasser x={-56} y={-12} tief={11} id="mag-c"><Mensch g={0.86} hemd={P.ocker.licht} hose={P.blau.schatten} haar="lang" saat={4} /></ImWasser>
-        <ImWasser x={60} y={-7} tief={10} id="mag-d"><Mensch g={0.7} hemd={P.blau.licht} hose={P.blau.schatten} haar="zopf" pose="winkt" saat={5} spiegel /></ImWasser>
-        <g transform="translate(-34 -10)"><ellipse cx="0" cy="0" rx="8" ry="3" fill={P.rot.licht} /><ellipse cx="0" cy="-0.6" rx="4.400" ry="1.400" fill={TUERKIS.schatten} /><Fl d="M-3 -1q0 -6 3 -6t3 6z" f={HAUT[0]} /><circle cx="0" cy="-9" r="2.600" fill={HAUT[0]} /><Fl d="M-2.800 -9q0 -3.500 2.800 -3.500t2.800 3.500l-1.200 -1.500h-3.200z" f="#2a2320" /></g>
+        <ImWasser x={0} y={-7} tief={9} id="mag-a"><Mensch g={0.84} hemd={P.rot.licht} hose={P.blau.schatten} pose="winkt" saat={1} /></ImWasser>
+        <ImWasser x={13} y={-5} tief={12} id="mag-b"><Mensch g={0.84} hemd={HAUT[1]} hose={P.blau.schatten} saat={1} spiegel /></ImWasser>
+        <ImWasser x={-58} y={-4} tief={11} id="mag-c"><Mensch g={0.86} hemd={P.ocker.licht} hose={P.blau.schatten} haar="lang" saat={4} /></ImWasser>
+        <ImWasser x={92} y={-3} tief={10} id="mag-d"><Mensch g={0.7} hemd={P.blau.licht} hose={P.blau.schatten} haar="zopf" pose="winkt" saat={5} spiegel /></ImWasser>
+        <g transform="translate(-36 -2)"><ellipse cx="0" cy="0" rx="8" ry="3" fill={P.rot.licht} /><ellipse cx="0" cy="-0.6" rx="4.400" ry="1.400" fill={TUERKIS.schatten} /><Fl d="M-3 -1q0 -6 3 -6t3 6z" f={HAUT[0]} /><circle cx="0" cy="-9" r="2.600" fill={HAUT[0]} /><Fl d="M-2.800 -9q0 -3.500 2.800 -3.500t2.800 3.500l-1.200 -1.500h-3.200z" f="#2a2320" /></g>
       </NurTag>
 
       {/* ---- Felsen und Sinterstufen am vorderen Rand ---- */}

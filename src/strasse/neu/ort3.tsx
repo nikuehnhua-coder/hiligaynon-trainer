@@ -7,6 +7,7 @@ import { BacolodMasken, SagayTurm, SilayHaus, SipalayAbend, TalisayRuine, Zucker
 import { Zuckerfabrik } from './zucker'
 import { BagoHaus } from './wz-bago'
 import { HimamaylanKota } from './wz-himamaylan'
+import { KabankalanHang } from './haenge'
 import { MagasoFaelle, MagasoStroemung } from './wz-magaso'
 import { ARTDECO, BATO, BETON, haus, KAUFHAUS, land } from './zeile'
 
@@ -48,7 +49,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
     links: [land('fischerC', 3), land('netze', 6)], rechts: [land('teichHuette', 5), haus(60, 'botika', ['wohnen'], 'walm', 'rose', 'gruen', 89, { name: 'Bayfront Botika' })],
   },
   Kabankalan: {
-    wz: { links: -214, rechts: 214, bild: <MagasoFaelle />, bewegt: <MagasoStroemung /> }, dx: 8, platz: 'wiese', wege: [{ art: 'altstein', x: 126, y: 9, b: 11, bu: 17, fuss: 132, schwung: 3, saat: 7 }], prov: 0.65, feld: 'reif',
+    wz: { links: -214, rechts: 214, bild: <MagasoFaelle />, bewegt: <MagasoStroemung /> }, hang: <KabankalanHang />, dx: 8, platz: 'wiese', wege: [{ art: 'altstein', x: 126, y: 9, b: 11, bu: 17, fuss: 132, schwung: 3, saat: 7 }], prov: 0.65, feld: 'reif',
     links: [land('muehle', 5), land('plane', 3)], rechts: [land('kuboD', 6), land('pumpe', 4), haus(58, 'zu', ['loggia'], 'baluster', 'gelb', 'rot', 90)],
   },
   Sipalay: {

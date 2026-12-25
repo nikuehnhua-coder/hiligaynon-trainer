@@ -6,6 +6,7 @@ import { mische, N, P } from '../farben'
 import { blattAuf, EISEN, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, SCHEIN, stufen, z, zufall, type Stufen } from '../bauten/teile'
 import { Boden } from './bauteile-wz'
 import { Farn, Felsblock } from './fels'
+import { Halde } from './haenge'
 import { Baum, Busch, graeser, GRAS, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, STAMM } from './natur'
 import { NurNacht, NurTag } from './spaet'
 
@@ -111,7 +112,8 @@ export function PilarHoehle() {
       <Farn x={-34} y={-60} g={1.150} saat={3} v={-0.6} /><Farn x={2} y={-78} g={1} saat={5} v={-0.3} /><Farn x={62} y={-72} g={1.050} saat={8} v={0.4} /><Farn x={90} y={-34} g={1.100} saat={9} v={0.6} />
       <Li d="M-26 -98q-4 16 1 34M-20 -100q2 12 -1 26M34 -112q3 16 0 30M70 -106q4 20 1 40M75 -106q2 12 1 25" f={LAUB.schatten} b={1.100} /><Fl d={reihe(26, (i) => { const [x, y] = [[-27, -92 + i * 1.050], [-19, -96 + i * 0.800], [35, -108 + i * 0.900], [71.500, -100 + i * 1.200], [76, -101 + i * 0.750]][i % 5]; return blattAuf(x, y, i % 2 ? 35 : 145, 5.500, 2.500) }).join('')} f={LAUB.licht} />
       </g>
-      {/* ---- Fuß: Blöcke, Gras, Sträucher ---- */}
+      {/* ---- Fuß: Halden, Blöcke, Gras, Sträucher ---- */}
+      <Halde x={-104} v={-1} b={124} h={46} saat={5} s={KALK} /><Halde x={104} v={1} b={124} h={50} saat={9} s={KALK} />
       <Felsblock x={-112} y={6} b={40} h={22} saat={4} s={KALK} moos={0.7} /><Felsblock x={-52} y={5} b={20} h={11} saat={9} s={KALK} moos={0.6} /><Felsblock x={132} y={7} b={34} h={24} saat={7} s={KALK} moos={0.7} /><Felsblock x={104} y={4} b={22} h={12} saat={12} s={KALK} moos={0.5} />
       {an(-136, 6, <Busch b={34} h={17} saat={21} s={LAUB} />)}{an(150, 7, <Busch b={30} h={15} saat={23} s={LAUB_KUEHL} bluete={P.ocker.licht} />)}
       <Fl d={graeser(-150, -58, 8, 8, 4, 0.7) + graeser(94, 156, 8, 8, 8, 0.7)} f={GRAS.schatten} />

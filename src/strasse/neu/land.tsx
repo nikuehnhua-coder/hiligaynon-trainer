@@ -65,7 +65,7 @@ const Feldgrund = ({ b, saat, h }: { b: number; saat: number; h: number }) => {
     <g>
       <Fl d={band(e, kante(0, 1), () => 0)} f={GRAS.schatten} />
       <Fl d={band(e, kante(3, 0.86), () => 0)} f={GRAS.grund} />
-      <Fl d={graeser(-b / 2, b / 2, -30, 5, saat + 9, 0.5) + graeser(-b * 0.3, b * 0.3, -h + 2, 5, saat + 4, 0.6)} f={GRAS.schatten} />
+      <Fl d={graeser(-b / 2, b / 2, -Math.min(30, h * 0.8), 5, saat + 9, 0.5) + graeser(-b * 0.3, b * 0.3, -h + 2, 5, saat + 4, 0.6)} f={GRAS.schatten} />
     </g>
   )
 }
@@ -251,12 +251,13 @@ export function Mangoplantage({ b, saat = 1 }: { b: number; saat?: number }) {
 
 export { Zuckerrohr } from './rohr'
 
-/** Fischteich: Wasserbecken mit Erddämmen, Schleuse, Bambusreusen, Wächterhütte, Reiher */
+/** Fischteich: flache, schmale Wasserstreifen (nicht höher als 15), seitlich hinter Schilf auslaufend; mit Erddämmen, Schleuse, Bambusreusen, Wächterhütte, Reiher */
 export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; huette?: boolean }) {
   const E = stufen(mische(ERDE.grund, P.holz.licht, 0.3))
   return (
     <g>
-      <Feldgrund b={b} saat={saat} h={27} />
+      <Feldgrund b={b} saat={saat} h={19} />
+      <g transform="scale(1 0.6)">
       {([[4, 3, 0.55], [3, 1.4, 0.75], [1.4, 0, 1]] as const).map(([ko, ku, g], k) => {
         const f = (q: number) => { const [i, t] = [Math.floor(q), q % 1]; const [p, r] = [reihenGrenze(i, saat), reihenGrenze(Math.min(4, i + 1), saat)]; return (x: number) => p(x) * (1 - t) + r(x) * t }
         const { e, o, u } = flur(b, f(ko), (x) => f(ku)(x) - 2.6 * g)
@@ -276,19 +277,22 @@ export function Fischteich({ b, saat = 1, huette }: { b: number; saat?: number; 
           </g>
         )
       })}
-      <Raine b={b} saat={saat} h={26} />
+      </g>
+      <Raine b={b} saat={saat} h={20} />
+      {/* Schilf an beiden Enden: Dahinter geht das Wasser weiter */}
+      {[-1, 1].map((v) => <g key={v}><Fl d={graeser(v * (b / 2 - 9) - 9, v * (b / 2 - 9) + 9, -2, 15, saat + v, 0.8)} f={LAUB.schatten} /><Fl d={graeser(v * (b / 2 - 11) - 8, v * (b / 2 - 11) + 8, -1, 11, saat + v + 4, 0.7)} f={GRAS.licht} /></g>)}
       {/* Schleuse und Reuse aus Bambusstäben */}
-      <g transform={`translate(${z(-b * 0.22)} -11)`}>
+      <g transform={`translate(${z(-b * 0.22)} -6)`}>
         <Fl d={re(-6, -8, 2.4, 12) + re(4, -8, 2.4, 12) + re(-7, -9.4, 14, 2)} f={BETON.licht} />
         <Fl d={re(-6, -8, 0.8, 12) + re(4, -8, 0.8, 12) + re(-7, -7.8, 14, 0.7)} f={BETON.tief} />
         <Fl d={re(-3.6, -7, 7.6, 7)} f={HOLZ.schatten} />
       </g>
-      <Fl d={reihe(13, (i) => re(b * 0.12 + i * 2.1, -14 - (i % 2), 0.9, 9 + (i % 3))).join('')} f={BAMBUS.schatten} />
-      <Li d={`M${z(b * 0.12)} -11.4h26`} f={BAMBUS.licht} b={0.8} />
+      <Fl d={reihe(13, (i) => re(b * 0.12 + i * 2.1, -10 - (i % 2), 0.9, 9 + (i % 3))).join('')} f={BAMBUS.schatten} />
+      <Li d={`M${z(b * 0.12)} -7.4h26`} f={BAMBUS.licht} b={0.8} />
       <g transform={`translate(${z(b * 0.34)} -5)`}><Reiher spiegel g={0.66} /></g>
-      <g transform={`translate(${z(-b * 0.36)} -12)`}><Reiher g={0.46} /></g>
+      <g transform={`translate(${z(-b * 0.33)} -8)`}><Reiher g={0.46} /></g>
       {huette && (
-        <g transform={`translate(${z(-b * 0.02)} -17) scale(0.86)`}>
+        <g transform={`translate(${z(-b * 0.02)} -11) scale(0.86)`}>
           <Li d="M-13 6v-15M13 6v-15M-4 6v-15M5 6v-15M-13 -2l9 -7M13 -2l-8 -7" f={BAMBUS.schatten} b={1.4} />
           <Fl d={re(-15, -10, 30, 1.8)} f={BAMBUS.licht} />
           <Fl d={re(-13, -23, 26, 13)} f={BAMBUS.grund} />

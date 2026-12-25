@@ -327,6 +327,10 @@ const ZeilenZelle = memo(function ZeilenZelle({ welt, i, nacht }: { welt: Welt; 
     </Zelle>
   )
 })
+const HangZelle = memo(function HangZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
+  const x = xHalt(welt, i)
+  return <Zelle welt={welt} von={x - 350} bis={x + 350} yo={-290} yu={GEHWEG} nacht={nacht}><g transform={`translate(${x} ${BODEN + 2})`}>{welt.stationen[i].hang}</g></Zelle>
+})
 /** Uferstreifen einer weiten Fläche samt allem, was neben dem Wahrzeichen darauf steht */
 const StreifenZelle = memo(function StreifenZelle({ welt, i, nacht }: { welt: Welt; i: number; nacht: boolean }) {
   const [von, bis] = [naht(welt, (i - 0.5) * welt.abstand), naht(welt, (i + 0.5) * welt.abstand)]
@@ -462,6 +466,7 @@ const Kulisse = memo(function Kulisse({ welt, fernsicht, weite, fenster, anmelde
       {ebene('mitte', (
         <>
           {welt.flach.length > 0 && von_bis(Math.round(a / welt.abstand), Math.round(b / welt.abstand)).filter((i) => welt.flach.some((q) => i >= q.a - 1 && i <= q.b + 1)).map((i) => <StreifenZelle key={`f${i}`} welt={welt} i={i} nacht={nacht} />)}
+          {welt.stationen.map((o, i) => o.hang && xHalt(welt, i) + 350 > a && xHalt(welt, i) - 350 < b && <HangZelle key={`h${i}`} welt={welt} i={i} nacht={nacht} />)}
           {platz.map(([, , i]) => <PlatzZelle key={`p${i}`} welt={welt} i={i} nacht={nacht} />)}
           {zeilen.map(([, , i]) => <ZeilenZelle key={`z${i}`} welt={welt} i={i} nacht={nacht} />)}
           {von_bis(Math.round(a / welt.abstand), Math.round(b / welt.abstand)).map((i) => <StrassenZelle key={`s${i}`} welt={welt} i={i} nacht={nacht} />)}

@@ -4,6 +4,7 @@ import { fangtag, kajaks, netzkaefige, zwillingsinseln } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { DumangasHafen, EstanciaHalle } from './hafenbauten2'
 import { AnilaoKirche, BanateKirche, BarotacViejo, Regenbaum, SaraRathaus } from './wz5'
+import { DingleHang } from './haenge'
 import { AJUY, AjuyTeiche, CONCEPCION, NehrungStrand } from './nehrung'
 import { GigantesTurm } from './leuchttuerme'
 import { Umladestation } from './zucker'
@@ -16,7 +17,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
     links: [land('halle', 4)], rechts: [land('rohrErnte', 5), haus(64, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 65, { name: 'Farm Supply' })],
   },
   Dingle: {
-    wz: { links: -138, rechts: 142, bild: <DingleHoehle /> }, dx: 32, platz: 'wiese', wege: [{ art: 'altstein', x: 32, y: 2, b: 14, bu: 23, fuss: 26, schwung: 5, saat: 6 }], feld: 'kanal',
+    wz: { links: -138, rechts: 142, bild: <DingleHoehle /> }, hang: <DingleHang />, dx: 32, platz: 'wiese', wege: [{ art: 'altstein', x: 32, y: 2, b: 14, bu: 23, fuss: 26, schwung: 5, saat: 6 }], feld: 'kanal',
     links: [land('gemuese', 4), land('kuboE', 5)], rechts: [land('bambus', 6), land('stand', 7), land('holzA', 8)],
   },
   'Barotac Nuevo': {

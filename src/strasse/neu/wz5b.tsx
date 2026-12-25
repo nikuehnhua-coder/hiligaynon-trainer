@@ -5,6 +5,7 @@ import { BAMBUS, BETON, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, Te
 import { Band, Boden } from './bauteile-wz'
 import { Reiher } from './dorfleben'
 import { Farn, Felsblock, FELS_HELL, FELS_TROCKEN, Wurzeln } from './fels'
+import { Halde } from './haenge'
 import { rausch } from './kontur'
 import { TEICH } from './land'
 import { Baum, Busch, graeser, GRAS, HAUT, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
@@ -49,6 +50,7 @@ export function DingleHoehle() {
       <Felsblock x={-74} y={5} b={54} h={72} saat={27} s={FELS_HELL} moos={0.5} /><Felsblock x={84} y={5} b={56} h={70} saat={31} s={FELS_HELL} moos={0.6} />
       <Felsblock x={-108} y={6} b={56} h={46} saat={35} s={FELS_HELL} moos={0.75} /><Felsblock x={118} y={6} b={54} h={40} saat={39} s={FELS_HELL} moos={0.7} />
       <Fl d={[[-49, 5, 9, -20], [-42, 6, 7, -11], [55, 5, 10, -24], [47, 6, 7, -12]].map(([x, y, b, l]) => zapfen(x, y, b, l)).join('')} f={FELS_HELL.grund} />
+      <Halde x={-108} v={-1} b={106} h={48} saat={7} /><Halde x={106} v={1} b={112} h={52} saat={11} />
       <Felsblock x={-134} y={8} b={26} h={15} saat={41} s={FELS_TROCKEN} moos={0.8} /><Felsblock x={142} y={9} b={22} h={12} saat={43} s={FELS_TROCKEN} moos={0.7} />
       <Farn x={-60} y={-62} g={1.1} saat={3} v={-0.4} /><Farn x={64} y={-64} g={1.1} saat={5} v={0.5} /><Farn x={-104} y={-38} g={1} saat={8} /><Farn x={112} y={-32} g={0.9} saat={2} v={0.4} /><Farn x={36} y={-104} g={0.9} saat={6} v={0.4} />
       <g transform="translate(-124 7)"><Busch b={34} h={17} saat={4} s={LAUB_WARM} /></g><g transform="translate(130 7)"><Busch b={36} h={18} saat={6} bluete={P.rot.licht} s={LAUB_KUEHL} /></g>

@@ -2,6 +2,7 @@
 import { muschelplatz, fischmarkt, hebenetz } from './strandmotive'
 import type { Ortsbild } from './stationen'
 import { CapizWerkstatt, PanayGlocke, TapazHaus } from './wz4'
+import { DumaraoHang, PilarHang } from './haenge'
 import { DumaraoHuegel } from './wz4b'
 import { DaoBaumKirche } from './wz-dao'
 import { MambusaoKirche } from './wz-mambusao'
@@ -24,7 +25,7 @@ export const ORTE_4: Record<string, Ortsbild> = {
     links: [land('teichHuette', 3), land('holzA', 5)], rechts: [land('fischerC', 6), haus(58, 'zu', ['erker'], 'walm', 'mint', 'holz', 104)],
   },
   Pilar: {
-    wz: { links: -150, rechts: 162, bild: <PilarHoehle /> }, dx: 2, motiv: hebenetz, platz: 'sand', wege: [{ art: 'sand', x: 28, y: 9, b: 40, bu: 30, fuss: 24, schwung: -3, saat: 17 }],
+    wz: { links: -150, rechts: 162, bild: <PilarHoehle /> }, hang: <PilarHang />, dx: 2, motiv: hebenetz, platz: 'sand', wege: [{ art: 'sand', x: 28, y: 9, b: 40, bu: 30, fuss: 24, schwung: -3, saat: 17 }],
     links: [land('netze', 3), land('fischerA', 4)], rechts: [land('fischgestell', 5), land('bootsbock', 7)],
   },
   Mambusao: {
@@ -40,7 +41,7 @@ export const ORTE_4: Record<string, Ortsbild> = {
     links: [land('hall', 5), land('mango', 4)], rechts: [land('holzB', 6), land('weide', 8)],
   },
   Dumarao: {
-    wz: { links: -154, rechts: 156, bild: <DumaraoHuegel /> }, dx: 38, platz: 'gras', wege: [{ art: 'trampel', x: 128, y: 5, b: 8, bu: 18, fuss: 124, schwung: 5, saat: 5 }], feld: 'reif', szene: 1,
+    wz: { links: -154, rechts: 156, bild: <DumaraoHuegel /> }, hang: <DumaraoHang />, dx: 38, platz: 'gras', wege: [{ art: 'trampel', x: 128, y: 5, b: 8, bu: 18, fuss: 124, schwung: 5, saat: 5 }], feld: 'reif', szene: 1,
     links: [land('ziegen', 4), land('holzC', 5)], rechts: [land('kuboA', 6), land('runde', 7)],
   },
   Tapaz: {

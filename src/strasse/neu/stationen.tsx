@@ -35,6 +35,8 @@ export interface Ortsbild {
   wege?: Weg[]
   /** eigenes Pflaster und eigene Möbel (vorplaetze.tsx), statt des schlichten Platzes aus `platz` */
   vorplatz?: Platzbild
+  /** Hänge hinter Wahrzeichen und Nachbarhäusern, bis 340 zu beiden Seiten: damit ein Hügel oder Fels nie allein auf der Wiese steht. y wie beim Wahrzeichen */
+  hang?: ReactNode
   /** weite, flache Landschaft hinter der Straße statt Häuserzeile und Wiese (weite.tsx) */
   flach?: Flach
   /** Zufahrt: abgesenkter Bordstein von–bis (Koordinaten wie bei den Wegen) */

@@ -3,9 +3,9 @@
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
 import { Fl, HOLZ, Li, re, reihe, stufen, z, zufall, type Stufen } from '../bauten/teile'
-import { Boden } from './bauteile-wz'
 import { Bambuszaun } from './dorfleben'
 import { Felsblock } from './fels'
+import { gratlinie, Insel } from './inseln'
 import { rausch } from './kontur'
 import { Baum, Busch, GRAS, graeser, LAUB, LAUB_KUEHL, Mensch, Palme } from './natur'
 import { Kubo } from './provinz'
@@ -45,38 +45,43 @@ const RindKopf = ({ s }: { s: Stufen }) => <g><Fl d="M12 -22q3 -3 6 -3.500q4 0 5
 
 
 
-/* ---------------- Dumarao: Weidehügel in Stufen; jedes Tier steht auf der Kante einer Wiese ---------------- */
+/* ---------------- Dumarao: breite, sanfte Weidehügel; dahinter weitere (haenge.tsx) ---------------- */
+type Ruecken = [number, number, number][]
+const HINTEN: Ruecken = [[62, 172, 78], [-70, 150, 34]]
+const LINKS: Ruecken = [[-108, 122, 50], [-26, 110, 30]]
+const RECHTS: Ruecken = [[158, 76, 30]]
 export function DumaraoHuegel() {
-  // Kuppe mit flacher Oberkante: [Umriss, Schattenseite links, Lichtseite rechts]
-  const huegel = (d: string, links: string, rechts: string, s = LAUB, gras?: ReactNode) => <g><Fl d={d} f={s.grund} /><Fl d={links} f={s.schatten} /><Fl d={rechts} f={s.licht} />{gras}</g>
-  const halme = (p: [number, number][], k: number) => p.map(([x, y], i) => graeser(x - 7, x + 7, y, 6, k + i, 0.8)).join('')
+  const [ho, li, rr] = [gratlinie(HINTEN, 8, 0.35), gratlinie(LINKS, 21, 0.35), gratlinie(RECHTS, 33, 0.35)]
+  /** Punkt auf dem Hang: x und Anteil der Höhe (1 = Grat) */
+  const auf = (h: (x: number) => number, x: number, t = 1): [number, number] => [x, 12 - h(x) * t]
+  const da = ([x, y]: [number, number], k: ReactNode) => <g key={`${x}/${y}`} transform={`translate(${z(x)} ${z(y)})`}>{k}</g>
+  const halme = (h: (x: number) => number, l: [number, number][], k: number) => l.map(([x, t], i) => graeser(x - 7, x + 7, auf(h, x, t)[1], 5, k + i, 0.8)).join('')
+  const rind = (h: (x: number) => number, x: number, t: number, p: { g: number; f: string; v?: 1 | -1; frisst?: boolean }) => <Rind x={x} y={auf(h, x, t)[1]} {...p} />
   return (
     <g>
-      <Boden l={-140} r={142} o={0.12} />
-      <g transform="translate(24 -92)"><Palme h={80} neig={-8} saat={4} /></g><g transform="translate(108 -84)"><Baum h={60} b={52} saat={8} frei /></g>
-      {/* höchster Hügel mit ebener Kuppe */}
-      {huegel('M-104 6C-84 -10 -66 -20 -46 -34C-28 -47 -18 -60 0 -74C12 -84 24 -95 40 -97L88 -96Q104 -94 118 -82C136 -66 146 -52 164 -38C184 -22 200 -10 214 6z', 'M-104 6C-84 -10 -66 -20 -46 -34C-28 -47 -18 -60 0 -74C12 -84 24 -95 40 -97Q22 -76 6 -52Q-14 -26 -26 6z', 'M88 -96Q104 -94 118 -82C136 -66 146 -52 164 -38C184 -22 200 -10 214 6H160C146 -30 118 -68 88 -96z', LAUB, <Fl d={halme([[2, -62], [-14, -40], [22, -72], [34, -44], [118, -56], [130, -36], [112, -28], [18, -26]], 3)} f={LAUB.kante} />)}
-      <Li d="M-22 -44Q0 -54 26 -52M-34 -26Q-4 -38 34 -34M-44 -8Q-6 -20 40 -16M14 -76Q26 -80 42 -79M104 -66Q118 -64 128 -56M108 -46Q126 -44 144 -34M106 -26Q124 -26 134 -20" f={LAUB.schatten} b={1.800} rund /><Li d="M-20 -45.600Q0 -55.600 24 -53.600M-32 -27.600Q-4 -39.600 32 -35.600M-42 -9.600Q-6 -21.600 38 -17.600M110 -47.600Q126 -45.600 142 -36" f={LAUB.kante} b={0.8} rund />{([[-6, -30, 26, 13, 3], [30, -58, 22, 11, 6], [128, -40, 24, 12, 9], [22, -10, 28, 14, 12]] as const).map(([x, y, b, h, k]) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={b} h={h} saat={k} s={k % 2 ? LAUB_KUEHL : LAUB} /></g>)}<Felsblock x={6} y={-60} b={15} h={8} saat={5} moos={0.6} /><Felsblock x={112} y={-32} b={18} h={9} saat={8} moos={0.6} />
-      <Trampelpfad saat={5} p={[[80, -96, 6], [92, -82, 7], [60, -64, 8], [92, -44, 10], [80, -20, 12], [90, 9, 16]]} />
-      <g transform="translate(60 -96) scale(1.080)"><Kubo b={58} pfahl={11} wand={21} dach={30} first={10} veranda="rechts" blumen={P.rot.licht} saat={5} /></g>
-      <Fl d={graeser(22, 98, -94, 5, 5, 1)} f={LAUB.kante} />
-      {/* rechte Schulter */}
-      {huegel('M106 10Q116 -20 132 -29Q142 -34 158 -34Q178 -32 196 10z', 'M106 10Q116 -20 132 -29Q142 -34 158 -34Q138 -20 130 10z', 'M158 -34Q178 -32 196 10H178Q174 -18 158 -34z', LAUB, <Fl d={graeser(132, 166, -31, 5, 4, 1) + halme([[146, -14], [164, -8]], 31)} f={LAUB.kante} />)}
-      <Rind x={152} y={-32} g={0.84} f={P.holz.licht} v={-1} />
-      {/* linker Hügel: breite, ebene Weide unter dem Regenbaum */}
-      <g transform="translate(-92 -60)"><Baum h={88} b={98} saat={3} frei /></g>
-      {huegel('M-172 8Q-164 -34 -140 -52Q-126 -62 -108 -62L-54 -61Q-38 -60 -26 -46Q-6 -22 12 8z', 'M-172 8Q-164 -34 -140 -52Q-126 -62 -108 -62Q-130 -34 -132 8z', 'M-54 -61Q-38 -60 -26 -46Q-6 -22 12 8H-14Q-30 -36 -54 -61z', LAUB, <Fl d={halme([[-120, -38], [-88, -44], [-60, -40], [-36, -34]], 21)} f={LAUB.kante} />)}
-      <Fl d={graeser(-116, -48, -59, 5, 9, 1)} f={LAUB.kante} />
-      <NurTag><Mensch x={-76} y={-60} hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={2} /></NurTag><Rind x={-54} y={-60} g={0.86} f={P.terra.licht} frisst />
-      {/* untere Weide mit Zaun */}
-      {huegel('M-166 10Q-160 -16 -142 -23Q-130 -27 -112 -27L-44 -25Q-22 -23 -8 -8Q0 0 4 10z', 'M-166 10Q-160 -16 -142 -23Q-130 -27 -112 -27Q-134 -12 -138 10z', 'M-44 -25Q-22 -23 -8 -8Q0 0 4 10H-18Q-28 -12 -44 -25z', GRAS)}
-      <Rind x={-90} y={-25} g={0.92} f={P.creme.schatten} v={-1} /><Rind x={-48} y={-23} g={0.8} f={P.holz.licht} />
-      <Fl d={graeser(-140, -30, -22, 5, 13, 0.9)} f={GRAS.licht} />
-      <g transform="translate(-116 6)"><Bambuszaun x0={-40} x1={82} saat={5} /></g>
-      <Rind x={-8} y={9} g={1.04} f={P.creme.grund} v={-1} frisst />
-      <Fl d={graeser(-172, -96, 9, 7, 3, 1) + graeser(-60, 12, 11, 7, 6, 0.8) + graeser(20, 70, 8, 7, 8, 0.8) + graeser(128, 194, 11, 8, 9, 1)} f={GRAS.schatten} />
-      {/* Leute auf dem Weg, Busch am Fuß */}
-      <NurTag><Mensch x={80} y={-18} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="geht" saat={6} /><Mensch x={68} y={-60} g={0.86} hemd={P.blau.licht} hose={P.holz.schatten} last="korb" pose="geht" saat={7} /></NurTag><g transform="translate(154 9)"><Busch b={34} h={17} saat={4} bluete={P.ocker.licht} /></g>
+      {da(auf(ho, 8, 0.98), <Palme h={78} neig={-8} saat={4} />)}{da(auf(ho, 122, 0.96), <Baum h={58} b={56} saat={8} frei />)}
+      {/* höchster Hügel: flache Kuppe mit dem Haus, breite Flanken */}
+      <g transform="translate(0 12)"><Insel land="weide" fern={0} saat={8} ruecken={HINTEN} /></g>
+      <Fl d={halme(ho, [[-40, 0.6], [2, 0.8], [30, 0.5], [120, 0.7], [150, 0.6], [104, 0.35], [180, 0.5]], 3)} f={LAUB.kante} />
+      {([[-20, 0.72, 26, 12, 3], [20, 0.55, 22, 10, 6], [138, 0.5, 26, 12, 9], [168, 0.72, 22, 10, 12]] as const).map(([x, t, b, h, k]) => da(auf(ho, x, t), <Busch b={b} h={h} saat={k} s={k % 2 ? LAUB_KUEHL : LAUB} />))}
+      <Felsblock x={118} y={auf(ho, 118, 0.55)[1]} b={18} h={9} saat={8} moos={0.6} />
+      <Trampelpfad saat={5} p={[[78, auf(ho, 78)[1] + 1, 5], [92, -54, 6], [70, -40, 7], [96, -24, 9], [82, -8, 12], [90, 9, 16]]} />
+      <g transform={`translate(58 ${z(auf(ho, 58)[1] + 1.5)}) scale(1.080)`}><Kubo b={58} pfahl={11} wand={21} dach={30} first={10} veranda="rechts" blumen={P.rot.licht} saat={5} /></g>
+      <Fl d={graeser(22, 98, auf(ho, 58)[1] + 3, 5, 5, 1)} f={LAUB.kante} />
+      {rind(ho, 134, 0.8, { g: 0.72, f: P.holz.licht, v: -1 })}
+      {/* linke Weide unter dem Regenbaum */}
+      {da(auf(li, -112, 0.98), <Baum h={86} b={104} saat={3} frei />)}
+      <g transform="translate(0 12)"><Insel land="weide" fern={0} saat={21} ruecken={LINKS} /></g>
+      <Fl d={halme(li, [[-190, 0.6], [-150, 0.5], [-100, 0.75], [-60, 0.5], [-20, 0.6]], 21)} f={LAUB.kante} />
+      <NurTag>{da(auf(li, -84, 0.94), <Mensch hemd={P.rot.licht} hose={P.blau.schatten} haar="hut" saat={2} />)}</NurTag>
+      {rind(li, -58, 0.92, { g: 0.84, f: P.terra.licht, frisst: true })}{rind(li, -146, 0.62, { g: 0.9, f: P.creme.schatten, v: -1 })}{rind(li, -96, 0.4, { g: 0.94, f: P.holz.licht })}
+      {/* rechter Ausläufer */}
+      <g transform="translate(0 12)"><Insel land="weide" fern={0} saat={33} ruecken={RECHTS} /></g>
+      <Fl d={halme(rr, [[150, 0.6], [186, 0.7], [206, 0.5]], 31)} f={LAUB.kante} />
+      {rind(rr, 172, 0.8, { g: 0.9, f: P.creme.grund, v: -1 })}
+      <g transform="translate(-140 8)"><Bambuszaun x0={-44} x1={96} saat={5} /></g>
+      <Fl d={graeser(-228, -180, 11, 7, 3, 0.8) + graeser(-60, 60, 12, 7, 6, 0.7) + graeser(128, 232, 12, 7, 9, 0.7)} f={GRAS.schatten} />
+      <NurTag><Mensch x={82} y={-10} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" pose="geht" saat={6} /><Mensch x={78} y={-42} g={0.8} hemd={P.blau.licht} hose={P.holz.schatten} last="korb" pose="geht" saat={7} /></NurTag><g transform="translate(150 11)"><Busch b={34} h={16} saat={4} bluete={P.ocker.licht} /></g>
     </g>
   )
 }

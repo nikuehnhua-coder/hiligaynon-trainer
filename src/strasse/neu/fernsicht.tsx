@@ -26,7 +26,7 @@ const STADT_H = 112
 const AUSBLICK: Record<string, Ausblick> = {
   // Iloilo City: über die Meerenge nach Osten auf das Rückgrat von Negros
   Jaro: { kette: ['negros', 146], kanlaon: K(71, 40, [84, 218]) }, Molo: { kette: ['negros', 142], kanlaon: K(72, 40) }, 'La Paz': { kette: ['negros', 146], kanlaon: K(69, 40) }, Mandurriao: { kette: ['negros', 144], kanlaon: K(72, 40, [-132, 226]) },
-  Arevalo: { kette: ['negros', 140], kanlaon: K(74, 36) }, Lapuz: { kette: ['negros', 148], kanlaon: K(67, 40, [146, 236]) }, 'City Proper': { kette: ['negros', 146], kanlaon: K(69, 40, [-148, 244]) },
+  Arevalo: { kette: ['negros', 140], kanlaon: K(74, 36) }, Lapuz: { kette: ['negros', 148], kanlaon: K(67, 40, [146, 352]) }, 'City Proper': { kette: ['negros', 146], kanlaon: K(69, 40, [-148, 244]) },
   // Panay: die westliche Bergkette kommt bis Janiuay immer näher, entlang der Südküste bis San Joaquin auch
   Pavia: { kette: ['panay', 128] }, 'Santa Barbara': { kette: ['panay', 138] }, Cabatuan: { kette: ['panay', 152] }, Janiuay: { kette: ['panay', 178] }, Passi: { kette: ['panay', 124] },
   Oton: { kette: ['panay', 128] }, Tigbauan: { kette: ['panay', 138] }, Guimbal: { kette: ['panay', 146] }, 'Miag-ao': { kette: ['panay', 158] }, 'San Joaquin': { kette: ['panay', 172] },

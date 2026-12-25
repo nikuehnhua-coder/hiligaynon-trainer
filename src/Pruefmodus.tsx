@@ -2,7 +2,9 @@
 // Ergebnisse bleiben auf dem Gerät und werden als Datei verschickt; scripts/pruefung-einarbeiten.mjs liest sie ein.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { aktualisierungPausieren } from './aktualisierung'
-import { dateiSpeichern } from './backup'
+import { teilenOderLaden } from './backup'
+import { alleAufnahmen, alsGesendetMerken, ausTonDatei, nochmalSenden, packen, sprechText, type Aufnahme, type Aufnahmen, type Sendung } from './sprechspeicher'
+import { MeineAufnahmen, mikrofonAus, SprechReihe, sprechZahl, Sprechen } from './Einsprechen'
 import { Formatiert } from './Formatiert'
 import { alleGrammatik } from './grammatikDaten'
 import {
@@ -67,13 +69,19 @@ const QUELLWOERTER: Record<string, string> = {
 const englisch = (q: string) =>
   q.replace(/„[^“]*“|[A-Za-zäöüß]+\.?/g, (w) => QUELLWOERTER[w] ?? w).replace(/ ?\(CC BY[^)]*\)/g, '')
 
-const anzahl = (n: number) => `${n} ${n === 1 ? 'answer' : 'answers'}`
+const anzahl = (n: number, was = 'answer') => `${n} ${was}${n === 1 ? '' : 's'}`
+/** „3 answers and 12 recordings“; was es nicht gibt, fehlt */
+const beides = (antworten: number, toene: number) =>
+  [antworten && anzahl(antworten), toene && anzahl(toene, 'recording')].filter(Boolean).join(' and ')
 
 export default function Pruefmodus() {
   const [stand, setStand] = useState<PruefStand>(standLaden)
   const [auswahl, setAuswahl] = useState<Auswahl | null>(null)
   const [meldung, setMeldung] = useState('')
   const [voll, setVoll] = useState(false)
+  const [aufnahmen, setAufnahmen] = useState<Aufnahmen>(new Map())
+  const [sprechen, setSprechen] = useState<'wort' | 'satz' | 'meine' | null>(null)
+  const bereit = useRef<Sendung | null>(null) // fertig gepackt, wartet nur noch auf einen Tipp
   const datei = useRef<HTMLInputElement>(null)
 
   // Vor jeder Änderung frisch lesen: Ist die Seite in zwei Tabs offen, überschreibt sonst einer die Antworten des anderen
@@ -92,7 +100,14 @@ export default function Pruefmodus() {
     window.addEventListener('storage', andererTab)
     // Bittet den Browser, die Antworten nicht von sich aus wegzuräumen
     navigator.storage?.persist?.().catch(() => {})
+    alleAufnahmen().then(setAufnahmen, () => {}) // ohne diesen Speicher geht nur das Einsprechen nicht
     return () => window.removeEventListener('storage', andererTab)
+  }, [])
+  const onAufnahme = useCallback((id: string, a: Aufnahme | null) => {
+    bereit.current = null
+    // Gelöschtes, das schon verschickt war, bleibt als Vermerk stehen: nachlesen statt raten
+    if (a) setAufnahmen((m) => new Map(m).set(id, a))
+    else alleAufnahmen().then(setAufnahmen, () => {})
   }, [])
   const onUrteil = useCallback(
     (id: string, b: Bewertung | null) =>
@@ -107,6 +122,9 @@ export default function Pruefmodus() {
 
   const fertig = Object.keys(stand.ergebnisse).length
   const offen = ungesendet(stand)
+  const toene = useMemo(() => [...aufnahmen.values()], [aufnahmen])
+  const tonOffen = toene.filter((a) => !a.gesendet).length
+  const tonDa = toene.filter((a) => !a.geloescht).length
   const gruppen = useMemo(() => {
     const teile = (art: PruefArt): Auswahl[] =>
       art === 'grammatik'
@@ -119,14 +137,24 @@ export default function Pruefmodus() {
     const jetzt = new Date()
     const name = stand.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'anonymous'
     const zeit = `${jetzt.toISOString().slice(0, 10)}-${String(jetzt.getHours()).padStart(2, '0')}${String(jetzt.getMinutes()).padStart(2, '0')}`
-    // Als .txt: Android teilt keine .json-Dateien
-    const r = await dateiSpeichern(JSON.stringify(alsDatei(standLaden()), null, 1), `hiligaynon-review-${name}-${zeit}.txt`, 'text/plain')
-    if (r === 'abgebrochen') return
-    aendern((s) => ({ ...s, gesendet: jetzt.toISOString() }))
+    let s = bereit.current
+    if (!s) {
+      setMeldung(tonOffen > 20 ? 'Preparing your file …' : '')
+      s = await packen(standLaden(), `hiligaynon-review-${name}-${zeit}`)
+    }
+    const r = await teilenOderLaden(s.dateien, s.dateien[0].name, true)
+    bereit.current = r === 'antippen' ? s : null
+    if (r === 'antippen') return setMeldung('Your file is ready. Please tap “Send” once more.')
+    if (r === 'abgebrochen') return setMeldung('')
+    await alsGesendetMerken(s.ids)
+    setAufnahmen(await alleAufnahmen().catch(() => new Map()))
+    aendern((x) => ({ ...x, gesendet: jetzt.toISOString() }))
+    const viele = s.dateien.length > 1
     setMeldung(
-      r === 'geteilt'
-        ? 'Shared. Salamat gid!'
-        : 'The file is in your Downloads. Please send it to the person who gave you the link – it is not sent yet.',
+      (r === 'geteilt'
+        ? `Shared${viele ? ` in ${s.dateien.length} files` : ''}. Salamat gid!`
+        : `${viele ? `${s.dateien.length} files are` : 'The file is'} in your Downloads. Please send ${viele ? 'all of them' : 'it'} to the person who gave you the link – ${viele ? 'they are' : 'it is'} not sent yet.`) +
+        (s.rest ? ` ${anzahl(s.rest, 'recording')} did not fit – please tap “Send” again for the rest.` : ''),
     )
   }
   async function kopieren() {
@@ -143,6 +171,8 @@ export default function Pruefmodus() {
     try {
       const inhalt = await f.text()
       aendern((s) => ausDatei(inhalt, s))
+      await ausTonDatei(inhalt)
+      setAufnahmen(await alleAufnahmen())
       setMeldung('Your answers are back.')
     } catch {
       setMeldung('This is not a file from this page.')
@@ -164,7 +194,10 @@ export default function Pruefmodus() {
           wahl={auswahl}
           stand={stand}
           onUrteil={onUrteil}
+          aufnahmen={aufnahmen}
+          onAufnahme={onAufnahme}
           onEnde={() => {
+            mikrofonAus()
             setMeldung('')
             setAuswahl(null)
             window.scrollTo(0, 0)
@@ -173,9 +206,22 @@ export default function Pruefmodus() {
       </>
     )
 
+  if (sprechen) {
+    const zurueck = () => {
+      setMeldung('')
+      setSprechen(null)
+      window.scrollTo(0, 0)
+    }
+    return sprechen === 'meine' ? (
+      <MeineAufnahmen aufnahmen={aufnahmen} onAufnahme={onAufnahme} onAlleWeg={() => alleAufnahmen().then(setAufnahmen)} onEnde={zurueck} />
+    ) : (
+      <SprechReihe art={sprechen} stand={stand} aufnahmen={aufnahmen} onAufnahme={onAufnahme} onEnde={zurueck} />
+    )
+  }
+
   const sendeknopf = (
-    <button className="haupt" disabled={!fertig} onClick={senden}>
-      Send my {fertig ? anzahl(fertig) : 'answers'}
+    <button className="haupt" disabled={!fertig && !tonOffen} onClick={senden}>
+      Send my {beides(fertig, tonOffen) || 'answers'}
     </button>
   )
   return (
@@ -195,10 +241,11 @@ export default function Pruefmodus() {
       {warnung}
       {inAndererApp && (
         <p className="pruef-warnung" role="alert">
-          You opened this inside another app (like Messenger). Please open the link in Chrome or Safari instead, otherwise your
-          answers can get lost.
+          You opened this inside another app (like Messenger). Your answers can get lost here, and recording does not work.
+          {fertig > 0 && ' You already have answers here: send them first, then load that file in the other browser (button at the bottom).'}
         </p>
       )}
+      {inAndererApp && <AndererBrowser />}
       <section className="pruef-regeln">
         <h3>Two things, please</h3>
         <ol>
@@ -209,9 +256,9 @@ export default function Pruefmodus() {
             <b>Always use the same device and the same browser.</b> Your answers are only saved there.
           </li>
         </ol>
-        {offen > 0 && (
+        {offen + tonOffen > 0 && (
           <>
-            <p className="pruef-offen">{anzahl(offen)} not sent yet</p>
+            <p className="pruef-offen">{beides(offen, tonOffen)} not sent yet</p>
             {sendeknopf}
           </>
         )}
@@ -233,6 +280,41 @@ export default function Pruefmodus() {
           autoComplete="off"
         />
       </label>
+      {!inAndererApp && (
+        <section className="vk-gruppe">
+          <h2 className="abschnitt">Lend us your voice</h2>
+          <div className="gruppe">
+            {(['wort', 'satz'] as const).map((art) => {
+              const z = sprechZahl(art, stand, aufnahmen)
+              return (
+                <button key={art} className="zeile set-zeile" onClick={() => setSprechen(art)}>
+                  <span className="zeile-text">
+                    <strong>{art === 'wort' ? 'Record words' : 'Record sentences'}</strong>
+                    <small>One after the other – beginner words first</small>
+                    <span className="set-balken">
+                      <i className="b-sicher" style={{ width: `${(100 * z.fertig) / z.alle}%` }} />
+                    </span>
+                  </span>
+                  <span className="set-zahl">
+                    {z.fertig}/{z.alle}
+                  </span>
+                  <span className="pfeil">›</span>
+                </button>
+              )
+            })}
+            {tonDa > 0 && (
+              <button className="zeile set-zeile" onClick={() => setSprechen('meine')}>
+                <span className="zeile-text">
+                  <strong>My recordings</strong>
+                  <small>Listen or delete</small>
+                </span>
+                <span className="set-zahl">{tonDa}</span>
+                <span className="pfeil">›</span>
+              </button>
+            )}
+          </div>
+        </section>
+      )}
       {gruppen.map(({ art, teile }) => (
         <section key={art} className="vk-gruppe">
           <h2 className="abschnitt">{ARTEN[art]}</h2>
@@ -259,9 +341,10 @@ export default function Pruefmodus() {
           </div>
         </section>
       ))}
-      {offen === 0 && sendeknopf}
+      {offen + tonOffen === 0 && sendeknopf}
       <p className="hinweis">
-        “Send” creates a small file. Nothing is sent automatically, and nobody sees your answers before you share it.
+        “Send” creates a file with your answers and new recordings (several files if there are many recordings). Nothing is sent
+        automatically, and nobody sees or hears anything before you share it.
       </p>
       <div className="pruef-notfall">
         <button className="neben" disabled={!fertig} onClick={kopieren}>
@@ -270,6 +353,19 @@ export default function Pruefmodus() {
         <button className="neben" onClick={() => datei.current?.click()}>
           Answers gone? Load your last file
         </button>
+        {toene.some((a) => a.gesendet) && (
+          <button
+            className="neben"
+            onClick={async () => {
+              await nochmalSenden()
+              setAufnahmen(await alleAufnahmen())
+              setMeldung('All recordings will be in your next file again.')
+              window.scrollTo(0, 0)
+            }}
+          >
+            A file got lost? Send all recordings again
+          </button>
+        )}
         <input
           ref={datei}
           type="file"
@@ -285,12 +381,40 @@ export default function Pruefmodus() {
   )
 }
 
+/** Wie man aus Messenger, Instagram usw. herauskommt */
+function AndererBrowser() {
+  const [kopiert, setKopiert] = useState(false)
+  const link = `${location.origin}${location.pathname}?review`
+  return (
+    <section className="pruef-regeln">
+      <h3>How to open it in Safari or Chrome</h3>
+      <ol>
+        <li>
+          Tap the <b>⋯</b> or <b>⋮</b> menu in the corner of this screen.
+        </li>
+        <li>
+          Choose <b>Open in browser</b> (or “Open in Safari” / “Open in Chrome”).
+        </li>
+      </ol>
+      <p>No such menu? Copy the link and paste it into Safari or Chrome:</p>
+      <button className="haupt" onClick={() => navigator.clipboard?.writeText(link).then(() => setKopiert(true), () => {})}>
+        {kopiert ? 'Copied' : 'Copy the link'}
+      </button>
+      <p className="pruef-link">{link}</p>
+    </section>
+  )
+}
+
 function Pruefen({
   wahl,
   stand,
   onUrteil,
+  aufnahmen,
+  onAufnahme,
   onEnde,
 }: {
+  aufnahmen: Aufnahmen
+  onAufnahme: (id: string, a: Aufnahme | null) => void
   wahl: Auswahl
   stand: PruefStand
   onUrteil: (id: string, b: Bewertung | null) => void
@@ -412,6 +536,9 @@ function Pruefen({
             )}
             <p className="pruef-quelle">{englisch(p.quelle) || 'no source'}</p>
           </section>
+          {(p.art === 'wort' || p.art === 'satz') && !inAndererApp && (
+            <Sprechen key={`ton-${p.id}`} p={p} text={sprechText(p, stand)} aufnahmen={aufnahmen} onAufnahme={onAufnahme} />
+          )}
           {urteil ? (
             <form
               className="lektion-fuss"

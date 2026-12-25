@@ -24,6 +24,13 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Eingesprochene Wörter liegen in einem eigenen Zweig ohne Vorgeschichte (scripts/aufnahmen.mjs)
+      - run: |
+          if git ls-remote --exit-code origin refs/heads/ton; then
+            git fetch --depth 1 origin ton
+            mkdir -p public/ton
+            git archive FETCH_HEAD | tar -x -C public/ton
+          fi
       - run: npm ci
       - run: npm run build
         env:

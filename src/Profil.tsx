@@ -4,12 +4,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { stempelLesen } from './stempel'
 import { belohnungsStand, STANDARD_TAGESZIEL, TAGESZIELE } from './belohnung'
+import { HOEREN_AB, zahlMitTon } from './hoerplan'
+import { keinTonSetzen, useKeinTon } from './keinTon'
 import { toeneSetzen } from './klang'
 import { lektionGeschafft, pfad } from './lernpfad'
 import { alleLinien, halteDerLinie, linieVon, ortVon, vokabelHalte } from './route'
 import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { Stempel } from './Jeepney'
-import { Blitz, Buch, Flamme, PausenSymbol, StempelSymbol, ZahnradSymbol } from './Symbole'
+import { Blitz, Buch, Flamme, HoerSymbol, PausenSymbol, StempelSymbol, ZahnradSymbol } from './Symbole'
 import { SPRACHEN, spracheSetzen, tx, type Sprache } from './sprache'
 import { heutigerLerntag, montagVon } from './lerntag'
 import { Segmente } from './Schalter'
@@ -24,6 +26,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
     return {
       stand: await belohnungsStand(),
       gelernt: gelernt.size,
+      mitTon: zahlMitTon(gelernt),
       // Nur lesen: Schreiben ist in einer Live-Abfrage verboten. Gemerkt werden neue Stempel im Lernen-Tab.
       gesammelt: new Set([
         ...(await stempelLesen(gelernt)),
@@ -44,6 +47,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
     }
   })
   const [einstellungen, setEinstellungen] = useState(false)
+  const ohneTon = useKeinTon()
   useEffect(nachOben, [einstellungen])
   if (!daten) return null
   const { stand } = daten
@@ -120,6 +124,13 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
                   setzeEinstellung('toene', e.target.checked)
                 }}
               />
+            </label>
+            <label className="zeile">
+              <span className="zeile-text">
+                {tx('Gerade kein Ton', 'Can’t listen now')}
+                <small>{tx('Bis morgen keine Höraufgaben, nur auf diesem Gerät', 'No listening tasks until tomorrow, on this device only')}</small>
+              </span>
+              <input type="checkbox" className="schalter-knopf" checked={ohneTon} onChange={(e) => keinTonSetzen(e.target.checked)} />
             </label>
           </div>
         </section>
@@ -204,6 +215,19 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
             </span>
           </div>
         </div>
+        <p className="pausentag mit-hoeren">
+          <HoerSymbol />
+          <span>
+            <strong>
+              {tx(`${daten.mitTon} von deinen ${daten.gelernt} Wörtern haben Ton`, `${daten.mitTon} of your ${daten.gelernt} words have sound`)}
+            </strong>
+            <small>
+              {daten.mitTon < HOEREN_AB
+                ? tx(`Ab ${HOEREN_AB} gibt es im Tab Vokabeln die Übung „Hören“.`, `From ${HOEREN_AB} on, the Vocabulary tab offers “Listening”.`)
+                : tx('Üben kannst du sie im Tab Vokabeln unter „Hören“.', 'Practise them in the Vocabulary tab under “Listening”.')}
+            </small>
+          </span>
+        </p>
         <p className={`pausentag ${pause ? 'genutzt' : ''}`}>
           <PausenSymbol />
           <span>

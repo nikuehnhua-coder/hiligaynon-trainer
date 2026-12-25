@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aufnahmen anhören</title>
+<style>
+  :root { --meer: #0f5257; --rot: #9b2f3a; --sand: #f7f2e8; --leise: #586464; font-family: system-ui, sans-serif; color: #1f2a2b; background: var(--sand); }
+  body { max-width: 560px; margin: 0 auto; padding: 24px 18px; display: grid; gap: 18px; }
+  .karte { display: grid; gap: 8px; min-height: 210px; align-content: center; text-align: center; padding: 24px; border-radius: 20px; background: #fffdf8; border: 1px solid #e4dccb; }
+  .hil { font-size: 2.1rem; font-weight: 800; color: var(--meer); margin: 0; }
+  p { margin: 0; line-height: 1.45; }
+  .leise { color: var(--leise); }
+  .hinweis { color: var(--rot); font-weight: 700; }
+  .knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button { font: inherit; font-weight: 700; padding: 16px; border-radius: 14px; border: 2px solid #e4dccb; background: #fffdf8; color: inherit; cursor: pointer; }
+  .passt { background: var(--meer); border-color: var(--meer); color: white; }
+  .falsch { background: var(--rot); border-color: var(--rot); color: white; }
+  .breit { grid-column: 1 / -1; }
+  button:disabled { opacity: .4; }
+</style>
+<p class="leise" id="zahl"></p>
+<div class="karte" id="karte"></div>
+<div class="knoepfe" id="knoepfe"></div>
+<p class="leise">Tasten: Leertaste noch einmal, Enter passt, F falsch. Jeder Tipp ist sofort gespeichert. Falsche Aufnahmen kommen nicht in die App und stehen auf der Prüfseite wieder als offen.</p>
+<script>
+  const el = (id) => document.getElementById(id)
+  let [liste, nr, falsche, alle] = [[], 0, 0, false]
+  const ton = new Audio()
+  const spiele = () => { ton.currentTime = 0; ton.play().catch(() => {}) }
+  const vorladen = (x) => x && fetch(`/ton/${x.h}.m4a`)
+  const knopf = (text, klasse, tun) => { const b = document.createElement('button'); b.textContent = text; b.className = klasse; b.onclick = tun; return b }
+  const zeile = (text, klasse) => { const p = document.createElement('p'); p.textContent = text; p.className = klasse; return p }
+  function zeigen(mitTon) {
+    const x = liste[nr]
+    el('zahl').textContent = liste.length ? `${Math.min(nr + 1, liste.length)} von ${liste.length}${falsche ? `, ${falsche} falsch` : ''}` : ''
+    el('karte').replaceChildren(...(x
+      ? [zeile(x.text, 'hil'), zeile(x.de ?? '', ''), zeile(x.en ?? '', 'leise'), ...(x.hinweis ? [zeile(`Genau hinhören: ${x.hinweis}`, 'hinweis')] : [])]
+      : [zeile(liste.length ? 'Fertig!' : 'Nichts Neues zum Anhören', 'hil'), zeile(liste.length ? 'Schreib Claude: „Kontrolle fertig“. Dann werden die Änderungen veröffentlicht.' : '', '')]))
+    el('knoepfe').replaceChildren(...(x
+      ? [knopf('Noch einmal hören', 'breit', spiele), knopf('Falsch', 'falsch', () => urteil('/falsch')), knopf('Passt', 'passt', () => urteil('/passt')), ...(nr ? [knopf('Zurück', 'breit', () => { nr--; zeigen(true) })] : [])]
+      : [knopf('Alle noch einmal anhören', 'breit', () => { alle = true; laden(true) })]))
+    if (x) { ton.src = `/ton/${x.h}.m4a`; if (mitTon) spiele() }
+    vorladen(liste[nr + 1])
+  }
+  async function urteil(weg) {
+    const x = liste[nr]
+    if (!x) return
+    for (const b of document.querySelectorAll('button')) b.disabled = true
+    const r = await fetch(weg, { method: 'POST', headers: { 'x-kontrolle': '1' }, body: JSON.stringify({ id: x.id, h: x.h }) }).catch(() => null)
+    if (!r?.ok) { el('karte').append(zeile('Nicht gespeichert. Bitte die Seite neu laden.', 'hinweis')); return }
+    if (weg === '/falsch') { falsche++; liste.splice(nr, 1) } else nr++
+    zeigen(true)
+  }
+  async function laden(mitTon) {
+    const l = await (await fetch('/liste')).json()
+    liste = l.filter((x) => alle || !x.gehoert)
+    nr = 0
+    zeigen(mitTon)
+  }
+  addEventListener('keydown', (e) => {
+    if (e.repeat || !liste[nr]) return
+    if (e.key === ' ') { e.preventDefault(); spiele() }
+    else if (e.key === 'Enter') { e.preventDefault(); urteil('/passt') }
+    else if (e.key.toLowerCase() === 'f') urteil('/falsch')
+  })
+  laden(false)
+</script>
+</html>

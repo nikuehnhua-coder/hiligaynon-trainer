@@ -52,6 +52,15 @@
         "stau"
       ],
       "port": 4290
+    },
+    {
+      "name": "kontrolle",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/aufnahmen.mjs",
+        "kontrolle"
+      ],
+      "port": 4300
     }
   ]
 }

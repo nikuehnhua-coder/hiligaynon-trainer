@@ -19,7 +19,8 @@ import {
   type VokabelSet,
 } from './sets'
 import { anzahl, bedeutung, tx } from './sprache'
-import { KartenSymbol, TauschSymbol, TestSymbol, UhrSymbol, Wiederholen } from './Symbole'
+import { HOEREN_AB, zahlMitTon } from './hoerplan'
+import { HoerSymbol, KartenSymbol, TauschSymbol, TestSymbol, UhrSymbol, Wiederholen } from './Symbole'
 import { ThemenIcon } from './ThemenIcons'
 import { paareLaden, SITZT_NACH, type Paar } from './verwechslung'
 import { wortStaende, type WortStand } from './wortstand'
@@ -31,7 +32,9 @@ export default function Vokabeln({
   setId,
   onSet,
   onStart,
+  onHoeren,
 }: {
+  onHoeren: () => void
   setId: string | null // gerade geöffnetes Set
   onSet: (id: string | null) => void
   onStart: (modus: SetModus, set: VokabelSet | null) => void // null = alles, was fällig ist
@@ -83,6 +86,7 @@ export default function Vokabeln({
         sets[0]
   const offen = gewaehlt ?? (breit ? vorschlag() : undefined)
   const gelernt = daten.gelernt.size
+  const mitTon = zahlMitTon(daten.gelernt)
 
   return (
     <main className={`vokabeln ${gewaehlt ? 'set-offen' : ''}`}>
@@ -122,6 +126,23 @@ export default function Vokabeln({
               </small>
             </span>
             {daten.faellig > 0 && <span className="pfeil">›</span>}
+          </button>
+          <button className="zeile set-zeile gruppe vk-hoeren" disabled={mitTon < HOEREN_AB} onClick={onHoeren}>
+            <span className="vk-hoer-symbol">
+              <HoerSymbol />
+            </span>
+            <span className="zeile-text">
+              <strong>{tx('Hören', 'Listening')}</strong>
+              <small className="set-unter">
+                {mitTon < HOEREN_AB
+                  ? tx(
+                      `Noch ${anzahl(HOEREN_AB - mitTon, 'gelerntes Wort', 'gelernte Wörter', '', '')} mit Ton, dann geht es los`,
+                      `${anzahl(HOEREN_AB - mitTon, '', '', 'more learned word', 'more learned words')} with sound until this opens`,
+                    )
+                  : tx(`${mitTon} deiner Wörter mit Ton`, `${mitTon} of your words with sound`)}
+              </small>
+            </span>
+            {mitTon >= HOEREN_AB && <span className="pfeil">›</span>}
           </button>
           <SetZeile
             set={schwer}

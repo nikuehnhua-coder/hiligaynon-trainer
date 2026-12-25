@@ -51,6 +51,15 @@ export const Wiederholen = ({ className = '' }: P) => (
   </svg>
 )
 
+/** Kopfhörer */
+export const HoerSymbol = ({ className = '' }: P) => (
+  <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">
+    <path d="M4.6 14.5v-2.1a7.4 7.4 0 0 1 14.8 0v2.1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    <rect x="2.8" y="13" width="5" height="8" rx="2.2" fill={GOLD} />
+    <rect x="16.2" y="13" width="5" height="8" rx="2.2" fill={GOLD} />
+  </svg>
+)
+
 /** Zwei gefächerte Karten, die vordere mit Bild und Zeile */
 export const KartenSymbol = ({ className = '' }: P) => (
   <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">

@@ -4978,6 +4978,183 @@ textarea.eingabe {
   color: var(--rot);
 }
 
+/* Hören: großer Lautsprecher, darunter „Nochmal“ und „Langsamer“ */
+.hoer-feld {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  width: 100%;
+}
+.vorlesen.hoer-knopf {
+  width: 92px;
+  height: 92px;
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--meer) 70%, black);
+}
+.hoer-text {
+  display: grid;
+  align-content: center;
+  min-height: 97px;
+  margin: 0;
+  font-family: var(--anzeige);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.hoer-tempo {
+  display: flex;
+  gap: 10px;
+}
+.hoer-tempo button {
+  min-width: 118px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--linie);
+  border-bottom-width: 3px;
+  border-radius: 14px;
+  background: var(--papier);
+  color: var(--meer);
+  font-weight: 700;
+}
+.hoer-aus {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: none;
+  background: none;
+  color: var(--leise);
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wahl-gitter.hoer-saetze {
+  grid-template-columns: 1fr;
+}
+.vk-hoer-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--blau);
+  color: white;
+  font-size: 1.5rem;
+}
+
+/* Einsprechen: Knopf neben einer Zeile Hinweis; im Bereich „Record words“ groß in der Mitte */
+.sprechen {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 72px;
+  margin: 0 0 14px;
+  padding: 8px 12px 8px 8px;
+  border: 1.5px solid var(--linie);
+  border-radius: 18px;
+  background: var(--papier);
+}
+.sprech-knopf {
+  --pegel: 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--meer);
+  color: #fffdf8;
+  touch-action: manipulation;
+}
+.sprech-knopf:disabled {
+  opacity: 0.5;
+}
+.sprech-knopf svg {
+  width: 56%;
+  height: 56%;
+}
+.laeuft .sprech-knopf {
+  background: var(--rot);
+  box-shadow: 0 0 0 calc(3px + 9px * var(--pegel)) color-mix(in srgb, var(--rot) 26%, transparent);
+}
+.sprech-halt {
+  width: 34%;
+  height: 34%;
+  border-radius: 4px;
+  background: currentColor;
+}
+.sprech-hinweis {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--leise);
+  text-align: left;
+}
+.laeuft .sprech-hinweis {
+  color: var(--rot);
+  font-weight: 700;
+}
+.mit-hinweis .sprech-hinweis {
+  color: var(--text);
+  font-weight: 600;
+}
+.sprech-taten {
+  display: flex;
+  gap: 8px;
+}
+.sprech-taten:empty {
+  display: none;
+}
+.sprechen.mit-hinweis:not(.gross) .sprech-taten {
+  grid-column: 2 / -1;
+}
+.sprechen.gross {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.gross .sprech-knopf {
+  width: 104px;
+  height: 104px;
+}
+.gross .sprech-hinweis {
+  min-height: 2.7em;
+  max-width: 30em;
+  font-size: 1rem;
+  text-align: center;
+}
+.gross .sprech-taten {
+  min-height: 40px;
+}
+/* Beim Aufnehmen verschwinden die kleinen Knöpfe, der große darf dabei nicht wandern */
+.gross:not(:has(.sprech-taten > *)) > .haupt {
+  margin-top: 54px;
+}
+.gross:has(.sprech-taten:empty) > .haupt {
+  margin-top: 54px;
+}
+.sprech-zustimmung ul {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding-left: 1.2em;
+  line-height: 1.45;
+}
+.sprech-liste li {
+  gap: 8px;
+}
+.pruef-link {
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+  font-size: 0.9rem;
+}
+
 /* Satzaufgaben am Desktop: gleiche große Karte wie bei den Wörtern */
 @media (min-width: 900px) {
   .lektion:not(.grammatik) .aufgabe:has(.g-satz, .vorgabe) {

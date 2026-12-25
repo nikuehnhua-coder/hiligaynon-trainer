@@ -41,6 +41,12 @@ import {
 import type { VokabelSet } from './sets'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
 import { Vorlesen } from './Aussprache'
+import { hatTon } from './aufnahmen'
+import { HoerFeld } from './Hoeren'
+import { ANTEIL_WIEDERHOLEN, pruefeGehoert } from './hoerplan'
+import { useKeinTon } from './keinTon'
+import { toeneAn } from './klang'
+import { hoerbar } from './tonspeicher'
 
 const PAARE_PRO_SITZUNG = 3 // verwechselte Paare, die beim Wiederholen von selbst kommen
 
@@ -87,6 +93,7 @@ export default function Lernsitzung({
     staende: Map<string, WortStand>
     bekannt: Set<string>
     grammatik: Set<string>
+    ton: Set<string> // was sich jetzt anhören lässt
   } | null>(null)
   const [paare, setPaare] = useState<Paar[]>([])
   useEffect(() => {
@@ -100,7 +107,8 @@ export default function Lernsitzung({
             : []
           : offene.filter((p) => p.dran).slice(0, minuten ? 1 : PAARE_PRO_SITZUNG),
       )
-      setWissen({ staende, bekannt: new Set((await db.karten.toArray()).map((k) => k.wortId)), grammatik: await fertigeGrammatik() })
+      const bekannt = new Set((await db.karten.toArray()).map((k) => k.wortId))
+      setWissen({ staende, bekannt, grammatik: await fertigeGrammatik(), ton: await hoerbar([...bekannt]) })
     })()
   }, [set, minuten])
 
@@ -143,6 +151,14 @@ export default function Lernsitzung({
         : null,
     [karte, modus, wissen],
   )
+  // Ab und zu wird die Karte nur gehört statt gelesen. Beim Tipp auf „Gerade kein Ton“ steht sofort das Wort da
+  const ohneTon = useKeinTon()
+  const [kaputt, setKaputt] = useState<Lernkarte | null>(null)
+  const gewuerfelt = useMemo(
+    () => !!karte?.karte && karte.richtung === 'hil-de' && hatTon(karte.wort.id) && Math.random() < ANTEIL_WIEDERHOLEN,
+    [karte],
+  )
+  const hoert = gewuerfelt && !frage && !ohneTon && kaputt !== karte && toeneAn() && !!wissen?.ton.has(karte!.wort.id)
   const [satzAusgang, setSatzAusgang] = useState<Ausgang | null>(null)
 
   // Bei neuer Karte oder anderem Modus: Antwort zurücksetzen
@@ -227,7 +243,7 @@ export default function Lernsitzung({
   function pruefeEingabe(e: React.FormEvent) {
     e.preventDefault()
     if (!karte || aufgedeckt || !eingabe.trim()) return
-    const p = pruefe(eingabe, karte.wort, karte.richtung)
+    const p = (hoert ? pruefeGehoert : pruefe)(eingabe, karte.wort, karte.richtung)
     setPruefung(p)
     if (p.anderes) verwechslungMerken(karte.wort.id, p.anderes.id).catch(() => {})
     setVorschlag(p.ergebnis === 'richtig' ? Rating.Good : p.ergebnis === 'fast' ? Rating.Hard : Rating.Again)
@@ -468,10 +484,12 @@ export default function Lernsitzung({
         </div>
 
         <div className="vorne">
-          {hilZuerst ? (
+          {hoert && !aufgedeckt ? (
+            <HoerFeld ding={wort} text={wort.hil} offen={false} onKaputt={() => setKaputt(karte)} />
+          ) : hilZuerst ? (
             <div className="mit-ton">
               <p className="wort hil">{wort.hil}</p>
-              <Vorlesen wort={wort} auto klein />
+              <Vorlesen wort={wort} auto={!hoert} klein />
             </div>
           ) : (
             <>

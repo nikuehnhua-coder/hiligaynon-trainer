@@ -8,6 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import Vokabeln, { type SetModus } from './VokabelTab'
 import Karteikarten from './Karteikarten'
 import SetTest from './SetTest'
+import HoerModus from './HoerModus'
 import Zuordnen from './Zuordnen'
 import type { VokabelSet } from './sets'
 import { faelligAnzahl } from './lernen'
@@ -28,6 +29,7 @@ type Tab = (typeof TABS)[number]
 type Vollbild =
   | { art: 'lektion'; lektion: LektionT }
   | { art: SetModus; set: VokabelSet | null; minuten?: number }
+  | { art: 'hoeren' }
   | { art: 'einstufung'; linie: number }
   | { art: 'grammatik'; grammatik: GrammatikT; nurLesen?: boolean }
   | null
@@ -63,6 +65,8 @@ export default function App() {
             nurLesen={vollbild.nurLesen}
             onEnde={() => setVollbild(null)}
           />
+        ) : vollbild.art === 'hoeren' ? (
+          <HoerModus onEnde={() => setVollbild(null)} />
         ) : vollbild.art === 'einstufung' ? (
           <Einstufung linie={vollbild.linie} onEnde={() => setVollbild(null)} />
         ) : (
@@ -87,7 +91,7 @@ export default function App() {
         />
       )}
       {tab === 'vokabeln' && (
-        <Vokabeln setId={setId} onSet={setSetId} onStart={(art, set) => setVollbild({ art, set })} />
+        <Vokabeln setId={setId} onSet={setSetId} onStart={(art, set) => setVollbild({ art, set })} onHoeren={() => setVollbild({ art: 'hoeren' })} />
       )}
       {tab === 'woerterbuch' && <Woerterbuch />}
       {tab === 'profil' && (

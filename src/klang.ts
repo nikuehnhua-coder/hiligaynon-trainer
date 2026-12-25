@@ -5,6 +5,7 @@ let ctx: AudioContext | null = null
 let an = true
 holeEinstellung('toene', true).then((w) => (an = w))
 
+export const toeneAn = () => an
 export function toeneSetzen(wert: boolean) {
   an = wert
 }

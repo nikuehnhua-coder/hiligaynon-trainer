@@ -40,30 +40,33 @@ export async function backupDatei(): Promise<File> {
   })
 }
 
-type SpeicherErgebnis = 'geteilt' | 'heruntergeladen' | 'abgebrochen'
+/** `antippen`: Das Vorbereiten hat zu lange gedauert, der Browser verlangt für das Teilen-Menü einen neuen Tipp */
+type SpeicherErgebnis = 'geteilt' | 'heruntergeladen' | 'abgebrochen' | 'antippen'
 
-export const backupSpeichern = async () => teilenOderLaden(await backupDatei(), 'Hiligaynon-Fortschritt')
-
-export const dateiSpeichern = (inhalt: string, name: string, type = 'application/json') =>
-  teilenOderLaden(new File([inhalt], name, { type }), name)
+export const backupSpeichern = async () => teilenOderLaden([await backupDatei()], 'Hiligaynon-Fortschritt')
 
 /** Auf dem Handy über das Teilen-Menü (AirDrop, Dateien, iCloud Drive), am Computer als Download. */
-async function teilenOderLaden(datei: File, titel: string): Promise<SpeicherErgebnis> {
+export async function teilenOderLaden(dateien: File[], titel: string, nochmalTippen = false): Promise<SpeicherErgebnis> {
   const touch = window.matchMedia('(pointer: coarse)').matches
-  if (touch && navigator.canShare?.({ files: [datei] })) {
+  if (touch && navigator.canShare?.({ files: dateien })) {
     try {
-      await navigator.share({ files: [datei], title: titel })
+      await navigator.share({ files: dateien, title: titel })
       return 'geteilt'
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'abgebrochen'
+      if (nochmalTippen && (e as Error).name === 'NotAllowedError') return 'antippen'
     }
   }
-  const url = URL.createObjectURL(datei)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = datei.name
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  for (const datei of dateien) {
+    const url = URL.createObjectURL(datei)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = datei.name
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    // Mehrere Downloads im selben Augenblick verschluckt der Browser
+    if (datei !== dateien.at(-1)) await new Promise((r) => setTimeout(r, 400))
+  }
   return 'heruntergeladen'
 }
 

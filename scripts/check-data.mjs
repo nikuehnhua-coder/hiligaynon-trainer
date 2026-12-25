@@ -1,5 +1,5 @@
 // Prüft alle Vokabeldateien in data/ auf Pflichtfelder, erlaubte Werte und doppelte IDs.
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bauePfad } from '../src/pfadbau.ts'
 import { unbekannteTeile, zerlege } from '../src/satzlogik.ts'
@@ -146,6 +146,13 @@ for (const datei of readdirSync(join(dir, 'saetze')).filter((f) => f.startsWith(
       if (!haltNr.has(`g-${g}`)) fehler.push(`${ort}: Grammatik "${g}" gibt es nicht`)
       else if (haltNr.get(`g-${g}`) > hier) fehler.push(`${ort}: Grammatik "${g}" kommt erst nach diesem Halt`)
     for (const t of unbekannteTeile(s, wortNachId, hilfswoerter, namen)) fehler.push(`${ort}: "${t}" ist an dieser Stelle nicht bekannt`)
+  }
+
+// Aufnahmen: Jeder Verweis braucht seine Datei (public/ton/ kommt aus dem Zweig „ton“, siehe scripts/aufnahmen.mjs)
+if (!process.env.DATEN)
+  for (const [id, datei] of Object.entries(lies('aufnahmen/liste.json'))) {
+    if (!ids.has(id)) fehler.push(`aufnahmen/liste.json: "${id}" gibt es nicht`)
+    if (!existsSync(new URL(`../public/ton/${datei}.m4a`, import.meta.url))) fehler.push(`aufnahmen/liste.json (${id}): public/ton/${datei}.m4a fehlt`)
   }
 
 // Nur ein Hinweis: zwei Wörter mit derselben Bedeutung, für die noch kein Vergleich geschrieben ist

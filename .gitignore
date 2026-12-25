@@ -9,8 +9,9 @@ dexie-cloud.json
 dexie-cloud.key
 *.key
 
-# Rohaufnahmen zum Schneiden (nicht ins Repo)
+# Aufnahmen: Rohdateien nie ins Repo, fertige Töne nur im Zweig „ton“
 audio-eingang/
+public/ton/
 dist-karte
 karte-vergleich
 strasse-vergleich

@@ -4,6 +4,7 @@ import { Kuerzel, useEnter, WeissNicht, type Antwort } from './Lektion'
 import { andersRichtig, normal, pruefe } from './pruefen'
 import { bausteine, bekannteKerne, ersatzErgebnis, luecke, lueckenErsatz, lueckenOptionen, stattForm, werteSatz } from './saetze'
 import { Vorgabe } from './Vorgabe'
+import { HoerFeld } from './Hoeren'
 import { kern, zerlege, type Satz } from './satzlogik'
 import { tx } from './sprache'
 import type { Wort } from './vokabeln'
@@ -267,9 +268,11 @@ export function SatzBauen({
 /** Ganzer Satz zum Eintippen. */
 export function SatzTippen({
   satz,
+  hoeren,
   gesperrt,
   onAntwort,
 }: {
+  hoeren?: () => void // schreiben, was man hört; wird gerufen, wenn der Ton nicht zu laden ist
   satz: Satz
   gesperrt: boolean
   onAntwort: Antwort
@@ -293,7 +296,14 @@ export function SatzTippen({
   return (
     <>
       <section className="aufgabe">
-        <Vorgabe auftrag={tx('Übersetze ins Hiligaynon:', 'Translate into Hiligaynon:')} satz={vorgabe(satz)} />
+        {hoeren ? (
+          <>
+            <p className="frage">{tx('Schreib, was du hörst', 'Write what you hear')}</p>
+            <HoerFeld ding={satz} text={vorgabe(satz)} offen={zu} onKaputt={hoeren} schalter={false} />
+          </>
+        ) : (
+          <Vorgabe auftrag={tx('Übersetze ins Hiligaynon:', 'Translate into Hiligaynon:')} satz={vorgabe(satz)} />
+        )}
         <p className="tipp-hinweis">
           {tx(`${anzahlWoerter} Wörter`, `${anzahlWoerter} words`)}
         </p>

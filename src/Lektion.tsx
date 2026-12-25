@@ -22,6 +22,9 @@ import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useS
 import Sonne from './Sonne'
 import { ErgebnisZeichen, Flamme } from './Symbole'
 import { Vorlesen } from './Aussprache'
+import { HoerFeld } from './Hoeren'
+import { hoerWoerter, pruefeGehoert } from './hoerplan'
+import { useKeinTon } from './keinTon'
 import { useLernUhr } from './lernzeit'
 import { verwechslungMerken } from './verwechslung'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
@@ -31,6 +34,7 @@ import { alleWoerter, wortNachId, type Wort } from './vokabeln'
 type Aufgabe = (
   | { art: 'neu'; wort: Wort }
   | { art: 'wort'; wort: Wort }
+  | { art: 'hoeren'; wort: Wort } // ein schon gelerntes Wort nur hören; bei „Gerade kein Ton“ wird daraus „wort“
   | { art: 'luecke'; satz: Satz; wort: Wort }
   | { art: 'satz'; satz: Satz }
 ) & { nochmal?: boolean } // war falsch und kommt am Ende noch einmal
@@ -50,7 +54,7 @@ function mischenNach(woerter: Wort[], zuletzt?: string): Wort[] {
   return m
 }
 
-export function planen(woerter: Wort[], neu: Set<string>, saetze: SatzPlan): Aufgabe[] {
+export function planen(woerter: Wort[], neu: Set<string>, saetze: SatzPlan, hoeren: Wort[] = []): Aufgabe[] {
   const plan: Aufgabe[] = []
   const neue = woerter.filter((w) => neu.has(w.id))
   // Phase 1: Pakete aus 2–3 neuen Wörtern zeigen und gleich abfragen, danach alle Wörter gemischt
@@ -62,6 +66,7 @@ export function planen(woerter: Wort[], neu: Set<string>, saetze: SatzPlan): Auf
   mischenNach(woerter, letzte?.art === 'wort' ? letzte.wort.id : undefined).forEach((wort) =>
     plan.push({ art: 'wort', wort }),
   )
+  hoeren.forEach((wort) => plan.push({ art: 'hoeren', wort }))
   // Phase 2 und 3: Sätze
   saetze.luecken.forEach((l) => plan.push({ art: 'luecke', ...l }))
   saetze.ganze.forEach((satz) => plan.push({ art: 'satz', satz }))
@@ -99,6 +104,8 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   const [bekannt, setBekannt] = useState<Set<string>>(new Set())
   const [grammatik, setGrammatik] = useState<Set<string>>(new Set())
   const [neu, setNeu] = useState<Set<string> | null>(null)
+  const ohneTon = useKeinTon()
+  const [kaputt, setKaputt] = useState(-1) // Schritt, dessen Aufnahme sich nicht laden ließ
   const [schlange, setSchlange] = useState<Aufgabe[]>([])
   const [erledigt, setErledigt] = useState(0)
   const [schritt, setSchritt] = useState(0) // zählt jede gezeigte Aufgabe, auch Wiederholungen
@@ -131,15 +138,21 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       vorherRef.current = await belohnungsStand()
       // Für Sätze zählt nur wirklich abgeschlossene Grammatik
       const g = await fertigeGrammatik()
-      const saetze = satzPlan(lektion, gelernt, g, await wortStaende())
+      const staende = await wortStaende()
+      const saetze = satzPlan(lektion, gelernt, g, staende)
+      const hoeren = await hoerWoerter(lektion.woerter, gelernt, staende)
       setBekannt(new Set([...gelernt, ...lektion.woerter.map((w) => w.id)]))
       setGrammatik(g)
       setNeu(n)
-      setSchlange(planen(lektion.woerter, n, saetze))
+      setSchlange(planen(lektion.woerter, n, saetze, hoeren))
     })()
   }, [lektion, einheit])
 
-  const aufgabe = schlange[0]
+  const geplant = schlange[0]
+  const aufgabe: Aufgabe | undefined = useMemo(
+    () => (geplant?.art === 'hoeren' && (ohneTon || kaputt === schritt) ? { ...geplant, art: 'wort' } : geplant),
+    [geplant, ohneTon, kaputt, schritt],
+  )
   // Schon gesehen: früher gelernt oder in dieser Lektion bereits vorgestellt (für den Vergleich ähnlicher Wörter)
   const vorher = useMemo(() => {
     const ids = lektion.woerter.map((w) => w.id)
@@ -298,10 +311,11 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
           gesperrt={ausgang !== null}
           onAntwort={beantwortet}
           onWeiter={weiter}
+          onKaputt={() => setKaputt(schritt)}
         />
       )}
 
-      {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} richtung="de-hil" onWeiter={weiter} />}
+      {ausgang && <Rueckmeldung ausgang={ausgang} serie={serie} richtung={aufgabe?.art === 'hoeren' ? 'hil-de' : 'de-hil'} onWeiter={weiter} />}
       {abbruchFrage}
     </main>
   )
@@ -343,7 +357,9 @@ function AufgabeAnsicht({
   gesperrt,
   onAntwort,
   onWeiter,
+  onKaputt,
 }: {
+  onKaputt: () => void
   aufgabe: Aufgabe
   tippen: boolean
   bekannt: Set<string>
@@ -362,6 +378,12 @@ function AufgabeAnsicht({
         <Tippen wort={aufgabe.wort} richtung="de-hil" bekannt={bekannt} {...g} />
       ) : (
         <Auswahl wort={aufgabe.wort} richtung="de-hil" bekannt={bekannt} {...g} />
+      )
+    case 'hoeren':
+      return tippen ? (
+        <Tippen wort={aufgabe.wort} richtung="hil-de" hoeren={onKaputt} {...g} />
+      ) : (
+        <Auswahl wort={aufgabe.wort} richtung="hil-de" hoeren={onKaputt} {...g} />
       )
     case 'luecke':
       return (
@@ -449,9 +471,13 @@ export function Auswahl({
   bekannt,
   mit,
   zahl,
+  hoeren,
+  ohneSchalter = false,
   gesperrt,
   onAntwort,
 }: {
+  ohneSchalter?: boolean // im Hör-Modus selbst gibt es kein „Gerade kein Ton“
+  hoeren?: () => void // nur hören, der Text bleibt bis zur Antwort verborgen; wird gerufen, wenn der Ton nicht zu laden ist
   wort: Wort
   richtung: Richtung
   bekannt?: Set<string>
@@ -493,11 +519,15 @@ export function Auswahl({
   return (
     <>
       <section className="aufgabe">
-        <p className="frage">{frageText(richtung)}</p>
-        <div className="mit-ton">
-          <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
-          {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
-        </div>
+        <p className="frage">{hoeren ? tx('Was hörst du?', 'What do you hear?') : frageText(richtung)}</p>
+        {hoeren ? (
+          <HoerFeld ding={wort} text={wort.hil} offen={gesperrt || !!gewaehlt} onKaputt={hoeren} schalter={!ohneSchalter} />
+        ) : (
+          <div className="mit-ton">
+            <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+            {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
+          </div>
+        )}
         {richtung === 'de-hil' && <NichtGesucht wort={wort} bekannt={bekannt} />}
       </section>
       <div className="lektion-fuss">
@@ -533,10 +563,14 @@ export function Tippen({
   wort,
   richtung,
   bekannt,
+  hoeren,
+  ohneSchalter = false,
   gesperrt,
   onAntwort,
 }: {
   wort: Wort
+  hoeren?: () => void
+  ohneSchalter?: boolean
   richtung: Richtung
   bekannt?: Set<string>
   gesperrt: boolean
@@ -546,7 +580,7 @@ export function Tippen({
   function pruefen(e: React.FormEvent) {
     e.preventDefault()
     if (gesperrt || !eingabe.trim()) return
-    const p = pruefe(eingabe, wort, richtung)
+    const p = hoeren ? pruefeGehoert(eingabe, wort, richtung) : pruefe(eingabe, wort, richtung)
     onAntwort(p.ergebnis, loesungText(wort, richtung), wort.id, p.grund, false, undefined, p.anderes?.id)
   }
   const aufgeben = () => {
@@ -557,15 +591,23 @@ export function Tippen({
     <>
       <section className="aufgabe">
         <p className="frage">
-          {richtung === 'de-hil'
-            ? tx('Schreib auf Hiligaynon', 'Write in Hiligaynon')
-            : spracheInfo(ausgangssprache()).auf}
+          {hoeren
+            ? richtung === 'de-hil'
+              ? tx('Schreib, was du hörst', 'Write what you hear')
+              : tx('Was bedeutet das, was du hörst?', 'What does it mean?')
+            : richtung === 'de-hil'
+              ? tx('Schreib auf Hiligaynon', 'Write in Hiligaynon')
+              : spracheInfo(ausgangssprache()).auf}
         </p>
-        <div className="mit-ton">
-          <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
-          {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
-        </div>
-        {richtung === 'de-hil' && <NichtGesucht wort={wort} bekannt={bekannt} />}
+        {hoeren ? (
+          <HoerFeld ding={wort} text={richtung === 'de-hil' ? `${wort.hil} – ${bedeutung(wort)}` : wort.hil} offen={gesperrt} onKaputt={hoeren} schalter={!ohneSchalter} />
+        ) : (
+          <div className="mit-ton">
+            <p className={`gross ${richtung === 'hil-de' ? 'hil' : ''}`}>{frageWort(wort, richtung)}</p>
+            {richtung === 'hil-de' && <Vorlesen wort={wort} auto klein />}
+          </div>
+        )}
+        {richtung === 'de-hil' && !hoeren && <NichtGesucht wort={wort} bekannt={bekannt} />}
       </section>
       <form className="lektion-fuss" onSubmit={pruefen}>
         <input

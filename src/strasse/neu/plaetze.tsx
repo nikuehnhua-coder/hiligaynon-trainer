@@ -91,7 +91,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     vorplatz: {
       belag: { art: 'beton', f: BELAG.kuehl }, saat: 5,
       boden: <><Spielfeld x={0} b={84} zone={BELAG.petrol.grund} /><Hopse x={112} y={34} /></>,
-      bild: <>{G(-46, 9, <Flagge x={0} h={88} />)}<Kind x={-24} y={16} i={0} pose="winkt" /><Kind x={14} y={24} i={3} pose="geht" spiegel /><circle cx="-4" cy="22" r="2.200" fill={P.terra.licht} /><Kind x={116} y={26} i={1} pose="winkt" /><Baumring x={140} y={16} h={58} b={40} saat={3} f={stufen(P.petrol.grund)} /></>,
+      bild: <>{G(6, 9, <Flagge x={0} h={98} />)}<Kind x={-24} y={16} i={0} pose="winkt" /><Kind x={14} y={24} i={3} pose="geht" spiegel /><circle cx="-4" cy="22" r="2.200" fill={P.terra.licht} /><Kind x={116} y={26} i={1} pose="winkt" /><Baumring x={176} y={16} h={58} b={40} saat={3} f={stufen(P.petrol.grund)} /></>,
     },
     laternen: [{ art: 'solar', x: -88 }], zebraBei: 138,
   },

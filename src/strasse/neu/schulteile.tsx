@@ -2,7 +2,7 @@
 // Jalousie- und Klappfenster, Pflanzkübel aus Reifen, Betonsitzgruppen, bemalte Mauern, Tore. Fußlinie y = 0.
 import { Fragment, useContext, type ReactNode } from 'react'
 import { mische, N, P, ton } from '../farben'
-import { BETON, EISEN, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, z, zufall, type Stufen } from '../bauten/teile'
+import { Baluster, BETON, BLECH, bogenfeld, EISEN, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, z, zufall, type Stufen } from '../bauten/teile'
 import { Busch, HAUT, LAUB, Mensch } from './natur'
 import { NurNacht, NurTag, Tagesphase } from './spaet'
 
@@ -24,10 +24,15 @@ export const GRUENE: Uniform = { hemd: N.weiss, hose: P.gruen.schatten, rock: P.
 export type Kindplatz = [x: number, y: number, g?: number, was?: string]
 type Pkt = [number, number]
 /** Schülergruppe: egal wie viele Kinder, nur wenige Pfade (nach Farbe zusammengefasst). Gerade Plätze Jungen, ungerade Mädchen */
-export function Schueler({ l, u = DORF, saat = 0, ranzen, tag = true, halb }: { l: Kindplatz[]; u?: Uniform; saat?: number; ranzen?: boolean; tag?: boolean; /** hinter einer Brüstung: ohne Beine */ halb?: boolean }) {
+export function Schueler({ l, saat = 0, ...rest }: { l: Kindplatz[]; u?: Uniform; saat?: number; ranzen?: boolean; tag?: boolean; halb?: boolean }) {
+  // hintere Reihen zuerst, jede Reihe für sich: sonst läge Haut der einen über dem Hemd der anderen
+  const reihen = [...new Set(l.map((k) => k[1]))].sort((a, b) => a - b)
+  return <>{reihen.map((y) => <Schuelerreihe key={y} l={l.map((k, i) => ({ k, i })).filter(({ k }) => k[1] === y)} saat={saat} {...rest} />)}</>
+}
+function Schuelerreihe({ l, u = DORF, saat = 0, ranzen, tag = true, halb }: { l: { k: Kindplatz; i: number }[]; u?: Uniform; saat?: number; ranzen?: boolean; tag?: boolean; /** hinter einer Brüstung: ohne Beine */ halb?: boolean }) {
   const t: Record<string, string> = {}
   const dazu = (f: string, d: string) => { t[f] = (t[f] ?? '') + d }
-  l.forEach(([x, y, g = 0.76, was = '.'], i) => {
+  l.forEach(({ k: [x, y, g = 0.76, was = '.'], i }) => {
     const [v, art] = [was !== '.' && was === was.toUpperCase() ? -g : g, was.toLowerCase()]
     const maedchen = (i + saat) % 2 === 1
     const haut = HAUT[(i + saat) % 3]
@@ -182,3 +187,63 @@ export const Ashoka = ({ x, y = 0, h = 80, saat = 1 }: { x: number; y?: number; 
 export const Nachtlampe = ({ x, y, h = 24 }: { x: number; y: number; h?: number }) => <><circle cx={x} cy={y} r="1.6" fill={LAMPE} /><NurNacht><Fl d={`M${z(x - 1.5)} ${y}h3L${z(x + h * 0.42)} ${z(y + h)}H${z(x - h * 0.42)}z`} f={LAMPE} o={0.2} /></NurNacht></>
 /** Beet mit bemalter Betonkante */
 export const Kantenbeet = ({ x, y = 0, b, saat = 1, f = P.petrol.licht, bluete = P.rot.licht }: { x: number; y?: number; b: number; saat?: number; f?: string; bluete?: string }) => <g>{reihe(Math.max(1, Math.round(b / 17)), (i) => { const w = b / Math.max(1, Math.round(b / 17)); return <g key={i} transform={`translate(${z(x + (i + 0.5) * w)} ${y - 3})`}><Busch b={w * 1.15} h={7 + ((i + saat) % 3) * 2} saat={saat + i} bluete={i % 2 ? bluete : undefined} /></g> })}<Fl d={re(x, y - 4, b, 4)} f={f} /><Fl d={reihe(Math.floor(b / 6), (i) => (i % 2 ? '' : re(x + i * 6, y - 4, 6, 4))).join('')} f={N.weiss} /><Fl d={re(x, y - 4, b, 0.9)} f={N.weiss} o={0.7} /><Fl d={re(x, y - 0.9, b, 0.9)} f={ton(f, -0.2)} /></g>
+
+/* ---------------- Betonbau und Sporthalle ---------------- */
+
+/** Ein Stockwerk mit offenem Gang: Rückwand im Schatten, je Klasse Tür und Jalousieband, davor Brüstung und Stützen. y = Boden */
+export function Gang({ x, y, b, h = 36, n, s, c, k, saat, art = 'platte', kinder, uni = STADT }: { x: number; y: number; b: number; h?: number; n: number; s: Stufen; c: Stufen; k: Stufen; saat: number; art?: 'platte' | 'stab' | 'baluster' | 'offen'; kinder?: Kindplatz[]; uni?: Uniform }) {
+  const w = b / n
+  const licht = (i: number) => zufall(saat * 2.1 + i * 3.7)
+  return (
+    <g>
+      <Fl d={re(x, y - h, b, h)} f={s.schatten} /><Fl d={re(x, y - 9, b, 9)} f={mische(s.schatten, k.schatten, 0.55)} />
+      <Fl d={reihe(n, (i) => re(x + i * w + 3.5, y - 27, 9, 27)).join('')} f={c.schatten} /><Fl d={reihe(n, (i) => re(x + i * w + 4.5, y - 26, 7, 26)).join('')} f={k.grund} /><Fl d={reihe(n, (i) => re(x + i * w + 4.5, y - 26, 1.4, 26) + re(x + i * w + 6.3, y - 14, 3.6, 0.9)).join('')} f={k.tief} />
+      <g data-dunkel=""><Fl d={reihe(n, (i) => (licht(i) > 0.7 ? re(x + i * w + 4.5, y - 26, 7, 26) : '')).join('')} f={INNEN} /></g>
+      <Fl d={reihe(n, (i) => re(x + i * w + 15, y - 27, w - 20, 15)).join('')} f={c.schatten} /><Fl d={reihe(n, (i) => re(x + i * w + 16, y - 26, w - 22, 13)).join('')} f={INNEN} /><Fl d={reihe(n, (i) => (licht(i + 5) > 0.45 ? re(x + i * w + 16, y - 26, w - 22, 13) : '')).join('')} f={INNEN_W} />
+      <Fl d={reihe(n, (i) => reihe(5, (j) => re(x + i * w + 16, y - 26 + (j + (licht(i) > 0.5 ? 0.1 : 0.4)) * 2.6, w - 22, licht(i) > 0.5 ? 2 : 1.2)).join('')).join('')} f={N.glasS} /><Fl d={reihe(n, (i) => re(x + i * w + 16 + (w - 22) / 2 - 0.5, y - 26, 1, 13) + re(x + i * w + 14, y - 12, w - 18, 1.4)).join('')} f={c.licht} />
+      <Fl d={re(x, y - h, b, 7)} f={mische(s.tief, N.dunkel, 0.3)} o={0.75} /><Fl d={`M${x} ${y - h}h${b}v7L${x} ${y - h + 12}z`} f={N.dunkel} o={0.16} />
+      {kinder && <Schueler l={kinder} u={uni} saat={saat} ranzen />}
+      {art === 'platte' && <><Fl d={re(x, y - 11, b, 11)} f={c.grund} /><Fl d={reihe(Math.floor(b / 6), (i) => re(x + 2 + i * 6, y - 8, 3.4, 4.6)).join('')} f={c.tief} /><Fl d={reihe(Math.floor(b / 6), (i) => re(x + 2 + i * 6, y - 8, 0.9, 4.6)).join('')} f={c.licht} /></>}
+      {art === 'stab' && <Fl d={reihe(Math.floor(b / 3), (i) => re(x + 1 + i * 3, y - 10, 0.9, 10)).join('')} f={k.licht} />}
+      {art === 'baluster' && <><Fl d={re(x, y - 9, b, 9)} f={s.tief} o={0.6} /><Baluster x={x} y={y - 9} b={b} h={8.5} s={c} schritt={3.6} /></>}
+      {art !== 'offen' && <><Fl d={re(x, y - 12, b, 2)} f={art === 'stab' ? k.licht : c.licht} /><Fl d={re(x, y - 10.2, b, 0.8)} f={c.tief} /></>}
+      <Fl d={reihe(n + 1, (i) => re(x + i * w - 2 + (i ? (i === n ? -2 : 0) : 2), y - h, 4, h)).join('')} f={c.licht} /><Fl d={reihe(n + 1, (i) => re(x + i * w - 2 + (i ? (i === n ? -2 : 0) : 2), y - h, 1.4, h)).join('')} f={c.schatten} />
+      <Fl d={re(x - 2, y - 1, b + 4, 3.4)} f={c.licht} /><Fl d={re(x - 2, y + 1.6, b + 4, 1.4)} f={c.tief} />
+    </g>
+  )
+}
+/** Überdachter Platz (covered court): gewölbtes Blechdach auf Fachwerkbögen, die nach hinten kleiner werden, hinten Bühne mit gemaltem Prospekt.
+ *  Mitte x, Fuß y = 0; innen: was vorn auf dem Spielfeld los ist */
+export function Halle({ x, b, h, stich = 24, d, t, wand, name, saat = 1, innen }: { x: number; b: number; h: number; stich?: number; d: Stufen; t: Stufen; wand: Stufen; name?: string; saat?: number; innen?: ReactNode }) {
+  const v = (q: number) => ({ l: -b / 2 + q * b * 0.24, r: b / 2 - q * b * 0.24, o: -h + q * h * 0.2, u: -q * h * 0.25, st: stich * (1 - q * 0.42) }) // Tiefe q = 0 vorn … 1 hinten
+  const bogen = (q: number, a = 0) => { const p = v(q); return `M${z(p.l)} ${z(p.o + a)}Q0 ${z(p.o - 2 * p.st + a)} ${z(p.r)} ${z(p.o + a)}` }
+  const H = v(1)
+  const punkt = (q: number, k: number, dy = 0) => { const p = v(q); const x0 = p.l + (p.r - p.l) * k; const s = 4 * k * (1 - k); return `${z(x0)} ${z(p.o - p.st * s + dy)}` }
+  return (
+    <g transform={`translate(${x} 0)`}>
+      {/* Durchblick ins Grüne, Boden, Rückwand mit Bühne */}
+      <Fl d={re(-b / 2, -h, b, h)} f={mische(P.gruen.licht, N.glas, 0.45)} /><Fl d={reihe(12, (i) => `M${z(-b / 2 + (i * b) / 12)} ${z(H.u)}q${z(b / 24)} ${z(-h * (0.22 + zufall(saat + i) * 0.2))} ${z(b / 12)} 0z`).join('')} f={LAUB.grund} />
+      <Fl d={`M${-b / 2} 0L${z(H.l)} ${z(H.u)}H${z(H.r)}L${b / 2} 0z`} f={mische(BETON.grund, wand.schatten, 0.2)} /><Fl d={`M${z(-b * 0.3)} 0L${z(-b * 0.16)} ${z(H.u)}H${z(b * 0.16)}L${z(b * 0.3)} 0z`} f={mische(P.terra.grund, BETON.schatten, 0.3)} /><Li d={`M${z(-b * 0.3)} -0.5L${z(-b * 0.16)} ${z(H.u)}M${z(b * 0.3)} -0.5L${z(b * 0.16)} ${z(H.u)}M${z(-b * 0.42)} ${z(H.u * 0.4)}H${z(b * 0.42)}`} f={N.weiss} b={0.8} />
+      <Fl d={re(H.l, H.o + 4, H.r - H.l, H.u - H.o - 4)} f={wand.schatten} /><Fl d={re(H.l + 4, H.o + 8, H.r - H.l - 8, H.u - H.o - 17)} f={mische(P.blau.schatten, N.dunkel, 0.3)} /><Fl d={`M${z(-b * 0.12)} ${z(H.u - 9)}a${z(b * 0.12)} ${z(b * 0.12)} 0 0 1 ${z(b * 0.24)} 0z`} f={P.ocker.grund} /><Fl d={`M${z(H.l + 4)} ${z(H.o + 8)}h7q1 ${z((H.u - H.o) * 0.35)} -7 ${z(H.u - H.o - 17)}zM${z(H.r - 4)} ${z(H.o + 8)}h-7q-1 ${z((H.u - H.o) * 0.35)} 7 ${z(H.u - H.o - 17)}z`} f={P.rot.grund} />
+      <Fl d={re(H.l, H.u - 9, H.r - H.l, 9)} f={wand.grund} /><Fl d={re(H.l, H.u - 9, H.r - H.l, 1.2)} f={wand.kante} />
+      {/* Dachunterseite mit Pfetten und Fachwerkbögen */}
+      <Fl d={`${bogen(0)}L${z(H.r)} ${z(H.o + 5)}Q0 ${z(H.o - 2 * H.st + 5)} ${z(H.l)} ${z(H.o + 5)}z`} f={mische(d.dunkel, N.dunkel, 0.35)} /><Li d={reihe(9, (k) => `M${punkt(0, k / 8)}L${punkt(1, k / 8, 4)}`).join('')} f={mische(d.grund, N.dunkel, 0.25)} b={0.9} />
+      {[1, 0.66, 0.33].map((q) => <g key={q}><Li d={bogen(q) + bogen(q, 4.5 - q)} f={mische(t.grund, N.dunkel, q * 0.4)} b={1.3 - q * 0.4} /><Li d={reihe(13, (k) => `${k ? 'L' : 'M'}${punkt(q, k / 12, k % 2 ? 0 : 4.5 - q)}`).join('')} f={mische(t.schatten, N.dunkel, q * 0.4)} b={0.6} /><Fl d={[-1, 1].map((m) => re(m < 0 ? v(q).l - 1.3 : v(q).r - 1.3, v(q).o, 2.6, v(q).u - v(q).o)).join('')} f={mische(t.schatten, N.dunkel, q * 0.3)} /></g>)}
+      <circle cx={z(-b * 0.17)} cy={z(-h * 0.98)} r="2" fill={LAMPE} /><circle cx={z(b * 0.17)} cy={z(-h * 0.98)} r="2" fill={LAMPE} />
+      {innen}
+      {/* vorderer Bogen, Stützen, Dachrand */}
+      <Fl d={[-b / 2, b / 2 - 5].map((q) => re(q, -h, 5, h)).join('')} f={t.grund} /><Fl d={[-b / 2, b / 2 - 5].map((q) => re(q, -h, 1.6, h)).join('')} f={t.tief} /><Fl d={[-b / 2 - 1.5, b / 2 - 6.5].map((q) => re(q, -7, 8, 7)).join('')} f={BETON.licht} /><Fl d={[-b / 2 - 1.5, b / 2 - 6.5].map((q) => re(q, -7, 2.4, 7)).join('')} f={BETON.schatten} />
+      <Li d={reihe(17, (k) => `${k ? 'L' : 'M'}${punkt(0, k / 16, k % 2 ? 1 : 7)}`).join('')} f={t.licht} b={1} /><Li d={bogen(0, 7)} f={t.licht} b={1.5} />
+      <path d={`M${-b / 2 - 5} ${-h + 1}Q0 ${-h - 2 * stich - 3} ${b / 2 + 5} ${-h + 1}V${-h - 4}Q0 ${-h - 2 * stich - 11} ${-b / 2 - 5} ${-h - 4}z`} fill={d.grund} /><path d={`M${-b / 2 - 5} ${-h - 4}Q0 ${-h - 2 * stich - 11} ${b / 2 + 5} ${-h - 4}v1.6Q0 ${-h - 2 * stich - 9} ${-b / 2 - 5} ${-h - 2.4}z`} fill={d.kante} /><path d={`M${-b / 2 - 5} ${-h + 1}Q0 ${-h - 2 * stich - 3} ${b / 2 + 5} ${-h + 1}v-1.2Q0 ${-h - 2 * stich - 4.4} ${-b / 2 - 5} ${-h - 0.2}z`} fill={d.dunkel} />
+      {name && <><Fl d={re(-name.length * 2.5 - 4, -h - stich + 3, name.length * 5 + 8, 11)} f={P.blau.schatten} /><Fl d={re(-name.length * 2.5 - 4, -h - stich + 3, name.length * 5 + 8, 1.1)} f={P.blau.licht} /><Text x={0} y={-h - stich + 11.3} g={7} f={N.weiss} t={name} /></>}
+    </g>
+  )
+}
+/** Basketballkorb am Betonpfosten; spiegel = zeigt nach links */
+export const Korb = ({ x, y = 0, h = 40, spiegel }: { x: number; y?: number; h?: number; spiegel?: boolean }) => <g transform={`translate(${x} ${y}) scale(${spiegel ? -1 : 1} 1)`}><Fl d={re(-1.6, -h + 3, 3.2, h - 3)} f={P.blau.licht} /><Fl d={re(-1.6, -h + 3, 1.1, h - 3)} f={P.blau.grund} /><Li d={`M0 ${-h + 6}L9 ${-h}`} f={P.blau.grund} b={1.4} /><Fl d={`M8 ${-h - 7}l3 1v12l-3 1z`} f={N.weiss} /><Li d={`M11 ${-h + 3}h7`} f={P.rot.licht} b={1.2} /><Li d={`M11.500 ${-h + 3.500}l1.500 6M14.500 ${-h + 3.500}v6M17.500 ${-h + 3.500}l-1.500 6M12 ${-h + 6}h5`} f={N.weiss} b={0.5} /></g>
+/** Weiße Plastikstühle in Reihen */
+export const Stuehle = ({ l, f = N.weiss }: { l: [number, number][]; f?: string }) => <><Fl d={l.map(([x, y]) => `M${x} ${y}v-5h5v5h-0.9v-3.800h-3.200v3.800zM${x} ${y - 5}l-0.600 -5h1.200l0.600 5z`).join('')} f={f} /><Fl d={l.map(([x, y]) => re(x, y - 4.200, 5, 0.700)).join('')} f={N.betonS} /></>
+/** Rundbogenöffnung, Mitte x, Fuß u */
+export const rund = (x: number, u: number, b: number, h: number) => bogenfeld(x - b / 2, u - h, b, h, b / 2)
+/** Edelstahl- oder Plastiktank auf Eisengestell */
+export const Wassertank = ({ x, y = 0, h = 60, f = BLECH, gestell = P.rot.schatten }: { x: number; y?: number; h?: number; f?: Stufen; gestell?: string }) => <g transform={`translate(${x} ${y})`}><Li d={`M-9 0L-7 ${-h}M9 0L7 ${-h}M-8.500 ${-h * 0.2}L7.500 ${-h * 0.55}M8.500 ${-h * 0.2}L-7.500 ${-h * 0.55}M-7.500 ${-h * 0.58}L7 ${-h * 0.95}M7.500 ${-h * 0.58}L-7 ${-h * 0.95}M-8 ${-h * 0.56}H8`} f={gestell} b={1.300} /><Fl d={re(-10, -h - 1.500, 20, 2.500)} f={HOLZ.schatten} /><Fl d={re(-7.500, -h - 19, 15, 17.500)} f={f.grund} /><Fl d={re(-7.500, -h - 19, 4, 17.500)} f={f.schatten} /><Fl d={re(3, -h - 19, 2.500, 17.500)} f={f.kante} /><Fl d={`M-8 ${-h - 19}q8 -6 16 0z`} f={f.licht} /><Fl d={re(-7.500, -h - 14, 15, 0.900) + re(-7.500, -h - 8, 15, 0.900)} f={f.tief} o={0.6} /></g>

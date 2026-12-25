@@ -51,6 +51,16 @@ export const Wiederholen = ({ className = '' }: P) => (
   </svg>
 )
 
+/** Pfeil zurück: letzte Antwort zurücknehmen */
+export const Zurueck = ({ className = '' }: P) => (
+  <svg className={`symbol ${className}`} viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" strokeWidth="2.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 4.2 4.4 8.8 9 13.4" />
+      <path d="M4.8 8.8h9a5.6 5.6 0 0 1 0 11.2H9.4" />
+    </g>
+  </svg>
+)
+
 /** Kopfhörer */
 export const HoerSymbol = ({ className = '' }: P) => (
   <svg viewBox="0 0 24 24" className={`symbol ${className}`} aria-hidden="true">

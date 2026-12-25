@@ -18,6 +18,8 @@ const ablaeufe = [
   ['rest.mjs', 'grammatik'],
   ['rest.mjs', 'einstufung'],
   ['rest.mjs', 'wiederholen'],
+  ['rueckgaengig.mjs', 'wischen'],
+  ['rueckgaengig.mjs', 'antworten'],
   ['rest.mjs', 'sicherung'],
   ['rest.mjs', 'vokabeln'],
   ['rest.mjs', 'pruefen'],

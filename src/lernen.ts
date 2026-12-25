@@ -1,4 +1,3 @@
-import { anzahl, tx } from './sprache'
 import { DefaultScheduler, Rating, State, type Grade } from 'ts-fsrs'
 import { db, karteId, wiederholungId, type Karte, type Richtung } from './db'
 import { heutigerLerntag, tagBestimmer } from './lerntag'
@@ -31,11 +30,6 @@ export interface Lernkarte {
   wort: Wort
   richtung: Richtung
   karte: Karte | null // null = neu, noch nie gesehen
-}
-
-export interface Vorschau {
-  bewertung: Grade
-  abstandMs: number
 }
 
 const alleIds = new Set(alleWoerter.map((w) => w.id))
@@ -201,14 +195,13 @@ export async function lektionsWoerterSpeichern(woerter: Wort[], fehlerProWort: M
   navigator.storage?.persist?.().catch(() => {})
 }
 
-export async function vorschau(lk: Lernkarte): Promise<Vorschau[]> {
-  const s = await schedulerPromise
-  const jetzt = new Date()
-  const karte = lk.karte?.fsrs ?? s.newCard({ now: jetzt })
-  return [...s.preview({ card: karte, now: jetzt })].map((p) => ({
-    bewertung: p.grade as Grade,
-    abstandMs: new Date(p.card.dueAt).getTime() - jetzt.getTime(),
-  }))
+/** Was eine Antwort verändert hat, damit `zuruecknehmen` alles genau so zurücklegen kann. */
+export interface Abdruck {
+  id: string
+  vorher: Karte | undefined // undefined = das Wort war neu
+  faellig: number // der Termin, den die Antwort gesetzt hat
+  log: string
+  zweite?: string // dabei angelegte Karte der anderen Richtung
 }
 
 /** `dauer`: wie lange die Karte gebraucht hat (ms, für die Lernzeit); `zweite`: die andere Richtung ab morgen dazulegen. */
@@ -216,7 +209,7 @@ export async function bewerten(
   lk: Lernkarte,
   bewertung: Grade,
   { dauer, zweite = false }: { dauer?: number; zweite?: boolean } = {},
-) {
+): Promise<Abdruck> {
   const s = await schedulerPromise
   const jetzt = new Date()
   const vorher = lk.karte?.fsrs ?? s.newCard({ now: jetzt })
@@ -227,17 +220,20 @@ export async function bewerten(
   })
   const id = karteId(lk.wort.id, lk.richtung)
   const tag = await heutigerLerntag()
+  const faellig = new Date(card.dueAt).getTime()
+  const abdruck: Abdruck = { id, vorher: undefined, faellig, log: wiederholungId(id, jetzt.getTime()) }
   await db.transaction('rw', db.karten, db.lernlog, async () => {
+    abdruck.vorher = await db.karten.get(id)
     await db.karten.put({
       id,
       wortId: lk.wort.id,
       richtung: lk.richtung,
       fsrs: card,
-      faellig: new Date(card.dueAt).getTime(),
+      faellig,
       erstelltAm: lk.karte?.erstelltAm ?? jetzt.getTime(),
     })
     await db.lernlog.put({
-      id: wiederholungId(id, jetzt.getTime()),
+      id: abdruck.log,
       karteId: id,
       wortId: lk.wort.id,
       richtung: lk.richtung,
@@ -249,7 +245,8 @@ export async function bewerten(
       fsrsLog: revlog,
     })
     const andere = andereRichtung(lk.richtung)
-    if (zweite && !lk.karte && !(await db.karten.get(karteId(lk.wort.id, andere))))
+    if (zweite && !lk.karte && !(await db.karten.get(karteId(lk.wort.id, andere)))) {
+      abdruck.zweite = karteId(lk.wort.id, andere)
       await db.karten.put({
         id: karteId(lk.wort.id, andere),
         wortId: lk.wort.id,
@@ -258,30 +255,23 @@ export async function bewerten(
         faellig: jetzt.getTime() + TAG_MS / 2, // am selben Lerntag hält `eineRichtungProTag` sie zurück
         erstelltAm: jetzt.getTime(),
       })
+    }
   })
   // Browser bitten, die Daten nicht automatisch zu löschen (wichtig für Safari/iPhone)
   navigator.storage?.persist?.().catch(() => {})
+  return abdruck
 }
 
-export const bewertungen = (): {
-  wert: Grade
-  text: string
-  klasse: string
-}[] => [
-  { wert: Rating.Again, text: tx('Nochmal', 'Again'), klasse: 'nochmal' },
-  { wert: Rating.Hard, text: tx('Schwer', 'Hard'), klasse: 'schwer' },
-  { wert: Rating.Good, text: tx('Gut', 'Good'), klasse: 'gut' },
-  { wert: Rating.Easy, text: tx('Leicht', 'Easy'), klasse: 'leicht' },
-]
-
-export function abstandText(ms: number): string {
-  const min = ms / 60000
-  if (min < 1) return tx('< 1 Min.', '< 1 min')
-  if (min < 60) return `${Math.round(min)} ${tx('Min.', 'min')}`
-  const std = min / 60
-  if (std < 24) return `${Math.round(std)} ${tx('Std.', 'h')}`
-  const tage = std / 24
-  if (tage < 30) return anzahl(Math.round(tage), 'Tag', 'Tage', 'day', 'days')
-  if (tage < 365) return `${Math.round(tage / 30)} ${tx('Mon.', 'mo')}`
-  return tx(`${(tage / 365).toFixed(1).replace('.', ',')} J.`, `${(tage / 365).toFixed(1)} yr`)
+/** Nimmt die letzte Antwort zurück: Karte, Termin und Punkte sind danach genau wie vorher. Hat inzwischen ein anderes
+ *  Gerät dieselbe Karte geändert, bleibt alles, wie es ist (`false`). */
+export async function zuruecknehmen(a: Abdruck, verwechslung?: string | null): Promise<boolean> {
+  return db.transaction('rw', db.karten, db.lernlog, db.einstellungen, async () => {
+    if ((await db.karten.get(a.id))?.faellig !== a.faellig) return false
+    if (a.vorher) await db.karten.put(a.vorher)
+    else await db.karten.delete(a.id)
+    if (a.zweite) await db.karten.delete(a.zweite)
+    await db.lernlog.delete(a.log)
+    if (verwechslung) await db.einstellungen.delete(verwechslung)
+    return true
+  })
 }

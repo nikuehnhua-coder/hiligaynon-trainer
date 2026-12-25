@@ -39,14 +39,17 @@ const unterscheidbar = (a?: Wort, b?: Wort): boolean =>
 async function merken(paar: string, rest: Pick<PaarEreignis, 'art' | 'sauber'>) {
   const zeit = Date.now()
   const wert: PaarEreignis = { paar, zeit, tag: await heutigerLerntag(), ...rest }
-  await db.einstellungen.put({ schluessel: `${VORSATZ}${paar}:${zeit}`, wert })
+  const schluessel = `${VORSATZ}${paar}:${zeit}`
+  await db.einstellungen.put({ schluessel, wert })
+  return schluessel
 }
 
-/** Statt `gefragt` kam `gegeben`. */
-export async function verwechslungMerken(gefragt: string, gegeben: string) {
-  if (unterscheidbar(wortNachId.get(gefragt), wortNachId.get(gegeben)))
-    await merken(paarId(gefragt, gegeben), { art: 'verwechselt' })
+/** Statt `gefragt` kam `gegeben`. Gibt den Eintrag zurück, damit er sich wieder streichen lässt. */
+export async function verwechslungMerken(gefragt: string, gegeben: string): Promise<string | null> {
+  if (!unterscheidbar(wortNachId.get(gefragt), wortNachId.get(gegeben))) return null
+  return merken(paarId(gefragt, gegeben), { art: 'verwechselt' })
 }
+export const verwechslungStreichen = (schluessel: string) => db.einstellungen.delete(schluessel)
 export const paarGeuebt = (paar: string, sauber: boolean) => merken(paar, { art: 'geuebt', sauber })
 
 /** Welche Paare gerade offen sind, die am häufigsten vertauschten zuerst. */

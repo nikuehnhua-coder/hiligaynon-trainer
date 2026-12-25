@@ -89,14 +89,18 @@ const ablaeufe = {
     await seite.click('.wiederholen-karte')
     for (let i = 0; i < 25 && !(await seite.$('.ende')); i++) {
       await seite.waitForSelector('.karte')
-      if (await seite.$('.option')) await seite.click('.option')
-      else if (await seite.$('.eingabe')) {
-        await seite.fill('.eingabe', i % 2 ? 'salamat' : 'tubig')
+      // Jede Antwort richtig, sonst kommt die Karte heute noch einmal
+      const frage = (await seite.textContent('.karte .wort')).trim()
+      const w = woerter.filter((x) => [x.hil, x.de].includes(frage))
+      const loesungen = w.map((x) => (x.hil === frage ? x.de : x.hil))
+      if (await seite.$('.option')) await seite.locator('.option').filter({ hasText: new RegExp(`^\\d(${loesungen.map((l) => l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`) }).first().click()
+      else {
+        await seite.fill('.eingabe', loesungen[0].split(';')[0])
         await seite.press('.eingabe', 'Enter')
       }
-      await seite.waitForSelector('.bewertungen')
+      await seite.waitForSelector('.antwort-fuss')
       if (i < 2) await bild(`antwort${i}`)
-      await seite.click('.bewertung.gut')
+      await seite.click('.antwort-fuss .haupt')
       await seite.waitForTimeout(120)
     }
     await seite.waitForSelector('.ende')
@@ -143,7 +147,8 @@ const ablaeufe = {
     await seite.mouse.up()
     await seite.waitForSelector('.wh-zaehler:has-text("1/15")')
     for (let i = 1; i < 15; i++) {
-      await seite.click('.selbst-wahl .haupt:not(.zweit)')
+      await seite.click('.antwort-fuss .haupt') // erst umdrehen
+      await seite.click('.selbst-wahl .ja')
       await seite.waitForSelector(i < 14 ? `.wh-zaehler:has-text("${i + 1}/15")` : '.spiel-ende')
       await seite.waitForTimeout(40)
     }

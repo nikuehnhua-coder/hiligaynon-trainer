@@ -514,29 +514,59 @@
   }
 }
 
-/* ---------- Bewertungsknöpfe: lesbar, auch wenn die Karte lang ist und darunter durchläuft ---------- */
-.bewertungen p {
-  grid-column: 1 / -1;
-  margin: 0;
-  text-align: center;
-  color: var(--leise);
-  font-size: 0.78rem;
+/* ---------- Fuß nach der Antwort: bleibt im Bild, auch wenn die Karte lang ist und darunter durchläuft ---------- */
+.antwort-fuss {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-.lernen .steuerung:has(.bewertungen) {
-  z-index: 1;
+.antwort-fuss .haupt {
+  width: 100%;
+  margin: 0;
+}
+.wischkarte .antwort-fuss {
+  position: sticky;
+  bottom: calc(var(--sicher-unten) + 12px);
+}
+.wischkarte .antwort-fuss,
+.lernen .steuerung:has(.antwort-fuss) {
+  z-index: 3;
   background: var(--sand);
   box-shadow: 0 -10px 12px 0 var(--sand), 0 calc(var(--sicher-unten) + 20px) 0 0 var(--sand);
 }
-/* Nicht der Vorschlag: heller, aber deckend und deutlich wählbar */
-.bewertung.gedimmt {
-  opacity: 1;
+.doch-richtig {
+  align-self: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: none;
+  background: none;
+  color: var(--leise);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.bewertung.gedimmt.nochmal { background: color-mix(in srgb, var(--nochmal) 14%, var(--papier)); color: var(--nochmal); }
-.bewertung.gedimmt.schwer { background: color-mix(in srgb, var(--schwer) 16%, var(--papier)); color: #7d5210; }
-.bewertung.gedimmt.gut { background: color-mix(in srgb, var(--gut) 14%, var(--papier)); color: var(--gut); }
-.bewertung.gedimmt.leicht { background: color-mix(in srgb, var(--leicht) 12%, var(--papier)); color: #1d4fbe; }
-.bewertung.gedimmt small {
-  opacity: 1;
+.rueckgaengig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  padding: 5px 11px 5px 8px;
+  border: 1.5px solid var(--linie);
+  border-radius: 999px;
+  background: var(--papier);
+  color: var(--meer);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.rueckgaengig .symbol {
+  width: 15px;
+  height: 15px;
+}
+.rueckgaengig::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
 }
 
 /* Häkchen und Kreuz auch auf den Antworten selbst */
@@ -567,9 +597,9 @@
 .paar-training .gross {
   hyphens: manual;
 }
-/* Desktop: Bewertungsknöpfe bleiben auch bei langen Karten im Bild */
+/* Desktop: Der Fuß bleibt auch bei langen Karten im Bild */
 @media (min-width: 900px) {
-  .lernen .steuerung:has(.bewertungen) {
+  .lernen .steuerung:has(.antwort-fuss) {
     position: sticky;
     bottom: 12px;
   }

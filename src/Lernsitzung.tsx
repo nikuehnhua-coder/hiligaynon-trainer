@@ -1,18 +1,15 @@
 import { Formatiert } from './Formatiert'
-import { Vergleich } from './Vergleich'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Rating, type Grade } from 'ts-fsrs'
 import {
-  bewertungen,
+  type Abdruck,
   type RichtungsWahl,
-  abstandText,
   bewerten,
   heutePlan,
   naechsteKarte,
   neueKarten,
-  vorschau,
+  zuruecknehmen,
   type Lernkarte,
-  type Vorschau,
 } from './lernen'
 import { beziehung } from './aehnlich'
 import { db } from './db'
@@ -24,14 +21,12 @@ import PaarTraining from './PaarTraining'
 import { satzFrage, wortImSatzRichtig, type SatzFrage } from './saetze'
 import { LueckenSatz, SatzBauen, SatzTippen } from './Satzaufgaben'
 import { ErgebnisZeichen } from './Symbole'
-import { paareLaden, verwechslungMerken, type Paar } from './verwechslung'
+import { paareLaden, verwechslungMerken, verwechslungStreichen, type Paar } from './verwechslung'
 import { wortStaende, type WortStand } from './wortstand'
 import { AbfrageSchalter, modi, richtungen, useAbfrage } from './Schalter'
 import {
   anzahl,
-  ausgangssprache as sprache_,
   bedeutung,
-  nutzungName,
   spracheInfo,
   themaName,
   tx,
@@ -47,8 +42,17 @@ import { ANTEIL_WIEDERHOLEN, pruefeGehoert } from './hoerplan'
 import { useKeinTon } from './keinTon'
 import { toeneAn } from './klang'
 import { hoerbar } from './tonspeicher'
+import { FLUG_MS, Rueckgaengig, Rueckseite, Wischkarte } from './Wischkarte'
 
 const PAARE_PRO_SITZUNG = 3 // verwechselte Paare, die beim Wiederholen von selbst kommen
+
+/** Die letzte Antwort: was sie gespeichert hat und wie die Sitzung davor aussah. */
+interface Letzte {
+  abdruck: Abdruck
+  verwechslung: string | null
+  gewusst: boolean
+  davor: { karte: Lernkarte; neue: Lernkarte[]; geschafft: number; gelernt: number; ergebnis: { richtig: number; wackelig: Wort[] } }
+}
 
 export default function Lernsitzung({
   set,
@@ -68,9 +72,12 @@ export default function Lernsitzung({
 
   const [karte, setKarte] = useState<Lernkarte | null | undefined>(undefined)
   const [aufgedeckt, setAufgedeckt] = useState(false)
-  const [abstaende, setAbstaende] = useState<Vorschau[]>([])
   const [geschafft, setGeschafft] = useState(0)
   const [speichert, setSpeichert] = useState(false)
+  const sperre = useRef(false) // nie zwei Antworten zugleich speichern, auch nicht bei schnellem Doppeltippen
+  const [letzte, setLetzte] = useState<Letzte | null>(null)
+  const [zurueck, setZurueck] = useState<{ karte: Lernkarte; von: 1 | -1 } | null>(null) // gerade zurückgeholt
+  const verwechslung = useRef<Promise<string | null> | null>(null) // Eintrag zur offenen Karte
   const [offen, setOffen] = useState(0)
   const [schalterOffen, setSchalterOffen] = useState(false)
 
@@ -112,15 +119,27 @@ export default function Lernsitzung({
     })()
   }, [set, minuten])
 
-  const laden = useCallback(async (w: RichtungsWahl, letzteId?: string) => {
-    const k = await naechsteKarte(w, letzteId, nur, minuten ? wissen?.staende : undefined)
-    setKarte(k)
-    setAbstaende(k ? await vorschau(k) : [])
-    const plan = await heutePlan(w, nur)
-    setOffen(plan.dran.length)
-    setWarten(plan.warten.length)
-    if (!k && set) setUnbekannt((await neueKarten(set.woerter, w, Infinity)).filter((x, _, a) => x.richtung === a[0].richtung).length)
-  }, [nur, set, minuten, wissen])
+  const naechsteFaellige = useCallback(
+    (w: RichtungsWahl, letzteId?: string) => naechsteKarte(w, letzteId, nur, minuten ? wissen?.staende : undefined),
+    [nur, minuten, wissen],
+  )
+  const zaehleUnbekannte = useCallback(
+    async (w: RichtungsWahl) => {
+      if (set) setUnbekannt((await neueKarten(set.woerter, w, Infinity)).length)
+    },
+    [set],
+  )
+  const laden = useCallback(
+    async (w: RichtungsWahl) => {
+      const k = await naechsteFaellige(w)
+      setKarte(k)
+      const plan = await heutePlan(w, nur)
+      setOffen(plan.dran.length)
+      setWarten(plan.warten.length)
+      if (!k) zaehleUnbekannte(w)
+    },
+    [nur, naechsteFaellige, zaehleUnbekannte],
+  )
 
   const neueStarten = async () => {
     if (!set || !wahl) return
@@ -128,7 +147,6 @@ export default function Lernsitzung({
     if (!erste) return
     setNeue(rest)
     setKarte(erste)
-    setAbstaende(await vorschau(erste))
   }
 
   // Neue Karte laden beim Start und wenn die Richtung umgestellt wird
@@ -163,64 +181,122 @@ export default function Lernsitzung({
 
   // Bei neuer Karte oder anderem Modus: Antwort zurücksetzen
   useEffect(() => {
-    setAufgedeckt(false)
+    // Eine zurückgeholte Karte liegt wieder umgedreht da, wie vor dem Wischen
+    setAufgedeckt(modus === 'aufdecken' && !!karte && zurueck?.karte === karte)
+    verwechslung.current = null
     setGewaehlt(null)
     setEingabe('')
     setPruefung(null)
     setVorschlag(null)
     setAufgegeben(false)
     setSatzAusgang(null)
-  }, [karte, modus])
+  }, [karte, modus, zurueck])
 
   const optionen = useMemo(
     () => (karte && modus === 'auswahl' ? auswahl(karte.wort, karte.richtung, alleWoerter) : []),
     [karte, modus],
   )
 
+  const merkeVerwechslung = useCallback((gefragt: string, gegeben: string) => {
+    verwechslung.current = verwechslungMerken(gefragt, gegeben).catch(() => null)
+  }, [])
+  const streicheVerwechslung = useCallback(async () => {
+    const eintrag = await verwechslung.current
+    verwechslung.current = null
+    if (eintrag) await verwechslungStreichen(eintrag)
+  }, [])
+
   const bewerte = useCallback(
     async (b: Grade) => {
-      if (!karte || speichert || !wahl) return
+      if (!karte || !wahl || sperre.current) return
+      sperre.current = true
       setSpeichert(true)
-      const dauer = uhr.abholen()
-      await bewerten(karte, b, { dauer, zweite: wahl === 'beide' })
-      const bisher = gelernt + dauer
-      setGelernt(bisher)
-      setGeschafft((n) => n + 1)
-      setErgebnis((e) => ({
-        richtig: e.richtig + (b > Rating.Again ? 1 : 0),
-        wackelig: b === Rating.Again && !e.wackelig.includes(karte.wort) ? [...e.wackelig, karte.wort] : e.wackelig,
-      }))
-      if (bisher >= grenze) {
-        // Die Zeit ist um: nicht mitten in der Karte, sondern jetzt
+      try {
+        const flug = modus === 'aufdecken' ? new Promise((r) => setTimeout(r, FLUG_MS)) : null
+        const dauer = uhr.abholen()
+        const abdruck = await bewerten(karte, b, { dauer, zweite: wahl === 'beide' })
+        const bisher = gelernt + dauer
+        const naechste = neue[0] as Lernkarte | undefined
+        const zeitUm = bisher >= grenze // nicht mitten in der Karte, sondern jetzt
+        const eintrag = await verwechslung.current
+        const k = zeitUm ? null : (naechste ?? (await naechsteFaellige(wahl, `${karte.wort.id}|${karte.richtung}`)))
         const plan = await heutePlan(wahl, nur)
+        await flug
+        setLetzte({ abdruck, verwechslung: eintrag, gewusst: b > Rating.Again, davor: { karte, neue, geschafft, gelernt, ergebnis } })
+        setZurueck(null)
+        setGelernt(bisher)
+        setGeschafft(geschafft + 1)
+        setErgebnis({
+          richtig: ergebnis.richtig + (b > Rating.Again ? 1 : 0),
+          wackelig:
+            b === Rating.Again && !ergebnis.wackelig.includes(karte.wort) ? [...ergebnis.wackelig, karte.wort] : ergebnis.wackelig,
+        })
+        if (naechste && !zeitUm) setNeue(neue.slice(1))
         setOffen(plan.dran.length)
         setWarten(plan.warten.length)
-        setKarte(null)
-        return setSpeichert(false)
+        setAufgedeckt(false) // im selben Zug, sonst blitzt die Lösung der nächsten Karte auf
+        setKarte(k)
+        if (!k && !zeitUm) zaehleUnbekannte(wahl)
+      } finally {
+        sperre.current = false
+        setSpeichert(false)
       }
-      if (neue.length) {
-        setNeue(neue.slice(1))
-        setKarte(neue[0])
-        setAbstaende(await vorschau(neue[0]))
-        setOffen((await heutePlan(wahl, nur)).dran.length)
-      } else await laden(wahl, `${karte.wort.id}|${karte.richtung}`)
-      setSpeichert(false)
     },
-    [karte, laden, speichert, wahl, neue, nur, uhr, gelernt, grenze],
+    [karte, wahl, modus, uhr, gelernt, neue, grenze, naechsteFaellige, zaehleUnbekannte, nur, geschafft, ergebnis],
   )
+
+  /** Letzte Antwort zurücknehmen: Termin, Punkte und Sitzung sind danach wie vorher. */
+  const nimmZurueck = useCallback(async () => {
+    if (!letzte || !wahl || sperre.current) return
+    sperre.current = true
+    setSpeichert(true)
+    try {
+      await streicheVerwechslung() // eine schon beantwortete, noch offene Karte wird ebenfalls frisch gestellt
+      if (await zuruecknehmen(letzte.abdruck, letzte.verwechslung)) {
+        const { davor } = letzte
+        const plan = await heutePlan(wahl, nur)
+        const wieder = { ...davor.karte }
+        setZurueck({ karte: wieder, von: letzte.gewusst ? 1 : -1 })
+        setAufgedeckt(modus === 'aufdecken')
+        setKarte(wieder)
+        setNeue(davor.neue)
+        setGeschafft(davor.geschafft)
+        setGelernt(davor.gelernt)
+        setErgebnis(davor.ergebnis)
+        setOffen(plan.dran.length)
+        setWarten(plan.warten.length)
+      }
+      setLetzte(null)
+    } finally {
+      sperre.current = false
+      setSpeichert(false)
+    }
+  }, [letzte, wahl, nur, modus, streicheVerwechslung])
+
+  // Beim Tippen: Die App lag falsch, die Antwort zählt doch als gewusst
+  const dochRichtig = useCallback(async () => {
+    await streicheVerwechslung()
+    await bewerte(Rating.Good)
+  }, [streicheVerwechslung, bewerte])
+
+  // Beantwortet ist beantwortet, auch wenn man vor „Weiter“ schließt
+  const schliessen = useCallback(async () => {
+    if (aufgedeckt && vorschlag) await bewerte(vorschlag)
+    onEnde()
+  }, [aufgedeckt, vorschlag, bewerte, onEnde])
 
   const waehle = useCallback(
     (id: string) => {
       if (!karte || aufgedeckt) return
       setGewaehlt(id)
       setVorschlag(id === karte.wort.id ? Rating.Good : Rating.Again)
-      if (id !== karte.wort.id) verwechslungMerken(karte.wort.id, id).catch(() => {})
+      if (id !== karte.wort.id) merkeVerwechslung(karte.wort.id, id)
       setAufgedeckt(true)
     },
-    [karte, aufgedeckt],
+    [karte, aufgedeckt, merkeVerwechslung],
   )
 
-  // „Weiß ich nicht“: Lösung zeigen, Vorschlag „Nochmal“ – wie eine falsche Antwort
+  // „Weiß ich nicht“: Lösung zeigen, zählt wie eine falsche Antwort
   const aufgeben = useCallback(() => {
     if (!karte || aufgedeckt) return
     setAufgegeben(true)
@@ -232,11 +308,11 @@ export default function Lernsitzung({
 
   const satzAntwort: Antwort = (ergebnis, loesung, wortId, grund, aufgegeben, teile, gegeben) => {
     if (!karte || !frage || aufgedeckt) return
-    if (gegeben) verwechslungMerken(karte.wort.id, gegeben).catch(() => {})
+    if (gegeben) merkeVerwechslung(karte.wort.id, gegeben)
     setSatzAusgang({ ergebnis, loesung, wortId, grund, aufgegeben, teile, satz: frage.satz })
     // Lag der Fehler woanders im Satz, war das gefragte Wort trotzdem gewusst
     const wortOk = !aufgegeben && !!teile && wortImSatzRichtig(frage.satz, karte.wort, teile)
-    setVorschlag(ergebnis === 'richtig' ? Rating.Good : ergebnis === 'fast' || wortOk ? Rating.Hard : Rating.Again)
+    setVorschlag(ergebnis !== 'falsch' || wortOk ? Rating.Good : Rating.Again)
     setAufgedeckt(true)
   }
 
@@ -245,33 +321,24 @@ export default function Lernsitzung({
     if (!karte || aufgedeckt || !eingabe.trim()) return
     const p = (hoert ? pruefeGehoert : pruefe)(eingabe, karte.wort, karte.richtung)
     setPruefung(p)
-    if (p.anderes) verwechslungMerken(karte.wort.id, p.anderes.id).catch(() => {})
-    setVorschlag(p.ergebnis === 'richtig' ? Rating.Good : p.ergebnis === 'fast' ? Rating.Hard : Rating.Again)
+    if (p.anderes) merkeVerwechslung(karte.wort.id, p.anderes.id)
+    setVorschlag(p.ergebnis === 'falsch' ? Rating.Again : Rating.Good) // ein kleiner Tippfehler zählt als gewusst
     setAufgedeckt(true)
   }
 
-  // Tastatur: Leertaste/Enter = aufdecken bzw. Vorschlag übernehmen, 1–4 = wählen/bewerten
+  // Tastatur: 1–4 wählen, Enter oder Leertaste weiter. „Aufdecken“ hat seine eigenen Tasten (Wischkarte.tsx)
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
-      // Das beantwortete Textfeld im Satz behält den Fokus, darf Enter und 1–4 dann aber nicht mehr schlucken
-      const imFeld = (e.target as HTMLElement).tagName === 'INPUT' && !(frage && aufgedeckt)
-      if (!karte || paare.length || imFeld) return
-      if (frage && !aufgedeckt) return // der Satz hat seine eigenen Tasten
-      if (!aufgedeckt && e.key === 'Escape' && modus !== 'aufdecken') return aufgeben()
-      if (!aufgedeckt) {
-        if (modus === 'aufdecken' && (e.key === ' ' || e.key === 'Enter')) {
-          e.preventDefault()
-          setAufgedeckt(true)
-        } else if (modus === 'auswahl' && ['1', '2', '3', '4'].includes(e.key)) {
-          const o = optionen[Number(e.key) - 1]
-          if (o) waehle(o.id)
-        }
-      } else if (['1', '2', '3', '4'].includes(e.key)) {
-        bewerte(Number(e.key) as Grade)
-      } else if (e.key === 'Enter' && vorschlag) {
+      if (!karte || paare.length || modus === 'aufdecken' || e.repeat) return
+      if (aufgedeckt) {
+        if ((e.key !== 'Enter' && e.key !== ' ') || !vorschlag || /^(BUTTON|SUMMARY)$/.test((e.target as HTMLElement).tagName)) return
         e.preventDefault()
-        bewerte(vorschlag)
+        return void bewerte(vorschlag)
       }
+      if (frage || (e.target as HTMLElement).tagName === 'INPUT') return // Satz und Textfeld haben ihre eigenen Tasten
+      if (e.key === 'Escape') return aufgeben()
+      const o = modus === 'auswahl' && ['1', '2', '3', '4'].includes(e.key) && optionen[Number(e.key) - 1]
+      if (o) waehle(o.id)
     }
     window.addEventListener('keydown', taste)
     return () => window.removeEventListener('keydown', taste)
@@ -306,7 +373,7 @@ export default function Lernsitzung({
   const kopfleiste = (
     <>
       <div className="lektion-kopf">
-        <button className="schliessen" onClick={onEnde} aria-label={tx('Wiederholen beenden', 'End review')}>
+        <button className="schliessen" onClick={schliessen} aria-label={tx('Wiederholen beenden', 'End review')}>
           ✕
         </button>
         <div className="fortschritt-balken">
@@ -325,11 +392,17 @@ export default function Lernsitzung({
         </span>
       </div>
       <div className="lektion-zeile">
-        <p className="lektion-titel">{set
-            ? `${tx('Lernen', 'Learn')} · ${set.titel}`
-            : minuten
-              ? tx(`${minuten} Minuten`, `${minuten} minutes`)
-              : tx('Wiederholen', 'Review')}</p>
+        {letzte ? (
+          <Rueckgaengig onClick={nimmZurueck} />
+        ) : (
+          <p className="lektion-titel">
+            {set
+              ? `${tx('Lernen', 'Learn')} · ${set.titel}`
+              : minuten
+                ? tx(`${minuten} Minuten`, `${minuten} minutes`)
+                : tx('Wiederholen', 'Review')}
+          </p>
+        )}
         {abfrage && (
           <button
             className={`modus-chip ${schalterOffen ? 'offen' : ''}`}
@@ -404,21 +477,18 @@ export default function Lernsitzung({
   }
 
   const { wort, richtung } = karte
-  const bewertungsKnoepfe = aufgedeckt && (
-    <div className="bewertungen">
-      <p>{tx('Wie gut wusstest du es? Darunter steht, wann es wiederkommt.', 'How well did you know it? Below: when it comes back.')}</p>
-      {bewertungen().map((b) => (
-        <button
-          key={b.wert}
-          className={`bewertung ${b.klasse} ${vorschlag === b.wert ? 'vorschlag' : ''} ${vorschlag && vorschlag !== b.wert ? 'gedimmt' : ''}`}
-          disabled={speichert}
-          onClick={() => bewerte(b.wert)}
-        >
-          <span>{b.text}</span>
-          <small>{abstandText(abstaende.find((a) => a.bewertung === b.wert)?.abstandMs ?? 0)}</small>
+  const zaehltText = tx('Zählt als gewusst.', 'Counts as known.')
+  const weiter = aufgedeckt && vorschlag && (
+    <div className="antwort-fuss">
+      {modus === 'tippen' && vorschlag === Rating.Again && !aufgegeben && !satzAusgang?.aufgegeben && (
+        <button type="button" className="doch-richtig" disabled={speichert} onClick={dochRichtig}>
+          {tx('War doch richtig', 'I was right')}
         </button>
-      ))}
-      <Kuerzel>{tx('Enter Vorschlag übernehmen · 1–4 bewerten', 'Enter accept suggestion · 1–4 rate')}</Kuerzel>
+      )}
+      <button className="haupt" disabled={speichert} onClick={() => bewerte(vorschlag)}>
+        {tx('Weiter', 'Continue')}
+      </button>
+      <Kuerzel>{tx('Weiter mit Enter', 'Press Enter to continue')}</Kuerzel>
     </div>
   )
 
@@ -444,8 +514,9 @@ export default function Lernsitzung({
               text={[
                 satzAusgang.grund,
                 satzAusgang.ergebnis === 'falsch' &&
-                  vorschlag === Rating.Hard &&
+                  vorschlag === Rating.Good &&
                   tx(`*${wort.hil}* war richtig, der Rest noch nicht.`, `*${wort.hil}* was right, the rest not yet.`),
+                satzAusgang.ergebnis !== 'richtig' && vorschlag === Rating.Good && zaehltText,
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -455,7 +526,7 @@ export default function Lernsitzung({
                   : undefined
               }
             />
-            {bewertungsKnoepfe}
+            {weiter}
           </div>
         )}
       </main>
@@ -463,6 +534,25 @@ export default function Lernsitzung({
   }
 
   const hilZuerst = richtung === 'hil-de'
+  if (modus === 'aufdecken')
+    return (
+      <main className="lektion karteikarten">
+        {kopfleiste}
+        <Wischkarte
+          key={`${wort.id}|${richtung}|${geschafft}|${zurueck?.karte === karte}`}
+          wort={wort}
+          hilZuerst={hilZuerst}
+          offen={aufgedeckt}
+          neu={karte.karte === null}
+          gehoert={hoert}
+          darunter={gesamt - geschafft > 1}
+          von={zurueck?.karte === karte ? zurueck.von : undefined}
+          onUmdrehen={() => setAufgedeckt((o) => !o)}
+          onAntwort={(gewusst) => bewerte(gewusst ? Rating.Good : Rating.Again)}
+          onKaputt={() => setKaputt(karte)}
+        />
+      </main>
+    )
   // Der Vergleich ähnlicher Wörter steht schon auf der Rückseite, dann nicht noch einmal hier
   const hinweis = pruefung?.anderes && beziehung(wort.id, pruefung.anderes.id) ? undefined : pruefung?.grund
 
@@ -470,10 +560,7 @@ export default function Lernsitzung({
     <main className="lernen">
       {kopfleiste}
 
-      <article
-        className={`karte ${aufgedeckt ? 'offen' : ''} ${modus === 'aufdecken' ? 'tippbar' : ''}`}
-        onClick={() => modus === 'aufdecken' && setAufgedeckt(true)}
-      >
+      <article className={`karte ${aufgedeckt ? 'offen' : ''}`}>
         <div className="karte-kopf">
           <span className="richtung">
             {hilZuerst
@@ -527,7 +614,7 @@ export default function Lernsitzung({
               pruefung.ergebnis === 'richtig'
                 ? pruefung.grund
                 : tx(`Du hast „${eingabe.trim()}“ geschrieben`, `You wrote “${eingabe.trim()}”`) +
-                  `.${hinweis ? ` ${hinweis}${/[.?!]$/.test(hinweis) ? '' : '.'}` : ''}`
+                  `.${hinweis ? ` ${hinweis.replace(/^[a-zäöü]/, (b) => b.toUpperCase())}${/[.?!]$/.test(hinweis) ? '' : '.'}` : ''}${pruefung.ergebnis === 'fast' ? ` ${zaehltText}` : ''}`
             }
           />
         )}
@@ -536,12 +623,6 @@ export default function Lernsitzung({
       </article>
 
       <div className="steuerung">
-        {!aufgedeckt && modus === 'aufdecken' && (
-          <button className="haupt" onClick={() => setAufgedeckt(true)}>
-            {tx('Aufdecken', 'Reveal')}
-          </button>
-        )}
-
         {!aufgedeckt && modus === 'auswahl' && (
           <div className="optionen">
             {optionen.map((o, i) => (
@@ -585,10 +666,7 @@ export default function Lernsitzung({
           </form>
         )}
 
-        {bewertungsKnoepfe}
-        {!aufgedeckt && modus === 'aufdecken' && (
-          <Kuerzel>{tx('Leertaste oder Enter aufdecken', 'Space or Enter reveal')}</Kuerzel>
-        )}
+        {weiter}
       </div>
     </main>
   )
@@ -674,89 +752,5 @@ function Ergebnis({
         </div>
       )}
     </>
-  )
-}
-
-function Rueckseite({ wort, hilZuerst }: { wort: Wort; hilZuerst: boolean }) {
-  return (
-    <div className="hinten">
-      {hilZuerst ? (
-        <>
-          <p className="wort">{bedeutung(wort, true)}</p>
-          {wort.en && bedeutung(wort, true) !== wort.en && <p className="en">{wort.en}</p>}
-        </>
-      ) : (
-        <p className="wort hil">{wort.hil}</p>
-      )}
-
-      <div className="marken">
-        {wort.nutzung !== 'alltag' && (
-          <span className={`marke ${wort.nutzung}`}>{nutzungName(wort.nutzung)}</span>
-        )}
-        {wort.vertrauen === 'niedrig' && (
-          <span className="marke warnung">{tx('unsicher – ungeprüft', 'uncertain – unverified')}</span>
-        )}
-        {wort.muttersprachler_geprueft && (
-          <span className="marke geprueft">{tx('✓ geprüft', '✓ verified')}</span>
-        )}
-      </div>
-
-      <Vergleich wort={wort} hoechstens={1} />
-
-      {wort.stattdessen && (
-        <p className="stattdessen">
-          {tx('Im Alltag sagt man eher', 'People usually say')}: <strong>{wort.stattdessen}</strong>
-        </p>
-      )}
-
-      {wort.beispiel_hil && (
-        <div className="beispiel">
-          <p className="hil">{wort.beispiel_hil}</p>
-          {wort.beispiel_en && <p className="en">{wort.beispiel_en}</p>}
-        </div>
-      )}
-
-      {wort.notizen && sprache_() === 'de' && <p className="notiz">{wort.notizen.replaceAll('laut Motus', 'laut Wörterbuch')}</p>}
-
-      <details className="details" onClick={(e) => e.stopPropagation()}>
-        <summary>{tx('Details & Quellen', 'Details & sources')}</summary>
-        <dl>
-          {wort.wurzel && (
-            <>
-              <dt>{tx('Wurzel', 'Root')}</dt>
-              <dd>{wort.wurzel}</dd>
-            </>
-          )}
-          {wort.affixe && (
-            <>
-              <dt>{tx('Affixe', 'Affixes')}</dt>
-              <dd>{wort.affixe}</dd>
-            </>
-          )}
-          <dt>{tx('Stufe', 'Level')}</dt>
-          <dd>{wort.stufe}</dd>
-          <dt>{tx('Vertrauen', 'Confidence')}</dt>
-          <dd>{tx(wort.vertrauen, { hoch: 'high', mittel: 'medium', niedrig: 'low' }[wort.vertrauen])}</dd>
-          <dt>{tx('Quellen', 'Sources')}</dt>
-          <dd>
-            {wort.quellen.length ? (
-              <ul>
-                {wort.quellen.map((q) => (
-                  <li key={q}>{q}</li>
-                ))}
-              </ul>
-            ) : (
-              tx('keine – aus allgemeinem Wissen', 'none – from general knowledge')
-            )}
-          </dd>
-          {wort.notizen && sprache_() === 'en' && (
-            <>
-              <dt>Research notes (German)</dt>
-              <dd>{wort.notizen}</dd>
-            </>
-          )}
-        </dl>
-      </details>
-    </div>
   )
 }

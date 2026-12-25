@@ -55,7 +55,7 @@ await laufen('verwechslung', 4191, ['iphone', 'd1280'], async ({ seite, bild, pr
   for (let i = 0; i < 20 && !(await seite.$('.ende-gross')); i++) {
     await seite.waitForSelector('.lernen .option, .lernen .weiss-nicht')
     await seite.click('.lernen .weiss-nicht')
-    await seite.waitForSelector('.bewertungen')
+    await seite.waitForSelector('.antwort-fuss')
     await seite.evaluate(() => (window.vor += 40_000))
     await seite.keyboard.press('Enter')
     await seite.waitForTimeout(150)

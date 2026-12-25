@@ -128,9 +128,9 @@ const teile = {
       }
       if (await s.$('.option')) await s.click('.option')
       else if (await s.$('.eingabe')) { await s.fill('.eingabe', 'x'); await s.press('.eingabe', 'Enter') }
-      await s.waitForSelector('.bewertungen')
+      await s.waitForSelector('.antwort-fuss')
       if (ton === 1 && !(await s.$('.karte .wort'))) pruefe(false, 'Wiederholen: Text fehlt nach der Antwort')
-      await s.click('.bewertung.gut')
+      await s.click('.antwort-fuss .haupt')
       await s.waitForTimeout(100)
     }
     pruefe(ton > 0 && ton <= 3, `Wiederholen: ${ton} Höraufgaben in ${karten} Karten, nach „kein Ton“ keine mehr`)

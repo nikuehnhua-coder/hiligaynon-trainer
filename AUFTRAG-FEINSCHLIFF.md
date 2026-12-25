@@ -57,6 +57,36 @@ Jetzt wirkt es wie ein aufgestelltes Bild: Das Meer hinter der Straße liegt auf
 - [ ] Die Ebenen bewegen sich beim Fahren und Wischen stimmig, der Horizont bleibt ruhig. Nachts Mondlicht auf beiden Wasserflächen und Lampen der Fischerboote.
 - [ ] Am Ende einem Prüfer ohne Vorwissen zeigen: Erkennt er sofort eine Straße mitten im Meer?
 
+## Block 4b: Mehr Orte mit dem Fehler von Concepcion (Nachtrag, 2026-12-25)
+Das Problem: Flächen, die eigentlich flach am Boden liegen, also Wasser, Teiche, Beete, sind so gezeichnet, als würde man steil von oben draufschauen. Alles andere sieht man von vorn. Dadurch klettern sie nach oben, wirken wie ein aufgestelltes Bild, und links und rechts läuft die Wiese einfach weiter.
+
+**Grundregel**
+- [ ] auch in `STIL.md` aufnehmen
+- Flache Flächen hinter der Straße sind flache, waagerechte Streifen. Sie steigen im Bild kaum an und bleiben deutlich unter den Dächern der Nachbarhäuser.
+- Nach hinten wird alles schnell schmaler, kleiner, blasser und enger beieinander.
+- Eine Fläche endet nie mit einem Rand wie ein Bilderrahmen. Sie läuft seitlich hinter Häusern, Bäumen oder Schilf weiter oder geht weich in die Umgebung über.
+- Auch Hügel und Felsen stehen nie einzeln auf der Wiese. Ihre Füße laufen breit aus und verbinden sich mit dem Hinterland.
+- Was im Wasser oder auf dem Boden steht, hat dort seine Füße, mit Schatten oder Spiegelung.
+
+**Neu aufbauen**
+- [ ] **Ajuy:** Die Fischteiche liegen übereinander wie Treppenstufen bis auf Höhe der Büsche. Mach daraus eine weite, flache Teichlandschaft über die ganze Breite hinter der Straße: niedrige Dämme, schmale spiegelnde Wasserstreifen, die nach hinten immer dünner werden, dahinter Schilf und Palmen klein am Horizont. Das Wächterhaus auf Stelzen bleibt das Wahrzeichen und steht sichtbar auf einem Damm oder im Wasser. Netze, Reiher, Fischer mit Boot bleiben, in der richtigen Größe. Hier beginnt schon der Übergang zur Nehrung von Concepcion: Je weiter man fährt, desto mehr Wasser und desto weniger Land.
+- [ ] **Mangrove School bei Escalante:** Das Wasser klettert mit braunem Rand den Hang hoch. Schule, Steg, Turm und Mangroven sollen in einem flachen, breiten Gewässer stehen, das seitlich hinter Mangroven weiterläuft. Pfosten und Wurzeln stehen sichtbar im Wasser und spiegeln sich.
+- [ ] **Sibunag:** Die Salzbeete stehen fast senkrecht wie ein Brett auf einem Hügel. Leg sie flach und breit neben und hinter das Salzhaus, als niedrige, glitzernde Streifen mit kleinen Salzhaufen und Arbeitern, die nach hinten kleiner werden. Der Hügel darunter verschwindet.
+
+**Nur einbetten, das Motiv selbst gefällt ihm**
+- [ ] **Pilar und Dingle:** Die Felsen stehen allein in der flachen Wiese. Gib ihnen auslaufende Füße, Geröll und bewachsene Hänge, die sich seitlich ins Hinterland fortsetzen.
+- [ ] **Dumarao:** Der Hügel ist ein steiler Kegel. Flacher und breiter, mit weiteren sanften Weidehügeln daneben und dahinter.
+- [ ] **Kabankalan** steht schon in Block 6. Dort gilt dieselbe Regel, auch für das Wasserbecken.
+- [ ] Die kleinen Fischteiche, die als Füllstück zwischen Häusern vorkommen, zum Beispiel in Himamaylan und Pontevedra, an dieselbe Regel anpassen.
+
+**Nicht anfassen**
+- Pavia mit dem Reisfeld bleibt, wie es ist. Alle Halte, die hier nicht genannt sind, sind in dieser Hinsicht in Ordnung.
+
+**Prüfen**
+- [ ] Jeden geänderten Ort am Handy und am Desktop ansehen, tags und nachts, auch während der Fahrt und beim Wischen: Verschieben sich die Ebenen stimmig, oder löst sich eine Fläche vom Boden?
+- [ ] Ajuy, Concepcion und Sara einmal als ein langes, durchgehendes Bild ansehen. Man soll spüren, wie das Land schmaler und wieder breiter wird.
+- [ ] Ajuy, Mangrove School, Sibunag und Concepcion am Ende einem Prüfer ohne Vorwissen vorlegen, mit nur einer Frage: Liegt hier irgendwo Wasser oder Boden schief, schwebt oder wirkt wie ein aufgestelltes Bild? Was er nennt, beheben.
+
 ## Block 5: Berge und Kanlaon
 - [ ] Normale Bergketten zurück auf die Fassung vor „Monumentale Bergkette und Kanlaon“ (Stand direkt vor Commit d63e427): heller, ruhiger, grünlicher, klare einzelne Gipfel, in Capiz weiche Hügel. Orte, die es damals noch nicht gab, bekommen Berge im selben Stil. Halte in Iloilo City, die keine hatten, haben wieder keine.
 - [ ] Leicht angepasst: am Tag erkennbar grün und dunstig statt graublau, etwas mehr Form durch Licht und Schatten, nachts dunkles Blaugrün statt Grau.

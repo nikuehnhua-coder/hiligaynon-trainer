@@ -16,14 +16,14 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { pruefeTon, zuschneiden } from '../src/ton.ts'
+import { findeSchnitt, zuschneiden } from '../src/ton.ts'
 
 const wurzel = new URL('../', import.meta.url).pathname
 const DATEN = process.env.DATEN ?? join(wurzel, 'data/')
 const EINGANG = process.env.EINGANG ?? join(wurzel, 'audio-eingang/')
 const TON = process.env.TON ?? join(wurzel, 'public/ton/')
 const FERTIG = join(EINGANG, 'fertig')
-const FASSUNG = 1 // hochzählen, wenn anders zugeschnitten wird
+const FASSUNG = 2 // hochzählen, wenn anders zugeschnitten wird
 
 const lies = (f, sonst) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : sonst)
 const zeilen = (o) => {
@@ -136,9 +136,6 @@ function schreiben(x, h) {
 
 // ---------- Befehle ----------
 
-const UNBRAUCHBAR = { leer: 'nichts zu hören', rauschen: 'nur Rauschen', kurz: 'zu kurz' }
-const ANHOEREN = { leise: 'sehr leise', uebersteuert: 'übersteuert', abgeschnitten: 'vielleicht abgeschnitten', mehrere: 'vielleicht mehr als ein Wort' }
-
 async function einarbeiten(pfade) {
   const quellen = (pfade.length ? pfade : rohdateien()).map((f) => [f, alsDatei(f)])
   for (const [f, p] of quellen) if (!p) console.log(`übersprungen, keine Datei aus dem Prüfmodus: ${f}`)
@@ -186,10 +183,11 @@ async function einarbeiten(pfade) {
       continue
     }
     const daten = Buffer.from(a.daten ?? '', 'base64')
-    let [x, befund] = [null, { mangel: 'leer' }]
+    let [x, schnitt] = [null, null]
     try {
       x = await dekodieren(daten, a.typ)
-      befund = pruefeTon(x, RATE, a.text)
+      // Sie hat beim Anhören genau diese Fassung gehört: nichts neu berechnen, nichts bewerten
+      schnitt = a.schnitt ?? findeSchnitt(x, RATE)
     } catch (f) {
       // Nur eine wirklich kaputte Aufnahme darf aussortiert werden. Streikt das Werkzeug, bricht alles ab, ohne etwas zu ändern
       if (!/EncodingError|Unable to decode|Decoding failed/i.test(f.message)) throw f
@@ -197,17 +195,13 @@ async function einarbeiten(pfade) {
     }
     const h = createHash('sha1').update(`${FASSUNG}|${a.id}|`).update(daten).digest('hex').slice(0, 7)
     const neu = { text: a.text, am: a.am, p: a.p, h }
-    if (!x || UNBRAUCHBAR[befund.mangel]) {
+    if (!x || !schnitt) {
       stand[a.id] = { text: a.text, am: a.am, p: a.p, falsch: true }
       zahl.aussortiert++
-      meldungen.push(`  aussortiert, ${UNBRAUCHBAR[befund.mangel] ?? 'unlesbar'}: ${a.text}`)
+      meldungen.push(`  aussortiert, ${x ? 'überhaupt kein Ton' : 'unlesbar'}: ${a.text}`)
       continue
     }
-    schreiben(zuschneiden(x, RATE, befund), h)
-    if (ANHOEREN[befund.mangel]) {
-      neu.pruefen = befund.mangel
-      meldungen.push(`  bitte anhören, ${ANHOEREN[befund.mangel]}: ${a.text}`)
-    }
+    schreiben(zuschneiden(x, RATE, schnitt), h)
     stand[a.id] = neu
     zahl.neu++
     if (!gilt(a.id)) {
@@ -227,7 +221,7 @@ function falsch(ids) {
       console.log(`Keine Aufnahme zu ${id}`)
       continue
     }
-    const { h: _h, pruefen: _p, ...e } = stand[id]
+    const { h: _h, ...e } = stand[id]
     stand[id] = { ...e, falsch: true }
   }
   abgleichen()
@@ -277,8 +271,8 @@ function kontrolle() {
     const sende = (typ, was, code = 200) => antwort.writeHead(code, { 'Content-Type': typ, 'Cache-Control': 'no-store' }).end(was)
     if (frage.method === 'GET' && pathname === '/') return sende('text/html; charset=utf-8', seite)
     if (frage.method === 'GET' && pathname === '/liste') {
-      const l = Object.entries(stand).filter(([, e]) => e.h).map(([id, e]) => ({ id, h: e.h, text: e.text, de: stuecke.get(id)?.de, en: stuecke.get(id)?.en, hinweis: ANHOEREN[e.pruefen], gehoert: gehoert.has(e.h), am: e.am }))
-      return sende('application/json', JSON.stringify(l.sort((a, b) => Number(!!b.hinweis) - Number(!!a.hinweis) || (a.am < b.am ? -1 : 1))))
+      const l = Object.entries(stand).filter(([, e]) => e.h).map(([id, e]) => ({ id, h: e.h, text: e.text, de: stuecke.get(id)?.de, en: stuecke.get(id)?.en, gehoert: gehoert.has(e.h), am: e.am }))
+      return sende('application/json', JSON.stringify(l.sort((a, b) => (a.am < b.am ? -1 : 1))))
     }
     const ton = pathname.match(/^\/ton\/([0-9a-f]+)\.m4a$/)?.[1]
     if (frage.method === 'GET' && ton && existsSync(join(FERTIG, `${ton}.m4a`))) return sende('audio/mp4', readFileSync(join(FERTIG, `${ton}.m4a`)))

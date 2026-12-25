@@ -39,7 +39,7 @@ const NAMEN: Record<string, string> = {
   'San Carlos': 'Fähre nach Cebu',
   Escalante: 'Bootswerft',
   'Roxas City': 'Kathedrale & Museum',
-  Panay: 'Dakong Lingganay',
+  'Pan-ay': 'Dakong Lingganay',
   Pontevedra: 'Capiz-Muscheln',
   Pilar: 'Balisong-Höhle',
   Sigma: 'Alte Plaza',

@@ -4,7 +4,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import { pfad } from './lernpfad'
 import { alsDatei, beantwortet, pruefStuecke, type PruefDatei, type PruefStand, type PruefStueck } from './pruefdaten'
 import { alleSaetze } from './saetze'
-import type { Mangel } from './ton'
+import type { Schnitt } from './ton'
 
 export interface Aufnahme {
   id: string // Wort oder Satz, zu dem sie gehört: steht fest, bevor aufgenommen wird
@@ -12,7 +12,8 @@ export interface Aufnahme {
   am: string
   dauer: number // Sekunden
   typ: string
-  mangel?: Mangel // trotz Hinweis behalten
+  schnitt?: Schnitt // genau so zugeschnitten ist sie zu hören und kommt sie in die App
+  mangel?: string // nur in Aufnahmen vor dem 26.12.2026: frühere automatische Bewertung, zählt nicht mehr
   geloescht?: true // war schon verschickt: Das Löschen muss auch beim Empfänger ankommen
   gesendet?: string
 }

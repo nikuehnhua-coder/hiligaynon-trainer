@@ -42,5 +42,5 @@ export const SCHULEN: Record<string, Ortsbild> = {
   'Schule Escalante': bild(142, <MangrovenKlasse />, { motiv: fischzaun(3), platz: 'sand', wege: [{ art: 'sand', x: 44, y: 29, b: 14, bu: 21, fuss: 43, schwung: 0, saat: 12 }], prov: 0.7, links: [land('fischerC', 3)], rechts: [land('netze', 5), land('palmen', 8)] }),
   'Schule San Carlos': bild(148, <TechSchule />, { motiv: fischdampfer, tiefe: 46, platz: 'hafen', links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'blau', 53, { name: 'Marine Parts' })] }),
   // Linie 5: Capiz
-  'Schule Panay': bild(140, <TurmSchule />, { platz: 'gras', wege: [{ art: 'platten', x: 38, b: 19, bu: 26, fuss: 34, schwung: 3, rand: 'blumensteine', saat: 11 }], prov: 0.6, links: [land('teich', 4)], rechts: [land('holzA', 8)] }),
+  'Schule Pan-ay': bild(140, <TurmSchule />, { platz: 'gras', wege: [{ art: 'platten', x: 38, b: 19, bu: 26, fuss: 34, schwung: 3, rand: 'blumensteine', saat: 11 }], prov: 0.6, links: [land('teich', 4)], rechts: [land('holzA', 8)] }),
 }

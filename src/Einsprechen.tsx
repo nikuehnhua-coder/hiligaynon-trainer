@@ -1,10 +1,11 @@
 // Einsprechen im Prüfmodus: Aufnahmeknopf an jedem Wort und Satz, viele hintereinander („Record words“), eigene Aufnahmen anhören und löschen.
-// Speicher, Reihenfolge und Dateien: sprechspeicher.ts. Ob eine Aufnahme taugt: ton.ts.
+// Speicher, Reihenfolge und Dateien: sprechspeicher.ts. Zuschneiden: ton.ts. Bewertet wird nichts, das macht sie beim Anhören selbst.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import eingearbeitet from '../data/aufnahmen/stand.json'
 import { aktualisierungPausieren } from './aktualisierung'
 import {
+  alleAufnahmen,
   alleLoeschen,
   behalten,
   einverstanden,
@@ -21,19 +22,11 @@ import {
 } from './sprechspeicher'
 import { audioKontext } from './klang'
 import type { PruefStand, PruefStueck } from './pruefdaten'
-import { pruefeTon, type Mangel } from './ton'
+import { findeSchnitt, zuschneiden } from './ton'
 
 const app = eingearbeitet as Eingearbeitet
 
-const HINWEIS: Record<Mangel, string> = {
-  leer: 'We could not hear anything. Is the microphone covered?',
-  kurz: 'That was very short – maybe a part is missing.',
-  leise: 'That was very quiet. Please come a little closer.',
-  uebersteuert: 'That was too loud and sounds scratchy. Please hold the phone a bit further away.',
-  rauschen: 'We hear mostly noise. A quiet place helps.',
-  abgeschnitten: 'The beginning or the end is cut off. Tap, wait a moment, then speak.',
-  mehrere: 'We hear more than one sound. Please say it only once.',
-}
+const KEIN_TON = 'No sound came in at all. Is the microphone covered or switched off?'
 
 // ---------- Mikrofon ----------
 
@@ -76,7 +69,16 @@ const still = () => {
 async function abspielen(id: string) {
   const [c, daten] = [audioKontext(true), await tonHolen(id)]
   if (!c || !daten) return
-  const puffer = await c.decodeAudioData(daten.slice(0))
+  const roh = await c.decodeAudioData(daten.slice(0))
+  const x = roh.getChannelData(0)
+  // Zu hören ist die Fassung der App: gleich geschnitten, gleich laut
+  const schnitt = (await alleAufnahmen()).get(id)?.schnitt ?? findeSchnitt(x, roh.sampleRate)
+  let puffer = roh
+  if (schnitt) {
+    const y = zuschneiden(x, roh.sampleRate, schnitt)
+    puffer = c.createBuffer(1, y.length, roh.sampleRate)
+    puffer.getChannelData(0).set(y)
+  }
   still()
   laufend = c.createBufferSource()
   laufend.buffer = puffer
@@ -89,7 +91,7 @@ interface Lauf {
   stopp: () => void
   verwerfen: () => void
 }
-type Ergebnis = { aufnahme: Aufnahme; daten: ArrayBuffer }
+type Ergebnis = { aufnahme: Aufnahme; daten: ArrayBuffer; /** Es kam überhaupt kein Ton an */ stumm?: true }
 
 /** Nimmt genau ein Wort auf. Wozu es gehört, steht vor dem ersten Ton fest. */
 async function aufnehmen(id: string, text: string, pegel: (p: number) => void, fertig: (e: Ergebnis | null) => void): Promise<Lauf> {
@@ -141,15 +143,17 @@ async function aufnehmen(id: string, text: string, pegel: (p: number) => void, f
     const blob = new Blob(stuecke, { type: r.mimeType })
     const daten = await blob.arrayBuffer()
     const a: Aufnahme = { id, text, am: new Date().toISOString(), dauer: 0, typ: r.mimeType || typ || '' }
+    let stumm = false
     try {
       const ton = await audioKontext(true)!.decodeAudioData(daten.slice(0))
-      const befund = pruefeTon(ton.getChannelData(0), ton.sampleRate, text)
+      const schnitt = findeSchnitt(ton.getChannelData(0), ton.sampleRate)
       a.dauer = Math.round(ton.duration * 100) / 100
-      if (befund.mangel) a.mangel = befund.mangel
+      if (schnitt) a.schnitt = schnitt
+      else stumm = true
     } catch {
-      /* Der Browser kann seine eigene Aufnahme nicht lesen: ungeprüft behalten, das Einarbeiten prüft noch einmal */
+      /* Der Browser kann seine eigene Aufnahme nicht lesen: behalten, geschnitten wird dann beim Einarbeiten */
     }
-    fertig({ aufnahme: a, daten })
+    fertig({ aufnahme: a, daten, ...(stumm ? { stumm } : {}) })
   }
   still()
   await new Promise<void>((ja, nein) => {
@@ -234,7 +238,6 @@ export function Sprechen({
 }) {
   const [zustand, setZustand] = useState<Zustand>('ruhe')
   const [fehler, setFehler] = useState('')
-  const [zweifel, setZweifel] = useState<Ergebnis | null>(null)
   const [fragen, setFragen] = useState(false)
   const [spielt, setSpielt] = useState(false)
   const lauf = useRef<Lauf | null>(null)
@@ -249,7 +252,6 @@ export function Sprechen({
       try {
         await behalten(e.aufnahme, e.daten)
         onAufnahme(e.aufnahme.id, e.aufnahme)
-        setZweifel(null)
       } catch (f) {
         setFehler(fehlertext(f))
       }
@@ -260,7 +262,6 @@ export function Sprechen({
   const start = useCallback(async () => {
     if (!text) return
     setFehler('')
-    setZweifel(null)
     if (!kannAufnehmen()) return setFehler('This browser cannot record. Please open the link in Safari or Chrome.')
     if (!(await einverstanden())) return setFragen(true)
     setZustand('startet')
@@ -272,7 +273,7 @@ export function Sprechen({
         async (e) => {
           lauf.current = null
           if (!e) setFehler('The recording was interrupted. Please try again.')
-          else if (e.aufnahme.mangel) setZweifel(e)
+          else if (e.stumm) setFehler(KEIN_TON)
           else await speichern(e)
           setZustand('ruhe')
         },
@@ -316,14 +317,12 @@ export function Sprechen({
   const laeuft = zustand === 'laeuft'
   const hinweis = fehler
     ? fehler
-    : zweifel
-      ? HINWEIS[zweifel.aufnahme.mangel!]
-      : zustand === 'startet'
+    : zustand === 'startet'
         ? 'One moment …'
         : laeuft
           ? 'Speak now, then tap again'
           : zustand === 'prueft'
-            ? 'Checking …'
+            ? 'Saving …'
             : !text
               ? 'Type how you say it, then you can record it'
               : wie === 'nochmal'
@@ -331,7 +330,7 @@ export function Sprechen({
                 : wie === 'neuer-text'
                   ? `Please say your version: “${text}”`
                   : eigene
-                    ? 'Recorded. Not happy? Just record again.'
+                    ? 'Recorded. Listen: this is how it will sound in the app.'
                     : wie === 'fertig'
                       ? 'Already recorded and in the app'
                       : gross
@@ -339,7 +338,7 @@ export function Sprechen({
                         : 'Say it, if you like (optional)'
 
   return (
-    <div className={`sprechen ${gross ? 'gross' : ''} ${laeuft ? 'laeuft' : ''} ${fehler || zweifel ? 'mit-hinweis' : ''}`}>
+    <div className={`sprechen ${gross ? 'gross' : ''} ${laeuft ? 'laeuft' : ''} ${fehler ? 'mit-hinweis' : ''}`}>
       <button
         ref={knopf}
         type="button"
@@ -355,34 +354,34 @@ export function Sprechen({
       </p>
       {zustand === 'ruhe' && (
         <span className="sprech-taten">
-          {zweifel && zweifel.aufnahme.mangel !== 'leer' && (
-            <button type="button" className="modus-chip" onClick={() => speichern(zweifel)}>
-              Keep anyway
-            </button>
-          )}
-          {!zweifel && eigene && (
+          {eigene && (
             <>
               <button type="button" className="modus-chip" disabled={spielt} onClick={hoeren}>
                 {spielt ? 'Playing …' : 'Listen'}
               </button>
-              <button
-                type="button"
-                className="modus-chip"
-                onClick={async () => {
-                  still()
-                  await loeschen(p.id)
-                  onAufnahme(p.id, null)
-                }}
-              >
-                Delete
+              <button type="button" className="modus-chip" onClick={start}>
+                Record again
               </button>
+              {!gross && (
+                <button
+                  type="button"
+                  className="modus-chip"
+                  onClick={async () => {
+                    still()
+                    await loeschen(p.id)
+                    onAufnahme(p.id, null)
+                  }}
+                >
+                  Delete
+                </button>
+              )}
             </>
           )}
         </span>
       )}
       {onWeiter && (
-        <button type="button" className={`haupt ${eigene && !zweifel ? '' : 'zweit'}`} disabled={zustand !== 'ruhe'} onClick={onWeiter}>
-          {eigene && !zweifel ? 'Next' : 'Skip'}
+        <button type="button" className={`haupt ${eigene ? '' : 'zweit'}`} disabled={zustand !== 'ruhe'} onClick={onWeiter}>
+          {eigene ? 'Next' : 'Skip'}
         </button>
       )}
       {fragen && (

@@ -15,7 +15,7 @@ export const ORTE_4: Record<string, Ortsbild> = {
     wz: { links: -96, rechts: 158, bild: <RoxasKathedrale /> }, dx: 6, motiv: fischmarkt, platz: 'plaza', wimpel: true,
     links: [ARTDECO, haus(58, 'garkueche', ['balkone', 'wohnen'], 'terrasse', 'petrol', 'rot', 101, { name: 'Baybay Grill' })], rechts: [BETON, haus(60, 'blumen', ['erker'], 'walm', 'rose', 'gruen', 102, { name: 'Pearl & Shell' })],
   },
-  Panay: {
+  'Pan-ay': {
     wz: { links: -130, rechts: 146, bild: <PanayGlocke /> }, dx: 34, platz: 'garten', feld: 'teich', vorn: ['bank', 'muscheln', 'baum', 'rabatte'],
     links: [BATO, land('teich', 4)], rechts: [haus(60, 'baeckerei', ['loggia'], 'volute', 'gelb', 'rot', 103, { name: 'Big Bell Bakery', text: '1878' }), land('fischerB', 5)],
   },

@@ -37,7 +37,7 @@ const AUSBLICK: Record<string, Ausblick> = {
   Bago: { kette: ['mandalagan', 122], kanlaon: K(35, 26) }, 'La Carlota': { kette: ['suednegros', 112], kanlaon: K(23) }, Himamaylan: { kette: ['suednegros', 128], kanlaon: K(45, 16, [32, 216], 'sued') }, Kabankalan: { kette: ['suednegros', 136] },
   Sipalay: {},
   // Capiz: dieselbe Kette von Osten, an der Küste weit weg, in Tapaz ganz nah
-  'Roxas City': { kette: ['panay', 100] }, Panay: { kette: ['panay', 104] }, Pontevedra: { kette: ['panay', 106] }, Pilar: { kette: ['panay', 100] }, Mambusao: { kette: ['panay', 146] }, Sigma: { kette: ['panay', 138] }, Dao: { kette: ['panay', 134] }, Dumarao: { kette: ['panay', 134] }, Tapaz: { kette: ['panay', 180] },
+  'Roxas City': { kette: ['panay', 100] }, 'Pan-ay': { kette: ['panay', 104] }, Pontevedra: { kette: ['panay', 106] }, Pilar: { kette: ['panay', 100] }, Mambusao: { kette: ['panay', 146] }, Sigma: { kette: ['panay', 138] }, Dao: { kette: ['panay', 134] }, Dumarao: { kette: ['panay', 134] }, Tapaz: { kette: ['panay', 180] },
   Dingle: { kette: ['panay', 120] }, 'Barotac Nuevo': { kette: ['negros', 112], kanlaon: K(68, 34, [130, 178]) }, Dumangas: { kette: ['negros', 116], kanlaon: K(64, 34, [70, 232]) }, Anilao: { kette: ['negros', 114], kanlaon: K(73, 34) }, Banate: { kette: ['negros', 114], kanlaon: K(74, 34) }, 'Barotac Viejo': { kette: ['negros', 112], kanlaon: K(76, 34) }, Ajuy: { kette: ['negros', 112], kanlaon: K(85, 32, [130, 226]) }, Concepcion: { kette: ['negros', 104] },
   Sara: {}, 'San Dionisio': {}, Estancia: {}, Carles: {},
 }

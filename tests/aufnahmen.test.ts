@@ -1,4 +1,4 @@
-// Aufnahmen: technische Prüfung, Zuschnitt, was als offen gilt, Einarbeiten von Dateien
+// Aufnahmen: Zuschnitt ohne Bewertung, was als offen gilt, Einarbeiten von Dateien
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,37 +8,44 @@ import { pruefeGehoert, satzOptionen } from '../src/hoerplan'
 import { antwort, pruefStuecke, type PruefStand } from '../src/pruefdaten'
 import { alleSaetze } from '../src/saetze'
 import { lage, sprechListe, sprechText, type Aufnahme } from '../src/sprechspeicher'
-import { pruefeTon, verlangsamt, zuschneiden } from '../src/ton'
+import { findeSchnitt, verlangsamt, zuschneiden } from '../src/ton'
 import { vorzuladen } from '../src/tonspeicher'
 import { alleWoerter, wortNachId } from '../src/vokabeln'
 import { kette, rascheln, RATE, silben, stille, wav } from './stimme.mjs'
 
 const pause = () => stille(0.5)
-const mangel = (x: Float32Array, text = 'maayo') => pruefeTon(x, RATE, text).mangel
+const laenge = (x: Float32Array) => { const s = findeSchnitt(x, RATE); return s && s.bis - s.von }
 
-test('Technische Prüfung erkennt, was nicht taugt', () => {
-  expect(mangel(kette(pause(), silben(2), pause()))).toBeUndefined()
-  expect(mangel(kette(pause(), silben(3), stille(0.2), silben(3), stille(0.6), silben(4), pause()), 'Diin ka makadto subong?')).toBeUndefined()
-  expect(mangel(stille(2))).toBe('leer')
-  expect(mangel(new Float32Array(0))).toBe('leer')
-  expect(mangel(kette(pause(), rascheln(1), pause()))).toBe('rauschen')
-  expect(mangel(kette(pause(), silben(1).slice(0, 0.1 * RATE), pause()), 'Diin ka makadto subong?')).toBe('kurz')
-  expect(mangel(kette(pause(), silben(2, { laut: 0.008 }), pause()))).toBe('leise')
-  expect(mangel(kette(pause(), silben(2, { laut: 3 }).map((v) => Math.max(-1, Math.min(1, v))), pause()))).toBe('uebersteuert')
-  expect(mangel(kette(pause(), silben(2), stille(0.7), silben(2), pause()))).toBe('mehrere')
-  expect(mangel(kette(pause(), silben(4), stille(0.9), silben(4), pause()), 'maayong aga')).toBe('mehrere')
-  expect(mangel(kette(pause(), silben(3), stille(0.4), silben(2), pause()), 'maayong aga')).toBeUndefined()
-  expect(mangel(kette(silben(2).slice(0.1 * RATE), pause()))).toBe('abgeschnitten')
+test('Nur wenn überhaupt kein Ton ankam, gibt es keinen Schnitt', () => {
+  expect(findeSchnitt(stille(2), RATE)).toBeNull()
+  expect(findeSchnitt(new Float32Array(0), RATE)).toBeNull()
+  // Alles andere beurteilt nur ein Mensch: leise, laut, Rascheln, sehr kurz, zweimal gesprochen, am Rand abgeschnitten
+  for (const x of [silben(2, { laut: 0.008 }), silben(2, { laut: 3 }).map((v) => Math.max(-1, Math.min(1, v))), rascheln(1), silben(1).slice(0, 0.1 * RATE), kette(silben(2), stille(0.9), silben(2))])
+    expect(findeSchnitt(kette(pause(), x, pause()), RATE)).not.toBeNull()
+  expect(findeSchnitt(kette(silben(2).slice(0.1 * RATE), pause()), RATE)?.von).toBe(0)
 })
 
-test('Zuschnitt: Stille weg, laut und leise danach gleich laut, nichts am Anschlag', () => {
+test('Der Schnitt lässt Rand und schneidet nichts heraus', () => {
+  // 0,4 s Sprache mitten in langer Stille: vorn mindestens 0,2 s, hinten mindestens 0,35 s Rand
+  const s = findeSchnitt(kette(stille(1), silben(2), stille(1)), RATE)!
+  expect(s.von).toBeGreaterThan(0.7)
+  expect(s.von).toBeLessThan(0.8)
+  expect(s.bis).toBeGreaterThan(1.75)
+  expect(s.bis).toBeLessThan(1.9)
+  // Zweimal gesprochen: beides bleibt drin
+  expect(laenge(kette(pause(), silben(2), stille(0.9), silben(2), pause()))!).toBeGreaterThan(1.7)
+  // Ein leiser letzter Laut gehört noch dazu
+  expect(findeSchnitt(kette(stille(1), silben(2), silben(1, { laut: 0.012 }), stille(1)), RATE)!.bis).toBeGreaterThan(1.85)
+})
+
+test('Zuschnitt: laut und leise danach gleich laut, nichts am Anschlag', () => {
   const laut = (x: Float32Array) => 10 * Math.log10(x.reduce((a, v) => a + v * v, 0) / x.length)
   const [a, b] = [0.05, 0.6].map((l) => {
     const x = kette(stille(1.2), silben(3, { laut: l }), stille(0.9))
-    return zuschneiden(x, RATE, pruefeTon(x, RATE, 'palangga'))
+    return zuschneiden(x, RATE, findeSchnitt(x, RATE)!)
   })
-  expect(a.length / RATE).toBeGreaterThan(0.6)
-  expect(a.length / RATE).toBeLessThan(0.95)
+  expect(a.length / RATE).toBeGreaterThan(1.1)
+  expect(a.length / RATE).toBeLessThan(1.4)
   expect(Math.abs(laut(a) - laut(b))).toBeLessThan(1)
   for (const x of [a, b]) expect(Math.max(...x)).toBeLessThan(0.9)
 })

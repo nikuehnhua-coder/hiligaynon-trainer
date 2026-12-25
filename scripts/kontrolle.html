@@ -34,7 +34,7 @@
     const x = liste[nr]
     el('zahl').textContent = liste.length ? `${Math.min(nr + 1, liste.length)} von ${liste.length}${falsche ? `, ${falsche} falsch` : ''}` : ''
     el('karte').replaceChildren(...(x
-      ? [zeile(x.text, 'hil'), zeile(x.de ?? '', ''), zeile(x.en ?? '', 'leise'), ...(x.hinweis ? [zeile(`Genau hinhören: ${x.hinweis}`, 'hinweis')] : [])]
+      ? [zeile(x.text, 'hil'), zeile(x.de ?? '', ''), zeile(x.en ?? '', 'leise')]
       : [zeile(liste.length ? 'Fertig!' : 'Nichts Neues zum Anhören', 'hil'), zeile(liste.length ? 'Schreib Claude: „Kontrolle fertig“. Dann werden die Änderungen veröffentlicht.' : '', '')]))
     el('knoepfe').replaceChildren(...(x
       ? [knopf('Noch einmal hören', 'breit', spiele), knopf('Falsch', 'falsch', () => urteil('/falsch')), knopf('Passt', 'passt', () => urteil('/passt')), ...(nr ? [knopf('Zurück', 'breit', () => { nr--; zeigen(true) })] : [])]

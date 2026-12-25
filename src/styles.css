@@ -5133,8 +5133,9 @@ html.tastatur-offen .hoer-aus {
 .sprech-taten:empty {
   display: none;
 }
-.sprechen.mit-hinweis:not(.gross) .sprech-taten {
+.sprechen:not(.gross) .sprech-taten {
   grid-column: 2 / -1;
+  flex-wrap: wrap;
 }
 .sprechen.gross {
   grid-template-columns: 1fr;

@@ -256,7 +256,7 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'kugel', x: 186 }], zebraBei: 146,
   },
-  Panay: {
+  'Pan-ay': {
     vorplatz: {
       belag: { art: 'rasen' }, achse: { art: 'ziegel', f: BELAG.warm, x: 13, b: 23 }, saat: 5,
       bild: <><Rabatte x={-54} y={15} b={56} saat={6} bluete={N.weiss} f={BELAG.warm} /><Baumring x={-66} y={32} h={58} b={44} saat={7} s={LAUB_WARM} /><Rabatte x={86} y={15} b={56} saat={9} bluete={N.weiss} f={BELAG.warm} /><Sitz x={92} y={31} f={P.petrol.schatten} /></>,

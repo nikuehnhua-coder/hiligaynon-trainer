@@ -38,7 +38,7 @@ export const LINIEN: Record<number, Linie> = {
   5: {
     stufe: 4,
     name: 'Capiz',
-    orte: ['Roxas City', 'Panay', 'Pontevedra', 'Pilar', 'Dao', 'Sigma', 'Mambusao', 'Tapaz', 'Dumarao'],
+    orte: ['Roxas City', 'Pan-ay', 'Pontevedra', 'Pilar', 'Dao', 'Sigma', 'Mambusao', 'Tapaz', 'Dumarao'],
   },
   6: {
     stufe: 5,

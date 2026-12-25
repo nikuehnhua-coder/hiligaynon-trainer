@@ -127,7 +127,7 @@ export default defineConfig({
       },
       workbox: {
         globIgnores: ['start/**'], // Startbilder holt iOS beim Hinzufügen selbst
-        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2,mp3,m4a,ogg,webm}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
       },
     }),
   ],

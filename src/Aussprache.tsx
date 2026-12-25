@@ -1,6 +1,7 @@
-// Aussprache-Aufnahmen abspielen (Dateien in public/audio, Pfad steht im Feld `audio` des Worts).
+// Aussprache-Aufnahmen abspielen (welche es gibt: aufnahmen.ts).
 // Über den gemeinsamen Audio-Kontext, damit es auf dem iPhone auch ohne extra Tippen klappt.
 import { useEffect, useState } from 'react'
+import { tonVon } from './aufnahmen'
 import { audioKontext } from './klang'
 import { tx } from './sprache'
 import type { Wort } from './vokabeln'
@@ -25,10 +26,11 @@ function laden(c: AudioContext, pfad: string) {
 
 /** Spielt die Aufnahme des Worts; `automatisch` nur, wenn Töne eingeschaltet sind. Endet mit dem Abspielen. */
 export async function sprich(wort: Wort, automatisch = false): Promise<void> {
-  if (!wort.audio) return
+  const pfad = tonVon(wort.id)
+  if (!pfad) return
   const c = audioKontext(!automatisch)
   if (!c) return
-  const b = await laden(c, wort.audio)
+  const b = await laden(c, pfad)
   if (!b) return
   try {
     laufend?.stop()
@@ -59,10 +61,10 @@ export function Vorlesen({
     sprich(wort, automatisch).finally(() => setSpielt(false))
   }
   useEffect(() => {
-    if (auto && wort.audio) abspielen(true)
+    if (auto && tonVon(wort.id)) abspielen(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wort.id, auto])
-  if (!wort.audio) return null
+  if (!tonVon(wort.id)) return null
   return (
     <button
       type="button"

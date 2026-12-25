@@ -19,7 +19,6 @@ export interface Wort {
   quellen: string[]
   vertrauen: Vertrauen
   muttersprachler_geprueft: boolean
-  audio?: string | null
   notizen?: string | null
 }
 

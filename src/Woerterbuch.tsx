@@ -157,7 +157,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
                     <span className="wb-de">{bedeutung(w, false, sprache)}</span>
                     <span className="wb-hil">{w.hil}</span>
                   </button>
-                  {w.audio && <Vorlesen wort={w} klein />}
+                  <Vorlesen wort={w} klein />
                 </div>
                 {offen === w.id && <Eintrag wort={w} />}
               </li>

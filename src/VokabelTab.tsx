@@ -379,7 +379,7 @@ function SetAnsicht({
               />
               <span className="set-hil">{w.hil}</span>
               <span className="set-de">{bedeutung(w)}</span>
-              {w.audio && <Vorlesen wort={w} klein />}
+              <Vorlesen wort={w} klein />
             </li>
           )
         })}

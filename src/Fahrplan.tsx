@@ -31,6 +31,7 @@ export default function Fahrplan({
   jeep,
   zustand,
   unterwegsNach,
+  anreise,
   stand,
   woerter,
   faellig,
@@ -49,6 +50,8 @@ export default function Fahrplan({
   jeep: number | null
   zustand: Zustand
   unterwegsNach?: string
+  /** „Mit dem Boot nach Guimaras“, wenn es auf eine andere Linie geht */
+  anreise?: string
   stand: Stand
   woerter: number
   faellig: number
@@ -153,6 +156,7 @@ export default function Fahrplan({
                   <i />
                 </span>
               </h1>
+              {anreise && <p className="halt-leise">{anreise}</p>}
             </div>
           </section>
         ) : (

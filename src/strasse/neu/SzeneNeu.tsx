@@ -631,11 +631,11 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     if (still !== undefined) zeichne(still * welt.abstand, still * welt.abstand + JEEP_DX)
     else zeichne(xHalt(welt, zustand.current.blick), x)
   })
-  /** Wo der Jeepney neben seinem Halt steht: Vor der Ankunft und nach der Abfahrt ist er gerade eben nicht mehr im Bild */
+  /** So weit neben dem Halt ist der Jeepney gerade nicht mehr im Bild */
+  const draussen = (w: Welt) => w.breite / 2 + 125 * JEEP_GROESSE + 10
   const jeepDx = (w: Welt) => {
-    const draussen = w.breite / 2 + 125 * JEEP_GROESSE + 10
     const { amZiel } = zustand.current
-    return jeepney === 'ankunft' && !amZiel ? -draussen : jeepney === 'abfahrt' && amZiel ? draussen : JEEP_DX
+    return jeepney === 'ankunft' && !amZiel ? -draussen(w) : jeepney === 'abfahrt' && amZiel ? draussen(w) : JEEP_DX
   }
 
   /** Gleitet weich nach `ziel` (Einheiten) und nimmt den Schwung `v` (Einheiten je ms) mit. Nie weiter, als gezeichnet ist. */
@@ -791,6 +791,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       else {
         g?.classList.remove('faehrt')
         q.faehrt = false
+        if (art) q.ab = null
         zeichne(k1, j1)
         setFaehrt(false)
       }
@@ -800,7 +801,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       cancelAnimationFrame(id)
       g?.classList.remove('faehrt')
       q.faehrt = false
-      q.unterbrochen = !angekommen
+      if (art) q.ab = null
+      else q.unterbrochen = !angekommen
       setFaehrt(false)
     }
   }
@@ -838,17 +840,16 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     if (!welt || !bereit || q.amZiel || (jeepney !== 'ankunft' && jeepney !== 'abfahrt')) return
     q.ab?.()
     const k = xHalt(welt, position)
-    const von = k + jeepDx(welt)
     const fertig = () => { q.amZiel = true; onAngekommen?.() }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       fertig()
       setNeu((n) => n + 1)
       return
     }
-    q.amZiel = true
-    const bis = k + jeepDx(welt)
-    q.amZiel = false
-    return fahre({ kamera: [k, k], jeep: [von, jeepney === 'ankunft' ? k + JEEP_DX : bis], art: jeepney, fertig })
+    const halt = fahre({ kamera: [k, k], jeep: jeepney === 'ankunft' ? [k - draussen(welt), k + JEEP_DX] : [k + JEEP_DX, k + draussen(welt)], art: jeepney, fertig })
+    // Ist er da, federt er noch nach, auch wenn die Startseite schon weiter ist
+    q.ab = halt
+    return () => { if (!q.amZiel) halt() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jeepney, welt, bereit])
 

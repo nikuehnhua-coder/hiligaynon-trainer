@@ -20,9 +20,9 @@ const gleich = (a: Props, b: Props) => {
 }
 
 export const AppSzene = memo(function AppSzene({ onFehler, ...p }: Props) {
-  const { linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit } = p
+  const { linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, jeep } = p
   return (
-    <Grenze onFehler={onFehler} ersatz={<SzeneNeu {...{ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit }} />}>
+    <Grenze onFehler={onFehler} ersatz={<SzeneNeu {...{ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, jeep }} />}>
       <StauSzene {...p} />
     </Grenze>
   )

@@ -16,7 +16,7 @@ import {
 } from './lernpfad'
 import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { anzahl, einheitTitel, tx } from './sprache'
-import { alleLinien, halteDerLinie, linieVon } from './route'
+import { alleLinien, halteDerLinie, linieVon, ortVon } from './route'
 import { Buch, Flamme, UhrSymbol } from './Symbole'
 import { GrammatikBlatt, HaltBlatt, Ring, type Zustand } from './Pfad'
 import { NACHTRAG, stempelLesen } from './stempel'
@@ -44,9 +44,9 @@ const Szene = lazy(async (): Promise<{ default: ComponentType<StauSzeneProps & {
   const [normal, mitStau] = await Promise.all([szeneHolen, stauHolen])
   if (mitStau) return { default: mitStau.AppSzene }
   return {
-    default: function OhneStau({ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, onFehler }) {
+    default: function OhneStau({ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, jeep, onFehler }) {
       useEffect(onFehler, [onFehler])
-      return <normal.SzeneNeu {...{ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit }} />
+      return <normal.SzeneNeu {...{ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, jeep }} />
     },
   }
 })
@@ -152,11 +152,13 @@ export default function Strassenpfad({
   const [linieWahl, setLinieWahl] = useState<number | null>(null)
   const [haltWahl, setHaltWahl] = useState<string | null>(null)
   const [offen, setOffen] = useState<Einheit | null>(null)
-  // Fahrt vom letzten zum neuen aktuellen Halt (nach einer geschafften Lektion)
+  // Fahrt vom letzten zum neuen aktuellen Halt (nach einer geschafften Lektion). Liegt der auf einer anderen Linie, fährt der
+  // Jeepney erst auf der alten aus dem Bild (`wechsel: 'ab'`) und kommt dann auf der neuen herein (`'an'`)
   const [fahrt, setFahrt] = useState<{
     von: string
     nach: string
     los: boolean
+    wechsel?: 'ab' | 'an'
   } | null>(null)
   // Halt, für den schon geprüft wurde, ob der Jeepney hinfahren muss (vorher steht er noch am alten Halt)
   const [geprueft, setGeprueft] = useState<string | null>(null)
@@ -185,7 +187,7 @@ export default function Strassenpfad({
     ? pfad.find((e) => !haltFertig(e, daten.gelernt, daten.grammatik) && !daten.stempel.has(e.id))?.id
     : undefined
 
-  // Merken, wo der Jeepney zuletzt stand; ist der aktuelle Halt auf derselben Linie weitergerückt, fährt er hin.
+  // Merken, wo der Jeepney zuletzt stand; ist der aktuelle Halt weitergerückt, fährt er hin.
   useEffect(() => {
     if (!aktuellId) return
     let abbruch = false
@@ -193,8 +195,8 @@ export default function Strassenpfad({
       if (abbruch) return
       const alt = pfad.findIndex((e) => e.id === bei)
       const neu = pfad.findIndex((e) => e.id === aktuellId)
-      if (bei && alt >= 0 && alt < neu && pfad[alt].linie === pfad[neu].linie) {
-        setFahrt({ von: bei, nach: aktuellId, los: false })
+      if (bei && alt >= 0 && alt < neu) {
+        setFahrt({ von: bei, nach: aktuellId, los: false, wechsel: pfad[alt].linie === pfad[neu].linie ? undefined : 'ab' })
         setLinieWahl(null)
         setHaltWahl(null)
       }
@@ -222,7 +224,7 @@ export default function Strassenpfad({
     if (!fahrt?.los) return
     const t = window.setTimeout(() => setFahrt(null), ohneSzene ? 900 : 15_000)
     return () => window.clearTimeout(t)
-  }, [fahrt?.los, ohneSzene])
+  }, [fahrt?.los, fahrt?.wechsel, ohneSzene])
 
   // Motorgeräusch zur Fahrt
   const sound = useRef<ReturnType<typeof motor>>(null)
@@ -242,13 +244,20 @@ export default function Strassenpfad({
     }
   }, [fahrt?.los, ohneSzene])
 
+  useEffect(() => { if (fahrt?.wechsel === 'an') sound.current?.fahren(2.4) }, [fahrt?.wechsel])
+
   // Immer dieselben Funktionen: Sonst würde die Szene bei jeder Änderung neu gezeichnet, auch mitten in der Kamerafahrt
   const szene = useRef({ onHalt: (() => {}) as (i: number) => void, onAngekommen() {} })
   const [szenenRufe] = useState(() => ({ onHalt: (i: number) => szene.current.onHalt(i), onAngekommen: () => szene.current.onAngekommen() }))
 
   // Gewählte Linie im Wischbereich ganz zeigen (nur der Bereich bewegt sich, nicht die Seite)
   const linienRef = useRef<HTMLElement>(null)
-  const gezeigteLinie = daten ? (linieWahl ?? pfad.find((e) => e.id === aktuellId)?.linie ?? 0) : null
+  // Wo der Jeepney steht. Ist alles geschafft, wartet er an der letzten Endstation
+  const jeepId = fahrt
+    ? fahrt.los && fahrt.wechsel !== 'ab' ? fahrt.nach : fahrt.von
+    : (geprueft && geprueft !== aktuellId ? geprueft : aktuellId) ?? pfad[pfad.length - 1].id
+  const jeepLinie = pfad.find((e) => e.id === jeepId)!.linie
+  const gezeigteLinie = daten ? (linieWahl ?? jeepLinie) : null
   useEffect(() => {
     const leiste = linienRef.current
     const chip = leiste?.querySelector<HTMLElement>('.linien-chip.aktiv')
@@ -267,25 +276,18 @@ export default function Strassenpfad({
   const lektionenFertig = (e: Einheit) =>
     e.grammatik ? Number(fertig(e)) : e.lektionen.filter((l) => lektionGeschafft(l, gelernt)).length
 
-  const nummer = linieWahl ?? aktuell?.linie ?? alleLinien[alleLinien.length - 1]
+  const nummer = linieWahl ?? jeepLinie
   const einheiten = halteDerLinie(nummer)
   const index = (id: string | null | undefined) => einheiten.findIndex((e) => e.id === id)
 
-  // Wo steht der Jeepney auf dieser Linie?
-  const fahrtHier = fahrt && index(fahrt.nach) >= 0 ? fahrt : null
-  const jeepId = fahrtHier
-    ? fahrtHier.los
-      ? fahrtHier.nach
-      : fahrtHier.von
-    : geprueft && geprueft !== aktuellId
-      ? geprueft
-      : aktuellId
-  const jeepBei = index(jeepId) >= 0 ? index(jeepId) : einheiten.every(erledigt) ? einheiten.length - 1 : 0
+  // Auf anderen Linien ist die Haltestelle leer; die Szene zeigt dort den ersten Halt, auf geschafften Linien den letzten
+  const jeepHier = index(jeepId) >= 0
+  const jeepBei = jeepHier ? index(jeepId) : einheiten.every(erledigt) ? einheiten.length - 1 : 0
 
   const halte = halteMitSzene(nummer, 0, (e) => {
     const z = zustand(e)
     // Unterwegs ist der Zielhalt noch zu, er öffnet sich bei der Ankunft
-    const unterwegs = fahrtHier && e.id === fahrtHier.nach
+    const unterwegs = fahrt && e.id === fahrt.nach
     return {
       zustand: unterwegs
         ? 'gesperrt'
@@ -305,26 +307,37 @@ export default function Strassenpfad({
   const zielAnteil = Math.min(1, stand.xpHeute / stand.tagesziel)
 
   const linieWechseln = (s: number) => {
-    if (fahrtHier) return
-    setLinieWahl(s === aktuell?.linie ? null : s)
+    if (fahrt) return
+    setLinieWahl(s === jeepLinie ? null : s)
     setHaltWahl(null)
   }
   const haltWaehlen = (i: number) => {
-    if (fahrtHier) return
+    if (fahrt) return
     if (!stau.loest) stau.griff.current?.ueberspringen()
     setHaltWahl(i === jeepBei ? null : einheiten[i].id)
+  }
+
+  const zumJeepney = () => {
+    if (jeepHier) return haltWaehlen(jeepBei)
+    if (!stau.loest) stau.griff.current?.ueberspringen()
+    setLinieWahl(null)
+    setHaltWahl(null)
   }
 
   szene.current = {
     onHalt: haltWaehlen,
     onAngekommen() {
-      if (!fahrtHier?.los) return
+      if (!fahrt?.los) return
+      if (fahrt.wechsel === 'ab') return setFahrt({ ...fahrt, wechsel: 'an' })
       sound.current?.bremsen()
       window.setTimeout(() => setFahrt(null), 400)
     },
   }
-  const amJeepney = iWahl === jeepBei
-  const zeile = stau.hinweis && amJeepney && !fahrtHier && (
+  const amJeepney = jeepHier && iWahl === jeepBei
+  const ziel = fahrt && pfad.find((e) => e.id === fahrt.nach)
+  const unterwegsNach = ziel ? ortVon(ziel) : undefined
+  const anreise = ziel && fahrt?.wechsel ? linieVon(ziel.linie).anreise : undefined
+  const zeile = stau.hinweis && amJeepney && !fahrt && (
     <>
       <strong>{stauZeile(stau.hinweis.tage)}</strong> {tx('Mach eine, dann geht es weiter.', 'Do one and things get moving.')}
     </>
@@ -352,17 +365,18 @@ export default function Strassenpfad({
               <Szene
                 key={nummer}
                 onBereit={onBereit}
-                fest={!!fahrtHier}
+                fest={!!fahrt}
+                jeep={!jeepHier ? 'weg' : !fahrt?.los || !fahrt.wechsel ? 'da' : fahrt.wechsel === 'ab' ? 'abfahrt' : 'ankunft'}
                 linie={nummer}
                 halte={halte}
                 position={jeepBei}
-                blick={fahrtHier ? jeepBei : iWahl}
+                blick={fahrt ? jeepBei : iWahl}
                 onHalt={szenenRufe.onHalt}
                 onAngekommen={szenenRufe.onAngekommen}
                 untenFrei={12}
                 onEinfach={setOhneSzene}
                 stau={stau.stau}
-                an={stau.an}
+                an={stau.an && jeepHier && fahrt?.wechsel !== 'an'}
                 derb={stau.derb}
                 ton={stau.ton}
                 griff={stau.griff}
@@ -373,11 +387,11 @@ export default function Strassenpfad({
           </Linienwechsel>
         )}
         {breit && zeile && !stau.unterwegs && !stau.laeuft && !stau.weg && <p className="st-schild">{zeile}</p>}
-        {stau.viele && !stau.laeuft && !stau.unterwegs && !stau.loest && !fahrtHier && !ohneSzene && (
+        {(jeepHier ? stau.viele : breit) && !stau.laeuft && !stau.unterwegs && !stau.loest && !fahrt && !ohneSzene && (
           <button
             type="button"
             className="st-ansehen"
-            onClick={() => (!amJeepney ? haltWaehlen(jeepBei) : stau.weg ? stau.griff.current?.zumJeepney() : void stau.griff.current?.fahrt('ruhig').catch(() => {}))}
+            onClick={() => (!amJeepney ? zumJeepney() : stau.weg ? stau.griff.current?.zumJeepney() : void stau.griff.current?.fahrt('ruhig').catch(() => {}))}
           >
             {!amJeepney || stau.weg ? tx('Zum Jeepney', 'To the jeepney') : tx('Stau ansehen', 'See the jam')}
           </button>
@@ -397,9 +411,10 @@ export default function Strassenpfad({
           linie={nummer}
           halte={halte}
           wahl={iWahl}
-          jeep={index(jeepId) >= 0 ? jeepBei : null}
+          jeep={jeepHier ? jeepBei : null}
           zustand={zustand(einheit)}
-          unterwegsNach={fahrtHier ? halte[index(fahrtHier.nach)].ort : undefined}
+          unterwegsNach={unterwegsNach}
+          anreise={anreise && tx(anreise.de, anreise.en)}
           stand={stand}
           woerter={gelernt.size}
           faellig={faellig}
@@ -436,19 +451,20 @@ export default function Strassenpfad({
           </nav>
 
           <div className="pfad-raster">
-            {fahrtHier ? (
+            {fahrt ? (
               <section className="halt-info unterwegs" key="unterwegs">
                 <p className="halt-kicker">
                   {tx('Linie', 'Route')} {nummer} · {linie.name}
                 </p>
                 <h1 className="halt-titel">
-                  {tx('Weiter nach', 'On to')} {halte[index(fahrtHier.nach)].ort}
+                  {tx('Weiter nach', 'On to')} {unterwegsNach}
                   <span className="punkte" aria-hidden="true">
                     <i />
                     <i />
                     <i />
                   </span>
                 </h1>
+                {anreise && <p className="halt-leise">{tx(anreise.de, anreise.en)}</p>}
               </section>
             ) : (
               <HaltInfoBereich
@@ -460,7 +476,7 @@ export default function Strassenpfad({
                 naechster={halte[iWahl + 1]}
                 zurueck={iWahl > 0 ? () => haltWaehlen(iWahl - 1) : undefined}
                 vor={iWahl < halte.length - 1 ? () => haltWaehlen(iWahl + 1) : undefined}
-                zumJeepney={iWahl !== jeepBei ? () => haltWaehlen(jeepBei) : undefined}
+                zumJeepney={amJeepney ? undefined : zumJeepney}
                 onOeffnen={() => setOffen(einheit)}
                 faellig={faellig}
                 onKurz={onKurz}

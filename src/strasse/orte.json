@@ -107,7 +107,7 @@
   "Pilar": { "zone": "provinz", "nr": 4, "kueste": true, "saat": 313 },
   "Mambusao": { "zone": "provinz", "nr": 5, "kueste": false, "saat": 317 },
   "Sigma": { "zone": "provinz", "nr": 6, "kueste": false, "saat": 331 },
-  "Dao": { "zone": "provinz", "nr": 7, "kueste": false, "ufer": "fluss", "saat": 337 },
+  "Dao": { "zone": "provinz", "nr": 7, "kueste": false, "saat": 337 },
   "Dumarao": { "zone": "provinz", "nr": 8, "kueste": false, "saat": 347 },
   "Tapaz": { "zone": "provinz", "nr": 9, "kueste": false, "saat": 349 },
 

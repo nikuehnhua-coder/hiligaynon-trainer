@@ -263,6 +263,13 @@ export const PLAETZE: Record<string, Platzteil> = {
     },
     laternen: [{ art: 'schmiede', x: 178 }], zebraBei: 152,
   },
+  Sigma: {
+    vorplatz: {
+      belag: { art: 'granit', f: BELAG.hell }, achse: { art: 'rauten', f: BELAG.hell, a: BELAG.ocker, x: -8, b: 34 }, saat: 9,
+      bild: <><Kasten x={96} y={17} b={44} h={8} art="blumen" f={BELAG.rot} saat={4} bluete={P.rot.licht} /><Sitz x={138} y={27} f={P.gruen.schatten} leute={<Mensch x={5} y={0} hemd={P.rot.licht} hose={P.holz.schatten} haar="lang" pose="sitzt" saat={4} spiegel />} /></>,
+    },
+    laternen: [], zebraBei: 142,
+  },
   /* Linie 6 */
   'Barotac Nuevo': {
     vorplatz: {

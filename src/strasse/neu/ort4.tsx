@@ -1,10 +1,13 @@
 // Linie 5: Capiz. Fischteiche, Muscheln, Fischerdörfer, dann Hügel und Bambus im Inland.
 import { muschelplatz, fischmarkt, hebenetz } from './strandmotive'
 import type { Ortsbild } from './stationen'
-import { flussBruecke } from './motive'
-import { CapizWerkstatt, MambusaoBambus, PanayGlocke, PilarBucht, SigmaStroemung, SigmaWasserfall, TapazHaus } from './wz4'
-import { DaoBruecke, DumaraoHuegel } from './wz4b'
+import { CapizWerkstatt, PanayGlocke, TapazHaus } from './wz4'
+import { DumaraoHuegel } from './wz4b'
+import { DaoBaumKirche } from './wz-dao'
+import { MambusaoKirche } from './wz-mambusao'
+import { PilarHoehle } from './wz-pilar'
 import { RoxasKathedrale } from './wz-roxas'
+import { SigmaPlaza } from './wz-sigma'
 import { ARTDECO, BATO, BETON, haus, land } from './zeile'
 
 export const ORTE_4: Record<string, Ortsbild> = {
@@ -21,19 +24,19 @@ export const ORTE_4: Record<string, Ortsbild> = {
     links: [land('teichHuette', 3), land('holzA', 5)], rechts: [land('fischerC', 6), haus(58, 'zu', ['erker'], 'walm', 'mint', 'holz', 104)],
   },
   Pilar: {
-    wz: { links: -140, rechts: 136, bild: <PilarBucht /> }, dx: 32, motiv: hebenetz, platz: 'sand', wege: [{ art: 'sand', x: 32, b: 14, bu: 24, fuss: 24, schwung: -4, saat: 17 }],
+    wz: { links: -150, rechts: 162, bild: <PilarHoehle /> }, dx: 2, motiv: hebenetz, platz: 'sand', wege: [{ art: 'sand', x: 28, y: 9, b: 40, bu: 30, fuss: 24, schwung: -3, saat: 17 }],
     links: [land('netze', 3), land('fischerA', 4)], rechts: [land('fischgestell', 5), land('bootsbock', 7)],
   },
   Mambusao: {
-    wz: { links: -136, rechts: 146, bild: <MambusaoBambus /> }, dx: 32, platz: 'erde', wege: [{ art: 'erde', x: 32, b: 12, bu: 21, fuss: 26, schwung: 6, hof: [{ x: 34, b: 82, von: -6, bis: 18 }], saat: 18 }], feld: 'teich', szene: 1,
-    links: [land('kuboC', 4), land('bambus', 6)], rechts: [land('bambus', 9), land('sari', 5), land('kuboF', 7)],
+    wz: { links: -176, rechts: 188, bild: <MambusaoKirche /> }, dx: 22, platz: 'erde', strahlt: [-112, 158], wege: [{ art: 'beton', x: 22, y: 4, b: 21, bu: 28, fuss: 22, schwung: 0, saat: 18 }], feld: 'blumen',
+    links: [land('kuboC', 4), land('runde', 6)], rechts: [land('sari', 5), land('kuboF', 7)],
   },
   Sigma: {
-    wz: { links: -132, rechts: 144, bild: <SigmaWasserfall />, bewegt: <SigmaStroemung /> }, dx: 30, platz: 'gras', wege: [{ art: 'trampel', x: -44, y: 17, b: 6, bu: 17, fuss: -58, schwung: -2, saat: 9 }], feld: 'kanal',
+    wz: { links: -176, rechts: 214, bild: <SigmaPlaza /> }, dx: 0, strahlt: [-20, 124], feld: 'platz',
     links: [land('bananen', 4), land('payag', 5)], rechts: [land('kuboE', 6), land('gemuese', 7)],
   },
   Dao: {
-    wz: { links: -150, rechts: 150, bild: <DaoBruecke /> }, dx: 36, platz: 'gras', furt: [-62, 146], motiv: flussBruecke(-62, 146, 8), wege: [{ art: 'trampel', x: -98, y: 7, b: 7, bu: 17, fuss: -94, schwung: -4, saat: 3 }, { art: 'trampel', x: 182, y: 9, b: 7, bu: 17, fuss: 180, schwung: 4, saat: 8 }],
+    wz: { links: -116, rechts: 214, bild: <DaoBaumKirche /> }, dx: -8, platz: 'gras', strahlt: [34, 196], wege: [{ art: 'altstein', x: 77, y: 2, b: 24, bu: 30, fuss: 96, schwung: 2, saat: 3 }], feld: 'reis', szene: 2,
     links: [land('hall', 5), land('mango', 4)], rechts: [land('holzB', 6), land('weide', 8)],
   },
   Dumarao: {

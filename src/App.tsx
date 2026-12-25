@@ -14,16 +14,18 @@ import type { VokabelSet } from './sets'
 import { faelligAnzahl } from './lernen'
 import Einstufung from './Einstufung'
 import Grammatik from './Grammatik'
-import type { Grammatik as GrammatikT } from './grammatikDaten'
+import { alleGrammatik, type Grammatik as GrammatikT } from './grammatikDaten'
 import Profil from './Profil'
 import Woerterbuch from './Woerterbuch'
 import { AnmeldeDialog } from './Abgleich'
-import type { Lektion as LektionT } from './lernpfad'
+import { alleLektionen, type Lektion as LektionT } from './lernpfad'
 import { tx, useSpracheGeladen } from './sprache'
 import { nachOben, randfarbe } from './geraet'
 import { holeEinstellung } from './db'
 import { tagNachtSetzen } from './strasse/neu/tageszeit'
 import { aktualisierungPausieren } from './aktualisierung'
+import { ortMerken, startOrt, type OffeneUebung } from './neustart'
+import { buehneMelden } from './intro/buehne'
 
 const KURZ_MINUTEN = 5 // „5 Minuten“ für unterwegs
 const TABS = ['pfad', 'vokabeln', 'woerterbuch', 'profil'] as const
@@ -36,12 +38,29 @@ type Vollbild =
   | { art: 'grammatik'; grammatik: GrammatikT; nurLesen?: boolean }
   | null
 
-export default function App() {
-  const [tab, setTab] = useState<Tab>('pfad')
-  const [profilNr, setProfilNr] = useState(0) // Tipp auf „Profil“ führt aus den Einstellungen zurück
-  const [vollbild, setVollbild] = useState<Vollbild>(null)
+/** Nach dem Neuladen wieder dieselbe Übung öffnen. Übungen zu einem Set beginnen neu, dort steht man wieder im Set. */
+function vollbildVomStart(): Vollbild {
+  const o = startOrt().offen
+  if (!o) return null
+  if (o.art === 'einstufung' || o.art === 'lernen') return o.art === 'lernen' ? { art: 'lernen', set: null, minuten: o.minuten } : o
+  const lektion = o.art === 'lektion' && alleLektionen.find((l) => l.id === o.id)
+  if (lektion) return { art: 'lektion', lektion }
+  const grammatik = o.art === 'grammatik' && alleGrammatik.find((g) => g.id === o.id)
+  return grammatik ? { art: 'grammatik', grammatik } : null
+}
+function offenVon(v: Vollbild): OffeneUebung | null {
+  if (v?.art === 'lektion') return { art: 'lektion', id: v.lektion.id }
+  if (v?.art === 'grammatik') return v.nurLesen ? null : { art: 'grammatik', id: v.grammatik.id }
+  if (v?.art === 'einstufung') return v
+  return v?.art === 'lernen' && !v.set ? { art: 'lernen', minuten: v.minuten } : null
+}
 
-  const [setId, setSetId] = useState<string | null>(null) // im Vokabel-Tab geöffnetes Set
+export default function App() {
+  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t === startOrt().tab) ?? 'pfad')
+  const [profilNr, setProfilNr] = useState(0) // Tipp auf „Profil“ führt aus den Einstellungen zurück
+  const [vollbild, setVollbild] = useState<Vollbild>(vollbildVomStart)
+
+  const [setId, setSetId] = useState<string | null>(startOrt().set ?? null) // im Vokabel-Tab geöffnetes Set
   const faellig = useLiveQuery(() => faelligAnzahl('beide')) ?? 0
 
   const sprache = useSpracheGeladen()
@@ -50,6 +69,10 @@ export default function App() {
   useEffect(() => { if (tagNacht !== undefined) tagNachtSetzen(tagNacht) }, [tagNacht])
 
   useEffect(nachOben, [tab, vollbild, setId])
+
+  useEffect(() => ortMerken({ tab, set: setId, offen: offenVon(vollbild) }), [tab, vollbild, setId])
+  // Geht es nach dem Öffnen auf einem anderen Tab weiter, wartet das Intro nicht auf die Straße
+  useEffect(() => { if (tab !== 'pfad') buehneMelden('einfach') }, [tab])
 
   // Fläche hinter der Statusleiste: Himmel auf der Startseite, sonst die Farbe der jeweiligen Seite
   useEffect(() => randfarbe(vollbild ? 'sand' : tab === 'pfad' ? 'himmel' : 'meer'), [tab, vollbild])

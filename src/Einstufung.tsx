@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { db, type Richtung } from './db'
 import { klang } from './klang'
+import { entwurfLesen, entwurfMerken, entwurfWeg } from './neustart'
 import { Kuerzel } from './Lektion'
 import { lektionsWoerterSpeichern } from './lernen'
 import { lektionGeschafft, type Einheit } from './lernpfad'
@@ -10,7 +11,7 @@ import { auswahl } from './pruefen'
 import { halteDerLinie, LINIEN, linieVon, ortVon } from './route'
 import { bedeutung, einheitTitel, stufeName, tx } from './sprache'
 import { ThemenIcon } from './ThemenIcons'
-import { alleWoerter, type Wort } from './vokabeln'
+import { alleWoerter, wortNachId, type Wort } from './vokabeln'
 
 const PRO_HALT = 3
 const ERLAUBTE_FEHLER = 1 // pro Halt
@@ -22,13 +23,24 @@ interface Frage {
   richtung: Richtung
 }
 
+/** Angefangener Test, falls das Handy die Seite neu lädt: Fragen als [Halt, Wort, Richtung] */
+interface Entwurf {
+  fragen: [string, string, Richtung][]
+  nr: number
+  fehler: string[]
+}
+
 const mischen = <T,>(a: T[]) =>
   a
     .map((x) => [Math.random(), x] as const)
     .sort((p, q) => p[0] - q[0])
     .map((p) => p[1])
 
-export default function Einstufung({ linie, onEnde }: { linie: number; onEnde: () => void }) {
+export default function Einstufung({ linie, onEnde: ende }: { linie: number; onEnde: () => void }) {
+  const onEnde = () => {
+    entwurfWeg()
+    ende()
+  }
   const [fragen, setFragen] = useState<Frage[] | null>(null)
   const [nr, setNr] = useState(0)
   const [fehler, setFehler] = useState<Map<string, number>>(new Map()) // Wort-ID → 1
@@ -39,6 +51,16 @@ export default function Einstufung({ linie, onEnde }: { linie: number; onEnde: (
   // Start: offene Halte der Linie, je bis zu drei Wörter, Richtung abwechselnd
   useEffect(() => {
     ;(async () => {
+      const e = entwurfLesen<Entwurf>('einstufung', String(linie))
+      const alt = e?.fragen.flatMap(([h, w, richtung]): Frage[] => {
+        const [halt, wort] = [halteDerLinie(linie).find((x) => x.id === h), wortNachId.get(w)]
+        return halt && wort ? [{ halt, wort, richtung }] : []
+      })
+      if (e && alt?.length === e.fragen.length) {
+        setFehler(new Map(e.fehler.map((id) => [id, 1])))
+        setNr(e.nr)
+        return setFragen(alt)
+      }
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
       const offen = halteDerLinie(linie).filter(
         (e) => !e.lektionen.every((l) => lektionGeschafft(l, gelernt)),
@@ -53,6 +75,12 @@ export default function Einstufung({ linie, onEnde }: { linie: number; onEnde: (
       )
     })()
   }, [linie])
+
+  // Nach jeder Antwort merken, auch schon während die Auflösung zu sehen ist
+  useEffect(() => {
+    if (!fragen?.length || (nr === 0 && !gewaehlt)) return
+    entwurfMerken<Entwurf>('einstufung', String(linie), { fragen: fragen.map((f) => [f.halt.id, f.wort.id, f.richtung]), nr: nr + (gewaehlt ? 1 : 0), fehler: [...fehler.keys()] })
+  }, [fragen, nr, gewaehlt, fehler, linie])
 
   const halte = useMemo(() => [...new Set((fragen ?? []).map((f) => f.halt))], [fragen])
 

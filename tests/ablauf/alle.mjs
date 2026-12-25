@@ -13,6 +13,7 @@ const ablaeufe = [
   ['wischen.mjs', 'zwanzig-stau'],
   ['intro.mjs'],
   ['notfall.mjs'],
+  ['neustart.mjs'],
   ['modi.mjs', 'Multiple Choice'],
   ['modi.mjs', 'Tippen'],
   ['rest.mjs', 'grammatik'],

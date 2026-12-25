@@ -8,9 +8,8 @@ import { createReadStream, existsSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize } from 'node:path'
 import { lernstand } from './daten/lesen.mjs'
-import { devices } from 'playwright'
 import { Worker } from 'node:worker_threads'
-import { chromium, webkit } from './stumm.mjs'
+import { chromium, devices, webkit } from './stumm.mjs'
 
 const teile = process.argv.slice(2).filter((a) => ['linien', 'wischen', 'ruhe', 'wege'].includes(a))
 const inWebkit = process.argv.includes('webkit')

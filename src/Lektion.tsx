@@ -14,10 +14,11 @@ import { Vergleich } from './Vergleich'
 import { ModusSchalter, useLektionsmodus } from './Schalter'
 import { teile } from './pfadbau'
 import { fertigeGrammatik } from './grammatikDaten'
-import { satzPlan, type SatzPlan } from './saetze'
+import { alleSaetze, satzPlan, type SatzPlan } from './saetze'
 import { LueckenSatz, SatzBauen, SatzTippen } from './Satzaufgaben'
 import { wortStaende } from './wortstand'
 import type { Satz, SatzTeil } from './satzlogik'
+import { entwurfLesen, entwurfMerken, entwurfWeg, uebungFertig } from './neustart'
 import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useSprache } from './sprache'
 import Sonne from './Sonne'
 import { ErgebnisZeichen, Flamme } from './Symbole'
@@ -73,6 +74,27 @@ export function planen(woerter: Wort[], neu: Set<string>, saetze: SatzPlan, hoer
   return plan
 }
 
+/** Angefangene Lektion, falls das Handy die Seite neu lädt (neustart.ts): Aufgaben nur mit ihren Kennungen */
+interface Entwurf {
+  neu: string[]
+  schlange: [Aufgabe['art'], string | null, string | null, boolean][]
+  erledigt: number
+  schritt: number
+  serie: number
+  fehler: [string, number][]
+  aufgaben: number
+  dauer: number
+}
+const verpacken = (a: Aufgabe): Entwurf['schlange'][number] => [a.art, 'wort' in a ? a.wort.id : null, 'satz' in a ? a.satz.id : null, !!a.nochmal]
+/** Wörter oder Sätze, die es nach einem Update nicht mehr gibt, fallen weg */
+function auspacken([art, w, s, nochmal]: Entwurf['schlange'][number]): Aufgabe[] {
+  const [wort, satz] = [w ? wortNachId.get(w) : undefined, s ? alleSaetze.find((x) => x.id === s) : undefined]
+  const n = nochmal ? { nochmal } : {}
+  if (art === 'satz') return satz ? [{ art, satz, ...n }] : []
+  if (art === 'luecke') return satz && wort ? [{ art, satz, wort, ...n }] : []
+  return wort ? [{ art, wort, ...n }] : []
+}
+
 export interface Ausgang {
   ergebnis: Ergebnis
   loesung?: string
@@ -97,7 +119,11 @@ export type Antwort = (
   gegeben?: string,
 ) => void
 
-export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde: () => void }) {
+export default function Lektion({ lektion, onEnde: ende }: { lektion: LektionT; onEnde: () => void }) {
+  const onEnde = useCallback(() => {
+    entwurfWeg()
+    ende()
+  }, [ende])
   const einheit = einheitVon(lektion)
   const modus = useLektionsmodus()
   const sprache = useSprache()
@@ -143,8 +169,17 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
       const hoeren = await hoerWoerter(lektion.woerter, gelernt, staende)
       setBekannt(new Set([...gelernt, ...lektion.woerter.map((w) => w.id)]))
       setGrammatik(g)
-      setNeu(n)
-      setSchlange(planen(lektion.woerter, n, saetze, hoeren))
+      const e = entwurfLesen<Entwurf>('lektion', lektion.id)
+      if (e) {
+        setErledigt(e.erledigt)
+        setSchritt(e.schritt)
+        setSerie(e.serie)
+        setFehler(new Map(e.fehler))
+        setAufgabenGesamt(e.aufgaben)
+        dauer.current = e.dauer
+      }
+      setNeu(e ? new Set(e.neu) : n)
+      setSchlange(e ? e.schlange.flatMap(auspacken) : planen(lektion.woerter, n, saetze, hoeren))
     })()
   }, [lektion, einheit])
 
@@ -210,6 +245,24 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
 
   const weiter = useCallback(() => naechste(ausgang?.ergebnis === 'falsch'), [naechste, ausgang])
 
+  // Nach jeder Aufgabe merken. Steht gerade eine Rückmeldung da, zählt die Antwort schon: Dort geht es mit der nächsten Aufgabe weiter
+  useEffect(() => {
+    if (!neu || abschluss || (schritt === 0 && !ausgang)) return
+    const [erste, ...rest] = schlange
+    const falsch = ausgang?.ergebnis === 'falsch'
+    const danach = !ausgang ? schlange : falsch && erste ? [...rest, { ...erste, nochmal: true }] : rest
+    entwurfMerken<Entwurf>('lektion', lektion.id, {
+      neu: [...neu],
+      schlange: danach.map(verpacken),
+      erledigt: erledigt + (ausgang && !falsch ? 1 : 0),
+      schritt: schritt + (ausgang ? 1 : 0),
+      serie,
+      fehler: [...fehler],
+      aufgaben: aufgabenGesamt,
+      dauer: dauer.current,
+    })
+  }, [neu, abschluss, schlange, ausgang, erledigt, schritt, serie, fehler, aufgabenGesamt, lektion])
+
   // Lektion fertig → speichern und feiern (genau einmal, sonst zählen Punkte und Wörter doppelt)
   const gespeichert = useRef(false)
   useEffect(() => {
@@ -226,6 +279,7 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
         neueWoerter: neu.size,
         dauer: dauer.current,
       })
+      uebungFertig()
       klang.geschafft()
       // Halt jetzt komplett? Dann gibt es den Stempel.
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))

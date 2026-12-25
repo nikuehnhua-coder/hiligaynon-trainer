@@ -21,6 +21,7 @@ import { Flamme } from './Symbole'
 import { ausgangssprache, tx } from './sprache'
 import type { Ergebnis } from './pruefen'
 import { klang } from './klang'
+import { entwurfLesen, entwurfMerken, entwurfWeg, uebungFertig } from './neustart'
 
 const mischen = <T,>(a: T[]) =>
   a
@@ -69,6 +70,19 @@ export function KartenInhalt({ karte }: { karte: Karte }) {
   )
 }
 
+/** Angefangener Grammatik-Halt, falls das Handy die Seite neu lädt; Übungen als Nummern */
+interface Entwurf {
+  karte: number
+  ueben: boolean
+  schlange: number[]
+  schritt: number
+  erledigt: number
+  serie: number
+  fehler: number
+  aufgaben: number
+  dauer: number
+}
+
 interface Ausgang {
   aufgegeben?: boolean
   ergebnis: Ergebnis
@@ -78,25 +92,30 @@ interface Ausgang {
 export default function Grammatik({
   grammatik,
   nurLesen = false,
-  onEnde,
+  onEnde: ende,
 }: {
   grammatik: GrammatikT
   nurLesen?: boolean
   onEnde: () => void
 }) {
-  const [karte, setKarte] = useState(0)
-  const [schlange, setSchlange] = useState<Uebung[]>(grammatik.uebungen)
-  const [ueben, setUeben] = useState(false)
-  const [schritt, setSchritt] = useState(0)
-  const [erledigt, setErledigt] = useState(0)
+  const [alt] = useState(() => (nurLesen ? null : entwurfLesen<Entwurf>('grammatik', grammatik.id)))
+  const onEnde = useCallback(() => {
+    if (!nurLesen) entwurfWeg()
+    ende()
+  }, [ende, nurLesen])
+  const [karte, setKarte] = useState(Math.min(alt?.karte ?? 0, grammatik.karten.length - 1))
+  const [schlange, setSchlange] = useState<Uebung[]>(() => alt?.schlange.flatMap((i) => grammatik.uebungen[i] ?? []) ?? grammatik.uebungen)
+  const [ueben, setUeben] = useState(alt?.ueben ?? false)
+  const [schritt, setSchritt] = useState(alt?.schritt ?? 0)
+  const [erledigt, setErledigt] = useState(alt?.erledigt ?? 0)
   const [ausgang, setAusgang] = useState<Ausgang | null>(null)
-  const [serie, setSerie] = useState(0)
-  const [fehler, setFehler] = useState(0)
-  const [aufgaben, setAufgaben] = useState(0)
+  const [serie, setSerie] = useState(alt?.serie ?? 0)
+  const [fehler, setFehler] = useState(alt?.fehler ?? 0)
+  const [aufgaben, setAufgaben] = useState(alt?.aufgaben ?? 0)
   const [abschluss, setAbschluss] = useState<{ vorher: Stand; nachher: Stand; xp: number } | null>(null)
   const vorher = useRef<Stand | null>(null)
   const uhr = useLernUhr()
-  const dauer = useRef(0) // Lernzeit (ms)
+  const dauer = useRef(alt?.dauer ?? 0) // Lernzeit (ms)
   useEffect(() => uhr.beobachten(), [uhr])
 
   useEffect(() => {
@@ -132,6 +151,25 @@ export default function Grammatik({
     setAusgang(null)
   }, [ausgang, uhr])
 
+  // Nach jedem Schritt merken; eine Antwort mit Rückmeldung zählt schon
+  useEffect(() => {
+    if (nurLesen || abschluss || (karte === 0 && !ueben)) return
+    const [erste, ...rest] = schlange
+    const falsch = ausgang?.ergebnis === 'falsch'
+    const danach = !ausgang ? schlange : falsch && erste ? [...rest, erste] : rest
+    entwurfMerken<Entwurf>('grammatik', grammatik.id, {
+      karte,
+      ueben,
+      schlange: danach.map((u) => grammatik.uebungen.indexOf(u)),
+      schritt: schritt + (ausgang ? 1 : 0),
+      erledigt: erledigt + (ausgang && !falsch ? 1 : 0),
+      serie,
+      fehler,
+      aufgaben,
+      dauer: dauer.current,
+    })
+  }, [nurLesen, abschluss, karte, ueben, schlange, ausgang, schritt, erledigt, serie, fehler, aufgaben, grammatik])
+
   // Alles geübt → speichern und feiern (genau einmal)
   const gespeichert = useRef(false)
   useEffect(() => {
@@ -140,6 +178,7 @@ export default function Grammatik({
     ;(async () => {
       const xp = xpFuerLektion(fehler)
       await lektionEintragen({ lektionId: grammatikLogId(grammatik), xp, fehler, aufgaben, neueWoerter: 0, dauer: dauer.current })
+      uebungFertig()
       klang.geschafft()
       setAbschluss({
         vorher: vorher.current ?? (await belohnungsStand()),

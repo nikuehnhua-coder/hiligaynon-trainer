@@ -24,6 +24,7 @@ import { wortDatei } from './vokabeln'
 import { motor } from './klang'
 import { Laden } from './strasse/neu/laden'
 import { Abschied, ruheSetzen } from './strasse/neu/puls'
+import { ortMerken, sparsam, startOrt, strasseWieder } from './neustart'
 import { buehneMelden } from './intro/buehne'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
@@ -34,15 +35,22 @@ import type { StauSzeneProps } from './strasse/stau/StauSzene'
 import './strasse/strasse.css'
 import './strasse/stau/stau.css'
 
-// Die Bilder kommen getrennt von der Oberfläche; das Laden beginnt sofort, damit nichts wartet
+// Die Bilder kommen getrennt von der Oberfläche; das Laden beginnt sofort, damit nichts wartet (außer nach zwei Abstürzen: neustart.ts)
 const holen = () => import('./strasse/neu/SzeneNeu')
+function einmal<T>(f: () => Promise<T>) {
+  let p: Promise<T> | undefined
+  return () => (p ??= f())
+}
 // Klemmt das Netz kurz, hilft oft ein zweiter Versuch; danach zeigt SzenenGrenze die einfache Ansicht
-const szeneHolen = holen().catch(() => new Promise((f) => window.setTimeout(f, 1200)).then(holen))
-szeneHolen.catch(() => {})
+const szeneHolen = einmal(() => holen().catch(() => new Promise((f) => window.setTimeout(f, 1200)).then(holen)))
 // Der Stau ist eine Zugabe: Kommt er nicht (rechtzeitig), steht dort die normale Szene
-const stauHolen = Promise.race([import('./strasse/stau/AppSzene').catch(() => null), new Promise<null>((f) => window.setTimeout(() => f(null), 5000))])
+const stauHolen = einmal(() => Promise.race([import('./strasse/stau/AppSzene').catch(() => null), new Promise<null>((f) => window.setTimeout(() => f(null), 5000))]))
+if (!sparsam()) {
+  szeneHolen().catch(() => {})
+  void stauHolen()
+}
 const Szene = lazy(async (): Promise<{ default: ComponentType<StauSzeneProps & { onFehler: () => void }> }> => {
-  const [normal, mitStau] = await Promise.all([szeneHolen, stauHolen])
+  const [normal, mitStau] = await Promise.all([szeneHolen(), stauHolen()])
   if (mitStau) return { default: mitStau.AppSzene }
   return {
     default: function OhneStau({ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, jeep, onFehler }) {
@@ -174,8 +182,10 @@ export default function Strassenpfad({
     }
   })
   // Gewählte Linie und gewählter Halt (null: Linie bzw. Halt des Jeepneys)
-  const [linieWahl, setLinieWahl] = useState<number | null>(null)
-  const [haltWahl, setHaltWahl] = useState<string | null>(null)
+  const [linieWahl, setLinieWahl] = useState<number | null>(() => alleLinien.find((l) => l === startOrt().linie) ?? null)
+  const [haltWahl, setHaltWahl] = useState<string | null>(startOrt().halt ?? null)
+  useEffect(() => ortMerken({ linie: linieWahl, halt: haltWahl }), [linieWahl, haltWahl])
+  const [ohneStrasse, setOhneStrasse] = useState(sparsam)
   const [offen, setOffen] = useState<Einheit | null>(null)
   // Fahrt vom letzten zum neuen aktuellen Halt (nach einer geschafften Lektion). Liegt der auf einer anderen Linie, fährt der
   // Jeepney erst auf der alten aus dem Bild (`wechsel: 'ab'`) und kommt dann auf der neuen herein (`'an'`)
@@ -392,7 +402,12 @@ export default function Strassenpfad({
       }}
     >
       <div className="buehne" ref={buehne}>
-        {szeneDa && (
+        {szeneDa && ohneStrasse && (
+          <div className="szene szene-neu">
+            <Laden kaputt onEinfach={setOhneSzene} onWieder={() => { strasseWieder(); setOhneStrasse(false) }} />
+          </div>
+        )}
+        {szeneDa && !ohneStrasse && (
           <Linienwechsel linie={nummer}>
           {(onBereit) => <SzenenGrenze key={nummer} onEinfach={setOhneSzene}>
             <Suspense

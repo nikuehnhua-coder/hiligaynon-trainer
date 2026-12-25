@@ -1,5 +1,6 @@
 // Fängt unerwartete Fehler ab: statt eines leeren Bildschirms ein Hinweis mit Neustart. Der Lernstand ist sicher.
 import { Component, type ReactNode } from 'react'
+import { ortVergessen } from './neustart'
 import { tx } from './sprache'
 
 export class Fehlergrenze extends Component<{ children: ReactNode }, { fehler: boolean }> {
@@ -7,6 +8,10 @@ export class Fehlergrenze extends Component<{ children: ReactNode }, { fehler: b
 
   static getDerivedStateFromError() {
     return { fehler: true }
+  }
+
+  componentDidCatch() {
+    ortVergessen() // nach dem Neuladen von vorn, nicht wieder in denselben Fehler
   }
 
   render() {

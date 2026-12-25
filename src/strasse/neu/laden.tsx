@@ -38,7 +38,7 @@ export function Ladesonne({ anteil, seitWann = 0 }: { anteil: number; seitWann?:
 }
 
 /** Liegt beim Start über der Szene, bis die sichtbaren Abschnitte gezeichnet sind. `kaputt`: Die Szene kommt nicht mehr. */
-export function Laden({ weg = false, kaputt = false, onEinfach, ziel }: { weg?: boolean; kaputt?: boolean; onEinfach?: (ja: boolean) => void; ziel?: () => Landeplatz | null }) {
+export function Laden({ weg = false, kaputt = false, onEinfach, onWieder, ziel }: { weg?: boolean; kaputt?: boolean; /** Sparsame Ansicht nach Abstürzen: Hier geht es zurück zur Straße */ onWieder?: () => void; onEinfach?: (ja: boolean) => void; ziel?: () => Landeplatz | null }) {
   const [einfach, setEinfach] = useState(kaputt)
   const ruht = einfach && !weg
   const [anteil, setAnteil] = useState(ladeanteil)
@@ -96,11 +96,11 @@ export function Laden({ weg = false, kaputt = false, onEinfach, ziel }: { weg?: 
         <div className="lade-mitte">
           <Ladesonne anteil={ruht ? 0 : weg ? 1 : anteil} seitWann={performance.now() - seit} />
           <p className="lade-text">
-            {ruht ? tx('Das Straßenbild kommt gerade nicht. Lernen kannst du trotzdem.', 'The street picture isn’t coming right now. You can still learn.') : stufe === 2 ? tx('Lädt … heute dauert es etwas länger', 'Loading … a bit slower today') : tx('Lädt …', 'Loading …')}
+            {ruht && onWieder ? tx('Die Straße macht kurz Pause, damit die App stabil läuft. Lernen kannst du wie immer.', 'The street is taking a short break so the app stays stable. You can learn as usual.') : ruht ? tx('Das Straßenbild kommt gerade nicht. Lernen kannst du trotzdem.', 'The street picture isn’t coming right now. You can still learn.') : stufe === 2 ? tx('Lädt … heute dauert es etwas länger', 'Loading … a bit slower today') : tx('Lädt …', 'Loading …')}
           </p>
           {ruht && (
-            <button className="laden-neu" onClick={() => window.location.reload()}>
-              {tx('Straße neu laden', 'Reload the street')}
+            <button className="laden-neu" onClick={onWieder ?? (() => window.location.reload())}>
+              {onWieder ? tx('Straße wieder zeigen', 'Show the street again') : tx('Straße neu laden', 'Reload the street')}
             </button>
           )}
         </div>

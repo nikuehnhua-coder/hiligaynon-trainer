@@ -8,7 +8,8 @@ Auftrag: `auftraege-archiv/AUFTRAG-FEINSCHLIFF.md`, Entscheidungen: `FRAGEN.md` 
 - **Startanimation** weich, mit Morgenrot, bricht nicht mehr von selbst ab.
 - **Szene:** Concepcion und Ajuy als Nehrung im Meer, flache Mangrovenlandschaft und Salzbeete, eingebettete Hügel und Felsen, frühere Bergketten in Grün, Kanlaon nur auf Negros und klein auf Guimaras, Glocke von Pan-ay,
   Mangroven, Strandgut, Kielwasser, Fahrzeuge mit Tiefe und acht andere Jeepneys.
-- Geprüft: @GEPRUEFT@
+- Geprüft: Update von der vorigen Live-Fassung ohne Verlust, Abgleich altes gegen neues Gerät, 113 Logik-Tests, Nähte, Verkehr, iPhone-Simulator in Safari und vom Homescreen (Orte tags und nachts, Start gefilmt, je 14 Aufgaben einer Lektion).
+  Alle Abläufe grün; im Gesamtlauf fielen neun unter Last aus, einzeln wiederholt laufen sie (vier davon waren Tests, die noch den alten Bildschirm erwarteten). Tempo beim Wischen wie vorher, nachts mit langem Stau eine Spur zäher.
 - **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto (nur mit nachgestelltem Server).
 - Einen Prüfer ohne Vorwissen gab es für Ajuy, Concepcion, Mangrove School und Sibunag: Concepcion erkannte er sofort als Straße mitten im Meer.
 

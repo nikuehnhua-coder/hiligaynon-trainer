@@ -107,9 +107,9 @@ Das Problem: Flächen, die eigentlich flach am Boden liegen, also Wasser, Teiche
 
 ## Prüfen und Abschluss
 - [x] Zeichnungen: kurze Prüfregel. Weil Berge und Fahrzeuge überall vorkommen, einmal alle Halte als Bogen ansehen, dazu eine Auswahl nachts und am Handy.
-- [ ] Volles Programm genau einmal, ganz am Ende und für alles zusammen: Update mit mehreren Lernständen, Abgleich zwischen altem und neuem Gerät, alle Abläufe, iPhone-Simulator in Safari und vom Homescreen, Tempo alt gegen neu. Block 2 vorher schon mit Update und Abgleich testen, bevor er live geht.
-- [ ] Zum Schluss diesen Auftrag Zeile für Zeile durchgehen: Ist wirklich alles drin?
-- [ ] Notizen aktualisieren, Auftrag ins Archiv, veröffentlichen.
-- [ ] Bericht kurz und ohne Fachsprache: was live ist, welche Fehler selbst gefunden und behoben, was er am echten Handy ansehen soll, womit ich noch nicht zufrieden bin.
+- [x] Volles Programm genau einmal, ganz am Ende und für alles zusammen: Update mit mehreren Lernständen, Abgleich zwischen altem und neuem Gerät, alle Abläufe, iPhone-Simulator in Safari und vom Homescreen, Tempo alt gegen neu. Block 2 vorher schon mit Update und Abgleich testen, bevor er live geht.
+- [x] Zum Schluss diesen Auftrag Zeile für Zeile durchgehen: Ist wirklich alles drin?
+- [x] Notizen aktualisieren, Auftrag ins Archiv, veröffentlichen.
+- [x] Bericht kurz und ohne Fachsprache: was live ist, welche Fehler selbst gefunden und behoben, was er am echten Handy ansehen soll, womit ich noch nicht zufrieden bin.
 
 ## Protokoll

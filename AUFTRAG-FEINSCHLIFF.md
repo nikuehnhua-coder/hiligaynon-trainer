@@ -26,13 +26,13 @@ Vor jedem Block den Abschnitt hier noch einmal lesen. Nur abhaken, was im fertig
 - [x] **Schule in Pavia:** Nachts um 21 Uhr spielen dort noch Kinder. Alle Orte auf solche Fehler prüfen.
 
 ## Block 2: Wiederholen mit zwei Stufen statt vier
-- [ ] „Nochmal, Schwer, Gut, Leicht“ verschwindet überall. Man grübelt zu lange und belügt sich im Zweifel selbst.
-- [ ] Auswahl, Tippen und Sätze: Die App weiß selbst, ob es richtig war. Es gibt nur noch „Weiter“. Ein kleiner Tippfehler zählt als gewusst, wird aber gezeigt. Beim Tippen bleibt ein unauffälliges „War doch richtig“.
-- [ ] Aufdecken: erst umdrehen, dann links wischen für „Weiß ich nicht“, rechts für „Weiß ich“. Vorbild Quizlet: Die Karte folgt dem Finger, Farbe und Wort zeigen, wohin es geht. Darunter dieselben zwei Knöpfe. Am Desktop Leertaste zum Umdrehen, Pfeil links und rechts zum Antworten.
-- [ ] „Rückgängig“ für die letzte Karte. Termin und Punkte stimmen danach genau wie vorher.
-- [ ] Die Übung „Karteikarten“ im Tab Vokabeln kann schon wischen. Beide sehen gleich aus und bedienen sich gleich.
-- [ ] Alte Bewertungen bleiben gespeichert, bestehende Termine verschieben sich nicht.
-- [ ] Vor dem Veröffentlichen mit Update und Abgleich testen. „Rückgängig“ besonders gründlich: erste und letzte Karte, nach falscher Antwort, direkt vor dem Schließen.
+- [x] „Nochmal, Schwer, Gut, Leicht“ verschwindet überall. Man grübelt zu lange und belügt sich im Zweifel selbst.
+- [x] Auswahl, Tippen und Sätze: Die App weiß selbst, ob es richtig war. Es gibt nur noch „Weiter“. Ein kleiner Tippfehler zählt als gewusst, wird aber gezeigt. Beim Tippen bleibt ein unauffälliges „War doch richtig“.
+- [x] Aufdecken: erst umdrehen, dann links wischen für „Weiß ich nicht“, rechts für „Weiß ich“. Vorbild Quizlet: Die Karte folgt dem Finger, Farbe und Wort zeigen, wohin es geht. Darunter dieselben zwei Knöpfe. Am Desktop Leertaste zum Umdrehen, Pfeil links und rechts zum Antworten.
+- [x] „Rückgängig“ für die letzte Karte. Termin und Punkte stimmen danach genau wie vorher.
+- [x] Die Übung „Karteikarten“ im Tab Vokabeln kann schon wischen. Beide sehen gleich aus und bedienen sich gleich.
+- [x] Alte Bewertungen bleiben gespeichert, bestehende Termine verschieben sich nicht.
+- [x] Vor dem Veröffentlichen mit Update und Abgleich testen. „Rückgängig“ besonders gründlich: erste und letzte Karte, nach falscher Antwort, direkt vor dem Schließen.
 
 ## Block 3: Startanimation
 Sie gefällt ihm, ruckelt aber, stockt und wirkt manchmal abgebrochen. Diese Ursachen fallen im Code auf, prüfen:

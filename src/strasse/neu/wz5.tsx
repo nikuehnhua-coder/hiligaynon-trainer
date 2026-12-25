@@ -5,8 +5,7 @@ import { Band, Boden, Fassade, Glas, Haube, Portal, Rosette, spitz, Spitzfenster
 import { Haengematte, Huhn } from './dorfleben'
 import { Baum, Busch, graeser, GRAS, LAUB, Mensch, Palme, STAMM } from './natur'
 import { NurNacht, NurTag } from './spaet'
-import { Leuchtturmfels } from './wz5b'
-import { Bogen, GOLD, Kreuz, Q, ROT, W, ZIEGEL } from './wahrzeichen'
+import { Bogen, GOLD, Kreuz, Q, ROT, W } from './wahrzeichen'
 import { Fahne } from './provinz'
 
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
@@ -181,24 +180,3 @@ export function Regenbaum() {
   )
 }
 
-/* ---------------- Carles: Inselleuchtturm mit Ziegelhaus ---------------- */
-export function CarlesLeuchtturm() {
-  const s = stufen(ton(P.creme.licht, 0, 0.500))
-  return (
-    <g>
-      <Boden l={-128} r={130} o={0.140} />
-      <Leuchtturmfels />
-      {/* Wärterhaus aus Ziegeln */}
-      <Wand x={-88} y={-86} b={76} h={46} s={ZIEGEL} k={4} stein={5} saat={5} /><Fl d="M-96 -84L-80 -108H-20L-4 -84z" f={PETROL.grund} /><Fl d="M-96 -84L-80 -108h8L-82 -84z" f={PETROL.schatten} /><Fl d="M-20 -108L-4 -84h-14L-28 -108z" f={PETROL.licht} /><Fl d={re(-98, -86, 96, 3)} f={PETROL.kante} />{[-76, -36].map((x) => <Bogen key={x} x={x} y={-74} b={13} h={22} s={W} auf={ZIEGEL.grund} innen={x < -50 ? 'warm' : 'glas'} />)}<g transform="translate(-56 -40)"><Portal x={0} b={14} h={28} s={W} auf={ZIEGEL.grund} d={PETROL} /></g>
-      {/* Turm mit Spiralband */}
-      <Fl d="M12 -44L20 -160h30L58 -44z" f={s.grund} /><Fl d="M12 -44L20 -160h8L26 -44z" f={s.schatten} /><Fl d="M58 -44L50 -160h-5L50 -44z" f={s.kante} />
-      <Fl d="M13.500 -66L57 -82l1 14L12.700 -51zM15.800 -100L54.700 -115l0.900 13L14.600 -84zM18 -132L52.400 -146l0.800 12L17 -118z" f={ROT.grund} /><Fl d="M13.500 -66l12 -4.400l-1 14.800l-11.800 4.600zM15.800 -100l11 -4.200l-1 14l-11.200 6zM18 -132l10 -4l-1 13l-10 5z" f={ROT.schatten} />
-      {[-128, -94].map((y) => <Bogen key={y} x={36} y={y} b={8} h={15} s={W} auf={s.grund} innen="dunkel" />)}<g transform="translate(0 -44)"><Portal x={35} b={14} h={25} s={W} auf={s.grund} d={ROT} /></g>
-      <Fl d="M10 -162h50l-6 7H16z" f={EISEN.licht} /><Fl d={re(8, -165, 54, 4)} f={EISEN.kante} /><Li d={`M10 -176h50` + reihe(8, (i) => `M${10.500 + i * 7} -165v-11`).join('')} f={W.licht} b={1.400} /><Fl d={re(23, -188, 24, 23)} f={N.glasS} /><circle cx="35" cy="-176" r="13" fill={P.ocker.licht} opacity="0.350" /><circle cx="35" cy="-176" r="6" fill={LAMPE} /><Li d="M23 -188v23M31 -188v23M39 -188v23M47 -188v23" f={EISEN.grund} b={1.300} /><Fl d="M18 -188Q35 -208 52 -188z" f={ROT.grund} /><Fl d="M18 -188Q26.500 -198 35 -198Q28.500 -195 27.500 -188z" f={ROT.schatten} /><Fl d={re(16, -190, 38, 3)} f={ROT.kante} /><Li d="M35 -199v-10" f={EISEN.grund} b={1.500} /><circle cx="35" cy="-210" r="2" fill={GOLD.licht} />
-      <NurNacht><Fl d={re(23, -188, 24, 23)} f={LAMPE} o={0.6} /><circle cx="35" cy="-176" r="9" fill={LAMPE} /></NurNacht>
-      <Fahnen l={[[28, -154, 4, 20], [40, -78, 4, 24]]} auf={s.grund} o={0.300} />
-      {/* Wärter, Besuch, Palmen mit Wurzeln auf dem Fels */}
-      <Mensch x={-8} y={-44} hemd={P.blau.licht} hose={P.blau.schatten} haar="kappe" pose="winkt" saat={3} /><NurTag><Mensch x={76} y={-34} hemd={P.rot.licht} hose={P.petrol.schatten} haar="lang" saat={5} /></NurTag><g transform="translate(98 -30)"><Palme h={96} neig={15} saat={4} /></g><g transform="translate(-104 -22)"><Palme h={104} neig={-12} saat={7} /></g>
-    </g>
-  )
-}

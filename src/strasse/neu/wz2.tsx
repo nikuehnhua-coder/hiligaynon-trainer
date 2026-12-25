@@ -1,20 +1,19 @@
 // Wahrzeichen der Linien 2 und 3 (rund um Iloilo, Guimaras). Formen nach echten Merkmalen, im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
-import { Balken, Baluster, BAMBUS, blatt as blattform, blattAuf, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
-import { Band, Boden, Fassade, Haube, Lkw, Portal, Rosette, Saeule, spitz, Stufenfuss, Turm, Wand } from './bauteile-wz'
-import { Baumrunde, Carabao, Obststand } from './dorfleben'
-import { Mangobaum, Zuckerrohr } from './land'
+import { Balken, Baluster, BAMBUS, blatt as blattform, blattAuf, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z } from '../bauten/teile'
+import { Band, Boden, Fassade, Haube, Portal, Rosette, Saeule, spitz, Stufenfuss, Turm, Wand } from './bauteile-wz'
+import { Baumrunde, Obststand } from './dorfleben'
+import { Mangobaum } from './land'
 import { Farn, Felsblock, FELS_HELL, Wurzeln } from './fels'
 import { Baum, Busch, graeser, LAUB, LAUB_WARM, Mensch, Palme } from './natur'
-import { Fahne, Nipadach } from './provinz'
-import { Bogen, GOLD, Kreuz, Pfeiler, Q, ROT, W, ZIEGEL } from './wahrzeichen'
+import { Fahne } from './provinz'
+import { Bogen, GOLD, Kreuz, Pfeiler, Q, ROT, W } from './wahrzeichen'
 
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
 const blatt = (x: number, y: number, w: number, l: number, b: number) => blattform(x, y, w + 90, l, b)
 const SAND = stufen(mische(P.ocker.licht, P.creme.grund, 0.42)) // gelber Sandstein
 const KORALLE = stufen(mische(P.creme.schatten, P.terra.licht, 0.22))
 const PETROL = stufen(P.petrol.grund)
-const GRAS_WEG = stufen(mische(P.ocker.licht, P.holz.licht, 0.42)) // Weg, gleiche Farbe wie Trampelpfad
 const MANGO = stufen(mische(P.ocker.licht, '#f0a81c', 0.55))
 
 /* ---------------- Santa Barbara: gelbe Steinkirche mit Kreuzgang und Golfgrün ---------------- */
@@ -69,30 +68,6 @@ export function Janiuay() {
       <Stufenfuss x={0} b={64} s={Q} n={4} />
       {[-34, 36].map((x, i) => <g key={x}>{reihe(3, (k) => <g key={k}><Fl d={re(x - 5 + k * 4.4, -13 - (k % 2) * 3, 2.4, 8.4 + (k % 2) * 3)} f={N.weiss} /><path d={`M${x - 3.8 + k * 4.4} ${-18 - (k % 2) * 3}q2 3 0 5q-2 -2 0 -5z`} fill={LAMPE} /></g>)}<Fl d={re(x - 8, -5.4, 17, 2)} f={s.kante} />{i === 0 && <Topf x={x - 12} y={0} g={0.7} bluete={N.weiss} saat={2} />}</g>)}
       <Mensch x={-80} y={5} hemd={N.weiss} hose={P.blau.schatten} haar="lang" last="schirm" saat={3} /><Mensch x={72} y={5} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" saat={7} spiegel />
-    </g>
-  )
-}
-
-/* ---------------- Passi: Zuckerrohrernte ---------------- */
-export function Passi() {
-  const R = stufen(mische(P.gruen.licht, P.ocker.licht, 0.45))
-  return (
-    <g>
-      <g transform="translate(-84 0)"><Zuckerrohr b={100} saat={3} h={94} /></g><g transform="translate(6 0)"><Zuckerrohr b={96} saat={6} h={112} /></g><g transform="translate(98 0)"><Zuckerrohr b={92} saat={9} h={100} /></g>
-      <Boden l={-172} r={146} o={0.14} />
-      {/* Verladeturm aus Holz mit Waage, Schriftband */}
-      <Li d="M-40 0L-31 -112M34 0L25 -112" f={HOLZ.grund} b={4.4} /><Li d="M-38 -14L31 -50M32 -14L-35 -50M-35 -54L27 -92M29 -54L-32 -92" f={HOLZ.schatten} b={2} /><Fl d={re(-42, -54, 80, 4) + re(-40, -96, 74, 4)} f={HOLZ.licht} /><Fl d={re(-37, -112, 68, 3)} f={HOLZ.kante} />
-      <g transform="translate(-3 -110)"><Nipadach b={104} h={34} first={22} saat={5} wb={62} /></g>
-      <Band x={-3} y={-94} t="SUGAR CO-OP" g={7.6} s={ROT} />
-      {/* Ausleger: Holzfachwerk mit Strebe, Laufkatze, Kette und Haken */}
-      <Fl d="M22 -99h66v4h-66z" f={HOLZ.grund} /><Fl d="M22 -99h66v1.200h-66z" f={HOLZ.kante} /><Li d="M26 -84L60 -95.500M26 -110L84 -98.500" f={HOLZ.schatten} b={2.600} /><Li d="M42 -106.500v8M58 -103.500v5" f={HOLZ.schatten} b={1.600} />
-      <Fl d="M66 -96h12v4h-12z" f={EISEN.grund} /><circle cx="69" cy="-91" r="2" fill={EISEN.licht} /><circle cx="75" cy="-91" r="2" fill={EISEN.licht} /><Li d="M70.500 -91v18M73.500 -91v18" f={EISEN.grund} b={0.900} /><Fl d="M68 -75h8v4h-8z" f={P.ocker.grund} /><Li d="M72 -71L62 -61M72 -71L82 -61" f={EISEN.grund} b={1.300} /><g transform="translate(72 -46)"><Fl d={reihe(9, (i) => re(-14, -14 + i * 2.6, 28, 2)).join('')} f={R.licht} /><Fl d={reihe(4, (i) => re(-14, -12.6 + i * 5.2, 28, 1)).join('')} f={R.tief} /><Fl d={re(-8, -15, 1.6, 25) + re(6, -15, 1.6, 25)} f={P.rot.grund} /></g>
-      <Mensch x={-14} y={-54} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" pose="winkt" saat={2} />
-      <g transform="translate(94 3) scale(1.12)"><Lkw f={P.petrol.grund} ladung="rohr" saat={2} /></g>
-      {/* Carabaokarren mit Rohr */}
-      <g transform="translate(-116 4)"><g transform="translate(-34 0)"><Fl d={reihe(6, (r) => re(-26, -34 + r * 3.4, 46, 2.6)).join('')} f={R.licht} /><Fl d={reihe(6, (r) => re(-26, -32 + r * 3.4, 46, 0.9)).join('')} f={R.tief} /><Fl d={re(-28, -14, 52, 3)} f={HOLZ.licht} /><Li d="M24 -13L44 -19" f={HOLZ.schatten} b={1.8} /><circle cx="-4" cy="-8" r="8.6" fill={HOLZ.schatten} /><circle cx="-4" cy="-8" r="6.2" fill={HOLZ.licht} /><Li d="M-4 -14v12M-10 -8h12M-8 -12l8 8M0 -12l-8 8" f={HOLZ.schatten} b={1.2} /></g><g transform="translate(26 0)"><Carabao /></g></g>
-      <Mensch x={-16} y={5} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" saat={5} /><Li d="M-10 -10l5 -13" f={EISEN.kante} b={1.6} /><Mensch x={9} y={5} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" last="korb" saat={8} spiegel />
-      <Fl d={graeser(-140, -122, 0, 9, 2, 0.9) + graeser(136, 152, 0, 9, 4, 0.9)} f={LAUB.licht} />
     </g>
   )
 }
@@ -283,34 +258,3 @@ export function RocaEncantada() {
   )
 }
 
-/* ---------------- Nueva Valencia: Ruine des Leuchtturms von Guisi auf dem Hügel ---------------- */
-export function GuisiLeuchtturm() {
-  const s = stufen(mische(P.creme.grund, P.terra.licht, 0.16))
-  return (
-    <g>
-      <Boden l={-120} r={120} o={0.16} />
-      <Fl d="M-128 2Q-70 -18 -40 -46Q0 -62 44 -48Q80 -24 132 2z" f={LAUB.grund} /><Fl d="M-128 2Q-70 -18 -40 -46Q-20 -54 0 -56Q-44 -34 -70 2z" f={LAUB.schatten} /><Fl d="M132 2Q80 -24 44 -48q30 24 34 50z" f={LAUB.licht} />
-      <Fl d={reihe(16, (i) => graeser(-112 + i * 14.6, -100 + i * 14.6, -5 - 38 * Math.exp(-(((i - 7.5) / 4.4) ** 2)), 8, i, 0.7)).join('')} f={LAUB.kante} />
-      <Fl d="M12 8q9 -4 5 -6q-6 -18 14 -26q12 -8 3 -26h13q12 20 -2 31q-13 8 -3 21q4 18 -4 38z" f={mische(GRAS_WEG.schatten, LAUB.schatten, 0.45)} /><Fl d="M14 8q8 -4 5 -6q-6 -18 14 -26q12 -8 2 -26h9q12 20 -2 30q-13 8 -3 22q4 18 -4 38z" f={GRAS_WEG.grund} /><Fl d="M18 8q7 -4 6 -6q-5 -16 11 -23q-5 9 -2 23q2 20 -5 38z" f={GRAS_WEG.licht} /><Fl d={reihe(14, (i) => re(17 + zufall(i) * 13, -4 + i * 3.1, 2, 0.9)).join('')} f={GRAS_WEG.schatten} /><Fl d={reihe(7, (i) => graeser(i % 2 ? 6 : 31, i % 2 ? 12 : 38, 2 + i * 6, 5, i, 1)).join('')} f={LAUB.schatten} />
-      <Fl d={reihe(13, (i) => graeser(-34 + i * 11, -24 + i * 11, -4 - (i % 4) * 8, 6, i + 5, 0.6)).join('')} f={LAUB.schatten} /><Fl d={reihe(9, (i) => graeser(-26 + i * 14, -18 + i * 14, -9 - (i % 3) * 9, 5, i + 9, 0.6)).join('')} f={LAUB.licht} /><g transform="translate(-14 1)"><Busch b={22} h={10} saat={5} /></g><g transform="translate(96 2)"><Busch b={34} h={15} saat={7} s={LAUB_WARM} /></g><Farn x={4} y={-10} g={0.8} saat={4} />
-      {/* Ruine des Wärterhauses: steht waagerecht auf einem Felssockel am Hang */}
-      <Felsblock x={-92} y={3} b={44} h={24} saat={6} s={FELS_HELL} moos={0.7} /><Felsblock x={-58} y={-1} b={66} h={33} saat={3} s={FELS_HELL} moos={0.5} />
-      <Fl d="M-84 -27v-37h4v-5h5v-3h7v4h5v7h5v4h7v-5h6v-8h5v6h4v37z" f={ZIEGEL.grund} /><Fl d="M-84 -27v-37h4v-5h3v42z" f={ZIEGEL.schatten} /><Fl d="M-40 -65v-5h4v6h0.800v37h-4.800z" f={ZIEGEL.licht} />
-      <Fl d="M-80 -69h5v-3h7v1.400h-6v3h-5v5h-5v-1.400h4zM-63 -61h5v4h7v-5h6v1.400h-5v5h-9v-4h-4zM-45 -70h5v1.400h-5z" f={ZIEGEL.kante} />
-      <Steine felder={[[-76, -66, 10, 38], [-60, -55, 8, 26], [-46, -60, 7, 32]]} saat={6} s={ZIEGEL} bs={5} hs={2.4} dichte={0.6} fuge={0.5} />
-      <Fl d="M-74 -34v-13a5.500 5.500 0 0 1 11 0v13zM-54 -27v-17a5 5 0 0 1 10 0v17z" f={ZIEGEL.tief} /><Fl d="M-72.600 -34v-12.600a4.600 4.600 0 0 1 9.200 0v12.600zM-52.800 -27v-16.600a4.200 4.200 0 0 1 8.400 0v16.600z" f={mische(LAUB.schatten, N.glas, 0.3)} /><Fl d={re(-75, -34, 13, 1.8)} f={ZIEGEL.kante} />
-      <Fl d="M-90 -26l5 -4l6 1l3 4zM-66 -25l3 -3h5l2 3zM-42 -25l4 -4l6 2l1 3z" f={ZIEGEL.schatten} />
-      <Fl d={graeser(-82, -66, -70, 6, 5, 0.8) + graeser(-58, -48, -56, 5, 8, 0.8) + graeser(-90, -32, -25, 6, 9, 0.5)} f={LAUB.licht} /><Fl d={blatt(-80, -64, 95, 17, 4) + blatt(-76, -62, 82, 13, 4) + blatt(-41, -62, 96, 15, 3.6)} f={LAUB.schatten} />
-      {/* Turm, leicht konisch, mit Galerie und offener Laterne */}
-      <Fl d="M-22 -52L-13 -160h32L28 -52z" f={s.grund} /><Fl d="M-22 -52L-13 -160h9L-8 -52z" f={s.schatten} /><Fl d="M28 -52L19 -160h-6L18 -52z" f={s.licht} />
-      <Fl d="M-19.6 -80h45.4l0.8 9h-47zM-16 -124h38l0.8 9h-39.6z" f={ROT.licht} o={0.85} />
-      <Steine felder={[[-6, -152, 16, 18], [2, -110, 16, 18], [-12, -70, 20, 14]]} saat={3} s={ZIEGEL} bs={4.4} hs={2.2} dichte={0.75} fuge={0.4} />
-      {[-140, -102].map((y) => <Bogen key={y} x={3} y={y} b={8} h={15} s={Q} auf={s.grund} innen="dunkel" />)}<Portal x={3} y={-53} b={15} h={25} s={Q} auf={s.grund} />
-      <Balken x={-20} y={-165} b={46} h={6} t={4} s={Q} auf={s.grund} /><Li d={reihe(8, (i) => `M${-18 + i * 6} -165v-9`).join('') + 'M-19 -174h44'} f={EISEN.licht} b={1.2} />
-      <Li d="M-9 -166v-24M3 -166v-26M15 -166v-24" f={EISEN.grund} b={2} /><Fl d="M-14 -189h34L3 -204z" f={EISEN.licht} /><Fl d="M3 -204L20 -189h-9z" f={EISEN.kante} /><circle cx="3" cy="-178" r="5" fill={P.ocker.licht} /><circle cx="3" cy="-178" r="3" fill={LAMPE} />
-      <Fl d={graeser(-18, -8, -164, 8, 4, 0.9) + graeser(14, 22, -120, 7, 8, 0.8)} f={LAUB.grund} /><Fahnen l={[[-10, -154, 4, 20], [14, -98, 4, 16]]} auf={s.grund} o={0.34} />
-      <g transform="translate(-116 4)"><Busch b={30} h={15} saat={8} /></g><g transform="translate(92 -10)"><Palme h={92} neig={16} saat={5} /></g><g transform="translate(66 -26)"><Busch b={30} h={14} saat={6} bluete={P.rot.licht} /></g>
-      <Mensch x={42} y={-29} g={0.92} hemd={P.rot.licht} hose={P.blau.schatten} haar="kappe" pose="geht" saat={3} /><Mensch x={26} y={8} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="lang" pose="geht" saat={5} />
-    </g>
-  )
-}

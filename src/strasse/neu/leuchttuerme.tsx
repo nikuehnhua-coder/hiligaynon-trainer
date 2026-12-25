@@ -27,7 +27,7 @@ function Quadermauer({ x, y, b, h, s, saat, loch, lage = 9, zinne = 5 }: { x: nu
       <Fl d={reihe(lagen, (r) => reihe(Math.ceil(b / 17), (i) => { const w = 14 + zufall(saat + r * 7 + i) * 4, px = x + 1 + i * 17 + (r % 2) * 8, py = y - (r + 1) * lage + 1; return zufall(saat * 2 + r * 5 + i * 3) < 0.4 && px + w < x + b && frei(px, py, w) ? re(px, py, w, lage - 1.600) : '' }).join('')).join('')} f={s.licht} />
       <Fl d={reihe(lagen, (r) => reihe(Math.ceil(b / 17), (i) => { const w = 14, px = x + 1 + i * 17 + (r % 2) * 8, py = y - (r + 1) * lage + 1; return zufall(saat * 3 + r * 11 + i * 7) < 0.26 && px + w < x + b && frei(px, py, w) ? re(px, py, w, lage - 1.600) : '' }).join('')).join('')} f={s.schatten} />
       {/* waagrechte Schattenfugen der Quader, von den Öffnungen unterbrochen */}
-      <Fl d={reihe(lagen, (r) => { const py = y - (r + 1) * lage; return reihe(Math.round(b / 8), (i) => { const px = x + (i * b) / Math.round(b / 8); return frei(px, py, b / Math.round(b / 8)) ? re(px, py, b / Math.round(b / 8) + 0.200, 1.100) : '' }).join('') }).join('')} f={s.tief} />
+      <Fl d={reihe(lagen, (r) => { const py = y - (r + 1) * lage; const nn = Math.round(b / 3); return reihe(nn, (i) => { const px = x + (i * b) / nn; return frei(px, py, b / nn) ? re(px, py, b / nn + 0.200, 1.100) : '' }).join('') }).join('')} f={s.tief} />
       <Fl d={re(x, y - h + zinne, 3, h - zinne)} f={s.schatten} />
       {loch.map(([lx, lu, lb, lh]) => <path key={lx} fillRule="evenodd" d={bogen(lx, lu, lb + 5, lh + 3) + bogen(lx, lu, lb, lh)} fill={s.kante} />)}
       {/* Laibung: sichtbare Mauerdicke links */}
@@ -114,7 +114,7 @@ export function GigantesTurm() {
       <Fl d={`M30 ${Y}V-186Q30 -196 22 -204H62Q54 -196 54 -186V${Y}z`} f={w.grund} /><Fl d={`M30 ${Y}V-186Q30 -196 22 -204h9Q36.500 -196 36.500 -186V${Y}z`} f={w.schatten} /><Fl d={`M54 ${Y}V-186Q54 -196 62 -204h-6Q50 -196 50 -186V${Y}z`} f={w.kante} />
       <Fl d={reihe(7, (i) => re(30, -66 - i * 19, 24, 0.900)).join('')} f={w.tief} /><Fl d={reihe(8, (i) => `M${z(33 + zufall(i + 3) * 17)} ${z(-60 - i * 17)}h1.700l-0.500 ${z(9 + zufall(i) * 8)}z`).join('') + 'M26 -200l3 16l0.500 -16zM44 -203l1 20l2 -20z'} f={mische(w.schatten, ROST.licht, 0.45)} o={0.65} />
       <Fl d={re(39, -158, 6, 10) + re(39, -120, 6, 10)} f={w.tief} /><Fl d={re(40.500, -157, 4.500, 9) + re(40.500, -119, 4.500, 9)} f={INNEN} /><Fl d={bogen(42, Y, 13, 25)} f={w.tief} /><Fl d={bogen(42.700, Y, 11, 23.500)} f={P.petrol.schatten} /><circle cx="46" cy={Y - 10} r="0.900" fill={P.ocker.licht} />
-      <Li d={reihe(24, (i) => `M55 ${z(Y - 26 - i * 5.400)}h4.400`).join('') + `M55 ${Y - 22}V-184M59.400 ${Y - 22}V-184`} f={BETON.schatten} b={0.900} />
+      <Li d={reihe(21, (i) => `M55 ${z(Y - 26 - i * 5.400)}h4.400`).join('') + `M55 ${Y - 22}V-182M59.400 ${Y - 22}V-182`} f={BETON.schatten} b={0.900} />
       <Fl d={re(18, -208, 48, 4.600)} f={w.licht} /><Fl d={re(18, -208, 48, 1.300)} f={w.kante} /><Fl d={re(18, -204.600, 48, 1.200)} f={w.tief} /><Li d={'M19 -219h46M19 -213.500h46' + reihe(9, (i) => `M${19 + i * 5.750} -208v-11`).join('')} f={BETON.licht} b={1.100} />
       <Fl d={re(35, -224, 14, 16)} f={BETON.schatten} /><Fl d={re(37, -222, 10, 12)} f={N.glasS} /><circle cx="42" cy="-216" r="3.600" fill={LAMPE} /><Fl d="M33 -224q9 -10 18 0z" f={w.licht} /><Li d="M42 -229v-9" f={EISEN.grund} b={1.200} />
       <Fl d="M20 -221l10 -7l2 6l-10 7z" f={P.blau.schatten} /><Li d="M23.500 -223.500l2 6M27 -226l2 6" f={P.blau.licht} b={0.700} /><Li d="M27 -218v9" f={EISEN.grund} b={1.200} />

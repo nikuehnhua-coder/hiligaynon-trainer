@@ -1,8 +1,8 @@
 // Wahrzeichen der Linie 4 (Negros Occidental): Zucker, Herrenhäuser, Häfen. Im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
-import { Baluster, Balken, BAMBUS, BETON, blatt as blattform, BLECH, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
+import { Baluster, Balken, BAMBUS, BETON, blatt as blattform, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
 import type { Stufen } from '../bauten/teile'
-import { Arkade, Band, Boden, Glas, Haube, Lkw, Portal, Saeule, Stufenfuss, Wand } from './bauteile-wz'
+import { Arkade, Band, Boden, Haube, Lkw, Portal, Saeule, Stufenfuss, Wand } from './bauteile-wz'
 import { Bambus, Baumrunde, Carabao, Huhn, REIS, Reiher } from './dorfleben'
 import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
 import { Kubo, Nipadach } from './provinz'
@@ -10,14 +10,12 @@ import { NurTag } from './spaet'
 import { Mangrove } from './ufer'
 import { Brueckengelaender, Flusslauf, Rute, Watt } from './flusslauf'
 import { Felsblock, Ranke } from './fels'
-import { GOLD, Q, ROT, W, ZIEGEL } from './wahrzeichen'
+import { GOLD, Q, ROT, W } from './wahrzeichen'
 
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
 const blatt = (x: number, y: number, w: number, l: number, b: number) => blattform(x, y, w + 90, l, b)
 const PETROL = stufen(P.petrol.grund)
 const GRUEN = stufen(P.gruen.grund)
-const ROHR = stufen(mische(P.gruen.licht, P.ocker.licht, 0.45))
-const RAUCH = ton(N.weiss, -0.01, 0.6)
 
 /* ---------------- Bacolod: Pavillon mit lachenden Masken ---------------- */
 function Maske({ x, y, g, f, art }: { x: number; y: number; g: number; f: string; art: number }) {
@@ -112,32 +110,6 @@ export function SilayHaus() {
       {/* Kutsche */}
       <g transform="translate(128 5)"><Fl d="M-18 -30h30l4 5h-38z" f={P.rot.schatten} /><Li d="M-15 -26v14M10 -26v14" f={EISEN.grund} b={1.4} /><Fl d="M-18 -14h32l-4 7h-24z" f={P.petrol.grund} /><Fl d="M-18 -14h32v1.6h-32z" f={GOLD.licht} />{[-11, 8].map((x) => <g key={x}><circle cx={x} cy="-5.6" r="6" fill="none" stroke={HOLZ.schatten} strokeWidth="1.8" /><Li d={`M${x} -11.4v11.6M${x - 5.8} -5.6h11.6`} f={HOLZ.licht} b={0.8} /></g>)}</g>
       <Mensch x={-70} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="hut" saat={4} /><Mensch x={76} y={5} hemd={P.blau.licht} hose={P.holz.schatten} haar="lang" last="schirm" saat={6} />
-    </g>
-  )
-}
-
-/* ---------------- Victorias: Zuckermühle ---------------- */
-export function Zuckermuehle() {
-  const s = stufen(mische(P.petrol.licht, BLECH.licht, 0.45))
-  const schlot = (x: number, h: number, b: number) => (
-    <g key={x}><Fl d={`M${x - b / 2} 0L${x - b * 0.32} ${-h}h${b * 0.64}L${x + b / 2} 0z`} f={ZIEGEL.grund} /><Fl d={`M${x - b / 2} 0L${x - b * 0.32} ${-h}h${b * 0.18}L${x - b * 0.2} 0z`} f={ZIEGEL.schatten} /><Fl d={`M${x + b / 2} 0L${x + b * 0.32} ${-h}h${-b * 0.16}L${x + b * 0.24} 0z`} f={ZIEGEL.licht} /><Steine felder={[[x - b * 0.26, -h + 26, b * 0.5, h - 60]]} saat={x + 90} s={ZIEGEL} bs={4} hs={2} dichte={0.5} fuge={0.4} /><Fl d={re(x - b * 0.4, -h - 3, b * 0.8, 6)} f={ZIEGEL.kante} /><Fl d={re(x - b * 0.35, -h + 8, b * 0.7, 8)} f={W.licht} />
-      <g className="rauch-fahne"><Fl d={`M${x - 3} ${-h - 4}q-3 -9 4 -13q-2 -11 9 -12q4 -11 17 -7q12 -6 20 3q9 0 9 8q-8 8 -20 5q-7 7 -16 3q-3 7 -11 6q-1 6 -5 7z`} f={RAUCH} o={0.8} /><Fl d={`M${x + 1} ${-h - 8}q0 -7 7 -8q2 -8 12 -7q10 -5 18 1q-12 1 -16 7q-8 -1 -11 4q-6 -1 -10 3z`} f={N.weiss} o={0.8} /></g></g>
-  )
-  return (
-    <g>
-      <Boden l={-116} r={132} />
-      {schlot(-8, 158, 21)}{schlot(28, 138, 19)}
-      {/* Kesselhaus mit Sheddach, Halle, Förderband */}
-      <Wand x={-90} y={-66} b={176} h={66} s={s} k={5} /><Fl d={reihe(43, (i) => re(-86 + i * 4, -64, 1, 64)).join('')} f={s.schatten} o={0.5} />
-      <Fl d={reihe(4, (i) => `M${-92 + i * 45} -66v-22l45 22z`).join('')} f={ROT.grund} /><Fl d={reihe(4, (i) => `M${-92 + i * 45} -66v-22l4 2v20z`).join('')} f={N.glasS} /><Fl d={reihe(4, (i) => `M${-92 + i * 45} -88l45 22v3l-45 -22z`).join('')} f={ROT.kante} />
-      {reihe(7, (i) => <Glas key={i} x={-82 + i * 24} y={-54} b={16} h={15} s={EISEN} nx={3} ny={2} warm={i % 3 === 1} />)}
-      <Band x={0} y={-37} t="SUGAR CENTRAL" g={8.4} s={ROT} /><Fl d={re(-76, -23, 30, 23) + re(-20, -23, 38, 23) + re(44, -23, 30, 23)} f={INNEN_W} /><Fl d={re(-76, -23, 30, 4) + re(-20, -23, 38, 4) + re(44, -23, 30, 4)} f={EISEN.schatten} /><Fl d="M-18 0q3 -14 17 -15q15 1 18 15z" f={ton(P.creme.licht, 0, 0.6)} /><Fl d="M-1 -15q15 1 18 15h-9q0 -9 -9 -15z" f={N.weiss} />
-      {/* Silos */}
-      {[100, 124].map((x, i) => <g key={x}><Fl d={re(x - 11, -84 + i * 8, 22, 84 - i * 8)} f={BLECH.grund} /><Fl d={re(x - 11, -84 + i * 8, 6, 84 - i * 8)} f={BLECH.schatten} /><Fl d={re(x + 5, -84 + i * 8, 4, 84 - i * 8)} f={BLECH.kante} /><Fl d={reihe(6, (k) => re(x - 11, -72 + i * 8 + k * 12, 22, 1)).join('')} f={BLECH.tief} /><Fl d={`M${x - 13} ${-84 + i * 8}q13 -15 26 0z`} f={BLECH.licht} /><Li d={`M${x + 9} ${-80 + i * 8}V0M${x + 12} ${-80 + i * 8}V0` + reihe(9, (k) => `M${x + 9} ${-70 + i * 8 + k * 8}h3`).join('')} f={EISEN.licht} b={0.7} /></g>)}
-      <Fl d={re(-90, -92, 24, 26)} f={BLECH.grund} /><Fl d={re(-90, -92, 5, 26)} f={BLECH.schatten} /><Fl d={re(-93, -95, 30, 4)} f={ROT.kante} /><Fl d={re(-87, -88, 15, 20)} f={N.dunkel} /><Li d="M-128 -14L-78 -74" f={EISEN.grund} b={8} /><Li d="M-130 -18L-80 -78" f={ROHR.licht} b={4} /><Li d="M-118 0v-26M-100 0v-46" f={EISEN.schatten} b={2.4} /><Li d="M84 -52h14M84 -46h14" f={BLECH.licht} b={2.4} />
-      <Fahnen l={[[-88, -60, 6, 22], [30, -60, 6, 18], [104, -66, 4, 24]]} auf={s.grund} o={0.35} />
-      <g transform="translate(-116 5)"><Lkw f={P.ocker.grund} ladung="rohr" saat={3} /></g>
-      <Mensch x={-62} y={5} hemd={P.ocker.licht} hose={P.blau.schatten} haar="kappe" saat={2} /><Mensch x={94} y={5} hemd={P.petrol.licht} hose={P.blau.schatten} haar="kappe" last="korb" saat={5} />
     </g>
   )
 }

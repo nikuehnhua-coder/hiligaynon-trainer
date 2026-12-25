@@ -266,10 +266,10 @@ export const PLAETZE: Record<string, Platzteil> = {
   /* Linie 6 */
   'Barotac Nuevo': {
     vorplatz: {
-      belag: { art: 'sechseck', f: BELAG.grau, a: BELAG.rot }, achse: { art: 'granit', f: BELAG.hell, x: 29, b: 28 }, saat: 8,
-      bild: <><Kasten x={-46} y={20} b={52} art="hecke" f={BELAG.rot} saat={3} /><Kasten x={106} y={20} b={52} art="hecke" f={BELAG.rot} saat={6} /><Radstaender x={-52} y={34} n={3} />{G(-60, 35, <Fahrrad f={P.rot.grund} />)}</>,
+      belag: { art: 'sechseck', f: BELAG.grau, a: BELAG.rot }, achse: { art: 'granit', f: BELAG.hell, x: -46, b: 26 }, saat: 8,
+      bild: <><Kasten x={34} y={20} b={52} art="hecke" f={BELAG.rot} saat={3} /><Kasten x={112} y={20} b={52} art="hecke" f={BELAG.rot} saat={6} /><Radstaender x={66} y={34} n={3} />{G(58, 35, <Fahrrad f={P.rot.grund} />)}</>,
     },
-    laternen: [{ art: 'solar', x: 146 }], zebraBei: 138,
+    laternen: [{ art: 'solar', x: 176 }], zebraBei: 138,
   },
   Dumangas: {
     vorplatz: {

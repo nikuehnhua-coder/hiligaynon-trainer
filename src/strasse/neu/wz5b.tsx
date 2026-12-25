@@ -1,16 +1,16 @@
-// Wahrzeichen der Linie 6, zweiter Teil: Höhle von Dingle, Bronzepferd von Barotac Nuevo, Fischteiche von Ajuy,
+// Wahrzeichen der Linie 6, zweiter Teil: Höhle von Dingle, weißer Hengst von Barotac Nuevo, Fischteiche von Ajuy,
 // Dachfisch von Estancia, Leuchtturmfels von Carles. Frei gestaltet nach typischen Merkmalen.
 import { mische, N, P } from '../farben'
-import { BAMBUS, BETON, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BAMBUS, BETON, EISEN, Fl, HOLZ, INNEN, LAMPE, Li, re, reihe, stufen, Text, z, zufall } from '../bauten/teile'
 import { Band, Boden } from './bauteile-wz'
 import { Reiher } from './dorfleben'
 import { Farn, Felsblock, FELS_HELL, FELS_TROCKEN, Wurzeln } from './fels'
 import { rausch } from './kontur'
 import { TEICH } from './land'
 import { Baum, Busch, graeser, GRAS, HAUT, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
-import { Fahne, Kubo } from './provinz'
+import { Fahne, Kubo, ROSTB } from './provinz'
 import { NurNacht, NurTag } from './spaet'
-import { ROT, W } from './wahrzeichen'
+import { W } from './wahrzeichen'
 
 const ERDE = stufen(mische(P.holz.licht, P.ocker.grund, 0.4))
 type P2 = [number, number]
@@ -60,12 +60,12 @@ export function DingleHoehle() {
   )
 }
 
-/* ---------------- Barotac Nuevo: steigendes Bronzepferd vor der Tribüne ---------------- */
+/* ---------------- Barotac Nuevo: Denkmal des weißen Hengstes an der Plaza, Fußballfeld mit Tribüne ---------------- */
 /** Zuschauer als Flächen nach Farben gesammelt: Köpfe, Haare, Oberkörper, gehobene Arme */
-function Raenge({ x0, b, reihen, saat }: { x0: number; b: number; reihen: number; saat: number }) {
+function Raenge({ x0, b, reihen, saat, leer }: { x0: number; b: number; reihen: number; saat: number; leer?: boolean }) {
   const farben = [P.rot.licht, P.ocker.licht, P.petrol.licht, N.weiss, P.blau.licht, P.gruen.licht]
   const leute = reihe(reihen, (r) => reihe(Math.floor(b / 9.4), (i) => ({ x: x0 + 5 + i * 9.4 + (zufall(saat + i * 3 + r * 17) - 0.5) * 2.4, y: -15 - r * 11.500, q: zufall(saat * 2 + i * 7 + r * 13), k: Math.floor(zufall(saat + i * 5 + r * 11) * 6), i })))
-  const da = leute.flat().filter((p) => p.q < 0.82 && Math.abs(((p.i + 1) % 8) - 4) > 0)
+  const da = leute.flat().filter((p) => !leer && p.q < 0.82 && Math.abs(((p.i + 1) % 8) - 4) > 0)
   const kopf = (l: typeof da) => l.map((p) => `M${z(p.x - 2.100)} ${z(p.y - 7.600)}a2.100 2.300 0 1 0 4.200 0a2.100 2.300 0 1 0 -4.200 0z`).join('')
   return (
     <g>
@@ -82,11 +82,12 @@ function Raenge({ x0, b, reihen, saat }: { x0: number; b: number; reihen: number
     </g>
   )
 }
-/** Steigendes Pferd aus Bronze; Hinterhufe auf y = 0 */
-function Bronzepferd() {
-  const b = stufen(mische(P.holz.grund, P.ocker.schatten, 0.5))
-  const glanz = mische(b.kante, P.ocker.licht, 0.5)
-  const gruenspan = mische(P.petrol.licht, b.grund, 0.35)
+/** Steigender weißer Hengst (bemalter Beton); Hinterhufe auf y = 0 */
+function Hengst() {
+  const k = mische(P.creme.licht, BETON.licht, 0.18)
+  const b = { ...stufen(k), licht: mische(k, N.weiss, 0.6), kante: N.weiss, schatten: mische(k, P.blau.schatten, 0.2), tief: mische(k, P.blau.schatten, 0.36), dunkel: mische(P.holz.schatten, N.dunkel, 0.4) }
+  const glanz = N.weiss
+  const gruenspan = mische(BETON.schatten, b.grund, 0.45) // Stockflecken
   const hinten = 'M-27 -43C-30 -33 -27 -25 -23.500 -19C-23 -16 -23 -13.500 -21.500 -11.500L-18.500 -4L-20 0H-9.500L-10.500 -3L-14 -4.800L-14.600 -11C-10.500 -16 -3 -19.500 2.500 -27C6.500 -34 3 -43 -5 -47z'
   return (
     <g>
@@ -99,14 +100,14 @@ function Bronzepferd() {
       <Fl d="M-27 -41C-29 -54 -18 -61 -6 -63C2 -64.500 5.500 -70 8 -78C11 -91 19 -102 30 -104L36 -97C33 -91 31.500 -85 31.500 -79C33.500 -71 31 -62 24 -57C15 -51 8 -45 4 -37C0 -28 -11 -25 -18 -28C-24 -30.500 -26.500 -35 -27 -41z" f={b.grund} />
       <Fl d="M-27 -41C-29 -54 -18 -61 -6 -63C2 -64.500 5.500 -70 8 -78C10 -87 14 -95 20.500 -100C16 -90 15 -81 13 -74C10 -64 4 -59 -5 -56C-15 -53 -19 -46 -18 -36C-17 -30 -12 -27 -7 -27C-11 -26 -15 -27 -18 -28C-24 -30.500 -26.500 -35 -27 -41z" f={b.schatten} />
       <Fl d="M30 -91C28 -84 28 -78 29 -73C29.500 -66 26 -60 19 -56C13 -52 8 -46 5.500 -40C8 -45.500 15 -51 24 -57C31 -62 33.500 -71 31.500 -79C31.500 -85 33 -91 36 -97z" f={b.licht} />
-      <Fl d="M16 -80C20 -76 23 -70 22 -63C20 -67 16 -71 11 -72zM-6 -55C0 -56 6 -54 9 -50C4 -51 -2 -50 -7 -47z" f={b.licht} o={0.75} /><Li d="M15 -84C21 -80 25 -73 24.500 -65M9 -61C12 -57 13 -53 11 -49M4 -59C7 -55 7.500 -51 6 -47M-1 -57C1.500 -53 2 -49 1 -45" f={b.tief} b={0.9} o={0.7} />
+      <Fl d="M16 -80C20 -76 23 -70 22 -63C20 -67 16 -71 11 -72zM-6 -55C0 -56 6 -54 9 -50C4 -51 -2 -50 -7 -47z" f={b.licht} o={0.75} /><Li d="M15 -84C21 -80 25 -73 24.500 -65M9 -61C12 -57 13 -53 11 -49M4 -59C7 -55 7.500 -51 6 -47" f={b.schatten} b={0.9} o={0.8} />
       {/* Vorderbein, dem Betrachter zu */}
-      <Fl d="M15 -71C22 -73 28 -71 34 -70.500L45 -69.500C48.800 -69 49 -65.500 47 -63L43.500 -53L45.500 -48.500L38.500 -46.500L38.300 -52L40.500 -62C34 -60.500 28 -56 21 -55C15 -56 12 -65 15 -71z" f={b.grund} /><Fl d="M15 -71C22 -73 28 -71 34 -70.500L45 -69.500C47 -69 48 -68 48 -66.500C40 -68.500 32 -68 27 -66C22 -65 18 -67 15 -71z" f={b.licht} /><Fl d="M21 -55C28 -56 34 -60.500 40.500 -62L39.500 -57.500L40.500 -64C33 -63.500 27 -60 18.500 -58z" f={b.schatten} /><Fl d="M43.500 -53L45.500 -48.500L38.500 -46.500L38.300 -52z" f={b.tief} />
+      <Fl d="M15 -71C22 -73 28 -71 34 -70.500L45 -69.500C48.800 -69 49 -65.500 47 -63L43.500 -53L45.500 -48.500L38.500 -46.500L38.300 -52L40.500 -62C34 -60.500 28 -56 21 -55C15 -56 12 -65 15 -71z" f={b.grund} /><Fl d="M15 -71C22 -73 28 -71 34 -70.500L45 -69.500C47 -69 48 -68 48 -66.500C40 -68.500 32 -68 27 -66C22 -65 18 -67 15 -71z" f={b.licht} /><Fl d="M21 -55C28 -56 34 -60.500 40.500 -62L39.500 -57.500L40.500 -64C33 -63.500 27 -60 18.500 -58z" f={b.schatten} /><Fl d="M43.500 -53L45.500 -48.500L38.500 -46.500L38.300 -52z" f={b.dunkel} />
       {/* Hinterbein, dem Betrachter zu: kräftiger Schenkel, Sprunggelenk, Huf */}
-      <Fl d={hinten} f={b.grund} /><Fl d="M-27 -43C-30 -33 -27 -25 -23.500 -19C-23 -16 -23 -13.500 -21.500 -11.500L-18.500 -4L-20 0h3L-16.500 -4L-18.500 -12C-19 -17 -22 -25 -21 -33C-20.500 -38 -18 -42 -14 -44z" f={b.schatten} /><Fl d="M-8 -44C0 -42 3.500 -35 0 -28.500C-4 -22 -10 -19 -13.500 -14.500L-14.600 -11C-10.500 -16 -3 -19.500 2.500 -27C6.500 -34 3 -43 -5 -47z" f={b.licht} /><Fl d="M-18.500 -4L-20 0H-9.500L-10.500 -3L-14 -4.800z" f={b.tief} /><Li d="M-12 -40C-7 -37 -5 -32 -7 -27M-20 -15.500L-14.500 -13" f={b.tief} b={0.9} o={0.75} />
+      <Fl d={hinten} f={b.grund} /><Fl d="M-27 -43C-30 -33 -27 -25 -23.500 -19C-23 -16 -23 -13.500 -21.500 -11.500L-18.500 -4L-20 0h3L-16.500 -4L-18.500 -12C-19 -17 -22 -25 -21 -33C-20.500 -38 -18 -42 -14 -44z" f={b.schatten} /><Fl d="M-8 -44C0 -42 3.500 -35 0 -28.500C-4 -22 -10 -19 -13.500 -14.500L-14.600 -11C-10.500 -16 -3 -19.500 2.500 -27C6.500 -34 3 -43 -5 -47z" f={b.licht} /><Fl d="M-18.500 -4L-20 0H-9.500L-10.500 -3L-14 -4.800z" f={b.dunkel} /><Li d="M-12 -40C-7 -37 -5 -32 -7 -27M-20 -15.500L-14.500 -13" f={b.tief} b={0.9} o={0.75} />
       {/* Kopf */}
       <Fl d="M29 -103L30 -112L34.500 -104.500zM33 -103.500L36 -111L38 -102.500z" f={b.schatten} /><Fl d="M28 -103C33 -106.500 39 -104 41.500 -99L51.500 -85.500C54 -82 53 -78 49.500 -77.500L46 -78.500C43 -80 41 -83 38.500 -85.500C33 -86 28 -90.500 28 -96z" f={b.grund} /><Fl d="M35 -105C38 -104.500 40.500 -102 41.500 -99L51.500 -85.500C53 -83.500 53.300 -81.500 52.500 -80C49 -84 44 -90 40 -95C38 -98 36.500 -101 35 -105z" f={b.licht} /><Fl d="M28 -96C28 -90.500 33 -86 38.500 -85.500C41 -83 43 -80 46 -78.500l0.500 -1.600C42 -84 40 -87.500 37 -89C33 -89.500 30 -92 28 -96z" f={b.schatten} />
-      <Fl d="M36.500 -97.500q2.200 -1.800 4 0.300q-2 1.600 -4 -0.300z" f={b.dunkel} /><Fl d="M49.600 -82.400q1.500 0 1.200 1.700q-1.400 0.200 -1.200 -1.700z" f={b.dunkel} /><Li d="M46 -80.500l4 0.700M34 -100l6 3.500M42 -90.500l-4 4" f={b.tief} b={0.8} />
+      <Fl d="M36.500 -97.500q2.200 -1.800 4 0.300q-2 1.600 -4 -0.300z" f={b.dunkel} /><Fl d="M49.600 -82.400q1.500 0 1.200 1.700q-1.400 0.200 -1.200 -1.700z" f={b.dunkel} /><Li d="M46 -80.500l4 0.700M42 -90.500l-4 4" f={b.tief} b={0.8} />
       {/* Mähne im Wind */}
       <Fl d="M33 -106C21 -109 11 -101 6 -90C2 -84 -5 -83 -11 -86C-8 -79 -2 -76 4 -77C1 -72 -4 -70 -9 -71C-4 -65 5 -65 10 -71C13 -82 20 -93 31 -99z" f={b.tief} /><Li d="M30 -104C20 -104 13 -96 9 -87C6 -82 1 -80 -5 -81.500M29 -102C21 -100 15 -92 12 -83C9 -76 5 -72 -2 -70M31 -100.500C24 -98 18 -90 14.500 -80" f={b.kante} b={1} />
       {/* blankes Metall an Kanten, Grünspan in den Mulden, Gussnähte */}
@@ -116,28 +117,40 @@ function Bronzepferd() {
   )
 }
 export function BarotacPferd() {
-  const b = stufen(mische(P.holz.grund, P.ocker.schatten, 0.4))
   const stein = stufen(mische(P.creme.grund, P.creme.schatten, 0.35))
+  const dach = stufen(mische(P.blau.grund, BETON.schatten, 0.2))
+  const fluss = stufen(mische(BETON.tief, P.blau.schatten, 0.25)) // dunkle Flusssteine im Sockel
+  const X = -76
+  const kiesel = reihe(26, (i) => { const r = Math.floor(i / 9), n = [9, 9, 8][r]; const t = (i - r * 9 + 0.5) / n; const b = 45 - r * 3 - (r % 2) * 2.500; return [X - b + t * 2 * b + (zufall(i + 3) - 0.5) * 2, -4 - r * 8.800 + (zufall(i + 11) - 0.5) * 1.600, 3.900 + zufall(i) * 1.200, 3.400 + zufall(i + 7) * 1.100] })
   return (
     <g>
-      <Boden l={-134} r={136} />
-      {/* Flutlicht */}
-      <Li d="M-124 0v-124M130 0v-124" f={EISEN.licht} b={3} /><Li d="M-124.800 0v-124M129.200 0v-124" f={EISEN.schatten} b={1} />{[-124, 130].map((x) => <g key={x}><Fl d={re(x - 13, -136, 26, 13)} f={EISEN.grund} /><Fl d={re(x - 13, -136, 26, 1.400)} f={EISEN.licht} /><Fl d={reihe(6, (i) => `M${x - 8 + (i % 3) * 8} ${-132 + Math.floor(i / 3) * 6}a2.200 2.200 0 1 0 0.1 0z`).join('')} f={LAMPE} /></g>)}
-      {/* überdachte Tribüne: Stufen, Zuschauer, Stützen, Blechdach mit Unterseite */}
-      <Fl d={re(-114, -66, 230, 62)} f={mische(BETON.tief, P.petrol.schatten, 0.3)} /><NurTag><Raenge x0={-112} b={226} reihen={4} saat={5} /></NurTag>
-      <Fl d={re(-114, -66, 230, 9)} f={N.dunkel} o={0.3} /><Fl d={reihe(6, (i) => re(-114 + i * 45.400, -64, 3.200, 62)).join('')} f={W.schatten} /><Fl d={reihe(6, (i) => re(-112 + i * 45.400, -64, 1.200, 62)).join('')} f={W.kante} />
-      <Fl d="M-122 -62h246l-12 -25h-222z" f={ROT.grund} /><Fl d="M-122 -62l12 -25h9l-10 25z" f={ROT.schatten} /><Fl d="M124 -62l-12 -25h-9l10 25z" f={ROT.licht} /><Fl d={reihe(24, (i) => { const x = -108 + i * 9.600; return `M${z(x)} -87h1l${z(x * 0.050)} 25h-1z` }).join('')} f={ROT.schatten} /><Fl d={re(-122, -64, 246, 3)} f={ROT.kante} /><Fl d={re(-122, -61, 246, 1.600)} f={ROT.tief} /><Band x={78} y={-80} t="FOOTBALL TOWN" g={6.6} s={W} f={ROT.schatten} />
-      {/* Brüstung und Spielfeldrand */}
-      <Fl d={re(-114, -9, 230, 8)} f={W.grund} /><Fl d={re(-114, -9, 230, 1.300)} f={W.kante} /><Fl d={reihe(8, (i) => re(-108 + i * 28.500, -6.800, 22, 4.600)).join('')} f={mische(P.petrol.grund, N.weiss, 0.25)} />
-      <Fl d={`M-138 4L-128 -2H130L142 4z`} f={LAUB.licht} /><Fl d="M-138 4L-134 1.500H137L142 4z" f={LAUB.grund} /><Fl d={re(-132, 1, 268, 1)} f={N.weiss} />
-      <Li d="M-128 2v-24h34v24M-128 -22l-6 6v18M96 2v-24h34v24M130 -22l6 6v18" f={N.weiss} b={2} /><Li d={reihe(6, (i) => `M${-124 + i * 5.600} -22v23M${100 + i * 5.600} -22v23`).join('') + 'M-128 -15h34M-128 -7h34M96 -15h34M96 -7h34'} f={N.weiss} b={0.500} o={0.700} />
-      {/* gestufter Sockel aus Haustein mit Tafel und Kranz */}
-      <Fl d="M-48 5h96l-3 -6h-90z" f={stein.schatten} /><Fl d={re(-45, -7, 90, 7)} f={stein.grund} /><Fl d={re(-45, -7, 90, 1.400)} f={stein.kante} /><Fl d={re(-38, -13, 76, 6)} f={stein.licht} /><Fl d={re(-38, -13, 76, 1.200)} f={stein.kante} />
-      <Fl d={re(-30, -58, 60, 45)} f={stein.licht} /><Fl d={re(-30, -58, 8, 45)} f={stein.schatten} /><Fl d={re(24, -58, 6, 45)} f={stein.kante} /><Fl d={re(-30, -36, 60, 0.800) + re(-30, -24, 60, 0.800) + re(-6, -24, 0.800, 11) + re(12, -24, 0.800, 11) + re(-18, -36, 0.800, 12)} f={stein.schatten} /><Fl d={re(-36, -64, 72, 6.500)} f={stein.grund} /><Fl d={re(-36, -64, 72, 1.500)} f={stein.kante} /><Fl d={re(-30, -57.500, 60, 2)} f={stein.tief} o={0.5} />
-      <Fl d={re(-15, -51, 30, 21)} f={b.schatten} /><Fl d={re(-13.500, -49.500, 27, 18)} f={b.grund} /><Li d="M-9 -45h18M-9 -41h18M-9 -37h12" f={b.kante} b={1.100} /><Fl d="M-15 -51h30v1h-30z" f={b.kante} />
-      <g transform="translate(-4 -64) scale(1.220)"><Fl d="M-32 0.500q30 -5 66 0v2h-66z" f={b.tief} /><Fl d="M-32 0.500q30 -5 66 0q-34 -1.800 -66 0z" f={b.kante} /><Bronzepferd /></g>
-      {/* Spieler */}
-      <NurNacht>{[-124, 130].map((x) => <Fl key={x} d={re(x - 11, -134.500, 22, 10)} f={LAMPE} />)}</NurNacht><NurTag><Mensch x={-88} y={8} hemd={P.rot.grund} hose={N.weiss} pose="geht" saat={3} /><circle cx="-76" cy="5" r="3" fill={N.weiss} /><Fl d="M-77.600 4h2.600v2h-2.600z" f={N.dunkel} /><Mensch x={-61} y={8} hemd={P.blau.licht} hose={N.weiss} pose="geht" haar="kappe" saat={5} spiegel /><Mensch x={72} y={8} hemd={P.rot.grund} hose={N.weiss} pose="winkt" saat={6} /></NurTag>
+      <Boden l={-134} r={146} />
+      {/* alte Bäume am Platz, Flutlicht */}
+      <g transform="translate(-116 0)"><Baum h={96} b={70} saat={14} s={LAUB_KUEHL} /></g><g transform="translate(-26 -2)"><Baum h={104} b={66} saat={8} /></g>
+      {[24, 112].map((x) => <g key={x}><Li d={`M${x} 0v-138`} f={EISEN.licht} b={3} /><Li d={`M${x - 0.800} 0v-138`} f={EISEN.schatten} b={1} /><Fl d={re(x - 12, -152, 24, 15)} f={EISEN.grund} /><Fl d={re(x - 12, -152, 24, 1.400)} f={EISEN.licht} /><Fl d={reihe(6, (i) => `M${x - 7.500 + (i % 3) * 7.500} ${-148 + Math.floor(i / 3) * 6.400}a2.300 2.300 0 1 0 0.1 0z`).join('')} f={LAMPE} /></g>)}
+      {/* Tribüne: Rückwand, Ränge, schräges Kragdach auf Betonstützen, Treppenaufgang links */}
+      <Fl d={re(4, -86, 134, 82)} f={mische(BETON.tief, P.petrol.schatten, 0.3)} /><Fl d={reihe(6, (i) => re(10 + i * 21.500, -82, 14, 13)).join('')} f={mische(N.glas, N.weiss, 0.2)} />
+      <g transform="translate(0 -10)"><NurTag><Raenge x0={6} b={130} reihen={5} saat={5} /></NurTag><NurNacht><Raenge x0={6} b={130} reihen={5} saat={5} leer /></NurNacht></g>
+      {[4, 48, 92, 134].map((x) => <g key={x}><Fl d={`M${x} -4V-84h6V-4z`} f={W.grund} /><Fl d={`M${x} -4V-84h2V-4z`} f={W.schatten} /><Fl d={`M${x + 6} -84v10l-6 8l-1 0l0 -18z`} f={W.licht} /></g>)}
+      <Fl d="M-8 -98L146 -98L150 -84H-12z" f={dach.schatten} /><Fl d="M-6 -106L144 -106L150 -96H-12z" f={dach.licht} /><Fl d={reihe(21, (i) => `M${-1 + i * 7.100} -106h0.900l${z((i - 10) * 0.300)} 10h-0.900z`).join('')} f={dach.grund} /><Fl d={re(-12, -97, 162, 13)} f={dach.grund} /><Fl d={re(-12, -97, 162, 1.600)} f={dach.kante} /><Fl d={re(-12, -85.400, 162, 1.600)} f={dach.tief} /><Text x={70} y={-87} g={8.600} f={N.weiss} t="HOME OF FOOTBALL" sperr={0.05} />
+      <Fl d={re(4, -84, 134, 7)} f={N.dunkel} o={0.3} /><Fl d={'M140 -95l1 10l2 -10zM0 -95l1.500 10l1.500 -10z'} f={ROSTB.licht} o={0.6} />
+      {/* bemalte Brüstung: Spieler und Bälle als Wandbild */}
+      <Fl d={re(0, -22, 142, 22)} f={W.licht} /><Fl d={re(0, -22, 142, 1.600)} f={W.kante} /><Fl d={re(0, -22, 4, 22)} f={W.schatten} /><Fl d="M4 -2V-9Q30 -17 58 -9T112 -10T138 -12V-2z" f={P.gruen.licht} /><Fl d="M4 -2V-5Q40 -10 70 -5T138 -6V-2z" f={P.gruen.grund} />
+      {[[24, P.rot.grund, 1], [66, P.blau.licht, -1], [112, P.ocker.grund, 1]].map(([x, f, v]) => <g key={x} transform={`translate(${x} -4) scale(${v} 1)`}><Fl d="M-1 -12l5 1l-1 6l4 4l-1.400 1.600l-5 -4.600l-3 5l-2.200 -1l3 -6z" f={String(f)} /><circle cx="2.800" cy="-13.600" r="2" fill={HAUT[1]} /><circle cx="11" cy="-3" r="2.200" fill={N.weiss} /><circle cx="11" cy="-3" r="0.900" fill={N.dunkel} /></g>)}
+      {/* Spielfeldrand mit Tor */}
+      <Fl d="M-28 5L-18 -2H150L156 5z" f={LAUB.licht} /><Fl d="M-28 5L-24 2H153L156 5z" f={LAUB.grund} /><Fl d={re(-22, 1.200, 176, 1)} f={N.weiss} />
+      <Li d={reihe(8, (i) => `M${106 + i * 5} -25v27`).join('') + reihe(5, (i) => `M104 ${-21 + i * 5}h38`).join('')} f={N.weiss} b={0.500} o={0.75} /><Li d="M104 3v-29h38v29" f={N.weiss} b={2.200} />
+      {/* Denkmal: Sockel aus Flusssteinen, Postament mit Tafel, der Hengst */}
+      <Fl d={`M${X - 54} 5L${X - 46} -29H${X + 46}L${X + 54} 5z`} f={stein.schatten} /><Fl d={kiesel.map(([x, y, a, c]) => `M${z(x - a)} ${z(y)}a${z(a)} ${z(c)} 0 1 0 ${z(2 * a)} 0a${z(a)} ${z(c)} 0 1 0 ${z(-2 * a)} 0z`).join('')} f={fluss.grund} /><Fl d={kiesel.map(([x, y, a, c]) => `M${z(x - a * 0.300)} ${z(y - c * 0.750)}q${z(a * 0.900)} ${z(-c * 0.200)} ${z(a * 1.100)} ${z(c * 0.700)}q${z(-a * 0.500)} ${z(-c * 0.350)} ${z(-a * 1.100)} ${z(-c * 0.700)}z`).join('')} f={fluss.kante} /><Fl d={kiesel.map(([x, y, a, c]) => `M${z(x - a)} ${z(y)}a${z(a)} ${z(c)} 0 0 0 ${z(a * 1.500)} ${z(c * 0.850)}q${z(-a)} ${z(-c * 0.100)} ${z(-a * 1.500)} ${z(-c * 0.850)}z`).join('')} f={fluss.schatten} />
+      <Fl d={re(X - 44, -34, 88, 6)} f={stein.licht} /><Fl d={re(X - 44, -34, 88, 1.500)} f={stein.kante} /><Fl d={re(X - 44, -28.500, 88, 1.500)} f={stein.tief} />
+      <Fl d={re(X - 33, -72, 66, 38)} f={stein.grund} /><Fl d={re(X - 33, -72, 9, 38)} f={stein.schatten} /><Fl d={re(X + 27, -72, 6, 38)} f={stein.licht} /><Fl d={re(X - 38, -77, 76, 6)} f={stein.licht} /><Fl d={re(X - 38, -77, 76, 1.500)} f={stein.kante} /><Fl d={re(X - 33, -71, 66, 2)} f={stein.tief} o={0.6} />
+      <Fl d={re(X - 20, -65, 40, 22)} f={P.petrol.schatten} /><Fl d={re(X - 18.500, -63.500, 37, 19)} f={P.petrol.grund} /><Text x={X} y={-55} g={6.200} f={P.ocker.licht} t="TAMASAK" /><Li d={`M${X - 11} -51h22M${X - 8} -48h16`} f={P.ocker.licht} b={0.900} /><Fl d={`M${X - 31} -70l1.500 14l1.500 -14zM${X + 22} -70l1.500 20l2 -20z`} f={stein.tief} o={0.6} />
+      <g transform={`translate(${X - 5} -77) scale(1.140)`}><Fl d="M-34 0.500Q-24 -7 -10 -5T20 -4T36 0.500z" f={LAUB.schatten} /><Fl d="M-14 -4Q4 -7 20 -4T36 0.500H4z" f={LAUB.grund} /><g transform="translate(0 -3)"><Hengst /></g></g>
+      {/* Beet, Platzlaterne mit Kugeln, Leute am Denkmal und auf dem Feld */}
+      <g transform={`translate(${X - 46} 7)`}><Busch b={24} h={11} saat={5} bluete={P.rot.licht} /></g><g transform={`translate(${X + 46} 7)`}><Busch b={24} h={11} saat={9} bluete={P.ocker.licht} /></g>
+      <Li d="M-20 5V-58M-28 -54q0 -5 8 -5t8 5" f={W.licht} b={2} /><Fl d={re(-23, 0, 6, 5)} f={W.schatten} />{[[-28, -51], [-12, -51], [-20, -62]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4" fill={LAMPE} />)}
+      <NurNacht><Fl d={`M${X - 50} 3L${X - 30} -160H${X + 30}L${X + 50} 3z`} f={LAMPE} o={0.12} />{[24, 112].map((x) => <Fl key={x} d={re(x - 10, -150, 20, 11)} f={LAMPE} />)}</NurNacht>
+      <NurTag><Mensch x={X - 14} y={9} hemd={P.ocker.licht} hose={P.blau.schatten} pose="winkt" haar="lang" saat={4} /><Mensch x={X + 12} y={10} g={0.72} hemd={P.rot.licht} hose={P.blau.schatten} saat={7} /><Mensch x={12} y={8} hemd={P.rot.grund} hose={N.weiss} pose="geht" saat={3} /><circle cx="25" cy="5" r="3" fill={N.weiss} /><Fl d="M23.400 4h2.600v2h-2.600z" f={N.dunkel} /><Mensch x={44} y={8} hemd={P.blau.licht} hose={N.weiss} pose="geht" haar="kappe" saat={5} spiegel /><Mensch x={122} y={4} hemd={P.ocker.grund} hose={P.petrol.schatten} pose="winkt" saat={6} /></NurTag>
     </g>
   )
 }

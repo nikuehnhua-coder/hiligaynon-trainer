@@ -2,7 +2,7 @@
 
 Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, beide 2026-12-24) steht in `MAENGEL-ARCHIV.md`; nur bei Bedarf lesen.
 
-## Offen (2026-12-24)
+## Offen (Stand 2026-12-26)
 - Ladebild: Der Fortschritt ist im Standbild nur an der Zahl der hellen Strahlen zu erkennen; blasse Strahlen auf Rot sind eher schwach.
 - Ablauf `wischen` kann unter voller Last beim Laden des Teststands scheitern; allein wiederholen, dann ist er grün.
 - Nachts ist „ISLAND QUEEN“ unter den Lämpchen am Dach kaum lesbar.
@@ -17,6 +17,9 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Stau: Gegenverkehr zieht hinter wartenden Fahrzeugen vorbei und verdeckt sich kurz mit ihnen; in Standbildern wirkt das wie Gedränge.
 - Stau: Am Handy sind Figuren und Schilder klein, Einzelheiten sieht man erst beim Wischen.
 
+- Concepcion: Auf dem Weg nach Sara verblasst die große Insel im Dunst, bevor man von der Nehrung herunter ist.
+- Mangrove School: In sehr breiten Fenstern (über 2000 Pixel) sieht man von Escalante und San Carlos aus die äußeren Mangroven auf Wiese mit kleinen Wasserflecken.
+- `luecken.mjs` meldet in Ajuy, Concepcion, Escalante und Pilar rund 30 „schwebende“ Palmen, Büsche und Reiher: Fehlalarm, sie stehen auf Dämmen, im Wasser oder auf Fels (nachgesehen am 26.12.).
 - San Lorenzo: Die Windräder sind neben dem Kanlaon auf dem Handy eher zart.
 - Linie 1, Schule vor City Proper: kleine leere Fläche an der Kaimauer (bestand schon vorher).
 
@@ -49,5 +52,4 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Tore und Bögen stehen über dem Weg, ein Pfosten je Seite, nicht dahinter, und immer gerade von vorn: Quert der Weg das Bild, biegt er unter dem Tor zum Betrachter ab (Pavia), nie das Tor schräg zeichnen. Zebrastreifen führen nie auf ein Gestell.
 - Boote ohne Licht in der Nacht. Büsche, die senkrecht übereinander stehen, wirken gestapelt.
 
-- Neue Wahrzeichen: In Sigma verdeckt der Jeepney am Handy einen Teil der Kinder am Brunnen. In Himamaylan fällt der Baum auf der Mauer neben dem Fort noch stark auf. In Concepcion wirken die Felswände der Insel etwas kantig.
-- Himamaylan: Die Mangroven am Steg sind sehr regelmäßig (gehört zum nächsten Auftrag).
+- Neue Wahrzeichen: In Sigma verdeckt der Jeepney am Handy einen Teil der Kinder am Brunnen. In Himamaylan fällt der Baum auf der Mauer neben dem Fort noch stark auf.

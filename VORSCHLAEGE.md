@@ -1,6 +1,6 @@
 # Vorschläge für die App
 
-Stand: 2026-12-24. Entstanden am 2026-12-23 nach einem Durchgang durch alle Tabs und Lektionen (iPhone und Desktop). Nach Wirkung sortiert.
+Stand: 2026-12-26. Entstanden am 2026-12-23 nach einem Durchgang durch alle Tabs und Lektionen (iPhone und Desktop). Nach Wirkung sortiert.
 Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nichts davon ist gebaut, außer dem Abschnitt „Schon umgesetzt“.
 
 ## 1. Zuerst: größter Gewinn beim Lernen

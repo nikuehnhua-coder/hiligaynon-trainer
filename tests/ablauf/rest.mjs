@@ -185,7 +185,6 @@ const ablaeufe = {
     if (geraet === 'iphone') await seite.click('.set-zurueck')
     await seite.click('.set-zeile:has-text("Mandurriao")')
     await seite.click('.set-modus.m-lernen')
-    await seite.click('.ende .haupt:has-text("neue Wörter lernen")')
     await seite.waitForSelector('.marke.neu')
     await bild('12-lernen-neu')
   },
@@ -323,7 +322,7 @@ const ablaeufe = {
     await seite.waitForSelector('.pruefmodus')
     pruefe((await zahl('Sentences')).startsWith('0/'), 'Leeren hat nicht geklappt')
     await seite.setInputFiles('.pruef-notfall input', datei)
-    await seite.waitForFunction(() => document.querySelector('.pruef-regeln .meldung')?.textContent.includes('back'))
+    await seite.waitForFunction(() => document.querySelector('.pruef-notfall .meldung')?.textContent.includes('back'))
     pruefe((await zahl('Sentences')).startsWith('4/') && (await zahl('Grammar lessons', 2)) === `${n}/${n}`, 'Zurückholen unvollständig')
   },
   async sicherung({ seite, bild }) {

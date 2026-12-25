@@ -1,51 +1,24 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
+Stand: 2026-12-26. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
-## Pausiert am 2026-12-25 (Wunsch von Nikolas, Guthaben)
-Laufender Auftrag: `AUFTRAG-FEINSCHLIFF.md`. Blöcke 1 und 2 sind fertig und veröffentlicht (bis ae49a1a).
-- **Block 3 Startanimation: halb fertig, nur örtlich gesichert (Zweig `szene-qualitaet`), nicht veröffentlicht.** Gebaut: weicher Strahlenflug mit einer Biegung,
-  fließende Farben, Morgenrot, neue Strahlenform, Auflösung vorab per `probe`, kein Abbruch bei Größenänderung, weiches Antippen. In Einzelbildern (50 ms, 0,3 bis 2,25 s) angesehen.
-- Noch offen in Block 3: Ablauf wirklich laufen lassen, Übergang in die Szene, Zeitlupe, Leiste hinter der Uhr, Desktop, Ladebild und Lektionsende mit der neuen Form,
-  Berührung zwischen dem letzten Bündel und dem oberen (0,90 bis 1,05 s), `node tests/ablauf/alle.mjs intro`, `tests/szene/intro-tempo.mjs`. Danach Blöcke 4 bis 6.
-- `FEHLERLISTE.md`: Ergebnis der Fehlersuche (14 Fehler, 15 Texte/Knöpfe, 10 Geschmacksfragen), noch nichts davon behoben. Zeilennummern gelten für Commit 5422589.
-- In den Notizen (`AUFBAU.md`, `PRUEFEN.md`) fehlen Block 1 bis 3 noch.
+## Großer Feinschliff (2026-12-26)
+Auftrag: `auftraege-archiv/AUFTRAG-FEINSCHLIFF.md`, Entscheidungen: `FRAGEN.md` 27, Übriges aus der Fehlersuche: `VORSCHLAEGE.md`.
+- **Bedienung:** Schalter für immer Tag; Wiederholen mit zwei Stufen, Wischkarte und „Rückgängig“; Einsprechen ohne automatische Bewertung; der Jeepney steht nur auf der eigenen Linie; rund 30 Fehler aus der Fehlersuche.
+- **Startanimation** weich, mit Morgenrot, bricht nicht mehr von selbst ab.
+- **Szene:** Concepcion und Ajuy als Nehrung im Meer, flache Mangrovenlandschaft und Salzbeete, eingebettete Hügel und Felsen, frühere Bergketten in Grün, Kanlaon nur auf Negros und klein auf Guimaras, Glocke von Pan-ay,
+  Mangroven, Strandgut, Kielwasser, Fahrzeuge mit Tiefe und acht andere Jeepneys.
+- Geprüft: @GEPRUEFT@
+- **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto (nur mit nachgestelltem Server).
+- Einen Prüfer ohne Vorwissen gab es für Ajuy, Concepcion, Mangrove School und Sibunag: Concepcion erkannte er sofort als Straße mitten im Meer.
 
-## Neun Wahrzeichen getauscht (2026-12-25)
-- **Live:** Roxas City (Kathedrale, Museum), Pilar (Höhle), Dao (Baum, Kirche), Sigma (Plaza), Mambusao (Kirche), Bago (Balay ni Tan Juan), Himamaylan (Kota), Kabankalan (Mag-aso), Concepcion (Pan de Azucar).
-  Alte Zeichnungen, Flussbrücke und Bambusfloß sind aus der App entfernt (in git). Entscheidungen und Erfundenes: `FRAGEN.md` 26, Regeln: `STIL.md` 33, Quellen: `referenzen/QUELLEN.md`.
-- Geprüft: neun Halte und Nachbarn, Handy und Desktop, neun Halte auch nachts; lint, test, build; Fahrt an Kabankalan bei gebremstem Prozessor wie am Nachbarhalt. **Nicht geprüft:** Simulator, echtes iPhone (so bestellt).
-- Fotos: 32 von 40 erlaubten geladen. **Nächster Auftrag von ihm:** Berge, Fahrzeuge, Mangroven und andere Mängel.
+## Läuft gerade: Leistung und Stabilität
+`AUFTRAG-LEISTUNG.md`, Fortschritt dort unter „Protokoll“. Zurück ginge es mit dem git-Tag `vor-leistung`.
 
-## Korrekturen, Einsprechen, Hören (2026-12-25)
-- **Live:** Ein Wisch ist genau ein Halt; Scrollen am Handy ohne Springen (eigener Scrollbereich); alle 52 alten Aufnahmen gelöscht. Einsprechen auf `…/?review`, Einarbeiten mit Kontrollseite, Hör-Modus,
-  Höraufgaben in Lektion und Wiederholen, „Gerade kein Ton“. Aufbau: `AUFBAU.md` („Ton“, „Einsprechen“, „Hören“), Ablauf beim Einarbeiten: `PRUEFEN.md`, Entscheidungen: `FRAGEN.md` 25.
-- **Es gibt noch keine Aufnahme.** Der Hör-Modus zeigt deshalb nur, wie viele Wörter fehlen; Höraufgaben und Lautsprecher erscheinen von selbst, sobald Dateien von ihr eingearbeitet sind.
-- Geprüft: ganzer Weg mit künstlicher Stimme (Chromium, WebKit, Simulator), 1200 Aufnahmen auf einmal, ihre Antworten nach dem Update unverändert, Update von der vorigen Fassung, alle Abläufe.
-  **Nicht geprüft:** echtes Mikrofon, echte Stimme, echtes iPhone und Android, das Teilen-Menü mit großen Dateien, das Veröffentlichen echter Töne in den Zweig `ton`.
-
-## Aufträge vom 2026-12-25: alle fünf fertig und live
-Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`.
-
-**Danach am selben Tag:**
-- `AUFTRAG-LOGO.md`: **fertig und live.** Bisheriges Motiv, Sonne halb im Meer, Meer höher, Lichter auf den Wellenkämmen. Intro, Ladebild und Lektionsende sind unverändert.
-- `AUFTRAG-LINIEN.md`: **fertig und live.** Abschnitt „Neue Linien“.
-- `AUFTRAG-SCHULEN.md`: **fertig und live** (alle drei Schritte). Abschnitt „Schulen und Zweckbauten“.
-
-## Schulen und Zweckbauten (2026-12-25)
-- **Live:** alle 21 Schulen neu nach echten Vorbildern, dazu Mandurriao, Victorias (Zuckerfabrik), Passi (Umladestation), Barotac Nuevo (weißer Hengst, Tribüne), Carles und Nueva Valencia (Leuchttürme von
-  Gigantes und Guisi). Vulkangipfel in Lapuz am Desktop frei. Lange Titel sind am Handy etwas kleiner, damit der Startknopf auch in Safari frei bleibt. Regeln: `STIL.md` 32. Entscheidungen: `FRAGEN.md` 24.
-- Geprüft: Bilder Handy und Desktop, Tag und Nacht; zehn Halte mit 17 Tagen Stau; Tempo gebremst alt gegen neu gleichwertig; Update ohne Verlust; alle Abläufe (einzelne nur unter Last rot, allein grün); Simulator in Safari
-  und vom Homescreen. Ein Prüfer nannte bei allen Schulen Land und Art richtig, kannte aber die Projektnotizen und las die Schilder; seine deutlichen Funde sind behoben. **Nicht geprüft:** echtes iPhone.
-- Fotos: 50 von 50 erlaubten geladen (18 MB). Für weitere braucht es ein neues OK. Was noch nicht gefällt: `MAENGEL.md`.
-
-## Neue Linien (2026-12-25)
-- **Live:** sechs Linien statt fünf (Übersicht: `AUFBAU.md`), Guimaras eigene Linie, „Zuhause“ in zwei Halten, neue Orte San Lorenzo und Sibunag, Passi statt Pototan, neue Reihenfolge in Negros und Capiz.
-  Entscheidungen: `FRAGEN.md` 23.
-- Geprüft: Update von der vorigen Live-Fassung mit sieben Lernständen (0, 5, 21 Tage Pause, mitten in Körper und Zuhause, Bacolod, Capiz): Karten, Antworten, Lektionen, Stempel, Serie und XP gleich, Jeepney am
-  selben Thema; altes und neues Gerät im Wechsel; Stau gleich lang; jede Kennung der Prüfseite gehört noch zum selben Eintrag. Alle Halte als Bild, Tempo wie vorher, Simulator in Safari und vom Homescreen mit
-  einer ganzen Lektion. **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto.
-- Sicherung der alten Fassung: git-Tag `vor-linien-umbau`.
+## Noch offen aus früheren Runden (Einzelheiten: `STAND-ARCHIV.md`)
+- **Es gibt noch keine Aufnahme.** Hör-Modus, Höraufgaben und Lautsprecher erscheinen von selbst, sobald Dateien von ihr eingearbeitet sind. Nie geprüft: echtes Mikrofon, echte Stimme, Teilen-Menü mit großen Dateien,
+  das Veröffentlichen echter Töne in den Zweig `ton`.
+- Fotos: Die Erlaubnis galt immer nur für den jeweiligen Auftrag; für weitere braucht es ein neues OK.
 
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er „Arbeite die Dateien ein“ schreibt: Ablauf in `PRUEFEN.md`. Beim ersten Mal genau hinsehen, die Grenzwerte der technischen Prüfung (`src/ton.ts`) kennen noch keine echte Stimme.

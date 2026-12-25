@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26, 27 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -178,9 +178,18 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 sowie die U
       - **Dao:** Ob so ein mächtiger Baum neben der Kirche steht, weiß ich nicht. Der Ort heißt nach der Baumart.
     - **Roxas City:** in den Farben von 2024 gezeichnet, warmes Beige und Weiß. Kennst du sie anders?
     - **Kabankalan:** Der Kanlaon ist dort nicht mehr zu sehen, weil die Schlucht ihn verdeckt. Die Reisernte liegt vorn.
-    - **Concepcion:** Vorn und hinten liegt Meer, die Straße läuft also wie auf einer Landzunge. Soll vorn lieber Wiese oder Feld sein? Die Kajaks sind geblieben, der Aussichtsturm ist weg.
     - **Himamaylan:** Die Mangroven mit dem Steg sind am Ufer geblieben.
     - **Bago:** Vorn liegt jetzt ein Reisfeld statt des Flusses. Der Laden nebenan heißt „Rice Bowl Grill“ statt „River Grill“.
+
+## Großer Feinschliff (26.12.)
+
+27. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Zwei Stufen:** Früher „Schwer“ oder „Leicht“ bewertete Karten behalten ihre Termine. Der Abstand bis zur nächsten Wiederholung richtet sich jetzt nur nach gewusst oder nicht.
+    - **Kanlaon:** Auf Guimaras sieht man ihn klein von San Lorenzo und Sibunag aus, sonst nirgends. In Cadiz, Sagay, Kabankalan und Sipalay ist er nicht im Bild (zu weit weg oder verdeckt).
+    - **Concepcion:** Die Nehrung ist erfunden. Pan de Azucar, die Kajaks und die Boote sind geblieben.
+    - **Andere Jeepneys:** acht Stück mit erfundenen Namen (zum Beispiel BLUE MARLIN, LITTLE STAR, SAN ROQUE). Kein echtes Vorbild.
+    - **Glocke in Pan-ay:** Die Inschrift ist nur angedeutet, weil Text dort niemand lesen könnte.
+    - **Prüfseite:** Ein einzelnes Löschen fragt jetzt nach, und „Back“ stellt eine frühere Antwort wieder her statt sie zu löschen.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

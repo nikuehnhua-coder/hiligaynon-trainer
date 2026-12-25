@@ -11,7 +11,7 @@ Vor jedem Block den Abschnitt hier noch einmal lesen. Nur abhaken, was im fertig
 ## Nebenher: Fehlersuche
 - [x] Gleich zu Beginn einen Helfer parallel die ganze App durchgehen lassen wie jemand, der sie zum ersten Mal öffnet: Start, Lektion, Wiederholen, Vokabeln, Hör-Modus, Wörterbuch, Profil, Einstellungen, Prüfseite. Deutsch und Englisch, Handy und Desktop, leerer und voller Lernstand, offline.
 - [x] Er sucht echte Fehler, unklare Texte, Abgeschnittenes, zu kleine Knöpfe, Umwege und Hänger. Er ändert nichts, sondern schreibt nur eine Liste. Nicht gleichzeitig mit Tempotests oder Simulator, der Mac hat nur 8 GB.
-- [ ] Am Ende das Eindeutige beheben. Größeres und Geschmacksfragen nach Wichtigkeit sortiert in `VORSCHLAEGE.md`. Keine neuen Funktionen.
+- [x] Am Ende das Eindeutige beheben. Größeres und Geschmacksfragen nach Wichtigkeit sortiert in `VORSCHLAEGE.md`. Keine neuen Funktionen.
 
 ## Block 1: Kleine Dinge zuerst
 - [x] **Immer Tag:** neuer Schalter unter Profil, Zahnrad, „Straße“: „Tag und Nacht nach Uhrzeit“. Ausgeschaltet ist überall heller Tag. Standard bleibt an.
@@ -49,19 +49,19 @@ Sie gefällt ihm, ruckelt aber, stockt und wirkt manchmal abgebrochen. Diese Urs
 
 ## Block 4: Concepcion wird ein besonderer Halt
 Jetzt wirkt es wie ein aufgestelltes Bild: Das Meer hinter der Straße liegt auf Dachhöhe und scheint zu schweben, links und rechts läuft die Wiese einfach weiter. Ganz neu aufbauen. Es muss nicht genau der Wirklichkeit entsprechen.
-- [ ] Idee: Die Straße läuft über einen schmalen, langen Sandstreifen mit Meer auf beiden Seiten, wie die Kurische Nehrung. Vorn Strand und Wasser, dahinter die Straße, gleich dahinter wieder ein schmaler Strand und offenes Meer bis zum Horizont.
-- [ ] Keine Häuserzeile, keine Wiese, keine Büsche und keine Bergkette hinter der Straße, nur Palmen, Strandhafer, ein, zwei Hütten, Boote, Netze. Sand weht auf die Fahrbahn.
-- [ ] Perspektive ist das Wichtigste: ein einziger, gerader Horizont über die ganze Breite, nicht höher als sonst in der Szene der Übergang von Land zu Himmel. Das Wasser beginnt tief, direkt hinter dem hinteren Strand, und liegt flach. Nach hinten werden Wellen, Boote und Abstände kleiner, Farben blasser. Nichts schwebt, nirgends eine Kante oder ein Rahmen.
-- [ ] Die Inseln stehen im Wasser auf dem Horizont, mit Uferlinie und Spiegelung: vorn groß Pan de Azucar mit dem steilen grünen Berg, daneben und dahinter kleinere in verschiedenen Formen. Natürlich geformt, bisher sieht die hintere aus wie eine Stufenpyramide, und die Felsen wirken aufgeklebt.
-- [ ] Übergänge: Von Ajuy her und nach Sara hin wird das Land allmählich schmaler und wieder breiter, Häuser und Strommasten hören vorher auf. Man fährt spürbar auf die Nehrung hinaus.
-- [ ] Die Ebenen bewegen sich beim Fahren und Wischen stimmig, der Horizont bleibt ruhig. Nachts Mondlicht auf beiden Wasserflächen und Lampen der Fischerboote.
-- [ ] Am Ende einem Prüfer ohne Vorwissen zeigen: Erkennt er sofort eine Straße mitten im Meer?
+- [x] Idee: Die Straße läuft über einen schmalen, langen Sandstreifen mit Meer auf beiden Seiten, wie die Kurische Nehrung. Vorn Strand und Wasser, dahinter die Straße, gleich dahinter wieder ein schmaler Strand und offenes Meer bis zum Horizont.
+- [x] Keine Häuserzeile, keine Wiese, keine Büsche und keine Bergkette hinter der Straße, nur Palmen, Strandhafer, ein, zwei Hütten, Boote, Netze. Sand weht auf die Fahrbahn.
+- [x] Perspektive ist das Wichtigste: ein einziger, gerader Horizont über die ganze Breite, nicht höher als sonst in der Szene der Übergang von Land zu Himmel. Das Wasser beginnt tief, direkt hinter dem hinteren Strand, und liegt flach. Nach hinten werden Wellen, Boote und Abstände kleiner, Farben blasser. Nichts schwebt, nirgends eine Kante oder ein Rahmen.
+- [x] Die Inseln stehen im Wasser auf dem Horizont, mit Uferlinie und Spiegelung: vorn groß Pan de Azucar mit dem steilen grünen Berg, daneben und dahinter kleinere in verschiedenen Formen. Natürlich geformt, bisher sieht die hintere aus wie eine Stufenpyramide, und die Felsen wirken aufgeklebt.
+- [x] Übergänge: Von Ajuy her und nach Sara hin wird das Land allmählich schmaler und wieder breiter, Häuser und Strommasten hören vorher auf. Man fährt spürbar auf die Nehrung hinaus.
+- [x] Die Ebenen bewegen sich beim Fahren und Wischen stimmig, der Horizont bleibt ruhig. Nachts Mondlicht auf beiden Wasserflächen und Lampen der Fischerboote.
+- [x] Am Ende einem Prüfer ohne Vorwissen zeigen: Erkennt er sofort eine Straße mitten im Meer?
 
 ## Block 4b: Mehr Orte mit dem Fehler von Concepcion (Nachtrag, 2026-12-25)
 Das Problem: Flächen, die eigentlich flach am Boden liegen, also Wasser, Teiche, Beete, sind so gezeichnet, als würde man steil von oben draufschauen. Alles andere sieht man von vorn. Dadurch klettern sie nach oben, wirken wie ein aufgestelltes Bild, und links und rechts läuft die Wiese einfach weiter.
 
 **Grundregel**
-- [ ] auch in `STIL.md` aufnehmen
+- [x] auch in `STIL.md` aufnehmen
 - Flache Flächen hinter der Straße sind flache, waagerechte Streifen. Sie steigen im Bild kaum an und bleiben deutlich unter den Dächern der Nachbarhäuser.
 - Nach hinten wird alles schnell schmaler, kleiner, blasser und enger beieinander.
 - Eine Fläche endet nie mit einem Rand wie ein Bilderrahmen. Sie läuft seitlich hinter Häusern, Bäumen oder Schilf weiter oder geht weich in die Umgebung über.
@@ -69,44 +69,44 @@ Das Problem: Flächen, die eigentlich flach am Boden liegen, also Wasser, Teiche
 - Was im Wasser oder auf dem Boden steht, hat dort seine Füße, mit Schatten oder Spiegelung.
 
 **Neu aufbauen**
-- [ ] **Ajuy:** Die Fischteiche liegen übereinander wie Treppenstufen bis auf Höhe der Büsche. Mach daraus eine weite, flache Teichlandschaft über die ganze Breite hinter der Straße: niedrige Dämme, schmale spiegelnde Wasserstreifen, die nach hinten immer dünner werden, dahinter Schilf und Palmen klein am Horizont. Das Wächterhaus auf Stelzen bleibt das Wahrzeichen und steht sichtbar auf einem Damm oder im Wasser. Netze, Reiher, Fischer mit Boot bleiben, in der richtigen Größe. Hier beginnt schon der Übergang zur Nehrung von Concepcion: Je weiter man fährt, desto mehr Wasser und desto weniger Land.
-- [ ] **Mangrove School bei Escalante:** Das Wasser klettert mit braunem Rand den Hang hoch. Schule, Steg, Turm und Mangroven sollen in einem flachen, breiten Gewässer stehen, das seitlich hinter Mangroven weiterläuft. Pfosten und Wurzeln stehen sichtbar im Wasser und spiegeln sich.
-- [ ] **Sibunag:** Die Salzbeete stehen fast senkrecht wie ein Brett auf einem Hügel. Leg sie flach und breit neben und hinter das Salzhaus, als niedrige, glitzernde Streifen mit kleinen Salzhaufen und Arbeitern, die nach hinten kleiner werden. Der Hügel darunter verschwindet.
+- [x] **Ajuy:** Die Fischteiche liegen übereinander wie Treppenstufen bis auf Höhe der Büsche. Mach daraus eine weite, flache Teichlandschaft über die ganze Breite hinter der Straße: niedrige Dämme, schmale spiegelnde Wasserstreifen, die nach hinten immer dünner werden, dahinter Schilf und Palmen klein am Horizont. Das Wächterhaus auf Stelzen bleibt das Wahrzeichen und steht sichtbar auf einem Damm oder im Wasser. Netze, Reiher, Fischer mit Boot bleiben, in der richtigen Größe. Hier beginnt schon der Übergang zur Nehrung von Concepcion: Je weiter man fährt, desto mehr Wasser und desto weniger Land.
+- [x] **Mangrove School bei Escalante:** Das Wasser klettert mit braunem Rand den Hang hoch. Schule, Steg, Turm und Mangroven sollen in einem flachen, breiten Gewässer stehen, das seitlich hinter Mangroven weiterläuft. Pfosten und Wurzeln stehen sichtbar im Wasser und spiegeln sich.
+- [x] **Sibunag:** Die Salzbeete stehen fast senkrecht wie ein Brett auf einem Hügel. Leg sie flach und breit neben und hinter das Salzhaus, als niedrige, glitzernde Streifen mit kleinen Salzhaufen und Arbeitern, die nach hinten kleiner werden. Der Hügel darunter verschwindet.
 
 **Nur einbetten, das Motiv selbst gefällt ihm**
-- [ ] **Pilar und Dingle:** Die Felsen stehen allein in der flachen Wiese. Gib ihnen auslaufende Füße, Geröll und bewachsene Hänge, die sich seitlich ins Hinterland fortsetzen.
-- [ ] **Dumarao:** Der Hügel ist ein steiler Kegel. Flacher und breiter, mit weiteren sanften Weidehügeln daneben und dahinter.
-- [ ] **Kabankalan** steht schon in Block 6. Dort gilt dieselbe Regel, auch für das Wasserbecken.
-- [ ] Die kleinen Fischteiche, die als Füllstück zwischen Häusern vorkommen, zum Beispiel in Himamaylan und Pontevedra, an dieselbe Regel anpassen.
+- [x] **Pilar und Dingle:** Die Felsen stehen allein in der flachen Wiese. Gib ihnen auslaufende Füße, Geröll und bewachsene Hänge, die sich seitlich ins Hinterland fortsetzen.
+- [x] **Dumarao:** Der Hügel ist ein steiler Kegel. Flacher und breiter, mit weiteren sanften Weidehügeln daneben und dahinter.
+- [x] **Kabankalan** steht schon in Block 6. Dort gilt dieselbe Regel, auch für das Wasserbecken.
+- [x] Die kleinen Fischteiche, die als Füllstück zwischen Häusern vorkommen, zum Beispiel in Himamaylan und Pontevedra, an dieselbe Regel anpassen.
 
 **Nicht anfassen**
 - Pavia mit dem Reisfeld bleibt, wie es ist. Alle Halte, die hier nicht genannt sind, sind in dieser Hinsicht in Ordnung.
 
 **Prüfen**
-- [ ] Jeden geänderten Ort am Handy und am Desktop ansehen, tags und nachts, auch während der Fahrt und beim Wischen: Verschieben sich die Ebenen stimmig, oder löst sich eine Fläche vom Boden?
-- [ ] Ajuy, Concepcion und Sara einmal als ein langes, durchgehendes Bild ansehen. Man soll spüren, wie das Land schmaler und wieder breiter wird.
-- [ ] Ajuy, Mangrove School, Sibunag und Concepcion am Ende einem Prüfer ohne Vorwissen vorlegen, mit nur einer Frage: Liegt hier irgendwo Wasser oder Boden schief, schwebt oder wirkt wie ein aufgestelltes Bild? Was er nennt, beheben.
+- [x] Jeden geänderten Ort am Handy und am Desktop ansehen, tags und nachts, auch während der Fahrt und beim Wischen: Verschieben sich die Ebenen stimmig, oder löst sich eine Fläche vom Boden?
+- [x] Ajuy, Concepcion und Sara einmal als ein langes, durchgehendes Bild ansehen. Man soll spüren, wie das Land schmaler und wieder breiter wird.
+- [x] Ajuy, Mangrove School, Sibunag und Concepcion am Ende einem Prüfer ohne Vorwissen vorlegen, mit nur einer Frage: Liegt hier irgendwo Wasser oder Boden schief, schwebt oder wirkt wie ein aufgestelltes Bild? Was er nennt, beheben.
 
 ## Block 5: Berge und Kanlaon
-- [ ] Normale Bergketten zurück auf die Fassung vor „Monumentale Bergkette und Kanlaon“ (Stand direkt vor Commit d63e427): heller, ruhiger, grünlicher, klare einzelne Gipfel, in Capiz weiche Hügel. Orte, die es damals noch nicht gab, bekommen Berge im selben Stil. Halte in Iloilo City, die keine hatten, haben wieder keine.
-- [ ] Leicht angepasst: am Tag erkennbar grün und dunstig statt graublau, etwas mehr Form durch Licht und Schatten, nachts dunkles Blaugrün statt Grau.
-- [ ] Der Kanlaon ist auf der ganzen Insel Panay nicht zu sehen, auch nicht klein (Iloilo City, Rund um Iloilo, Capiz, Nord-Iloilo). Es gibt ihn nur auf Negros und klein auf Guimaras, wo man nach Negros schaut.
-- [ ] Neue Form: Die Hänge laufen unten lang und flach aus, ähnlich wie beim Fuji. Bewaldet grün, nur ganz oben kahl. Größe, Lage und Blickwinkel wechseln je nach Ort.
-- [ ] Die Rauchfahne bewegt sich ganz langsam, ohne das Handy zu belasten. Mit „Bewegung reduzieren“ steht sie still.
+- [x] Normale Bergketten zurück auf die Fassung vor „Monumentale Bergkette und Kanlaon“ (Stand direkt vor Commit d63e427): heller, ruhiger, grünlicher, klare einzelne Gipfel, in Capiz weiche Hügel. Orte, die es damals noch nicht gab, bekommen Berge im selben Stil. Halte in Iloilo City, die keine hatten, haben wieder keine.
+- [x] Leicht angepasst: am Tag erkennbar grün und dunstig statt graublau, etwas mehr Form durch Licht und Schatten, nachts dunkles Blaugrün statt Grau.
+- [x] Der Kanlaon ist auf der ganzen Insel Panay nicht zu sehen, auch nicht klein (Iloilo City, Rund um Iloilo, Capiz, Nord-Iloilo). Es gibt ihn nur auf Negros und klein auf Guimaras, wo man nach Negros schaut.
+- [x] Neue Form: Die Hänge laufen unten lang und flach aus, ähnlich wie beim Fuji. Bewaldet grün, nur ganz oben kahl. Größe, Lage und Blickwinkel wechseln je nach Ort.
+- [x] Die Rauchfahne bewegt sich ganz langsam, ohne das Handy zu belasten. Mit „Bewegung reduzieren“ steht sie still.
 
 ## Block 6: Orte, Ufer, Fahrzeuge
-- [ ] **Glocke in Pan-ay:** wirkt flach und ist zu schmal. Das Original ist etwa 2,1 Meter breit und 1,5 Meter hoch. Ausgestellter Rand, Ringe, angedeutete Inschrift, Bronze mit Patina, Glanzkante, Klöppel, kräftiger Balken, Schatten im Turm. Sie ist der Star des Orts, auch am Handy.
-- [ ] **Kabankalan:** Die Schlucht steht wie eine runde Kuppel in der Wiese. Links und rechts laufen bewaldete Hänge weiter. Der rechte Wasserfall fällt zu schräg.
-- [ ] **Große dunkle Mangroven im Vordergrund**, zum Beispiel zwischen Arevalo und Lapuz: Durch die Krone sieht man den Sand. Neu zeichnen, dichte Krone, klare Stelzwurzeln. Die am Steg in Himamaylan sind zu regelmäßig.
-- [ ] Das dunkle **Treibholz** im Vordergrund, zum Beispiel in Roxas City, sieht aus wie ein Wal.
-- [ ] **Rotes Fischerboot in Oton:** Am Heck liegen gerade weiße Striche. Stehende Boote haben kein Kielwasser, fahrende ein natürliches. Alle Boote prüfen.
-- [ ] **Lange Strände** zwischen den Halten sind leer und wiederholen dieselben Äste, Krabben und Pflanzen. Mehr Abwechslung, aber ruhig.
-- [ ] **Autos, Vans, Busse, Laster und andere Jeepneys** sind zu glatte Kästen. Tiefe geben: Radkästen, Fensterrahmen, Spiegel, Licht und Schatten, Schmutz, Ladung, Leute.
-- [ ] **Andere Jeepneys:** mindestens sechs klar verschiedene, mit Chrom, Bemalung, Dachgepäck, Wimpeln. Erfundene Namen, keine echten Marken. Der ISLAND QUEEN setzt sich weiter vor allem durch seine Größe ab. Die Tricycles gefallen ihm, dort nichts umzeichnen.
+- [x] **Glocke in Pan-ay:** wirkt flach und ist zu schmal. Das Original ist etwa 2,1 Meter breit und 1,5 Meter hoch. Ausgestellter Rand, Ringe, angedeutete Inschrift, Bronze mit Patina, Glanzkante, Klöppel, kräftiger Balken, Schatten im Turm. Sie ist der Star des Orts, auch am Handy.
+- [x] **Kabankalan:** Die Schlucht steht wie eine runde Kuppel in der Wiese. Links und rechts laufen bewaldete Hänge weiter. Der rechte Wasserfall fällt zu schräg.
+- [x] **Große dunkle Mangroven im Vordergrund**, zum Beispiel zwischen Arevalo und Lapuz: Durch die Krone sieht man den Sand. Neu zeichnen, dichte Krone, klare Stelzwurzeln. Die am Steg in Himamaylan sind zu regelmäßig.
+- [x] Das dunkle **Treibholz** im Vordergrund, zum Beispiel in Roxas City, sieht aus wie ein Wal.
+- [x] **Rotes Fischerboot in Oton:** Am Heck liegen gerade weiße Striche. Stehende Boote haben kein Kielwasser, fahrende ein natürliches. Alle Boote prüfen.
+- [x] **Lange Strände** zwischen den Halten sind leer und wiederholen dieselben Äste, Krabben und Pflanzen. Mehr Abwechslung, aber ruhig.
+- [x] **Autos, Vans, Busse, Laster und andere Jeepneys** sind zu glatte Kästen. Tiefe geben: Radkästen, Fensterrahmen, Spiegel, Licht und Schatten, Schmutz, Ladung, Leute.
+- [x] **Andere Jeepneys:** mindestens sechs klar verschiedene, mit Chrom, Bemalung, Dachgepäck, Wimpeln. Erfundene Namen, keine echten Marken. Der ISLAND QUEEN setzt sich weiter vor allem durch seine Größe ab. Die Tricycles gefallen ihm, dort nichts umzeichnen.
 - Erlaubt: bis zu 20 frei lizenzierte Fotos laden, zusammen höchstens 50 MB, nur in `referenzen/fotos`, mit Eintrag in `QUELLEN.md`.
 
 ## Prüfen und Abschluss
-- [ ] Zeichnungen: kurze Prüfregel. Weil Berge und Fahrzeuge überall vorkommen, einmal alle Halte als Bogen ansehen, dazu eine Auswahl nachts und am Handy.
+- [x] Zeichnungen: kurze Prüfregel. Weil Berge und Fahrzeuge überall vorkommen, einmal alle Halte als Bogen ansehen, dazu eine Auswahl nachts und am Handy.
 - [ ] Volles Programm genau einmal, ganz am Ende und für alles zusammen: Update mit mehreren Lernständen, Abgleich zwischen altem und neuem Gerät, alle Abläufe, iPhone-Simulator in Safari und vom Homescreen, Tempo alt gegen neu. Block 2 vorher schon mit Update und Abgleich testen, bevor er live geht.
 - [ ] Zum Schluss diesen Auftrag Zeile für Zeile durchgehen: Ist wirklich alles drin?
 - [ ] Notizen aktualisieren, Auftrag ins Archiv, veröffentlichen.

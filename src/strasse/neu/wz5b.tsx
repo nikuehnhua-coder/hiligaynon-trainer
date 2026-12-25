@@ -11,7 +11,6 @@ import { ROSTB } from './provinz'
 import { NurNacht, NurTag } from './spaet'
 import { W } from './wahrzeichen'
 
-type P2 = [number, number]
 
 /* ---------------- Dingle: Höhle im Kalkfelsen ---------------- */
 /** Tropfstein: Ansatz [x, y], Breite, Länge (negativ = wächst vom Boden nach oben) */

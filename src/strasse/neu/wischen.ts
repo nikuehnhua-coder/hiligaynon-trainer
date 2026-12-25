@@ -53,10 +53,10 @@ export function useWischen(w: Wunsch) {
     const [l, r] = grenzen(von).map((x) => x * m.abstand)
     const gummi = (weit: number) => (NACHGEBEN / m.s) * (1 - Math.exp((-weit * m.s) / (NACHGEBEN * 2.2)))
     const ziel = k < l ? l - gummi(l - k) : k > r ? r + gummi(k - r) : k
-    // Über die Enden der Straße hinaus ist immer etwas gezeichnet
-    if (ziel < Math.min(0, jetzt.current.links()) || ziel > jetzt.current.letzter * m.abstand) return g.zeige(ziel)
+    // Über ein Ende der Straße hinaus ist immer etwas gezeichnet, sobald das Ende selbst fertig ist
     const [a, b] = g.gezeichnet()
-    g.zeige(Math.max(a, Math.min(b, ziel)))
+    const [anfang, ende] = [Math.min(0, jetzt.current.links()), jetzt.current.letzter * m.abstand]
+    g.zeige(Math.max(a <= anfang + 1 ? -Infinity : a, Math.min(b >= ende - 1 ? Infinity : b, ziel)))
   }
   const hin = (i: number, v: number) => {
     const { griff, onHalt, onRuhe } = jetzt.current

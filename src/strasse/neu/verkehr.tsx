@@ -10,6 +10,7 @@ import { doest, ruht, verkehrFrei, verkehrszeit } from './puls'
 import { Fahrend } from './fahrend'
 import type { Station } from './stationen'
 import { FAHRBAHN, GEHWEG } from './strasse'
+import { stufe } from './zaeh'
 import { FAHRZEUG_GROESSE, FahrradFahrt, Krad, Tricycle, tricycleArt } from './tricycle'
 
 type Art = 'tri' | 'motor' | 'rad' | 'geher' | 'vogel'
@@ -95,14 +96,15 @@ export function Verkehr({ stationen, linie, abstand, halb, s, oben, nacht, kamer
       let l = alles.current.filter((q) => Math.abs(ort(q, t) - k) < weit)
       let anders = l.length !== alles.current.length
       const dazu = (q: Teilnehmer) => { l = [...l, q]; anders = true }
-      const soll = nacht ? 1 : provBei(k) > 0.5 ? 2 : 3
+      const schwach = stufe() >= 2
+      const soll = nacht || schwach ? 1 : provBei(k) > 0.5 ? 2 : 3
       if (t > naechstes.current && l.filter(istWagen).length < soll) {
         const rechts = w() < 0.5
         const x = k + (rechts ? -1 : 1) * (halb + 70)
         if (frei(x, rechts, l)) { dazu(mach(fahrzeug(x), x, rechts)); naechstes.current = t + 3 + w() * (nacht ? 16 : 7) }
       }
       // Fußgänger sind langsam: Sie warten auch weiter draußen schon auf die nächste Fahrt
-      if (l.filter((q) => q.art === 'geher').length < (nacht ? 2 : 6)) { const seite = w() < 0.5 ? -1 : 1; dazu(mach('geher', k + seite * (halb + 40 + w() * 560), w() < 0.5)) }
+      if (l.filter((q) => q.art === 'geher').length < (nacht ? 2 : schwach ? 3 : 6)) { const seite = w() < 0.5 ? -1 : 1; dazu(mach('geher', k + seite * (halb + 40 + w() * 560), w() < 0.5)) }
       if (!nacht && !l.some((q) => q.art === 'vogel')) dazu(mach('vogel', k - halb - 60 - w() * 200, true))
       alles.current = l
       if (anders) setListe(l)

@@ -7,6 +7,7 @@ import { Li, zufall } from '../bauten/teile'
 import { landschaftVon } from '../neu/stationen'
 import type { ZusatzBild } from '../neu/anschluss'
 import { doest, gemach, ruht, verkehrFrei, verkehrszeit } from '../neu/puls'
+import { stufe } from '../neu/zaeh'
 import { Fahrend } from '../neu/fahrend'
 import { Mensch } from '../neu/natur'
 import { GEHWEG, FAHRBAHN } from '../neu/strasse'
@@ -152,12 +153,12 @@ export function Gegenverkehr({ b, griff, auf }: { b: ZusatzBild; griff?: RefObje
       let anders = l.length !== alles.current.length
       const dazu = (q: Teilnehmer) => { l = [...l, q]; anders = true }
       const nah = l.filter((q) => istWagen(q) && Math.abs(ort(q, t) - k) < weit)
-      if (!strecke.current && t > naechstes.current && nah.length < (nacht ? 2 : 3)) {
+      if (!strecke.current && t > naechstes.current && nah.length < (stufe() >= 2 ? 1 : nacht ? 2 : 3)) {
         const art = fahrzeug(k)
         const x = k + halb + MASS[art][0] + 40
         if (frei(x, MASS[art][0], l)) { dazu(mach(art, x)); naechstes.current = t + 3.5 + w() * (nacht ? 14 : provBei(k) > 0.5 ? 8 : 5) }
       }
-      if (l.filter((q) => q.art === 'geher').length < (nacht ? 2 : 6)) { const seite = w() < 0.5 ? -1 : 1; dazu(mach('geher', k + seite * (halb + 40 + w() * 560), w() < 0.5)) }
+      if (l.filter((q) => q.art === 'geher').length < (nacht ? 2 : stufe() >= 2 ? 3 : 6)) { const seite = w() < 0.5 ? -1 : 1; dazu(mach('geher', k + seite * (halb + 40 + w() * 560), w() < 0.5)) }
       if (!nacht && !l.some((q) => q.art === 'vogel')) dazu(mach('vogel', k - halb - 60 - w() * 200, true))
       alles.current = l
       if (anders) setListe(l)

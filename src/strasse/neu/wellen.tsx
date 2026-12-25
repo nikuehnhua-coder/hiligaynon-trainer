@@ -259,7 +259,7 @@ export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, frei,
     const pruefe = () => {
       ab?.()
       ab = undefined
-      if (sichtbar && !ruhe.matches) { zeichne(szenenzeit()); ab = imTakt(zeichne) }
+      if (sichtbar && !ruhe.matches) { zeichne(szenenzeit()); ab = imTakt(zeichne, true) }
       if (ruhe.matches) zeichne(RUHIG)
     }
     const io = new IntersectionObserver((e) => { sichtbar = e[e.length - 1].isIntersecting; pruefe() })

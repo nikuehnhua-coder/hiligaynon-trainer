@@ -25,6 +25,7 @@ import { Jeepney } from './jeepney'
 import { Laden } from './laden'
 import { glatt } from './raster'
 import { nachUndNach, useBereich } from './portionen'
+import { bewegungVorbei, bildAbstand } from './zaeh'
 import { Abschied, taktgeber, wischen } from './puls'
 import { randDing } from './rand'
 import { Fluegel, type Windrad } from './guimaras'
@@ -706,6 +707,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const ende = () => {
       cancelAnimationFrame(id)
       q.ab = null
+      bewegungVorbei()
       wischen(false)
       q.faehrt = false
       setFaehrt(false)
@@ -713,6 +715,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     q.ab = ende
     const schritt = (jetzt: number) => {
       const dt = zuletzt ? Math.min(40, jetzt - zuletzt) : 16
+      if (zuletzt) bildAbstand(jetzt - zuletzt)
       zuletzt = jetzt
       // Feder ohne Nachschwingen, genau gerechnet: gleich weich bei 60 und 120 Bildern
       const [d, e] = [k - ziel, Math.exp(-FEDER * dt)]
@@ -815,6 +818,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       t0 ||= jetzt
       const t = jetzt - t0
       const dt = zuletzt ? Math.min(0.05, (t - zuletzt) / 1000) : 0
+      if (zuletzt) bildAbstand(t - zuletzt)
       zuletzt = t
       const p = Math.min(1, Math.max(0, (t - anlassen) / dauer))
       const [weg, tempo, beschl] = fahrprofil(p, an, br)
@@ -847,6 +851,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       if (t < ende + ausrollen) id = requestAnimationFrame(schritt)
       else {
         g?.classList.remove('faehrt')
+        bewegungVorbei()
         q.faehrt = false
         if (art) q.ab = null
         zeichne(k1, j1)

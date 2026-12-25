@@ -7,6 +7,7 @@
 //  - `doest`: Eine Weile nichts angefasst: Das Wasser wird langsamer, niemand kommt mehr dazu, zuletzt steht alles. Die erste Berührung weckt die Szene.
 
 import { createContext } from 'react'
+import { faelltWeg, schlagAbstand, stufe } from './zaeh'
 
 /** Die Szene geht gleich: Sie steht nur noch als ruhiges Bild da, bis die neue Linie gezeichnet ist */
 export const Abschied = createContext(false)
@@ -26,7 +27,8 @@ let weich = 1
 /** Zeit des Verkehrs: läuft wie die echte, außer wenn alles eingefroren ist */
 let [versatz, eisSeit] = [0, 0]
 
-const schlaege = new Set<(zeit: number, nr: number) => void>()
+/** Wert: Wellen, die auf schwachen Geräten seltener weiterrücken */
+const schlaege = new Map<(zeit: number, nr: number) => void, boolean>()
 const rahmen = new Set<HTMLElement>()
 
 const jetzt = () => performance.now()
@@ -51,10 +53,11 @@ export function inRuhe(f: () => void) {
   spaeter.add(f)
   return () => void spaeter.delete(f)
 }
-const malen = () => { if (!wischt && !ruht()) for (const f of schlaege) f(zeit, nr) }
+const malen = () => { if (!wischt && !ruht()) for (const [f, wellen] of schlaege) if (!wellen || nr % [1, 1, 2, 4][stufe()] === 0) f(zeit, nr) }
 function schlag() {
   const t = jetzt()
   const dt = Math.min(250, t - letzter)
+  if (!wischt && !doestSeit) schlagAbstand(t - letzter)
   letzter = t
   if (!doestSeit && t - beruehrt > DOEST_NACH) { doestSeit = t; frei = false }
   // Einschlafen dauert gut drei Sekunden, Aufwachen eine halbe
@@ -94,8 +97,8 @@ export function wecken() {
   pruefe()
 }
 /** Bei jedem Schlag aufgerufen, solange die Szene lebt: mit der Zeit der Szene in Sekunden */
-export function imTakt(f: (zeit: number, nr: number) => void) {
-  schlaege.add(f)
+export function imTakt(f: (zeit: number, nr: number) => void, wellen = false) {
+  schlaege.set(f, wellen)
   pruefe()
   return () => { schlaege.delete(f); pruefe() }
 }
@@ -159,11 +162,12 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
       for (const name of namen) aufnehmen(el, name)
       ;(el as SVGElement).style.animationPlayState = ''
     }
-    if (n % 2) return
+    const s = stufe()
+    if (n % (s >= 2 ? 4 : 2)) return
     for (const g of gaeste.values()) {
       // `playState` hier nie abfragen: Das rechnet jedes Mal die ganze Seite neu
       if (!g.el.isConnected) { geht(g); continue }
-      if ((g.langsam && n % 8) || !plaetze.get(g.wo)?.sichtbar) continue
+      if ((s && faelltWeg((g.a as CSSAnimation).animationName, s)) || (g.langsam && n % 8) || !plaetze.get(g.wo)?.sichtbar) continue
       g.a.currentTime = g.leit ? g.leit.currentTime : g.ab + (t - g.seit) * 1000
     }
   }

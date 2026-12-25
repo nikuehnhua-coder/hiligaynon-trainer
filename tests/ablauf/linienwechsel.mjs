@@ -46,19 +46,25 @@ await laufen('linienwechsel', 4195, ['iphone', 'd1280'], async ({ seite, bild, p
   await laden(seite, datei('2-Natur-1', 0, '2-Tiere-1'))
   await seite.waitForSelector('.halt-info.unterwegs')
   pruefe(/Boot nach Guimaras/.test(await seite.textContent('.halt-info.unterwegs')), 'Kein Hinweis auf das Boot')
-  const weg = []
-  const linieJetzt = () => seite.$eval(iphone ? '.linien-chip.aktiv .linien-nummer' : '.fp-linie.aktiv .fp-nummer', (e) => e.textContent)
-  for (let i = 0; i < 150 && (await seite.$('.halt-info.unterwegs')); i++) {
-    const [j, l] = [await jeep(seite), await linieJetzt()]
-    weg.push({ l, x: j && Math.round(j.mitte), drin: !!j?.drin })
-    if (i % 12 === 0) await bild(`2-weg-${String(i / 12).padStart(2, '0')}`)
-    await seite.waitForTimeout(60)
-  }
+  // Gemessen wird in der Seite: Von außen kämen unter Last zu wenige Messungen zusammen
+  await seite.evaluate((handy) => {
+    window.weg = []
+    window.messen = setInterval(() => {
+      if (!document.querySelector('.halt-info.unterwegs')) return
+      const e = document.querySelector('.linien-bild:not(.alt) .neu-ebene.jeep')
+      const r = e?.getBoundingClientRect()
+      window.weg.push({ l: document.querySelector(handy ? '.linien-chip.aktiv .linien-nummer' : '.fp-linie.aktiv .fp-nummer')?.textContent, x: r ? Math.round((r.left + r.right) / 2) : null })
+    }, 60)
+  }, iphone)
+  await seite.waitForTimeout(1500)
+  await bild('2-ab')
+  await seite.waitForSelector('.halt-info:not(.unterwegs)', { timeout: 16000 })
+  const weg = await seite.evaluate(() => { clearInterval(window.messen); return window.weg })
   const [ab, an] = [weg.filter((w) => w.l === '2'), weg.filter((w) => w.l === '3' && w.x !== null)]
   const vorwaerts = (l) => l.every((w, i) => !i || w.x === null || l[i - 1].x === null || w.x >= l[i - 1].x - 3)
   const breite = seite.viewportSize().width
   pruefe(ab.length > 5 && vorwaerts(ab) && ab.at(-1).x > breite * 0.8, `Abfahrt stimmt nicht: ${ab.map((w) => w.x)}`)
-  pruefe(an.length > 3 && vorwaerts(an) && an[0].x < breite * 0.2, `Ankunft stimmt nicht: ${an.map((w) => w.x)}`)
+  pruefe(an.length > 5 && vorwaerts(an) && an[0].x < breite * 0.2, `Ankunft stimmt nicht: ${an.map((w) => w.x)}`)
   await seite.waitForTimeout(1300)
   const ziel = await jeep(seite)
   pruefe(ziel?.drin && Math.abs(ziel.mitte - heim.mitte) < 25, `Jeepney steht am Ziel falsch (${ziel?.mitte} statt ${heim.mitte})`)

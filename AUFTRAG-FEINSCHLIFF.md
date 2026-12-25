@@ -14,16 +14,16 @@ Vor jedem Block den Abschnitt hier noch einmal lesen. Nur abhaken, was im fertig
 - [ ] Am Ende das Eindeutige beheben. Größeres und Geschmacksfragen nach Wichtigkeit sortiert in `VORSCHLAEGE.md`. Keine neuen Funktionen.
 
 ## Block 1: Kleine Dinge zuerst
-- [ ] **Immer Tag:** neuer Schalter unter Profil, Zahnrad, „Straße“: „Tag und Nacht nach Uhrzeit“. Ausgeschaltet ist überall heller Tag. Standard bleibt an.
-- [ ] **Einsprechen:** Automatische Tonbewertung (zu leise, mehrere Geräusche, abgeschnitten) kommt ganz weg, auch beim Einarbeiten. Nach jeder Aufnahme immer anhören, neu aufnehmen, weiter. Zu hören ist genau die Fassung, die in der App landet. Einzige Meldung: Es kam überhaupt kein Ton an. Beim Zuschneiden lieber etwas mehr Rand lassen. Bisherige Antworten auf der Prüfseite bleiben erhalten.
-- [ ] **Jeepney:** Er steht am Anfang jeder Linie, auch wenn ich dort noch gar nicht bin. Er soll nur dort stehen, wo ich wirklich bin, auf anderen Linien ist die Haltestelle leer. Der Stau gehört zum Jeepney. Fahre ich auf eine andere Linie, kommt er dort nachvollziehbar an.
-- [ ] **Tricycles im Gegenverkehr** fahren in der echten App rückwärts, weil sie doppelt gespiegelt werden (`stau/gegenverkehr.tsx` und `tricycle.tsx`). Jede Fahrzeugart in der App selbst prüfen, nicht auf der alten Testseite.
+- [x] **Immer Tag:** neuer Schalter unter Profil, Zahnrad, „Straße“: „Tag und Nacht nach Uhrzeit“. Ausgeschaltet ist überall heller Tag. Standard bleibt an.
+- [x] **Einsprechen:** Automatische Tonbewertung (zu leise, mehrere Geräusche, abgeschnitten) kommt ganz weg, auch beim Einarbeiten. Nach jeder Aufnahme immer anhören, neu aufnehmen, weiter. Zu hören ist genau die Fassung, die in der App landet. Einzige Meldung: Es kam überhaupt kein Ton an. Beim Zuschneiden lieber etwas mehr Rand lassen. Bisherige Antworten auf der Prüfseite bleiben erhalten.
+- [x] **Jeepney:** Er steht am Anfang jeder Linie, auch wenn ich dort noch gar nicht bin. Er soll nur dort stehen, wo ich wirklich bin, auf anderen Linien ist die Haltestelle leer. Der Stau gehört zum Jeepney. Fahre ich auf eine andere Linie, kommt er dort nachvollziehbar an.
+- [x] **Tricycles im Gegenverkehr** fahren in der echten App rückwärts, weil sie doppelt gespiegelt werden (`stau/gegenverkehr.tsx` und `tricycle.tsx`). Jede Fahrzeugart in der App selbst prüfen, nicht auf der alten Testseite.
 - [ ] **Browser-Tab:** Dort sieht er noch das ganz alte Logo, wahrscheinlich hat der Browser es sich gemerkt. Den Symbolen neue Dateinamen geben und die veröffentlichte Fassung prüfen.
-- [ ] **Panay in Capiz** heißt auf Schildern und in Listen jetzt „Pan-ay“.
-- [ ] **Linienschild „Negros Occidental“** am Jeepney ist viel zu klein. Kürzer oder zweizeilig, so gut lesbar wie „Capiz“.
-- [ ] **Passi:** Das Haltestellenschild verdeckt das Schild „Weighing“.
-- [ ] **Lapuz:** Das Malergerüst verdeckt den Namen PANAY STAR.
-- [ ] **Schule in Pavia:** Nachts um 21 Uhr spielen dort noch Kinder. Alle Orte auf solche Fehler prüfen.
+- [x] **Panay in Capiz** heißt auf Schildern und in Listen jetzt „Pan-ay“.
+- [x] **Linienschild „Negros Occidental“** am Jeepney ist viel zu klein. Kürzer oder zweizeilig, so gut lesbar wie „Capiz“.
+- [x] **Passi:** Das Haltestellenschild verdeckt das Schild „Weighing“.
+- [x] **Lapuz:** Das Malergerüst verdeckt den Namen PANAY STAR.
+- [x] **Schule in Pavia:** Nachts um 21 Uhr spielen dort noch Kinder. Alle Orte auf solche Fehler prüfen.
 
 ## Block 2: Wiederholen mit zwei Stufen statt vier
 - [ ] „Nochmal, Schwer, Gut, Leicht“ verschwindet überall. Man grübelt zu lange und belügt sich im Zweifel selbst.

@@ -2,6 +2,15 @@
 
 Browser in Skripten nur über `tests/stumm.mjs` starten. `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein laufen lassen.
 
+## Was wann nötig ist (Regel von Nikolas, 2026-12-25)
+| Geändert | Prüfen |
+|---|---|
+| Nur Zeichnungen | geänderte Halte und ihre Nachbarn, einmal Handy (390×844) und Desktop (1280×800), Tag und Nacht (`foto.mjs`), dazu `npm run lint`, `npm run test`, `npm run build` |
+| Texte, Oberfläche | dasselbe für die betroffenen Seiten, dazu der passende Ablauf (`node tests/ablauf/alle.mjs <name>`) |
+| Lernstand, Daten, Start, Scrollen, Fahrt, Wischen | volles Programm: Update-Weg, alle Abläufe, Simulator (Safari und Homescreen), Tempo alt gegen neu |
+
+Prüfer ohne Vorwissen: nur bei wirklich Neuem, eine Runde. Diese Tabelle geht den einzelnen Abschnitten unten vor.
+
 ## Lernstand
 Realistischer Lernstand für Tests: `tests/daten/lesen.mjs` (`lernstand`, `lernstandDatei`), 26 Tage, 216 Wörter. Der Ablauf `verwechslung` nutzt ihn (Paar, „5 Minuten“, Rückblick).
 Im Simulator: Lernstand als `dist/stand.json` ablegen (verschwindet beim nächsten Build), dann `node tests/simulator/fern.mjs @tests/simulator/stand.js 40`.
@@ -19,8 +28,7 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 `check-data`, zurückholen. `tests/pruefung.test.ts` prüft mehrere Dateien, falsche Reihenfolge und geänderte Meinungen. Eigene Datenkopie: Umgebungsvariable `DATEN`.
 
 ## iPhone-Simulator
-- **Änderungen an der Handy-Ansicht immer auch im iPhone-Simulator prüfen** (Wunsch von Nikolas, 2026-12-24), in Safari und als App vom
-  Homescreen: beide verhalten sich bei Uhrleiste, Tastatur und Höhe verschieden und haben getrennte Lernstände. Gerät „iPhone 17“, erst `npm run build`, dann Server
+- Immer in Safari **und** als App vom Homescreen: beide verhalten sich bei Uhrleiste, Tastatur und Höhe verschieden und haben getrennte Lernstände. Gerät „iPhone 17“, erst `npm run build`, dann Server
   `simulator` aus `.claude/launch.json` (http://localhost:4185/, stumm, nicht anmelden). Es läuft immer nur eine Vorschau: vor `npm run ablauf` beenden.
   Helfer in `tests/simulator/`: `fern.mjs '<JavaScript>'` führt etwas in der sichtbaren App aus, `fern.mjs @tests/simulator/lektion.js 60 10` löst Aufgaben der
   offenen Lektion, ebenso `@…/starten.js` (Lektion öffnen) und `@…/frisch.js` (nach einem Build die neue Fassung holen); `rundgang.mjs <Geräte-ID> bogen.png` fährt 17 Stationen ab und fotografiert sie; `film.mjs` macht aus einer Aufnahme (`xcrun simctl io booted recordVideo`) einen Bilderbogen. Der Simulator rechnet mit der

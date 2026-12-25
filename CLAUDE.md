@@ -7,8 +7,8 @@ läuft, und muss den Code nicht verstehen.
 | Datei | Inhalt |
 |---|---|
 | `STAND.md` | aktueller Stand, nächste Schritte, Offenes: zuerst lesen |
-| `AUFTRAG-*.md` | Aufträge als Checkliste; welcher dran ist, steht in `STAND.md` |
-| `AUFBAU.md` | wie App, Szene und Testseiten gebaut sind: vor Codeänderungen lesen |
+| `AUFTRAG-*.md` | nur der laufende Auftrag als Checkliste; erledigte liegen in `auftraege-archiv/` |
+| `AUFBAU.md` | wie App, Szene und Testseiten gebaut sind: vor Codeänderungen den passenden Abschnitt lesen |
 | `PRUEFEN.md` | Simulator und Prüfskripte |
 | `STIL.md` | Zeichenregeln der Szene |
 | `FRAGEN.md`, `MAENGEL.md`, `VORSCHLAEGE.md` | Fragen an ihn, offene Mängel, Ideen |
@@ -29,6 +29,11 @@ läuft, und muss den Code nicht verstehen.
   (committet, veröffentlicht, Notizen fertig). Ist noch etwas offen, das stattdessen nennen.
 - Sichtbare Änderungen selbst im Browser prüfen (iPhone 390×844 zuerst, dann Desktop 1280×800), Screenshots
   ansehen und korrigieren, bevor du sie ihm zeigst.
+- **So viel prüfen, wie nötig ist, nicht mehr** (Regel von Nikolas, 2026-12-25; er fand, das Prüfen dauert oft länger als das Bauen):
+  - Reine Zeichnungen: nur die geänderten Halte und ihre Nachbarn, einmal am Handy und am Desktop, tags und nachts, dazu die schnellen Tests.
+  - Das volle Programm (Update-Weg, Abgleich, Simulator, alle Abläufe, Tempo) nur, wenn Lernstand, Daten, Start, Scrollen, Fahrt oder Wischen betroffen sind.
+  - Ein Prüfer ohne Vorwissen nur bei wirklich Neuem und nur eine Runde.
+- Erledigte `AUFTRAG-*.md` nach `auftraege-archiv/` verschieben. Vor einem Auftrag lesen: `STAND.md`, dann nur die Abschnitte von `AUFBAU.md` und `PRUEFEN.md`, um die es geht.
 - `karte-prototyp/`, `karte-vergleich/` und `strasse-vergleich/` nur lesen, wenn er ausdrücklich danach fragt.
 
 ## Wichtigste Regel: Datenqualität
@@ -61,14 +66,14 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
 - Dev-Server: `.claude/launch.json`, Name `app`, Port 5173. Build: `npm run build` (prüft vorher die Daten
   mit `npm run check-data`).
 - Prüfen: `npm run lint`, `npm run test` (Logik), `npm run build && npm run ablauf` (Browser-Abläufe auf iPhone und
-  Desktop, ca. 1 Minute, Bilder in `tests/ablauf/bilder/`). Nach größeren Änderungen alle laufen lassen.
+  Desktop, ca. 1 Minute, Bilder in `tests/ablauf/bilder/`). Wann was nötig ist: „So viel prüfen, wie nötig ist“.
 - **Tests und Vorschauen sind immer stumm** (Wunsch von Nikolas, 2026-12-24): Klänge und Aussprache dürfen bei automatischen Tests,
   Prüfskripten und Vorschauen nie zu hören sein, in jedem Browser, auch in WebKit und im iPhone-Simulator. Browser in Skripten nur über
   `tests/stumm.mjs` starten, nie direkt aus `playwright` (auch in Wegwerf-Skripten). Dev-Server und `vite preview` schalten sich selbst
   stumm; im Simulator nur deren lokale Adresse öffnen, nicht die veröffentlichte App. Ton prüfen heißt: nur prüfen, ob er ausgelöst
   wird (`window.tonAusgeloest`). In der echten App bleibt der Ton an.
 - Eigene Testbrowser nach dem Prüfen beenden, keine im Hintergrund laufen lassen.
-- **Änderungen an der Handy-Ansicht immer auch im iPhone-Simulator prüfen** (Wunsch von Nikolas, 2026-12-24), in Safari und als App vom Homescreen.
+- **Änderungen an Aufbau, Scrollen oder Bedienung der Handy-Ansicht auch im iPhone-Simulator prüfen**, in Safari und als App vom Homescreen (reine Zeichnungen nicht).
   Der Simulator belegt nicht, ob etwas auf dem echten iPhone flüssig läuft. Der Mac hat 8 GB: nur ein Simulator zugleich, nichts Schweres daneben.
 - **Wie geprüft wird** (Simulator-Helfer, Skripte für Szene und Intro, was allein laufen muss): `PRUEFEN.md`, vor dem Prüfen lesen.
 - Lerntage: jeder Eintrag speichert seinen Tag selbst (`src/lerntag.ts`, Wechsel um 4 Uhr), damit Zeitzonen

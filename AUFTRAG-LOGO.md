@@ -1,21 +1,21 @@
-# Nächster Auftrag: Logo, zweite Runde (von Nikolas, 2026-12-25)
+# Auftrag: Logo (von Nikolas, 2026-12-25)
 
-## ENTSCHEIDUNG (2026-12-25), gilt vor allem anderen in dieser Datei
-Er bleibt beim **bisherigen Logo**: dieselbe Sonne, dieselben Farben und Ringe. Nur die Sonne geht halb im Meer unter und das Meer rückt höher. Gezeichnet als `untergang` in `logo/varianten.ts`,
-Bild zum Absegnen geschickt (`/logo/absegnen.html`). Feinschliff auf seinen Wunsch: Die Lichter im Wasser folgen genau den Wellenkanten (`glanz`), je ein Licht auf dem Kamm unter der Sonne. **Zweites Bild geschickt; sagt er „veröffentlichen“:** `GEWAEHLT = 'untergang'`, `node scripts/icons.mjs`, prüfen, veröffentlichen, iPhone-Anleitung geben (Ende von `FRAGEN.md`).
-Danach gleich alle MD-Dateien aktualisieren, er will dann clearen. Intro, Ladebild und Lektionsende bleiben, wie sie sind. Runde 2 und 3 sind damit erledigt.
+## FERTIG (2026-12-25)
+Er bleibt beim **bisherigen Logo**: dieselbe Sonne, dieselben Farben und Ringe. Geändert: Die Sonne geht halb im Meer unter, das Meer steht höher, und die Lichter im Wasser folgen genau den Wellenkanten
+(ein Licht je Welle, auf dem Kamm unter der Sonne). Eingebaut als `untergang` in `logo/varianten.ts`, von ihm mit „veröffentlichen“ abgesegnet. Ansehen: `/logo/absegnen.html`.
+Intro, Ladebild und Lektionsende bleiben, wie sie sind; er hat dazu nichts gewünscht. Weitere Änderungen meldet er selbst. Alles darunter ist nur noch Verlauf, die Runden 2 und 3 sind abgelehnt.
 
-## Dritte Runde (2026-12-25), gilt vor allem, was weiter unten steht
+## Dritte Runde (2026-12-25, abgelehnt)
 Er hat die zweite Runde (1 bis 5) abgelehnt: „zu simpel und zu starr“. Das jetzige Icon ist ihm „ein bisschen zu verspielt und zu rundlich“. Gesucht ist der Mittelweg:
 - **Sonne halb untergegangen** (steht fest), weniger rundlich und plump, etwas weniger Details als jetzt
 - **Meer des jetzigen Icons „eigentlich perfekt“**, die leichte Spiegelung bleibt
 - **Himmel ohne Ringe**, stattdessen ein weicher Übergang. Damit gilt „keine Verläufe“ von früher nicht mehr
 Gezeichnet in `logo/runde3.ts`, Bogen `/logo/runde3-auswahl.html`: **A Schlanke Klingen** (Empfehlung), **B Glut** (einfarbig, Strahlen an der Scheibe), **C Nah an der Flagge** (breite Strahlenenden).
-Als Bild geschickt, **er muss noch einen Buchstaben nennen**. Danach einbauen: `scripts/icons.mjs` nimmt bisher `logo/varianten.ts`, muss dann `runde3` nehmen (`klein` und `rand` gibt es schon).
+Als Bild geschickt; er hat sich danach für das bisherige Motiv entschieden.
 
 # Zweite Runde (abgelehnt)
 
-**Vier Fassungen gezeichnet und ihm am 2026-12-25 als Bilder geschickt (`logo/runde2.ts`), er muss noch eine Nummer nennen.** Frühere Empfehlung: 3.
+**Vier Fassungen gezeichnet und ihm am 2026-12-25 als Bilder geschickt (`logo/runde2.ts`), er hat keine davon genommen.** Frühere Empfehlung: 3.
 1 Ruhig (gerade Linie, Streifen, Sonne einfarbig), 2 Dünung (zwei runde Wellen, zweifarbig), 3 Spiegelung (gerade Linie, Sonne als Streifen im Wasser, einfarbig), 4 Klingen im Wasser (große Sonne, zweifarbig).
 5 Spiegelung groß (wie 3, Sonne füllt das Bild; am 2026-12-25 dazugekommen). **Neue Empfehlung: 5.** Am selben Tag noch einmal alle fünf neben dem jetzigen Icon geschickt (`/logo/runde2-auswahl.html`).
 Nennt er eine: beim nächsten Zwischenstand einbauen, veröffentlichen, Anleitung fürs iPhone geben (Ende von `FRAGEN.md`). Bilder neu: `/logo/runde2-bild.html`.
@@ -42,6 +42,6 @@ Einfach und flach, harte Kanten, wenige Farben. Kein Glanz, keine Verläufe, kei
 - [x] Drei bis vier Fassungen, alle rot, gelb, türkis mit Flaggensonne. Unterschiede nur im Meer, im Ausschnitt und darin, ob die Sonne einfarbig ist (wie auf der Flagge) oder zweifarbig wie in Nummer 2
 - [x] Auf die Prüfseite `/logo/`, die alten vier unter `?alle`: groß, klein, rund, einfarbig, neben dem alten Logo, auf dem Homescreen
 - [x] **Als Bilder in den Chat schicken**, nicht nur den Link: `localhost` ging bei ihm nicht auf, weil der Dev-Server aus war
-- [ ] Fragen, ob Intro, Ladebild und Lektionsende dieselbe Flaggensonne bekommen sollen. Sie haben jetzt die Klingen (`src/intro/sonnenform.ts`); davon hat er nichts gesagt, also nicht von selbst ändern
-- [ ] Nach seiner Wahl: einbauen (`node scripts/icons.mjs`, siehe `AUFBAU.md`), prüfen, veröffentlichen
-- [ ] Ihm erklären, wie er das neue Icon aufs iPhone bekommt, **ohne den Lernstand zu verlieren**: erst Abgleich und Sicherungsdatei, Anleitung am Ende von `FRAGEN.md`
+- [x] Fragen, ob Intro, Ladebild und Lektionsende dieselbe Flaggensonne bekommen sollen. Sie haben jetzt die Klingen (`src/intro/sonnenform.ts`); davon hat er nichts gesagt, also nicht von selbst ändern
+- [x] Nach seiner Wahl: einbauen (`node scripts/icons.mjs`, siehe `AUFBAU.md`), prüfen, veröffentlichen
+- [x] Ihm erklären, wie er das neue Icon aufs iPhone bekommt, **ohne den Lernstand zu verlieren**: erst Abgleich und Sicherungsdatei, Anleitung am Ende von `FRAGEN.md`

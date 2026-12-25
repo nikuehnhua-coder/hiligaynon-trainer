@@ -123,6 +123,6 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   Keine grellen Flaggenfarben, keine gemusterten Hintergründe, keine bunten Streifen auf UI-Leisten.
 - Lebendigkeit durch Illustrationen und sanfte Animationen im Stil des Jeepneys (flach, matt, mintfarbene
   Fenster, dunkle Zierleisten, gelb-weinrote Streifen, leichte 2.5D-Tiefe), nicht durch bunte UI.
-- **Logo:** Sonne eng nach der philippinischen Flagge, Grund rot, Sonne gelb, Meer im App-Türkis (`AUFTRAG-LOGO.md`).
+- **Logo** (von ihm abgesegnet, 2026-12-25): halb untergegangene Sonne mit Dreierstrahlen, orange-rote Ringe, Meer in Türkis, Lichter genau auf den Wellenkämmen. Nur auf seinen Wunsch ändern.
 - Keine Emojis in der Oberfläche; eigene Symbole.
 - „Bewegung reduzieren“ des Systems wird überall beachtet.

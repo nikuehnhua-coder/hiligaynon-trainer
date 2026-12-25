@@ -61,7 +61,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Klingen fliegen dicht an der Kamera vorbei in die Tiefe und werden zur Sonne, dann Strahlen und Name (Zeiten in `ZEIT`, zusammen
   knapp 3 s); danach wandert die Sonne in 0,7 s an ihren Platz in der Szene, nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste
   überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner läuft.
-  - `zeichner.ts`: Hintergrund, Klingen, Scheibe, Strahlen, Übergang. Die bisherige Fassung liegt in `alt/`, nur für die Prüfseite und das jetzige Icon.
+  - `zeichner.ts`: Hintergrund, Klingen, Scheibe, Strahlen, Übergang. Die runde Fassung liegt in `alt/`: Daraus ist das Icon gezeichnet, nicht löschen.
   - `ladestand.ts`: wie weit die App wirklich ist, acht Schritte. Dateien melden sich über die Ladeliste des Browsers, `lernstand`, `strasse` und `fertig` meldet die App mit `geschafft`.
     Intro (stehendes Bild, nach 350 ms „Lädt …“) und Ladebild (`src/strasse/neu/laden.tsx`) zeigen denselben Stand. Unter 350 ms ist nichts zu sehen, ab 5 s ein freundlicher Satz.
   - `buehne.ts`: Brücke zur Szene (`buehneMelden` sagt, wo Sonne und Horizont sind; `nachIntro` ist der Anschluss für eine spätere Kamerafahrt).
@@ -75,8 +75,8 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Einarbeiten: `data/pruefung/antworten.json` merkt sich die neueste Antwort je Stück, `offen.json` sammelt Korrekturen; erledigte dort löschen.
 - **Nie hängen bleiben**: Kommt die Szene nicht (Datei fehlt, Zeichenfehler, länger als 7 s), kommt eine einfache Ansicht (`laden.tsx`, `SzenenGrenze` in
   `Strassenpfad.tsx`) und man kann weiterlernen. Kommt die ganze App nicht, zeigt `notausgang.ts` einen Knopf zum Neuladen. Test: `tests/ablauf/notfall.mjs`.
-- **Logo** „Sonne über Meer“ (`logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder.
-  Sonne von Logo, Intro und Lektionsende kommt aus `src/intro/sonnenform.ts`.
+- **Logo** „Sonne halb im Meer“ (`untergang` in `logo/varianten.ts`, Auswahl `GEWAEHLT`): `node scripts/icons.mjs` schreibt alle Icons und Startbilder. `glanz` legt ein Licht genau auf eine Wellenkante.
+  Sonne von Intro, Ladebild und Lektionsende: `src/intro/sonnenform.ts` (Klingen); Sonne des Logos: `src/intro/alt/sonnenform.ts` (rund).
 - **Einstufungstest** pro Linie (Guimaras hat einen eigenen); geschaffte Halte werden gutgeschrieben.
 - **Audio**: Aufnahmen in `public/audio/*.m4a` (ca. 50), Feld `audio` im Wort. Browser-TTS gibt es nicht.
 - **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
@@ -110,7 +110,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - `strasse-prototyp/` (ohne `neu/`) ist die alte Szene; `testversion/` baut sie zum Teilen (die Sync-Adresse darf nicht hinein, danach prüfen).
 - **Entwürfe Desktop-Startseite** `strasse-prototyp/entwuerfe/?layout=a|b`: A ist eingebaut, B bleibt zum Vergleich.
 - **Logo und Intro** http://localhost:5173/logo/: drei Intro-Fassungen mit Übergang (A ruhiger, B kräftiger, bisherige), nochmal, halbe Geschwindigkeit, Tageszeit,
-  Handy/Desktop, die Sonne dreimal nebeneinander, vier Logo-Entwürfe (`logo/entwuerfe.ts`, nächste Runde: `AUFTRAG-LOGO.md`). Einzeln: `/logo/probe.html?fassung=kraft|ruhig|alt&zeit=21&tempo=0.5`.
+  Handy/Desktop, die Sonne dreimal nebeneinander, alte Logo-Entwürfe. Das gültige Logo groß, von nah und in allen Größen: http://localhost:5173/logo/absegnen.html. Einzeln: `/logo/probe.html?fassung=kraft|ruhig|alt&zeit=21&tempo=0.5`.
 - **Karte** `karte-prototyp/`: zoombare 2.5D-Karte Iloilo/Guimaras. **Auf Eis seit 2026-12-18** (nicht verworfen).
   Falls er sie wieder aufnimmt: Geodaten (Flüsse, Straßen, Küsten) nie verändern; Platzierung in festen
   Ebenen mit Prüffunktion (`pruefung.ts`, Ziel 0 Verstöße); Stil Kurzgesagt-artig und kräftig (Ausnahme von

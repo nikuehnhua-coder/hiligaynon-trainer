@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 und 23 sowie die Unterpunkte von 21, am wichtigsten sind das Logo (21) und 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -119,7 +119,7 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 und 23 sowie die Unter
 
 ## Ladebild, Logo, Intro, Strand, Wischen (25.12.)
 
-21. **Logo:** beantwortet am 25.12.: Mischung auf Grundlage von 2 „Klingen“, Sonne wie auf der philippinischen Flagge, Meereszacken neu, Farben bleiben. Neue Entwürfe folgen (`AUFTRAG-LOGO.md`).
+21. **Logo:** erledigt am 25.12.: das bisherige Motiv mit halb untergegangener Sonne, höherem Meer und Lichtern auf den Wellenkämmen. Wie es aufs iPhone kommt: Anleitung am Ende.
     **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
     - **Strände breiter:** An allen Stränden liegt das Wasser jetzt ein Stück tiefer und die Wellen laufen kürzer aus. So bleibt alles an Land trocken, ohne dass Leute wegfallen. Stege und
       schwimmende Boote sind mit hinausgerückt.

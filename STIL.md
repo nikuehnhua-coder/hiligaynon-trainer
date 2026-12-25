@@ -257,7 +257,8 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Eine Form für alles: Scheibe mit acht Bündeln zu je drei Strahlen, Maße in `MASS`. Intro, Ladebild und Lektionsende nie einzeln nachzeichnen.
 - **Klingen statt Schläuche**: gerade Kanten, spitze Enden, ein Knick im Strahl, 3–4 flache Tonstufen Gold (`TOENE`), Licht von oben rechts. Kein Glanzfleck, kein weicher Verlauf,
   kein stumpfer Fuß. Auf der Scheibe nur eine Schattensichel, sonst wirkt sie wie eine Kugel.
-- Das Icon in der App hat noch die alte, weiche Form (`src/intro/alt/`), bis er einen der vier Entwürfe wählt. Es muss bei 32 Punkten noch als Sonne lesbar sein: keine Schrift.
+- Das Icon behält die weiche Form (`src/intro/alt/`), von Nikolas so gewählt; Intro und Ladebild haben die Klingen. Es muss bei 32 Punkten noch als Sonne lesbar sein: keine Schrift. Unter der Wasserlinie ist die Sonne abgeschnitten,
+  auch die waagrechten Strahlen, sonst sehen ihre Reste aus wie Sandbänke. Lichter im Wasser folgen der Wellenkante und liegen auf Kämmen; in einem Wellental wirken sie wie ein Lächeln.
 - Intro: Klingen fliegen von außen herein, vorn riesig und angeschnitten, durch Perspektive kleiner bis zum Kern. Nichts entsteht im Bild. Kein flacher Kreis aus Strichen, kein Konfetti.
 - Strahlen öffnen sich überall wie ein Fächer: oben zuerst, dann nach beiden Seiten.
 - Farbwechsel im Intro nie mit harter Kante: Petrol → Ocker → Weinrot aus der Scheibe heraus, am Ende Rot → Orange → Himmel der Uhrzeit.

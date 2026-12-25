@@ -1,20 +1,22 @@
 // Die Schulen am Weg („Eskwelahan“): zwölf Grundentwürfe, je nach Ort in anderer Form, Farbe und Umgebung.
 // Schlüssel: Linie.laufende Nummer der Schule auf der Linie.
 import { NurTag } from './spaet'
+import { BogenHighSchool } from './schulen-stadt'
+import { GabaldonSchule } from './schulen-dorf'
 import type { ReactNode } from 'react'
 import { flussSchule } from './motive'
 import { mische, N, P, ton } from '../farben'
-import { Balken, Baluster, BAMBUS, BETON, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, Topf, z } from '../bauten/teile'
-import { Arkade, Band, Boden, Dreieck, Glas, Portal, Saeule, Stufenfuss, Turm, Uhr, Wand } from './bauteile-wz'
+import { Balken, Baluster, BAMBUS, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, Topf, z } from '../bauten/teile'
+import { Arkade, Band, Boden, Glas, Portal, Turm, Uhr, Wand } from './bauteile-wz'
 import { Bambuszaun, Baumrunde } from './dorfleben'
 import { Busch, graeser, LAUB, Mensch, Palme } from './natur'
-import { Blechdach, Dorfschule, Flagge, Nipadach } from './provinz'
+import { Blechdach, Nipadach } from './provinz'
 import { Bergschule, Containerschule, Escuela, Glockenschule, Inselkinder, Laubengang, Lesehalle, Mangrovenschule, Maskenschule, Oberschule } from './schulen2'
 import { fischzaun, regatta, sandbank, sandburg, seetang, trockenplatz } from './strandmotive'
 import { angler, badestelle, fischdampfer, schulkutter } from './hafenmotive'
 import type { Ortsbild } from './stationen'
 import { Fahrrad } from './strasse'
-import { GOLD, Q } from './wahrzeichen'
+import { GOLD } from './wahrzeichen'
 import { Beet } from './wege'
 import { ARTDECO, BETON as BETONHAUS, haus, land } from './zeile'
 
@@ -94,36 +96,6 @@ function Kindergarten({ f, a, name, saat }: { f: string; a: string; name: string
   )
 }
 
-/** Bücherei: Säulenvorhalle, offenes Buch im Giebel, Leseplatz */
-function Buecherei({ f, a, name, saat }: { f: string; a: string; name: string; saat: number }) {
-  const [s, k, c] = [stufen(f), stufen(a), stufen(ton(P.creme.licht, 0, 0.7))]
-  const buch = (x: number, y: number, g: number, r: string) => <g transform={`translate(${x} ${y}) scale(${g})`}><Fl d="M0 0q-7 -5 -15 -2v-12q8 -3 15 2q7 -5 15 -2v12q-8 -3 -15 2z" f={r} /><Fl d="M0 -1.6q-7 -4.6 -13.4 -2v-11q7 -2 13.4 2.4z" f={N.weiss} /><Fl d="M0 -1.6q7 -4.6 13.4 -2v-11q-7 -2 -13.4 2.4z" f={P.creme.licht} /><Li d="M-11 -11q5 -1 9 1M-11 -8q5 -1 9 1M2 -10q5 -2 9 -1M2 -7q5 -2 9 -1" f={P.creme.schatten} b={0.8} /></g>
-  return (
-    <g>
-      <Boden l={-90} r={90} />
-      {[-88, 40].map((x) => (
-        <g key={x}>
-          <Wand x={x} y={-66} b={48} h={66} s={s} />
-          {[x + 6, x + 27].map((q, i) => <g key={q}><Glas x={q} y={-52} b={15} h={32} s={c} nx={2} ny={3} warm={i === 0} auf={s.grund} />{[0, 1, 2].map((r) => <g key={r}>{[0, 1, 2].map((f) => <Fl key={f} d={reihe(5, (j) => ((j + r + f + i) % 3 === 0 ? re(q + 1.4 + j * 2.5, -52 + (r + 1) * 10.67 - 1.9 - (5.2 + ((j * 2 + r) % 3) * 0.9), 2, 5.2 + ((j * 2 + r) % 3) * 0.9) : '')).join('')} f={[P.rot.licht, P.ocker.licht, P.petrol.schatten][f]} />)}<Fl d={re(q + 0.8, -52 + (r + 1) * 10.67 - 1.9, 13.4, 1)} f={HOLZ.licht} /></g>)}</g>)}
-          <Fl d={re(x, -9, 48, 9)} f={c.schatten} /><Balken x={x - 3} y={-69} b={54} h={5} t={4} s={c} auf={s.grund} /><Baluster x={x + 2} y={-77} b={44} h={8} s={c} schritt={4} />
-        </g>
-      ))}
-      <Wand x={-42} y={-78} b={84} h={78} s={s} k={4} />
-      <Fl d={re(-38, -62, 76, 62)} f={s.tief} /><Portal x={0} b={24} h={44} s={c} auf={s.schatten} form="gerade" d={k} />
-      {[-28, 28].map((x) => <Glas key={x} x={x - 6} y={-50} b={12} h={26} s={c} nx={2} ny={3} />)}
-      <Stufenfuss x={0} b={86} s={Q} n={3} />
-      {[-36, -17, 17, 36].map((x) => <Saeule key={x} x={x} y={-6} h={62} b={7} s={c} />)}
-      <Balken x={-48} y={-78} b={96} h={11} t={5} s={c} auf={s.grund} /><Text x={0} y={-69.8} g={7} f={k.schatten} t={name} />
-      <Dreieck x={0} y={-78} b={96} h={32} s={c} f={k.licht} />{buch(0, -82, 0.8, k.schatten)}
-      {/* Leseplatz unter dem Baum, Bücherwagen */}
-      <g transform="translate(120 0)"><Baumrunde h={88} b={70} saat={saat} /></g>
-      <Kind x={108} i={1} pose="sitzt" /><Kind x={130} i={2} pose="sitzt" spiegel />
-      <g transform="translate(-108 4)"><Fl d={re(-14, -20, 28, 16)} f={k.grund} /><Fl d={re(-14, -20, 28, 1.6) + re(-14, -12.6, 28, 1.4)} f={k.kante} /><Fl d={reihe(9, (i) => re(-12.6 + i * 2.9, -26 + (i % 3), 2.2, 6 - (i % 3))).join('')} f={P.ocker.licht} /><Fl d={reihe(4, (i) => re(-9.7 + i * 5.8, -25.4, 2.2, 5.4)).join('')} f={P.rot.licht} /><Fl d={reihe(8, (i) => re(-12 + i * 3, -11, 2, 6)).join('')} f={P.petrol.licht} />{[-9, 9].map((x) => <circle key={x} cx={x} cy="-2" r="2.6" fill={N.dunkel} />)}</g>
-      <Kind x={-88} i={3} />
-    </g>
-  )
-}
-
 /** Unterricht im Freien unter einem großen Nipadach */
 function Nipaklasse({ saat, name, f = P.petrol.grund }: { saat: number; name: string; f?: string }) {
   return (
@@ -141,19 +113,6 @@ function Nipaklasse({ saat, name, f = P.petrol.grund }: { saat: number; name: st
       <g transform="translate(118 3)"><Fl d={re(-1.4, -28, 2.8, 28)} f={HOLZ.schatten} /><Fl d="M-9 -28L0 -35L9 -28z" f={BAMBUS.schatten} /><Fl d="M-4 -26h8l1.6 8h-11.2z" f={GOLD.grund} /><Fl d={re(-6, -18.6, 12, 1.6)} f={GOLD.kante} /></g>
       <g transform="translate(-116 3)"><Bambuszaun x0={-20} x1={18} saat={saat} kreuz /></g>
       <Kind x={104} i={4} pose="geht" spiegel />
-    </g>
-  )
-}
-
-/** Fahnenappell vor der langen Schule: Kinder in Reihen */
-function Appell({ f, dach, name, saat }: { f: string; dach: string; name: string; saat: number }) {
-  return (
-    <g>
-      <g transform="translate(-6 0)"><Dorfschule b={172} saat={saat} f={f} dach={dach} name={name} /></g>
-      <Flagge x={106} h={92} />
-      <Fl d="M92 2h30l-4 -7h-22z" f={BETON.licht} /><Fl d="M92 2h30l-0.8 -1.4h-28.4z" f={BETON.schatten} />
-      {reihe(8, (i) => <Kind key={i} x={-118 + i * 11 + (i > 3 ? 110 : 0)} y={5 + (i % 2) * 3} i={i + saat} spiegel={i > 3} />)}
-      <Lehrer x={92} y={6} f={P.petrol.licht} i={saat} />
     </g>
   )
 }
@@ -320,13 +279,13 @@ export const SCHULEN: Record<string, Ortsbild> = {
   // Linie 1: Stadt
   'Schule Molo': bild(132, <Kolleg f={ton(P.creme.grund, -0.01, 0.9)} a={P.rot.grund} name="COLLEGE" saat={3} />, { feld: 'blumen', szene: 2, platz: 'plaza', links: [haus(58, 'baeckerei', ['wohnen'], 'volute', 'blau', 'rot', 44, { name: 'Snack House', text: '1940' })], rechts: [haus(64, 'eisenwaren', ['band', 'band'], 'terrasse', 'gelb', 'petrol', 45, { name: 'School Supplies' })] }),
   'Schule La Paz': bild(100, <Betonschule f={mische(P.blau.licht, P.creme.grund, 0.3)} a={P.rot.grund} name="CENTRAL SCHOOL" saat={5} />, { feld: 'platz', platz: 'plaza', vorn: spiel, links: [{ art: 'mauer', b: 48, saat: 7 }], rechts: [haus(60, 'garkueche', ['balkone'], 'blech', 'mint', 'terra', 46, { name: 'Tapsi Corner' })] }),
-  'Schule La Paz 2': bild(140, <Buecherei f={mische(P.petrol.licht, P.creme.grund, 0.45)} a={P.petrol.grund} name="CITY LIBRARY" saat={4} />, { feld: 'see', links: [ARTDECO], rechts: [{ art: 'garten', b: 44, saat: 6 }] }),
+  'Schule La Paz 2': bild(146, <BogenHighSchool />, { feld: 'see', links: [ARTDECO], rechts: [{ art: 'garten', b: 44, saat: 6 }] }),
   'Schule Mandurriao': bild(134, <Kunstschule name="ART & MUSIC" saat={6} a={P.ocker.grund} />, { motiv: flussSchule, platz: 'plaza', links: [BETONHAUS], rechts: [haus(62, 'kleider', ['loggia'], 'walm', 'rose', 'petrol', 47, { name: 'Dance Wear' })] }),
   'Schule Arevalo': bild(130, <Kindergarten f={mische(P.ocker.licht, P.creme.licht, 0.3)} a={P.petrol.grund} name="DAY CARE CENTER" saat={7} />, { motiv: regatta, vorn: spiel, links: [land('mango', 3)], rechts: [haus(58, 'baeckerei', [], 'walm', 'mint', 'rot', 48, { name: 'Sweet Buns' })] }),
   'Schule Lapuz': bild(128, <Wissenschaft f={mische(P.terra.licht, P.creme.grund, 0.35)} a={P.blau.grund} name="SCIENCE HIGH" saat={8} />, { motiv: angler(1), platz: 'plaza', rechts: [{ art: 'mauer', b: 46, saat: 5 }] }),
   'Schule City Proper': bild(130, <Werkschule f={mische(P.ocker.licht, P.creme.grund, 0.4)} a={P.petrol.grund} name="MARITIME & TECH SCHOOL" saat={9} />, { motiv: schulkutter, platz: 'hafen', zebra: true }),
   // Linie 2 und 3: rund um Iloilo und Guimaras (Schlüssel: Ort davor)
-  'Schule Pavia': bild(128, <Appell f={P.gruen.licht} dach={P.terra.schatten} name="ELEMENTARY SCHOOL" saat={2} />, { platz: 'wiese', wege: [{ art: 'beton', x: 34, y: -1, b: 13, bu: 23, fuss: 30, schwung: 2, rand: 'blumensteine', saat: 5 }], prov: 0.6, links: [land('mango', 5)], rechts: [land('holzB', 4)] }),
+  'Schule Pavia': bild(144, <GabaldonSchule />, { platz: 'wiese', wege: [{ art: 'beton', x: 34, y: -1, b: 13, bu: 23, fuss: 30, schwung: 2, rand: 'blumensteine', saat: 5 }], prov: 0.6, links: [land('mango', 5)], rechts: [land('holzB', 4)] }),
   'Schule Cabatuan': bild(132, <Gartenschule f={mische(P.ocker.licht, P.creme.grund, 0.25)} a={P.terra.grund} name="FARM SCHOOL" saat={3} />, { platz: 'wiese', wege: [{ art: 'erde', x: 8, b: 9, bu: 21, fuss: 14, schwung: -4, pfuetze: [0.62, 0.9], saat: 7, neben: <><Beet x={-40} y={18} b={62} g={0.85} art="bohnen" saat={5} /><Beet x={-46} y={27} b={66} g={1.05} art="salat" saat={3} /><Beet x={-54} y={36} b={72} g={1.25} art="kohl" saat={4} /><Beet x={62} y={18} b={64} g={0.85} art="mais" saat={2} /><Beet x={72} y={27} b={66} g={1.05} art="kohl" saat={8} /><Beet x={78} y={36} b={60} g={1.2} art="salat" saat={9} /></> }], prov: 0.7, vorn: ['gemuese', 'beet', 'zaun', 'huehner'], links: [land('bananen', 2)], rechts: [land('gemuese', 6)] }),
   'Schule Janiuay': bild(128, <Oberschule />, { prov: 0.22, platz: 'plaza', vorn: ['raeder', 'spielplatz', 'baum'], links: [land('sari', 4)], rechts: [{ art: 'garten', b: 50, saat: 9 }] }),
   'Schule Oton': bild(130, <Nipaklasse saat={4} name="OPEN AIR CLASS" />, { motiv: trockenplatz, platz: 'erde', wege: [{ art: 'trampel', x: 40, b: 10, bu: 18, fuss: 34, schwung: 6, hof: [{ x: 42, b: 72, von: -8, bis: 15 }], saat: 4, neben: <><g transform="translate(-62 16)"><Baumrunde h={118} b={92} saat={5} /></g><g transform="translate(142 19)"><Baumrunde h={108} b={84} saat={8} /></g></> }], prov: 0.8, links: [land('kuboB', 3)], rechts: [land('bambus', 5)] }),

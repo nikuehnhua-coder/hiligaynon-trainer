@@ -134,3 +134,62 @@ Mit ausdrücklicher Erlaubnis von Nikolas geladen (bis 10 Fotos), 8 Bilder, 2 MB
 
 Belege ohne Bild: Windpark San Lorenzo, 27 Windräder ([Wikipedia](https://en.wikipedia.org/wiki/Wind_power_in_the_Philippines), [Betreiber](https://www.acenrenewables.com/project/guimaras-wind/));
 Salzgärten in Sebaste, Algenzucht in Sabang und der Sibunag River mit seiner Mündung ([Kulturkarte der UP Visayas](https://cmpg.upv.edu.ph/heritage-location/guimaras/sibunag/)).
+
+## Schulen und Geschäftsviertel (2026-12-25, Auftrag `AUFTRAG-SCHULEN.md`)
+35 von höchstens 50 Fotos, 13 von höchstens 120 MB. Nur lokal in `referenzen/fotos/schulen/`.
+
+| Datei | Motiv | Foto | Lizenz | Quelle |
+|---|---|---|---|---|
+| schulen/iloilo-central.jpg | Iloilo Central Elementary School (General Luna, Iloilo City; 04-03-2024) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AIloilo_Central_Elementary_School_(General_Luna%2C_Iloilo_City%3B_04-03-2024).jpg) |
+| schulen/veranda-lila.jpg | Veranda of elementary school in Lila, Bohol | Iloilo Wanderer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AVeranda_of_elementary_school_in_Lila%2C_Bohol.JPG) |
+| schulen/gabaldon-lila.jpg | Elementary school in Lila, Bohol | Iloilo Wanderer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AElementary_school_in_Lila%2C_Bohol.JPG) |
+| schulen/culasi-blau.jpg | Central elementary school in Culasi, Antique | Iloilo Wanderer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ACentral_elementary_school_in_Culasi%2C_Antique.jpg) |
+| schulen/dumiles-hof.jpg | Dumiles Elementary School, San Enrique, Iloilo 20240128 162728 | BSrap | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ADumiles_Elementary_School%2C_San_Enrique%2C_Iloilo_20240128_162728.jpg) |
+| schulen/molo-tor-wandbild.jpg | Molo I Elementary School, Iloilo City, Aug 2024 | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AMolo_I_Elementary_School%2C_Iloilo_City%2C_Aug_2024.jpg) |
+| schulen/dumiles-front.jpg | Dumiles Elementary School, Brgy. Dumiles, San Enrique, Iloilo 20240128 162726 | BSrap | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ADumiles_Elementary_School%2C_Brgy._Dumiles%2C_San_Enrique%2C_Iloilo_20240128_162726.jpg) |
+| schulen/negros-high-treppe.jpg | Negros Occidental High School | Hbalairos | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ANegros_Occidental_High_School.jpg) |
+| schulen/negros-high.jpg | Negros Occ. high school | Hbalairos | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ANegros_Occ._high_school.jpg) |
+| schulen/gabaldon-vito.jpg | Vito elementary school Gabaldon building | Kramthenik27 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AVito_elementary_school_Gabaldon_building.jpg) |
+| schulen/gabaldon-lopez.jpg | Eusebio Lopez Memorial School Gabaldon building | Mark Kineth Casindac | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AEusebio_Lopez_Memorial_School_Gabaldon_building.jpg) |
+| schulen/agustin-urdaneta.jpg | University of San Agustin Urdaneta Hall (Gen. Luna, Iloilo City; 01-27-2023) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AUniversity_of_San_Agustin_Urdaneta_Hall_(Gen._Luna%2C_Iloilo_City%3B_01-27-2023).jpg) |
+| schulen/agustin-herrera.jpg | University of San Agustin Herrera Hall (Gen. Luna, Iloilo City; 01-27-2023) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AUniversity_of_San_Agustin_Herrera_Hall_(Gen._Luna%2C_Iloilo_City%3B_01-27-2023).jpg) |
+| schulen/agustin-front.jpg | University of San Agustin, Iloilo City, Aug 2024 | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AUniversity_of_San_Agustin%2C_Iloilo_City%2C_Aug_2024.jpg) |
+| schulen/agustin-tor.jpg | University of San Agustin Gate, Iloilo City, Aug 2024 | Ralff Nestor Nacor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AUniversity_of_San_Agustin_Gate%2C_Iloilo_City%2C_Aug_2024.jpg) |
+| schulen/tor-san-rafael.jpg | San Rafael National High School | PaintedCarpet | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ASan_Rafael_National_High_School.jpg) |
+| schulen/culasi-high.jpg | Saint Michael National High School Culasi Antique | Iloilo Wanderer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ASaint_Michael_National_High_School_Culasi_Antique.jpg) |
+| schulen/iloilo-high.jpg | The Iloilo National High School | Suejayke | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AThe_Iloilo_National_High_School.jpg) |
+| schulen/san-enrique-hof.jpg | San Enrique National High School (2022-08-03) | BSrap | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ASan_Enrique_National_High_School_(2022-08-03).jpg) |
+| schulen/iloilo-high-seite.jpg | Iloilo National High School - 8791660897 | Constantine Agustin | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AIloilo_National_High_School_-_8791660897.jpg) |
+| schulen/cpu-johnson.jpg | Anna V. Johnson Hall | Ryn910 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AAnna_V._Johnson_Hall.JPG) |
+| schulen/cpu-union.jpg | Alfonso A. Uy Student Union Building at Central Philippine University | Johngaje92 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AAlfonso_A._Uy_Student_Union_Building_at_Central_Philippine_University.jpg) |
+| schulen/cpu-celiz.jpg | Celiz -Ancheta and Pasugberon-Cruz Hall at Central Philippine University | Americana22ount | CC0 | [Commons](https://commons.wikimedia.org/wiki/File%3ACeliz_-Ancheta_and_Pasugberon-Cruz_Hall_at_Central_Philippine_University.jpg) |
+| schulen/capiz-high.jpg | Capiz National HS (Fuentes Drive, Roxas, Capiz; 04-07-2024) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ACapiz_National_HS_(Fuentes_Drive%2C_Roxas%2C_Capiz%3B_04-07-2024).jpg) |
+| schulen/san-enrique-negros.jpg | San Enrique Elementary School, San Enrique, Negros Occidental | Spencer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ASan_Enrique_Elementary_School%2C_San_Enrique%2C_Negros_Occidental.jpg) |
+| schulen/iloilo-fluss.jpg | Iloilo River view from Iloilo Esplanade (Lapuz) | Johngaje92 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AIloilo_River_view_from_Iloilo_Esplanade_(Lapuz).jpg) |
+| schulen/esplanade-weg.jpg | Esplanade Iloilo | Constantine Agustin | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AEsplanade_Iloilo.jpg) |
+| schulen/esplanade-la-paz.jpg | Iloilo Esplanade, La Paz (Iloilo City; 10-22-2022) | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AIloilo_Esplanade%2C_La_Paz_(Iloilo_City%3B_10-22-2022).jpg) |
+| schulen/esplanade-tor.jpg | Esplanade Iloilo - 8764497551 | Constantine Agustin | CC BY-SA 2.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AEsplanade_Iloilo_-_8764497551.jpg) |
+| schulen/mandurriao-2025.jpg | Mandurriao Iloilo City skyline 2025 | Merd123 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AMandurriao_Iloilo_City_skyline_2025.jpg) |
+| schulen/mandurriao-skyline.jpg | Mandurriao Skyline, Mandurriao, Iloilo City | Ryn1905 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AMandurriao_Skyline%2C_Mandurriao%2C_Iloilo_City.jpg) |
+| schulen/daycare-magsaysay.jpg | Brgy Magsaysay Day Care Center | Iloilo Wanderer | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ABrgy_Magsaysay_Day_Care_Center.jpg) |
+| schulen/halle-fernando.jpg | 0828ajfBarangay School Hall Fernando Pampangafvf 02 | Judgefloro | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3A0828ajfBarangay_School_Hall_Fernando_Pampangafvf_02.jpg) |
+| schulen/halle-klasse.jpg | BukSU-CAT at the Alubijid Central School Covered Court | Ahri.boy | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3ABukSU-CAT_at_the_Alubijid_Central_School_Covered_Court.jpg) |
+| schulen/halle-buehne.jpg | Alubijid National Comprehensive High School Covered Court | Ahri Boy | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File%3AAlubijid_National_Comprehensive_High_School_Covered_Court.jpg) |
+
+**Was philippinische Schulen typisch macht (an diesen Fotos geprüft)**
+- **Alte High School der Provinz** (iloilo-high, negros-high, capiz-high): lang und niedrig auf hohem Sockel; tiefe Bogengalerie, dahinter farbige Rückwand mit dunklen Türen; gerade Attika mit
+  Schriftfeld; breite Freitreppe, in Iloilo als zwei gegenläufige Läufe mit Balustern um ein Beet; Flaggen an der Brüstung; Seitenflügel mit hohen Fenstern; Rednerpult und Büste davor.
+- **Gabaldon-Schule** (gabaldon-lila, -vito, -lopez, veranda-lila): Holzbau auf Pfosten, sehr langes flaches Walmdach mit rostigem Blech, durchgehende Veranda mit Holzgeländer, offene Klappläden aus
+  Capiz oder Holz, Bogenfeld über dem Eingang, Blumentöpfe auf dem Geländer, Schautafeln und Landkarten an der Wand, Stufen über die ganze Breite.
+- **Dorfschule von heute** (dumiles, culasi, san-enrique): eine Reihe Klassen, eine Tür und ein Fensterband je Klasse, Blechdach mit weitem Überstand auf dünnen Stützen, niedrige Balusterbrüstung in
+  zwei Farben; davor Beete mit bemalten Betonkanten, Fahnenmast in der Achse, offene Dachhalle an der Seite, Wassertank.
+- **Universität in Iloilo** (agustin, cpu): drei bis vier Stockwerke, helle Wände, lange Fensterbänder mit Sonnenblenden, betonter Mittelteil, daneben Kapelle mit Glockenturm; schweres Tor mit
+  Bogen, Laternen und Wächterhaus; große Bäume auf Rasen.
+- **Tor und Mauer** (tor-san-rafael, molo-tor-wandbild): Betonbogen mit Schulnamen auf zwei Pfeilern, Gittertor, daneben bemalte Mauer, halbierte Reifen als Pflanzkübel, Kabel darüber.
+- **Überdachte Sporthalle** (halle-*): gewölbtes oder flach geneigtes Blechdach auf Fachwerkträgern, seitlich offen, Bühne mit gemaltem Hintergrund, Basketballkorb, weiße Plastikstühle.
+- **Kindertagesstätte** (daycare-magsaysay): kleines Haus mit Satteldach, gemalte Schrift im Giebel, vergittertes Fenster, direkt neben Wohnhaus und Laden.
+- **Uniform:** weißes Hemd mit dunkelblauem oder khakifarbenem Unterteil, gelbes Sporthemd; Dorfkinder in Badeschlappen.
+
+**Mandurriao** (mandurriao-*, esplanade-*): keine einzelnen Türme, sondern eine Gruppe ungleich hoher Häuser: Wohnturm mit Balkonrastern in Hell und Anthrazit, blaues Glasbürohaus, breites
+Bürohaus mit Fensterbändern, Rohbau mit Kran; davor viel Grün und Mangroven. Esplanade: Ziegelpflaster in zwei Farben, weiße Betonpoller mit schwarzen Laternen, Pergola mit zwei Gittertürmen.
+

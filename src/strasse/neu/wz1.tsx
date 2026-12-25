@@ -1,10 +1,10 @@
 // Wahrzeichen der Linie 1 (Iloilo City): Molo, La Paz, Mandurriao, City Proper. Formen nach echten Merkmalen, frei gestaltet.
 import { mische, N, P, ton } from '../farben'
-import { Balken, Baluster, BETON, blatt, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, Topf, z, zufall } from '../bauten/teile'
-import { Arkade, Band, Boden, Dreieck, Fassade, Haube, Portal, Rosette, Saeule, spitz, Spitzfenster, Stufenfuss, Turm, Uhr, Wand } from './bauteile-wz'
+import { Balken, Baluster, BETON, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, stufen, Text, Topf, z } from '../bauten/teile'
+import { Arkade, Band, Boden, Dreieck, Fassade, Haube, Portal, Rosette, spitz, Spitzfenster, Stufenfuss, Turm, Uhr, Wand } from './bauteile-wz'
 import { Fenster, Markise } from './fassade'
-import { Busch, graeser, LAUB, Mensch, Palme } from './natur'
-import { Fahrrad, Karren, Laterne } from './strasse'
+import { Busch, graeser, LAUB, Mensch } from './natur'
+import { Karren, Laterne } from './strasse'
 import { Bogen, GOLD, Kreuz, Pfeiler, Q, ROT } from './wahrzeichen'
 import { Fahne } from './provinz'
 
@@ -140,65 +140,6 @@ export function LaPazMarket() {
       <g transform="translate(116 5)"><Karren f={P.rot.grund} saat={2} /></g>
       <Mensch x={-66} y={6} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="lang" last="korb" pose="geht" saat={9} />
       <Mensch x={138} y={6} hemd={P.blau.licht} hose={P.holz.schatten} last="tasche" pose="geht" saat={6} spiegel />
-    </g>
-  )
-}
-
-/* ================= Mandurriao: Uferpromenade mit Pergola vor Hochhäusern ================= */
-
-const Hochhaus = ({ x, b, h, f, art }: { x: number; b: number; h: number; f: string; art: 0 | 1 | 2 }) => {
-  const s = stufen(f)
-  const g = stufen(mische(P.petrol.licht, N.glas, 0.45))
-  const n = Math.floor((h - 16) / 9)
-  const l = x - b / 2
-  return (
-    <g>
-      <Fl d={re(l, -h, b, h)} f={art === 1 ? g.grund : s.grund} />
-      {art === 0 && reihe(n, (i) => <g key={i}><Fl d={re(l + 4, -h + 9 + i * 9, b - 8, 5.4)} f={g.schatten} /><Fl d={reihe(Math.floor((b - 8) / 6), (k) => (zufall(x + i * 5 + k) > 0.72 ? re(l + 4.6 + k * 6, -h + 9 + i * 9, 5, 5.4) : '')).join('')} f={INNEN_W} /><Fl d={reihe(Math.floor((b - 8) / 6), (k) => re(l + 9.6 + k * 6, -h + 9 + i * 9, 0.8, 5.4)).join('') + re(l + 4, -h + 14.4 + i * 9, b - 8, 1.2)} f={s.kante} /></g>)}
-      {art === 1 && (
-        <>
-          <Fl d={reihe(Math.floor(b / 7), (k) => reihe(n, (i) => (zufall(x + i * 3 + k * 7) > 0.6 ? re(l + k * 7, -h + 6 + i * 9, 6.6, 8.6) : '')).join('')).join('')} f={g.licht} />
-          <Fl d={reihe(Math.floor(b / 7), (k) => reihe(n, (i) => (zufall(x + i * 9 + k * 5) > 0.86 ? re(l + k * 7, -h + 6 + i * 9, 6.6, 8.6) : '')).join('')).join('')} f={INNEN_W} />
-          <Fl d={reihe(n + 1, (i) => re(l, -h + 5 + i * 9, b, 0.8)).join('') + reihe(Math.floor(b / 7) + 1, (k) => re(l + k * 7 - 0.4, -h, 0.8, h)).join('')} f={g.kante} />
-          <Fl d={`M${l + b * 0.5} ${-h}h${b * 0.24}L${l + b * 0.4} 0h${-b * 0.24}z`} f={N.weiss} o={0.16} />
-        </>
-      )}
-      {art === 2 && reihe(n, (i) => <g key={i}><Fl d={re(l + 3, -h + 8 + i * 9, b - 6, 6)} f={s.tief} /><Fl d={reihe(3, (k) => re(l + 5 + k * ((b - 8) / 3), -h + 8.6 + i * 9, (b - 14) / 3, 5.4)).join('')} f={i % 3 === 1 ? INNEN_W : g.schatten} /><Fl d={re(l + 1.6, -h + 11.6 + i * 9, b - 3.2, 3)} f={s.licht} /><Fl d={re(l + 1.6, -h + 11.6 + i * 9, b - 3.2, 0.8)} f={s.kante} /></g>)}
-      <Fl d={re(l, -h, b * 0.14, h)} f={art === 1 ? g.tief : s.schatten} o={0.7} /><Fl d={re(l + b - 3, -h, 3, h)} f={art === 1 ? g.kante : s.licht} />
-      <Fl d={re(l - 1.4, -h - 2.4, b + 2.8, 3.4)} f={s.kante} />
-      {art !== 2 ? <><Fl d={re(l + b * 0.3, -h - 11, b * 0.42, 9)} f={s.schatten} /><Fl d={re(l + b * 0.6, -h - 11, b * 0.12, 9)} f={s.licht} /><Li d={`M${x} ${-h - 11}v-13`} f={EISEN.licht} b={1} /></> : <g transform={`translate(${x} ${-h - 2})`}><Busch b={b * 0.7} h={8} saat={x} /></g>}
-    </g>
-  )
-}
-export function MandurriaoEsplanade() {
-  const h = stufen(ton(P.creme.licht, 0, 0.7))
-  const T = 74 // Höhe der Pergola
-  return (
-    <g>
-      <Boden l={-130} r={140} o={0.14} />
-      <Hochhaus x={-86} b={44} h={118} f={P.creme.grund} art={2} />
-      <Hochhaus x={-30} b={48} h={176} f={P.petrol.licht} art={1} />
-      <Hochhaus x={104} b={52} h={134} f={P.terra.licht} art={2} />
-      <Hochhaus x={38} b={58} h={152} f={P.creme.schatten} art={0} />
-      <g data-davor>
-      {/* Baumreihe zwischen Häusern und Promenade */}
-      <Fl d={re(-134, -22, 276, 22)} f={LAUB.schatten} />
-      {reihe(11, (i) => <g key={i} transform={`translate(${-126 + i * 26} -8)`}><Busch b={36} h={24 + (i % 3) * 6} saat={i + 2} s={LAUB} /></g>)}
-      {/* geschwungene Pergola mit Bougainvillea */}
-      <Fl d={re(-112, -4, 226, 4)} f={Q.grund} /><Fl d={re(-112, -4, 226, 1)} f={Q.kante} />
-      {reihe(6, (i) => <Saeule key={i} x={-100 + i * 40} y={-3} h={T - 3 - Math.abs(i - 2.5) * 5} b={6.4} s={h} />)}
-      <Fl d="M-116 -58Q0 -96 116 -58v6Q0 -90 -116 -52z" f={HOLZ.grund} /><Fl d="M-116 -58Q0 -96 116 -58v1.6Q0 -94.4 -116 -56.4z" f={HOLZ.kante} />
-      <Fl d={reihe(27, (i) => { const x = -112 + i * 8.6; const y = -58 - 19 * (1 - (x / 116) ** 2); return `M${z(x - 1.4)} ${z(y - 5)}h2.8v9h-2.8z` }).join('')} f={HOLZ.licht} />
-      {[[-104, 1], [-62, 2], [-16, 3], [30, 4], [72, 5], [104, 6]].map(([x, i]) => { const y = -62 - 19 * (1 - (x / 116) ** 2); return <g key={x} transform={`translate(${x} ${z(y + 6)})`}><Busch b={38 + (i % 3) * 6} h={15} saat={i} bluete={i % 2 ? P.rot.licht : mische(P.rot.licht, N.weiss, 0.45)} /><Fl d={reihe(4, (k) => blatt(-12 + k * 8, -1, 92 - k * 4, 10 + zufall(i + k) * 8, 3.4)).join('')} f={LAUB.grund} /><Fl d={reihe(9, (k) => `M${z(-14 + k * 3.6)} ${z(2 + zufall(i * 3 + k) * 9)}a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z`).join('')} f={P.rot.licht} /></g> })}
-      {/* Schriftzug und Geländer zum Fluss */}
-      <g transform="translate(-6 -88)"><Li d="M-30 10v-12M30 10v-12" f={EISEN.schatten} b={1.2} /><Band x={0} y={-12} t="RIVERSIDE ESPLANADE" g={6.6} s={stufen(P.petrol.schatten)} /></g>
-      <Fl d={reihe(24, (i) => re(-112 + i * 9.8, -14, 1.3, 13)).join('') + re(-113, -14.6, 228, 1.8)} f={N.weiss} /><Fl d={re(-113, -8, 228, 1)} f={Q.schatten} />
-      {[-122, 126].map((x) => <g key={x} transform={`translate(${x} 2)`}><Palme h={96} neig={x > 0 ? 8 : -7} saat={x} /></g>)}
-      </g>
-      <g transform="translate(-126 6)"><Fahrrad f={P.ocker.grund} /></g>
-      <Mensch x={-74} y={5} hemd={P.rot.licht} hose={P.blau.schatten} pose="geht" haar="zopf" saat={2} />
-      <Mensch x={-58} y={5} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="geht" saat={3} />
-      <Mensch x={132} y={6} hemd={P.petrol.licht} hose={P.holz.schatten} pose="winkt" haar="lang" saat={8} />
     </g>
   )
 }

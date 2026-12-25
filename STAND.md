@@ -13,8 +13,12 @@ Auftrag: `auftraege-archiv/AUFTRAG-FEINSCHLIFF.md`, Entscheidungen: `FRAGEN.md` 
 - **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto (nur mit nachgestelltem Server).
 - Einen Prüfer ohne Vorwissen gab es für Ajuy, Concepcion, Mangrove School und Sibunag: Concepcion erkannte er sofort als Straße mitten im Meer.
 
-## Läuft gerade: Leistung und Stabilität
-`AUFTRAG-LEISTUNG.md`, Fortschritt dort unter „Protokoll“. Zurück ginge es mit dem git-Tag `vor-leistung`.
+## Leistung und Stabilität (2026-12-26)
+Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidungen: `FRAGEN.md` 28, Technik: `AUFBAU.md` („Puls“, „Nach einem Neustart“). Zurück ginge es mit dem git-Tag `vor-leistung`.
+- Schnelle Linienwechsel stürzen nicht mehr ab, Wischen ruckelt auch stark gebremst nicht, in Ruhe braucht die Szene einen Bruchteil und schläft nach 40 s ein. Nach einem Neuladen geht es am selben Ort und in derselben Lektion weiter.
+- `tests/ablauf/grenzen.mjs` hält das fest (Teil von `npm run ablauf`). Neue Regel in `STIL.md` 12: Bewegtes und Unbewegtes getrennt zeichnen.
+- **Nicht geprüft:** echte Handys. Offen: ob es dort kühl und flüssig bleibt, vor allem auf älteren Geräten.
+- **Später möglich:** fertige Halte als Bilder. Brächte vor allem weniger Speicher und schnelleren Aufbau; die Last in Ruhe ist schon klein.
 
 ## Noch offen aus früheren Runden (Einzelheiten: `STAND-ARCHIV.md`)
 - **Es gibt noch keine Aufnahme.** Hör-Modus, Höraufgaben und Lautsprecher erscheinen von selbst, sobald Dateien von ihr eingearbeitet sind. Nie geprüft: echtes Mikrofon, echte Stimme, Teilen-Menü mit großen Dateien,
@@ -25,7 +29,7 @@ Auftrag: `auftraege-archiv/AUFTRAG-FEINSCHLIFF.md`, Entscheidungen: `FRAGEN.md` 
 1. **Dateien seiner Freundin einarbeiten**, sobald er „Arbeite die Dateien ein“ schreibt: Ablauf in `PRUEFEN.md`. Beim ersten Mal genau hinsehen, die Grenzwerte der technischen Prüfung (`src/ton.ts`) kennen noch keine echte Stimme.
 2. **Neues Icon auf sein iPhone:** Dafür muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
    Seine Rückmeldung zur Länge des Intros steht noch aus.
-3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
+3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Wärme, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 17.
 5. Weitere Ideen: `VORSCHLAEGE.md`.

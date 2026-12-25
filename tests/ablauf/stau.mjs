@@ -15,7 +15,8 @@ const stand = (seite) =>
     return JSON.stringify(l)
   })
 const wagen = (seite) => seite.$$eval('.st-wagen', (l) => new Set(l.map((e) => e.dataset.stau)).size)
-const neuOeffnen = async (seite) => { await seite.reload(); await seite.waitForSelector('.neu-laden.weg', { state: 'attached' }) }
+// Die App öffnet sich dort, wo sie war: vorher auf „Lernen“
+const neuOeffnen = async (seite) => { await seite.locator('.tab').first().click(); await seite.reload(); await seite.waitForSelector('.neu-laden.weg', { state: 'attached' }) }
 
 await laufen(`stau-${teil ?? 'alles'}`, teil === 'ausfall' ? 4194 : 4193, ['iphone', 'd1280'], async ({ seite, kontext, bild, pruefe, url, geraet }) => {
   pruefe((await wagen(seite)) === 0, 'Stau, obwohl es noch keine Lektion gab')
@@ -92,6 +93,9 @@ await laufen(`stau-${teil ?? 'alles'}`, teil === 'ausfall' ? 4194 : 4193, ['ipho
   pruefe((await wagen(seite)) === 0 && !(await seite.$('.st-unterwegs')), 'Stau trotz Schalter')
   await einstellungen(seite)
   await seite.click('label:has-text("Stau hinter dem Jeepney")')
+
+  await seite.waitForTimeout(300)
+  await seite.locator('.tab').first().click()
 
   // Der Stau lädt nicht oder stürzt ab: normale Szene, die Lektion startet trotzdem
   for (const art of ['fehlt', 'stürzt ab']) {

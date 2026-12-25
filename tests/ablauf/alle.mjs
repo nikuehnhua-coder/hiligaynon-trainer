@@ -31,6 +31,7 @@ const ablaeufe = [
   ['stau.mjs', 'lernen'],
   ['stau.mjs', 'ausfall'],
 ].filter((a) => process.argv.length < 3 || process.argv.slice(2).some((x) => a.join(' ').includes(x)))
+if (!ablaeufe.length) { console.log('✗ Kein Ablauf passt zu diesem Namen'); s.stopp(); process.exit(1) }
 const einer = ([datei, ...rest]) =>
   new Promise((fertig) => {
     const p = spawn('node', [new URL(datei, import.meta.url).pathname, ...rest], { stdio: 'inherit', env: { ...process.env, URL_APP: s.url } })

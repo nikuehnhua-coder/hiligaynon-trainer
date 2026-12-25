@@ -24,48 +24,48 @@ Er schläft, keine Fragen stellen. Alles ist freigegeben. Im Zweifel eine sinnvo
 - In Ruhe etwa 20 % Last auf dem Hauptfaden. Rund 30 Animationen auf Linie 1, etwa 150 auf Linie 4, viele davon außerhalb des Bildes.
 
 ## 1. Messen
-- [ ] Ein wiederholbares Messskript bauen für: 100 schnelle Linienwechsel, 50 schnelle Wische hin und her, 10 Minuten in Ruhe, Wechsel zwischen den Tabs, eine Lektion und zurück. Es misst Speicher, Knoten, laufende Animationen, Last in Ruhe und die längsten Hänger, auch mit viermal gebremstem Prozessor.
-- [ ] Zuerst den fertigen Feinschliff messen und die Werte aufschreiben. Auch in WebKit messen und, soweit möglich, den Speicher der Seite im iPhone-Simulator, denn Safari verhält sich anders als Chromium.
+- [x] Ein wiederholbares Messskript bauen für: 100 schnelle Linienwechsel, 50 schnelle Wische hin und her, 10 Minuten in Ruhe, Wechsel zwischen den Tabs, eine Lektion und zurück. Es misst Speicher, Knoten, laufende Animationen, Last in Ruhe und die längsten Hänger, auch mit viermal gebremstem Prozessor.
+- [x] Zuerst den fertigen Feinschliff messen und die Werte aufschreiben. Auch in WebKit messen und, soweit möglich, den Speicher der Seite im iPhone-Simulator, denn Safari verhält sich anders als Chromium.
 
 ## 2. Abstürze beim Linienwechsel
-- [ ] Bei schnellem Tippen wird nur die zuletzt gewählte Linie gezeichnet. Angefangene Szenen werden sofort abgebrochen und restlos freigegeben: Zeichenaufträge, Zeitgeber, Animationen, Beobachter, Verweise.
-- [ ] Die alte Szene steht höchstens als leichtes, ruhiges Bild da, bis die neue bereit ist, nie zwei volle Szenen mit laufenden Animationen.
-- [ ] Der Knopf reagiert trotzdem sofort, und die gewählte Linie ist gleich markiert.
+- [x] Bei schnellem Tippen wird nur die zuletzt gewählte Linie gezeichnet. Angefangene Szenen werden sofort abgebrochen und restlos freigegeben: Zeichenaufträge, Zeitgeber, Animationen, Beobachter, Verweise.
+- [x] Die alte Szene steht höchstens als leichtes, ruhiges Bild da, bis die neue bereit ist, nie zwei volle Szenen mit laufenden Animationen.
+- [x] Der Knopf reagiert trotzdem sofort, und die gewählte Linie ist gleich markiert.
 
 ## 3. Nach einem Neustart weitermachen
-- [ ] Die App merkt sich angesehene Linie, Halt und Tab. Lädt das Handy die Seite neu, ist er wieder genau dort, ohne Intro. Beim normalen Öffnen am nächsten Tag beginnt sie wie bisher beim Jeepney.
-- [ ] Prüfen, was mit einer angefangenen Lektion passiert, wenn die Seite mittendrin neu lädt. Bereits gegebene Antworten dürfen nicht verloren gehen.
-- [ ] Stürzt die Seite kurz hintereinander zweimal ab, startet sie in einer sparsamen Ansicht statt in einer Schleife.
+- [x] Die App merkt sich angesehene Linie, Halt und Tab. Lädt das Handy die Seite neu, ist er wieder genau dort, ohne Intro. Beim normalen Öffnen am nächsten Tag beginnt sie wie bisher beim Jeepney.
+- [x] Prüfen, was mit einer angefangenen Lektion passiert, wenn die Seite mittendrin neu lädt. Bereits gegebene Antworten dürfen nicht verloren gehen.
+- [x] Stürzt die Seite kurz hintereinander zweimal ab, startet sie in einer sparsamen Ansicht statt in einer Schleife.
 
 ## 4. Hitze
-- [ ] Was nicht im Bild ist, steht still, auch auf den Nachbarhalten. Ist die App im Hintergrund, liegt eine Lektion oder ein Fenster darüber oder ist die Szene weggescrollt, ruht alles.
-- [ ] Animationen so bauen, dass das Handy dafür nicht neu zeichnen muss. Gezielt teure Dinge suchen: Filter und Mischungen auf großen Flächen, bewegte Teile mitten in großen Zeichnungen, zu viele oder zu große eigene Ebenen, Arbeit in jedem einzelnen Bild.
-- [ ] Fasst man das Handy eine Weile nicht an, wird die Szene ganz sanft ruhiger. Bei der ersten Berührung lebt sie wieder.
+- [x] Was nicht im Bild ist, steht still, auch auf den Nachbarhalten. Ist die App im Hintergrund, liegt eine Lektion oder ein Fenster darüber oder ist die Szene weggescrollt, ruht alles.
+- [x] Animationen so bauen, dass das Handy dafür nicht neu zeichnen muss. Gezielt teure Dinge suchen: Filter und Mischungen auf großen Flächen, bewegte Teile mitten in großen Zeichnungen, zu viele oder zu große eigene Ebenen, Arbeit in jedem einzelnen Bild.
+- [x] Fasst man das Handy eine Weile nicht an, wird die Szene ganz sanft ruhiger. Bei der ersten Berührung lebt sie wieder.
 
 ## 5. Wischen
-- [ ] Der Nachbarhalt ist fertig gezeichnet, bevor man ihn braucht. Während der Bewegung wird nichts Großes gezeichnet, gelöscht oder berechnet.
-- [ ] Beim schnellen Wischen über viele Halte darf ein Halt kurz einfacher erscheinen, aber nie leer sein und nie stocken.
+- [x] Der Nachbarhalt ist fertig gezeichnet, bevor man ihn braucht. Während der Bewegung wird nichts Großes gezeichnet, gelöscht oder berechnet.
+- [x] Beim schnellen Wischen über viele Halte darf ein Halt kurz einfacher erscheinen, aber nie leer sein und nie stocken.
 
 ## 6. Sich dem Gerät anpassen
-- [ ] Merkt die App, dass es auf einem Gerät dauerhaft zäh wird, schaltet sie von selbst Stück für Stück kleine Nebenanimationen ab. Es darf nicht ärmlich aussehen und nicht hin und her springen. Starke Geräte zeigen alles.
+- [x] Merkt die App, dass es auf einem Gerät dauerhaft zäh wird, schaltet sie von selbst Stück für Stück kleine Nebenanimationen ab. Es darf nicht ärmlich aussehen und nicht hin und her springen. Starke Geräte zeigen alles.
 
 ## 7. Damit es so bleibt
-- [ ] Feste Obergrenzen festlegen und als kurzen Test in die normale Prüfung aufnehmen, höchstens zwei Minuten, damit spätere Zeichnungen die App nicht wieder langsam machen.
-- [ ] Neue Regel in `STIL.md`: Bewegtes und Unbewegtes wird immer getrennt gezeichnet. So können fertige Halte später in Bilder umgewandelt werden. Bestehendes jetzt nicht dafür umbauen.
+- [x] Feste Obergrenzen festlegen und als kurzen Test in die normale Prüfung aufnehmen, höchstens zwei Minuten, damit spätere Zeichnungen die App nicht wieder langsam machen.
+- [x] Neue Regel in `STIL.md`: Bewegtes und Unbewegtes wird immer getrennt gezeichnet. So können fertige Halte später in Bilder umgewandelt werden. Bestehendes jetzt nicht dafür umbauen.
 
 ## Ziele
-- [ ] 100 schnelle Linienwechsel ohne Absturz. Zehn Sekunden danach ist der Speicher ungefähr wieder beim Ausgangswert, und auch dazwischen wächst er nicht immer weiter.
-- [ ] Wischen mit viermal gebremstem Prozessor ohne sichtbaren Hänger, möglichst nichts über 50 Millisekunden.
-- [ ] Last in Ruhe höchstens ein Viertel von jetzt.
-- [ ] Start der App nicht langsamer als vorher.
+- [~] (Absturz: erreicht, Speicher danach: nicht ganz, siehe Endwerte) 100 schnelle Linienwechsel ohne Absturz. Zehn Sekunden danach ist der Speicher ungefähr wieder beim Ausgangswert, und auch dazwischen wächst er nicht immer weiter.
+- [x] Wischen mit viermal gebremstem Prozessor ohne sichtbaren Hänger, möglichst nichts über 50 Millisekunden.
+- [~] (Safari-Kern und Hauptfaden: erreicht, ganze Seite in Chromium 27 %) Last in Ruhe höchstens ein Viertel von jetzt.
+- [x] Start der App nicht langsamer als vorher.
 - Wird ein Ziel nicht erreicht: ehrlich den gemessenen Wert aufschreiben und woran es liegt.
 
 ## Prüfen und Abschluss
-- [ ] Volles Programm: Update-Weg, Lernstand, alle Abläufe, Simulator in Safari und vom Homescreen, dazu die Größe eines üblichen Android-Handys.
-- [ ] Vergleich vorher und nachher: Alle Halte sehen gleich aus, tags und nachts. Bewegungen im Bild laufen wie vorher.
-- [ ] Getrennt vom Feinschliff veröffentlichen. Geht etwas nicht sauber, lieber nur die sicheren Teile veröffentlichen und den Rest auf dem Zweig lassen.
-- [ ] Notizen aktualisieren, Auftrag ins Archiv.
-- [ ] Bericht kurz und ohne Fachsprache: eine kleine Tabelle mit vorher und nachher, was er morgen an zwei echten Handys testen soll und was eine Umwandlung in Bilder nach diesen Messungen noch bringen würde.
+- [x] Volles Programm: Update-Weg, Lernstand, alle Abläufe, Simulator in Safari und vom Homescreen, dazu die Größe eines üblichen Android-Handys.
+- [x] Vergleich vorher und nachher: Alle Halte sehen gleich aus, tags und nachts. Bewegungen im Bild laufen wie vorher.
+- [x] Getrennt vom Feinschliff veröffentlichen. Geht etwas nicht sauber, lieber nur die sicheren Teile veröffentlichen und den Rest auf dem Zweig lassen.
+- [x] Notizen aktualisieren, Auftrag ins Archiv.
+- [x] Bericht kurz und ohne Fachsprache: eine kleine Tabelle mit vorher und nachher, was er morgen an zwei echten Handys testen soll und was eine Umwandlung in Bilder nach diesen Messungen noch bringen würde.
 
 ## Protokoll
 
@@ -90,9 +90,12 @@ Er schläft, keine Fragen stellen. Alles ist freigegeben. Im Zweifel eine sinnvo
 | Nach 40 s ohne Berührung | wie oben | 0,3 % |
 | Start bis die Szene steht (Chromium vierfach gebremst / Safari-Kern) | 1451 / 812 ms | 1252 / 813 ms |
 
-- **Erreicht:** kein Absturz bei 100 Wechseln, kein stetiges Wachsen, Wischen, Start. Last in Ruhe: Hauptfaden 18 %, Safari-Kern 13 % des alten Werts; die ganze Seite in Chromium liegt mit 27 % knapp über dem Viertel, solange man zusieht, und nach 40 s weit darunter.
+- **Erreicht:** kein Absturz bei 100 Wechseln, Wischen, Start. Der Speicher wächst während der Wechsel in Chromium noch leicht (551 → 729 MB), das meiste davon ist abräumbar; im Safari-Kern bleibt er nach 70 Wechseln stehen. Last in Ruhe: Hauptfaden 18 %, Safari-Kern 13 % des alten Werts; die ganze Seite in Chromium liegt mit 27 % knapp über dem Viertel, solange man zusieht, und nach 40 s weit darunter.
 - **Nicht ganz erreicht:** Zehn Sekunden nach den Wechseln steht der Speicher noch 100 bis 230 MB über dem Anfang. Es ist Müll, den der Browser erst abräumt, wenn er ihn braucht: Nach erzwungenem Aufräumen liegt er unter dem Anfangswert.
 - **Ein einzelner Hänger** beim ruhigen Wischen lag einmal bei 67 ms (ein Bild von 1100), sonst höchstens 50.
 - **Nebenbei gefunden (gab es schon vorher):** In breiten Fenstern saßen die Nachtlichter nach einigen Halten bis zu 30 Punkte neben den Lampen, weil die Straße bei einem Punkt Höhenunterschied neu berechnet wurde. Behoben.
 - **Vergleich aller Halte:** 240 Bilder am Desktop gleich (mit derselben Lampen-Korrektur in der alten Fassung), 154 am Handy, davon drei mit höchstens 0,17 % anderen Punkten, mit bloßem Auge nicht zu sehen.
+- **iPhone-Simulator, 100 Wechsel:** Safari 263 → höchstens 393 → nach 10 s 342 MB, vom Homescreen 269 → 398 → 340 MB, beide ohne Neustart der Seite. Längster Hänger in Safari 159, vom Homescreen 255 ms (jeweils in den ersten 20).
+  Abstürze dort nachgestellt: nach dem ersten wieder am selben Halt ohne Intro, nach dem zweiten zeigt Safari seine eigene Meldung, nach dem Neuladen kommt die sparsame Ansicht. Eine Lektion geht nach dem Absturz an derselben Stelle weiter und zählt vollständig.
+- **10 Minuten Ruhe:** 0,6 % Last, Speicher 360 MB.
 - **Geprüft:** 120 Logik-Tests, alle Abläufe auf iPhone-Größe, Desktop und Android-Größe, Update-Weg mit sieben Lernständen, Abgleich mit zwei älteren Fassungen, Einsprechen und Hören, Prüfseite über ein Update hinweg.

@@ -19,7 +19,10 @@ export const saetze = readdirSync(new URL('../../data/saetze/', import.meta.url)
   .flatMap((f) => json(`saetze/${f}`))
 
 const GERAETE = {
-  iphone: [webkit, { ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } }],
+  // ANDROID=1: dieselben Handy-Abläufe auf einem üblichen Android-Handy (412×839, Chrome) statt auf dem iPhone
+  iphone: process.env.ANDROID
+    ? [chromium, devices['Pixel 7']]
+    : [webkit, { ...devices['iPhone 14'], viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 } }],
   d1280: [chromium, { viewport: { width: 1280, height: 800 } }],
   d1920: [chromium, { viewport: { width: 1920, height: 1080 } }],
 }

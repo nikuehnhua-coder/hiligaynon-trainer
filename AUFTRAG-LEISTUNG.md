@@ -73,3 +73,26 @@ Er schläft, keine Fragen stellen. Alles ist freigegeben. Im Zweifel eine sinnvo
 - Woher die Last in Ruhe kam: kleine Bewegungen mitten in großen Zeichnungen (Räder, Boote, Dampf, Schritte) bauen 60-mal je Sekunde das ganze Bild neu auf. Dazu ein unsichtbares Abendlicht über dem Meer, das der Grafikchip immer mitmischte.
 - Gebaut: gemeinsamer Puls (`neu/puls.ts`), Räder und Flügel als eigene Ebenen (`neu/fahrend.tsx`), Linienwechsel zeichnet nur die zuletzt gewählte Linie und lässt sich abbrechen.
 - Der Mac-Bildschirm ist seit etwa 0:50 Uhr gesperrt; WebKit-Tests brauchen dann den Mausausgleich in `tests/stumm.mjs`.
+
+### Endwerte (26.12., gleicher Rechner, gleiche Skripte)
+
+| | vorher | nachher |
+|---|---|---|
+| 100 schnelle Linienwechsel, Speicher höchstens (Chromium) | 2264 MB | 729–739 MB |
+| 10 s danach (Anfang 472–565 MB) | 2069 MB | 697–784 MB, nach Aufräumen 431–447 |
+| Knoten höchstens | 947.000 | 76.000–100.000 |
+| Safari-Kern: Speicher Anfang → höchstens → 10 s danach | 445 → 785 → 794 (30 Wechsel) | 503 → 568 → 605 (100 Wechsel) |
+| Längster Hänger beim Wechsel, Chromium / Safari-Kern | 200 / 176 ms | 33–50 / 76–80 ms |
+| Schnelles Wischen, vierfach gebremst: Bilder über 50 ms | 49 bis 137 | 0 bis 1 |
+| Dasselbe mit langem Stau | 13 bis 33 | 0 |
+| Ruhe Linie 4, Hauptfaden / Seite / Grafik (Chromium) | 16,5 / 21,2 / 5,3 % | 2,9 / 5,8 / 2,3 % |
+| Ruhe Linie 4, Seite / Grafik (Safari-Kern) | 32,2 / 14,6 % | 4,2 / 2,2 % |
+| Nach 40 s ohne Berührung | wie oben | 0,3 % |
+| Start bis die Szene steht (Chromium vierfach gebremst / Safari-Kern) | 1451 / 812 ms | 1252 / 813 ms |
+
+- **Erreicht:** kein Absturz bei 100 Wechseln, kein stetiges Wachsen, Wischen, Start. Last in Ruhe: Hauptfaden 18 %, Safari-Kern 13 % des alten Werts; die ganze Seite in Chromium liegt mit 27 % knapp über dem Viertel, solange man zusieht, und nach 40 s weit darunter.
+- **Nicht ganz erreicht:** Zehn Sekunden nach den Wechseln steht der Speicher noch 100 bis 230 MB über dem Anfang. Es ist Müll, den der Browser erst abräumt, wenn er ihn braucht: Nach erzwungenem Aufräumen liegt er unter dem Anfangswert.
+- **Ein einzelner Hänger** beim ruhigen Wischen lag einmal bei 67 ms (ein Bild von 1100), sonst höchstens 50.
+- **Nebenbei gefunden (gab es schon vorher):** In breiten Fenstern saßen die Nachtlichter nach einigen Halten bis zu 30 Punkte neben den Lampen, weil die Straße bei einem Punkt Höhenunterschied neu berechnet wurde. Behoben.
+- **Vergleich aller Halte:** 240 Bilder am Desktop gleich (mit derselben Lampen-Korrektur in der alten Fassung), 154 am Handy, davon drei mit höchstens 0,17 % anderen Punkten, mit bloßem Auge nicht zu sehen.
+- **Geprüft:** 120 Logik-Tests, alle Abläufe auf iPhone-Größe, Desktop und Android-Größe, Update-Weg mit sieben Lernständen, Abgleich mit zwei älteren Fassungen, Einsprechen und Hören, Prüfseite über ein Update hinweg.

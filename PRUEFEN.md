@@ -30,6 +30,9 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 - **Gesperrter Mac-Bildschirm:** Die Testmaus in WebKit trifft dann daneben; `tests/stumm.mjs` misst das und gleicht es aus.
 - Es läuft nur eine Vite-Vorschau je Projekt: „Testserver startet nicht“ heißt meist, dass noch eine eigene offen ist.
 
+## Android
+`ANDROID=1 node tests/ablauf/alle.mjs [name]`: dieselben Handy-Abläufe auf einem Pixel 7 (412×839, Chrome) statt auf dem iPhone.
+
 ## Überstehendes
 `node tests/ablauf/alle.mjs ueberstand` öffnet alle Seiten in vielen Größen, auf Deutsch und Englisch, mit 0 bis 1755 fälligen Wörtern, und meldet alles, was herausragt oder abgeschnitten ist.
 
@@ -76,7 +79,7 @@ Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbei
 - Läuft schon eine Vorschau dieses Projekts (Port 4185), startet `npm run ablauf` keine zweite: `URL_APP=http://localhost:4185/ npm run ablauf`. Ausgabe ganz lesen, nicht nur das Ende.
 - **Strand:** `node tests/szene/strand.mjs [bilderordner] [linie:halt,…]` (1 Minute): steht an Land etwas unter der höchsten Welle? Alle Strandhalte, tags und nachts; mit Ordner je ein Bild mit der Welle als roter Linie.
 - **Wischen:** `node tests/ablauf/alle.mjs wischen` (drei Teile: `bedienung`, `zwanzig`, `zwanzig-stau`; einzeln mit `GERAET=iphone node tests/ablauf/wischen.mjs bedienung`), `node tests/szene/blaettern.mjs [pfeile|wischen] [0|1|2]` (Bildrate über fünf Halte, viermal
-  gebremst, 0 ohne Stau, 1 langer Stau, 2 langer Stau nachts; allein laufen lassen). Stand 25.12.: längster Hänger 83 ms, vorher bis 750 ms.
+  gebremst, 0 ohne Stau, 1 langer Stau, 2 langer Stau nachts; allein laufen lassen). Stand 26.12. mit langem Stau: längster Hänger 33 ms (am 25.12. 83 ms, davor bis 750 ms).
   Der Testfinger schickt seine Ereignisse an das Element unter dem Finger, wenn das getroffene mitten im Wisch neu gezeichnet wurde (so macht es ein echter Finger); vorher war `wischen/d1280` in 3 von 7 Läufen grundlos rot.
 - **Scrollen messen:** `fern.mjs @tests/simulator/scrollmessen.js`: Beim Scrollen und Dehnen darf nichts seine Größe ändern oder springen.
 - **Zugeklappter Mac:** Tests laufen dann in Zeitüberschreitungen. Sind mehrere Abläufe rot, zuerst `pmset -g log | grep -E "Entering Sleep|Wake" | tail` ansehen, dann einzeln wiederholen.

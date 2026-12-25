@@ -26,6 +26,7 @@ for (const [name, tage, stunde] of [['ohne Stau, Tag', 0, 11], ['langer Stau, Ta
   await s.click('.zahnrad')
   await s.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lernstand(tage))) })
   await s.waitForSelector('.meldung')
+  await s.locator('.tab').first().click() // Die App öffnet sich dort, wo sie war
   await s.reload()
   await s.waitForSelector('.neu-laden.weg', { state: 'attached' })
   await pause(s, 2500)

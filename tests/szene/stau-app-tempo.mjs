@@ -15,6 +15,7 @@ await s.click('.tab:has-text("Profil")')
 await s.click('.zahnrad')
 await s.setInputFiles('input[type=file]', { name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(lernstand(-21))) })
 await s.waitForSelector('.meldung')
+await s.locator('.tab').first().click() // Die App öffnet sich dort, wo sie war
 // Jedes Bild mit dem, was gerade läuft
 await k.addInitScript(() => {
   sessionStorage.removeItem('intro')

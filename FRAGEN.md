@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -21,12 +21,12 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24 sowie die Unter
 8. **Kirche von Cabatuan:** ohne Baugerüst gezeichnet. Den linken Turm verdeckt auf deinem Foto das Netz, ich habe ihn als Gegenstück zum rechten gezeichnet.
    Der Stand mit der Hühnersuppe vor der alten Kirche ist weg, weil die Kirche direkt am Gehweg steht. Soll er wieder irgendwo hin?
 
-## Wahrzeichen: Welche gibt es vor Ort gar nicht, welche kennt kaum jemand? (24.12., beantwortet 25.12., noch nichts ersetzt)
+## Wahrzeichen: Welche gibt es vor Ort gar nicht, welche kennt kaum jemand? (24.12., beantwortet und umgesetzt 25.12.)
 
-   **Antwort von Nikolas (25.12.), kommt als eigener Auftrag:** Ausgetauscht werden Sigma, Dao, Pilar (Höhle), Concepcion, Roxas City, Mambusao, Himamaylan, Kabankalan und Bago, jeweils nach meinem
+   **Antwort von Nikolas (25.12.), umgesetzt (Punkt 26):** Ausgetauscht sind Sigma, Dao, Pilar (Höhle), Concepcion, Roxas City, Mambusao, Himamaylan, Kabankalan und Bago, jeweils nach meinem
    Gegenvorschlag unten. Der Fischmarkt mit der Krabbe in Roxas City bleibt am Ufer. Alle anderen Orte bleiben.
 
-9. **Welche davon soll ich austauschen?** (beantwortet) Grundlage ist eine Suche im Netz, keine Ortskenntnis. „Nicht gefunden“ heißt nicht, dass es das nicht gibt.
+9. **Welche davon soll ich austauschen?** (erledigt) Grundlage ist eine Suche im Netz, keine Ortskenntnis. „Nicht gefunden“ heißt nicht, dass es das nicht gibt.
 
    **A) Vor Ort nicht gefunden, hier würde ich tauschen**
 
@@ -59,12 +59,10 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24 sowie die Unter
    ([Leuchtturm auf Gigantes Norte](https://en.wikipedia.org/wiki/Gigantes_Islands)), Tapaz ([Balay Turun-an](https://mb.com.ph/2022/6/1/indigenous-music-workshop-caps-heritage-month-at-national-museum-in-iloilo)), Estancia (großer Fischereihafen).
    Die Kirchen in Anilao und Banate gibt es, gezeichnet sind sie aber frei. Die übrigen Orte habe ich diesmal nicht einzeln nachgeprüft.
 
-   Mein Vorschlag: mit Sigma, Dao und Pilar anfangen, dann Roxas City und Mambusao. Fotos von dir wären wieder die beste Hilfe.
-
 ## Berge und Boote (24.12.)
 
-10. **Wo der Kanlaon zu sehen ist:** auf der ganzen Linie 1, auf Guimaras, in Negros von Bacolod bis Victorias, in Escalante und San Carlos, von Bago bis Kabankalan und an der
-    Küste von Barotac Nuevo bis Concepcion. Größe und Lage sind aus der Entfernung geschätzt, der Berg ist 2465 m hoch. Absichtlich ohne: Cadiz und Sagay (der Mandalagan, 1885 m, steht davor),
+10. **Wo der Kanlaon zu sehen ist:** auf der ganzen Linie 1, auf Guimaras, in Negros von Bacolod bis Victorias, in Escalante und San Carlos, von Bago bis Himamaylan und an der
+    Küste von Barotac Nuevo bis Ajuy. In Kabankalan verdeckt ihn die Schlucht, in Concepcion stünde er störend neben der Insel. Größe und Lage sind aus der Entfernung geschätzt, der Berg ist 2465 m hoch. Absichtlich ohne: Cadiz und Sagay (der Mandalagan, 1885 m, steht davor),
     Sipalay, Sara, San Dionisio, Estancia und Carles (zu weit oder nur Hügel und Inseln). Dass man ihn an klaren Tagen von Iloilo City aus sieht, habe ich nur für Ausbrüche
     belegt gefunden ([Bericht](https://mb.com.ph/2024/12/9/kanlaon-ash-fall-reaches-guimaras-iloilo-antique)). Hast du ihn damals gesehen, und war er so groß?
 11. **Große Bergkette:** steht nur dort, wo wirklich hohe Berge in der Nähe sind. Die Inselorte im Norden haben deshalb keine.
@@ -167,6 +165,22 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24 sowie die Unter
     - **Beim Hören zählt genau das gesprochene Wort.** Ein Wort mit gleicher Bedeutung ist beim Schreiben falsch, weil du ja etwas anderes gehört hast.
     - **Gelöscht heißt gelöscht:** Aufnahmen liegen so auf GitHub, dass keine alte Fassung zurückbleibt. Kopien, die jemand vorher heruntergeladen hat, kann ich natürlich nicht zurückholen.
     - **Oben in Safari** (nicht in der App vom Homescreen) bleibt der schmale Streifen hinter der Uhr einfarbig, den zeichnet Safari selbst.
+
+## Neun neue Wahrzeichen (25.12.)
+
+26. **Was echt ist und was ich erfunden habe.** Stimmt etwas nicht mit deiner Erinnerung überein, reicht ein Satz oder ein Foto.
+    - **Nach echten Fotos:** Roxas City (Kathedrale), Dao (Kirche und Baumart), Mambusao, Bago, Kabankalan, Concepcion.
+    - **Nach Bildern, die ich nur ansehen durfte:** das Museum in Roxas City und die Plaza in Sigma (Bodensterne, Brunnen, Lampen, Rizal-Denkmal).
+    - **Frei gezeichnet:**
+      - **Himamaylan:** Es gibt kein Bild der Kota. Belegt sind Fort, Lage und Verfall. Torbogen, Ecke, Einsturz und der Balete-Baum auf der Mauer sind erfunden.
+      - **Pilar:** Die Form des Eingangs, die Treppe und die Tafel sind erfunden. Kalkfelsen, Tropfsteine und Führer sind belegt.
+      - **Sigma:** Die Kirche folgt nur einer Beschreibung (Bau um 1940, Mitte als Turm, Kreuzfenster). Das helle Grün mit grünem Dach ist erfunden.
+      - **Dao:** Ob so ein mächtiger Baum neben der Kirche steht, weiß ich nicht. Der Ort heißt nach der Baumart.
+    - **Roxas City:** in den Farben von 2024 gezeichnet, warmes Beige und Weiß. Kennst du sie anders?
+    - **Kabankalan:** Der Kanlaon ist dort nicht mehr zu sehen, weil die Schlucht ihn verdeckt. Die Reisernte liegt vorn.
+    - **Concepcion:** Vorn und hinten liegt Meer, die Straße läuft also wie auf einer Landzunge. Soll vorn lieber Wiese oder Feld sein? Die Kajaks sind geblieben, der Aussichtsturm ist weg.
+    - **Himamaylan:** Die Mangroven mit dem Steg sind am Ufer geblieben.
+    - **Bago:** Vorn liegt jetzt ein Reisfeld statt des Flusses. Der Laden nebenan heißt „Rice Bowl Grill“ statt „River Grill“.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

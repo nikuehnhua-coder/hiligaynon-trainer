@@ -2,6 +2,12 @@
 
 Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
+## Neun Wahrzeichen getauscht (2026-12-25)
+- **Live:** Roxas City (Kathedrale, Museum), Pilar (Höhle), Dao (Baum, Kirche), Sigma (Plaza), Mambusao (Kirche), Bago (Balay ni Tan Juan), Himamaylan (Kota), Kabankalan (Mag-aso), Concepcion (Pan de Azucar).
+  Alte Zeichnungen, Flussbrücke und Bambusfloß sind aus der App entfernt (in git). Entscheidungen und Erfundenes: `FRAGEN.md` 26, Regeln: `STIL.md` 33, Quellen: `referenzen/QUELLEN.md`.
+- Geprüft: neun Halte und Nachbarn, Handy und Desktop, neun Halte auch nachts; lint, test, build; Fahrt an Kabankalan bei gebremstem Prozessor wie am Nachbarhalt. **Nicht geprüft:** Simulator, echtes iPhone (so bestellt).
+- Fotos: 32 von 40 erlaubten geladen. **Nächster Auftrag von ihm:** Berge, Fahrzeuge, Mangroven und andere Mängel.
+
 ## Korrekturen, Einsprechen, Hören (2026-12-25)
 - **Live:** Ein Wisch ist genau ein Halt; Scrollen am Handy ohne Springen (eigener Scrollbereich); alle 52 alten Aufnahmen gelöscht. Einsprechen auf `…/?review`, Einarbeiten mit Kontrollseite, Hör-Modus,
   Höraufgaben in Lektion und Wiederholen, „Gerade kein Ton“. Aufbau: `AUFBAU.md` („Ton“, „Einsprechen“, „Hören“), Ablauf beim Einarbeiten: `PRUEFEN.md`, Entscheidungen: `FRAGEN.md` 25.
@@ -16,7 +22,6 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 - `AUFTRAG-LOGO.md`: **fertig und live.** Bisheriges Motiv, Sonne halb im Meer, Meer höher, Lichter auf den Wellenkämmen. Intro, Ladebild und Lektionsende sind unverändert.
 - `AUFTRAG-LINIEN.md`: **fertig und live.** Abschnitt „Neue Linien“.
 - `AUFTRAG-SCHULEN.md`: **fertig und live** (alle drei Schritte). Abschnitt „Schulen und Zweckbauten“.
-- Später, eigener Auftrag von ihm: neun Wahrzeichen tauschen (`FRAGEN.md` 9). Diese neun bis dahin nicht anfassen.
 
 ## Schulen und Zweckbauten (2026-12-25)
 - **Live:** alle 21 Schulen neu nach echten Vorbildern, dazu Mandurriao, Victorias (Zuckerfabrik), Passi (Umladestation), Barotac Nuevo (weißer Hengst, Tribüne), Carles und Nueva Valencia (Leuchttürme von
@@ -50,7 +55,7 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 
 ## Straßen-Szene: womit ich noch nicht zufrieden bin
 - Weitere offene Mängel: `MAENGEL.md`.
-- Sigma: Becken ist flacher und hat einen Steinrand, bleibt aber recht rund. Leuchtturm und Flutlicht leuchten ohne sichtbaren Strahl.
+- Leuchtturm und Flutlicht leuchten ohne sichtbaren Strahl.
 - Mann mit Ziege steht an mehreren Landstationen rechts vom Jeepney; Palmen teils genau hinter Strommasten.
 - Panay: Beim Losfahren zieht der Mangobaum kurz über den Zebrastreifen.
 - Ladenfassaden stammen aus einem Baukasten, ähnliche Häuser kommen vor. Der Jeepney verdeckt im Stand den Eingang vieler Wahrzeichen.

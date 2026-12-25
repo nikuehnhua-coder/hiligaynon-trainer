@@ -96,8 +96,8 @@ Dein Wissen über Hiligaynon ist unzuverlässig (Verwechslung mit Cebuano/Tagalo
   und wichtigste Gebäude** der Szene. Schrift am Wahrzeichen nicht tiefer als y ≈ -45, sonst verdeckt sie der Jeepney.
 - **Küste nur an echten Küstenorten.** Sonst unten Straßenrand mit Wiese, Feld, Park oder Teich. Feld `ufer` in `orte.json`: `"kai"`
   (Hafen) oder `"fluss"`, sonst Strand. Er hat die Küsten-Entscheidungen bestätigt; unsichere Fälle haben ein Feld `unsicher`.
-- **Wasser und Boote nur unten im Vordergrund, nie hinter den Gebäuden.** Ausnahmen: Wasserfall in Sigma, Brunnen, der Fluss
-  unter den Brücken in Bago und Dao, Teiche in der Häuserzeile. Bangka **nie in der Großstadt**.
+- **Wasser und Boote nur unten im Vordergrund, nie hinter den Gebäuden.** Ausnahmen: Wasserfälle in Kabankalan, Brunnen,
+  Teiche in der Häuserzeile und die Bucht mit der Insel in Concepcion (von ihm bestellt). Bangka **nie in der Großstadt**.
 - Zonen: **Stadt** dicht, mehrstöckig; **Vorort** 1–2 Stockwerke, Gärten, Lücken; **Provinz** viele Lücken,
   Nipa-/Bahay-Kubo-Hütten, Bambus, Reisfelder, Carabao, kleine Kapelle, vereinzelt Sari-Sari-Stores.
 - Jeder Halt sieht anders aus, aber jedes Mal gleich. **Benachbarte Gebäude wiederholen sich nie**; jede Station hat eigene Nachbarn und

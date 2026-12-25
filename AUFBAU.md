@@ -134,6 +134,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Häuserzeile**: `zeile.tsx`, `laeden.tsx`, `provinz.tsx`, `land.tsx`, `dorfleben.tsx`, `stuecke.tsx` (Verzeichnis), dazu
   `src/strasse/bauten/` mit den Bauteilen in `teile.tsx`.
 - **Wege und Plätze**: `wege.tsx` (Wege aus einem Stück, Feld `wege`), `vorplaetze.tsx` (Bausteine), `plaetze.tsx` (Stadtplatz je Station), `reisebene.tsx` (flaches Reisfeld in Pavia).
+- **Neuere Wahrzeichen** liegen je in einer eigenen Datei `wz-<ort>.tsx`; gemeinsame Alterungsspuren in `verwitterung.ts`. Sigma hat seinen Platz zusätzlich in `plaetze.tsx`.
 - **Drehende Windräder** (San Lorenzo): Feld `raeder` am Wahrzeichen, `Rotor` in `SzeneNeu.tsx`; jedes Rad ist eine eigene kleine Ebene und steht still, wenn „Bewegung reduzieren“ an ist.
 - **Nichts doppelt je Linie**: `tests/szene-doppelt.test.ts` prüft Läden, Sonderbauten, Feldszenen, Vordergrund und Ufermotive. Nach jedem Umstellen von Orten laufen lassen.
 - **Pototan** ist seit 2026-12-25 keine Station mehr; die Zeichnung liegt in `aufgehoben.tsx`.

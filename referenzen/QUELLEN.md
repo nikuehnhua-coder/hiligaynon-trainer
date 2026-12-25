@@ -207,3 +207,56 @@ Salzgärten in Sebaste, Algenzucht in Sabang und der Sibunag River mit seiner M�
 
 **Mandurriao** (mandurriao-*, esplanade-*): keine einzelnen Türme, sondern eine Gruppe ungleich hoher Häuser: Wohnturm mit Balkonrastern in Hell und Anthrazit, blaues Glasbürohaus, breites
 Bürohaus mit Fensterbändern, Rohbau mit Kran; davor viel Grün und Mangroven. Esplanade: Ziegelpflaster in zwei Farben, weiße Betonpoller mit schwarzen Laternen, Pergola mit zwei Gittertürmen.
+
+## Neun Wahrzeichen (geladen 2026-12-25, 32 von höchstens 40 erlaubten Fotos, 12 MB)
+
+Nur in `referenzen/fotos/wahrzeichen/`, nie in App oder Repo. Bei jedem Bild ist geprüft, dass Capiz, Iloilo oder Negros Occidental gemeint ist; die Dao-Bäume zeigen die Baumart, nicht den Baum im Ort.
+
+| Datei | Titel | Urheber | Lizenz | Quelle |
+|---|---|---|---|---|
+| wahrzeichen/azucar-1.jpg | Pan de Azucar Island (Concepcion, Iloilo; 10-23-2023).jpg | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Pan_de_Azucar_Island_(Concepcion,_Iloilo;_10-23-2023).jpg) |
+| wahrzeichen/azucar-luft.jpg | Pan de Azucar Island from air (Concepcion, Iloilo; 12-09-2023).jpg | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Pan_de_Azucar_Island_from_air_(Concepcion,_Iloilo;_12-09-2023).jpg) |
+| wahrzeichen/azucar-wolken.jpg | Cloudy Pan de Azucar.jpg | PaintedCarpet | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Cloudy_Pan_de_Azucar.jpg) |
+| wahrzeichen/bago-alt.jpg | Balay ni Tan Juan.JPG | Bago City | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Balay_ni_Tan_Juan.JPG) |
+| wahrzeichen/bago-alt3.jpg | Balay ni tan juan3.JPG | Bago City | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Balay_ni_tan_juan3.JPG) |
+| wahrzeichen/bago-front.jpg | Balay Ni Tan Juan (Rizal Street, Bago City, Negros Occidental; 10-20-2023).jpg | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Balay_Ni_Tan_Juan_(Rizal_Street,_Bago_City,_Negros_Occidental;_10-20-2023).jpg) |
+| wahrzeichen/bago-museum.jpg | Balay Ni Tan Juan Museum in Bago City.jpg | Hptina24 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Balay_Ni_Tan_Juan_Museum_in_Bago_City.jpg) |
+| wahrzeichen/bago-seite.jpg | Balay Ni Tan Juan side view (Rizal Street, Bago City, Negros Occidental; 10-20-2023).jpg | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Balay_Ni_Tan_Juan_side_view_(Rizal_Street,_Bago_City,_Negros_Occidental;_10-20-2023).jpg) |
+| wahrzeichen/bago-tuer.jpg | Balay ni Tan Juan main door and Juan Araneta historical marker.jpg | IJVelas | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Balay_ni_Tan_Juan_main_door_and_Juan_Araneta_historical_marker.jpg) |
+| wahrzeichen/bulubadiangan.jpg | Bulubadiangan Island.jpg | PaintedCarpet | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bulubadiangan_Island.jpg) |
+| wahrzeichen/concepcion-ebbe.jpg | Low Tide (Concepcion, Iloilo).jpg | Shubert Ciencia | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Low_Tide_(Concepcion,_Iloilo).jpg) |
+| wahrzeichen/concepcion-inseln.jpg | Conception Islands 2.jpg | PaintedCarpet | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Conception_Islands_2.jpg) |
+| wahrzeichen/concepcion-pier.jpg | Concepcion, Iloilo Pier.jpg | PaintedCarpet | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Concepcion,_Iloilo_Pier.jpg) |
+| wahrzeichen/dao-banner.jpg | Capriznon Phrasebook banner Dao Church.jpg | Joelaldor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Capriznon_Phrasebook_banner_Dao_Church.jpg) |
+| wahrzeichen/dao-baum.jpg | Dracontomelon dao tree.jpg | Kiruthikapalani | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dracontomelon_dao_tree.jpg) |
+| wahrzeichen/dao-baum-04.jpg | Rare Philippines Dao tree 04.jpg | P1898 | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rare_Philippines_Dao_tree_04.jpg) |
+| wahrzeichen/dao-baum-06.jpg | Rare Philippines Dao tree 06.jpg | P1898 | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rare_Philippines_Dao_tree_06.jpg) |
+| wahrzeichen/dao-baum-08.jpg | Rare Philippines Dao tree 08.jpg | P1898 | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rare_Philippines_Dao_tree_08.jpg) |
+| wahrzeichen/dao-baum-heritage.jpg | Dao Heritage Tree by Gerald Mondala.jpg | GRMondala | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dao_Heritage_Tree_by_Gerald_Mondala.jpg) |
+| wahrzeichen/dao-baum-laos.jpg | Dracontomelon dao racines palettes Laos.jpg | Bibamwen | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dracontomelon_dao_racines_palettes_Laos.jpg) |
+| wahrzeichen/dao-kirche.jpg | Dao Church, Capiz.jpg | Joelaldor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Dao_Church,_Capiz.jpg) |
+| wahrzeichen/dao-kirche-2.jpg | Church of Dao.JPG | Bukidisarog | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Church_of_Dao.JPG) |
+| wahrzeichen/magaso-1.jpg | Mag-asoFallsKabankalanNegrosOcc.jpg | Godopeta7410 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mag-asoFallsKabankalanNegrosOcc.jpg) |
+| wahrzeichen/magaso-2.jpg | Caveman's View.jpg | Aaron Ruy Musa | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Caveman%27s_View.jpg) |
+| wahrzeichen/magaso-3.jpg | Mag-aso waterfalls resort.jpg | Choi2451 | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mag-aso_waterfalls_resort.jpg) |
+| wahrzeichen/mambusao-front.jpg | Church of Mambusao, Capiz.jpg | Joelaldor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Church_of_Mambusao,_Capiz.jpg) |
+| wahrzeichen/mambusao-plaza.jpg | Church and plaza of Mambusao, Capiz.jpg | Iloilo Wanderer | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Church_and_plaza_of_Mambusao,_Capiz.jpg) |
+| wahrzeichen/manaphag.jpg | Mt. Manaphag.jpg | PaintedCarpet | CC BY-SA 3.0 | [Commons](https://commons.wikimedia.org/wiki/File:Mt._Manaphag.jpg) |
+| wahrzeichen/roxas-brunnen.jpg | Immaculate Concepcion Metropolitan Cathedral Roxas with fountain (Rizal Street, Roxas, Capiz; 04-07-2024).jpg | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Immaculate_Concepcion_Metropolitan_Cathedral_Roxas_with_fountain_(Rizal_Street,_Roxas,_Capiz;_04-07-2024).jpg) |
+| wahrzeichen/roxas-front.jpg | Roxas City Cathedral, Capiz.jpg | Joelaldor | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Roxas_City_Cathedral,_Capiz.jpg) |
+| wahrzeichen/roxas-luft.jpg | Roxas City from air (Capiz; 10-19-2022).jpg | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Roxas_City_from_air_(Capiz;_10-19-2022).jpg) |
+| wahrzeichen/roxas-pavillon.jpg | Roxas City Bandstand (Rizal Street, Roxas, Capiz; 04-07-2024).jpg | Patrickroque01 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Roxas_City_Bandstand_(Rizal_Street,_Roxas,_Capiz;_04-07-2024).jpg) |
+
+**Nur angesehen, nichts gespeichert oder abgezeichnet:** Sigma und Mambusao (theoldchurches.com), Plaza von Sigma (cmpg.upv.edu.ph), Museum Ang Panublion (gridcrosser.blogspot.com, newsinfo.inquirer.net/109903),
+Balisong-Höhle (capturecapiz.github.io, capiztourism-ron.blogspot.com), Mag-aso (newsinfo.inquirer.net/623466), Balay ni Tan Juan (negrosseasonofculture.com), Kota (negrosfest.wordpress.com, himamaylancity.gov.ph), Pan de Azucar (en.wikipedia.org).
+
+**Daran erkennt man die Orte:**
+- **Roxas City:** warm beige Kathedrale mit geschwungenem Giebel und Glockenturm links, Plaza davor; rechts das niedrige, weiße, runde Museum mit Flachdach.
+- **Pilar:** scharf ausgewaschener grauer Kalk mit Schraubenpalmen; dunkler Höhlenmund; Tropfsteine und Führer mit Lampe.
+- **Dao:** heller Stamm mit übermannshohen Brettwurzeln; niedrige, geschwärzte Korallensteinkirche mit drei tiefen Bögen; offener Glockenstuhl unter rotem Blechdach.
+- **Sigma:** Bodensterne und runder Brunnen, uralte Bäume mit Ringbank, Rizal auf weißem Stufensockel; Kirche mit Kreuzfenster dahinter.
+- **Mambusao:** sehr breite, niedrige, blassgelbe Front; darüber graue Mauer, die zwischen Pfeilern durchhängt; schlanker sechseckiger Turm aus der Mitte; blau-weiße Heilige in spitzen Nischen.
+- **Bago:** weißes Erdgeschoss mit Eisenkörben vor den Fenstern, vergrautes Holz oben mit Lamellenläden, weites Vordach an dünnen Eisenstangen, rotes Walmdach mit Lüftungsgiebel.
+- **Himamaylan:** niedrige, bewachsene Mauerreste nahe am Wasser.
+- **Kabankalan:** zwei Fälle nebeneinander, heller Nebel über dem Becken, lange Treppe rechts am Hang.
+- **Concepcion:** steiler, oben runder Kegel des Mount Manaphag mit Felsschulter rechts, zweiter Gipfel dahinter, helle Sandbank, weiße Auslegerboote.

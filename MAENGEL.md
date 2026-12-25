@@ -48,3 +48,6 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Große Dinge an Fassaden (Masken, Schilder, Figuren) brauchen einen sichtbaren Halt: Ständer, Rahmen oder Seil.
 - Tore und Bögen stehen über dem Weg, ein Pfosten je Seite, nicht dahinter, und immer gerade von vorn: Quert der Weg das Bild, biegt er unter dem Tor zum Betrachter ab (Pavia), nie das Tor schräg zeichnen. Zebrastreifen führen nie auf ein Gestell.
 - Boote ohne Licht in der Nacht. Büsche, die senkrecht übereinander stehen, wirken gestapelt.
+
+- Neue Wahrzeichen: In Sigma verdeckt der Jeepney am Handy einen Teil der Kinder am Brunnen. In Himamaylan fällt der Baum auf der Mauer neben dem Fort noch stark auf. In Concepcion wirken die Felswände der Insel etwas kantig.
+- Himamaylan: Die Mangroven am Steg sind sehr regelmäßig (gehört zum nächsten Auftrag).

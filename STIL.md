@@ -133,7 +133,7 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Der Fuß steckt in Erde und Gebüsch (Böschung), er endet nie glatt auf der Wiese.
 
 ## 15. Wasser
-- Fallendes Wasser: mehrere `Wasserstrang`-Läufe je Stufe, dazwischen Fels, unten `Gischt`, darüber `Spruehnebel`.
+- Fallendes Wasser: mehrere `Wasserstrang`-Läufe je Stufe, dazwischen Fels, unten `Gischt`.
   Bewegte Strähnen (`Stroemung`) kommen als `wz.bewegt` in eine eigene kleine Ebene.
 - Becken und Teiche haben Tiefe: heller Rand, dunkle Mitte, Spiegelstriche. Alles Wasser fließt irgendwohin (Bach,
   Durchlass, Fluss), nie eine Pfütze ohne Ufer.
@@ -141,8 +141,9 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Meer: eine Wasserkante je Strand (`wellen.tsx`), keine einzelnen Wellenbilder. Pfähle bekommen `Pfahlschaum`,
   Boote kommen in `Schwimmend` (Abschnitt 27).
 - Seichtes Wasser, Riffe und Netze liegen als Form im Wasser (Farbstufen), nie als durchsichtiges Oval darauf.
-- Fluss unter einer Brücke: `Flusslauf` hinten, `furt` im Ort und `flussBruecke` vorn mit denselben Grenzen, damit es
-  ein Fluss ist. Das ferne Ufer ist bewachsen. Watt und Schlick: `Watt`.
+- Watt und Schlick: `Watt` (`flusslauf.tsx`). Nebel über Wasserfällen: `wz-magaso.tsx` (weicher Verlauf, Klasse `nebelt`).
+- Meer hinter der Häuserzeile gibt es nur in Concepcion (`wz-concepcion.tsx`, von Nikolas bestellt). Die Ränder der Bucht schließen Bäume und Felsen, sonst endet das Wasser am Desktop
+  mit einer harten Kante. Boote kommen in `wz.bewegt`.
 
 ## 16. Felder und Vordergrund
 - Reis, Zuckerrohr, Wiesen: Reihen bis unter den Bildrand, die vordersten laufen unten hinaus. Am Boden Erde, Ansätze,
@@ -317,3 +318,13 @@ Vor dem Zeichnen aus Fotos aufgeschrieben (`referenzen/QUELLEN.md`, „Schiffe u
 - Laternen, Fahnen und Bänke vor dem Gebäude auf freie Stellen: nicht vor Treppen, Tischen, Köpfen oder gleichfarbigen Dingen (blaue Fahne vor blauem Tank).
 - Industrie wirkt groß durch kleine Leute, Rohre, Leitern und Rost in Läufern, nicht durch größere Teile. Dampf an zwei bis drei Stellen, Förderbänder enden in einem Gebäude.
 - Leuchttürme der Region: schlanke weiße Betonsäule mit Solarlampe neben altem Wärterhaus (Gigantes), rostiger Eisenturm neben überwachsener Ruine (Guisi). Keine rot-weißen Nordsee-Türme als Wahrzeichen.
+
+## 33. Wahrzeichen nach Vorbild (`wz-roxas.tsx`, `wz-magaso.tsx`, `wz-dao.tsx`, `wz-sigma.tsx`, `wz-mambusao.tsx`, `wz-pilar.tsx`, `wz-bago.tsx`, `wz-himamaylan.tsx`, `wz-concepcion.tsx`)
+- **Erst die Merkmale, dann die Zeichnung:** zwei, drei Dinge, an denen man den Ort erkennt (`referenzen/QUELLEN.md`). Sie liegen oberhalb von y ≈ -25, weil der Jeepney darunter alles verdeckt. Höhlenboden und
+  Plaza sind deshalb angehoben, mit Treppe oder ansteigender Fläche.
+- **Mauern altern gleich:** `verwitterung.ts` hat `putzflecken` (Flecken), `zungen` (Regenspuren unter Gesimsen), `belag` (dunkler Saum auf Kanten), `rundbogen`, `stichbogen`, `ring`. Farbe dafür ist ein dunkles Grau mit etwas
+  Grün oder Braun, Deckkraft 0.2 bis 0.6.
+- **Nachbarn unterscheiden sich im Aufbau, nicht nur in der Farbe:** Dao Baum links und niedrige Steinkirche rechts, Sigma Platz vorn und Kirche klein dahinter, Mambusao breite Front in der Mitte.
+- **Berg oder Fels:** keine geraden Streifen und keine einzelnen Punkte. Wenige breite Rücken, gewundene Schluchten, Baumkronen als kleine Bögen, Fels als zusammenhängende Wand.
+- **Baumwurzeln** laufen nach unten dünn aus, sonst wirken sie wie Rohre. Ein Baum auf einem Bauwerk bleibt kleiner als das Bauwerk.
+- Am Ende einmal ohne Jeepney ansehen (`ohne: ['jeep']` in `foto.mjs`): So sieht man, ob Wege ankommen.

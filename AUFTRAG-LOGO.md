@@ -1,7 +1,8 @@
 # Nächster Auftrag: Logo, zweite Runde (von Nikolas, 2026-12-25)
 
-**Vier Fassungen gezeichnet und ihm am 2026-12-25 als Bilder geschickt (`logo/runde2.ts`), er muss noch eine Nummer nennen.** Empfehlung: 3.
+**Vier Fassungen gezeichnet und ihm am 2026-12-25 als Bilder geschickt (`logo/runde2.ts`), er muss noch eine Nummer nennen.** Frühere Empfehlung: 3.
 1 Ruhig (gerade Linie, Streifen, Sonne einfarbig), 2 Dünung (zwei runde Wellen, zweifarbig), 3 Spiegelung (gerade Linie, Sonne als Streifen im Wasser, einfarbig), 4 Klingen im Wasser (große Sonne, zweifarbig).
+5 Spiegelung groß (wie 3, Sonne füllt das Bild; am 2026-12-25 dazugekommen). **Neue Empfehlung: 5.** Am selben Tag noch einmal alle fünf neben dem jetzigen Icon geschickt (`/logo/runde2-auswahl.html`).
 Nennt er eine: beim nächsten Zwischenstand einbauen, veröffentlichen, Anleitung fürs iPhone geben (Ende von `FRAGEN.md`). Bilder neu: `/logo/runde2-bild.html`.
 
 **Maße der Flaggensonne** (Executive Order 23 von 1936, Bauzeichnung auf Wikimedia Commons): Scheibe 18, großer Strahl 10, kleine 8 Einheiten; Bündel 22,5° breit = kleiner Strahl 1, Lücke 1, großer 2,

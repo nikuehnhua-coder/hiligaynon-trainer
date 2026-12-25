@@ -50,7 +50,7 @@ const duenung = (c: Farben, { klein }: Art) => {
     for (let i = ab - 3 * l; i < 1500; i += l) d += `c${l * 0.19} 0 ${l * 0.31} ${-hoch} ${l * 0.5} ${-hoch}s${l * 0.31} ${hoch} ${l * 0.5} ${hoch}`
     return `<path d="${d}V1500H-900z" fill="${f}"/>`
   }
-  return flaeche(c.grund) + flaggensonne({ x, y, r, f: c.sonne, dunkel: c.kante, klein }) + welle(y + 6, 66, klein ? 256 : 92, c.meer) + welle(y + 196, 74, klein ? 0 : 302, c.vorn)
+  return flaeche(c.grund) + flaggensonne({ x, y, r, f: c.sonne, dunkel: c.kante, klein }) + welle(y - 6, 66, klein ? 256 : 92, c.meer) + welle(y + 196, 74, klein ? 0 : 302, c.vorn)
 }
 /* 3 Spiegelung: gerade Linie, die Sonne liegt als Streifen im Wasser, nach vorn schmaler */
 const spiegel = (c: Farben, { klein }: Art) => {
@@ -59,6 +59,13 @@ const spiegel = (c: Farben, { klein }: Art) => {
   const b = (dy: number) => Math.sqrt(Math.max(0, r * r - (dy * 0.62) ** 2))
   return flaeche(c.grund) + flaggensonne({ x, y, r, f: c.sonne, klein }) + flaeche(c.meer, y) +
     (klein ? s(64, 62, b(80)) + s(196, 62, b(236)) : [[42, 34], [112, 34], [182, 34], [252, 34], [322, 26]].map(([d, h]) => s(d, h, b(d + 10))).join(''))
+}
+/* 5 Spiegelung groß: wie 3, die Sonne füllt das Bild, vier kräftige Streifen */
+const spiegelGross = (c: Farben, { klein }: Art) => {
+  const [x, y, r] = [512, 634, 272]
+  const s = (dy: number, h: number, b: number) => `<rect x="${z(x - b)}" y="${z(y + dy)}" width="${z(2 * b)}" height="${h}" fill="${c.sonne}"/>`
+  return flaeche(c.grund) + flaggensonne({ x, y, r, f: c.sonne, klein }) + flaeche(c.meer, y) +
+    (klein ? s(74, 70, 236) + s(218, 70, 130) : s(48, 44, 262) + s(134, 40, 222) + s(216, 36, 166) + s(294, 32, 96))
 }
 /* 4 Klingen im Wasser: gerade Linie, darunter lange spitze Lichter in der Form der Klingen, größerer Ausschnitt */
 const klingenmeer = (c: Farben, { klein }: Art) => {
@@ -75,6 +82,7 @@ export const RUNDE2 = [
   { id: 'duenung', name: '2 · Dünung', text: 'Zwei lange, runde Wellen. Sonne zweifarbig wie bei „Klingen“.', bild: duenung },
   { id: 'spiegel', name: '3 · Spiegelung', text: 'Gerade Linie, die Sonne liegt als Streifen im Wasser. Sonne einfarbig.', bild: spiegel },
   { id: 'klingenmeer', name: '4 · Klingen im Wasser', text: 'Gerade Linie, lange spitze Lichter statt Zacken. Größere Sonne, zweifarbig.', bild: klingenmeer },
+  { id: 'spiegelgross', name: '5 · Spiegelung groß', text: 'Wie 3, aber die Sonne füllt das Bild und die Streifen sind kräftiger.', bild: spiegelGross },
 ] as const satisfies { id: string; name: string; text: string; bild: (c: Farben, a: Art) => string }[]
 
 export const runde2 = (id: string, art: Art = {}) => {

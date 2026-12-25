@@ -6,7 +6,7 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`.
 
 **Danach am selben Tag:**
-- `AUFTRAG-LOGO.md`: vier Fassungen mit der echten Flaggensonne sind gezeichnet und ihm geschickt (Empfehlung Nummer 3). **Wartet auf seine Nummer**, dann beim nächsten Zwischenstand einbauen.
+- `AUFTRAG-LOGO.md`: vier Fassungen mit der echten Flaggensonne sind gezeichnet und ihm geschickt (inzwischen fünf, Empfehlung Nummer 5). **Wartet auf seine Nummer**, dann beim nächsten Zwischenstand einbauen.
 - `AUFTRAG-LINIEN.md`: **fertig und live.** Abschnitt „Neue Linien“.
 - `AUFTRAG-SCHULEN.md`: **fertig und live** (alle drei Schritte). Abschnitt „Schulen und Zweckbauten“.
 - Später, eigener Auftrag von ihm: neun Wahrzeichen tauschen (`FRAGEN.md` 9). Diese neun bis dahin nicht anfassen.

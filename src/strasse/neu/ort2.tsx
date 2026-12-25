@@ -63,6 +63,6 @@ export const ORTE_2: Record<string, Ortsbild> = {
   },
   'Nueva Valencia': {
     wz: { links: -130, rechts: 134, bild: <GuisiLeuchtturm /> }, dx: 26, motiv: felsbucht, platz: 'gras', wege: [{ art: 'trampel', x: 46, y: 2, b: 8, bu: 19, fuss: 52, schwung: -5, saat: 5 }],
-    links: [land('payag', 3), land('palmen', 6)], rechts: [land('plantage', 7), land('kuboC', 8)],
+    links: [land('payag', 3), land('palmen', 6)], rechts: [land('waesche', 7), land('kuboC', 8)],
   },
 }

@@ -23,7 +23,7 @@ export const ORTE_5: Record<string, Ortsbild> = {
   },
   Dumangas: {
     wz: { links: -156, rechts: 160, bild: <DumangasHafen /> }, dx: 40, platz: 'hafen', motiv: lkwFaehre, tiefe: 54,
-    links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'petrol', 115, { name: 'Truck Parts' })], rechts: [haus(60, 'garkueche', [], 'blech', 'mint', 'rot', 116, { name: 'Driver Stop' }), land('halle', 6)],
+    links: [haus(58, 'eisenwaren', ['wohnen'], 'blech', 'terra', 'petrol', 115, { name: 'Truck Parts' })], rechts: [haus(60, 'garkueche', [], 'blech', 'mint', 'rot', 116, { name: 'Driver Stop' }), land('netze', 6)],
   },
   Anilao: {
     wz: { links: -146, rechts: 150, bild: <AnilaoKirche /> }, dx: 32, platz: 'garten', feld: 'reis', szene: 2, vorn: ['bank', 'rabatte', 'baum', 'spielplatz'],

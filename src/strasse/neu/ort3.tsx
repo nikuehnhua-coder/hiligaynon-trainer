@@ -18,7 +18,7 @@ export const ORTE_3: Record<string, Ortsbild> = {
   },
   Silay: {
     wz: { links: -150, rechts: 150, bild: <SilayHaus /> }, dx: 36, platz: 'garten',
-    links: [BATO, haus(58, 'baeckerei', ['erker'], 'volute', 'gelb', 'petrol', 83, { name: 'El Ideal Bakes', text: '1920' })], rechts: [land('hacienda', 5), { art: 'garten', b: 44, saat: 7 }],
+    links: [BATO, haus(58, 'baeckerei', ['erker'], 'volute', 'gelb', 'petrol', 83, { name: 'El Ideal Bakes', text: '1920' })], rechts: [land('mango', 5), { art: 'garten', b: 44, saat: 7 }],
   },
   Victorias: {
     wz: { links: -156, rechts: 142, bild: <Zuckermuehle /> }, dx: 36, platz: 'erde', wege: [{ art: 'erde', x: 36, b: 20, bu: 32, fuss: 44, schwung: 3, hof: [{ x: 30, b: 110, von: -6, bis: 26 }], spur: true, saat: 5 }], prov: 0.5, feld: 'rohr', zebra: false,
@@ -34,11 +34,11 @@ export const ORTE_3: Record<string, Ortsbild> = {
   },
   Bago: {
     wz: { links: -142, rechts: 142, bild: <BagoBruecke /> }, dx: 38, platz: 'gras', furt: [-62, 146], motiv: flussBruecke(-62, 146, 7), prov: 0.5, zebra: false,
-    links: [land('bambus', 5), haus(60, 'garkueche', ['balkone'], 'schrift', 'blau', 'terra', 88, { name: 'River Grill' })], rechts: [land('weide', 6), land('hacienda', 8)],
+    links: [land('bambus', 5), haus(60, 'garkueche', ['balkone'], 'schrift', 'blau', 'terra', 88, { name: 'River Grill' })], rechts: [land('weide', 6), land('kuboE', 8)],
   },
   'La Carlota': {
     wz: { links: -156, rechts: 150, bild: <Zuckerbahn /> }, dx: 40, platz: 'erde', wege: [{ art: 'erde', x: 40, y: 4, b: 18, bu: 28, fuss: 30, schwung: -4, hof: [{ x: 34, b: 106, von: -4, bis: 24 }], spur: true, pfuetze: [0.7, -0.9], saat: 10 }], horizont: 'muehle', prov: 0.6, feld: 'rohr', zebra: false,
-    links: [land('halle', 7), land('rohr', 3)], rechts: [land('hacienda', 3), land('rohrErnte', 6)],
+    links: [land('pumpe', 7), land('rohr', 3)], rechts: [land('hacienda', 3), land('rohrErnte', 6)],
   },
   Himamaylan: {
     wz: { links: -136, rechts: 140, bild: <HimamaylanMangroven /> }, dx: 30, platz: 'gras', wege: [{ art: 'trampel', x: -59, y: 27, b: 14, bu: 20, fuss: -58, schwung: 0, saat: 3 }], prov: 0.55, motiv: mangrovensteg(4),

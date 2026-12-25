@@ -1,6 +1,7 @@
 // Verbindet die Startseite mit dem Stau: Wie lang ist er, was ist seit dem letzten Mal passiert, ist die Kamerafahrt dran?
 // Liest den Lernstand nur. Gemerkt wird allein, an welchem Tag die Kamerafahrt schon lief (localStorage, je Gerät).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { gescrollt } from '../../geraet'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { buehneSperren, introLaeuftNoch, nachIntro } from '../../intro/buehne'
 import { lerntag } from '../../lerntag'
@@ -105,7 +106,7 @@ export function useStau({ bereit, fahrt, onLosfahren }: { bereit: boolean; fahrt
       } else {
         await pause(700)
         // Wer schon etwas anderes tut, wird nicht gestört
-        if (!da.current || window.scrollY > 40 || document.querySelector('.blatt, .dialog, .st-karte')) return
+        if (!da.current || gescrollt() > 40 || document.querySelector('.blatt, .dialog, .st-karte')) return
         merken(fahrtTag)
         await griff.current?.fahrt('ruhig')
       }

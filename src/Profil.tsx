@@ -1,3 +1,4 @@
+import { nachOben } from './geraet'
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
@@ -43,9 +44,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
     }
   })
   const [einstellungen, setEinstellungen] = useState(false)
-  useEffect(() => {
-    window.scrollTo(0, 0) // gibt in neuen Browsern etwas zurück, darf hier nicht durchgereicht werden
-  }, [einstellungen])
+  useEffect(nachOben, [einstellungen])
   if (!daten) return null
   const { stand } = daten
   // Die Linie, auf der es gerade weitergeht, ist aufgeklappt

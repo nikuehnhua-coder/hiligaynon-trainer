@@ -4066,6 +4066,53 @@ textarea {
   }
 }
 
+/* Die vier Hauptseiten scrollen in einem eigenen Bereich, die Seite selbst steht still. Gemessen am 25.12. im Simulator: Scrollt die ganze Seite,
+   klappt Safari seine Leiste ein, die Szene wird mitten im Scrollen neu gezeichnet und alles darunter springt um 20 Punkte; die untere Leiste
+   wandert beim Dehnen mit, und oben zeigt iOS nur eine einfarbige Fläche statt des Himmels. */
+@media (pointer: coarse) {
+  html:has(.rolle),
+  html:has(.rolle) body {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .rolle {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100dvh;
+    overflow: hidden auto;
+    overscroll-behavior: none contain;
+    touch-action: pan-y;
+    scrollbar-width: none;
+    /* steht fest und ist nur beim Dehnen zu sehen: oben die Kopfzeile oder der Himmel, unten Sand */
+    background: linear-gradient(var(--rand, var(--sand)) 50%, var(--sand) 50%);
+  }
+  .rolle > .app {
+    min-height: 100%;
+  }
+  /* Auf der Leiste gezogen, darf sich nichts bewegen */
+  .tabs {
+    touch-action: none;
+  }
+  /* Ein offenes Blatt gehört zur Seite: Sie darf dahinter nicht mitscrollen */
+  .rolle:has(.blatt-hintergrund, .dialog-hintergrund) {
+    overflow: hidden;
+  }
+}
+
+/* Vom Homescreen gibt iOS der App nur dann die ganze Höhe, wenn die Seite selbst so hoch ist (sonst bleibt unten ein Streifen in Höhe der Uhrleiste frei) */
+@media (pointer: coarse) and (display-mode: standalone) {
+  html:has(.rolle),
+  html:has(.rolle) body {
+    height: 100lvh;
+    overflow: visible;
+  }
+  .rolle {
+    height: 100lvh;
+  }
+}
+
 /* Beim Dehnen am Rand sieht man hinter die Seite: oben die Randfarbe (Himmel, Kopfzeile), unten Sand. Die Fläche steht fest. */
 @media (pointer: coarse) {
   body:has(.app)::after {

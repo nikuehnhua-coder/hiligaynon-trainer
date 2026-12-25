@@ -112,9 +112,9 @@
 .strassen-pfad { position: relative; }
 .strassen-pfad > .linien-wahl, .strassen-pfad > .pfad-raster, .strassen-pfad > .fahrplan { transition: opacity 0.6s ease 0.15s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s; }
 /* Kamerafahrt: Bedienung weg, die Szene rückt etwas zur Mitte */
-.st-unterwegs > .buehne { transform: translateY(17dvh); }
+.st-unterwegs > .buehne { transform: translateY(17svh); }
 .st-unterwegs > .linien-wahl, .st-unterwegs > .pfad-raster, .st-unterwegs > .fahrplan { opacity: 0; transform: translateY(70px); pointer-events: none; transition-duration: 0.3s; transition-delay: 0s; }
-.st-unterzeile { position: absolute; left: 0; right: 0; top: calc(clamp(300px, 50dvh, 600px) + 17dvh + 4px); padding: 0 22px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.st-unterzeile { position: absolute; left: 0; right: 0; top: calc(clamp(300px, 50svh, 600px) + 17svh + 4px); padding: 0 22px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
 .st-unterwegs > .st-unterzeile { opacity: 1; transition-delay: 0.2s; }
 .st-unterzeile > span { display: block; margin-top: 10px; font-size: 0.85rem; color: var(--leise); }
 .st-zeile { margin: 0; font-size: 1rem; line-height: 1.35; color: var(--tinte, #22343a); }
@@ -148,7 +148,7 @@
 .st-eintrag .leise { color: var(--leise); font-size: 0.86rem; }
 
 @media (min-width: 900px) {
-  .st-unterwegs > .buehne { transform: translateY(11dvh); }
+  .st-unterwegs > .buehne { transform: translateY(11svh); }
   .st-unterzeile { top: auto; bottom: 34px; }
   .st-karte { border-radius: 22px; margin-bottom: 90px; }
 }

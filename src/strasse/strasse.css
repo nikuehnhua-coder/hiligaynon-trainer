@@ -388,7 +388,12 @@
 .strassen-pfad .buehne {
   margin: calc(-1 * (var(--sicher-oben) + 16px)) calc(50% - 50vw) 0;
   /* halbe Höhe einschließlich Statusleiste, damit „Lektion starten“ ohne Scrollen zu sehen ist */
-  height: clamp(calc(var(--sicher-oben) + 300px), 50dvh, 600px);
+  height: clamp(calc(var(--sicher-oben) + 300px), 50svh, 600px); /* svh: gleich hoch, auch wenn Safari seine Leiste ein- oder ausklappt */
+}
+@media (pointer: coarse) and (display-mode: standalone) {
+  .strassen-pfad .buehne {
+    height: clamp(calc(var(--sicher-oben) + 300px), 50lvh, 600px); /* svh zählt hier die Uhrleiste nicht mit */
+  }
 }
 
 .strassen-pfad .halt-info {
@@ -1142,6 +1147,7 @@
 .neu-himmel {
   position: absolute;
   inset: 0 0 auto;
+  will-change: transform; /* eigene Ebene: Nur so malt iOS auch den Himmel über dem oberen Rand, den man beim Ziehen sieht */
 }
 
 .neu-abend {

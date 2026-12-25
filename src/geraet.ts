@@ -56,6 +56,14 @@ function tastaturBeobachten() {
   sicht.addEventListener('resize', messen)
 }
 
+/** Am Handy scrollen die vier Hauptseiten in einem eigenen Bereich (.rolle in styles.css), nicht die ganze Seite */
+const rolle = () => { const r = document.querySelector<HTMLElement>('.rolle'); return r && getComputedStyle(r).overflowY === 'auto' ? r : null }
+export const gescrollt = () => rolle()?.scrollTop ?? window.scrollY
+export function nachOben() {
+  rolle()?.scrollTo(0, 0)
+  window.scrollTo(0, 0)
+}
+
 let holtHoehe = false
 /**
  * iOS lässt die App vom Homescreen nach dem Schließen der Tastatur zu niedrig stehen (unten bleibt ein Streifen in Höhe der

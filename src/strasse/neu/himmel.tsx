@@ -15,7 +15,7 @@ export const gestirn = (l: Licht, horizont: number, b: number, s: number, rand =
   oben: Math.max(0, horizont - 420 * s),
 })
 /** `horizont`: Pixel vom oberen Rand bis zum Horizont; b = Breite in Pixeln, s = Pixel je Einheit */
-export function Himmel({ l, horizont, b, s, rand = 0, name = 'tag' }: { name?: string; /** Pixel, die oben nicht zu sehen sind */ rand?: number; l: Licht; horizont: number; b: number; s: number }) {
+export function Himmel({ l, horizont, b, s, rand = 0, name = 'tag', flach }: { name?: string; /** Über dieser Höhe einfarbig: In Safari liegt darüber die Uhrleiste, und die hat immer nur eine Farbe */ flach?: { bis: number; farbe: string }; /** Pixel, die oben nicht zu sehen sind */ rand?: number; l: Licht; horizont: number; b: number; s: number }) {
   const sterne = useMemo(() => reihe(46, (i) => ({ x: zufall(i * 3.7) * 100, y: zufall(i * 5.1) * 82, r: 0.7 + zufall(i * 9) * 1.1 })), [])
   const [f0, f1, f2, f3] = l.himmel
   const { x: sx, y: sy, oben } = gestirn(l, horizont, b, s, rand)
@@ -36,6 +36,7 @@ export function Himmel({ l, horizont, b, s, rand = 0, name = 'tag' }: { name?: s
         </radialGradient>
       </defs>
       <rect width="100%" height="100%" fill={`url(#neu-himmel-${name})`} />
+      {flach && <rect width="100%" height={flach.bis + 0.5} fill={flach.farbe} />}
       {l.sterne > 0.02 && <g fill="#f4f1dd" opacity={l.sterne}>{sterne.map((q, i) => <circle key={i} cx={`${q.x}%`} cy={(horizont * q.y) / 100} r={q.r} />)}</g>}
       <circle cx={sx} cy={sy} r={r * (l.mond > 0.5 ? 3.4 : 5.4)} fill={`url(#neu-sonne-${name})`} />
       <circle cx={sx} cy={sy} r={l.mond > 0.5 ? r * 0.86 : r} fill={l.sonne} />

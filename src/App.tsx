@@ -1,6 +1,6 @@
 import { TabKnopf } from './TabKnopf'
 import { Schieber } from './Schalter'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import Strassenpfad from './Strassenpfad'
 import Lektion from './Lektion'
 import Lernsitzung from './Lernsitzung'
@@ -19,7 +19,7 @@ import Woerterbuch from './Woerterbuch'
 import { AnmeldeDialog } from './Abgleich'
 import type { Lektion as LektionT } from './lernpfad'
 import { tx, useSpracheGeladen } from './sprache'
-import { randfarbe } from './geraet'
+import { nachOben, randfarbe } from './geraet'
 import { aktualisierungPausieren } from './aktualisierung'
 
 const KURZ_MINUTEN = 5 // „5 Minuten“ für unterwegs
@@ -42,9 +42,7 @@ export default function App() {
 
   const sprache = useSpracheGeladen()
 
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [tab, vollbild, setId])
+  useEffect(nachOben, [tab, vollbild, setId])
 
   // Fläche hinter der Statusleiste: Himmel auf der Startseite, sonst die Farbe der jeweiligen Seite
   useEffect(() => randfarbe(vollbild ? 'sand' : tab === 'pfad' ? 'himmel' : 'meer'), [tab, vollbild])
@@ -75,7 +73,9 @@ export default function App() {
     )
 
   return (
-    <div className="app mit-tabs" key={sprache}>
+    <Fragment key={sprache}>
+      <div className="rolle">
+      <div className="app mit-tabs">
       {tab === 'pfad' && (
         <Strassenpfad
           onLektion={(lektion) => setVollbild({ art: 'lektion', lektion })}
@@ -93,6 +93,8 @@ export default function App() {
       {tab === 'profil' && (
         <Profil key={profilNr} onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik, nurLesen: true })} />
       )}
+      </div>
+      </div>
 
       <nav className="tabs">
         <div className="tabs-innen">
@@ -124,14 +126,14 @@ export default function App() {
             onClick={() => {
               setTab('profil')
               setProfilNr((n) => n + 1)
-              window.scrollTo(0, 0)
+              nachOben()
             }}
             text={tx('Profil', 'Profile')}
           />
         </div>
       </nav>
       <AnmeldeDialog />
-    </div>
+    </Fragment>
   )
 }
 

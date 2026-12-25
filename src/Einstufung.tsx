@@ -1,8 +1,9 @@
 // Einstufungstest pro Linie: aus jedem noch offenen Halt werden bis zu drei Wörter abgefragt.
 // Wer einen Halt besteht, bekommt ihn gutgeschrieben (Wörter landen in den Wiederholungen).
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { db, type Richtung } from './db'
 import { klang } from './klang'
+import { Kuerzel } from './Lektion'
 import { lektionsWoerterSpeichern } from './lernen'
 import { lektionGeschafft, type Einheit } from './lernpfad'
 import { auswahl } from './pruefen'
@@ -98,6 +99,22 @@ export default function Einstufung({ linie, onEnde }: { linie: number; onEnde: (
     )
   }
 
+  // Tasten wie in der Lektion: 1–4 wählen, Esc weiß ich nicht
+  const taste = useRef<(e: KeyboardEvent) => void>(() => {})
+  useEffect(() => {
+    taste.current = (e) => {
+      if (fertig || !frage || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape') return antworten(null)
+      const o = optionen[Number(e.key) - 1]
+      if (o) antworten(o.id)
+    }
+  })
+  useEffect(() => {
+    const t = (e: KeyboardEvent) => taste.current(e)
+    window.addEventListener('keydown', t)
+    return () => window.removeEventListener('keydown', t)
+  }, [])
+
   async function uebernehmen() {
     setSpeichert(true)
     for (const h of halte.filter((h) => ergebnis.get(h.id)))
@@ -158,6 +175,14 @@ export default function Einstufung({ linie, onEnde }: { linie: number; onEnde: (
             )
           })}
         </ul>
+        {halte.some((h) => !ergebnis.has(h.id)) && (
+          <p className="hinweis">
+            {tx(
+              '– heißt: nicht geprüft. Nach zwei Halten in Folge mit vielen neuen Wörtern hört der Test auf.',
+              '– means: not tested. The test stops after two stops in a row with many new words.',
+            )}
+          </p>
+        )}
         {bestanden.length > 0 ? (
           <>
             <button className="haupt abschluss-weiter" onClick={uebernehmen} disabled={speichert}>
@@ -242,6 +267,7 @@ export default function Einstufung({ linie, onEnde }: { linie: number; onEnde: (
         <button className="neben weiss-nicht" onClick={() => antworten(null)} disabled={gewaehlt !== null}>
           {tx('Weiß ich nicht', 'I don’t know')}
         </button>
+        <Kuerzel>{tx(`1–${optionen.length} wählen · Esc weiß ich nicht`, `1–${optionen.length} choose · Esc don’t know`)}</Kuerzel>
       </div>
     </main>
   )

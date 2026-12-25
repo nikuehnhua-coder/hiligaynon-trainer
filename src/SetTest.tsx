@@ -144,10 +144,10 @@ export default function SetTest({ set, onEnde }: { set: VokabelSet; onEnde: () =
       )}
       {nachfragen && (
         <Nachfrage
-          titel={tx('Test abbrechen?', 'Quit the test?')}
+          titel={tx('Test verlassen?', 'Quit the test?')}
           text={tx('Das Ergebnis wird nicht angezeigt.', 'You won’t see a result.')}
           bleiben={tx('Weitermachen', 'Keep going')}
-          verlassen={tx('Abbrechen', 'Quit')}
+          verlassen={tx('Test verlassen', 'Quit')}
           onBleiben={() => setNachfragen(false)}
           onVerlassen={onEnde}
         />

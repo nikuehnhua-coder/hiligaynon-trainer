@@ -105,7 +105,7 @@ test('Sicherung: beschädigte Einträge werden übersprungen, fremde Dateien abg
   await expect(backupLaden(datei('kein json'))).rejects.toThrow('gültige Sicherung')
   await expect(backupLaden(datei({ app: 'anders' }))).rejects.toThrow('keine Sicherung')
   const r = await backupLaden(datei({ app: 'hiligaynon-trainer', format: 1, karten: [null, { id: 'a' }], wiederholungen: [{}], lektionen: [null] }))
-  expect(r).toEqual({ kartenNeu: 0, kartenAktualisiert: 0, wiederholungenNeu: 0 })
+  expect(r).toEqual({ kartenNeu: 0, kartenAktualisiert: 0, lektionenNeu: 0, wiederholungenNeu: 0 })
 })
 
 test('Alte Einträge ohne Tag behalten nach der Reise ihren Tag', async () => {

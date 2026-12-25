@@ -54,3 +54,13 @@ Aufwand: klein = ein Abend, mittel = einige Tage, groß = eigenes Projekt. Nicht
 ## Aus dem Stau-Auftrag (2026-12-25)
 - **Intro-Farbregeln nach dem Intro entfernen** (klein, unsichtbar): `html:has(#intro…)` in `src/intro/intro.css` lässt den Browser bei jeder kleinen Änderung die ganze Szene neu berechnen
   (gemessen 8,6 statt 0,3 ms). Am Intro selbst ändert sich nichts. Nicht gemacht, weil das Intro nicht angefasst werden sollte.
+
+## Aus der Fehlersuche (2026-12-25), nach Wichtigkeit
+Die eindeutigen Fehler sind behoben (Liste: `auftraege-archiv/FEHLERLISTE.md`). Übrig ist, was eine Entscheidung von dir braucht oder größer ist:
+1. **Englische Bedeutungen glätten** (mittel): 71 sind sehr lang, manche holprig („of clothes, to wash“), bei bulig steht „bunch of banana fruits“ vor „help“. Braucht eine Durchsicht Wort für Wort.
+2. **Wortart passt nicht zur Übersetzung** (klein): hulat steht als Substantiv bei „warten“. Kommt aus dem alten Wörterbuch. Vorschlag: Wortart in solchen Fällen weglassen.
+3. **Neue Wörter aus einem Set erst vorstellen** (mittel): In Lektionen werden sie gezeigt, in Sets sofort abgefragt.
+4. **Notizen am Wort** (klein): Dort stehen Arbeitsnotizen („Bei Motus (1971): …“). Für dich vielleicht interessant, für andere zu viel. Einklappen?
+5. **Sprache beim ersten Start** (klein): Ein englisches Handy bekommt trotzdem die deutsche App; umstellen geht nur im Profil.
+6. **Deutsches Wörterbuch** (klein): „water“ findet tubig nicht zuerst. Und die Suche ist weg, wenn man den Tab wechselt.
+7. **Kleinigkeiten:** langer Satz am Ende der „5 Minuten“, Fehlerliste im Hör-Modus scrollt in einem kleinen Kasten, Konfetti liegt über dem Text.

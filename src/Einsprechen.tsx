@@ -455,7 +455,7 @@ export function SprechReihe({
       <div className="lektion-zeile">
         <p className="lektion-titel">
           {art === 'wort' ? 'Record words' : 'Record sentences'}
-          {jetzt && ` · ${nr < linie1 ? `Line 1, ${linie1 - nr} left` : `${liste.length - nr} left`}`}
+          {jetzt && ` · ${nr < linie1 ? `Level 1, ${linie1 - nr} left` : `${liste.length - nr} left`}`}
         </p>
         {nr > 0 && (
           <button
@@ -521,6 +521,7 @@ export function MeineAufnahmen({
   const [zeigen, setZeigen] = useState(60)
   const [sicher, setSicher] = useState(false)
   const [spielt, setSpielt] = useState('')
+  const [weg, setWeg] = useState('') // erster Tipp auf „Delete“: erst nachfragen
   const liste = [...aufnahmen.values()].filter((a) => !a.geloescht).sort((a, b) => (a.am < b.am ? 1 : -1))
   return (
     <main className="pruefmodus">
@@ -550,13 +551,16 @@ export function MeineAufnahmen({
                 </button>
                 <button
                   className="modus-chip"
-                  aria-label={`Delete ${a.text}`}
+                  aria-label={`${weg === a.id ? 'Really delete' : 'Delete'} ${a.text}`}
+                  onBlur={() => setWeg('')}
                   onClick={async () => {
+                    if (weg !== a.id) return setWeg(a.id)
+                    setWeg('')
                     await loeschen(a.id)
                     onAufnahme(a.id, null)
                   }}
                 >
-                  Delete
+                  {weg === a.id ? 'Really delete?' : 'Delete'}
                 </button>
               </li>
             ))}

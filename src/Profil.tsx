@@ -157,7 +157,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
             </label>
             {(
               [
-                ['stau', tx('Stau hinter dem Jeepney', 'Traffic jam behind the jeepney'), tx('Wächst, solange du keine Lektion machst. Eine Lektion löst ihn auf.', 'Grows while you do no lessons. A lesson clears it.')],
+                ['stau', tx('Stau hinter dem Jeepney', 'Traffic jam behind the jeepney'), tx('Wächst, solange du keine Lektion machst. Jede Lektion löst ein Stück davon auf.', 'Grows while you do no lessons. Every lesson clears part of it.')],
                 ['stau-fahrt', tx('Kamerafahrt am Stau entlang', 'Camera ride along the jam'), tx('Höchstens einmal am Tag beim Öffnen, nur bei langem Stau', 'At most once a day when you open the app, only for long jams')],
                 ['stau-derb', tx('Derbe Sprüche', 'Rude remarks'), tx('Im Stau wird auch geflucht', 'People in the jam also swear')],
               ] as const
@@ -232,7 +232,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
             </span>
           </div>
         </div>
-        <p className="pausentag mit-hoeren">
+        {daten.gelernt > 0 && <p className="pausentag mit-hoeren">
           <HoerSymbol />
           <span>
             <strong>
@@ -240,11 +240,11 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
             </strong>
             <small>
               {daten.mitTon < HOEREN_AB
-                ? tx(`Ab ${HOEREN_AB} gibt es im Tab Vokabeln die Übung „Hören“.`, `From ${HOEREN_AB} on, the Vocabulary tab offers “Listening”.`)
-                : tx('Üben kannst du sie im Tab Vokabeln unter „Hören“.', 'Practise them in the Vocabulary tab under “Listening”.')}
+                ? tx(`Ab ${HOEREN_AB} gibt es im Tab Vokabeln die Übung „Hören“.`, `From ${HOEREN_AB} on, the Words tab offers “Listening”.`)
+                : tx('Üben kannst du sie im Tab Vokabeln unter „Hören“.', 'Practise them in the Words tab under “Listening”.')}
             </small>
           </span>
-        </p>
+        </p>}
         <p className={`pausentag ${pause ? 'genutzt' : ''}`}>
           <PausenSymbol />
           <span>

@@ -22,17 +22,17 @@ export default function Sicherung() {
     if (!datei) return
     try {
       const r = await backupLaden(datei)
-      const geaendert = r.kartenNeu + r.kartenAktualisiert
+      const zahl = (n: number, de: [string, string], en: [string, string]) => n > 0 && tx(`${n} ${de[n === 1 ? 0 : 1]}`, `${n} ${en[n === 1 ? 0 : 1]}`)
+      const teile = [
+        zahl(r.kartenNeu, ['neue Karte', 'neue Karten'], ['new card', 'new cards']),
+        zahl(r.kartenAktualisiert, ['aktualisierte Karte', 'aktualisierte Karten'], ['updated card', 'updated cards']),
+        zahl(r.lektionenNeu, ['Lektion', 'Lektionen'], ['lesson', 'lessons']),
+        !r.kartenNeu && !r.kartenAktualisiert && zahl(r.wiederholungenNeu, ['Wiederholung', 'Wiederholungen'], ['review', 'reviews']),
+      ].filter(Boolean)
       setMeldung({
-        text: geaendert
-          ? tx(
-              `Geladen: ${r.kartenNeu} neue und ${r.kartenAktualisiert} aktualisierte Karten.`,
-              `Loaded: ${r.kartenNeu} new and ${r.kartenAktualisiert} updated cards.`,
-            )
-          : tx(
-              'Geladen – dein Stand hier war schon aktuell.',
-              'Loaded – your progress here was already up to date.',
-            ),
+        text: teile.length
+          ? `${tx('Geladen', 'Loaded')}: ${teile.join(', ')}.`
+          : tx('Geladen – dein Stand hier war schon aktuell.', 'Loaded – your progress here was already up to date.'),
       })
     } catch (e) {
       setMeldung({ text: (e as Error).message, fehler: true })

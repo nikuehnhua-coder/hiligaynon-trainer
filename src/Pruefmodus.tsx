@@ -78,6 +78,7 @@ export default function Pruefmodus() {
   const [stand, setStand] = useState<PruefStand>(standLaden)
   const [auswahl, setAuswahl] = useState<Auswahl | null>(null)
   const [meldung, setMeldung] = useState('')
+  const [meldungUnten, setMeldungUnten] = useState('') // für die Knöpfe ganz unten: dort, wo man gerade ist
   const [voll, setVoll] = useState(false)
   const [aufnahmen, setAufnahmen] = useState<Aufnahmen>(new Map())
   const [sprechen, setSprechen] = useState<'wort' | 'satz' | 'meine' | null>(null)
@@ -136,7 +137,7 @@ export default function Pruefmodus() {
   async function senden() {
     const jetzt = new Date()
     const name = stand.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'anonymous'
-    const zeit = `${jetzt.toISOString().slice(0, 10)}-${String(jetzt.getHours()).padStart(2, '0')}${String(jetzt.getMinutes()).padStart(2, '0')}`
+    const zeit = `${jetzt.getFullYear()}-${String(jetzt.getMonth() + 1).padStart(2, '0')}-${String(jetzt.getDate()).padStart(2, '0')}-${String(jetzt.getHours()).padStart(2, '0')}${String(jetzt.getMinutes()).padStart(2, '0')}`
     let s = bereit.current
     if (!s) {
       setMeldung(tonOffen > 20 ? 'Preparing your file …' : '')
@@ -161,9 +162,9 @@ export default function Pruefmodus() {
     try {
       await navigator.clipboard.writeText(JSON.stringify(alsDatei(standLaden())))
       aendern((s) => ({ ...s, gesendet: new Date().toISOString() }))
-      setMeldung('Copied. Please paste it into a message to the person who gave you the link.')
+      setMeldungUnten('Copied. Please paste it into a message to the person who gave you the link.')
     } catch {
-      setMeldung('Copying did not work in this browser.')
+      setMeldungUnten('Copying did not work in this browser.')
     }
   }
   async function zurueckholen(f: File | undefined) {
@@ -173,9 +174,9 @@ export default function Pruefmodus() {
       aendern((s) => ausDatei(inhalt, s))
       await ausTonDatei(inhalt)
       setAufnahmen(await alleAufnahmen())
-      setMeldung('Your answers are back.')
+      setMeldungUnten('Your answers are back.')
     } catch {
-      setMeldung('This is not a file from this page.')
+      setMeldungUnten('This is not a file from this page.')
     }
   }
 
@@ -199,6 +200,7 @@ export default function Pruefmodus() {
           onEnde={() => {
             mikrofonAus()
             setMeldung('')
+            setMeldungUnten('')
             setAuswahl(null)
             window.scrollTo(0, 0)
           }}
@@ -209,6 +211,7 @@ export default function Pruefmodus() {
   if (sprechen) {
     const zurueck = () => {
       setMeldung('')
+      setMeldungUnten('')
       setSprechen(null)
       window.scrollTo(0, 0)
     }
@@ -250,7 +253,7 @@ export default function Pruefmodus() {
         <h3>Two things, please</h3>
         <ol>
           <li>
-            <b>Send your answers after every session</b> with the button below. Each file has all your answers so far.
+            <b>Send your answers after every session</b> with the button “Send my answers”. Each file has all your answers so far.
           </li>
           <li>
             <b>Always use the same device and the same browser.</b> Your answers are only saved there.
@@ -366,6 +369,11 @@ export default function Pruefmodus() {
             A file got lost? Send all recordings again
           </button>
         )}
+        {meldungUnten && (
+          <p className="meldung" role="status">
+            {meldungUnten}
+          </p>
+        )}
         <input
           ref={datei}
           type="file"
@@ -425,6 +433,7 @@ function Pruefen({
   const [nr, setNr] = useState(0)
   const [urteil, setUrteil] = useState<Urteil | null>(null)
   const [besser, setBesser] = useState('')
+  const vorher = useRef<Bewertung | null>(null) // was vor dem Ändern gespeichert war
   const p = liste[nr]
   const bisher = p && stand.ergebnisse[p.id]
 
@@ -437,6 +446,7 @@ function Pruefen({
   const zeigen = (n: number) => {
     const b = liste[n] && stand.ergebnisse[liste[n].id]
     const korrektur = b && beantwortet(liste[n], b) && (b.urteil === 'falsch' || b.urteil === 'selten')
+    vorher.current = b ?? null
     setUrteil(korrektur ? b.urteil : null)
     setBesser(korrektur ? (b.besser ?? '') : '')
     setNr(n)
@@ -444,12 +454,13 @@ function Pruefen({
   // Jede Antwort wird sofort gespeichert, auch eine erst halb getippte Korrektur
   const speichern = (u: Urteil, text = '') => onUrteil(p.id, antwort(p, u, text))
   const waehle = (u: Urteil) => {
+    vorher.current = bisher ?? null
     speichern(u)
     if (u === 'gut' || u === 'unsicher') zeigen(nr + 1)
     else setUrteil(u)
   }
   const abbrechen = () => {
-    onUrteil(p.id, null)
+    onUrteil(p.id, vorher.current) // eine frühere Antwort kommt zurück, statt zu verschwinden
     setUrteil(null)
     setBesser('')
   }

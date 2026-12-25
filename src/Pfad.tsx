@@ -20,6 +20,7 @@ import { Deko, Wahrzeichen } from './Landschaft'
 import { ThemenIcon } from './ThemenIcons'
 import { ModusSchalter, useLektionsmodus } from './Schalter'
 import { wortDatei, wortNachId } from './vokabeln'
+import { useBlattTasten } from './blattTasten'
 import { motor } from './klang'
 
 // wieder: Halt mit Stempel, der durch neu dazugekommene Wörter wieder offen ist
@@ -575,6 +576,7 @@ export function HaltBlatt({
   onStart: (l: Lektion) => void
   onSchliessen: () => void
 }) {
+  const blatt = useBlattTasten<HTMLDivElement>(onSchliessen)
   const modus = useLektionsmodus()
   const halte = halteDerLinie(einheit.linie)
   const geschafft = (l: Lektion) => lektionGeschafft(l, gelernt)
@@ -586,7 +588,7 @@ export function HaltBlatt({
 
   return (
     <div className="blatt-hintergrund" onClick={onSchliessen}>
-      <div className="blatt" onClick={(e) => e.stopPropagation()}>
+      <div className="blatt" ref={blatt} tabIndex={-1} role="dialog" aria-modal="true" aria-label={ortVon(einheit)} onClick={(e) => e.stopPropagation()}>
         <div className="blatt-griff" />
         <div className="halt-kopf">
           <div>
@@ -681,10 +683,11 @@ export function GrammatikBlatt({
   onStart: (g: Grammatik) => void
   onSchliessen: () => void
 }) {
+  const blatt = useBlattTasten<HTMLDivElement>(onSchliessen)
   const halte = halteDerLinie(einheit.linie)
   return (
     <div className="blatt-hintergrund" onClick={onSchliessen}>
-      <div className="blatt" onClick={(e) => e.stopPropagation()}>
+      <div className="blatt" ref={blatt} tabIndex={-1} role="dialog" aria-modal="true" aria-label={einheitTitel(einheit)} onClick={(e) => e.stopPropagation()}>
         <div className="blatt-griff" />
         <div className="halt-kopf">
           <div>

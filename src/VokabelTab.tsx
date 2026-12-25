@@ -98,7 +98,7 @@ export default function Vokabeln({
         ) : (
           <span />
         )}
-        <span className="leiste-titel">{tx('Vokabeln', 'Vocabulary')}</span>
+        <span className="leiste-titel">{tx('Vokabeln', 'Words')}</span>
         <span />
       </div>
 
@@ -183,7 +183,7 @@ export default function Vokabeln({
             }}
           />
 
-          {gruppen.map((g) => (
+          {gruppen.filter((g) => g.sets.length > 0).map((g) => (
             <section key={g.titel} className="vk-gruppe">
               {daten.art === 'linie' && <h2 className="abschnitt">{g.titel}</h2>}
               <div className="gruppe">

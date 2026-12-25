@@ -23,6 +23,7 @@ const ablaeufe = [
   ['rest.mjs', 'sicherung'],
   ['rest.mjs', 'vokabeln'],
   ['rest.mjs', 'pruefen'],
+  ['tasten.mjs'],
   ['verwechslung.mjs'],
   ['ueberstand.mjs'],
   ['stau.mjs', 'lernen'],

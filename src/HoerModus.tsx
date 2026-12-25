@@ -84,7 +84,7 @@ export default function HoerModus({ onEnde }: { onEnde: () => void }) {
   return (
     <main className={`lektion ${ausgang ? 'mit-blatt' : ''}`}>
       <div className="lektion-kopf">
-        <button className="schliessen" onClick={() => (aufgabe && schlange.length < gesamt ? setNachfragen(true) : onEnde())} aria-label={tx('Hören beenden', 'End listening')}>
+        <button className="schliessen" onClick={() => (aufgabe && (ausgang || schlange.length < gesamt || schlange.some((a) => a.nochmal)) ? setNachfragen(true) : onEnde())} aria-label={tx('Hören beenden', 'End listening')}>
           ✕
         </button>
         <div className="fortschritt-balken">

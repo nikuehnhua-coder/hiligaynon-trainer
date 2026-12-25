@@ -166,7 +166,8 @@ await laufen(`rueckgaengig-${teil}`, teil === 'wischen' ? 4191 : 4192, ['iphone'
   pruefe(l.length === 1 && l[0].bewertung === 3 && !(await daten(seite)).includes('paar:'), `„War doch richtig“: ${l.map((x) => x.bewertung)}`)
   // Kleiner Tippfehler
   const zweites = await frage()
-  const lang = zweites.de.split(/[;,(]/)[0].trim()
+  // Unter vier Buchstaben („gut“) zählt kein Tippfehler; welches Wort zuerst kommt, hängt vom Tag ab. Englisch gilt genauso
+  const lang = `${zweites.de};${zweites.en}`.split(/[;,(]/).map((t) => t.trim()).find((t) => /^[a-zäöüß ]{4,}$/i.test(t))
   await tippe(lang.slice(0, 2) + 'x' + lang.slice(2))
   const text = await seite.textContent('.rueckmeldung')
   pruefe(text.includes('Fast richtig') && text.includes('Zählt als gewusst'), `Tippfehler: ${text}`)

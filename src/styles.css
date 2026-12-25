@@ -2546,6 +2546,8 @@ textarea {
 
 .haupt:disabled {
   box-shadow: none;
+  opacity: 0.5;
+  cursor: default;
 }
 
 .haupt.zweit {
@@ -3349,6 +3351,9 @@ textarea {
   line-height: 1.5;
   margin: 0 0 0.9rem;
 }
+.g-karte .g-text {
+  margin: 0 0 0.9rem;
+}
 .g-hil {
   color: var(--petrol, #1b7a7f);
   font-style: normal;
@@ -4132,6 +4137,11 @@ html.tastatur-offen .dialog-hintergrund {
   overscroll-behavior: contain;
 }
 
+.blatt:focus,
+.st-karte:focus {
+  outline: none;
+}
+
 .blatt,
 .dialog {
   touch-action: pan-y;
@@ -4170,6 +4180,17 @@ html.tastatur-offen .dialog-hintergrund {
 
   .halt-blaettern {
     gap: 10px;
+  }
+
+  .zurueck {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .zeile select,
+  .abgleich-zeile,
+  .g-stein {
+    min-height: 44px;
   }
 
   .segmente button {

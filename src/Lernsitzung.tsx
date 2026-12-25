@@ -16,7 +16,7 @@ import { db } from './db'
 import { fertigeGrammatik } from './grammatikDaten'
 import { useLernUhr } from './lernzeit'
 import { auswahl, heisst, pruefe, type Pruefung } from './pruefen'
-import { Kuerzel, NichtGesucht, WeissNicht, type Antwort, type Ausgang } from './Lektion'
+import { knopfWirktSelbst, Kuerzel, NichtGesucht, WeissNicht, type Antwort, type Ausgang } from './Lektion'
 import PaarTraining from './PaarTraining'
 import { satzFrage, wortImSatzRichtig, type SatzFrage } from './saetze'
 import { LueckenSatz, SatzBauen, SatzTippen } from './Satzaufgaben'
@@ -129,16 +129,21 @@ export default function Lernsitzung({
     },
     [set],
   )
+  const begonnen = useRef(false)
   const laden = useCallback(
     async (w: RichtungsWahl) => {
       const k = await naechsteFaellige(w)
-      setKarte(k)
+      // Ein Set mit lauter neuen Wörtern fängt gleich mit ihnen an, statt erst „nichts mehr dran“ zu sagen
+      const [erste, ...rest] = !k && set && !begonnen.current ? await neueKarten(set.woerter, w) : []
+      begonnen.current = true
+      if (erste) setNeue(rest)
+      setKarte(k ?? erste ?? null)
       const plan = await heutePlan(w, nur)
       setOffen(plan.dran.length)
       setWarten(plan.warten.length)
       if (!k) zaehleUnbekannte(w)
     },
-    [nur, naechsteFaellige, zaehleUnbekannte],
+    [nur, set, naechsteFaellige, zaehleUnbekannte],
   )
 
   const neueStarten = async () => {
@@ -331,7 +336,7 @@ export default function Lernsitzung({
     const taste = (e: KeyboardEvent) => {
       if (!karte || paare.length || modus === 'aufdecken' || e.repeat) return
       if (aufgedeckt) {
-        if ((e.key !== 'Enter' && e.key !== ' ') || !vorschlag || /^(BUTTON|SUMMARY)$/.test((e.target as HTMLElement).tagName)) return
+        if ((e.key !== 'Enter' && e.key !== ' ') || !vorschlag || knopfWirktSelbst(e.target as HTMLElement)) return
         e.preventDefault()
         return void bewerte(vorschlag)
       }

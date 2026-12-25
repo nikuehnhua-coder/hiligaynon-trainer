@@ -4,7 +4,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 
 ## Aufbau der App (live)
 - Tabs: **Lernen** (Pfad), **Vokabeln** (Sets), **Wörterbuch**, **Profil** (Statistik, Serie mit Pausentag, Wochenrückblick, Stempel- und
-  Grammatik-Heft je Linie aufklappbar). Hinter dem Zahnrad: Sprache, Tagesziel, Töne, Abgleich, Sicherung als JSON-Export/-Import, Prüf-Link.
+  Grammatik-Heft je Linie aufklappbar). Hinter dem Zahnrad: Sprache, Tagesziel, Töne, „Tag und Nacht nach Uhrzeit“ (aus = immer heller Tag), Abgleich, Sicherung als JSON-Export/-Import, Prüf-Link.
 - **Vokabeldaten** in `data/*.json` (1755 Wörter, Stufen 1–5), automatisch geladen, nach Dateiname sortiert.
   Neue Wörter dürfen nie Codeänderungen erfordern. Felder pro Eintrag:
   `id, hil, en, de, wortart, wurzel, affixe, beispiel_hil, beispiel_en, thema, stufe (1–5),
@@ -50,6 +50,11 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Tab Vokabeln** (`VokabelTab.tsx`, `sets.ts`): „Fällig heute“, „Meine schweren Wörter“, Sets nach Linie/Thema/Stufe mit
   Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar. Am Desktop ist rechts immer ein Set offen (fällige, sonst verwechselte, schwere, neue).
 - **Wiederholen** (`Lernsitzung.tsx`, Regeln in `lernen.ts`):
+  - **Nur zwei Stufen** (gewusst = `Good`, nicht gewusst = `Again`). Bei Auswahl, Tippen und Sätzen entscheidet die App, es gibt nur „Weiter“ und beim Tippen „War doch richtig“. Alte Bewertungen
+    (Schwer, Leicht) bleiben im Protokoll stehen; eine Lektion speichert Wörter mit Fehler weiter als `Hard`.
+  - „Aufdecken“ und die Übung „Karteikarten“ nutzen dieselbe `Wischkarte.tsx`: umdrehen, dann rechts „Weiß ich“, links „Weiß ich nicht“ (Leertaste und Pfeile).
+  - **Rückgängig** für die letzte Karte: Vor jeder Antwort wird ein Abdruck der betroffenen Einträge gemerkt und danach genau so zurückgeschrieben (Karte, Protokoll, Verwechslung). Test: `tests/ablauf/rueckgaengig.mjs`.
+  - Ein Set mit lauter neuen Wörtern beginnt sofort mit ihnen.
   - `heutePlan` hält die zweite Richtung eines Worts bis morgen zurück, Termine bleiben unverändert. Überall `heutePlan`/`faelligAnzahl` zum Zählen nehmen, nie `faellig <= jetzt`.
   - Sichere Wörter kommen im Satz (`satzFrage` in `saetze.ts`); „5 Minuten“ ist dieselbe Sitzung mit `minuten`, Reihenfolge nach `wichtigkeit`.
   - Verwechselte Paare (`verwechslung.ts`, `PaarTraining.tsx`): Jede Verwechslung und jede Übung ist ein eigener Eintrag in `einstellungen` (`paar:<id>|<id>:<zeit>`). Das Datenbankschema blieb
@@ -61,6 +66,8 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Klingen fliegen dicht an der Kamera vorbei in die Tiefe und werden zur Sonne, dann Strahlen und Name (Zeiten in `ZEIT`, zusammen
   knapp 3 s); danach wandert die Sonne in 0,7 s an ihren Platz in der Szene, nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste
   überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner läuft.
+  - Strahlen bremsen weich ab und haben in jedem Bild nur eine Biegung; der Hintergrund wandert über mehr als eine Sekunde wie ein Morgenrot. Die Auflösung entscheidet vorab `probe`, nie mitten im Flug.
+    Nur Antippen oder eine Taste beendet das Intro, eine Größenänderung nicht.
   - `zeichner.ts`: Hintergrund, Klingen, Scheibe, Strahlen, Übergang. Die runde Fassung liegt in `alt/`: Daraus ist das Icon gezeichnet, nicht löschen.
   - `ladestand.ts`: wie weit die App wirklich ist, acht Schritte. Dateien melden sich über die Ladeliste des Browsers, `lernstand`, `strasse` und `fertig` meldet die App mit `geschafft`.
     Intro (stehendes Bild, nach 350 ms „Lädt …“) und Ladebild (`src/strasse/neu/laden.tsx`) zeigen denselben Stand. Unter 350 ms ist nichts zu sehen, ab 5 s ein freundlicher Satz.
@@ -82,9 +89,9 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   (nie ein Name), aussortiert oder gelöscht. Beides schreibt nur `scripts/aufnahmen.mjs`. Die Tondateien liegen **nicht** auf `main`, sondern im Zweig `ton` ohne Verlauf (gelöscht heißt damit wirklich gelöscht);
   der GitHub-Action holt ihn beim Bauen nach `public/ton/` (gitignored).
   `aufnahmen.ts` = was es gibt, `tonspeicher.ts` = eigener Offline-Speicher `ton` (gehört = gespeichert; 8 s nach dem Start kommt die aktuelle Linie, dann Linien mit gelernten Wörtern), `ton.ts` = Rechnen
-  mit Tonproben ohne Browser (Mängel erkennen, zuschneiden, −20 dB, langsamer ohne tiefere Stimme), `Aussprache.tsx` = abspielen (`sprich`, `Vorlesen`).
+  mit Tonproben ohne Browser (zuschneiden mit etwas Rand, −20 dB, langsamer ohne tiefere Stimme), `Aussprache.tsx` = abspielen (`sprich`, `Vorlesen`).
 - **Einsprechen** (`Einsprechen.tsx`, `sprechspeicher.ts`, Teil von `?review`): Aufnahmen liegen in einer eigenen IndexedDB `einsprechen`, getrennt von ihren Antworten in `localStorage`. Wozu eine Aufnahme gehört, steht
-  vor dem ersten Ton fest. `lage` sagt, was offen ist; `packen` legt Antworten und neue Aufnahmen in Dateien zu höchstens 6 MB; Gelöschtes, das schon verschickt war, geht als Vermerk mit.
+  vor dem ersten Ton fest. Nichts wird automatisch bewertet: Sie hört nach jeder Aufnahme genau die Fassung, die in die App kommt; gemeldet wird nur, wenn gar kein Ton ankam. `lage` sagt, was offen ist; `packen` legt Antworten und neue Aufnahmen in Dateien zu höchstens 6 MB; Gelöschtes, das schon verschickt war, geht als Vermerk mit.
 - **Hören** (`HoerModus.tsx`, `Hoeren.tsx`, `hoerplan.ts`): Übung im Tab Vokabeln ab 15 gelernten Wörtern mit Ton (`HOEREN_AB`), ändert keine Wiederholungstermine. Dazu bis zu zwei Höraufgaben je Lektion und rund 30 % der
   Karten Hiligaynon → Deutsch beim Wiederholen. „Gerade kein Ton“ (`keinTon.ts`) gilt auf diesem Gerät bis zum Ende des Lerntags; ist eine Aufnahme nicht zu laden, wird aus der Aufgabe still eine zum Lesen.
 - **Lernen-Tab = Straßen-Ansicht** (`Strassenpfad.tsx`, Szene in `src/strasse/neu/`, wird getrennt nachgeladen):
@@ -99,6 +106,8 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **`Weite`** (`SzeneNeu.tsx`): unsichtbare Linie, die den Ebenen `mitte` und `strand` eine feste Breite gibt. Ohne sie malt Safari beim Nachzeichnen und Wegräumen die ganze Ebene neu (bis 290 ms Stillstand).
 - **Portionen** (`portionen.ts`): `useBereich` zeichnet um den gezeigten Halt herum in Viertelhalten nach, beide Nachbarn stehen bereit, Entferntes fliegt nach 0,9 s raus; `nachUndNach` rechnet
   das Lampenlicht in Häppchen von 6 ms. Nie eine ganze Szene auf einmal nachladen, das gab Hänger bis 0,75 s. Messen: `tests/szene/blaettern.mjs`.
+- **Der Jeepney steht nur auf der Linie, auf der man wirklich ist**; auf anderen ist die Haltestelle leer, und der Stau gehört zum Jeepney. Beim Wechsel fährt er hinaus und auf der neuen Linie herein.
+- **Blätter und Rückfragen** (`blattTasten.ts`): Esc schließt, der Fokus geht hinein und zurück, und keine Taste erreicht die Aufgabe dahinter. Neue Blätter immer damit bauen.
 - **Linienwechsel** (`Linienwechsel` in `Strassenpfad.tsx`): Die alte Linie bleibt stehen, bis die neue fertig gezeichnet ist (`onBereit`).
 - **Untere Leiste** (`TabKnopf.tsx`, `TabSymbole.tsx`): drei Symbolsätze, eingebaut ist `GEWAEHLT`. Farben über `--ts-form/--ts-akzent/--ts-grund/--ts-fuell`, Bewegung `.ts-beweg`.
 - **Scrollen am Handy**: Die vier Hauptseiten scrollen in einem eigenen Bereich (`.rolle` in `styles.css`), die Seite selbst steht still. Sonst klappt Safari seine Leiste ein, die Szene wird mitten im Scrollen neu
@@ -136,18 +145,22 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Wege und Plätze**: `wege.tsx` (Wege aus einem Stück, Feld `wege`), `vorplaetze.tsx` (Bausteine), `plaetze.tsx` (Stadtplatz je Station), `reisebene.tsx` (flaches Reisfeld in Pavia).
 - **Neuere Wahrzeichen** liegen je in einer eigenen Datei `wz-<ort>.tsx`; gemeinsame Alterungsspuren in `verwitterung.ts`. Sigma hat seinen Platz zusätzlich in `plaetze.tsx`.
 - **Drehende Windräder** (San Lorenzo): Feld `raeder` am Wahrzeichen, `Rotor` in `SzeneNeu.tsx`; jedes Rad ist eine eigene kleine Ebene und steht still, wenn „Bewegung reduzieren“ an ist.
+- **Weite Flächen hinter der Straße** (`weite.tsx`): Feld `flach` an der Station (`art`: teich, meer, salz, mangrove). Nachbarn mit `flach` werden zu einer Zone; Häuser, Hinterland und Berge hören dort von selbst auf,
+  `Uferstreifen` und `Sandrand` machen den Übergang. `lampen` (`inseln`, `mitte`, `hinten`) liegt in einer eigenen Ebene, sonst schluckt nachts der Bildfilter das Licht.
+  Motive: `nehrung.tsx` (Ajuy, Concepcion), `inseln.tsx`, `mangroven.tsx`, `guimaras.tsx` (Sibunag). Hänge, die ein Wahrzeichen ins Hinterland einbetten: Feld `hang`.
+- **Strandgut** zwischen den Halten: `strandfunde.tsx`. **Glocke** von Pan-ay: `glocke-panay.tsx`.
 - **Nichts doppelt je Linie**: `tests/szene-doppelt.test.ts` prüft Läden, Sonderbauten, Feldszenen, Vordergrund und Ufermotive. Nach jedem Umstellen von Orten laufen lassen.
 - **Pototan** ist seit 2026-12-25 keine Station mehr; die Zeichnung liegt in `aufgehoben.tsx`.
 - **Vorn**: `wiesenszenen.tsx` (eine Szene je Wiese, Zuordnung in `VORNE`), `vordergrund.tsx`, `feldszenen.tsx`, `geschichten.tsx`, `vorngruppen.tsx`, `rand.tsx` (Pflanzen am Bildrand); Ufer in `ufer.tsx`,
   `kaiecke.tsx`, `strandmotive.tsx`, `hafenmotive.tsx`; Boote in `boote.tsx`, Schiffe in `containerschiff.tsx`, `faehren.tsx`, `fischerei.tsx` mit gemeinsamen Teilen in `schiffsteile.tsx`, Wellen in `wellen.tsx`, Fels in `fels.tsx`.
-- **Himmel und Licht**: `himmel.tsx`, `wolken.tsx` (Reihenfolge der Formen je Linie in `FOLGE`), `Anstrahlung` in `SzeneNeu.tsx` (Stärke: `strahler` in `stationen.tsx`), `ferne.tsx` (Landschaft je Linie), `fernsicht.tsx` (große Bergkette und Kanlaon, Tabelle `AUSBLICK` je Ort), `tageszeit.ts` (Geräteuhr), `nachtlicht.tsx`, `spaet.tsx`
+- **Himmel und Licht**: `himmel.tsx`, `wolken.tsx` (Reihenfolge der Formen je Linie in `FOLGE`), `Anstrahlung` in `SzeneNeu.tsx` (Stärke: `strahler` in `stationen.tsx`), `ferne.tsx` (Bergketten und Landschaft je Linie), `fernsicht.tsx` (Kanlaon und Iloilo City in der Ferne, Tabelle `AUSBLICK` je Ort; Rauch als CSS-Animation `neu-dampf`), `tageszeit.ts` (Geräteuhr), `nachtlicht.tsx`, `spaet.tsx`
   (`NurTag`/`NurNacht`). **Bewegung**: `SzeneNeu.tsx` (Ebenen, Fahrt), `verkehr.tsx`, `jeepney.tsx`, `tricycle.tsx`.
 - **Markierungen für die Prüfskripte**: `data-fuss` (steht mit dem Nullpunkt auf), `data-frei` (davon ausgenommen), `data-ding` (Gegenstand, darf
   gerade Kanten haben), `data-glatt` (glatte Fläche gewollt), `data-dunkel` (nachts kein Licht), `data-davor` (verdeckt das Licht dahinter).
 - Neues immer nach `STIL.md` bauen (Gebäude 1–13; Fels, Wasser, Felder, Übergänge, Nacht, Horizont 14–19; Wege, Vorplätze, Wiesen, Brandung, Wolken, Strahler 20–25; Berge und Boote 26–27; Schiffe und Hafenbauten 30–31), Gebäude zuerst im Katalog prüfen,
   nie durch `weich` schicken. Danach `luecken.mjs`, `naehte.mjs` und `verkehr.mjs`.
 - **Stau** (`src/strasse/stau/`, in der App und auf der Testseite): hängt über die Prop `zusatz` in `SzeneNeu.tsx` (Typen in `neu/anschluss.ts`); ohne sie bleibt die Szene, wie sie war.
-  `logik.ts` (Länge, Laune, Reihenfolge aus Ereignissen), `anordnung.ts` (wer steht wo, samt Füllfahrzeugen; Zufall hängt nur am einzelnen Fahrzeug, damit nach einer Lektion der Rest derselbe bleibt), `fueller.tsx` (Füllfahrzeuge, Drängler, Läufer, Leinen, Kram), `rollen.tsx` (22 Figurengruppen), `wagen.tsx`, `figur.tsx`, `reihe.tsx`, `vorne.tsx` (Polizist, Mann an der Haube),
+  `logik.ts` (Länge, Laune, Reihenfolge aus Ereignissen), `anordnung.ts` (wer steht wo, samt Füllfahrzeugen; Zufall hängt nur am einzelnen Fahrzeug, damit nach einer Lektion der Rest derselbe bleibt), `fueller.tsx` (Füllfahrzeuge, Drängler, Läufer, Leinen, Kram), `rollen.tsx` (22 Figurengruppen), `wagen.tsx` (Autos, Vans, Laster, Busse), `jeeps.tsx` (acht andere Jeepneys, Auswahl nach `saat % 8`), `wagenteile.tsx` (Radkästen, Spiegel, Dachlast), `figur.tsx`, `reihe.tsx`, `vorne.tsx` (Polizist, Mann an der Haube),
   `gegenverkehr.tsx`, `blasen.tsx`, `sprueche.ts`, `fahrt.ts` (Tempo der Kamerafahrt), `StauSzene.tsx` (Regie: Kamerafahrt, Wischen, Vorbeiwinken, Jubel).
   In der App: `ereignisse.ts` liest den Lernstand (nur lesend) und macht daraus Ereignisse, `useStau.ts` entscheidet über Kamerafahrt und Auflösen nach einer Lektion, `AppSzene.tsx` ist die Szene mit eigener
   Fehlergrenze (bei Absturz oder Ladefehler steht dort `SzeneNeu`), `Karte.tsx` die Übersetzung beim Antippen. Die Szene bekommt immer dieselben Rückrufe und wird während einer Fahrt nie neu gezeichnet.

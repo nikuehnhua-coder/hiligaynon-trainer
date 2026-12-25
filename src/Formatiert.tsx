@@ -2,7 +2,8 @@ import { Fragment } from 'react'
 
 /** **fett** und *Hiligaynon* im Fließtext hervorheben. */
 export function Formatiert({ text }: { text: string }) {
-  const teile = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
+  // „Was bedeutet *Pintor siya.*?“: der Punkt des Satzes direkt vor dem Fragezeichen sieht wie ein Fehler aus
+  const teile = text.replace(/\.\*\?/g, '*?').replace(/([?!])\*\?/g, '$1*').split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)
   return (
     <>
       {teile.map((s, i) =>

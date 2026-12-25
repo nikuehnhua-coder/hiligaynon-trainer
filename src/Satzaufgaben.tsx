@@ -102,7 +102,8 @@ export function LueckenSatz({
         <p className="arbeitsfeld-titel">{tx('Welches Wort fehlt?', 'Which word is missing?')}</p>
         <p className="g-satz">
           {l.vor}
-          <span className={`g-luecke ${richtig === null ? '' : richtig ? 'richtig' : 'falsch'}`}>
+          {/* nach „Weiß ich nicht“ steht hier die Lösung, also grün */}
+          <span className={`g-luecke ${richtig === null ? '' : richtig || gewaehlt === null ? 'richtig' : 'falsch'}`}>
             {lueckenText || '    '}
           </span>
           {l.nach}
@@ -153,7 +154,7 @@ export function LueckenSatz({
             ))}
           </div>
           {!zu && <WeissNicht onClick={aufgeben} />}
-          <Kuerzel>{tx('1–4 wählen · Esc weiß ich nicht', '1–4 choose · Esc don’t know')}</Kuerzel>
+          <Kuerzel>{tx(`1–${optionen.length} wählen · Esc weiß ich nicht`, `1–${optionen.length} choose · Esc don’t know`)}</Kuerzel>
         </div>
       )}
     </>

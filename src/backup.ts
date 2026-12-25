@@ -82,6 +82,7 @@ export interface LadeErgebnis {
   kartenNeu: number
   kartenAktualisiert: number
   wiederholungenNeu: number
+  lektionenNeu: number
 }
 
 export async function backupLaden(datei: File): Promise<LadeErgebnis> {
@@ -99,7 +100,7 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
     )
   }
 
-  const ergebnis: LadeErgebnis = { kartenNeu: 0, kartenAktualisiert: 0, wiederholungenNeu: 0 }
+  const ergebnis: LadeErgebnis = { kartenNeu: 0, kartenAktualisiert: 0, wiederholungenNeu: 0, lektionenNeu: 0 }
   await db.transaction('rw', [db.karten, db.lernlog, db.einstellungen, db.lektionslog], async () => {
     for (const roh of inhalt.karten) {
       if (!roh?.id || !roh.wortId || !roh.fsrs || typeof roh.faellig !== 'number') continue // beschädigt
@@ -125,7 +126,9 @@ export async function backupLaden(datei: File): Promise<LadeErgebnis> {
     for (const roh of inhalt.lektionen ?? []) {
       if (!roh?.id || typeof roh.zeit !== 'number') continue
       const l = ohneSyncFelder(roh)
-      if (!(await db.lektionslog.get(l.id))) await db.lektionslog.put(l)
+      if (await db.lektionslog.get(l.id)) continue
+      await db.lektionslog.put(l)
+      ergebnis.lektionenNeu++
     }
     for (const e of inhalt.einstellungen ?? []) {
       const lokal = await db.einstellungen.get(e.schluessel)

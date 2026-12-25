@@ -71,6 +71,7 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
     // Genaue Treffer (das Wort selbst oder eine seiner Bedeutungen) stehen ganz oben
     const genau = (w: Wort) =>
       einfach(w.hil) === q ||
+      // „eat“ meint auch „to eat“
       bedeutung(w, false, sprache)
         .split(/[;,]/)
         .some(
@@ -79,8 +80,9 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
               t
                 .replace(/\(.*?\)/g, '')
                 .replace(/[?!.]/g, '')
-                .trim(),
-            ) === q,
+                .trim()
+                .replace(sprache === 'en' ? /^to /i : /^$/, ''),
+            ) === (sprache === 'en' ? q.replace(/^to /, '') : q),
         )
     const oben = q ? treffer.filter(genau) : []
     if (oben.length) map.set(BESTER, oben)
@@ -214,7 +216,7 @@ function Eintrag({ wort }: { wort: Wort }) {
       {wort.notizen && ausgangssprache() === 'de' && <p className="notiz">{wort.notizen}</p>}
       {wort.affixe && (
         <p className="wb-klein">
-          {tx('Affixe', 'Affixes')}: {wort.affixe}
+          {tx('Affixe', 'Affixes')}: {tx(wort.affixe, wort.affixe.replaceAll('Bindeglied', 'linker'))}
         </p>
       )}
       <details className="wb-quelle">

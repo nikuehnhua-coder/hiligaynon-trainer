@@ -247,13 +247,13 @@ export default function Lektion({ lektion, onEnde }: { lektion: LektionT; onEnde
   }
   const abbruchFrage = nachfragen && (
     <Nachfrage
-      titel={tx('Lektion abbrechen?', 'Quit this lesson?')}
+      titel={tx('Lektion verlassen?', 'Quit this lesson?')}
       text={tx(
         'Der Fortschritt in dieser Lektion geht verloren.',
         'Your progress in this lesson will be lost.',
       )}
       bleiben={tx('Weitermachen', 'Keep going')}
-      verlassen={tx('Abbrechen', 'Quit')}
+      verlassen={tx('Lektion verlassen', 'Quit')}
       onBleiben={() => setNachfragen(false)}
       onVerlassen={onEnde}
     />
@@ -922,12 +922,15 @@ export function Abschluss({
 }
 
 /** Enter-Taste (Computer) löst die Hauptaktion aus. */
+/** Ein Knopf mit Fokus löst selbst aus. Ausnahme: die gerade angeklickte Antwort, da soll Enter weitergehen */
+export const knopfWirktSelbst = (ziel: HTMLElement) => /^(BUTTON|SUMMARY)$/.test(ziel.tagName) && !ziel.classList.contains('wahl')
+
 export function useEnter(aktion: () => void) {
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
       const ziel = e.target as HTMLElement
       if (e.key !== 'Enter' || e.repeat) return
-      if (ziel.tagName === 'BUTTON') return // ein fokussierter Knopf löst selbst aus
+      if (knopfWirktSelbst(ziel)) return
       if ((ziel instanceof HTMLInputElement || ziel instanceof HTMLTextAreaElement) && !ziel.readOnly) return
       e.preventDefault()
       aktion()

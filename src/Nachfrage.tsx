@@ -1,5 +1,5 @@
 // Rückfrage als Blatt von unten, im Stil der App – statt des grauen Browser-Dialogs.
-import { useEffect } from 'react'
+import { useBlattTasten } from './blattTasten'
 
 export function Nachfrage({
   titel,
@@ -17,17 +17,11 @@ export function Nachfrage({
   onVerlassen: () => void
 }) {
   // Escape = weitermachen
-  useEffect(() => {
-    const taste = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onBleiben()
-    }
-    window.addEventListener('keydown', taste)
-    return () => window.removeEventListener('keydown', taste)
-  }, [onBleiben])
+  const blatt = useBlattTasten<HTMLDivElement>(onBleiben)
 
   return (
     <div className="blatt-hintergrund nachfrage" onClick={onBleiben}>
-      <div className="blatt" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+      <div className="blatt" ref={blatt} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titel} onClick={(e) => e.stopPropagation()}>
         <div className="blatt-griff" />
         <h2>{titel}</h2>
         <p className="hinweis">{text}</p>

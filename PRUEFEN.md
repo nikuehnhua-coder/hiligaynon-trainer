@@ -20,6 +20,9 @@ Vor jedem Veröffentlichen, das den Start oder Daten berührt, den Update-Weg pr
 Beim Veröffentlichen nie mit `| tail … && git push` verketten: Das Ergebnis des Tests geht dabei verloren und auch Rot wird veröffentlicht (am 2026-12-25 passiert). Erst Ergebnis lesen, dann pushen.
 Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich sonst mit dem alten. Für den Stau `m.lernstand(-21)` als `dist/stand.json` ablegen.
 
+**Abgleich:** `node tests/abgleich.mjs <altes dist> dist` stellt den Cloud-Server örtlich nach (echte Daten verlassen den Rechner nie): altes und neues Gerät, Rückgängig, zwei Geräte gleichzeitig.
+**Bedienung:** `alle.mjs rueckgaengig` (Wischkarte, Rückgängig, Tippfehler), `alle.mjs linienwechsel` (wo steht der Jeepney?), `alle.mjs tasten` (Tasten, Esc, Rückfragen, Kleinigkeiten auf der Prüfseite).
+
 ## Überstehendes
 `node tests/ablauf/alle.mjs ueberstand` öffnet alle Seiten in vielen Größen, auf Deutsch und Englisch, mit 0 bis 1755 fälligen Wörtern, und meldet alles, was herausragt oder abgeschnitten ist.
 
@@ -29,7 +32,7 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 
 ## Dateien seiner Freundin einarbeiten
 Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbeite die Dateien ein“. Alles Weitere ohne Rückfrage:
-1. `node scripts/aufnahmen.mjs einarbeiten`: Antworten und Aufnahmen aus allen Dateien, zweimal einlesen schadet nicht, das Neueste gilt. Ausgabe ganz lesen: fehlende Teile einer Sendung, „bitte anhören“, „wartet“.
+1. `node scripts/aufnahmen.mjs einarbeiten`: Antworten und Aufnahmen aus allen Dateien, zweimal einlesen schadet nicht, das Neueste gilt. Ausgabe ganz lesen: fehlende Teile einer Sendung, „wartet“.
 2. Korrekturen aus `data/pruefung/offen.json` von Hand übernehmen (auch in Beispielen und anderen Sätzen), dort löschen; danach `node scripts/aufnahmen.mjs stand` (schaltet Aufnahmen frei, die auf die Korrektur warten).
 3. `node scripts/aehnliche-liste.mjs`, `npm run check-data`, `npm run test`.
 4. `node scripts/aufnahmen.mjs veroeffentlichen` (Töne in den Zweig `ton`), **dann** `data/` committen und `main` veröffentlichen, sonst fehlen der App die Dateien.
@@ -75,7 +78,7 @@ Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbei
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
   `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
   `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
-  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `boote.mjs` (Boote als Bildfolge), `folge.mjs` (Intro samt Übergang als Bildfolge),
+  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `fahrzeuge.mjs ziel.png [1s,2r]` (alle Arten im Gegenverkehr auf einem Bogen; `s` und `r` schicken die seltenen vorbei), `boote.mjs` (Boote als Bildfolge), `folge.mjs` (Intro samt Übergang als Bildfolge),
   `intro-tempo.mjs` (Intro bei gebremstem Prozessor, nach `npm run build`). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein (sonst Zeitüberschreitungen).
   `luecken` über alle Linien dauert zu zweit rund 10 Minuten: im Hintergrund starten.
   Linien durch Leerzeichen trennen (`luecken.mjs 1 2`), nicht durch Kommas. Bilder ohne Jeepney: `"ohne":["jeep"]` in der Liste für `foto.mjs`. Während ein

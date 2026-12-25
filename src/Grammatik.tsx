@@ -163,10 +163,10 @@ export default function Grammatik({
   }
   const abbruchFrage = nachfragen && (
     <Nachfrage
-      titel={tx('Grammatik abbrechen?', 'Quit this grammar stop?')}
+      titel={tx('Grammatik verlassen?', 'Quit this grammar stop?')}
       text={tx('Der Fortschritt hier geht verloren.', 'Your progress here will be lost.')}
       bleiben={tx('Weitermachen', 'Keep going')}
-      verlassen={tx('Abbrechen', 'Quit')}
+      verlassen={tx('Grammatik verlassen', 'Quit')}
       onBleiben={() => setNachfragen(false)}
       onVerlassen={onEnde}
     />
@@ -436,7 +436,7 @@ function LueckenAufgabe({
           onWahl={waehle}
         />
         {!gewaehlt && <WeissNicht onClick={aufgeben} />}
-        <Kuerzel>{tx('1–4 wählen · Esc weiß ich nicht', '1–4 choose · Esc don’t know')}</Kuerzel>
+        <Kuerzel>{tx(`1–${optionen.length} wählen · Esc weiß ich nicht`, `1–${optionen.length} choose · Esc don’t know`)}</Kuerzel>
       </div>
     </>
   )
@@ -489,7 +489,7 @@ function WahlAufgabe({
           onWahl={waehle}
         />
         {!gewaehlt && <WeissNicht onClick={aufgeben} />}
-        <Kuerzel>{tx('1–4 wählen · Esc weiß ich nicht', '1–4 choose · Esc don’t know')}</Kuerzel>
+        <Kuerzel>{tx(`1–${optionen.length} wählen · Esc weiß ich nicht`, `1–${optionen.length} choose · Esc don’t know`)}</Kuerzel>
       </div>
     </>
   )

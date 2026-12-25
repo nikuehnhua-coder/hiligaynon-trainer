@@ -142,13 +142,14 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
   Boote kommen in `Schwimmend` (Abschnitt 27).
 - Seichtes Wasser, Riffe und Netze liegen als Form im Wasser (Farbstufen), nie als durchsichtiges Oval darauf.
 - Watt und Schlick: `Watt` (`flusslauf.tsx`). Nebel über Wasserfällen: `wz-magaso.tsx` (weicher Verlauf, Klasse `nebelt`).
-- Meer hinter der Häuserzeile gibt es nur in Concepcion (`wz-concepcion.tsx`, von Nikolas bestellt). Die Ränder der Bucht schließen Bäume und Felsen, sonst endet das Wasser am Desktop
-  mit einer harten Kante. Boote kommen in `wz.bewegt`.
+- Wasser hinter der Straße gibt es nur in Ajuy, Concepcion und an der Mangrove School (`weite.tsx`), immer flach nach Abschnitt 34.
+- Ein Bach zum Meer schlängelt sich und bekommt zum Ufer hin dessen Farbe. Als gerades, breiter werdendes Band sieht er aus wie eine Rutsche.
 
 ## 16. Felder und Vordergrund
 - Reis, Zuckerrohr, Wiesen: Reihen bis unter den Bildrand, die vordersten laufen unten hinaus. Am Boden Erde, Ansätze,
   trockene Blätter, Schatten. Kein einfarbiger Streifen am unteren Rand.
 - Arbeit im Feld vorn: `szene` an der Station wählt eine Szene aus `feldszenen.tsx`. Jede Szene nur einmal pro Linie.
+- Gestrandetes und Pflanzen am Strand kommen aus `strandfunde.tsx` (zwölf Plätze in fester Folge, kein Nachbar gleich, dazwischen freier Sand).
 - Felder in der Häuserzeile: **nie Terrassen, Stufen oder gestapelte Ovale auf einem Hügel.** Sie liegen flach auf Straßenhöhe und gehen in die
   Tiefe (Vorbild: `reisebene.tsx` in Pavia; kleine Fassung `flur` in `land.tsx`): Dämme quer, nach hinten immer enger, Längsdämme laufen auf
   einen Punkt weit hinten zu. Einzelne Felder spiegeln Himmel, andere sind grün oder reif. Hinten Palmen und Büsche, die Seiten weich.
@@ -179,7 +180,7 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 
 ## 19. Horizont
 - Jede Linie hat ihre Landschaft (`ferne.tsx`): 1 flache Küste, 2 schroffe Ketten, 3 (Guimaras) niedrige Inselhügel, 4 Vulkanrücken, 5 runde Kuppen,
-  6 lange Grate. Auf Guimaras zeigt die Seite zu Iloilo die ferne Stadt (`FerneStadt`, nachts mit Lichtern), die Seite zu Negros den Kanlaon. Dahinter liegen große Kette und Kanlaon (Abschnitt 26). Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.
+  6 lange Grate. Auf Guimaras zeigt die Seite zu Iloilo die ferne Stadt, die Seite zu Negros klein den Kanlaon (Abschnitt 26). Nebel nur als breite, ungleichmäßige Bänder, die dünn auslaufen.
 
 ## 20. Wege (`wege.tsx`)
 - Ein Weg ist **ein Stück** von der Tür, Treppe oder dem Tor bis zum Straßenrand. Nie ein Pfad plus angesetztes Trapez.
@@ -232,25 +233,22 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
 - Flaggen immer mit `Fahne` oder `Flagge` aus `provinz.tsx` (weißes Dreieck, Sonne), nie selbst zeichnen.
 - Kräne, Leuchttürme und Masten im Menschenmaß: Tür und Fenster zeigen die Größe. Passt es nicht, lieber weglassen.
 
-## 26. Bergketten und Kanlaon (`fernsicht.tsx`)
-- Tabelle `AUSBLICK`: Je Ort steht fest, was man dort bei klarer Sicht wirklich sieht (Entfernung und Höhe aus den Koordinaten). Neue Orte dort
-  eintragen, nichts nach Gefühl. Wo nur Hügel und Inseln sind, bleibt die große Kette weg.
-- Große Kette: höher und breiter als die vordere, blass und ruhig. Sie besteht aus einzelnen, sich überlappenden Bergkörpern mit einem durchgehenden Grat,
-  nie aus einer gefalteten Wand. Grate, Schluchten und Rippen laufen vom Gipfel nach unten auseinander; Licht rechts, Schatten links.
-- **Keine Pyramiden und spitzen Hüte**, auch nicht in den vorderen Ketten (`ferne.tsx`).
-- Kanlaon: breites Massiv mit flachem Fuß, steiler Kegel, schräger Kraterrand, Nebenrücken, Dampffahne. Sieht von Westen, Süden und Osten verschieden aus (`blick`).
-  Größe nur aus der Entfernung (`groesse(km)`).
-- Der Gipfel braucht freien Himmel: Platz je Ort für Handy und Desktop in `K(…)` einstellen, Wolken weichen von selbst aus. Prüfen mit
-  `node tests/szene/gipfel.mjs`.
-- Ebenen verschieden schnell: große Kette sehr langsam, Kanlaon steht fast fest. Wechselt er die Seite, blendet er im Dunst aus und ein.
-- Morgens und abends leuchtet eine Flanke (`--glut`), nachts bleibt eine ruhige Silhouette. Wolkenbänder liegen an den Hängen, nie quer über dem Gipfel.
+## 26. Bergketten und Kanlaon (`ferne.tsx`, `fernsicht.tsx`)
+- **Ketten** (`ferne.tsx`): die ruhige Fassung, die Nikolas zurückhaben wollte. Klare einzelne Gipfel, in Capiz weiche Kuppen, am Tag grün und dunstig, nie graublau, Licht rechts.
+  Nachts dunkles Blaugrün (`--bild-fern`). Iloilo City hat keine Berge. Keine monumentale zweite Kette dahinter (gebaut und verworfen).
+- **Kanlaon nur auf Negros**, dazu klein bei San Lorenzo und Sibunag, wo man hinüberschaut. Auf Panay nie, auch nicht klein. Welcher Ort was sieht, steht in `AUSBLICK` (`fernsicht.tsx`).
+- Form: lange, flach auslaufende Hänge wie beim Fuji, bewaldet, nur ganz oben kahl. Größe, Lage und Blickwinkel wechseln von Ort zu Ort.
+- Der Gipfel braucht freien Himmel: Platz je Ort für Handy und Desktop in `K(…)`, Wolken weichen aus. Prüfen: `node tests/szene/gipfel.mjs`.
+- Rauchfahne: zwei fertige Bilder, die sich in rund einer halben Minute verschieben. Bei „Bewegung reduzieren“ steht sie.
 
 ## 27. Boote (`boote.tsx`)
 - Jedes Boot im Wasser steckt in `Schwimmend` mit passender Art: `klein` (Bangka) hebt und neigt sich deutlich und schnell, `kutter`, `mittel`, `gross` immer
   langsamer und weniger. Jedes hat seinen eigenen Takt, zwei Boote im Bild gehen nie gleich.
 - Der Rumpf taucht ein: Die Wasserlinie wandert, unregelmäßiger Schaum und Ringe liegen am Rumpf, die Spiegelung bewegt sich mit.
 - Alles an Bord geht mit: Leute, Netze, Fahnen und nachts die Lampen.
-- Vertäut: `Leine` mit demselben Takt, das Ende am Poller steht still. Fahrend: `fahrt` für Bugwelle und Kielwasser.
+- Vertäut: `Leine` mit demselben Takt, das Ende am Poller steht still. **Nur wer fährt, bekommt `fahrt`** (`Kielwasser`): weicher Schaum am Heck, der in Flecken zerfällt, dazu zwei flache Wellenrücken.
+  Nie gerade weiße Striche, auch nicht unter Auslegern: Schaum ist immer eine unregelmäßige Fläche.
+- Schwimmende Käfige und Stege haben kaum Höhe (Rahmen etwa 5 Einheiten), darin sieht man Wasser. Dunkel gefüllt und höher wirken sie wie gekippte Tafeln.
 - Boote an Land: `trocken`, sie bewegen sich nicht. Zwischen zwei Booten so viel Platz, dass sie sich auch geneigt nicht berühren.
 - Prüfen als Bildfolge: `node tests/szene/boote.mjs ziel.png 2:9 4:0 --zeit=21`. Während der Fahrt pausiert die Bewegung, damit nichts springt.
 
@@ -268,7 +266,9 @@ Gebäude bekommt eine gepflegte und eine gealterte Fassung.
   Nie zwei verschiedene Ladebilder nacheinander: Nach dem Intro zeigt dessen stehende Sonne den Fortschritt.
 
 ## 29. Stau (`src/strasse/stau/`)
-- Fahrzeuge aus der festen Palette, höchstens so auffällig wie der Island Queen; andere Jeepneys ohne seine Farben und ohne Wimpel.
+- Fahrzeuge aus der festen Palette, höchstens so auffällig wie der Island Queen; andere Jeepneys ohne seine Farben und kleiner als er.
+- **Andere Jeepneys** (`jeeps.tsx`): acht Wagen mit eigenem Namen, eigener Haube, Bemalung und Dachlast. Autos, Vans, Laster und Busse (`wagen.tsx`) haben Radkästen, Fensterrahmen, Spiegel,
+  Lichtkante, Staub und Leute; gemeinsame Teile in `wagenteile.tsx`. Die Tricycles gefallen Nikolas, nicht umzeichnen.
 - Jede Rolle erzählt sich in **einer** großen Geste, die auch bei schneller Kamera lesbar ist (Wäscheleine, Hahn am Steuer, Brautpaar). Kleines nur als Zugabe.
 - **Eng und unordentlich, je länger, desto mehr:** kurzer Stau ordentlich mit Handbreit Abstand, ab vier Tagen höchstens etwa 5 % leerer Asphalt. Überlappen darf nur, wer mindestens 3 Einheiten versetzt steht;
   wer weiter vorn steht (`dy` größer), verdeckt. Vorderer Rand: Motorräder halb auf dem Gehweg; zwischen den Spuren: Motorräder und Tricycles; auf der Gegenspur höchstens zwei festsitzende Überholer.
@@ -319,7 +319,7 @@ Vor dem Zeichnen aus Fotos aufgeschrieben (`referenzen/QUELLEN.md`, „Schiffe u
 - Industrie wirkt groß durch kleine Leute, Rohre, Leitern und Rost in Läufern, nicht durch größere Teile. Dampf an zwei bis drei Stellen, Förderbänder enden in einem Gebäude.
 - Leuchttürme der Region: schlanke weiße Betonsäule mit Solarlampe neben altem Wärterhaus (Gigantes), rostiger Eisenturm neben überwachsener Ruine (Guisi). Keine rot-weißen Nordsee-Türme als Wahrzeichen.
 
-## 33. Wahrzeichen nach Vorbild (`wz-roxas.tsx`, `wz-magaso.tsx`, `wz-dao.tsx`, `wz-sigma.tsx`, `wz-mambusao.tsx`, `wz-pilar.tsx`, `wz-bago.tsx`, `wz-himamaylan.tsx`, `wz-concepcion.tsx`)
+## 33. Wahrzeichen nach Vorbild (`wz-roxas.tsx`, `wz-magaso.tsx`, `wz-dao.tsx`, `wz-sigma.tsx`, `wz-mambusao.tsx`, `wz-pilar.tsx`, `wz-bago.tsx`, `wz-himamaylan.tsx`)
 - **Erst die Merkmale, dann die Zeichnung:** zwei, drei Dinge, an denen man den Ort erkennt (`referenzen/QUELLEN.md`). Sie liegen oberhalb von y ≈ -25, weil der Jeepney darunter alles verdeckt. Höhlenboden und
   Plaza sind deshalb angehoben, mit Treppe oder ansteigender Fläche.
 - **Mauern altern gleich:** `verwitterung.ts` hat `putzflecken` (Flecken), `zungen` (Regenspuren unter Gesimsen), `belag` (dunkler Saum auf Kanten), `rundbogen`, `stichbogen`, `ring`. Farbe dafür ist ein dunkles Grau mit etwas
@@ -328,3 +328,18 @@ Vor dem Zeichnen aus Fotos aufgeschrieben (`referenzen/QUELLEN.md`, „Schiffe u
 - **Berg oder Fels:** keine geraden Streifen und keine einzelnen Punkte. Wenige breite Rücken, gewundene Schluchten, Baumkronen als kleine Bögen, Fels als zusammenhängende Wand.
 - **Baumwurzeln** laufen nach unten dünn aus, sonst wirken sie wie Rohre. Ein Baum auf einem Bauwerk bleibt kleiner als das Bauwerk.
 - Am Ende einmal ohne Jeepney ansehen (`ohne: ['jeep']` in `foto.mjs`): So sieht man, ob Wege ankommen.
+
+## 34. Flache Flächen liegen flach (Grundregel von Nikolas, 2026-12-25)
+Wasser, Teiche und Beete hinter der Straße waren früher gezeichnet, als sähe man sie steil von oben. Dann klettern sie das Bild hoch und wirken wie ein aufgestelltes Bild.
+- Flächen hinter der Straße sind **flache, waagerechte Streifen**. Sie steigen im Bild kaum an und bleiben deutlich unter den Dächern der Nachbarhäuser.
+- Nach hinten wird alles schnell schmaler, kleiner, blasser und enger beieinander. Es gibt einen einzigen, geraden Horizont.
+- Eine Fläche endet nie mit einem Rand wie ein Bilderrahmen: Sie läuft seitlich hinter Häusern, Bäumen oder Schilf weiter oder geht weich über (Sand in Zungen mit Gras, nie als glatter Keil).
+- **Hügel und Felsen stehen nie einzeln auf der Wiese.** Ihre Füße laufen breit aus und verbinden sich mit dem Hinterland (`hang` an der Station).
+- Was im Wasser oder auf dem Boden steht, hat dort seine Füße, mit Schatten oder Spiegelung.
+- Gebaut in `weite.tsx` (`flach` an der Station), Vorlagen: `nehrung.tsx` (Ajuy, Concepcion), `mangroven.tsx`, `guimaras.tsx`. Pavia mit dem Reisfeld bleibt, wie es ist.
+- Prüffrage: Liegt hier Wasser oder Boden schief, schwebt oder wirkt wie ein aufgestelltes Bild?
+
+## 35. Mangroven, Treibholz, Glocke
+- Mangroven: deckende Krone aus Ballen (kein Loch, durch das Sand scheint), darunter einzelne, klar lesbare Stelzwurzeln in Bögen. Gruppen ungleich groß und ungleich verteilt.
+- Treibholz: heller, schlanker Stamm mit Wurzelteller und Ästen. Dunkel und rund wird es zum Wal.
+- Die Glocke von Pan-ay (`glocke-panay.tsx`) ist der Star des Orts: breiter als hoch, von unten gesehen, Ringe und Rand wölben sich nach oben, Klöppel, Patina. Nachts leuchtet der Raum dahinter, nicht die Glocke.

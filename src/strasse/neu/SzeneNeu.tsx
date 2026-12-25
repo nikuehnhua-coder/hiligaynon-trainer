@@ -295,7 +295,7 @@ const HinterZelle = memo(function HinterZelle({ welt, name, i, nacht }: { welt: 
     <Zelle welt={welt} von={von} bis={bis} yo={name === 'himmel' ? oben : -430} yu={name === 'himmel' ? HORIZONT + 30 : -60} nacht={nacht && name !== 'himmel' && name !== 'berge'} reihe>
       {name === 'himmel' ? <Wolken von={von} bis={bis} linie={landschaftVon(welt.linie)} oben={welt.oben} frei={gipfel(welt.stationen.map((o) => o.ort), welt.breite < 520).flatMap((g, k): [number, number][] => (g ? [[k * welt.abstand * f + g[0], g[1]]] : []))} />
         : name === 'berge' ? <Berge von={von} bis={bis} fern={fern} linie={landschaftVon(welt.linie)} />
-        : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} />
+        : name === 'hinterland' ? <Hinterland von={von} bis={bis} zone={zone} fern={fern} nass={(x) => welt.flach.some((q) => x > (q.a - 1) * welt.abstand * f - q.l && x < (q.b + 1) * welt.abstand * f + q.r)} />
         : <>{welt.flach.length > 0 && <Nahwasser von={von} bis={bis} zonen={welt.flach} abstand={welt.abstand} f={f} />}<Hinterhaeuser von={von} bis={bis} zone={zone} land={welt.flach.length ? landBei(welt.flach, welt.abstand, f) : undefined} /></>}
     </Zelle>
   )

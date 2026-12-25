@@ -38,7 +38,8 @@ function Muehle({ x, y }: { x: number; y: number }) {
   )
 }
 
-export function Hinterland({ von, bis, zone, fern }: { von: number; bis: number; zone: (x: number) => Zone; fern: Fernblick[] }) {
+/** `nass`: Davor liegt Wasser (weite.tsx). Dort keine Häuser, sonst gucken in sehr breiten Fenstern nur ihre Dächer heraus */
+export function Hinterland({ von, bis, zone, fern, nass = () => false }: { von: number; bis: number; zone: (x: number) => Zone; fern: Fernblick[]; nass?: (x: number) => boolean }) {
   const b = bis - von
   const y0 = HORIZONT + 44
   const G = (d: number, l = 0) => dunst(ton(P.gruen.licht, l), d)
@@ -88,7 +89,7 @@ export function Hinterland({ von, bis, zone, fern }: { von: number; bis: number;
       <Fl d={raster(von, bis, 30, 0, 1, 40).map(({ x0, i }) => wolke(x0 + 7 + zufall(i) * 12, y0 + 31, 15, 8 + zufall(i * 3) * 6, i + 5, 6)).join('')} f={G(0.3, 0.02)} />
       {raster(von, bis, 74, 0, 1, 80).map(({ x0, i }) => {
         const prov = zone(x0) === 'provinz'
-        if (zufall(i * 4.4) < (prov ? 0.55 : 0.28)) return null
+        if (zufall(i * 4.4) < (prov ? 0.55 : 0.28) || nass(x0)) return null
         const [x, w, h] = [x0 + zufall(i) * 26, 30 + zufall(i * 2) * 16, 15 + zufall(i * 6) * 6]
         const y = y0 + 46
         const dach = prov ? P.ocker.schatten : [P.terra.licht, P.rot.licht, P.petrol.licht, P.ocker.grund][((i % 4) + 4) % 4]

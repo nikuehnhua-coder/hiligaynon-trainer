@@ -15,6 +15,26 @@ const welle = (y: number, a: number, l: number, v: number, f: string) => {
   for (let x = v; x < R + 2 * l; x += l) d += `t${l} 0`
   return `<path d="${d}V${R + 200}H${-l + v}z" fill="${f}"/>`
 }
+type Welle = [y: number, a: number, l: number, v: number]
+/** Höhe der Wellenkante an der Stelle x (gleiche Kurve wie in `welle`) */
+const kante = ([y, a, l, v]: Welle, x: number) => {
+  const n = (x + l - v) / l
+  const t = n - Math.floor(n)
+  return y + (Math.floor(n) % 2 ? 2 : -2) * a * t * (1 - t)
+}
+/** Licht auf einer Welle: Oberkante folgt der Wellenkante (`ab` darunter), Bauch nach unten, läuft an beiden Enden spitz aus */
+const glanz = (w: Welle, x: number, b: number, h: number, ab: number, f: string) => {
+  const N = 40
+  const oben: string[] = []
+  const unten: string[] = []
+  for (let i = 0; i <= N; i++) {
+    const u = (2 * i) / N - 1
+    const [px, py] = [x + u * b, kante(w, x + u * b) + ab]
+    oben.push(`${px.toFixed(1)} ${py.toFixed(1)}`)
+    unten.unshift(`${px.toFixed(1)} ${(py + h * (1 - u * u) ** 1.25).toFixed(1)}`)
+  }
+  return `<path d="M${oben.join('L')}L${unten.join('L')}z" fill="${f}"/>`
+}
 const linse = (x: number, y: number, b: number, h: number, f: string) => `<path d="M${x - b} ${y}Q${x} ${y - h} ${x + b} ${y}Q${x} ${y + h} ${x - b} ${y}z" fill="${f}"/>`
 
 const PETROL = '#0f5257'
@@ -49,14 +69,18 @@ function untergang({ klein, rand }: Wahl) {
   const [b, t] = [r * 1.1, Math.tan((6.4 * Math.PI) / 180)]
   const schnitt = `<clipPath id="${k}"><path d="M-900-900H900V${-900 * t}L${b} ${-b * t}V12H${-b}V${-b * t}L-900 ${-900 * t}z"/></clipPath>`
   const ueber = (s: string) => `<g clip-path="url(#${k})">${s}</g>`
+  // Jede Welle hat ihren Kamm unter der Sonne, dort liegt ihr Licht
+  const [w1, w2, w3, w4]: Welle[] = [[H, 16, 190, -153], [H + 90, 28, 236, -326], [H + 192, 36, 290, 100], [H + 304, 38, 330, -8]]
   return (
     schnitt +
     `<rect x="-200" y="-200" width="1424" height="1424" fill="${oben}"/>` +
     kreis(x, y, 750 * g, mische(oben, mitte, 0.5)) + kreis(x, y, 610 * g, mitte) + kreis(x, y, 475 * g, klein ? mische(mitte, unten, 0.35) : unten) +
     (klein ? '' : an(x - 16, y + 20, 1, ueber(umriss({ r }, mische(mitte, oben, 0.35), 0.5)))) +
     an(x, y, 1, ueber(sonne({ r, dick: klein ? 1.2 : 1.08 }))) +
-    welle(H, 16, 190, 40, meerL) + welle(H + 84, 28, 236, -60, P.petrol.grund) + welle(H + 200, 36, 290, 30, PETROL) + welle(H + 326, 38, 330, -110, TIEF) +
-    linse(x + 6, H + 34, 236 * g, 19, GOLD_L) + linse(x - 14, H + 108, 170 * g, 19, HELL) + linse(x + 16, H + 182, 130 * g, 19, GOLD_L) + (klein ? '' : linse(x - 6, H + 258, 76 * g, 16, GOLD))
+    welle(...w1, meerL) + glanz(w1, 512, 190 * g, 15, 26, GOLD_L) +
+    welle(...w2, P.petrol.grund) + glanz(w2, 506, 176 * g, 20, 0, HELL) +
+    welle(...w3, PETROL) + glanz(w3, 530, 142 * g, 21, 0, GOLD_L) +
+    welle(...w4, TIEF) + (klein ? '' : glanz(w4, 494, 100 * g, 18, 0, GOLD))
   )
 }
 

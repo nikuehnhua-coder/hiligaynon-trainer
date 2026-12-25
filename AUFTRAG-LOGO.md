@@ -2,8 +2,8 @@
 
 ## ENTSCHEIDUNG (2026-12-25), gilt vor allem anderen in dieser Datei
 Er bleibt beim **bisherigen Logo**: dieselbe Sonne, dieselben Farben und Ringe. Nur die Sonne geht halb im Meer unter und das Meer rückt höher. Gezeichnet als `untergang` in `logo/varianten.ts`,
-Bild zum Absegnen geschickt (`/logo/absegnen.html`). **Er muss es noch absegnen.** Danach: `GEWAEHLT = 'untergang'`, `node scripts/icons.mjs`, prüfen, veröffentlichen, iPhone-Anleitung geben (Ende von `FRAGEN.md`).
-Änderungswünsche meldet er später selbst. Intro, Ladebild und Lektionsende bleiben, wie sie sind. Runde 2 und 3 sind damit erledigt.
+Bild zum Absegnen geschickt (`/logo/absegnen.html`). Feinschliff auf seinen Wunsch: Die Lichter im Wasser folgen genau den Wellenkanten (`glanz`), je ein Licht auf dem Kamm unter der Sonne. **Zweites Bild geschickt; sagt er „veröffentlichen“:** `GEWAEHLT = 'untergang'`, `node scripts/icons.mjs`, prüfen, veröffentlichen, iPhone-Anleitung geben (Ende von `FRAGEN.md`).
+Danach gleich alle MD-Dateien aktualisieren, er will dann clearen. Intro, Ladebild und Lektionsende bleiben, wie sie sind. Runde 2 und 3 sind damit erledigt.
 
 ## Dritte Runde (2026-12-25), gilt vor allem, was weiter unten steht
 Er hat die zweite Runde (1 bis 5) abgelehnt: „zu simpel und zu starr“. Das jetzige Icon ist ihm „ein bisschen zu verspielt und zu rundlich“. Gesucht ist der Mittelweg:

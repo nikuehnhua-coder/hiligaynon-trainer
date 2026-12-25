@@ -1,19 +1,16 @@
-// Wahrzeichen der Linie 5, zweite Fassung: Krabbenskulptur (Roxas City), Hängebrücke über dem Fluss (Dao), Weidehügel (Dumarao).
+// Wahrzeichen der Linie 5, zweite Fassung: Weidehügel (Dumarao).
 // Im Einzelnen frei gestaltet. Regeln: STIL.md, Abschnitte „Fels und Wasser“ und „Standfest“.
 import type { ReactNode } from 'react'
 import { mische, N, P } from '../farben'
-import { BAMBUS, BETON, EISEN, Fl, HOLZ, LAMPE, Li, re, reihe, stufen, z, zufall, type Stufen } from '../bauten/teile'
+import { Fl, HOLZ, Li, re, reihe, stufen, z, zufall, type Stufen } from '../bauten/teile'
 import { Boden } from './bauteile-wz'
-import { Schwimmend } from './boote'
-import { Bambus, Bambuszaun, Reiher } from './dorfleben'
-import { Farn, Felsblock, FELS_NASS, FELS_TROCKEN } from './fels'
-import { Brueckengelaender, Flusslauf } from './flusslauf'
+import { Bambuszaun } from './dorfleben'
+import { Felsblock } from './fels'
 import { rausch } from './kontur'
-import { Banane, Baum, Busch, GRAS, graeser, LAUB, LAUB_KUEHL, Mensch, Palme } from './natur'
+import { Baum, Busch, GRAS, graeser, LAUB, LAUB_KUEHL, Mensch, Palme } from './natur'
 import { Kubo } from './provinz'
 import { NurTag } from './spaet'
 
-const PETROL = stufen(P.petrol.grund)
 const WEG = stufen(mische(P.ocker.licht, P.holz.licht, 0.42))
 type P3 = [number, number, number]
 
@@ -47,53 +44,6 @@ const Rind = ({ x, y, g, f, v = 1, frisst }: { x: number; y: number; g: number; 
 const RindKopf = ({ s }: { s: Stufen }) => <g><Fl d="M12 -22q3 -3 6 -3.500q4 0 5 2l3.500 5.500q0 2.500 -2.500 2.800q-3 0 -5 -2q-2.500 4 -5.500 5.500z" f={s.grund} /><Fl d="M23.500 -17l3 -1q0 2.500 -2.500 2.800q-1.800 0 -3.200 -0.700z" f={s.tief} /><Fl d="M17 -25q-1 -4 1.500 -6q0 3.500 2 5.400zM21 -25q1.500 -3 4 -3.600q-1.500 2.500 -1.800 4.600z" f={P.creme.licht} /><Fl d="M16.500 -23.500l-5 0.800q2.500 2.800 5.500 1.500z" f={s.schatten} /><circle cx="21" cy="-20.600" r="0.800" fill={N.dunkel} /></g>
 
 
-/* ---------------- Dao: Hängebrücke von Steilufer zu Steilufer, darunter der Fluss ---------------- */
-export function DaoBruecke() {
-  const OBEN = -62
-  const y = (x: number) => OBEN + 9 * (1 - (x / 68) ** 2)
-  const seil = (x: number) => OBEN - 26 - 58 * (x / 68) ** 2
-  const bohle = (d: number) => 'M' + reihe(18, (i) => { const x = -68 + i * 8; return `${z(x)} ${z(y(x) + d)}` }).join('L')
-  const turm = (x: number) => (
-    <g key={x}>
-      <Fl d={re(x - 17, OBEN - 5, 34, 12)} f={BETON.grund} /><Fl d={re(x - 17, OBEN - 5, 34, 2)} f={BETON.kante} /><Fl d={re(x - 17, OBEN - 5, 5, 12)} f={BETON.schatten} />
-      <Fl d={re(x - 12, -148, 7, 82) + re(x + 5, -148, 7, 82)} f={P.rot.grund} /><Fl d={re(x - 12, -148, 2.400, 82) + re(x + 5, -148, 2.400, 82)} f={P.rot.schatten} /><Fl d={re(x - 3 - 3, -148, 1.200, 82) + re(x + 10.800, -148, 1.200, 82)} f={P.rot.licht} />
-      <Li d={`M${x - 6} -122l12 20M${x + 6} -122l-12 20`} f={P.rot.schatten} b={1.800} /><Fl d={re(x - 14, -126, 28, 4) + re(x - 14, -101, 28, 4)} f={P.rot.licht} /><Fl d={re(x - 14, -122.600, 28, 1) + re(x - 14, -97.600, 28, 1)} f={P.rot.schatten} />
-      <Fl d={re(x - 15, -150, 30, 5)} f={P.rot.licht} /><Fl d={`M${x - 17} -150L${x} -160L${x + 17} -150z`} f={PETROL.grund} /><Fl d={`M${x} -160L${x + 17} -150h-9z`} f={PETROL.licht} />
-      <circle cx={x} cy="-92" r="1.900" fill={LAMPE} />
-    </g>
-  )
-  // Verankerung: Betonblock steckt im Hang, Seil läuft in den Schuh
-  const anker = (v: number) => <g key={v}><Fl d={`M${v * 120} -60h${v * 16}l${v * 4} 17h${v * -24}z`} f={BETON.grund} /><Fl d={`M${v * 120} -60h${v * 16}l${v * 0.600} 2.200h${v * -17.200}z`} f={BETON.kante} /><Fl d={`M${v * 124} -63h${v * 7}v4h${v * -7}z`} f={EISEN.schatten} /><Fl d={graeser(v * 128 - 13, v * 128 + 13, -42, 7, 4 + v, 1.200)} f={LAUB.schatten} /></g>
-  return (
-    <g>
-      <Fl d="M-120 -20q10 -20 40 -20h160q30 2 40 20z" f={LAUB_KUEHL.grund} />
-      {[[-46, 44, 3], [-8, 40, 7], [30, 46, 5]].map(([x, b, k]) => <g key={x} transform={`translate(${x} -24)`}><Busch b={b} h={15 + (k % 3) * 3} saat={k} /></g>)}
-      <g transform="translate(-112 -58)"><Baum h={82} b={74} saat={6} frei /></g><g transform="translate(116 -56)"><Bambus h={92} b={42} n={8} saat={4} /></g>
-      {/* Steilufer: oben Gras, zum Fluss hin Fels */}
-      <Fl d="M-172 8q2 -14 12 -26q8 -16 24 -26q14 -13 34 -16q24 -4 50 -2q6 30 2 70z" f={LAUB.grund} /><Fl d="M-172 8q2 -14 12 -26q8 -16 24 -26q10 -9 22 -13q-16 18 -22 34q-6 14 -6 31z" f={LAUB.schatten} />
-      <Fl d="M174 8q-2 -14 -12 -26q-8 -16 -24 -26q-14 -13 -34 -16q-24 -4 -50 -2q-6 30 -2 70z" f={LAUB.grund} /><Fl d="M174 8q-2 -14 -12 -26q-8 -16 -24 -26q-14 -13 -34 -16q18 14 26 32q8 16 8 36z" f={LAUB.licht} />
-      <Flusslauf saat={7} links={[[-44, -28], [-50, -12], [-60, 6], [-94, 37]]} rechts={[[42, -28], [50, -12], [64, 6], [126, 37]]} />
-      {([[-60, -6, 34, 57, 5], [-80, 4, 44, 58, 9], [-98, 10, 30, 36, 13]] as const).map(([x, fy, b, h, k]) => <Felsblock key={k} x={x} y={fy} b={b} h={h} saat={k} s={k === 5 ? FELS_NASS : FELS_TROCKEN} moos={0.8} />)}
-      {([[60, -6, 34, 57, 6], [81, 5, 46, 60, 11], [102, 12, 32, 38, 15]] as const).map(([x, fy, b, h, k]) => <Felsblock key={k} x={x} y={fy} b={b} h={h} saat={k} s={k === 6 ? FELS_NASS : FELS_TROCKEN} moos={0.8} />)}
-      {([[-64, -40, 0.9, 1], [-84, -26, 1, -1], [66, -36, 0.9, -1], [92, -28, 1, 1], [-100, -8, 0.9, 0], [104, -8, 0.9, 0]] as const).map(([x, fy, g, v], i) => <Farn key={i} x={x} y={fy} g={g} v={v} saat={i * 3 + 1} />)}
-      <Fl d={graeser(-126, -52, OBEN + 3, 8, 3, 1) + graeser(52, 126, OBEN + 3, 8, 6, 1)} f={LAUB.kante} />
-      <Fl d={graeser(-114, -58, 11, 9, 12, 0.7) + graeser(62, 120, 13, 9, 15, 0.7)} f={GRAS.schatten} /><Fl d={graeser(-112, -66, 13, 7, 22, 0.8) + graeser(72, 118, 15, 7, 25, 0.8)} f={GRAS.licht} />
-      {/* Wege: von den Brückenenden über die Hügel hinunter zur Straße */}
-      <Trampelpfad saat={3} p={[[-84, -61, 7], [-112, -50, 8], [-132, -34, 9], [-124, -14, 11], [-134, 11, 14]]} /><Trampelpfad saat={8} p={[[84, -61, 7], [114, -48, 8], [140, -32, 9], [132, -12, 11], [146, 13, 14]]} />
-      {anker(-1)}{anker(1)}
-      {[-68, 68].map(turm)}
-      {/* Tragseile, Hänger, Bohlen */}
-      <path d={'M-128 -61L-68 -148' + reihe(35, (i) => { const x = -68 + i * 4; return `L${z(x)} ${z(seil(x) - 2)}` }).join('') + 'L68 -148L128 -61'} fill="none" stroke={EISEN.schatten} strokeWidth="2.400" /><Li d={reihe(15, (i) => { const x = -58.800 + i * 8.400; return `M${z(x)} ${z(seil(x) - 1)}V${z(y(x))}` }).join('')} f={EISEN.grund} b={1} />
-      <Fl d={re(-92, OBEN - 2.500, 26, 4.500) + re(66, OBEN - 2.500, 26, 4.500)} f={HOLZ.licht} /><Fl d={re(-92, OBEN + 1.200, 26, 1.600) + re(66, OBEN + 1.200, 26, 1.600)} f={HOLZ.tief} />
-      <path d={bohle(3)} fill="none" stroke={HOLZ.tief} strokeWidth="3.600" /><path d={bohle(0)} fill="none" stroke={HOLZ.licht} strokeWidth="4" strokeDasharray="5 1.300" /><path d={bohle(-14)} fill="none" stroke={BAMBUS.licht} strokeWidth="1.300" /><path d={bohle(-8)} fill="none" stroke={BAMBUS.schatten} strokeWidth="0.800" />
-      <Mensch x={-38} y={y(-38) - 1} hemd={P.ocker.licht} hose={P.blau.schatten} haar="hut" last="korb" pose="geht" saat={3} /><Mensch x={10} y={y(10) - 1} hemd={P.rot.licht} hose={P.petrol.schatten} haar="lang" pose="winkt" saat={5} /><Mensch x={34} y={y(34) - 1} g={0.8} hemd={P.petrol.licht} hose={P.blau.schatten} pose="geht" saat={7} /><Mensch x={-126} y={-14} g={0.95} hemd={P.blau.licht} hose={P.holz.schatten} haar="kappe" pose="geht" saat={9} />
-      {/* Einbaum im Fluss, Reiher im Flachen, Bananen am Hang */}
-      <NurTag><g transform="translate(10 2) scale(0.720)"><Schwimmend art="klein" von={-26} bis={26} f={P.holz.grund} tiefe={6}><Mensch x={12} y={-3} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" pose="winkt" saat={8} /><Li d="M15.500 -33l11 41" f={HOLZ.licht} b={1.500} /><Fl d="M-40 -9q8 4 40 4t40 -4q-6 11 -14 11h-50q-10 0 -16 -11z" f={P.holz.grund} /><Fl d="M-40 -9q8 4 40 4t40 -4l-1.500 2.600q-8 4 -38.500 4t-38.500 -4z" f={P.holz.licht} /></Schwimmend></g></NurTag>
-      <g transform="translate(-52 20)"><Reiher /></g><g transform="translate(-152 2)"><Banane h={42} saat={5} /></g><g transform="translate(118 6)"><Busch b={28} h={14} saat={3} bluete={P.ocker.licht} /></g>
-      <Brueckengelaender l={-96} r={126} />
-    </g>
-  )
-}
 
 /* ---------------- Dumarao: Weidehügel in Stufen; jedes Tier steht auf der Kante einer Wiese ---------------- */
 export function DumaraoHuegel() {

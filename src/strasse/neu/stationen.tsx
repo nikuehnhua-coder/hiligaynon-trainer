@@ -63,8 +63,6 @@ export interface Ortsbild {
   /** 0 = Stadt, 1 = Provinz; sonst nach Zone */
   prov?: number
   zebra?: boolean
-  /** Fluss kreuzt hier die Straße (von, bis; von der Mitte der Station aus), dazu gehören `Flusslauf` und `Strassenbruecke` */
-  furt?: [number, number]
   /** breiterer Strand an dieser Stelle: [von, bis, Tiefe] */
   bucht?: [number, number, number]
   wimpel?: boolean

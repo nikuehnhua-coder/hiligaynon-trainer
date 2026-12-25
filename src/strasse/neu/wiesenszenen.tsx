@@ -286,7 +286,7 @@ export const VORNE: Record<string, Vorderbild> = {
   Jaro: 'blumenmarkt', Molo: 'teichpromenade', 'Schule Molo': 'gaertnerei', 'La Paz': 'marktallee', 'Schule La Paz': 'tribuene', 'Schule La Paz 2': 'leseteich',
   Pavia: 'carroza', 'Schule Pavia': 'spielplatz', 'Santa Barbara': 'picknickpark', Cabatuan: 'gemuesegarten', 'Schule Cabatuan': 'gefluegelhof', Janiuay: 'blumenstand', 'Schule Janiuay': 'pausenhof',
   'San Lorenzo': 'ziegenhirt',
-  Talisay: 'obstgarten', Silay: 'musikpavillon', 'Schule Silay': 'maltisch', 'Schule Kabankalan': 'kokoslager',
+  Talisay: 'obstgarten', Silay: 'musikpavillon', Bago: 'feldlager', 'Schule Silay': 'maltisch', 'Schule Kabankalan': 'kokoslager',
   'Schule Panay': 'fussballwiese', Panay: 'bueffelrast', Sigma: 'platzkonzert', Dao: 'bananenhain', Mambusao: 'gaertnerei', Tapaz: 'rastbaum',
   'Barotac Nuevo': 'leseteich', Dingle: 'bueffelrast', Anilao: 'feldlager', 'San Dionisio': 'rastbaum', Sara: 'platzkonzert',
 }

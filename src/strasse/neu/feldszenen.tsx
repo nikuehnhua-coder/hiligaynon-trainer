@@ -1,9 +1,8 @@
 // Kleine Szenen in Teich, Reis und Blumenfeld vor der Straße. Jede kommt nur an einem Halt vor (Feld `szene` in den Ortsbildern),
 // damit sich die Felder nicht wiederholen. Ursprung: Mitte der Szene, y = 0 ist der Fuß.
 import { mische, N, P } from '../farben'
-import { BAMBUS, EISEN, Fl, HOLZ, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
+import { BAMBUS, EISEN, Fl, HOLZ, Li, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Carabao, REIS } from './dorfleben'
-import { ImWasser } from './fels'
 import { graeser, GRAS, Mensch } from './natur'
 
 const hemd = (i: number) => [P.rot.licht, P.petrol.licht, P.ocker.licht, P.blau.licht, P.gruen.licht, N.weiss][i % 6]
@@ -20,27 +19,6 @@ export const Ente = ({ x, y, g = 1, f = N.weiss, spiegel, wasser }: { x: number;
   </g>
 )
 
-/** Mambusao: Bambusstangen werden als Floß zur Werkstatt gestakt, daneben kühlen sich Büffel ab */
-export const Bambusfloesser = ({ saat }: { saat: number }) => (
-  <g transform="scale(1.15)">
-    <ellipse cx="-8" cy="5" rx="66" ry="3.600" fill="#163c3f" opacity="0.3" />
-    {[0, 1].map((k) => (
-      <g key={k} transform={`translate(${k * 58 - 40} ${k * 0.8})`}>
-        {[0, 1].map((q) => <Fl key={q} d={reihe(6, (i) => { const [l, r] = [-30 - zufall(i + k * 7) * 5, 26 + zufall(i * 3 + k) * 5]; return re(l + i * 0.8, -4 + i * 1.500 + q * 1.100, r - l, q ? 0.500 : 1.700) }).join('')} f={q ? BAMBUS.schatten : i6(k)} />)}
-        <Fl d={reihe(18, (i) => re(-28 + (i % 6) * 9.600 + zufall(i) * 3, -4 + Math.floor(i / 6) * 3, 0.700, 1.600)).join('')} f={BAMBUS.schatten} />
-        <Fl d="M-20 -5h2.200l1 10.500h-2.200zM14 -5h2.200l1 10.500h-2.200z" f={HOLZ.schatten} />
-      </g>
-    ))}
-    <Li d="M-13 1q3 1.500 6 0" f={HOLZ.licht} b={0.8} />
-    <Mensch x={-52} y={1} hemd={hemd(saat + 1)} hose={hose(saat)} haar="hut" pose="winkt" saat={saat} /><Li d="M-43 -27l-13 36" f={BAMBUS.grund} b={1.400} />
-    <g transform="translate(20 1)"><Mensch hemd={hemd(saat + 4)} hose={hose(saat + 1)} haar="kappe" pose="sitzt" saat={saat + 2} /></g>
-    <Li d="M-82 7q7 -2.200 14 0M46 8q7 -2 13 0M-30 9.500q6 -1.600 12 0" f={N.weiss} b={0.8} />
-    <ImWasser id={`bueffel-a-${saat}`} x={104} y={1} tief={12}><Carabao spiegel /></ImWasser>
-    <ImWasser id={`bueffel-b-${saat}`} x={146} y={7} tief={13}><Carabao /></ImWasser>
-    <ImWasser id={`bueffel-k-${saat}`} x={125} y={5} tief={7}><Mensch g={0.74} hemd={hemd(saat + 2)} hose={hose(saat)} pose="winkt" saat={saat + 3} spiegel /></ImWasser>
-  </g>
-)
-const i6 = (k: number) => (k ? BAMBUS.licht : BAMBUS.kante)
 
 /** Dumarao: Büffel zieht einen Schlitten voller Garben über das Stoppelfeld */
 export const Garbenschlitten = ({ saat }: { saat: number }) => (

@@ -7,7 +7,7 @@ import { mische, N, P } from '../farben'
 import { BAMBUS, blattAuf, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, SCHEIN, stufen, z, zufall, type Stufen } from '../bauten/teile'
 import { Bangka, MEER } from './boote'
 import { Felsblock } from './fels'
-import { Busch, graeser, GRAS, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
+import { Baum, Busch, graeser, GRAS, LAUB, LAUB_KUEHL, LAUB_WARM, Mensch, Palme } from './natur'
 import { NurNacht, NurTag } from './spaet'
 
 /** Wasserlinie am Horizont und Uferlinie vorn */
@@ -69,12 +69,12 @@ export function PanDeAzucar() {
   return (
     <g>
       {/* ---- Ferne: Igbon und weitere Inseln ---- */}
-      <Nebeninsel l={92} r={286} h={92} saat={3} s={FERN} spitz={178} /><Nebeninsel l={-300} r={-62} h={48} saat={8} s={FERN} /><Nebeninsel l={196} r={320} h={56} saat={5} s={FERN} />
+      <Nebeninsel l={92} r={244} h={88} saat={3} s={FERN} spitz={172} /><Nebeninsel l={-246} r={-62} h={42} saat={8} s={FERN} />
       <Manaphag />
       <Nebeninsel l={-196} r={-92} h={25} saat={12} s={WALD_K} /><Fl d={`M-200 ${H + 0.500}q50 -3 112 0z`} f={SAND.licht} />
       {/* ---- Meer: hinten hell und dunstig, zum Ufer flach und türkis ---- */}
-      <Fl d={re(L - 60, H, R - L + 120, 1 + U - H + 6)} f={MEER.grund} /><Fl d={re(L - 60, H, R - L + 120, 5)} f={mische(MEER.licht, N.glas, 0.3)} /><Fl d={re(L - 60, H + 5, R - L + 120, 6)} f={mische(MEER.licht, MEER.grund, 0.5)} />
-      <Fl d={weich([[L - 60, -26], [-170, -29], [-110, -25], [-50, -29], [20, -26], [90, -29], [160, -25], [R + 60, -28]]) + `V${U + 6}H${L - 60}z`} f={mische(MEER.licht, N.glas, 0.25)} /><Fl d={weich([[L - 60, -19], [-160, -21], [-80, -18.500], [0, -21], [90, -18.500], [170, -21], [R + 60, -19]]) + `V${U + 6}H${L - 60}z`} f={mische(MEER.licht, N.glas, 0.6)} />
+      <Fl d={re(L, H, R - L, 1 + U - H + 6)} f={MEER.grund} /><Fl d={re(L, H, R - L, 5)} f={mische(MEER.licht, N.glas, 0.3)} /><Fl d={re(L, H + 5, R - L, 6)} f={mische(MEER.licht, MEER.grund, 0.5)} />
+      <Fl d={weich([[L, -26], [-170, -29], [-110, -25], [-50, -29], [20, -26], [90, -29], [160, -25], [R, -28]]) + `V${U + 6}H${L}z`} f={mische(MEER.licht, N.glas, 0.25)} /><Fl d={weich([[L, -19], [-160, -21], [-80, -18.500], [0, -21], [90, -18.500], [170, -21], [R, -19]]) + `V${U + 6}H${L}z`} f={mische(MEER.licht, N.glas, 0.6)} />
       {/* Spiegelung des Bergs, Glitzern */}
       <Fl d={reihe(11, (i) => { const b = (118 - i * 9) * (0.8 + zufall(i) * 0.3); return `M${z(24 - b)} ${z(H + 2 + i * 2.100)}h${z(b * 1.900)}l-4 1.300h${z(-b * 1.800)}z` }).join('')} f={MEER.tief} o={0.34} />
       <Li d={reihe(44, (i) => `M${z(L + zufall(i * 1.7) * (R - L))} ${z(H + 4 + zufall(i * 2.9) * 42)}h${z(5 + zufall(i) * 9)}`).join('')} f={N.weiss} b={0.7} o={0.6} rund />
@@ -86,10 +86,13 @@ export function PanDeAzucar() {
       <Fl d={weich([[L, U], [-150, U - 2], [-90, U + 1], [-20, U - 2], [60, U + 0.5], [130, U - 2], [R, U]]) + `L${R} 6L${L} 6z`} f={N.weiss} /><Fl d={weich([[L, U + 2.200], [-150, U + 0.600], [-90, U + 3.500], [-20, U + 0.500], [60, U + 3], [130, U + 0.600], [R, U + 2.400]]) + `L${R} 12q-60 8 -210 7q-160 1 ${L - R + 210} -7z`} f={SAND.schatten} /><Fl d={weich([[L, U + 5.200], [-150, U + 3.600], [-90, U + 6.500], [-20, U + 3.500], [60, U + 6], [130, U + 3.600], [R, U + 5.400]]) + `L${R} 11q-60 7 -210 6q-160 1 ${L - R + 210} -6z`} f={SAND.licht} />
       <Fl d={reihe(28, (i) => `M${z(L + 16 + zufall(i * 1.9) * (R - L - 40))} ${z(-5 + zufall(i * 3.7) * 16)}q5 -1.500 11 0q-5 1.300 -11 0z`).join('')} f={SAND.grund} /><Fl d={reihe(14, (i) => { const [x, y] = [L + 20 + zufall(i * 2.7) * (R - L - 40), -2 + zufall(i * 4.1) * 12]; return `M${z(x)} ${z(y)}q1.500 -2.200 3 0z` }).join('')} f={P.terra.licht} />
       {/* ---- links Felsen mit Palmen, rechts Palmen und Hütte: hier schließt sich die Bucht ---- */}
+      <Fl d="M-268 6q4 -30 26 -44q20 -10 34 -2q18 10 26 30l8 16zM268 6q-4 -28 -24 -42q-18 -10 -32 -1q-16 10 -24 28l-8 15z" f={LAUB.schatten} />
+      {([[-240, -12, 78, 64, 21, LAUB_KUEHL], [-214, -20, 62, 52, 24, LAUB], [-252, 2, 50, 48, 27, LAUB], [240, -10, 82, 66, 31, LAUB_KUEHL], [216, -18, 62, 50, 34, LAUB], [254, 2, 52, 46, 37, LAUB_WARM]] as const).map(([x, y, h, b, q, f]) => <g key={x}>{an(x, y, <Baum h={h} b={b} saat={q} s={f} />)}</g>)}
+      {([[-246, 2, 50, 26, 41, LAUB], [-226, -14, 44, 28, 43, LAUB_KUEHL], [-190, -10, 34, 18, 45, LAUB_WARM], [246, 2, 50, 26, 47, LAUB], [226, -12, 44, 28, 49, LAUB_KUEHL], [192, -8, 30, 16, 51, LAUB]] as const).map(([x, y, b, h, q, f]) => <g key={x}>{an(x, y, <Busch b={b} h={h} saat={q} s={f} />)}</g>)}
       <Felsblock x={-196} y={-4} b={62} h={36} saat={5} moos={0.7} /><Felsblock x={-162} y={-3} b={30} h={18} saat={8} moos={0.6} /><Felsblock x={-218} y={4} b={36} h={24} saat={11} moos={0.6} />
       {an(-206, -28, <Palme h={104} neig={10} saat={4} />)}{an(-186, -20, <Palme h={78} neig={-6} saat={7} g={0.9} />)}{an(-178, -30, <Busch b={34} h={18} saat={5} s={LAUB} />)}{an(-214, -4, <Busch b={34} h={20} saat={9} s={LAUB_KUEHL} />)}
       {an(204, 1, <Palme h={112} neig={-14} saat={9} />)}{an(188, 3, <Palme h={82} neig={-20} saat={12} g={0.92} />)}{an(206, 2, <Busch b={42} h={24} saat={14} s={LAUB} bluete={P.rot.licht} />)}{an(178, 4, <Busch b={22} h={12} saat={17} s={LAUB_WARM} />)}
-      <Fl d={graeser(L, -140, 6, 8, 5, 0.8) + graeser(166, R, 7, 8, 9, 0.8)} f={GRAS.schatten} /><Fl d={reihe(9, (i) => blattAuf(-150 + i * 9, 13, i % 2 ? 20 : 160, 8, 3.500)).join('') + reihe(7, (i) => blattAuf(112 + i * 9, 14, i % 2 ? 24 : 156, 8, 3.500)).join('')} f={LAUB.licht} />
+      <Fl d={graeser(L - 6, -128, 13, 10, 5, 1) + graeser(158, R + 6, 13, 10, 9, 1)} f={GRAS.schatten} /><Fl d={graeser(-132, 104, 19, 6, 15, 0.7) + graeser(146, 164, 17, 6, 19, 0.8)} f={GRAS.grund} />{an(-214, 13, <Busch b={34} h={13} saat={53} s={LAUB} />)}{an(214, 13, <Busch b={34} h={13} saat={57} s={LAUB_WARM} />)}<Fl d={reihe(9, (i) => blattAuf(-150 + i * 9, 13, i % 2 ? 20 : 160, 8, 3.500)).join('') + reihe(7, (i) => blattAuf(112 + i * 9, 14, i % 2 ? 24 : 156, 8, 3.500)).join('')} f={LAUB.licht} />
       {an(140, 9, <Bangka f={N.weiss} streifen={P.petrol.grund} leute={0} trocken />, 0.72)}
       <Mensch x={-34} y={9} hemd={P.rot.licht} hose={P.blau.schatten} haar="lang" last="tasche" saat={3} /><Mensch x={-22} y={10} g={0.72} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="kurz" pose="winkt" saat={6} /><Mensch x={176} y={13} hemd={N.weiss} hose={P.holz.schatten} haar="hut" last="tasche" saat={8} spiegel />
       <NurNacht>{[[-34, H - 3], [28, H - 3], [48, H - 3], [104, H - 3]].map(([x, y]) => <g key={x}><circle cx={x} cy={y} r="7" fill={SCHEIN} opacity="0.35" /><circle cx={x} cy={y} r="1.500" fill={LAMPE} /><Fl d={re(x - 1, H + 3, 2, 10)} f={SCHEIN} o={0.4} /></g>)}</NurNacht>

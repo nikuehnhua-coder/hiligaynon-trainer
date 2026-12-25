@@ -39,8 +39,6 @@ export interface Uferhalt {
   weite?: [number, number]
   /** Kai beginnt links so viel früher */
   becken?: number
-  /** Hier kreuzt ein Fluss die Straße: Das Wasser reicht zwischen diesen Stellen bis an die Straßenbrücke */
-  furt?: [number, number]
   /** zusammenhängende Szene vorn auf der Wiese */
   vorne?: Vorderbild
   /** Strand springt hier weiter ins Wasser vor: [von, bis, Tiefe] ab dem Halt */
@@ -184,9 +182,7 @@ export function verlauf(halte: Uferhalt[], unten: number): Verlauf {
     if (k >= 0) natur += ((rausch(x, 31, 6) - 0.5) * 30 + (rausch(x, 12, 3) - 0.5) * 9) * glatt((y - 2) / 16) * glatt((unten + 14 - y) / 16)
     const h = halte[nr(x)]
     if (h.bucht) { const [l, r, d] = h.bucht; natur += d * glatt((x - h.x - l) / 70) * glatt((h.x + r - x) / 70) }
-    if (!h.furt) return natur
-    const f = glatt((x - h.x - h.furt[0] + 34) / 34) * glatt((h.x + h.furt[1] + 34 - x) / 34)
-    return natur + (-25 - natur) * f
+    return natur
   }
   return {
     g,

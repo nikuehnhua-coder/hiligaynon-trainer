@@ -5,7 +5,7 @@ import { mische, N, P, ton } from '../farben'
 import { BAMBUS, BETON, blattAuf, fleck, EISEN, Fl, HOLZ, INNEN, INNEN_W, Li, re, reihe, STEIN, Steine, stufen, Text, Topf, z, zufall } from '../bauten/teile'
 import { Bambuszaun, Carabao, Huhn, JUNGREIS, REIS, Reiher, Ziege } from './dorfleben'
 import { Badende, Basketball, GESCHICHTEN, LAND_G, NACHT_G, Pfluecker, STADT_G, Teichfloss, VORORT_G, type Geschichte } from './geschichten'
-import { Bambusfloesser, Blumenkarren, Handtraktor, Reispause, Schmetterlinge } from './feldszenen'
+import { Blumenkarren, Handtraktor, Reispause, Schmetterlinge } from './feldszenen'
 import { TEICH } from './land'
 import { pflanzen, Reiffeld, ROHR, Rohrfeld, Rohrreihe } from './rohr'
 import { glatt, raster, vorn, zug } from './raster'
@@ -199,7 +199,7 @@ const Reispflanzer = ({ x, y, saat }: { x: number; y: number; saat: number }) =>
 /** Geschichten stehen vor den Feldern und dem Pflaster, die Dinge an der Straße dahinter */
 export function Geschichten({ halte, von, bis }: { halte: Halt[]; von: number; bis: number }) {
   const leute = halte.filter((h) => h.x > von - 220 && h.x < bis + 220)
-  return <g>{leute.map((h) => (h.spaet ? null : h.feld === 'teich' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 70 : -80))} 34)`}>{h.szene ? <Bambusfloesser saat={h.saat} /> : <Teichfloss saat={h.saat} />}</g> : h.feld === 'blumen' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 90 : -84))} 27)`}>{h.szene === 1 ? <Blumenkarren saat={h.saat} /> : h.szene === 2 ? <Schmetterlinge saat={h.saat} /> : <Pfluecker saat={h.saat} />}</g> : null))}{(PLAENE.get(halte) ?? []).map((q, i) => q.name in GESCHICHTEN && q.x > von - 80 && q.x < bis + 80 && <g key={i} className={halte.some((h) => h.feld === 'pflaster' && Math.abs(h.x - q.x) < 400) ? 'g-stein' : undefined} data-ding transform={`translate(${z(q.x)} ${z(q.y)}) scale(1.2)`}>{GESCHICHTEN[q.name as Geschichte](q.saat)}</g>)}</g>
+  return <g>{leute.map((h) => (h.spaet ? null : h.feld === 'teich' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 70 : -80))} 34)`}><Teichfloss saat={h.saat} /></g> : h.feld === 'blumen' ? <g key={h.x} transform={`translate(${z(h.x + (h.saat % 2 ? 90 : -84))} 27)`}>{h.szene === 1 ? <Blumenkarren saat={h.saat} /> : h.szene === 2 ? <Schmetterlinge saat={h.saat} /> : <Pfluecker saat={h.saat} />}</g> : null))}{(PLAENE.get(halte) ?? []).map((q, i) => q.name in GESCHICHTEN && q.x > von - 80 && q.x < bis + 80 && <g key={i} className={halte.some((h) => h.feld === 'pflaster' && Math.abs(h.x - q.x) < 400) ? 'g-stein' : undefined} data-ding transform={`translate(${z(q.x)} ${z(q.y)}) scale(1.2)`}>{GESCHICHTEN[q.name as Geschichte](q.saat)}</g>)}</g>
 }
 
 /** Feld, Kanal oder Teich läuft als breites Band unter der Straße entlang; an beiden Enden taucht es sanft auf und ab */

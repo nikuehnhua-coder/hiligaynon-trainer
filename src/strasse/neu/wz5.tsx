@@ -3,9 +3,9 @@ import { mische, N, P, ton } from '../farben'
 import { Balken, Baluster, BAMBUS, blatt as blattform, BLECH, EISEN, Fahnen, Fl, HOLZ, INNEN_W, LAMPE, Li, re, reihe, stufen, z, zufall } from '../bauten/teile'
 import { Band, Boden, Fassade, Glas, Haube, Portal, Rosette, spitz, Spitzfenster, Stufenfuss, Turm, Wand } from './bauteile-wz'
 import { Haengematte, Huhn } from './dorfleben'
-import { Baum, Busch, graeser, GRAS, LAUB, Mensch, Palme, STAMM } from './natur'
+import { Baum, Busch, LAUB, Mensch, Palme, STAMM } from './natur'
 import { NurNacht, NurTag } from './spaet'
-import { Bogen, GOLD, Kreuz, Q, ROT, W } from './wahrzeichen'
+import { Bogen, Kreuz, Q, ROT, W } from './wahrzeichen'
 import { Fahne } from './provinz'
 
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
@@ -106,30 +106,6 @@ export function BarotacViejo() {
   )
 }
 
-/* ---------------- Concepcion: Aussichtsturm über den Inseln ---------------- */
-export function ConcepcionTurm() {
-  const s = stufen(ton(P.creme.licht, 0, 0.700))
-  return (
-    <g>
-      <Boden l={-126} r={128} o={0.140} />
-      <Fl d="M-140 3Q-96 -34 -50 -52Q0 -64 48 -52Q96 -32 142 3z" f={LAUB.grund} /><Fl d="M-140 3Q-96 -34 -50 -52Q-30 -58 -8 -58Q-60 -30 -84 3z" f={mische(LAUB.schatten, LAUB.grund, 0.45)} /><Fl d="M142 3Q96 -32 48 -52Q74 -24 82 3z" f={LAUB.licht} /><Fl d={graeser(-146, -20, 7, 9, 3, 0.95) + graeser(28, 146, 7, 9, 8, 0.95)} f={LAUB.grund} /><Fl d={graeser(-150, -16, 9, 7, 13, 0.9) + graeser(24, 150, 9, 7, 18, 0.9)} f={GRAS.grund} /><Fl d={graeser(-120, -60, -12, 5, 21, 0.4) + graeser(24, 60, -22, 5, 25, 0.5) + graeser(84, 124, -8, 5, 28, 0.5)} f={LAUB.kante} />
-      {/* Freitreppe in zwei Läufen */}
-      <Fl d="M-6 3L-46 -26h13L16 3z" f={Q.licht} /><Fl d={reihe(9, (i) => re(-41 + i * 4.700, -25 + i * 3.200, 14, 1.200)).join('')} f={Q.schatten} /><Fl d="M-46 -26L-2 -56h12L-32 -26z" f={Q.grund} /><Fl d={reihe(9, (i) => re(-39 + i * 4.500, -29 - i * 3.200, 13, 1.200)).join('')} f={Q.kante} /><Li d="M-52 -39L-8 -69M-52 -39v13M-37 -49v13M-22 -59v13" f={W.licht} b={1.600} />
-      {/* offener Turm mit Wendeltreppe */}
-      <Fl d={re(-22, -146, 48, 90)} f={mische(N.glasS, P.petrol.grund, 0.250)} /><Fl d={re(-22, -146, 14, 90)} f={mische(N.glasS, P.petrol.grund, 0.500)} />
-      {reihe(6, (i) => <g key={i}><Fl d={`M-20 ${-62 - i * 14}L24 ${-69 - i * 14}v3.400L-20 ${-58.600 - i * 14}z`} f={i % 2 ? s.schatten : s.licht} /></g>)}<Fl d={re(-2, -146, 7, 90)} f={s.licht} /><Fl d={re(-2, -146, 2.600, 90)} f={s.schatten} />
-      <Fl d={re(-6, -82, 17, 27)} f={s.kante} /><Fl d={re(-4, -80, 13, 25)} f={PETROL.grund} /><Fl d={re(-4, -80, 3, 25)} f={PETROL.schatten} /><Fl d={re(0, -77, 7, 9)} f={INNEN_W} /><circle cx="7" cy="-66" r="0.900" fill={GOLD.licht} />
-      {[-25, 22].map((x) => <g key={x}><Fl d={re(x, -148, 7, 94)} f={ROT.grund} /><Fl d={re(x, -148, 2.200, 94)} f={ROT.schatten} /><Fl d={re(x + 5.500, -148, 1.500, 94)} f={ROT.kante} /></g>)}
-      <Fl d="M-44 -152h92l-8 9h-76z" f={s.schatten} /><Fl d={re(-46, -156, 96, 6)} f={s.kante} /><Li d={`M-44 -169h92M-44 -163h92` + reihe(12, (i) => `M${-43 + i * 8.200} -156v-13`).join('')} f={PETROL.licht} b={1.500} />
-      <Li d="M-30 -156v-32M34 -156v-32" f={ROT.schatten} b={3} /><Fl d="M-52 -186Q2 -216 56 -186v4H-52z" f={ROT.grund} /><Fl d="M-52 -186Q2 -216 56 -186Q2 -211 -52 -184z" f={ROT.kante} /><Fl d="M-52 -186Q-20 -204 2 -201Q-24 -198 -34 -182h-18z" f={ROT.schatten} />
-      <Mensch x={-16} y={-156} hemd={P.ocker.licht} hose={P.blau.schatten} haar="lang" pose="winkt" saat={3} /><Mensch x={18} y={-156} hemd={P.petrol.licht} hose={P.holz.schatten} haar="kappe" saat={5} /><Li d="M23.500 -172.500l11 -3" f={EISEN.grund} b={2.800} /><Li d="M29 -173v17M29 -168l-4 12M29 -168l4 12" f={EISEN.schatten} b={1.100} /><NurNacht><Fl d="M1.700 -184h0.600v5h-0.600zM-2.500 -174.500a4.500 4.500 0 0 1 9 0z" f={LAMPE} /></NurNacht>
-      {/* Übersichtstafel der Inseln */}
-      <g transform="translate(70 -22)"><Fl d={re(-18, -14, 2.600, 18) + re(15, -14, 2.600, 18)} f={HOLZ.schatten} /><Fl d={re(-23, -39, 46, 27)} f={HOLZ.grund} /><Fl d={re(-21, -37, 42, 23)} f={P.petrol.licht} /><Fl d="M-15 -26q4 -6 9 -2q1 5 -5 5zM2 -31q6 -3 9 1q-3 5 -8 3zM-1 -20q6 -4 12 0q-5 4 -12 0z" f={P.gruen.grund} /><circle cx="14" cy="-20" r="1.600" fill={P.rot.licht} /></g>
-      <Mensch x={-24} y={-38} hemd={P.rot.licht} hose={P.petrol.schatten} haar="hut" pose="geht" saat={7} /><Mensch x={50} y={-22} hemd={P.blau.licht} hose={P.blau.schatten} haar="zopf" saat={8} />
-      <g transform="translate(-96 -20)"><Palme h={114} neig={-14} saat={3} /></g><g transform="translate(108 -14)"><Palme h={128} neig={13} saat={6} /></g>{[[-74, -26], [98, -10], [-112, -4], [34, -34]].map(([x, y], i) => <g key={x} transform={`translate(${x} ${y})`}><Busch b={32} h={16} saat={i + 2} bluete={i % 2 ? P.ocker.licht : P.rot.licht} /></g>)}
-    </g>
-  )
-}
 
 /* ---------------- Sara: Rathaus mit Uhrturm und roter Kuppel ---------------- */
 export function SaraRathaus() {

@@ -1,15 +1,10 @@
 // Wahrzeichen der Linie 4 (Negros Occidental): Zucker, Herrenhäuser, Häfen. Im Einzelnen frei gestaltet.
 import { mische, N, P, ton } from '../farben'
-import { Baluster, Balken, BAMBUS, BETON, blatt as blattform, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
-import type { Stufen } from '../bauten/teile'
-import { Arkade, Band, Boden, Haube, Lkw, Portal, Saeule, Stufenfuss, Wand } from './bauteile-wz'
-import { Bambus, Reiher } from './dorfleben'
+import { Baluster, Balken, BAMBUS, blatt as blattform, Capiz, EISEN, Fahnen, Fl, HOLZ, INNEN, INNEN_W, LAMPE, Li, re, reihe, Steine, stufen, Topf, z, zufall } from '../bauten/teile'
+import { Arkade, Band, Boden, Haube, Portal, Saeule, Stufenfuss, Wand } from './bauteile-wz'
 import { Baum, Busch, graeser, LAUB, Mensch, Palme } from './natur'
 import { Kubo, Nipadach } from './provinz'
-import { NurTag } from './spaet'
-import { Mangrove } from './ufer'
-import { Brueckengelaender, Flusslauf, Rute, Watt } from './flusslauf'
-import { Felsblock, Ranke } from './fels'
+import { Ranke } from './fels'
 import { GOLD, Q, ROT, W } from './wahrzeichen'
 
 /** Blatt mit Winkel ab der Waagrechten (270 = nach oben) */
@@ -134,66 +129,9 @@ export function SagayTurm() {
   )
 }
 
-/* ---------------- Bago: blaue Bogenbrücke ---------------- */
-export function BagoBruecke() {
-  const y = (x: number) => -48 - 88 * (1 - (x / 124) ** 2)
-  const s = stufen(mische(P.blau.grund, P.petrol.licht, 0.25))
-  return (
-    <g>
-      {/* fernes Ufer, davor der Fluss: Er zieht unter der Brücke durch und unter der Straße hindurch nach vorn */}
-      <Fl d="M-150 4q6 -34 40 -40h222q34 6 40 40z" f={LAUB.grund} /><Fl d="M-150 4q6 -34 40 -40h26q-26 12 -34 40z" f={LAUB.schatten} />
-      {[[-72, 40, 3], [-22, 46, 7], [30, 38, 5], [74, 44, 9]].map(([x, b, k]) => <g key={x} transform={`translate(${x} -26)`}><Busch b={b} h={12 + (k % 3) * 3} saat={k} /></g>)}
-      <Flusslauf saat={4} links={[[-92, -27], [-98, -8], [-92, 10], [-88, 37]]} rechts={[[88, -27], [98, -8], [100, 6], [116, 22], [120, 37]]} pfeiler={[[-42, 1, 24], [40, 1, 24]]} />
-      {/* Widerlager, Pfeiler */}
-      {[-124, 104].map((x) => <g key={x}><Wand x={x} y={-50} b={20} h={50} s={BETON} k={4} stein={7} saat={x + 130} /></g>)}{[-42, 40].map((x) => <g key={x}><Fl d={`M${x - 7} -44h14l4 44h-22z`} f={BETON.grund} /><Fl d={`M${x - 7} -44h5l-3 44h-6z`} f={BETON.schatten} /><Fl d={re(x - 10, -47, 20, 4)} f={BETON.kante} /></g>)}
-      {/* hinterer Bogen, vorderer Bogen, Hänger */}
-      <path d={'M' + reihe(33, (i) => { const x = -124 + i * 7.75; return `${z(x + 8)} ${z(y(x) - 4)}` }).join('L')} fill="none" stroke={s.tief} strokeWidth="6" /><Li d={reihe(13, (i) => { const x = -106 + i * 17.7; return `M${z(x + 8)} -54V${z(y(x) - 4)}` }).join('')} f={s.tief} b={1.6} />
-      <Fl d={re(-134, -60, 268, 5)} f={ton(N.asphaltL, 0.02)} /><g transform="translate(-40 -55) scale(0.62)"><Lkw f={P.ocker.grund} ladung="rohr" saat={4} /></g><g transform="translate(46 -55) scale(0.62)"><Lkw f={P.rot.grund} ladung="kisten" saat={6} /></g><Mensch x={4} y={-55} g={0.8} hemd={P.petrol.licht} hose={P.blau.schatten} pose="geht" saat={3} />
-      <Li d={reihe(13, (i) => { const x = -106 + i * 17.7; return `M${z(x)} -54V${z(y(x))}` }).join('')} f={s.grund} b={2.4} /><Li d={reihe(12, (i) => { const a = -106 + i * 17.7; const b = a + 17.7; return i < 6 ? `M${z(a)} -54L${z(b)} ${z(y(b))}` : `M${z(a)} ${z(y(a))}L${z(b)} -54` }).join('')} f={s.schatten} b={1.2} />
-      <path d={'M' + reihe(33, (i) => { const x = -124 + i * 7.75; return `${z(x)} ${z(y(x))}` }).join('L')} fill="none" stroke={s.grund} strokeWidth="9" /><path d={'M' + reihe(33, (i) => { const x = -124 + i * 7.75; return `${z(x + 0.6)} ${z(y(x) - 3.2)}` }).join('L')} fill="none" stroke={s.kante} strokeWidth="2.4" /><path d={'M' + reihe(33, (i) => { const x = -124 + i * 7.75; return `${z(x - 0.4)} ${z(y(x) + 3.4)}` }).join('L')} fill="none" stroke={s.tief} strokeWidth="1.8" /><Fl d={reihe(25, (i) => { const x = -112 + i * 9.4; return re(x - 0.8, y(x) - 0.8, 1.7, 1.7) }).join('')} f={s.dunkel} />
-      <Fl d={re(-134, -55, 268, 9)} f={s.grund} /><Fl d={re(-134, -55, 268, 2)} f={s.kante} /><Fl d={re(-134, -47.4, 268, 2)} f={s.tief} /><Li d={`M-134 -65h268M-134 -60.4h268` + reihe(34, (i) => `M${-132 + i * 8} -55v-10`).join('')} f={W.licht} b={1.1} />
-      {[-88, 0, 88].map((x) => <g key={x}><Li d={`M${x} -56v-28q0 -4 5 -4`} f={EISEN.licht} b={1.3} /><circle cx={x + 6} cy="-87" r="2.4" fill={LAMPE} /></g>)}
-      <Fl d="M112 6V-52h24q22 6 44 58z" f={LAUB.grund} /><Fl d="M130 -52h6q22 6 44 58h-22q-6 -40 -28 -58z" f={LAUB.licht} /><Fl d="M112 -46h14q4 26 -2 52h-12z" f={LAUB.schatten} /><Fl d={graeser(120, 158, -40, 7, 3, 1) + graeser(118, 176, 6, 9, 6, 1)} f={LAUB.kante} /><g transform="translate(150 6)"><Baum h={104} b={84} saat={8} frei /></g><g transform="translate(130 7)"><Busch b={32} h={17} saat={6} /></g>
-      <g transform="translate(-134 6)"><Bambus h={98} b={42} n={7} saat={5} /></g>
-      {/* Angler am Ufer, Carabao im Wasser */}
-      <Felsblock x={-104} y={20} b={24} h={9} saat={6} moos={0.5} /><NurTag><g transform="translate(-103 12)"><Mensch x={0} y={0} hemd={P.ocker.licht} hose={P.petrol.schatten} pose="sitzt" haar="hut" saat={2} /><Rute dx={30} dy={-1} /></g></NurTag><g transform="translate(104 8)"><Reiher spiegel /></g>
-      <Brueckengelaender l={-94} r={126} />
-    </g>
-  )
-}
 
 export { Zuckerbahn } from './zuckerbahn'
 
-/* ---------------- Himamaylan: Aussichtsplattform über den Mangroven ---------------- */
-export function HimamaylanMangroven() {
-  // zwei Baumplattformen, dazwischen eine Hängebrücke über den Kronen
-  const turm = (x: number, h: number, b: number, d: Stufen, k: number) => (
-    <g key={x}>
-      <Li d={`M${x - b / 2 + 4} 0V${-h - 34}M${x + b / 2 - 4} 0V${-h - 34}`} f={HOLZ.grund} b={4.4} /><Li d={`M${x - b / 2 + 4} -14L${x + b / 2 - 4} ${-h * 0.52}M${x + b / 2 - 4} -14L${x - b / 2 + 4} ${-h * 0.52}M${x - b / 2 + 4} ${-h * 0.55}L${x + b / 2 - 4} ${-h + 4}M${x + b / 2 - 4} ${-h * 0.55}L${x - b / 2 + 4} ${-h + 4}`} f={HOLZ.schatten} b={2} />
-      <Fl d={re(x - b / 2 - 5, -h, b + 10, 5)} f={HOLZ.kante} /><Fl d={re(x - b / 2 - 5, -h + 5, b + 10, 2.6)} f={HOLZ.tief} /><Li d={`M${x - b / 2 - 4} ${-h - 13}h${b + 8}` + reihe(6, (i) => `M${z(x - b / 2 - 3 + (i * (b + 6)) / 5)} ${-h}v-13`).join('')} f={HOLZ.licht} b={1.6} />
-      <Fl d={`M${x - b / 2 - 12} ${-h - 32}L${x} ${-h - 32 - k}L${x + b / 2 + 12} ${-h - 32}v3H${x - b / 2 - 12}z`} f={d.grund} /><Fl d={`M${x - b / 2 - 12} ${-h - 32}L${x} ${-h - 32 - k}L${x - b * 0.14} ${-h - 32}z`} f={d.schatten} /><Fl d={`M${x + b / 2 + 12} ${-h - 32}L${x} ${-h - 32 - k}L${x + b * 0.2} ${-h - 32}z`} f={d.licht} /><Fl d={re(x - b / 2 - 12, -h - 32, b + 24, 1.8)} f={d.kante} /><Li d={`M${x} ${-h - 32 - k}v-9`} f={EISEN.grund} b={1.4} />
-    </g>
-  )
-  const seil = (t: number) => { const u = t; return [-44 + u * 82, -62 - u * 34 + 60 * u * (1 - u)] }
-  return (
-    <g>
-      <Watt l={-134} r={136} saat={3} />
-      {[[-108, 1.55, 2], [-20, 1.7, 5], [18, 1.5, 9], [112, 1.75, 8], [-66, 1.2, 4]].map(([x, g, s]) => <g key={x} transform={`translate(${x} 0)`}><Mangrove g={g} saat={s} /></g>)}
-      {turm(-66, 62, 44, GRUEN, 24)}{turm(64, 98, 50, stufen(P.ocker.grund), 30)}
-      {/* Hängebrücke */}
-      <Li d={reihe(15, (i) => { const [x, y] = seil(i / 14); return `M${z(x)} ${z(y)}v-14` }).join('')} f={BAMBUS.tief} b={0.9} /><path d={'M' + reihe(21, (i) => seil(i / 20).map(z).join(' ')).join('L')} fill="none" stroke={HOLZ.tief} strokeWidth="5" /><path d={'M' + reihe(21, (i) => { const [x, y] = seil(i / 20); return `${z(x)} ${z(y - 1)}` }).join('L')} fill="none" stroke={HOLZ.licht} strokeWidth="3" strokeDasharray="5 1.4" /><path d={'M' + reihe(21, (i) => { const [x, y] = seil(i / 20); return `${z(x)} ${z(y - 14)}` }).join('L')} fill="none" stroke={BAMBUS.licht} strokeWidth="1.6" />
-      <NurTag><Mensch x={-14} y={-60} hemd={P.rot.licht} hose={P.blau.schatten} haar="lang" pose="geht" saat={5} /><Mensch x={10} y={-68} hemd={P.ocker.licht} hose={P.petrol.schatten} haar="kappe" pose="geht" saat={7} />
-      <Mensch x={-74} y={-62} hemd={P.petrol.licht} hose={P.holz.schatten} haar="hut" saat={2} /></NurTag><Li d="M64 -118V-111" f={EISEN.schatten} b={1.400} /><NurTag><Mensch x={54} y={-98} hemd={P.blau.licht} hose={P.blau.schatten} haar="kappe" saat={3} /><Mensch x={76} y={-98} hemd={P.rot.licht} hose={P.petrol.schatten} haar="zopf" pose="winkt" saat={4} /></NurTag><Li d="M59 -116l10 -3" f={EISEN.schatten} b={2.6} />{[-66, 64].map((x) => <circle key={x} cx={x} cy={x < 0 ? -90 : -126} r="2" fill={LAMPE} />)}
-      {/* Wendeltreppe rechts, Holzsteg am Boden */}
-      <Fl d={reihe(13, (i) => re(88 + (i % 2) * 3 + i * 1.6, -96 + i * 6.6, 16, 2.4)).join('')} f={HOLZ.kante} /><Li d="M88 -98L112 -14M104 -98L128 -14" f={HOLZ.schatten} b={1.8} /><Li d="M104 -110L128 -26" f={HOLZ.licht} b={1.4} />
-      <Fl d={reihe(14, (i) => re(-126 + i * 19, -12, 3, 14)).join('')} f={HOLZ.schatten} /><Fl d={re(-130, -16, 262, 5)} f={HOLZ.licht} /><Fl d={re(-130, -11, 262, 1.8)} f={HOLZ.tief} /><Li d={`M-130 -29h78M4 -29h34` + reihe(4, (i) => `M${-128 + i * 24} -16v-13`).join('')} f={HOLZ.grund} b={1.7} />
-      {/* Bohlenweg von der Straße über den Schlick auf den Steg */}
-      <Fl d="M-97 -11h16l5 47h-26z" f={HOLZ.schatten} /><Fl d={reihe(11, (i) => { const t = i / 11; const [w, y] = [8 + t * 5, -11 + 47 * t ** 1.15]; return `M${z(-89 - w)} ${z(y)}h${z(2 * w)}l0.300 ${z(2.6 + t * 1.6)}h${z(-2 * w - 0.6)}z` }).join('')} f={HOLZ.licht} /><Fl d={reihe(3, (i) => re(-99.5 - i * 1.6, -2 + i * 14, 2, 9) + re(-80.5 + i * 1.6, -2 + i * 14, 2, 9)).join('')} f={HOLZ.schatten} />
-      <Band x={-6} y={-40} t="MANGROVE PARK" g={7} s={GRUEN} /><Fl d={re(-34, -30, 2.4, 14) + re(20, -30, 2.4, 14)} f={HOLZ.schatten} /><Mensch x={-100} y={-16} hemd={P.ocker.licht} hose={P.blau.schatten} haar="zopf" pose="geht" saat={8} /><Mensch x={50} y={-16} hemd={P.rot.licht} hose={P.petrol.schatten} haar="kurz" pose="geht" saat={9} />
-      <NurTag>{reihe(4, (i) => <path key={i} d={`M${-70 + i * 40} ${-134 - (i % 2) * 16}q4 -5 7 0q3 -5 7 0q-4 -2 -7 2q-3 -4 -7 -2z`} fill={N.weiss} />)}</NurTag>
-    </g>
-  )
-}
 
 
 /* ---------------- Sipalay: Strandhütten in der Abendsonne ---------------- */

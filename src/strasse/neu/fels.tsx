@@ -140,10 +140,6 @@ export const Gischt = ({ x, y, b, saat = 1, h = 7 }: { x: number; y: number; b: 
   const n = Math.max(3, Math.round(b / 7))
   return <g><Fl d={ball(n + 1, 3, h * 1.1, 0.6)} f={WASSER.licht} /><Fl d={ball(n, 9, h * 0.86, 1)} f={N.weiss} /><Fl d={reihe(n + 2, (i) => { const [a, c] = [x + (zufall(saat + i * 5) - 0.5) * b * 1.2, y - h * (0.7 + zufall(saat + i * 3) * 1.5)]; const r = 0.5 + zufall(i + saat) * 0.8; return `M${z(a - r)} ${z(c)}a${z(r)} ${z(r)} 0 1 0 ${z(2 * r)} 0a${z(r)} ${z(r)} 0 1 0 ${z(-2 * r)} 0z` }).join('')} f={N.weiss} o={0.9} /></g>
 }
-/** Sprühnebel: weiche, halbdurchsichtige Schwaden */
-export const Spruehnebel = ({ x, y, b, saat = 1 }: { x: number; y: number; b: number; saat?: number }) => (
-  <g fill={N.weiss}>{[0, 1, 2].map((k) => <path key={k} opacity="0.16" d={reihe(3, (i) => { const [a, c, r] = [x + (i - 1) * b * 0.3 + (zufall(saat + i + k * 4) - 0.5) * b * 0.2, y - k * 4 - zufall(saat * 2 + i + k) * 7, b * (0.24 - k * 0.04)]; return `M${z(a - r)} ${z(c)}a${z(r)} ${z(r * 0.56)} 0 1 0 ${z(2 * r)} 0a${z(r)} ${z(r * 0.56)} 0 1 0 ${z(-2 * r)} 0z` }).join('')} />)}</g>
-)
 /** Naturbecken: Umriss als Funktion der Tiefenlage (0 = hinten, 1 = vorn) → [links, rechts]; vom flachen Rand zur dunklen Mitte */
 export function Becken({ x, y0, y1, l, r, saat = 1, kinder }: { x: number; y0: number; y1: number; l: number; r: number; saat?: number; kinder?: ReactNode }) {
   const form = (k: number) => { const n = 26; return rund(reihe(n, (i): P2 => { const w = (i / n) * 6.283; const q = 1 - k * 0.17 - (rausch(i * 9, 22, saat) - 0.5) * 0.2; const c = Math.cos(w); return [x + (c < 0 ? c * l : c * r) * q, (y0 + y1) / 2 + ((Math.sin(w) * (y1 - y0)) / 2) * q] })) }

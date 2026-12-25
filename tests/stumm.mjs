@@ -8,9 +8,9 @@ const skript = { content: readFileSync(new URL('stumm.browser.js', import.meta.u
 const ohneIntro = { content: "try { sessionStorage.setItem('intro', '1') } catch {}" }
 
 /** Ist der Bildschirm des Macs gesperrt, stellt der WebKit-Testbrowser Mausereignisse um ein festes Stück versetzt zu (am 26.12. gemessen, auch bei
- *  der alten Fassung). Dann wird die Stelle ausgeglichen und statt mit der Maus mit dem Finger getippt; sonst bleibt alles, wie es ist. */
+ *  der alten Fassung). Dann wird die Stelle ausgeglichen und, wo es Touch gibt, statt mit der Maus mit dem Finger getippt; sonst bleibt alles, wie es ist. */
 const versetzt = new WeakSet()
-async function mausAusgleichen(seite) {
+async function mausAusgleichen(seite, finger) {
   await seite.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><body style="margin:0;height:100vh"></body>')
   await seite.evaluate(() => { window.maus = null; addEventListener('pointerdown', (e) => { window.maus = [e.clientX, e.clientY] }, true) })
   // Gemessen wird beim Drücken: Reine Bewegungen kommen versetzt gar nicht erst an. Zwei Punkte, weil auch der Maßstab nicht stimmt
@@ -24,11 +24,18 @@ async function mausAusgleichen(seite) {
   mouse.move = (x, y, o) => move(100 + (x - a[0]) / mx, 100 + (y - a[1]) / my, o)
   mouse.click = async (x, y) => { await mouse.move(x, y); await down(); await up() }
   versetzt.add(seite)
-  seite.click = (wahl, o) => seite.tap(wahl, o)
+  const klicken = async (ort, o) => {
+    if (finger) return ort.tap(o)
+    await ort.scrollIntoViewIfNeeded(o) // wartet, bis es da ist und ruhig steht
+    const r = await ort.boundingBox()
+    await mouse.click(r.x + r.width / 2, r.y + r.height / 2)
+  }
+  seite.click = (wahl, o) => klicken(seite.locator(wahl).first(), o)
+  seite.klicken = klicken
   const orte = Object.getPrototypeOf(seite.locator('body'))
   if (!orte.klick) {
     orte.klick = orte.click
-    orte.click = function (o) { return versetzt.has(this.page()) ? this.tap(o) : this.klick(o) }
+    orte.click = function (o) { return versetzt.has(this.page()) ? this.page().klicken(this, o) : this.klick(o) }
   }
   return seite
 }
@@ -42,14 +49,14 @@ function stummerBrowser(browser) {
     await k.addInitScript(skript)
     if (!mitIntro) await k.addInitScript(ohneIntro)
     const neu = k.newPage.bind(k)
-    k.newPage = async () => ausgleich(await neu())
+    k.newPage = async () => ausgleich(await neu(), rest.hasTouch)
     return k
   }
   browser.newPage = async (o) => {
     const s = await seite(o)
     await s.context().addInitScript(skript)
     await s.context().addInitScript(ohneIntro)
-    return ausgleich(s)
+    return ausgleich(s, o?.hasTouch)
   }
   return browser
 }

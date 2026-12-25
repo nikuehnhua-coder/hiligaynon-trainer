@@ -37,6 +37,7 @@ async function app({ breite = 390, hoehe = 844, faellig = false, kaputt = false 
   await s.click('.zahnrad')
   await s.setInputFiles('input[type=file]', await sicherung({ ids, grammatikIds: grammatik.map((g) => g.id), faellig }))
   await s.waitForSelector('.meldung')
+  await s.locator('.tab').first().click() // Die App öffnet sich dort, wo sie war
   await s.reload()
   await s.waitForSelector('.szene')
   return s

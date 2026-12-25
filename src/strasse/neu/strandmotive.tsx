@@ -264,7 +264,16 @@ export const fangtag: Motiv = (x) => (
 )
 /** Schwimmende Netzkäfige mit Wächterhütte auf Fässern (Ajuy) */
 export const netzkaefige: Motiv = (x) => {
-  const kaefig = (kx: number, y: number, b: number, i: number) => <g key={kx} transform={`translate(${x + kx} ${y})`}><Fl d={`M${-b / 2 + 5} -6h${b - 10}l5 8h${-b}z`} f={mische(MEER.schatten, MEER.tief, 0.5)} /><Li d={`M${-b / 2 + 5} -6h${b - 10}l5 8h${-b}z M${-b / 6} -6l-1.500 8M${b / 6} -6l1.500 8`} f={BAMBUS.licht} b={2.2} rund /><Fl d={reihe(5, (k) => `M${z(-b / 2 + 1 + (k * (b - 6)) / 4)} 2h5v3.600h-5z`).join('')} f={[P.blau.licht, P.ocker.licht][i % 2]} /><Fl d={`M${-b / 4} -2q3 -2.400 6 0l1.600 -1.200v2.400l-1.600 -1q-3 2 -6 -0.200zM${b / 6} -1q3 -2.400 6 0l1.600 -1.200v2.400l-1.600 -1q-3 2 -6 -0.200z`} f={N.weiss} o={0.75} /></g>
+  const kaefig = (kx: number, y: number, b: number, i: number) => {
+    const rahmen = `M${-b / 2 + 3} -3h${b - 6}l3 4.600h${-b}z`
+    return (
+      <g key={kx} transform={`translate(${x + kx} ${y})`}>
+        <Fl d={`M${-b / 2 - 4} 4.400q${b / 2 + 4} -3 ${b + 8} 0q${-b / 2 - 4} 3 ${-b - 8} 0z`} f={MEER.schatten} o={0.5} /><Fl d={reihe(5, (k) => `M${z(-b / 2 + 1 + (k * (b - 6)) / 4)} 1.500h5v3h-5z`).join('')} f={[P.blau.licht, P.ocker.licht][i % 2]} />
+        <Fl d={rahmen} f={MEER.schatten} /><Fl d={`M${-b / 2 + 6} -1.800q${b / 5} -0.900 ${b / 2.6} 0q${-b / 5} 0.900 ${-b / 2.6} 0zM${b / 12} 0q${b / 6} -0.900 ${b / 3} 0q${-b / 6} 0.900 ${-b / 3} 0z`} f={MEER.licht} o={0.8} />
+        <Li d={`M${-b / 2 + 3} -3h${b - 6}M${-b / 6} -3l-0.800 4.600M${b / 6} -3l0.800 4.600`} f={BAMBUS.grund} b={1.200} rund /><Li d={`M${-b / 2 + 3} -3l-3 4.600h${b}l-3 -4.600`} f={BAMBUS.licht} b={1.900} rund />
+      </g>
+    )
+  }
   return (
     <>
       {kaefig(-150, 26, 54, 0)}{kaefig(-90, 26, 54, 1)}{kaefig(-122, 41, 60, 1)}{bei(x - 156, 63, <Boje f={P.ocker.grund} />, 0.9)}{kaefig(38, 24, 52, 1)}{kaefig(96, 24, 52, 0)}

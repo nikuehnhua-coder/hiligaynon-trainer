@@ -76,12 +76,12 @@ const bohlwerk = (g: number): ReactNode => (
     <Fl d={reihe(36, (i) => re(g - 100 + i * 4.900, LINIE - 3 - zufall(i * 3) * 2, 4.600, 7)).join('')} f={mische(HOLZ.tief, P.gruen.schatten, 0.5)} />
     <Gischtlinie a={g - 104} e={g + 76} y={LINIE + 2.500} saat={21} />
     {/* Steg nach vorn */}
-    <Fl d={`M${g - 40} 10h4v26h-4zM${g + 6} 10h4v26h-4zM${g - 50} 26h4.600v24h-4.600zM${g + 15} 26h4.600v24h-4.600z`} f={HOLZ.tief} /><Fl d={`M${g - 37.400} 10h1v26h-1zM${g + 8.600} 10h1v26h-1zM${g - 47} 34h1.200v16h-1.200zM${g + 18} 34h1.200v16h-1.200z`} f={HOLZ.licht} />
-    <Fl d={`M${g - 34} ${O0 + 11}h36l18 41h-72z`} f={HOLZ.licht} /><Fl d={reihe(11, (i) => { const y = O0 + 12.500 + i * 3.600; const w = (y - O0 - 11) * 0.44; return `M${z(g - 34 - w)} ${z(y)}h${z(36 + w * 2)}v0.900h${z(-36 - w * 2)}z` }).join('')} f={HOLZ.schatten} /><Fl d={`M${g - 52} ${O0 + 52}h72v3.200h-72z`} f={HOLZ.schatten} />
-    <Gischtlinie a={g - 58} e={g + 26} y={49} saat={26} />
+    <Fl d={`M${g - 34} 4h3v12h-3zM${g + 1} 4h3v12h-3zM${g - 43} 9h4.600v19h-4.600zM${g - 19} 9h4.600v19h-4.600zM${g + 7} 9h4.600v19h-4.600z`} f={HOLZ.tief} /><Fl d={`M${g - 40} 14h1.200v14h-1.200zM${g - 16} 14h1.200v14h-1.200zM${g + 10} 14h1.200v14h-1.200z`} f={HOLZ.licht} />
+    <Fl d={`M${g - 36} ${O0 + 11}h40l9 18h-58z`} f={HOLZ.licht} /><Fl d={reihe(7, (i) => { const t = (i + 1) / 8; const y = O0 + 11 + 18 * t ** 1.300; const w = (y - O0 - 11) * 0.5; return `M${z(g - 36 - w)} ${z(y)}h${z(40 + w * 2)}v0.800h${z(-40 - w * 2)}z` }).join('')} f={HOLZ.schatten} /><Fl d={`M${g - 45} ${O0 + 29}h58v3h-58z`} f={HOLZ.schatten} /><Fl d={`M${g - 45} ${O0 + 29}h58v0.800h-58z`} f={HOLZ.kante} />
+    <Gischtlinie a={g - 48} e={g + 16} y={28} saat={26} />
     <Li d={`M${g - 96} ${O0 + 1}v-12M${g - 76} ${O0 + 1}v-12M${g - 56} ${O0 + 1}v-12M${g + 26} ${O0 + 1}v-12M${g + 48} ${O0 + 1}v-12M${g + 70} ${O0 + 1}v-12M${g - 96} ${O0 - 9}h40M${g + 26} ${O0 - 9}h44`} f={HOLZ.schatten} b={1.600} />
     <Fl d={`M${g - 94} ${O0 - 9}q8 7 17 0q9 8 19 0l1 8q-9 6 -19 0q-9 6 -18 0z`} f={P.gruen.schatten} o={0.8} /><Li d={`M${g - 91} ${O0 - 7}l12 9M${g - 84} ${O0 - 5}l12 7M${g - 73} ${O0 - 7}l12 8M${g - 78} ${O0 - 5}l-10 7M${g - 60} ${O0 - 7}l-11 8`} f={P.gruen.licht} b={0.500} />
-    <Mensch x={g - 14} y={14} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" last="korb" pose="geht" saat={4} /><Mensch x={g + 38} y={O0 + 9} hemd={P.rot.licht} hose={P.blau.schatten} haar="kappe" saat={6} spiegel />
+    <Mensch x={g - 14} y={3} hemd={P.blau.licht} hose={P.holz.schatten} haar="hut" last="korb" pose="geht" saat={4} /><Mensch x={g + 38} y={O0 + 9} hemd={P.rot.licht} hose={P.blau.schatten} haar="kappe" saat={6} spiegel />
     <g transform={`translate(${g + 56} ${O0 + 10})`}><Fl d="M-8 0l-1 -7h17l-1 7z" f={P.petrol.licht} /><Fl d="M-9 -7q4 -4 8 -1.600q5 -2.400 9 1.600z" f={N.weiss} /></g>
     <g transform={`translate(${g - 108} ${O0 + 9})`}><Busch b={26} h={13} saat={4} s={LAUB_WARM} /></g>
   </g>
@@ -142,7 +142,7 @@ const KAIECKE_AN: Record<string, number> = { 'Lapuz<': 1, 'Bacolod>': 3, 'Cadiz<
 /** Stege, über die keine Wellen gezeichnet werden: Umriss je Grenze (Weltkoordinaten) */
 /** Schlüssel der Grenze zwischen zwei Halten: der Hafenort mit seiner Seite */
 export const hafenende = (halte: { gruppe: string; ufer: unknown }[], i: number) => (halte[i].ufer === 'kai' ? `${halte[i].gruppe}>` : `${halte[i + 1].gruppe}<`)
-export const stegUmrisse = (halte: { gruppe: string; ufer: unknown }[], g: number[], spiegel: (i: number) => boolean) => g.flatMap((x, i) => (KAIECKE_AN[hafenende(halte, i)] === 2 ? [[[-35, 5], [3, 5], [21, 49], [-53, 49]].map(([a, b]) => [x + (spiegel(i) ? -a : a), b])] : []))
+export const stegUmrisse = (halte: { gruppe: string; ufer: unknown }[], g: number[], spiegel: (i: number) => boolean) => g.flatMap((x, i) => (KAIECKE_AN[hafenende(halte, i)] === 2 ? [[[-37, 5], [5, 5], [14, 28], [-46, 28]].map(([a, b]) => [x + (spiegel(i) ? -a : a), b])] : []))
 const HINTEN = [STEIN.schatten, S.schatten, HOLZ.schatten, STEIN.schatten, mische(ERDE.schatten, STEIN.schatten, 0.5)]
 export const kaiecke = (ende: string, g: number, gras: boolean) => {
   const n = KAIECKE_AN[ende] ?? 0

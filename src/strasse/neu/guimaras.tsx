@@ -262,17 +262,17 @@ export const flussmuendung: Motiv = (x) => {
   const [nass, tief] = [mische(P.ocker.schatten, P.holz.licht, 0.5), mische(MEER.licht, P.gruen.licht, 0.3)]
   return (
     <>
-      {/* Bach: kommt aus dem Durchlass unter der Straße, wird zum Meer hin breit */}
-      <Fl d={`M${B - 19} -25C${B - 22} -16 ${B - 30} -8 ${B - 50} 4Q${B - 66} 13 ${B - 82} 19H${B + 78}Q${B + 52} 12 ${B + 38} 2C${B + 24} -8 ${B + 20} -16 ${B + 19} -25z`} f={nass} />
-      <Fl d={`M${B - 12} -25C${B - 15} -15 ${B - 22} -6 ${B - 40} 6Q${B - 54} 15 ${B - 68} 21H${B + 64}Q${B + 42} 14 ${B + 29} 4C${B + 17} -6 ${B + 13} -16 ${B + 12} -25z`} f={tief} />
-      <Fl d={`M${B - 6} -20C${B - 8} -10 ${B - 13} -2 ${B - 26} 9Q${B - 34} 16 ${B - 42} 21H${B + 38}Q${B + 26} 14 ${B + 17} 5C${B + 9} -4 ${B + 7} -12 ${B + 6} -20z`} f={MEER.licht} />
-      <g data-nass><Fl d={`M${B - 5} -13q6 1.200 11 0M${B - 12} -4q10 1.600 17 0.400`} f="none" /><Fl d={[[-4, -14, 9], [-13, -5, 14], [4, -1, 10], [-26, 6, 18], [6, 9, 20]].map(([a, y, b]) => `M${B + a} ${y}q${b / 2} -1.300 ${b} 0q${-b / 2} 1.300 ${-b} 0z`).join('')} f={N.weiss} o={0.75} /></g>
+      {/* Bach: kommt aus dem Durchlass unter der Straße und schlängelt sich flach durch den Sand; zum Meer hin nimmt er dessen Farbe an */}
+      {([[6, nass], [3.200, mische(nass, tief, 0.55)], [0, tief], [-5, mische(MEER.licht, MEER.grund, 0.45)]] as const).map(([d, f], i) => (
+        <Fl key={i} d={`M${B - 10 - d} -25C${B - 10 - d} -18 ${B - 37 - d} -18 ${B - 37 - d} -11C${B - 37 - d} -4 ${B - 14 - d} -4 ${B - 18 - d} 3C${B - 22 - d} 10 ${B - 48 - d} 14 ${B - 66 - d} 21H${B + 62 + d}C${B + 44 + d} 16 ${B + 16 + d} 12 ${B + 13 + d} 4C${B + 10 + d} -3 ${B - 13 + d} -5 ${B - 13 + d} -11C${B - 13 + d} -16 ${B + 10 + d} -17 ${B + 10 + d} -25z`} f={f} />
+      ))}
+      <g data-nass><Fl d={[[-5, -20, 8], [-31, -11, 13], [-17, -5, 9], [-10, 3, 16], [-26, 11, 24], [8, 15, 26]].map(([a, y, b]) => `M${B + a} ${y}q${b / 2} -1.300 ${b} 0q${-b / 2} 1.300 ${-b} 0z`).join('')} f={N.weiss} o={0.75} /></g>
       {/* Durchlass aus Beton */}
       <Fl d={`M${B - 20} -30h40v7h-40z`} f={N.betonS} /><Fl d={`M${B - 20} -30h40v1.500h-40z`} f={N.weiss} /><Fl d={`M${B - 11} -21v-3.500q11 -6 22 0v3.500z`} f={INNEN} />
       {/* Mangroven: auf den Bänken Setzlinge, im Wasser große Bäume */}
       {bei(B - 60, 13, <Mangrove saat={2} g={0.86} />)}{bei(B + 62, 15, <Mangrove saat={5} g={1.150} />)}{bei(B + 96, 21, <Mangrove saat={8} g={0.92} />)}{bei(B + 34, 23, <Mangrove saat={11} g={0.6} />)}
       {bei(x - 196, 17, <Mangrove saat={6} g={1.100} />)}{bei(x - 168, 23, <Mangrove saat={3} g={0.74} />)}
-      <g data-nass><Fl d={reihe(7, (i) => `M${z(B - 34 + i * 3.400)} ${z(2 - i * 2)}v-6l-2.400 -2.200l2.400 0.700l0.800 -2.800l0.800 2.800l2.400 -0.700l-2.400 2.200v6z`).join('')} f={LAUB.schatten} /></g>
+      <Fl d={[[-50, -12], [-46, -4], [-31, 2], [18, 1], [14, -7], [2, -15]].map(([a, y], i) => graeser(B + a, B + a + 9, y, 6.5, i + 2, 1.1)).join('')} f={LAUB.schatten} />
       {/* Steg aus Bambus: beginnt auf trockenem Sand, am Ende die Hütte des Netzwächters */}
       <g data-nass transform="translate(0 9)">
         <Fl d={reihe(8, (i) => re(x - 134 + i * 14, 4, 2.4, 22)).join('')} f={HOLZ.schatten} /><Pfahlschaum an={reihe(8, (i) => [x - 132.800 + i * 14, 26])} b={2.600} />

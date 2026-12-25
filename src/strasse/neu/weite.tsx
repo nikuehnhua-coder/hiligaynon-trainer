@@ -84,6 +84,8 @@ export const sandBei = (zonen: Flachzone[], abstand: number) => (x: number) => {
   }
   return n
 }
+/** Sanddecke 0–1: läuft nicht als glatter Keil aus, sondern in Zungen */
+const deckeVon = (sand: (x: number) => number) => (x: number) => { const s = sand(x); return s < 0.02 ? 0 : Math.max(0, Math.min(1, s * 1.45 + (rausch(x, 26, 3) - 0.5) * 1.5 * Math.min(1, s * 3) * Math.max(0, 1 - s * 1.1))) }
 const HOCH: Record<Flachart, number> = { teich: 7, meer: 13, salz: 6, mangrove: 7 }
 
 /** Schmaler Streifen zwischen Straße und Wasser. y in Weltkoordinaten, `g` = Gehwegkante */
@@ -94,6 +96,7 @@ export function Uferstreifen({ von, bis, zonen, abstand, g }: { von: number; bis
   const grundhoehe = HOCH[art((von + bis) / 2)]
   // Nur dort, wo wirklich Fläche liegt; daneben übernimmt die Wiese der Häuserzeile
   const h = (x: number) => { const n = land(x); const s = sand(x); const flach = grundhoehe === HOCH.meer || s > 0 ? HOCH.teich + (HOCH.meer - HOCH.teich) * s : grundhoehe; return flach + (30 - flach) * n + (rausch(x, 34, 5) - 0.5) * (2.4 + n * 2) + (rausch(x, 9, 8) - 0.5) * 1.2 }
+  const decke = deckeVon(sand)
   const teile: [number, number][] = zonen.map((q) => kante(q, abstand)).map(([a, b]): [number, number] => [Math.max(von, a - 70), Math.min(bis, b + 70)]).filter(([a, b]) => b > a)
   return (
     <g>
@@ -107,9 +110,10 @@ export function Uferstreifen({ von, bis, zonen, abstand, g }: { von: number; bis
             <Fl d={flaeche((x) => h(x) + 1.1 * Math.min(1, sand(x) * 2) * (1 - land(x)), (x) => h(x) - 1)} f={N.weiss} />
             <Fl d={flaeche(h, () => -3)} f={GRAS.schatten} />
             <Fl d={flaeche((x) => h(x) - 1.4, () => -3)} f={GRAS.grund} />
-            <Fl d={flaeche((x) => (sand(x) > 0.02 ? h(x) * Math.min(1, sand(x) * 1.5) : -3), () => -3)} f={SANDHELL.schatten} />
-            <Fl d={flaeche((x) => (sand(x) > 0.02 ? (h(x) - 2.4) * Math.min(1, sand(x) * 1.5) : -3), () => -3)} f={SANDHELL.licht} />
+            <Fl d={flaeche((x) => (sand(x) > 0.02 ? h(x) * decke(x) : -3), () => -3)} f={SANDHELL.schatten} />
+            <Fl d={flaeche((x) => (sand(x) > 0.02 ? (h(x) - 2.4) * decke(x) : -3), () => -3)} f={SANDHELL.licht} />
             <Fl d={nass.filter((q) => sand(q.x) > 0.6).map((q) => `M${z(q.x)} ${z(g - 1 - q.r * 7)}q${z(6 + q.r * 5)} -1.500 ${z(14 + q.r * 9)} 0q${z(-7 - q.r * 4)} 1.300 ${z(-14 - q.r * 9)} 0z`).join('')} f={SANDHELL.grund} />
+            <Fl d={raster(a, b, 9, 12, 0.85, 14).filter((q) => decke(q.x) > 0.08 && decke(q.x) < 0.97).map((q) => graeser(q.x, q.x + 9, g - h(q.x) * decke(q.x) + 2.5, 5.6, q.i + 2, 1)).join('')} f={GRAS.grund} />
             <Fl d={raster(a, b, 11, 6, 0.8, 14).filter((q) => sand(q.x) < 0.7).map((q) => graeser(q.x, q.x + 8, g - h(q.x) * (0.25 + q.r * 0.7), 4.6, q.i, 0.6)).join('')} f={GRAS.schatten} />
             <Fl d={raster(a, b, 13, 9, 0.7, 14).filter((q) => sand(q.x) < 0.6).map((q) => graeser(q.x, q.x + 9, g - h(q.x) * q.r * 0.6, 4.2, q.i + 5, 0.6)).join('')} f={GRAS.licht} />
           </g>
@@ -122,7 +126,7 @@ export function Uferstreifen({ von, bis, zonen, abstand, g }: { von: number; bis
 export function Sandrand({ von, bis, zonen, abstand, oben, unten }: { von: number; bis: number; zonen: Flachzone[]; abstand: number; /** Kanten der Fahrbahn */ oben: number; unten: number }) {
   const sand = sandBei(zonen, abstand)
   if (![0, 0.25, 0.5, 0.75, 1].some((t) => sand(von + (bis - von) * t) > 0.02)) return null
-  const s = (x: number) => Math.min(1, sand(x) * 1.4)
+  const s = deckeVon(sand)
   const n1 = (x: number) => (rausch(x, 41, 3) - 0.35) * 6 + (rausch(x, 11, 6) - 0.5) * 1.6
   const n2 = (x: number) => (rausch(x, 47, 13) - 0.4) * 6 + (rausch(x, 12, 9) - 0.5) * 1.6
   const zungen = raster(von, bis, 58, 21, 0.72, 60).filter((q) => sand(q.x + 20) > 0.55)
@@ -132,6 +136,8 @@ export function Sandrand({ von, bis, zonen, abstand, oben, unten }: { von: numbe
       <Fl d={zug(von, bis, () => oben - 18, 200, 'M') + zug(bis, von, (x) => oben - 18 + (15.4 + n1(x) * 0.8) * s(x), 5) + 'z'} f={SANDHELL.licht} />
       <Fl d={zug(von, bis, () => unten + 20, 200, 'M') + zug(bis, von, (x) => unten + 20 - (20 + n2(x)) * s(x), 5) + 'z'} f={SANDHELL.grund} />
       <Fl d={zug(von, bis, () => unten + 20, 200, 'M') + zug(bis, von, (x) => unten + 20 - (18.6 + n2(x) * 0.8) * s(x), 5) + 'z'} f={SANDHELL.licht} />
+      {/* Gras wächst über den Rand der Sandzungen */}
+      <Fl d={raster(von, bis, 8, 12, 0.9, 14).filter((q) => s(q.x) > 0.06 && s(q.x) < 0.96).map((q) => graeser(q.x, q.x + 8, oben - 15 + 17 * s(q.x), 5, q.i + 2, 1)).join('')} f={GRAS.schatten} /><Fl d={raster(von, bis, 11, 17, 0.8, 14).filter((q) => s(q.x) > 0.06 && s(q.x) < 0.96).map((q) => graeser(q.x, q.x + 8, oben - 14 + 15 * s(q.x), 4.4, q.i + 4, 1)).join('')} f={GRAS.licht} />
       <Fl d={zungen.map((q) => { const w = 34 + q.r * 44; const y = q.i % 2 ? oben + 1 + q.r * 5 : unten - 3 - q.r * 5; return `M${z(q.x)} ${z(y)}q${z(w * 0.3)} -2.600 ${z(w * 0.62)} -1q${z(w * 0.24)} 0.400 ${z(w * 0.38)} 1.400q${z(-w * 0.4)} 2.600 ${z(-w * 0.7)} 1.500q${z(-w * 0.2)} -0.300 ${z(-w * 0.3)} -1.900z` }).join('')} f={SANDHELL.licht} o={0.82} />
       <Fl d={raster(von, bis, 7, 31, 0.7).filter((q) => sand(q.x) > 0.5).map((q) => re(q.x, oben + 1 + zufall(q.i * 2.3) * (unten - oben - 2), 1.6 + q.r * 2.4, 0.7)).join('')} f={SANDHELL.licht} o={0.6} />
     </g>

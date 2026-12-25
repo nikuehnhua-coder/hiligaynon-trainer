@@ -1,5 +1,5 @@
 // Sammelt in der echten App jede Fahrzeugart des Gegenverkehrs und legt sie auf einen Bogen: Alle müssen nach links schauen, denn sie fahren nach links.
-//   node tests/szene/fahrzeuge.mjs <ziel.png> [Linien, z. B. 1,1,1 für seltene Stadtfahrzeuge]     (Dev-Server muss laufen, dauert höchstens eine Minute)
+//   node tests/szene/fahrzeuge.mjs <ziel.png> [Linien, z. B. 1s,2r für seltene Fahrzeuge]     (Dev-Server muss laufen, dauert höchstens eine Minute)
 import { chromium } from '../stumm.mjs'
 
 const basis = process.env.URL_APP ?? 'http://localhost:5173/'
@@ -10,10 +10,13 @@ const falsch = new Set()
 const ende = Date.now() + 50_000
 await Promise.all((process.argv[3] ?? '1,2,3,4,5,6').split(',').map(async (linie) => {
   const s = await (await browser.newContext({ viewport: { width: 1900, height: 700 }, locale: 'de-DE' })).newPage()
+  // Seltene Wagen gezielt: Linie mit „s“ dahinter würfelt nur am Ende der Stadttabelle (Bus, Laster, Eiswagen), mit „r“ im Bereich des Rohrlasters
+  const [art] = linie.match(/[sr]$/) ?? []
+  if (art) await s.addInitScript((a) => { const echt = Math.random; Math.random = () => (a === 's' ? 0.885 + echt() * 0.114 : 0.7 + echt() * 0.09) }, art)
   await s.route(/dexie\.cloud/, (r) => r.abort())
   await s.goto(basis)
   await s.waitForSelector('.neu-laden.weg', { state: 'attached' })
-  await s.click(`.fp-linie:nth-child(${linie})`)
+  await s.click(`.fp-linie:nth-child(${parseInt(linie)})`)
   const lies = () => s.$$eval('.linien-bild:not(.alt) svg[data-art]', (l) => l.map((e) => ({ id: e.dataset.verkehr, art: e.dataset.art, x: e.getBoundingClientRect().left, bild: e.outerHTML })))
   let vor = new Map()
   while (Date.now() < ende && !ARTEN.every((a) => (da.get(a)?.length ?? 0) >= 2)) {

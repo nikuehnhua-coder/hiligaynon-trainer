@@ -6,7 +6,7 @@ Stand: 2026-12-25. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-INTRO.md`, `AUFTRAG-SCHIFFE.md`.
 
 **Danach am selben Tag:**
-- `AUFTRAG-LOGO.md`: vier Fassungen mit der echten Flaggensonne sind gezeichnet und ihm geschickt (abgelehnt; dritte Runde A, B, C geschickt, Empfehlung A, er muss noch wählen). **Wartet auf seine Nummer**, dann beim nächsten Zwischenstand einbauen.
+- `AUFTRAG-LOGO.md`: Er bleibt beim bisherigen Logo, nur mit halb untergegangener Sonne und höherem Meer (`untergang` in `logo/varianten.ts`). Bild geschickt, **wartet auf sein Absegnen**, dann einbauen und veröffentlichen.
 - `AUFTRAG-LINIEN.md`: **fertig und live.** Abschnitt „Neue Linien“.
 - `AUFTRAG-SCHULEN.md`: **fertig und live** (alle drei Schritte). Abschnitt „Schulen und Zweckbauten“.
 - Später, eigener Auftrag von ihm: neun Wahrzeichen tauschen (`FRAGEN.md` 9). Diese neun bis dahin nicht anfassen.
@@ -35,7 +35,7 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 ## Ladebild, Intro, Strand, Wischen (Auftrag 4)
 - **Live:** Intro mit kantigen Klingen (rund 3 s), Ladebild mit derselben Sonne und echtem Fortschritt (erscheint nur, wenn es länger dauert), Sonne wandert an ihren Platz am Himmel,
   nachts als Mond; breitere Strände, kürzere Wellen, Feuer in Sipalay brennt nachts; Wischen durch die Halte mit Finger, Maus und Trackpad, auch am Stau entlang.
-- **Logo:** zweite Runde, `AUFTRAG-LOGO.md`.
+- **Logo:** entschieden, wartet auf Absegnen, `AUFTRAG-LOGO.md`.
 - Blättern gemessen, längster Hänger: Chrome vierfach gebremst mit langem Stau vorher bis 750 ms, jetzt 50 bis 100 ms. Safari im Simulator wie vorher (etwa 70 bis 90 ms, einzelne Ausreißer).
   Lehre: Ebenen, deren Breite sich beim Nachzeichnen ändert, malt Safari komplett neu; deshalb die feste Breite (`Weite` in `SzeneNeu.tsx`).
 - Geprüft: alle Abläufe, Update von der vorigen Fassung ohne Verlust, Simulator in Safari und als Homescreen-App. **Nicht geprüft:** echtes iPhone.
@@ -62,7 +62,7 @@ Lernen und Wiederholen, `AUFTRAG.md` (Bedienung), `AUFTRAG-STAU.md`, `AUFTRAG-IN
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er sie schickt: `node scripts/pruefung-einarbeiten.mjs …`, dann `node scripts/aehnliche-liste.mjs`, `npm run check-data`, und die
    Korrekturen aus `data/pruefung/offen.json` von Hand übernehmen (auch in Beispielen und anderen Sätzen), danach dort löschen.
-2. **Logo:** wartet auf seine Wahl. Dabei fragen, ob Intro, Ladebild und Lektionsende auch die Flaggensonne bekommen. Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
+2. **Logo:** wartet auf sein Absegnen (`AUFTRAG-LOGO.md`). Für das neue Icon muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
    Seine Rückmeldung zur Länge des Intros steht noch aus.
 3. **Auf seinem iPhone ansehen lassen** (noch nie dort geprüft): Intro, Fahrt, Blättern, Nachtlicht, Tempo, Update, Offline, Anmeldung mit Abgleich. Danach die alte Szene löschen
    (Liste unten).

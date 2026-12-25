@@ -37,6 +37,29 @@ function meer({ klein, rand }: Wahl) {
   )
 }
 
+/* ---------------- 1b Wie 1, Sonne halb untergegangen, Meer höher (Wunsch von Nikolas, 2026-12-25) ---------------- */
+function untergang({ klein, rand }: Wahl) {
+  const g = rand ? 0.8 : 1
+  const H = rand ? 616 : 606
+  const [x, y, r] = [512, H + 40 * g, 218 * g]
+  const [oben, mitte, unten] = ['#8f2f38', '#bb4a3c', '#dd7446']
+  const meerL = mische(P.petrol.licht, GOLD_L, 0.18)
+  // Unter Wasser wird die Sonne abgeschnitten, auch die waagrechten großen Strahlen: Ihre Reste sähen aus wie Sandbänke
+  const k = `u${klein ? 'k' : ''}${rand ? 'r' : ''}`
+  const [b, t] = [r * 1.1, Math.tan((6.4 * Math.PI) / 180)]
+  const schnitt = `<clipPath id="${k}"><path d="M-900-900H900V${-900 * t}L${b} ${-b * t}V12H${-b}V${-b * t}L-900 ${-900 * t}z"/></clipPath>`
+  const ueber = (s: string) => `<g clip-path="url(#${k})">${s}</g>`
+  return (
+    schnitt +
+    `<rect x="-200" y="-200" width="1424" height="1424" fill="${oben}"/>` +
+    kreis(x, y, 750 * g, mische(oben, mitte, 0.5)) + kreis(x, y, 610 * g, mitte) + kreis(x, y, 475 * g, klein ? mische(mitte, unten, 0.35) : unten) +
+    (klein ? '' : an(x - 16, y + 20, 1, ueber(umriss({ r }, mische(mitte, oben, 0.35), 0.5)))) +
+    an(x, y, 1, ueber(sonne({ r, dick: klein ? 1.2 : 1.08 }))) +
+    welle(H, 16, 190, 40, meerL) + welle(H + 84, 28, 236, -60, P.petrol.grund) + welle(H + 200, 36, 290, 30, PETROL) + welle(H + 326, 38, 330, -110, TIEF) +
+    linse(x + 6, H + 34, 236 * g, 19, GOLD_L) + linse(x - 14, H + 108, 170 * g, 19, HELL) + linse(x + 16, H + 182, 130 * g, 19, GOLD_L) + (klein ? '' : linse(x - 6, H + 258, 76 * g, 16, GOLD))
+  )
+}
+
 /* ---------------- 2 Sonne mit Jeepney ---------------- */
 /** Jeepney als Silhouette von der Seite, fährt nach rechts; Räder stehen bei y = 0 */
 function jeepney(f: string, kante: string, glas: string, klein?: boolean) {
@@ -84,6 +107,7 @@ function allein({ klein, rand }: Wahl) {
 
 export const ENTWUERFE = [
   { id: 'meer', name: 'Sonne über Meer', bild: meer },
+  { id: 'untergang', name: 'Sonne halb im Meer', bild: untergang },
   { id: 'jeepney', name: 'Sonne mit Jeepney', bild: fahrt },
   { id: 'allein', name: 'Sonne allein', bild: allein },
 ] as const

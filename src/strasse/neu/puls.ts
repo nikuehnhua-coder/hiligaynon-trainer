@@ -67,7 +67,8 @@ function schlag() {
   if (tempo !== vorher && (nr % 3 === 0 || tempo === 0 || tempo === 1)) for (const el of rahmen) for (const q of el.querySelectorAll('.neu-rotor, .st-lauf')) for (const a of q.getAnimations()) a.updatePlaybackRate(weich)
   zeit += (dt / 1000) * weich
   nr++
-  if (weich > 0 && !wischt) requestAnimationFrame(malen)
+  // Gleich hier, nicht im nächsten Bild: Sonst baut der Browser je Schlag zwei Bilder auf
+  if (weich > 0 && !wischt) malen()
   if (!wischt) for (const f of spaeter) { spaeter.delete(f); f(); break }
   if (doestSeit && tempo === 0 && (frei || t - doestSeit > TIEF_NACH)) { eis(true); halten() }
 }

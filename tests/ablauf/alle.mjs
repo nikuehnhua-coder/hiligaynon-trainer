@@ -7,6 +7,7 @@ const s = await server(4180)
 const ablaeufe = [
   ['neu.mjs'],
   ['szene.mjs'],
+  ['grenzen.mjs'],
   ['linienwechsel.mjs'],
   ['wischen.mjs', 'bedienung'],
   ['wischen.mjs', 'zwanzig'],
@@ -35,7 +36,7 @@ const einer = ([datei, ...rest]) =>
     const p = spawn('node', [new URL(datei, import.meta.url).pathname, ...rest], { stdio: 'inherit', env: { ...process.env, URL_APP: s.url } })
     p.on('exit', fertig)
   })
-// Der Szenen-Ablauf misst Bewegungen und läuft deshalb allein; danach höchstens zwei gleichzeitig (je bis zu drei Browser)
+// Szene und Obergrenzen messen Bewegungen und laufen deshalb allein; danach höchstens zwei gleichzeitig (je bis zu drei Browser)
 let schlecht = 0
 const arbeiter = async () => {
   for (let a = ablaeufe.shift(); a; a = ablaeufe.shift()) {
@@ -44,8 +45,10 @@ const arbeiter = async () => {
     if (code !== 0) schlecht++
   }
 }
-const szene = ablaeufe.findIndex((a) => a[0] === 'szene.mjs')
-if (szene >= 0 && (await einer(ablaeufe.splice(szene, 1)[0])) !== 0) schlecht++
+for (const allein of ['szene.mjs', 'grenzen.mjs']) {
+  const i = ablaeufe.findIndex((a) => a[0] === allein)
+  if (i >= 0 && (await einer(ablaeufe.splice(i, 1)[0])) !== 0) schlecht++
+}
 await Promise.all([arbeiter(), arbeiter()])
 s.stopp()
 console.log(schlecht ? `✗ ${schlecht} Abläufe mit Fehlern` : 'Alle Abläufe in Ordnung')

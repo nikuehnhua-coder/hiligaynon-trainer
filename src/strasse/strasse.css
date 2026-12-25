@@ -562,8 +562,8 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 8px 10px 8px 8px;
+    gap: 7px;
+    padding: 8px 6px;
     border: none;
     border-radius: 12px;
     background: none;
@@ -932,6 +932,19 @@
   }
 }
 
+
+/* Sechs Linien nebeneinander: bis hier etwas kleinere Schrift, sonst werden die Namen abgeschnitten */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .fp-linie {
+    gap: 6px;
+  }
+  .fp-linie strong {
+    font-size: 0.83rem;
+  }
+  .fp-linie small {
+    font-size: 0.72rem;
+  }
+}
 
 /* schmale Desktop-Fenster und Tablets quer */
 @media (min-width: 900px) and (max-width: 1099px) {

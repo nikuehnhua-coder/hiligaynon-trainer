@@ -112,6 +112,14 @@
   color: var(--text);
 }
 
+/* Handy: lange Überschriften in zwei Zeilen, sonst schiebt sich der Startknopf in Safari unter die Leiste */
+@media (max-width: 899px) {
+  .halt-titel.lang {
+    font-size: 1.45rem;
+    line-height: 1.15;
+  }
+}
+
 .halt-titel span {
   font-weight: 600;
   color: var(--rot);

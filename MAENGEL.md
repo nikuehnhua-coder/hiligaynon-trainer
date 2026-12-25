@@ -17,7 +17,6 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Stau: Gegenverkehr zieht hinter wartenden Fahrzeugen vorbei und verdeckt sich kurz mit ihnen; in Standbildern wirkt das wie Gedränge.
 - Stau: Am Handy sind Figuren und Schilder klein, Einzelheiten sieht man erst beim Wischen.
 
-- Handy in Safari: Bei langen Namen („Buenavista – Eigenschaften“, „Nueva Valencia – Verben 2“) bricht die Überschrift um, dann schiebt sich der Startknopf ein Stück unter die untere Leiste.
 - San Lorenzo: Die Windräder sind neben dem Kanlaon auf dem Handy eher zart.
 - Linie 1, Schule vor City Proper: kleine leere Fläche an der Kaimauer (bestand schon vorher).
 

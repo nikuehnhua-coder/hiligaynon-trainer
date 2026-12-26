@@ -35,14 +35,11 @@ export interface SzenenGriff {
   bild: () => { s: number; abstand: number; breite: number; ziel: number } | null
   /** Darf jetzt gewischt werden? Nicht während der Jeepney fährt oder der Zusatz die Kamera führt */
   wischbar: () => boolean
-  /** Der Finger hält die Straße; ab jetzt `zeige`, zum Schluss `gleite`. `richtung`: 1 = zu späteren Halten */
-  fassen: (richtung: number) => void
-  /** Bereich, in den die Kamera schon darf (Einheiten) */
-  gezeichnet: () => [number, number]
-  /** Diesen Halt jetzt gleich zeichnen, auch wenn die Kamera noch woanders ist */
-  vorzeichnen: (halt: number) => void
-  /** Weich nach `ziel` gleiten, mit dem Schwung `v` (Einheiten je ms); `halt`: der Halt, der dann gezeigt wird */
-  gleite: (ziel: number, v: number, halt?: number, fertig?: () => void) => void
+  /** Der Finger hält die Straße; ab jetzt `zeige`, zum Schluss `gleite`. `richtung`: 1 = zu späteren Halten. Gibt die Stelle zurück, von der aus er zieht:
+   *  Gleitet sie noch, ist das ihr Ziel, und der Rest des Weges läuft unter dem Finger weiter */
+  fassen: (richtung: number) => number
+  /** Weich nach `ziel` gleiten, mit dem Schwung `v` (Einheiten je ms), den sie um `seit` hatte; `halt`: der Halt, der dann gezeigt wird */
+  gleite: (ziel: number, v: number, halt?: number, fertig?: () => void, seit?: number) => void
 }
 export interface Zusatz {
   /** Straße vor dem ersten Halt, in Einheiten */

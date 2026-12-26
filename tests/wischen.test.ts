@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Nachlauf, zielHalt } from '../src/strasse/neu/wischregeln'
+import { Nachlauf, Rollen, zielHalt } from '../src/strasse/neu/wischregeln'
 
 describe('ein Wisch, ein Halt', () => {
   it('egal wie schnell und wie weit', () => {
@@ -14,6 +14,34 @@ describe('ein Wisch, ein Halt', () => {
     expect(zielHalt({ von: 5, zug: 0.6, v: -1, letzter: 12 })).toBe(5)
     expect(zielHalt({ von: 12, zug: 1, v: 3, letzter: 12 })).toBe(12)
     expect(zielHalt({ von: 0, zug: -1, v: -3, letzter: 12 })).toBe(0)
+  })
+})
+
+describe('Ausrollen nach dem Loslassen', () => {
+  const lauf = (rest: number, v: number, dt: number, frei?: (r: Rollen) => number) => {
+    const r = new Rollen(rest, v)
+    const l = [{ rest, v }]
+    for (let i = 0; i < 1000 && !r.da; i++) { r.schritt(dt, frei?.(r)); l.push({ rest: r.rest, v: r.v }) }
+    return l
+  }
+  it('wird nur langsamer und kommt genau an, in jede Richtung und bei jeder Bildrate', () => {
+    for (const v of [0.4, 0.8, 1.5, 3, 6]) for (const d of [90, 250, 330]) for (const dt of [8, 16.7, 33, 64]) for (const s of [1, -1]) {
+      const l = lauf(d * s, v * s, dt)
+      l.slice(1).forEach((q, i) => { expect(q.v * s).toBeLessThanOrEqual(l[i].v * s + 1e-9); expect(q.rest * s).toBeLessThanOrEqual(l[i].rest * s + 1e-9); expect(q.rest * s).toBeGreaterThanOrEqual(-1e-9) })
+      expect(Math.abs(l.at(-1)!.rest)).toBeLessThan(0.35)
+      expect(l.length * dt).toBeLessThan(2700)
+    }
+  })
+  it('kommt auch ohne Schwung, mit falschem Schwung und bei winzigem Schwung an', () => {
+    for (const v of [0, 0.02, -1.5]) { const l = lauf(300, v, 16.7); expect(Math.abs(l.at(-1)!.rest)).toBeLessThan(0.35); expect(l.length * 16.7).toBeLessThan(2400) }
+  })
+  it('fährt nie in noch nicht Gezeichnetes und bremst davor weich', () => {
+    // Der Rand steht 120 Einheiten vor dem Ziel und verschwindet nach einer Weile
+    let n = 0
+    const l = lauf(300, 1.5, 16.7, (r) => (n++ < 60 ? Math.max(0, r.rest - 120) : Infinity))
+    expect(Math.min(...l.slice(0, 60).map((q) => q.rest))).toBeGreaterThanOrEqual(120 - 1e-6)
+    l.slice(1, 60).forEach((q, i) => expect(l[i].v - q.v).toBeLessThan(0.35))
+    expect(Math.abs(l.at(-1)!.rest)).toBeLessThan(0.35)
   })
 })
 

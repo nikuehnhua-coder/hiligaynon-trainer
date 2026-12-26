@@ -1,5 +1,5 @@
 // Mit dem Finger, der Maus oder dem Trackpad die Straße entlang: Das Bild folgt direkt und rastet weich am nächsten Halt ein.
-// Ein Wisch geht immer genau einen Halt weiter (wischregeln.ts), und erst, wenn der fertig gezeichnet ist.
+// Ein Wisch geht immer genau einen Halt weiter und übernimmt das Tempo des Fingers (wischregeln.ts).
 // Senkrechtes Ziehen gehört der Seite (touch-action: pan-y), ein Wisch löst nie einen Tipp aus.
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 import type { SzenenGriff } from './anschluss'
@@ -29,15 +29,11 @@ interface Wunsch {
 export function useWischen(w: Wunsch) {
   const jetzt = useRef(w)
   useEffect(() => { jetzt.current = w })
-  const zug = useRef<{ id: number; x: number; y: number; k: number; von: number; zieht: boolean; aus: boolean; v: number; t: number; vx: number } | null>(null)
+  const zug = useRef<{ id: number; x: number; y: number; k: number; von: number; zieht: boolean; aus: boolean; v: number; t: number; vx: number; spaet: number } | null>(null)
   const gewischt = useRef(-1e9)
   const blick = useRef(w.blick)
-  /** Halt, der noch gezeichnet wird, bevor es dorthin weitergeht: höchstens einer */
-  const wartet = useRef(0)
-  const nichtWarten = () => { cancelAnimationFrame(wartet.current); wartet.current = 0 }
   // Mit Pfeil oder Schild woandershin: Das gilt, nicht der letzte Wisch
-  useEffect(() => { if (blick.current !== w.blick) nichtWarten(); blick.current = w.blick }, [w.blick])
-  useEffect(() => nichtWarten, [])
+  useEffect(() => { blick.current = w.blick }, [w.blick])
 
   /** So weit reicht ein Wisch, der bei `von` beginnt (Halte): bis zu den Nachbarn; am Stau vor dem ersten Halt frei bis zu dessen Ende */
   const grenzen = (von: number): [number, number] => {
@@ -45,36 +41,25 @@ export function useWischen(w: Wunsch) {
     const l = Math.min(0, links()) / (griff.current?.bild()?.abstand ?? 1)
     return von < -0.05 ? [l, 0] : von < 0.5 ? [l, Math.min(letzter, 1)] : [von - 1, Math.min(letzter, von + 1)]
   }
-  /** Kamera auf die Stelle, die der Finger verlangt: an den Grenzen zäh, nie in noch nicht Gezeichnetes */
+  /** Kamera auf die Stelle, die der Finger verlangt: an den Grenzen zäh */
   const setzen = (k: number, von: number) => {
     const g = jetzt.current.griff.current
     const m = g?.bild()
     if (!g || !m) return
     const [l, r] = grenzen(von).map((x) => x * m.abstand)
     const gummi = (weit: number) => (NACHGEBEN / m.s) * (1 - Math.exp((-weit * m.s) / (NACHGEBEN * 2.2)))
-    const ziel = k < l ? l - gummi(l - k) : k > r ? r + gummi(k - r) : k
-    // Über ein Ende der Straße hinaus ist immer etwas gezeichnet, sobald das Ende selbst fertig ist
-    const [a, b] = g.gezeichnet()
-    const [anfang, ende] = [Math.min(0, jetzt.current.links()), jetzt.current.letzter * m.abstand]
-    g.zeige(Math.max(a <= anfang + 1 ? -Infinity : a, Math.min(b >= ende - 1 ? Infinity : b, ziel)))
+    g.zeige(k < l ? l - gummi(l - k) : k > r ? r + gummi(k - r) : k)
   }
-  const hin = (i: number, v: number) => {
+  const hin = (i: number, v: number, seit: number) => {
     const { griff, onHalt, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
     if (!g || !m) return
-    g.gleite(i * m.abstand, v / m.s, i, () => { if (!wartet.current) onRuhe?.(false) })
+    g.gleite(i * m.abstand, v / m.s, i, () => onRuhe?.(false), seit)
     if (i !== blick.current) { blick.current = i; onHalt(i) }
   }
-  const steht = (i: number) => {
-    const g = jetzt.current.griff.current
-    const m = g?.bild()
-    if (!g || !m) return false
-    const [a, b] = g.gezeichnet()
-    return i * m.abstand >= a - 1 && i * m.abstand <= b + 1
-  }
-  /** `zug`: so weit gezogen, in Halten */
-  const loslassen = (von: number, zug: number, v: number) => {
+  /** `zug`: so weit gezogen, in Halten; `seit`: wann die Kamera dem Finger zuletzt gefolgt ist */
+  const loslassen = (von: number, zug: number, v: number, seit: number) => {
     const { griff, letzter, links, onHalt, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
@@ -83,43 +68,28 @@ export function useWischen(w: Wunsch) {
     const l = Math.min(0, links()) / m.abstand
     const amStau = (ziel: number) => {
       if (blick.current !== 0) { blick.current = 0; onHalt(0) }
-      g.gleite(ziel * m.abstand, v / m.s, 0, () => onRuhe?.(true))
+      g.gleite(ziel * m.abstand, v / m.s, 0, () => onRuhe?.(true), seit)
     }
     // Vor dem ersten Halt steht nur Stau: Dort bleibt das Bild stehen, wo es ausrollt
     if (l < -0.2 && von < 0.5 && k < 0) {
       const wurf = k + (v * 420) / m.s / m.abstand
       const ziel = Math.max(l, von < -0.05 || v > -SCHWUNG ? wurf : Math.min(wurf, k - 0.55))
       if (ziel < -WEIT) return amStau(ziel)
-      if (von < -0.05 || v >= 0) return hin(0, v)
+      if (von < -0.05 || v >= 0) return hin(0, v, seit)
     }
-    const start = Math.max(0, Math.round(von))
-    const i = zielHalt({ von: start, zug, v, letzter })
-    if (steht(i)) return hin(i, v)
-    // Noch nicht fertig: erst zum angepeilten Halt zurück, dann weiter, sobald es etwas zu sehen gibt
-    hin(start, 0)
-    let n = 0
-    const warten = () => {
-      // Fährt der Jeepney inzwischen los oder kommt der Halt gar nicht, bleibt es beim jetzigen
-      if (!jetzt.current.darf() || n > 900) { wartet.current = 0; return onRuhe?.(false) }
-      if (steht(i)) { wartet.current = 0; return hin(i, 0) }
-      if (n++ % 8 === 0) jetzt.current.griff.current?.vorzeichnen(i)
-      wartet.current = requestAnimationFrame(warten)
-    }
-    wartet.current = requestAnimationFrame(warten)
+    hin(zielHalt({ von: Math.max(0, Math.round(von)), zug, v, letzter }), v, seit)
   }
   /** Beginn eines Wischs: Kamera greifen. Wer schnell hintereinander wischt, blättert vom schon angepeilten Halt weiter */
   const greifen = (richtung: number) => {
     const g = jetzt.current.griff.current!
     const von = frei() ? g.kamera() / g.bild()!.abstand : blick.current
-    nichtWarten()
     jetzt.current.onStart?.()
-    g.fassen(richtung)
-    return { von, k: g.kamera() }
+    return { von, k: g.fassen(richtung) }
   }
 
   const unten = (e: PointerEvent) => {
     if (!e.isPrimary || e.button !== 0) return
-    zug.current = { id: e.pointerId, x: e.clientX, y: e.clientY, k: 0, von: 0, zieht: false, aus: false, v: 0, t: e.timeStamp, vx: e.clientX }
+    zug.current = { id: e.pointerId, x: e.clientX, y: e.clientY, k: 0, von: 0, zieht: false, aus: false, v: 0, t: e.timeStamp, vx: e.clientX, spaet: -1 }
   }
   const bewegt = (e: PointerEvent) => {
     const z = zug.current
@@ -142,6 +112,9 @@ export function useWischen(w: Wunsch) {
       const v = (z.vx - e.clientX) / dt
       z.v = z.v * Math.exp(-dt / 22) + v * (1 - Math.exp(-dt / 22))
       ;[z.vx, z.t] = [e.clientX, e.timeStamp]
+      // So viel später als der Finger ist die Kamera unterwegs: Um genauso viel bleibt sie auch nach dem Loslassen zurück
+      const spaet = Math.max(0, Math.min(60, performance.now() - e.timeStamp))
+      z.spaet = z.spaet < 0 ? spaet : z.spaet * 0.8 + spaet * 0.2
     }
     setzen(z.k - (e.clientX - z.x) / m.s, z.von)
   }
@@ -153,7 +126,8 @@ export function useWischen(w: Wunsch) {
     gewischt.current = performance.now()
     const m = jetzt.current.griff.current?.bild()
     // Wer vor dem Loslassen anhält, hat keinen Schwung mehr
-    if (m) loslassen(z.von, (z.x - z.vx) / m.s / m.abstand, e.timeStamp - z.t > 80 ? 0 : z.v)
+    const steht = e.timeStamp - z.t > 80
+    if (m) loslassen(z.von, (z.x - z.vx) / m.s / m.abstand, steht ? 0 : z.v, steht ? 0 : z.t + z.spaet)
   }
   /** Steht das Bild vor dem ersten Halt am Stau? */
   const frei = () => { const g = jetzt.current.griff.current; return !!g && blick.current === 0 && g.kamera() < -1 && !g.wischbar() && jetzt.current.darf() }
@@ -171,7 +145,7 @@ export function useWischen(w: Wunsch) {
       const [von, zug] = [q.von, (q.k - q.k0) / m.abstand]
       q = null
       gewischt.current = performance.now()
-      loslassen(von, zug, v)
+      loslassen(von, zug, v, 0)
     }
     const rad = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.ctrlKey) return

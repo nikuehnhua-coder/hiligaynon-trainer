@@ -27,6 +27,7 @@ import { glatt } from './raster'
 import { nachUndNach, useBereich } from './portionen'
 import { bewegungVorbei, bildAbstand } from './zaeh'
 import { Abschied, taktgeber, wischen } from './puls'
+import { Rollen } from './wischregeln'
 import { randDing } from './rand'
 import { Fluegel, type Windrad } from './guimaras'
 import { landschaftVon, stationenDer, type Station } from './stationen'
@@ -512,8 +513,6 @@ function fahrprofil(p: number, a = ANFAHREN, b = BREMSEN): [number, number, numb
   const q = p - (1 - b)
   return [Math.min(1, (a / 2 + (1 - a - b) + q / 2 + (b / (2 * Math.PI)) * Math.sin((Math.PI * q) / b)) / flaeche), 0.5 + 0.5 * Math.cos((Math.PI * q) / b), -Math.sin((Math.PI * q) / b) * ((a || 0.34) / b)]
 }
-/** Wie straff die Kamera beim Blättern und Wischen einrastet (je ms) */
-const FEDER = 0.0085
 const RAD_VORN = 58
 const RAD_HINTEN = -54
 
@@ -617,7 +616,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const abgas = useRef<Abgas | null>(null)
   if (!abgas.current) abgas.current = new Abgas(() => rauchRef.current)
   useEffect(() => () => abgas.current?.stopp(), [])
-  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false, jeepney, amZiel: false })
+  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false, jeepney, amZiel: false, /** Kamera gleitet gerade */ rollen: null as { ziel: number; rollen: Rollen } | null, /** Der Finger hat sie wieder, der vorige Wisch rollt noch aus */ rest: null as Rollen | null, finger: 0 })
   zeichner.kamera(() => zustand.current.kamera / (welt?.abstand ?? 1), faehrt)
   const rahmen = useRef<HTMLDivElement>(null)
   const fernsicht = useRef<FernsichtGriff>(null)
@@ -696,50 +695,93 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     return jeepney === 'ankunft' && !amZiel ? -draussen(w) : jeepney === 'abfahrt' && amZiel ? draussen(w) : JEEP_DX
   }
 
-  /** Gleitet weich nach `ziel` (Einheiten) und nimmt den Schwung `v` (Einheiten je ms) mit. Nie weiter, als gezeichnet ist. */
-  const gleiten = (ziel: number, v: number, fertig?: () => void) => {
+  /** Wie weit die Kamera von `k` aus nach links und rechts schon darf (Einheiten). Über das Ende der Straße hinaus darf sie nachgeben, in noch nicht Gezeichnetes nicht */
+  const platz = (k: number): [number, number] => {
+    if (!welt) return [0, 0]
+    const [a, b] = zeichner.steht.current
+    const anfang = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
+    return [a <= anfang + 0.001 ? Infinity : k - a * welt.abstand, b >= letzter - 0.001 ? Infinity : b * welt.abstand - k]
+  }
+  /** Gleitet nach `ziel` (Einheiten) und übernimmt den Schwung `v` (Einheiten je ms), den die Kamera um `seit` hatte. Nie weiter, als gezeichnet ist. */
+  const gleiten = (ziel: number, v: number, fertig?: () => void, seit = 0) => {
     const q = zustand.current
     if (!welt) return
     const { abstand } = welt
+    // Rollt unter dem Finger noch der vorige Wisch aus, zählt auch dessen Tempo
+    const schwung = v + (q.rest?.v ?? 0)
+    q.rest = null
     q.ab?.()
     wischen(true)
     q.faehrt = true
     setFaehrt(true)
-    zeichner.wuensche([Math.min(ziel, q.kamera) / abstand, Math.max(ziel, q.kamera) / abstand], true)
-    let [id, zuletzt, k] = [0, 0, q.kamera]
+    // Beim Wischen gleich auch den übernächsten Halt: Der nächste Wisch kommt oft, bevor dieser zu Ende ist
+    const weiter = v ? Math.sign(ziel - q.kamera) : 0
+    const strecke = (): [number, number] => {
+      const [von, bis] = [Math.min(ziel, q.kamera) / abstand, Math.max(ziel, q.kamera) / abstand]
+      return [weiter < 0 ? Math.min(von, Math.max(0, von - 1)) : von, weiter > 0 ? Math.max(bis, Math.min(letzter, bis + 1)) : bis]
+    }
+    zeichner.wuensche(strecke(), true)
+    const rollen = new Rollen(ziel - q.kamera, schwung)
+    q.rollen = { ziel, rollen }
+    let [id, zuletzt, haengt] = [0, seit, 0]
     const ende = () => {
       cancelAnimationFrame(id)
       q.ab = null
+      q.rollen = null
       bewegungVorbei()
       wischen(false)
       q.faehrt = false
       setFaehrt(false)
     }
     q.ab = ende
+    let erstes = true
     const schritt = (jetzt: number) => {
-      const dt = zuletzt ? Math.min(40, jetzt - zuletzt) : 16
-      if (zuletzt) bildAbstand(jetzt - zuletzt)
+      const dt = zuletzt ? Math.min(64, Math.max(1, jetzt - zuletzt)) : 16
+      if (!erstes) bildAbstand(jetzt - zuletzt)
+      erstes = false
       zuletzt = jetzt
-      // Feder ohne Nachschwingen, genau gerechnet: gleich weich bei 60 und 120 Bildern
-      const [d, e] = [k - ziel, Math.exp(-FEDER * dt)]
-      const c = v + FEDER * d
-      const neu = ziel + (d + c * dt) * e
-      v = (v - FEDER * c * dt) * e
-      const [a, b] = zeichner.steht.current
-      // Über das Ende der Straße hinaus darf sie nachgeben, in noch nicht Gezeichnetes nicht
-      const erlaubt = Math.max(a <= Math.min(ziel / abstand, 0) + 0.001 ? -Infinity : a * abstand, Math.min(b >= letzter - 0.001 ? Infinity : b * abstand, neu))
-      if (erlaubt !== neu) v = 0
-      k = erlaubt
-      if (Math.abs(k - ziel) < 0.35 && Math.abs(v) < 0.02) {
+      const frei = platz(ziel - rollen.rest)[rollen.rest < 0 ? 0 : 1]
+      rollen.schritt(dt, frei)
+      if (rollen.da) {
         zeichne(ziel, q.jeep)
         ende()
         fertig?.()
         return
       }
-      zeichne(k, q.jeep)
+      zeichne(ziel - rollen.rest, q.jeep)
+      // Steht sie am Rand des Gezeichneten, wird der Halt noch einmal angefordert
+      if (frei < 1 && ++haengt % 8 === 0) zeichner.wuensche(strecke(), true)
       id = requestAnimationFrame(schritt)
     }
     id = requestAnimationFrame(schritt)
+  }
+  /** Kamera dorthin, wo der Finger sie haben will. Rollt der vorige Wisch noch aus oder ist dort noch nichts gezeichnet, läuft der Rest des Weges
+   *  weich nach: So schließt der nächste Wisch ohne Halt an, und nichts springt */
+  const folgen = (finger: number) => {
+    const q = zustand.current
+    q.finger = finger
+    const k = finger - (q.rest?.rest ?? 0)
+    const [l, r] = platz(q.kamera)
+    const darf = Math.max(q.kamera - Math.max(0, l), Math.min(q.kamera + Math.max(0, r), k))
+    if (Math.abs(darf - k) > 0.5) {
+      if (q.rest) q.rest.rest = finger - darf
+      else { q.rest = new Rollen(finger - darf, 0); restRollen() }
+    }
+    zeichne(darf, q.jeep)
+  }
+  const restRollen = () => {
+    const q = zustand.current
+    const r = q.rest
+    let zuletzt = 0
+    const schritt = (jetzt: number) => {
+      if (!r || q.rest !== r) return
+      r.schritt(zuletzt ? Math.min(64, jetzt - zuletzt) : 16, platz(q.kamera)[r.rest < 0 ? 0 : 1])
+      zuletzt = jetzt
+      if (r.da) q.rest = null
+      folgen(q.finger)
+      if (q.rest === r) requestAnimationFrame(schritt)
+    }
+    requestAnimationFrame(schritt)
   }
 
   const griffRef = zusatz?.griff
@@ -748,32 +790,35 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const q = zustand.current
     griffRef.current = {
       kamera: () => q.kamera,
-      zeige: (k) => zeichne(k, q.jeep),
-      beginne() { q.ab?.(); zeichner.stoppen(true); q.frei = true; q.faehrt = true; setFaehrt(true) },
+      zeige: (k) => (q.frei ? zeichne(k, q.jeep) : folgen(k)),
+      beginne() { q.rest = null; q.ab?.(); zeichner.stoppen(true); q.frei = true; q.faehrt = true; setFaehrt(true) },
       ruht(ja) { q.faehrt = !ja; setFaehrt(!ja) },
-      ende() { wischen(false); q.frei = false; q.faehrt = false; zeichne(xHalt(welt, q.blick), q.jeep); setFaehrt(false); zeichner.stoppen(false) },
+      ende() { q.rest = null; wischen(false); q.frei = false; q.faehrt = false; zeichne(xHalt(welt, q.blick), q.jeep); setFaehrt(false); zeichner.stoppen(false) },
       fenster: (von, bis) => zeichner.setze(([a, b]) => (a === von && b === bis ? [a, b] : [von, bis])),
       bild: () => ({ s: welt.s, abstand: welt.abstand, breite: welt.breite, ziel: xHalt(welt, q.blick) }),
       wischbar: () => !q.frei && !q.sprung && (!q.faehrt || !!q.ab),
       fassen(richtung) {
+        const lief = q.rollen
         q.ab?.()
+        q.rest = lief?.rollen ?? null
+        q.finger = lief ? lief.ziel : q.kamera
+        if (lief) restRollen()
         wischen(true)
         q.frei = false
         q.faehrt = true
         setFaehrt(true)
-        const k = q.kamera / welt.abstand
-        zeichner.wuensche(richtung > 0 ? [k - 0.2, Math.min(letzter, k + 1.6)] : [Math.max(Math.min(0, linksRuf?.() ?? 0) / welt.abstand, k - 1.6), k + 0.2], true)
+        const [k, halt] = [q.kamera / welt.abstand, q.blick]
+        zeichner.wuensche(richtung > 0 ? [k - 0.2, Math.max(k, Math.min(letzter, Math.max(k + 1.6, halt + 2)))] : [Math.min(k, Math.max(Math.min(0, linksRuf?.() ?? 0) / welt.abstand, Math.min(k - 1.6, halt - 2))), k + 0.2], true)
+        return q.finger
       },
-      gezeichnet: () => { const [a, b] = zeichner.steht.current; return [a * welt.abstand, b * welt.abstand] },
-      vorzeichnen(halt) { const k = q.kamera / welt.abstand; zeichner.wuensche([Math.min(k, halt), Math.max(k, halt)], true) },
-      gleite(ziel, v, halt, fertig) {
+      gleite(ziel, v, halt, fertig, seit) {
         if (halt !== undefined) q.blick = halt
         q.frei = false
         gleiten(ziel, v, () => {
           // Neben dem Halt stehen bleiben (am Stau vor dem ersten Halt): Die Kamera gehört ihm dann nicht
           if (Math.abs(ziel - xHalt(welt, q.blick)) > 1) q.frei = true
           fertig?.()
-        })
+        }, seit)
       },
     }
   })
@@ -784,6 +829,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     if (!welt || blick === q.blick || position !== q.halt) return
     const nah = Math.abs(blick - q.kamera / welt.abstand) < 2.3
     q.blick = blick
+    q.rest = null
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !nah) {
       q.ab?.()
       q.frei = false
@@ -796,7 +842,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     gleiten(xHalt(welt, blick), 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blick, welt])
-  useEffect(() => () => { zustand.current.ab?.(); wischen(false) }, [welt])
+  useEffect(() => () => { zustand.current.rest = null; zustand.current.ab?.(); wischen(false) }, [welt])
 
   /** Eine Fahrt des Jeepneys mit Wippen, Rucklern, Rauch und Nachfedern. Gibt zurück, wie man sie abbricht. */
   const fahre = ({ kamera: [k0, k1], jeep: [j0, j1], art, fertig }: { kamera: [number, number]; jeep: [number, number]; art?: 'ankunft' | 'abfahrt'; fertig?: () => void }) => {
@@ -881,6 +927,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       q.unterbrochen = false
       return
     }
+    q.rest = null
     q.ab?.()
     q.sprung = false
     const vonHalt = q.halt

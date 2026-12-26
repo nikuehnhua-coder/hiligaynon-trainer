@@ -37,7 +37,7 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
   /** wirklich im Bild (nicht nur angefordert) */
   const steht = useRef<Bereich>(bereich)
   const wunsch = useRef<Bereich | null>(null)
-  const [q] = useState(() => ({ ab: () => {}, eilig: false, kamera: () => ort, haelt: false, gestoppt: false, raeumt: false }))
+  const [q] = useState(() => ({ ab: () => {}, eilig: null as Bereich | null, kamera: () => ort, haelt: false, gestoppt: false, raeumt: false }))
   useLayoutEffect(() => { steht.current = bereich })
 
   const [werkzeug] = useState(() => {
@@ -45,19 +45,20 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       q.ab()
       const [w, [a, b]] = [wunsch.current, steht.current]
       if (!w || q.gestoppt) return
-      const tun = (neu: Bereich) => {
+      const tun = (neu: Bereich, eilt: boolean) => {
         q.raeumt = false
         const los = () => startTransition(() => setBereich(neu))
-        if (q.eilig) { const id = requestAnimationFrame(los); q.ab = () => cancelAnimationFrame(id) } else q.ab = leerlauf(los)
+        if (eilt) { const id = requestAnimationFrame(los); q.ab = () => cancelAnimationFrame(id) } else q.ab = leerlauf(los)
       }
       // Liegt der Wunsch ganz woanders, wird nicht die ganze Strecke dazwischen gezeichnet
-      if (w[0] > b || w[1] < a) return tun(w)
+      const e = q.eilig
+      if (w[0] > b || w[1] < a) return tun(w, !!e)
       const k = q.kamera()
       const [fehltL, fehltR] = [a - w[0], w[1] - b]
       if (fehltL > 0.001 || fehltR > 0.001) {
         const nachRechts = fehltR > 0.001 && (fehltL <= 0.001 || b - k <= k - a)
         const [na, nb] = nachRechts ? [a, Math.min(w[1], b + PORTION)] : [Math.max(w[0], a - PORTION), b]
-        return tun([Math.max(na, Math.min(w[0], k - BEHALTEN)), Math.min(nb, Math.max(w[1], k + BEHALTEN))])
+        return tun([Math.max(na, Math.min(w[0], k - BEHALTEN)), Math.min(nb, Math.max(w[1], k + BEHALTEN))], !!e && (nachRechts ? b < e[1] - 0.001 : a > e[0] + 0.001))
       }
       if (q.haelt || (a >= w[0] - 0.001 && b <= w[1] + 0.001)) return
       // Aufräumen hat Zeit: Wer gerade blättert, kommt vielleicht gleich zurück
@@ -68,8 +69,8 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       steht,
       weiter,
       setze: setBereich,
-      /** Diesen Bereich bald zeichnen; `eilig`: jetzt gleich, denn die Kamera ist unterwegs */
-      wuensche(w: Bereich, eilig = false) { wunsch.current = w; q.eilig = eilig; q.raeumt = false; weiter() },
+      /** Diesen Bereich bald zeichnen; `eilig`: diesen Teil jetzt gleich, denn die Kamera ist dorthin unterwegs. Den Rest in freien Augenblicken */
+      wuensche(w: Bereich, eilig: Bereich | null = null) { wunsch.current = w; q.eilig = eilig; q.raeumt = false; weiter() },
       /** Die Kamerafahrt am Stau bestimmt selbst, was gezeichnet ist */
       stoppen(ja: boolean) { q.gestoppt = ja; if (ja) q.ab(); else weiter() },
       kamera(f: () => number, haelt: boolean) { q.kamera = f; q.haelt = haelt },

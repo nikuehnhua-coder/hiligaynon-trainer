@@ -714,13 +714,13 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     wischen(true)
     q.faehrt = true
     setFaehrt(true)
-    // Beim Wischen gleich auch den übernächsten Halt: Der nächste Wisch kommt oft, bevor dieser zu Ende ist
+    // Beim Wischen auch schon den übernächsten Halt, aber nur nebenbei: Der nächste Wisch kommt oft, bevor dieser zu Ende ist
     const weiter = v ? Math.sign(ziel - q.kamera) : 0
-    const strecke = (): [number, number] => {
+    const zeichnen = () => {
       const [von, bis] = [Math.min(ziel, q.kamera) / abstand, Math.max(ziel, q.kamera) / abstand]
-      return [weiter < 0 ? Math.min(von, Math.max(0, von - 1)) : von, weiter > 0 ? Math.max(bis, Math.min(letzter, bis + 1)) : bis]
+      zeichner.wuensche([weiter < 0 ? Math.min(von, Math.max(0, von - 1)) : von, weiter > 0 ? Math.max(bis, Math.min(letzter, bis + 1)) : bis], [von, bis])
     }
-    zeichner.wuensche(strecke(), true)
+    zeichnen()
     const rollen = new Rollen(ziel - q.kamera, schwung)
     q.rollen = { ziel, rollen }
     let [id, zuletzt, haengt] = [0, seit, 0]
@@ -750,7 +750,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       }
       zeichne(ziel - rollen.rest, q.jeep)
       // Steht sie am Rand des Gezeichneten, wird der Halt noch einmal angefordert
-      if (frei < 1 && ++haengt % 8 === 0) zeichner.wuensche(strecke(), true)
+      if (frei < 1 && ++haengt % 8 === 0) zeichnen()
       id = requestAnimationFrame(schritt)
     }
     id = requestAnimationFrame(schritt)
@@ -808,7 +808,9 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
         q.faehrt = true
         setFaehrt(true)
         const [k, halt] = [q.kamera / welt.abstand, q.blick]
-        zeichner.wuensche(richtung > 0 ? [k - 0.2, Math.max(k, Math.min(letzter, Math.max(k + 1.6, halt + 2)))] : [Math.min(k, Math.max(Math.min(0, linksRuf?.() ?? 0) / welt.abstand, Math.min(k - 1.6, halt - 2))), k + 0.2], true)
+const ende = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
+        const bis = (weit: number, halte: number) => (richtung > 0 ? Math.max(k, Math.min(letzter, Math.max(k + weit, halt + halte))) : Math.min(k, Math.max(ende, Math.min(k - weit, halt - halte))))
+        zeichner.wuensche(richtung > 0 ? [k - 0.2, bis(1.6, 2)] : [bis(1.6, 2), k + 0.2], richtung > 0 ? [k, bis(1, 1)] : [bis(1, 1), k])
         return q.finger
       },
       gleite(ziel, v, halt, fertig, seit) {
@@ -834,7 +836,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       q.ab?.()
       q.frei = false
       q.sprung = true
-      zeichner.wuensche([blick, blick], true)
+      zeichner.wuensche([blick, blick], [blick, blick])
       setNeu((n) => n + 1)
       return
     }

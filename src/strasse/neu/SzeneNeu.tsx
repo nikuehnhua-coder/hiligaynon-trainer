@@ -699,7 +699,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   /** Wie weit die Kamera von `k` aus nach links und rechts schon darf (Einheiten). Über das Ende der Straße hinaus darf sie nachgeben, in noch nicht Gezeichnetes nicht */
   const platz = (k: number): [number, number] => {
     if (!welt) return [0, 0]
-    const [a, b] = zeichner.steht.current
+    const [a, b] = zeichner.sicher()
     const anfang = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
     return [a <= anfang + 0.001 ? Infinity : k - a * welt.abstand, b >= letzter - 0.001 ? Infinity : b * welt.abstand - k]
   }

@@ -9,7 +9,13 @@ const kopf = (seite) => seite.textContent('.halt-kicker, .fp-halt, .halt-titel')
 /** Passt auf, ob irgendwo im Bild die Häuserzeile oder das Ufer fehlt */
 const waechter = (seite) => seite.evaluate(() => {
   window.leer = []
+  window.leerWo = []
   window.meiste = 0
+  /** Für die Fehlersuche: Stand der Kamera, gezeichneter Bereich im Bild, Halt */
+  const wo = (w) => {
+    const l = [...document.querySelectorAll(w)].map((e) => e.getBoundingClientRect())
+    return `${w.slice(7, 13)} ${Math.round(performance.now())} ms, Kamera ${document.querySelector('.neu-e-mitte')?.style.transform.match(/-?[\d.]+/g)?.[1]}, gezeichnet ${l.length}: ${Math.round(Math.min(...l.map((r) => r.left)))} bis ${Math.round(Math.max(...l.map((r) => r.right)))}, ${(document.querySelector('.halt-kicker') ?? document.querySelector('.fahrplan'))?.textContent.match(/Halt \d+/)?.[0]}, Bilder ${document.querySelectorAll('.linien-bild').length}`
+  }
   const luecke = (wahl) => {
     let bis = 0
     const l = [...document.querySelectorAll(wahl)].map((e) => e.getBoundingClientRect()).filter((r) => r.right > 0 && r.left < innerWidth).toSorted((a, b) => a.left - b.left)
@@ -18,7 +24,7 @@ const waechter = (seite) => seite.evaluate(() => {
   }
   const f = () => {
     if (document.querySelector('.neu-laden.weg') && !document.querySelector('.linien-bild.alt'))
-      for (const w of ['.neu-e-mitte [data-naht]', '.neu-e-strand [data-naht]', '.neu-e-hinterhaeuser [data-naht]', '.neu-e-himmel [data-naht]']) { const x = luecke(w); if (x >= 0) window.leer.push(`${w} bei ${x}`) }
+      for (const w of ['.neu-e-mitte [data-naht]', '.neu-e-strand [data-naht]', '.neu-e-hinterhaeuser [data-naht]', '.neu-e-himmel [data-naht]']) { const x = luecke(w); if (x >= 0) { window.leer.push(`${w} bei ${x}`); if (window.leerWo.length < 8) window.leerWo.push(wo(w)) } }
     requestAnimationFrame(f)
   }
   requestAnimationFrame(f)
@@ -109,7 +115,7 @@ await laufen(`wischen-${teil}`, { bedienung: 4196, zwanzig: 4197, 'zwanzig-stau'
     // Am Handy der Finger, am Desktop das Trackpad
     await zwanzig(wann, !iphone)
     const leer = await seite.evaluate(() => [...new Set(window.leer)])
-    pruefe(!leer.length, `Leere Stellen: ${leer.slice(0, 4).join(', ')}`)
+    pruefe(!leer.length, `Leere Stellen: ${leer.slice(0, 4).join(', ')} (${(await seite.evaluate(() => window.leerWo)).join(' | ')})`)
     return
   }
   pruefe(await nummer() === 1, `Startet nicht am ersten Halt (${await kopf(seite)})`)

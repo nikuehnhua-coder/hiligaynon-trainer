@@ -37,17 +37,22 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
   /** wirklich im Bild (nicht nur angefordert) */
   const steht = useRef<Bereich>(bereich)
   const wunsch = useRef<Bereich | null>(null)
-  const [q] = useState(() => ({ ab: () => {}, eilig: null as Bereich | null, kamera: () => ort, haelt: false, gestoppt: false, raeumt: false }))
-  useLayoutEffect(() => { steht.current = bereich })
+  const [q] = useState(() => ({ ab: () => {}, eilig: null as Bereich | null, kamera: () => ort, haelt: false, gestoppt: false, raeumt: false, /** Bestellt, aber noch nicht im Bild: Bei vollem Rechner dauert das bis zu einer Sekunde */ bestellt: [] as Bereich[] }))
+  useLayoutEffect(() => {
+    steht.current = bereich
+    const da = q.bestellt.indexOf(bereich)
+    if (da >= 0) q.bestellt.splice(0, da + 1)
+  })
 
   const [werkzeug] = useState(() => {
+    const bestelle = (neu: Bereich) => { q.bestellt.push(neu); startTransition(() => setBereich(neu)) }
     const weiter = () => {
       q.ab()
       const [w, [a, b]] = [wunsch.current, steht.current]
       if (!w || q.gestoppt) return
       const tun = (neu: Bereich, eilt: boolean) => {
         q.raeumt = false
-        const los = () => startTransition(() => setBereich(neu))
+        const los = () => bestelle(neu)
         if (eilt) { const id = requestAnimationFrame(los); q.ab = () => cancelAnimationFrame(id) } else q.ab = leerlauf(los)
       }
       // Liegt der Wunsch ganz woanders, wird nicht die ganze Strecke dazwischen gezeichnet
@@ -62,13 +67,15 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       }
       if (q.haelt || (a >= w[0] - 0.001 && b <= w[1] + 0.001)) return
       // Aufräumen hat Zeit: Wer gerade blättert, kommt vielleicht gleich zurück
-      const id = setTimeout(() => { q.raeumt = true; q.ab = leerlauf(() => startTransition(() => setBereich(a < w[0] - 0.001 ? [Math.min(w[0], a + PORTION), b] : [a, Math.max(w[1], b - PORTION)]))) }, q.raeumt ? 40 : 900)
+      const id = setTimeout(() => { q.raeumt = true; q.ab = leerlauf(() => bestelle(a < w[0] - 0.001 ? [Math.min(w[0], a + PORTION), b] : [a, Math.max(w[1], b - PORTION)])) }, q.raeumt ? 40 : 900)
       q.ab = () => clearTimeout(id)
     }
     return {
       steht,
       weiter,
-      setze: setBereich,
+      setze(neu: Bereich | ((alt: Bereich) => Bereich)) { q.bestellt = []; setBereich(neu) },
+      /** Hier darf die Kamera hin: jetzt gezeichnet und auch noch, wenn alles Bestellte da ist. Sonst räumt eine verspätete Bestellung weg, was man gerade sieht */
+      sicher: () => q.bestellt.reduce<Bereich>(([a, b], [c, d]) => [Math.max(a, c), Math.min(b, d)], steht.current),
       /** Diesen Bereich bald zeichnen; `eilig`: diesen Teil jetzt gleich, denn die Kamera ist dorthin unterwegs. Den Rest in freien Augenblicken */
       wuensche(w: Bereich, eilig: Bereich | null = null) { wunsch.current = w; q.eilig = eilig; q.raeumt = false; weiter() },
       /** Die Kamerafahrt am Stau bestimmt selbst, was gezeichnet ist */
@@ -77,10 +84,10 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
     }
   })
   useEffect(() => { werkzeug.weiter() }, [bereich, werkzeug])
-  // In Ruhe: beide Nachbarn. Während des Intros nichts vorausladen, damit der Übergang in die Szene nicht stockt
+  // In Ruhe: beide Nachbarn und immer die Stelle, an der die Kamera gerade ist: Bei vollem Rechner hinkt sie dem Halt hinterher, und was man sieht, darf nie weg. Während des Intros nichts vorausladen, damit der Übergang in die Szene nicht stockt
   useEffect(() => {
     if (!an) return
-    const abmelden = nachIntro(() => werkzeug.wuensche([Math.max(links(), Math.min(ort - 1, q.kamera() - 0.6)), Math.min(letzter, ort + 1)]))
+    const abmelden = nachIntro(() => werkzeug.wuensche([Math.max(links(), Math.min(ort - 1, q.kamera() - 0.6)), Math.min(letzter, Math.max(ort + 1, q.kamera() + 0.6))]))
     return abmelden
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [an, ort, letzter, werkzeug])

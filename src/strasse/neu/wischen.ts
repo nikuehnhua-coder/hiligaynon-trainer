@@ -2,6 +2,7 @@
 // Ein Wisch geht immer genau einen Halt weiter und übernimmt das Tempo des Fingers (wischregeln.ts).
 // Senkrechtes Ziehen gehört der Seite (touch-action: pan-y), ein Wisch löst nie einen Tipp aus.
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import type { SzenenGriff } from './anschluss'
 import { NACHGEBEN, Nachlauf, SCHWUNG, WEIT, zielHalt } from './wischregeln'
 
@@ -48,25 +49,32 @@ export function useWischen(w: Wunsch) {
     const gummi = (weit: number) => (NACHGEBEN / m.s) * (1 - Math.exp((-weit * m.s) / (NACHGEBEN * 2.2)))
     g.zeige(k < l ? l - gummi(l - k) : k > r ? r + gummi(k - r) : k)
   }
+  /** Den neuen Halt sofort melden, immer erst nach `gleite`: Käme er verspätet bei der Szene an, während schon der nächste Wisch läuft, hielte sie ihn für
+   *  einen neuen Befehl, spränge zurück und räumte weg, was man gerade sieht (am Trackpad bei vollem Rechner) */
+  const melden = (i: number) => {
+    if (i === blick.current) return
+    blick.current = i
+    flushSync(() => jetzt.current.onHalt(i))
+  }
   const hin = (i: number, v: number) => {
-    const { griff, onHalt, onRuhe } = jetzt.current
+    const { griff, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
     if (!g || !m) return
     g.gleite(i * m.abstand, v / m.s, i, () => onRuhe?.(false))
-    if (i !== blick.current) { blick.current = i; onHalt(i) }
+    melden(i)
   }
   /** `zug`: so weit gezogen, in Halten */
   const loslassen = (von: number, zug: number, v: number) => {
-    const { griff, letzter, links, onHalt, onRuhe } = jetzt.current
+    const { griff, letzter, links, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
     if (!g || !m) return
     const k = g.kamera() / m.abstand
     const l = Math.min(0, links()) / m.abstand
     const amStau = (ziel: number) => {
-      if (blick.current !== 0) { blick.current = 0; onHalt(0) }
       g.gleite(ziel * m.abstand, v / m.s, 0, () => onRuhe?.(true))
+      melden(0)
     }
     // Vor dem ersten Halt steht nur Stau: Dort bleibt das Bild stehen, wo es ausrollt
     if (l < -0.2 && von < 0.5 && k < 0) {

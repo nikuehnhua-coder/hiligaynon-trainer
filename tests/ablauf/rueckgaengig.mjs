@@ -19,7 +19,7 @@ const daten = (seite) =>
 
 await laufen(`rueckgaengig-${teil}`, teil === 'wischen' ? 4191 : 4192, ['iphone', 'd1280'], async ({ seite, bild, pruefe, geraet }) => {
   const handy = geraet === 'iphone'
-  const stand = async (n) => seite.waitForSelector(`.wh-zaehler:text-is("${n}")`)
+  const stand = async (n) => seite.waitForSelector(`.wh-zaehler[data-stand="${n}"]`)
   const protokoll = async () => JSON.parse(await daten(seite)).lernlog.toSorted((a, b) => a.zeit - b.zeit)
   const oeffnen = async () => {
     await seite.click('.tab:has-text("Vokabeln")')
@@ -76,10 +76,10 @@ await laufen(`rueckgaengig-${teil}`, teil === 'wischen' ? 4191 : 4192, ['iphone'
     // Die nächste Karte darf nie umgedreht erscheinen, auch nicht für einen Augenblick
     await seite.evaluate(() => {
       window.verraten = 0
-      let nr = document.querySelector('.wh-zaehler').textContent
+      let nr = document.querySelector('.wh-zaehler').dataset.stand
       new MutationObserver(() => {
-        const n = document.querySelector('.wh-zaehler')?.textContent
-        if (n === nr) return
+        const n = document.querySelector('.wh-zaehler')?.dataset.stand
+        if (!n || n === nr) return
         if (parseInt(n) > parseInt(nr) && document.querySelector('.kk.gedreht')) window.verraten++
         nr = n
       }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true })
@@ -116,7 +116,7 @@ await laufen(`rueckgaengig-${teil}`, teil === 'wischen' ? 4191 : 4192, ['iphone'
     pruefe((await daten(seite)) === vorLetzter, 'letzte Karte: nicht alles wie vorher')
     // Direkt vor dem Schließen zurückgenommen
     await seite.keyboard.press('ArrowLeft')
-    await seite.waitForFunction(() => document.querySelector('.wh-zaehler')?.textContent.startsWith('3/'))
+    await seite.waitForFunction(() => document.querySelector('.wh-zaehler')?.dataset.stand.startsWith('3/'))
     await seite.evaluate(() => { document.querySelector('.rueckgaengig').click(); document.querySelector('.schliessen').click() })
     await seite.waitForSelector('.wiederholen-karte')
     await seite.waitForTimeout(300)

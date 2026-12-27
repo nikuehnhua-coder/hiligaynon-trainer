@@ -403,7 +403,7 @@ export default function Lernsitzung({
             }}
           />
         </div>
-        <span className="wh-zaehler">
+        <span className="wh-zaehler" data-stand={`${geschafft}/${gesamt}`}>
           {!minuten
             ? karte && (
                 <>

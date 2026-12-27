@@ -27,6 +27,7 @@ const ablaeufe = [
   ['rest.mjs', 'pruefen'],
   ['tasten.mjs'],
   ['verwechslung.mjs'],
+  ['zahlen.mjs'],
   ['ueberstand.mjs'],
   ['stau.mjs', 'lernen'],
   ['stau.mjs', 'ausfall'],

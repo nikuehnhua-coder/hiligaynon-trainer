@@ -61,7 +61,7 @@ await laufen('verwechslung', 4191, ['iphone', 'd1280'], async ({ seite, bild, pr
     await seite.waitForTimeout(150)
   }
   const ende = await seite.textContent('.ende')
-  pruefe(ende.includes('Noch 5 Minuten') && ende.includes('heute noch offen'), `Ende: ${ende}`)
+  pruefe(ende.includes('Noch 5 Minuten') && ende.includes('heute noch fällig'), `Ende: ${ende}`)
   await bild('4-ende')
   await seite.click('.ende .haupt')
 

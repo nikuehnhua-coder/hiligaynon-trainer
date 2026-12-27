@@ -3,7 +3,9 @@
 import { useSyncExternalStore } from 'react'
 import type { Stand } from './belohnung'
 import { linieVon } from './route'
-import { anzahl, tx } from './sprache'
+import { anzahl, tx, useSprache } from './sprache'
+import type { Heute } from './lernen'
+import { nurRichtung } from './Schalter'
 import { Buch, Flamme, UhrSymbol, Wiederholen } from './Symbole'
 import { Ring, type Zustand } from './Pfad'
 import type { HaltInfo } from './strasse/szenen'
@@ -34,7 +36,7 @@ export default function Fahrplan({
   anreise,
   stand,
   woerter,
-  faellig,
+  heute,
   onLinie,
   onHalt,
   onOeffnen,
@@ -54,7 +56,7 @@ export default function Fahrplan({
   anreise?: string
   stand: Stand
   woerter: number
-  faellig: number
+  heute: Heute | undefined
   onLinie: (s: number) => void
   onHalt: (i: number) => void
   onOeffnen: () => void
@@ -62,6 +64,9 @@ export default function Fahrplan({
   onWiederholen: () => void
   onKurz: () => void
 }) {
+  const sprache = useSprache()
+  const faellig = heute?.anzahl ?? 0
+  const nur = heute && nurRichtung(heute.wahl, sprache, true)
   const von = Math.max(0, Math.min(wahl - 3, halte.length - SICHT))
   const h = halte[wahl]
   const w = wahrzeichenVon(h.ort)
@@ -235,11 +240,14 @@ export default function Fahrplan({
                 <strong>{tx('Wiederholen', 'Review')}</strong>
                 <small>
                   {faellig === 0
-                    ? tx('heute nichts fällig', 'nothing due today')
+                    ? heute?.spaeter
+                      ? tx('gerade nichts fällig', 'nothing due right now')
+                      : tx('heute nichts fällig', 'nothing due today')
                     : tx(
                         `${faellig} ${faellig === 1 ? 'Wort' : 'Wörter'} fällig`,
                         `${faellig} ${faellig === 1 ? 'word' : 'words'} due`,
                       )}
+                  {faellig > 0 && nur && <> · {nur}</>}
                 </small>
               </span>
             </button>

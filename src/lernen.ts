@@ -1,6 +1,6 @@
 import { DefaultScheduler, Rating, State, type Grade } from 'ts-fsrs'
-import { db, karteId, wiederholungId, type Karte, type Richtung } from './db'
-import { heutigerLerntag, tagBestimmer } from './lerntag'
+import { db, holeEinstellung, karteId, wiederholungId, type Karte, type Richtung } from './db'
+import { heutigerLerntag, naechsterTageswechsel, tagBestimmer } from './lerntag'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
 import type { WortStand } from './wortstand'
 
@@ -47,7 +47,7 @@ function zuLernkarte(k: Karte): Lernkarte | null {
 
 const TAG_MS = 24 * 60 * 60 * 1000
 const imLernen = (k: Karte) => k.fsrs.state === State.Learning || k.fsrs.state === State.Relearning
-const andereRichtung = (r: Richtung): Richtung => (r === 'hil-de' ? 'de-hil' : 'hil-de')
+export const andereRichtung = (r: Richtung): Richtung => (r === 'hil-de' ? 'de-hil' : 'hil-de')
 
 /**
  * Die beiden Richtungen eines Worts kommen nie am selben Lerntag, sonst verrät die erste Karte die zweite.
@@ -90,31 +90,47 @@ async function heuteGeuebt(): Promise<Map<string, Richtung>> {
   )
 }
 
-/** Alles, was heute noch kommt: Fälliges und Karten, die gerade gelernt werden und in Minuten wieder fällig sind. */
+/** Alles, was jetzt noch kommt: Fälliges und Karten, die gerade gelernt werden und in Minuten wieder fällig sind.
+ *  `spaeter`: wie viele Wörter bis zum Ende des Lerntags von selbst noch dazukommen (Termine liegen auf einer Uhrzeit). */
 export async function heutePlan(
   wahl: RichtungsWahl,
   nur?: Set<string>, // nur diese Wörter (Lernen in einem Set)
-): Promise<{ dran: Karte[]; warten: Karte[] }> {
+): Promise<{ dran: Karte[]; warten: Karte[]; nochmal: number; spaeter: number; bis: number }> {
   const jetzt = Date.now()
-  const karten = await db.karten
-    .where('faellig')
-    .belowOrEqual(jetzt + VORAUS_LERNEN_MS)
-    .toArray()
-  return eineRichtungProTag(
-    karten.filter(
-      (k) =>
-        passt(k.richtung, wahl) &&
-        (nur ?? alleIds).has(k.wortId) &&
-        alleIds.has(k.wortId) &&
-        (k.faellig <= jetzt || imLernen(k)),
-    ),
-    await heuteGeuebt(),
+  const ende = naechsterTageswechsel(jetzt)
+  const karten = (await db.karten.where('faellig').belowOrEqual(Math.max(ende, jetzt + VORAUS_LERNEN_MS)).toArray()).filter(
+    (k) => passt(k.richtung, wahl) && (nur ?? alleIds).has(k.wortId) && alleIds.has(k.wortId),
   )
+  const jetztDran = (k: Karte) => k.faellig <= jetzt || (imLernen(k) && k.faellig <= jetzt + VORAUS_LERNEN_MS)
+  const heute = await heuteGeuebt()
+  const { dran, warten } = eineRichtungProTag(karten.filter(jetztDran), heute)
+  return {
+    dran,
+    warten,
+    nochmal: dran.filter((k) => heute.has(k.wortId)).length, // heute schon einmal dran gewesen
+    spaeter: eineRichtungProTag(karten, heute).dran.length - dran.length,
+    bis: Math.min(ende, ...karten.filter((k) => !jetztDran(k)).map((k) => k.faellig - (imLernen(k) ? VORAUS_LERNEN_MS : 0))),
+  }
 }
 
-/** Wie viele Abfragen heute noch kommen, genau die Karten, die `naechsteKarte` noch zeigen würde. */
-export const faelligAnzahl = async (wahl: RichtungsWahl, nur?: Set<string>): Promise<number> =>
-  (await heutePlan(wahl, nur)).dran.length
+/** Was heute dran ist, für jede Anzeige und für die Übung selbst. Nur hier wird gezählt: Die Zahl draußen ist genau das,
+ *  was `naechsteKarte` drinnen noch zeigt. Jedes Wort kommt am Tag nur in einer Richtung, deshalb zählen Wörter. */
+export interface Heute {
+  wahl: RichtungsWahl
+  anzahl: number
+  woerter: Set<string>
+  nochmal: number // davon heute schon einmal gezeigt (falsch gewusst oder ganz neu)
+  warten: number // zweite Richtung, kommt erst morgen
+  spaeter: number // werden heute noch fällig
+  bis: number // so lange stimmt die Zahl, wenn niemand etwas übt
+}
+export async function zaehlen(wahl: RichtungsWahl, nur?: Set<string>): Promise<Heute> {
+  const { dran, warten, ...rest } = await heutePlan(wahl, nur)
+  return { wahl, anzahl: dran.length, woerter: new Set(dran.map((k) => k.wortId)), warten: warten.length, ...rest }
+}
+/** Wie `zaehlen`, in der eingestellten Richtung. */
+export const heuteZaehlen = async () => zaehlen(await holeEinstellung<RichtungsWahl>('richtung', STANDARD_RICHTUNG))
+export const anzahlIn = (heute: Heute, woerter: Wort[]) => woerter.filter((w) => heute.woerter.has(w.id)).length
 
 /** Was zuerst, wenn die Zeit nicht für alles reicht: was schwerfällt und was gemessen an seinem Abstand am
  *  längsten überfällig ist, also am ehesten vergessen wird. */
@@ -147,7 +163,8 @@ export async function naechsteKarte(
 
 /** Noch nie geübte Wörter eines Sets als Lernkarten. Bei „beide“ heute nur erkennen (Hiligaynon → Deutsch); die andere
  *  Richtung legt `bewerten` für den nächsten Lerntag an. */
-export async function neueKarten(woerter: Wort[], wahl: RichtungsWahl, hoechstens = 10): Promise<Lernkarte[]> {
+export const NEU_JE_RUNDE = 10
+export async function neueKarten(woerter: Wort[], wahl: RichtungsWahl, hoechstens = NEU_JE_RUNDE): Promise<Lernkarte[]> {
   const da = new Set((await db.karten.toArray()).map((k) => k.wortId))
   const neue = woerter.filter((w) => !da.has(w.id)).slice(0, hoechstens)
   return neue.map((wort) => ({ wort, richtung: wahl === 'beide' ? 'hil-de' : wahl, karte: null }))

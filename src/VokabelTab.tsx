@@ -4,9 +4,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Vorlesen } from './Aussprache'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { stempelLesen } from './stempel'
-import { heutePlan } from './lernen'
+import { andereRichtung, anzahlIn, NEU_JE_RUNDE, zaehlen, type Heute } from './lernen'
 import { useBreit } from './Fahrplan'
-import { Segmente } from './Schalter'
+import { nurRichtung, Segmente } from './Schalter'
 import {
   baueSets,
   erreichteHalte,
@@ -18,7 +18,7 @@ import {
   type SetFortschritt,
   type VokabelSet,
 } from './sets'
-import { anzahl, bedeutung, tx } from './sprache'
+import { anzahl, bedeutung, tx, useSprache } from './sprache'
 import { HOEREN_AB, zahlMitTon } from './hoerplan'
 import { HoerSymbol, KartenSymbol, TauschSymbol, TestSymbol, UhrSymbol, Wiederholen } from './Symbole'
 import { ThemenIcon } from './ThemenIcons'
@@ -29,11 +29,13 @@ import { bestzeitId } from './Zuordnen'
 export type SetModus = 'lernen' | 'karten' | 'test' | 'zuordnen'
 
 export default function Vokabeln({
+  heute,
   setId,
   onSet,
   onStart,
   onHoeren,
 }: {
+  heute: Heute | undefined
   onHoeren: () => void
   setId: string | null // gerade geöffnetes Set
   onSet: (id: string | null) => void
@@ -41,14 +43,11 @@ export default function Vokabeln({
 }) {
   const daten = useLiveQuery(async () => {
     const staende = await wortStaende()
-    const plan = await heutePlan('beide')
     const gelernt = new Set(staende.keys())
     return {
       staende,
       gelernt,
       stempel: await stempelLesen(gelernt),
-      faellig: plan.dran.length,
-      heute: new Set(plan.dran.map((k) => k.wortId)),
       paare: await paareLaden(),
       art: await holeEinstellung<Gruppierung>('set-gruppierung', 'linie'),
       alle: await holeEinstellung('alle-sets', false),
@@ -72,21 +71,24 @@ export default function Vokabeln({
 
   const verwechselt = useMemo(() => (daten ? verwechselteWoerter(daten.paare) : null), [daten])
   const breit = useBreit()
+  const sprache = useSprache()
 
-  if (!daten || !schwer || !verwechselt) return null
+  if (!daten || !heute || !schwer || !verwechselt) return null
   const sets = gruppen.flatMap((g) => g.sets)
   const gewaehlt = [schwer, verwechselt, ...sets].find((s) => s.id === setId)
   // Am Desktop ist rechts immer etwas offen: was heute dran ist, sonst verwechselte oder schwere Wörter, sonst das
   // erste Set, in dem noch etwas neu ist
   const vorschlag = () =>
-    daten.faellig
-      ? faelligeWoerter(daten.heute, daten.staende)
+    heute.anzahl
+      ? faelligeWoerter(heute.woerter, daten.staende)
       : [verwechselt, schwer].find((s) => s.woerter.length) ??
         sets.find((s) => fortschrittVon(s.woerter, daten.staende).neu) ??
         sets[0]
   const offen = gewaehlt ?? (breit ? vorschlag() : undefined)
   const gelernt = daten.gelernt.size
   const mitTon = zahlMitTon(daten.gelernt)
+  const nur = nurRichtung(heute.wahl, sprache)
+  const schwerFaellig = anzahlIn(heute, schwer.woerter)
 
   return (
     <main className={`vokabeln ${gewaehlt ? 'set-offen' : ''}`}>
@@ -106,7 +108,7 @@ export default function Vokabeln({
         <div className="vk-liste">
           <button
             className={`wiederholen-karte vk-faellig ${offen?.id === 'faellig' ? 'aktiv' : ''}`}
-            disabled={daten.faellig === 0}
+            disabled={heute.anzahl === 0}
             onClick={() => onStart('lernen', null)}
           >
             <span className="wk-symbol">
@@ -115,17 +117,14 @@ export default function Vokabeln({
             <span className="zeile-text">
               <strong>{tx('Fällig heute', 'Due today')}</strong>
               <small>
-                {daten.faellig > 0
-                  ? tx(
-                      `${anzahl(daten.faellig, 'Karte', 'Karten', '', '')} · +1 XP pro Karte`,
-                      `${anzahl(daten.faellig, '', '', 'card', 'cards')} · +1 XP per card`,
-                    )
+                {heute.anzahl > 0
+                  ? `${anzahl(heute.anzahl, 'Wort', 'Wörter', 'word', 'words')} · ${nur ?? tx('+1 XP je Antwort', '+1 XP per answer')}`
                   : gelernt > 0
-                    ? tx('Alles wiederholt', 'All caught up')
+                    ? `${fertigText(heute)}${nur ? ` · ${nur}` : ''}`
                     : tx('Kommt nach deiner ersten Lektion', 'Comes after your first lesson')}
               </small>
             </span>
-            {daten.faellig > 0 && <span className="pfeil">›</span>}
+            {heute.anzahl > 0 && <span className="pfeil">›</span>}
           </button>
           <button className="zeile set-zeile gruppe vk-hoeren" disabled={mitTon < HOEREN_AB} onClick={onHoeren}>
             <span className="vk-hoer-symbol">
@@ -149,7 +148,9 @@ export default function Vokabeln({
             symbol={<span className="vk-schwer-symbol">!</span>}
             unter={
               schwer.woerter.length
-                ? anzahl(schwer.woerter.length, 'Wort', 'Wörter', 'word', 'words')
+                ? `${anzahl(schwer.woerter.length, 'Wort', 'Wörter', 'word', 'words')} · ${
+                    schwerFaellig ? tx(`${schwerFaellig} fällig`, `${schwerFaellig} due`) : tx('für heute fertig', 'done for today')
+                  }`
                 : tx('Gerade keine – gut so', 'None right now – well done')
             }
             aktiv={offen?.id === 'schwer'}
@@ -222,7 +223,7 @@ export default function Vokabeln({
               key={offen.id}
               set={offen}
               staende={daten.staende}
-              heute={daten.heute}
+              heute={heute}
               bestzeit={daten.bestzeiten.get(bestzeitId(offen.id))}
               onStart={(m) => onStart(m, offen.id === 'faellig' && m === 'lernen' ? null : offen)}
             />
@@ -236,6 +237,19 @@ export default function Vokabeln({
     </main>
   )
 }
+
+const fertigText = (heute: Heute) =>
+  heute.spaeter
+    ? tx(`Gerade fertig, heute kommen noch ${heute.spaeter}`, `Done for now, ${heute.spaeter} more later today`)
+    : tx('Für heute fertig', 'Done for today')
+
+const begriffe = () => [
+  [tx('Neu', 'New'), tx('Hattest du noch nie.', 'You haven’t seen it yet.')],
+  [tx('Am Lernen', 'Learning'), tx('Kommt in immer größeren Abständen wieder.', 'Comes back at longer and longer intervals.')],
+  [tx('Fällig', 'Due'), tx('Heute ist ein guter Tag, es aufzufrischen, bevor du es vergisst.', 'Today is a good day to refresh it before you forget it.')],
+  [tx('Schwer', 'Difficult'), tx('War zuletzt öfter falsch. Zweimal gewusst, und es ist wieder normal.', 'Was wrong a few times lately. Get it right twice and it’s back to normal.')],
+  [tx('Sicher', 'Solid'), tx('Kommt erst nach drei Wochen oder später wieder.', 'Won’t come back for three weeks or more.')],
+]
 
 /** Balken: sicher / am Lernen / neu */
 function SetBalken({ f }: { f: SetFortschritt }) {
@@ -300,12 +314,21 @@ function SetAnsicht({
 }: {
   set: VokabelSet
   staende: Map<string, WortStand>
-  heute: Set<string> // Wörter, die heute dran sind
+  heute: Heute
   bestzeit?: number
   onStart: (m: SetModus) => void
 }) {
   const f = fortschrittVon(set.woerter, staende)
-  const faellig = set.woerter.filter((w) => heute.has(w.id)).length
+  const faellig = anzahlIn(heute, set.woerter)
+  const sprache = useSprache()
+  const nur = nurRichtung(heute.wahl, sprache)
+  // Dieselbe Zählung wie in der Übung, nur für dieses Set
+  const imSet = useLiveQuery(async () => {
+    const ids = new Set(set.woerter.map((w) => w.id))
+    const andere = heute.wahl === 'beide' ? 0 : (await zaehlen(andereRichtung(heute.wahl), ids)).anzahl
+    return { spaeter: (await zaehlen(heute.wahl, ids)).spaeter, andere }
+  }, [set, heute])
+  const fertig = !set.paare && faellig === 0 && f.neu === 0
   const modi: { modus: SetModus; name: string; text: string; symbol: React.ReactNode; aus?: boolean }[] = [
     {
       modus: 'lernen',
@@ -315,9 +338,15 @@ function SetAnsicht({
         : faellig > 0
           ? tx(`${faellig} fällig`, `${faellig} due`)
           : f.neu > 0
-            ? tx(`${f.neu} neu`, `${f.neu} new`)
-            : tx('nichts fällig', 'nothing due'),
+            ? tx(
+                f.neu > NEU_JE_RUNDE ? `${NEU_JE_RUNDE} von ${f.neu} neuen` : anzahl(f.neu, 'neues Wort', 'neue Wörter', '', ''),
+                f.neu > NEU_JE_RUNDE ? `${NEU_JE_RUNDE} of ${f.neu} new` : anzahl(f.neu, '', '', 'new word', 'new words'),
+              )
+            : imSet?.spaeter
+              ? tx('gerade fertig', 'done for now')
+              : tx('für heute fertig', 'done for today'),
       symbol: <Wiederholen />,
+      aus: fertig && !imSet?.andere,
     },
     {
       modus: 'karten',
@@ -369,6 +398,17 @@ function SetAnsicht({
             </span>
           )}
         </p>
+        <details className="set-woerterklaerung">
+          <summary>{tx('Was heißt das?', 'What does this mean?')}</summary>
+          <dl>
+            {begriffe().map(([wort, text]) => (
+              <div key={wort}>
+                <dt>{wort}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </header>
       <div className="set-modi">
         {modi.map((m) => (
@@ -379,6 +419,23 @@ function SetAnsicht({
           </button>
         ))}
       </div>
+      {(fertig || nur) && (
+        <p className="set-hinweis">
+          {fertig && imSet
+            ? `${
+                imSet.spaeter
+                  ? tx(
+                      `${anzahl(imSet.spaeter, 'Wort wird', 'Wörter werden', '', '')} heute noch fällig.`,
+                      `${anzahl(imSet.spaeter, '', '', 'word', 'words')} will be due later today.`,
+                    )
+                  : tx('Hier ist für heute alles wiederholt.', 'Everything here is reviewed for today.')
+              } ${tx(
+                'Karteikarten, Test und Zuordnen gehen trotzdem, so oft du magst.',
+                'Flashcards, test and matching still work, as often as you like.',
+              )}`
+            : tx(`Gezählt wird ${nur}, wie beim Lernen eingestellt.`, `Counting ${nur}, as set while learning.`)}
+        </p>
+      )}
       {set.paare && <PaarListe paare={set.paare} />}
       <h3 className="abschnitt">{tx('Wörter in diesem Set', 'Words in this set')}</h3>
       <ul className="gruppe set-woerter">

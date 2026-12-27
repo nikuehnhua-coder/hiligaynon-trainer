@@ -5,7 +5,7 @@ import { Rating } from 'ts-fsrs'
 import { belohnungsStand, lektionEintragen } from '../src/belohnung'
 import { backupLaden } from '../src/backup'
 import { db } from '../src/db'
-import { bewerten, faelligAnzahl, heutePlan, lektionsWoerterSpeichern, naechsteKarte, neueKarten, type Lernkarte } from '../src/lernen'
+import { bewerten, zaehlen, heutePlan, lektionsWoerterSpeichern, naechsteKarte, neueKarten, type Lernkarte } from '../src/lernen'
 import { alleLektionen } from '../src/lernpfad'
 import { lernUhr } from '../src/lernzeit'
 import { heisst, pruefe, statt } from '../src/pruefen'
@@ -74,14 +74,14 @@ test('Beide Richtungen eines Worts kommen nie am selben Tag, kein Termin wird da
   vor(12 * TAG)
   const vorher = await db.karten.toArray()
   const n = alleLektionen[0].woerter.length
-  expect(await faelligAnzahl('beide')).toBe(n)
-  expect(await faelligAnzahl('de-hil')).toBe(n) // eine Richtung allein geht immer
+  expect((await zaehlen('beide')).anzahl).toBe(n)
+  expect((await zaehlen('de-hil')).anzahl).toBe(n) // eine Richtung allein geht immer
   expect(await db.karten.toArray()).toEqual(vorher)
   const eins = await wiederholen()
   expect(eins).toHaveLength(n)
   expect(nurEineRichtung(eins)).toBe(true)
   expect((await heutePlan('beide')).warten).toHaveLength(n)
-  expect(await faelligAnzahl('de-hil') + (await faelligAnzahl('hil-de'))).toBe(0)
+  expect((await zaehlen('de-hil')).anzahl + ((await zaehlen('hil-de')).anzahl)).toBe(0)
   vor(TAG)
   const zwei = await wiederholen()
   expect([...eins, ...zwei].toSorted()).toEqual(vorher.map((k) => k.id).toSorted())
@@ -102,7 +102,7 @@ test('Lektion am Morgen: Wörter mit Fehler kommen abends wieder, aber nur in ei
   const abends = await wiederholen()
   expect(abends.length).toBeGreaterThan(0)
   expect(nurEineRichtung(abends)).toBe(true)
-  expect(await faelligAnzahl('beide')).toBe(0)
+  expect((await zaehlen('beide')).anzahl).toBe(0)
 })
 
 test('Neue Wörter im Set: heute nur erkennen, die andere Richtung kommt am nächsten Tag von selbst', async () => {

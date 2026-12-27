@@ -20,6 +20,13 @@ export function lerntag(zeit: number, zone?: string): string {
   return Number(teil('hour')) < TAGESWECHSEL_STUNDE ? tagVersetzt(tag, -1) : tag
 }
 
+/** Wann der laufende Lerntag nach der Uhr vor Ort endet. */
+export function naechsterTageswechsel(jetzt: number): number {
+  const d = new Date(jetzt)
+  if (d.getHours() >= TAGESWECHSEL_STUNDE) d.setDate(d.getDate() + 1)
+  return d.setHours(TAGESWECHSEL_STUNDE, 0, 0, 0)
+}
+
 /** Kalenderrechnung ohne Uhrzeit, unabhängig von Zeitzone und Zeitumstellung. */
 export function tagVersetzt(tag: string, tage: number): string {
   const d = new Date(`${tag}T00:00:00Z`)

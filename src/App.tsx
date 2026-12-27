@@ -11,7 +11,7 @@ import SetTest from './SetTest'
 import HoerModus from './HoerModus'
 import Zuordnen from './Zuordnen'
 import type { VokabelSet } from './sets'
-import { faelligAnzahl } from './lernen'
+import { useHeute } from './heute'
 import Einstufung from './Einstufung'
 import Grammatik from './Grammatik'
 import { alleGrammatik, type Grammatik as GrammatikT } from './grammatikDaten'
@@ -61,7 +61,7 @@ export default function App() {
   const [vollbild, setVollbild] = useState<Vollbild>(vollbildVomStart)
 
   const [setId, setSetId] = useState<string | null>(startOrt().set ?? null) // im Vokabel-Tab geöffnetes Set
-  const faellig = useLiveQuery(() => faelligAnzahl('beide')) ?? 0
+  const heute = useHeute()
 
   const sprache = useSpracheGeladen()
   // Auch wenn ein anderes Gerät den Schalter umgelegt hat
@@ -115,11 +115,11 @@ export default function App() {
           onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik })}
           onWiederholen={() => setVollbild({ art: 'lernen', set: null })}
           onKurz={() => setVollbild({ art: 'lernen', set: null, minuten: KURZ_MINUTEN })}
-          faellig={faellig}
+          heute={heute}
         />
       )}
       {tab === 'vokabeln' && (
-        <Vokabeln setId={setId} onSet={setSetId} onStart={(art, set) => setVollbild({ art, set })} onHoeren={() => setVollbild({ art: 'hoeren' })} />
+        <Vokabeln heute={heute} setId={setId} onSet={setSetId} onStart={(art, set) => setVollbild({ art, set })} onHoeren={() => setVollbild({ art: 'hoeren' })} />
       )}
       {tab === 'woerterbuch' && <Woerterbuch />}
       {tab === 'profil' && (
@@ -139,7 +139,7 @@ export default function App() {
           <TabKnopf
             name="vokabeln"
             aktiv={tab === 'vokabeln'}
-            zahl={faellig}
+            zahl={heute?.anzahl ?? 0}
             onClick={() => {
               setSetId(null)
               setTab('vokabeln')

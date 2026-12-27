@@ -3731,6 +3731,13 @@ textarea {
   font-variant-numeric: tabular-nums;
   min-width: 2.6em;
   text-align: right;
+  white-space: nowrap;
+}
+.wh-zaehler small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 /* Hinweis, welches gleichbedeutende Wort gerade nicht gesucht ist */

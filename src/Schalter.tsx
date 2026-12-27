@@ -54,7 +54,23 @@ export function ModusSchalter({ modus, gesperrt = false }: { modus: Lektionsmodu
   )
 }
 
-export function AbfrageSchalter({ gesperrt = false }: { gesperrt?: boolean }) {
+/** „nur Hiligaynon → Deutsch“, wenn nicht beide Richtungen eingestellt sind. */
+export function nurRichtung(wahl: RichtungsWahl, sprache: Sprache, kurz = false): string | null {
+  if (wahl === 'beide') return null
+  if (kurz) return richtungen(sprache).find((r) => r.wert === wahl)!.text
+  const [von, nach] = wahl === 'hil-de' ? ['Hiligaynon', spracheInfo(sprache).name] : [spracheInfo(sprache).name, 'Hiligaynon']
+  return tx(`nur ${von} → ${nach}`, `only ${von} → ${nach}`)
+}
+
+export function AbfrageSchalter({
+  gesperrt = false,
+  richtung,
+  onRichtung,
+}: {
+  gesperrt?: boolean
+  richtung?: RichtungsWahl // gerade geübte Richtung, wenn sie von der Einstellung abweicht
+  onRichtung?: () => void
+}) {
   const abfrage = useAbfrage()
   const sprache = useSprache()
   if (!abfrage) return null
@@ -63,8 +79,11 @@ export function AbfrageSchalter({ gesperrt = false }: { gesperrt?: boolean }) {
       <Segmente werte={modi()} aktiv={abfrage.modus} onWahl={(m) => setzeEinstellung('lernmodus', m)} />
       <Segmente
         werte={richtungen(sprache)}
-        aktiv={abfrage.richtung}
-        onWahl={(r) => setzeEinstellung('richtung', r)}
+        aktiv={richtung ?? abfrage.richtung}
+        onWahl={(r) => {
+          onRichtung?.()
+          setzeEinstellung('richtung', r)
+        }}
       />
     </div>
   )

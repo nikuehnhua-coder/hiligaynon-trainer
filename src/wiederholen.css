@@ -590,6 +590,40 @@
   content: '✕' / '';
   color: var(--nochmal);
 }
+.set-hinweis {
+  margin: 10px 2px 0;
+  color: var(--leise);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.set-woerterklaerung {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+.set-woerterklaerung summary {
+  color: var(--meer);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 0;
+}
+.set-woerterklaerung dl {
+  margin: 4px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.set-woerterklaerung dl > div {
+  display: grid;
+  grid-template-columns: 6.5em 1fr;
+  gap: 8px;
+}
+.set-woerterklaerung dt {
+  font-weight: 700;
+}
+.set-woerterklaerung dd {
+  margin: 0;
+  color: var(--leise);
+  line-height: 1.35;
+}
 .set-legende .b-schwer::before {
   background: var(--rot);
 }

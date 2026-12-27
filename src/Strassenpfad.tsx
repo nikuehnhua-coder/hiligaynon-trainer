@@ -15,7 +15,9 @@ import {
   type Lektion,
 } from './lernpfad'
 import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
-import { anzahl, einheitTitel, tx } from './sprache'
+import { anzahl, einheitTitel, tx, useSprache } from './sprache'
+import type { Heute } from './lernen'
+import { nurRichtung } from './Schalter'
 import { alleLinien, halteDerLinie, linieVon, ortVon } from './route'
 import { Buch, Flamme, UhrSymbol } from './Symbole'
 import { GrammatikBlatt, HaltBlatt, Ring, type Zustand } from './Pfad'
@@ -161,14 +163,14 @@ export default function Strassenpfad({
   onGrammatik,
   onWiederholen,
   onKurz,
-  faellig,
+  heute,
 }: {
   onLektion: (l: Lektion) => void
   onEinstufung: (linie: number) => void
   onGrammatik: (g: Grammatik) => void
   onWiederholen: () => void
   onKurz: () => void
-  faellig: number
+  heute: Heute | undefined
 }) {
   const breit = useBreit()
   const daten = useLiveQuery(async () => {
@@ -479,7 +481,7 @@ export default function Strassenpfad({
           anreise={anreise && tx(anreise.de, anreise.en)}
           stand={stand}
           woerter={gelernt.size}
-          faellig={faellig}
+          heute={heute}
           onLinie={linieWechseln}
           onHalt={haltWaehlen}
           onOeffnen={() => setOffen(einheit)}
@@ -540,7 +542,7 @@ export default function Strassenpfad({
                 vor={iWahl < halte.length - 1 ? () => haltWaehlen(iWahl + 1) : undefined}
                 zumJeepney={amJeepney ? undefined : zumJeepney}
                 onOeffnen={() => setOffen(einheit)}
-                faellig={faellig}
+                heute={heute}
                 onKurz={onKurz}
                 stau={zeile && stau.hinweis && <strong>{stauKurz(stau.hinweis.tage)}</strong>}
               />
@@ -624,7 +626,7 @@ function HaltInfoBereich({
   vor,
   zumJeepney,
   onOeffnen,
-  faellig,
+  heute,
   onKurz,
   stau,
 }: {
@@ -637,7 +639,7 @@ function HaltInfoBereich({
   vor?: () => void
   zumJeepney?: () => void
   onOeffnen: () => void
-  faellig: number
+  heute: Heute | undefined
   onKurz: () => void
   /** Hinweis auf den Stau, steht dann statt der Angaben zum Halt */
   stau: ReactNode
@@ -706,7 +708,7 @@ function HaltInfoBereich({
         <button className={`haupt ${zustand === 'gesperrt' ? 'zweit' : ''}`} onClick={onOeffnen}>
           {knopf}
         </button>
-        <KurzKnopf faellig={faellig} onClick={onKurz} />
+        <KurzKnopf heute={heute} onClick={onKurz} />
       </div>
       {zumJeepney ? (
         <button className="halt-danach als-knopf" onClick={zumJeepney}>
@@ -744,18 +746,21 @@ function HaltInfoBereich({
 }
 
 /** „5 Minuten“ für unterwegs: neben dem Hauptknopf, aber klar die Nebenrolle. */
-function KurzKnopf({ faellig, onClick }: { faellig: number; onClick: () => void }) {
+function KurzKnopf({ heute, onClick }: { heute: Heute | undefined; onClick: () => void }) {
+  const sprache = useSprache()
+  const n = heute?.anzahl ?? 0
+  const nur = heute && nurRichtung(heute.wahl, sprache, true)
   return (
     <button
       className="kurz-knopf"
-      disabled={faellig === 0}
+      disabled={n === 0}
       onClick={onClick}
-      aria-label={tx('5 Minuten wiederholen, das Wichtigste zuerst', 'Review for 5 minutes, most important first')}
+      aria-label={`${tx('5 Minuten wiederholen, das Wichtigste zuerst', 'Review for 5 minutes, most important first')}, ${tx(`${n} fällig`, `${n} due`)}${nur ? `, ${nur}` : ''}`}
     >
       <UhrSymbol />
       <span>
         <strong>{tx('5 Minuten', '5 minutes')}</strong>
-        <small>{faellig === 0 ? tx('nichts fällig', 'nothing due') : tx('wiederholen', 'review')}</small>
+        <small>{n === 0 ? tx('nichts fällig', 'nothing due') : nur ? `${n} · ${nur}` : tx(`${n} fällig`, `${n} due`)}</small>
       </span>
     </button>
   )

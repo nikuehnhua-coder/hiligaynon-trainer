@@ -127,9 +127,12 @@ await laufen('schaffnerin', 4191, process.env.GERAET ? [process.env.GERAET] : ['
   await seite.waitForTimeout(450)
   await seite.keyboard.press('Escape')
   await seite.waitForSelector('.sch', { state: 'detached' })
-  // Danach einmal „fällig“, dann nichts mehr
-  await seite.waitForTimeout(300)
-  if (await kommt(seite, 5000)) {
+  pruefe(!(await kommt(seite, 4500)), 'redet gleich nach dem Hallo weiter')
+  // Wer neu ist und zum ersten Mal wiederholen kann: einmal „fällig“, dann nichts mehr
+  await seite.evaluate(() => new Promise((f) => { const r = indexedDB.open('hiligaynon-trainer'); r.onsuccess = () => { const t = r.result.transaction('einstellungen', 'readwrite'); t.objectStore('einstellungen').delete('schaffnerin-faellig'); t.oncomplete = () => { r.result.close(); f() } } }))
+  await seite.goto(url)
+  await seite.click('.tab:has-text("Lernen")')
+  if (await kommt(seite, 8000)) {
     pruefe(/fällig/i.test(await seite.textContent('.sch-text')), 'statt „fällig“ etwas anderes')
     await seite.waitForTimeout(600)
     await seite.keyboard.press('Escape')

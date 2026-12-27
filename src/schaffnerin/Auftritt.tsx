@@ -137,7 +137,12 @@ export default function Auftritt({ anlass, start, onDa, onEnde }: AuftrittProps)
     window.addEventListener('pointerdown', zu, true)
     window.addEventListener('wheel', zu, { capture: true, passive: true })
     window.addEventListener('keydown', taste)
-    const id = window.setTimeout(() => rufe.current.enden(), blase.satz ? BLEIBT_MS * 1.5 : BLEIBT_MS)
+    // Ist die App gerade verdeckt, wartet sie, statt ungesehen zu gehen
+    const gehen = () => {
+      if (document.hidden) id = window.setTimeout(gehen, 5000)
+      else rufe.current.enden()
+    }
+    let id = window.setTimeout(gehen, blase.satz ? BLEIBT_MS * 1.5 : BLEIBT_MS)
     return () => {
       window.removeEventListener('pointerdown', zu, true)
       window.removeEventListener('wheel', zu, true)

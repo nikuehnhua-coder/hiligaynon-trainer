@@ -14,8 +14,9 @@ test('Neue bekommen die Einführung, Bisherige nur ein Hallo, danach beides nie 
   expect(was({ begruesst: false })).toBe('hallo')
   expect(was({})).toBe(null)
   const merkt = merkzettel({ art: 'hallo' }, { heute: ruhe.heute, linie: 4 }).map(([k]) => k)
-  expect(merkt).toEqual(expect.arrayContaining(['schaffnerin-begruesst', 'schaffnerin-linie-1', 'schaffnerin-linie-4']))
+  expect(merkt).toEqual(expect.arrayContaining(['schaffnerin-begruesst', 'schaffnerin-faellig', 'schaffnerin-linie-1', 'schaffnerin-linie-4']))
   expect(merkt).not.toContain('schaffnerin-linie-5')
+  expect(merkzettel({ art: 'einfuehrung' }, { heute: ruhe.heute, linie: 1 }).map(([k]) => k)).not.toContain('schaffnerin-faellig')
 })
 test('höchstens einmal am Tag; nur neue Linie und „fällig“ gehen vor', () => {
   const heute = { zuletzt: ruhe.heute }

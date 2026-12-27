@@ -58,8 +58,8 @@ export function anlassWaehlen(l: Lage, anzahl: Record<SpruchArt, number>, zufall
 export function merkzettel(a: Anlass, l: Pick<Lage, 'heute' | 'linie'>): [string, unknown][] {
   const heute: [string, unknown] = ['schaffnerin-zuletzt', l.heute]
   if (a.art === 'einfuehrung' || a.art === 'hallo')
-    // Linien, die schon hinter einem liegen, sind nichts Neues mehr
-    return [['schaffnerin-begruesst', true], ...Array.from({ length: l.linie }, (_, i): [string, unknown] => [`schaffnerin-linie-${i + 1}`, true]), heute]
+    // Linien, die schon hinter einem liegen, sind nichts Neues mehr. Wer schon dabei war, weiß auch, was „fällig“ heißt
+    return [['schaffnerin-begruesst', true], ...Array.from({ length: l.linie }, (_, i): [string, unknown] => [`schaffnerin-linie-${i + 1}`, true]), ...(a.art === 'hallo' ? [['schaffnerin-faellig', true] as [string, unknown]] : []), heute]
   if (a.art === 'linie') return [[`schaffnerin-linie-${a.linie}`, true], heute]
   if (a.art === 'faellig') return [['schaffnerin-faellig', true], heute]
   return [[`schaffnerin-spruch-${a.art}`, a.nr], heute]

@@ -34,10 +34,17 @@ for (const bremse of stufen) {
   await seite.waitForTimeout(500)
   const takt = await w.evaluate(() => self.takt).catch(() => [])
   await seite.waitForSelector('#intro', { state: 'detached' })
-  const m = await seite.evaluate(() => ({ ...window.mess, null: performance.timeOrigin }))
+  const m = await seite.evaluate(() => ({ ...window.mess, null: performance.timeOrigin, dateien: performance.getEntriesByType('resource').map((e) => [e.name.split('/').pop().slice(0, 24), e.startTime, e.responseEnd]) }))
   const auf = m.marken.oeffnet
   const sicht = (l) => { const d = l.map((x) => x[1]).sort((a, b) => a - b); return d.length ? `${d.length} Bilder, Mitte ${d[d.length >> 1].toFixed(0)} ms, längstes ${d.at(-1).toFixed(0)} ms, über 34 ms: ${d.filter((x) => x > 34).length}` : 'keine' }
   console.log(`— Bremse ${bremse}×: Sonne ab ${m.marken.da?.toFixed(0)} ms, Name ${m.marken.name?.toFixed(0)}, bereit ${m.marken.ende?.toFixed(0)}, Übergang ${auf?.toFixed(0)}, fertig ${m.marken.zu?.toFixed(0)}`)
+  // Jedes zu lange Bild: wann, wie lange, und was die App in dem Moment tat
+  const stocken = takt.map(([t, d]) => [t - m.null, d]).filter(([t, d]) => d > 25 && t < m.marken.zu)
+  for (const [t, d] of stocken.slice(0, 12)) {
+    const dabei = m.bloecke.filter(([ab, l]) => ab < t && ab + l > t - d).map(([ab, l]) => `${Math.round(ab)}+${Math.round(l)}`)
+    const geladen = m.dateien.filter(([, , e]) => e > t - d - 120 && e < t + 10).map(([n]) => n)
+    console.log(`    Bild bei ${Math.round(t)} ms (Zeit im Intro ${((t - m.marken.da) / 1000).toFixed(2)} s) dauert ${Math.round(d)} ms; App: ${dabei.join(', ') || 'frei'}; gerade geladen: ${geladen.join(', ') || 'nichts'}`)
+  }
   console.log(`  Zeichner bis Übergang: ${sicht(takt.filter((x) => x[0] - m.null < auf))}`)
   console.log(`  Zeichner im Übergang:  ${sicht(takt.filter((x) => x[0] - m.null >= auf))}`)
   console.log(`  App im Übergang:       ${sicht(m.bilder.filter((x) => x[0] >= auf && x[0] <= m.marken.zu))}; Blockaden ${m.bloecke.filter((b) => b[0] + b[1] > auf && b[0] < m.marken.zu).map((b) => Math.round(b[1])).join(', ') || 'keine'}`)

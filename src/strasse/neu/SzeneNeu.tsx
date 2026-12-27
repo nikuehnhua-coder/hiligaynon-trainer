@@ -26,7 +26,7 @@ import { Laden } from './laden'
 import { glatt } from './raster'
 import { nachUndNach, useBereich } from './portionen'
 import { bewegungVorbei, bildAbstand } from './zaeh'
-import { Abschied, taktgeber, wischen } from './puls'
+import { Abschied, geschoben, taktgeber, wischen } from './puls'
 import { Rollen } from './wischregeln'
 import { randDing } from './rand'
 import { Fluegel, type Windrad } from './guimaras'
@@ -668,6 +668,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       j.querySelector('.jeep-koerper')?.setAttribute('transform', `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`)
     }
     rauchKamera.current?.setAttribute('transform', `translate(${((seite(1) - RAND_SEITE_PX) / s).toFixed(2)} ${(-welt.oben - senkung).toFixed(2)})`)
+    if (q.faehrt) geschoben((kamera - q.kamera) * s)
     q.kamera = kamera
     q.jeep = jeep
   }

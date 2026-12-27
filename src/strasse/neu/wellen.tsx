@@ -229,14 +229,16 @@ export function Brandung({ v, von, bis, unten, s, dichte, lage, oben, kai, frei,
       return { x, y, schilf: v.sand(x) < 0.1 && [-300, -250, -200, -150, -100, -50, 50, 100, 150, 200, 250, 300].some((d) => kai(x + d)), kai: amKai, fluss: v.fluss(x), strand: glatt((v.sand(x) - 0.42) / 0.4) * (1 - Math.min(1, amKai * 1.6)) * (1 - Math.min(1, nahKai * 1.15)) * Math.max(0.3, 1 - steil * 1.4) * (y < unten + 6 ? 1 : 0) * glatt((y + 7) / 7), tief: 0 }
     })
     if (!p.some((q) => q.y < unten + 4)) return
-    // Für die Prüfung: höchster Wasserstand mit Schaumkante, je Stelle [x, y, Landkante]
-    Object.assign(el, { hoechststand: () => p.filter((q) => q.strand > 0.05).map((q) => [q.x, q.y - HOECHSTENS * q.strand - 0.6, q.y]) })
+    // Für die Prüfung: höchster Wasserstand mit Schaumkante, je Stelle [x, y, Landkante], und die zuletzt gemalte Zeit
+    let gemalt = 0
+    Object.assign(el, { gemalt: () => gemalt, hoechststand: () => p.filter((q) => q.strand > 0.05).map((q) => [q.x, q.y - HOECHSTENS * q.strand - 0.6, q.y]) })
     // Mehr als doppelte Dichte sieht man bei weichen Flächen nicht, sie kostet nur
     const q = Math.min(2, dichte)
     el.width = Math.round(lage.width * q)
     el.height = Math.round(lage.height * q)
     const feld = { p, von, bis, unten }
     const zeichne = (t: number) => {
+      gemalt = t
       c.setTransform(1, 0, 0, 1, 0, 0)
       c.clearRect(0, 0, el.width, el.height)
       c.setTransform(el.width / (bis - von), 0, 0, s * q, (-von * el.width) / (bis - von), -oben * s * q)

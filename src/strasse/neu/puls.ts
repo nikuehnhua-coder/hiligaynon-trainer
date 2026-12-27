@@ -36,8 +36,23 @@ export const ruht = () => gruende.size > 0
 export const doest = () => doestSeit > 0
 /** 1 = alles wie immer, 0 = steht; in Zehnteln */
 export const gemach = () => Math.round(weich * 10) / 10
-/** Der Finger schiebt die Straße: In dieser Zeit wird nichts neu gezeichnet */
+/** Der Finger hält die Straße, oder sie gleitet noch */
 export const wischen = (ja: boolean) => { wischt = ja }
+/** Schneller als das (Bildpunkte je ms) ist die Kamera unterwegs; darunter kosten Wasser und Boote keine Bilder mehr (gemessen: laufen sie immer, gibt es mehr lange Bilder) */
+const SCHNELL = 0.3
+/** So lange danach geht alles weiter */
+const WEITER_NACH = 150
+let [schnell, gemeldet] = [-1e9, 0]
+/** Die Kamera hat sich um so viele Bildpunkte bewegt */
+export function geschoben(px: number) {
+  const t = jetzt()
+  if (Math.abs(px) > SCHNELL * Math.min(50, Math.max(8, t - gemeldet))) schnell = t
+  gemeldet = t
+}
+/** Nur solange die Straße wirklich saust, wird nichts neu gezeichnet. Liegt der Finger still oder rollt sie langsam aus, leben Wasser und Boote weiter */
+const saust = () => wischt && jetzt() - schnell < WEITER_NACH
+/** Der Finger liegt auf der Straße (oder sie rollt aus), und sie bewegt sich kaum */
+export const ruhigGehalten = () => wischt && !saust()
 /** Sekunden für den Verkehr. Steht zusammen mit seinen Animationen still */
 export const verkehrszeit = () => ((eisSeit || jetzt()) - versatz) / 1000
 
@@ -53,7 +68,7 @@ export function inRuhe(f: () => void) {
   spaeter.add(f)
   return () => void spaeter.delete(f)
 }
-const malen = () => { if (!wischt && !ruht()) for (const [f, wellen] of schlaege) if (!wellen || nr % [1, 1, 2, 4][stufe()] === 0) f(zeit, nr) }
+const malen = () => { if (!ruht()) for (const [f, wellen] of schlaege) if (!wellen || nr % [1, 1, 2, 4][stufe()] === 0) f(zeit, nr) }
 function schlag() {
   const t = jetzt()
   const dt = Math.min(250, t - letzter)
@@ -65,10 +80,11 @@ function schlag() {
   tempo = doestSeit ? Math.max(0, tempo - dt / 3400) : Math.min(1, tempo + dt / 500)
   weich = tempo * tempo * (3 - 2 * tempo)
   if (tempo !== vorher && (nr % 3 === 0 || tempo === 0 || tempo === 1)) for (const el of rahmen) for (const q of el.querySelectorAll('.neu-rotor, .st-lauf')) for (const a of q.getAnimations()) a.updatePlaybackRate(weich)
-  zeit += (dt / 1000) * weich
-  nr++
+  // Die Zeit der Szene steht, solange nichts gezeichnet wird: So geht es danach ohne Sprung weiter
+  const steht = saust()
+  if (!steht) { zeit += (dt / 1000) * weich; nr++ }
   // Gleich hier, nicht im nächsten Bild: Sonst baut der Browser je Schlag zwei Bilder auf
-  if (weich > 0 && !wischt) malen()
+  if (weich > 0 && !steht) malen()
   if (!wischt) for (const f of spaeter) { spaeter.delete(f); f(); break }
   if (doestSeit && tempo === 0 && (frei || t - doestSeit > TIEF_NACH)) { eis(true); halten() }
 }
@@ -120,7 +136,8 @@ const KURZ = /^(st-hopp|st-winkt|neu-rad)$/
 const imBild = (el: Element, name: string) => (el instanceof SVGElement && !!el.ownerSVGElement && !KURZ.test(name)) || name === 'neu-glitzern' || name === 'neu-dampf'
 interface Gast { a: Animation; el: Element; wo: Element; ab: number; seit: number; langsam: boolean; /** läuft genau wie diese Verschiebung (Leute, die umdrehen) */ leit?: Animation }
 
-/** Übernimmt die Animationen unter `wurzel`, die der Grafikchip nicht allein kann: Sie stehen auf Pause und werden von Hand weitergestellt. `haelt`: gerade nicht (Kamera unterwegs) */
+/** Übernimmt die Animationen unter `wurzel`, die der Grafikchip nicht allein kann: Sie stehen auf Pause und werden von Hand weitergestellt.
+ *  `haelt`: gerade nicht (Kamera unterwegs), außer der Finger hält die Straße nur fest */
 export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
   const gaeste = new Map<Animation, Gast>()
   const plaetze = new Map<Element, { sichtbar: boolean; n: number }>()
@@ -149,13 +166,19 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
       const ab = Number(a.currentTime ?? 0)
       a.pause()
       const leit = /^st-(dreht|dreht-schimpf|rennt|tobt)$/.test(name) ? el.closest('.st-lauf')?.getAnimations()[0] : undefined
-      gaeste.set(a, { a, el, wo, ab, seit: zeit, langsam: name === 'neu-dampf', leit })
+      gaeste.set(a, { a, el, wo, ab, seit: eigen, langsam: name === 'neu-dampf', leit })
     }
   }
   const endet = (e: AnimationEvent) => { for (const g of gaeste.values()) if (g.el === e.target && (g.a as CSSAnimation).animationName === e.animationName) geht(g) }
+  /** Eigene Uhr der Gäste: Steht mit ihnen still, damit sie nach einer Fahrt nicht springen */
+  let [eigen, zuvor] = [0, zeit]
   const stelle = (t: number, n: number) => {
-    if (haelt()) return
-    let platz = 16
+    const [halten, vergangen] = [haelt(), t - zuvor]
+    zuvor = t
+    if (halten && !ruhigGehalten()) return
+    eigen += vergangen
+    // Neue aufnehmen fragt den Browser nach Animationen: nur, wenn die Kamera wirklich steht
+    let platz = halten ? 0 : 16
     for (const [el, namen] of warten) {
       if (platz-- === 0) break
       warten.delete(el)
@@ -169,7 +192,7 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
       // `playState` hier nie abfragen: Das rechnet jedes Mal die ganze Seite neu
       if (!g.el.isConnected) { geht(g); continue }
       if ((s && faelltWeg((g.a as CSSAnimation).animationName, s)) || (g.langsam && n % 8) || !plaetze.get(g.wo)?.sichtbar) continue
-      g.a.currentTime = g.leit ? g.leit.currentTime : g.ab + (t - g.seit) * 1000
+      g.a.currentTime = g.leit ? g.leit.currentTime : g.ab + (eigen - g.seit) * 1000
     }
   }
   wurzel.addEventListener('animationstart', kommt)

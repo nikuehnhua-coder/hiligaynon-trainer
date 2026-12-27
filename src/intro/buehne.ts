@@ -36,6 +36,22 @@ export const buehneHolen = () => (sperre && stand !== 'einfach' ? null : stand)
 let vorbei = typeof document === 'undefined' || !document.getElementById('intro') || document.documentElement.classList.contains('ohne-intro')
 const wartend = new Set<() => void>()
 export const introLaeuftNoch = () => !vorbei
+/** Erfüllt, sobald im Intro alles stillsteht (oder keines läuft). Erst dann wird die Straße aufgebaut: Das hält in Safari kurz das ganze Bild an,
+ *  mitten im Flug der Strahlen sah man es stocken. Andere Browser zeichnen das Intro unabhängig davon weiter und warten nicht. Spätestens nach 5 Sekunden, falls das Intro hängt */
+export let introSteht = () => {}
+export const introRuht = new Promise<void>((f) => {
+  introSteht = f
+  if (vorbei || !navigator.vendor.startsWith('Apple')) f()
+  else window.setTimeout(f, 5000)
+})
+/** Vor einer Kamerafahrt am Stau ist mehr aufzubauen: Dann geht es schon los, wenn die Strahlen sitzen und nur noch der Name kommt, sonst dauert der Start länger */
+let eilig = false
+export const introEilt = () => {
+  eilig = true
+}
+export const strahlenSitzen = () => {
+  if (eilig) introSteht()
+}
 /** Ruft `f` auf, sobald das Intro samt Übergang vorbei ist (sofort, wenn keines läuft). Gibt eine Funktion zum Abmelden zurück. */
 export function nachIntro(f: () => void) {
   if (vorbei) {
@@ -47,6 +63,7 @@ export function nachIntro(f: () => void) {
 }
 export function introVorbei() {
   vorbei = true
+  introSteht()
   introRegelnWeg()
   for (const f of wartend) f()
   wartend.clear()

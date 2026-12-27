@@ -1,7 +1,8 @@
 import type { Landeplatz } from './buehne.ts'
+import { browserTakt } from './takt.ts'
 import type { Zeichnung } from './zeichner.ts'
 
-export type Meldung = 'da' | 'morgen' | 'name' | 'ende' | 'oeffnet' | 'zu' | 'geht nicht'
+export type Meldung = 'da' | 'morgen' | 'name' | 'ruht' | 'ende' | 'oeffnet' | 'zu' | 'geht nicht'
 /** Braucht ein Bild länger, wird gröber gezeichnet (60 Bilder je Sekunde lassen 16 ms) */
 const LANGSAM_MS = 11
 export interface Masse { b: number; h: number; d: number }
@@ -11,7 +12,7 @@ export interface Masse { b: number; h: number; d: number }
  * ersten Bild fest (`probe`), unterwegs ändert es sich nie.
  * Nach „ende“ lebt das Standbild weiter, bis `oeffnen` kommt: Dann wandert die Sonne in die Szene.
  */
-export function ablauf(z: Zeichnung, { b, h, d, ruhig, tempo = 1 }: Masse & { ruhig: boolean; tempo?: number }, melden: (m: Meldung) => void) {
+export function ablauf(z: Zeichnung, { b, h, d, ruhig, tempo = 1 }: Masse & { ruhig: boolean; tempo?: number }, melden: (m: Meldung) => void, takt = browserTakt) {
   const ZEIT = z.zeit
   if (ruhig) {
     // „Bewegung reduzieren“: nur die fertige Sonne
@@ -20,7 +21,7 @@ export function ablauf(z: Zeichnung, { b, h, d, ruhig, tempo = 1 }: Masse & { ru
     setTimeout(() => melden('ende'), 1600)
     return { oeffnen: () => melden('zu'), stopp: () => {}, laden: (n: number) => (z.laden(n), z.bild(ZEIT.steht, true)), groesse: (m: Masse) => (z.groesse(m.b, m.h, m.d), z.bild(ZEIT.steht, true)) }
   }
-  const offen: [Meldung, number][] = [['da', z.ab], ['morgen', ZEIT.morgen ?? ZEIT.scheibe! + 0.35], ['name', ZEIT.name], ['ende', ZEIT.ende]]
+  const offen: [Meldung, number][] = [['da', z.ab], ['morgen', ZEIT.morgen ?? ZEIT.scheibe! + 0.35], ['name', ZEIT.name], ['ruht', ZEIT.name + 0.5], ['ende', ZEIT.ende]]
   // Ein langsames Gerät zeichnet von Anfang an gröber
   if (d > 1 && z.probe && z.probe() > LANGSAM_MS) z.groesse(b, h, (d = 1))
   let [t, vorher, an, ueber] = [z.ab, 0, true, -1]
@@ -41,9 +42,9 @@ export function ablauf(z: Zeichnung, { b, h, d, ruhig, tempo = 1 }: Masse & { ru
       }
     }
     while (offen.length && t >= offen[0][1]) melden(offen.shift()![0])
-    requestAnimationFrame(schritt)
+    takt.naechstes(schritt)
   }
-  requestAnimationFrame(schritt)
+  takt.naechstes(schritt)
   return {
     oeffnen(ziel: Landeplatz | null) {
       z.zielen(ziel)

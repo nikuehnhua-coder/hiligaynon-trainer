@@ -234,6 +234,11 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 33 sowi
       | Halt geschafft | Salamat gid. | Vielen Dank. |
       | Stau | Dali lang. | Nur ganz kurz. |
 
+33. **Startanimation:**
+    - **Weißes Aufblitzen:** Dein Symbol auf dem iPhone ist vermutlich noch das alte. Dem fehlt das Startbild, deshalb ist der Bildschirm gut eine Sekunde weiß. Das geht nur weg, wenn du das Symbol neu anlegst (Anleitung direkt hier drunter, Reihenfolge einhalten).
+      Ein ganz kurzes Aufhellen macht iOS auch danach noch selbst.
+    - Der Name steht am Handy jetzt frei unter den Ringen, quer ist die Sonne dafür etwas kleiner. Auf Mac und Tablet bleibt er dicht unter der Sonne, weil die Ringe dort fast bis zum Rand reichen.
+
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 
 Intro und Korrekturen kommen mit dem normalen Update. Nur das Icon wechselt erst, wenn du die App neu anlegst. **Dabei löscht das iPhone den Lernstand

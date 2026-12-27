@@ -97,6 +97,9 @@ Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbei
   Prüfskript läuft, keine Quelldateien ändern und keine Bilder aufnehmen, sonst lädt die Szene neu oder läuft in Zeitüberschreitungen.
 - Anfang des Intros ansehen: `node tests/szene/folge.mjs bild.png 'zeit=12&fassung=kraft|zeit=12&fassung=ruhig' -0.34 1.6 12 240 390x844` (quer: `365 1280x800`). Die neuen
   Fassungen beginnen bei −0,34 s.
+- **Start vom Homescreen filmen:** `xcrun simctl io booted recordVideo`, dazwischen die App mit `xcrun simctl terminate booted com.apple.webapp` beenden. Ein echter Kaltstart ist es erst, wenn die App vorher gut 100 s offen war und
+  danach 20 s vergehen; gleich nacheinander gestartet sieht alles besser aus. Mindestens drei Starts, die Schwankung ist groß. Das Startbild speichert iOS nur beim Anlegen des Symbols.
+- **Stolperstelle:** `preview_start` öffnet die App auch im Browser-Bereich der Desktop-App; `fern.mjs` steuert dann diesen statt des Simulators. Den Tab gleich schließen.
 - `node tests/szene/intro-last.mjs`: Rechenzeit der Grafikkarte je Bild, alle Fassungen im Vergleich (Dev-Server muss laufen).
 - Ist der Mac durch andere Programme belastet, dauert der Aufbau der Straße länger; `intro.mjs` rechnet diese Zeit heraus und nennt sie.
   Laufen beim ganzen `npm run ablauf` wechselnde Abläufe in Zeitgrenzen (Last über etwa 20, siehe `uptime`), die roten einzeln nacheinander wiederholen:

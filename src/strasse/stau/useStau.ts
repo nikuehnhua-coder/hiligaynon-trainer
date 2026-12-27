@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { gescrollt } from '../../geraet'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { buehneSperren, introLaeuftNoch, nachIntro } from '../../intro/buehne'
+import { buehneSperren, introEilt, introLaeuftNoch, nachIntro } from '../../intro/buehne'
 import { lerntag } from '../../lerntag'
 import { OHNE_STAU, stauDaten } from './ereignisse'
 import type { Getippt } from './Karte'
@@ -84,6 +84,7 @@ export function useStau({ bereit, fahrt, onLosfahren }: { bereit: boolean; fahrt
   const heute = daten?.heute ? [daten.heute, lerntag(jetzt)].reduce((a, b) => (a > b ? a : b)) : ''
   const fahrtTag = !!daten && an && !loest && !fahrt && erledigt !== null && kamerafahrtFaellig({ an: daten.fahrt, laenge: 1, platz: 0, wagen: stau.wagen.length, heute, zuletztGezeigt: gemerkt(), ereignisse: daten.ereignisse }) ? heute : ''
   const gestartet = useRef('')
+  useEffect(() => { if (fahrtTag) introEilt() }, [fahrtTag])
   const da = useRef(true)
   useEffect(() => { da.current = true; return () => { da.current = false; buehneSperren(false) } }, [])
   useEffect(() => {

@@ -1,6 +1,6 @@
 // Intro beim Öffnen der App. Die Fläche #intro steht schon in index.html, damit nie ein weißer Bildschirm zu sehen ist; ob es läuft,
 // entscheidet das kleine Skript dort (einmal je Öffnen, nicht nach einem Update und nicht im Prüfmodus). Antippen oder eine Taste überspringt.
-import { buehneHolen, introVorbei } from './buehne.ts'
+import { buehneHolen, introSteht, introVorbei, strahlenSitzen } from './buehne.ts'
 import { spielen } from './intro-spiel.ts'
 
 /** Erfüllt, sobald das Intro zu sehen ist, spätestens nach 0,7 Sekunden */
@@ -19,6 +19,8 @@ if (flaeche && !document.documentElement.classList.contains('ohne-intro')) {
     bereit: () => buehneHolen() ?? (document.querySelector('.app') && !document.querySelector('.app.mit-tabs') ? 'einfach' : null),
     bedienbar: () => !!document.querySelector('.halt-info .haupt'),
     laeuft: los,
+    ruht: introSteht,
+    sitzt: strahlenSitzen,
     fertig() {
       window.removeEventListener('keydown', taste)
       flaeche.remove()

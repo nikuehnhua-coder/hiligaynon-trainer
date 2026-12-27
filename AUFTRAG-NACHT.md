@@ -62,10 +62,10 @@ Shirt in Jeepney-Farben, Bauchtasche mit Münzen, gefaltete Geldscheine zwischen
 - [x] volles Programm, veröffentlicht
 
 ## Block 4: Startanimation
-- [ ] Flackern vor dem Anfang: Homescreen und Safari Bild für Bild filmen, Sprung finden (Startbild → erste Fläche, Leinwand, Höhe, Schrift; heller Schimmer aus `MAENGEL.md`). Alles in unserer Hand beheben; was allein iOS macht, ehrlich dazuschreiben
-- [ ] winziges Stocken: herausfinden, was arbeitet, davor/danach/in Stücke verschieben. Jedes Bild messen, auch viermal gebremst. Start dauert nicht länger als jetzt
-- [ ] „Hiligaynon“ am Handy unter die Ringe hinter der Sonne, mit Luft; Ladetext rückt mit; alle Handygrößen und Querformat
-- [ ] volles Programm, veröffentlicht
+- [x] Flackern vor dem Anfang: Homescreen und Safari Bild für Bild filmen, Sprung finden (Startbild → erste Fläche, Leinwand, Höhe, Schrift; heller Schimmer aus `MAENGEL.md`). Alles in unserer Hand beheben; was allein iOS macht, ehrlich dazuschreiben
+- [x] winziges Stocken: herausfinden, was arbeitet, davor/danach/in Stücke verschieben. Jedes Bild messen, auch viermal gebremst. Start dauert nicht länger als jetzt
+- [x] „Hiligaynon“ am Handy unter die Ringe hinter der Sonne, mit Luft; Ladetext rückt mit; alle Handygrößen und Querformat
+- [x] volles Programm, veröffentlicht
 
 ## Block 5: Musik und Geräusche, nur als Hörprobe
 Kleiner, fröhlicher, entspannter, unaufdringlicher Soundtrack mit Inselgefühl, Wellen, ab und zu eine Möwe.

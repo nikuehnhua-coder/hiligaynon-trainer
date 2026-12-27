@@ -2,15 +2,17 @@
 
 Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, beide 2026-12-24) steht in `MAENGEL-ARCHIV.md`; nur bei Bedarf lesen.
 
-## Offen (Stand 2026-12-26)
+## Offen (Stand 2026-12-28)
 - Ladebild: Der Fortschritt ist im Standbild nur an der Zahl der hellen Strahlen zu erkennen; blasse Strahlen auf Rot sind eher schwach.
 - Ablauf `wischen` kann unter voller Last beim Laden des Teststands scheitern; allein wiederholen, dann ist er grün.
 - Nachts ist „ISLAND QUEEN“ unter den Lämpchen am Dach kaum lesbar.
 - Nachts sind die Kirchenfenster in Pavia matt, obwohl die Fassade angestrahlt ist.
 - Die Rauchfahne des Kanlaon reicht an manchen Halten bis vor Sonne oder Mond; einzelne Sterne liegen auf dünnen Wolken.
 - Tiefe weiße Wolken vor den Bergen lesen sich aus der Ferne ein wenig wie Schnee.
-- Beim Kaltstart vom Homescreen zeigt iOS vor dem Startbild kurz Schwarz oder Weiß; etwa bei jedem zweiten Start folgt beim Wechsel vom Startbild zur Seite ein heller
-  Schimmer von rund 0,15 s. Beides liegt vor dem ersten Bild der Seite (im Simulator Bild für Bild gesehen, auf dem echten iPhone nicht geprüft).
+- Start vom Homescreen (am 28.12. im Simulator rund 20 Starts gefilmt, auf dem echten iPhone nicht geprüft): Was vor dem ersten Bild der Seite liegt, macht iOS allein.
+  - **Alte Symbole (vor dem neuen Logo angelegt) haben kein Startbild:** gut 1,5 s ganz weiß, dann springt es auf Petrol. Weg geht das nur, wenn das Symbol neu angelegt wird (Anleitung am Ende von `FRAGEN.md`).
+  - Neue Symbole: erst kurz Weiß oder Schwarz (~0,3 s), dann Petrol. Beim echten Kaltstart blendet iOS das Startbild 1–9 Bilder (bis 0,15 s) zu früh aus und zeigt darunter sein eigenes Weiß.
+    Vergeblich probiert: Stile nicht aufhalten lassen, erst malen und dann alles andere laden. Nicht noch einmal versuchen.
 
 - Stau: Beim Weiterfahren nach einer Lektion fahren am Handy nur die Fahrzeuge durchs Bild, die nah genug stehen; ganz hinten verschwinden sie ungesehen.
 - Stau: Nach einer Woche wirkt er eher wie ein Straßenfest als wütend; das ist gewollt, zwei Prüfer verstanden den Ärger aber vor allem durch Satz, Hupe und Faust.

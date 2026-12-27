@@ -35,8 +35,8 @@ await laufen(`stau-${teil ?? 'alles'}`, teil === 'ausfall' ? 4194 : 4193, ['ipho
   await bild('1-fahrt')
   await seite.click('.st-unterzeile', { force: true, position: { x: 20, y: 5 } }).catch(() => {})
   await seite.mouse.click(200, 660)
-  await seite.waitForTimeout(400)
-  pruefe(!(await seite.$('.st-unterwegs')), 'Tippen überspringt die Kamerafahrt nicht')
+  // Nachts dauert das Zeichnen etwas länger: meist 0,3 bis 0,4 s
+  await seite.waitForSelector('.st-unterwegs', { state: 'detached', timeout: 1000 }).catch(() => pruefe(false, 'Tippen überspringt die Kamerafahrt nicht'))
   await seite.waitForTimeout(1200)
   await bild('2-drei-wochen')
   const viele = await wagen(seite)

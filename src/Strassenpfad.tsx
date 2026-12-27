@@ -27,7 +27,7 @@ import { motor } from './klang'
 import { Laden } from './strasse/neu/laden'
 import { Abschied, ruheSetzen } from './strasse/neu/puls'
 import { ortMerken, sparsam, startOrt, strasseWieder } from './neustart'
-import { buehneMelden } from './intro/buehne'
+import { buehneMelden, introRuht } from './intro/buehne'
 import { halteMitSzene, type HaltInfo } from './strasse/szenen'
 import { wahrzeichenVon } from './strasse/wahrzeichen-namen'
 import Fahrplan, { useBreit } from './Fahrplan'
@@ -54,7 +54,7 @@ if (!sparsam()) {
   void stauHolen()
 }
 const Szene = lazy(async (): Promise<{ default: ComponentType<StauSzeneProps & { onFehler: () => void }> }> => {
-  const [normal, mitStau] = await Promise.all([szeneHolen(), stauHolen()])
+  const [normal, mitStau] = await Promise.all([szeneHolen(), stauHolen(), introRuht])
   if (mitStau) return { default: mitStau.AppSzene }
   return {
     default: function OhneStau({ linie, halte, position, blick, onHalt, onAngekommen, untenFrei, onEinfach, onBereit, jeep, onFehler }) {

@@ -2,12 +2,12 @@
 import './intro.css'
 import { ablauf, type Masse, type Meldung } from './ablauf.ts'
 import type { Buehne, Landeplatz } from './buehne.ts'
-import { MASS, sonne } from './sonnenform.ts'
+import { sonne } from './sonnenform.ts'
 import type { Fassung } from './alt/zeichner.ts'
 import { beimLaden, ladeanteil, LANGE_MS, RUHIG_MS } from './ladestand.ts'
 import { einrichten, lage, morgenFarbe, ZEIT } from './zeichner.ts'
 
-export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; tempo?: number; fassung?: Fassung }) | { ziel: Landeplatz | null } | { laden: number } | Masse
+export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; tempo?: number; fassung?: Fassung; eigenerTakt?: boolean }) | { schirm: number } | { ziel: Landeplatz | null } | { laden: number } | Masse
 
 export interface Spiel {
   /** Ist die App so weit? null: noch warten, 'einfach': da, aber ohne Szene */
@@ -15,6 +15,10 @@ export interface Spiel {
   /** Lässt sich darunter schon etwas bedienen? Wer antippt, wartet dann nicht länger auf die Szene */
   bedienbar?: () => boolean
   fertig: () => void
+  /** Alles steht still (oder wird übersprungen): Jetzt darf die Seite darunter schwer arbeiten */
+  ruht?: () => void
+  /** Die Strahlen sitzen, nur noch der Name kommt */
+  sitzt?: () => void
   /** Das erste Bild ist gemalt (oder es geht nicht): Jetzt darf die App ihre großen Dateien laden */
   laeuft?: () => void
   ruhig?: boolean
@@ -26,7 +30,7 @@ export interface Spiel {
 const BEDIENUNG = '.strassen-pfad > :not(.buehne)'
 
 /** Gibt `ueberspringen` und `stopp` zurück */
-export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuft, ruhig = false, tempo = 1, fassung }: Spiel) {
+export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuft, ruht, sitzt, ruhig = false, tempo = 1, fassung }: Spiel) {
   const masse = (): Masse => ({ b: flaeche.clientWidth, h: flaeche.clientHeight, d: Math.min(2, devicePixelRatio || 1) })
   // In der App steht sie schon in index.html
   const leinwand = flaeche.querySelector('canvas') ?? document.createElement('canvas')
@@ -47,7 +51,7 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     if ((navigator as { standalone?: boolean }).standalone && fehlt > 0 && fehlt < 100) flaeche.style.height = `${soll}px`
     const { b, h } = masse()
     const o = lage(b, h)
-    flaeche.style.setProperty('--unter-sonne', `${Math.round(o.y + o.r * MASS.mitte.bis)}px`)
+    flaeche.style.setProperty('--name-y', `${Math.round(o.name)}px`)
     flaeche.style.setProperty('--sonne-y', `${Math.round(o.y)}px`)
   }
   ausrichten()
@@ -99,6 +103,7 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
   const ueberspringen = () => {
     if (uebersprungen) return
     uebersprungen = true
+    ruht?.()
     // Kommt die Szene gleich, gehört sie dazu; sonst nicht darauf warten
     geduld = performance.now() + 600
     warten()
@@ -170,7 +175,10 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     if (vorbei) return
     performance.mark(`intro ${m}`) // zum Nachmessen auf Geräten
     if (m === 'da' || m === 'geht nicht') laeuft?.()
+    if (m === 'ruht' || m === 'geht nicht' || ruhig) ruht?.()
+    if (m === 'name') sitzt?.()
     if (m === 'geht nicht') stillesBild()
+    else if (m === 'ruht') return
     else if (m === 'ende') ende = true
     else if (m === 'oeffnet') beimOeffnen()
     else if (m === 'zu') stehenLassen()
@@ -218,7 +226,18 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     arbeiter.onmessage = (e: MessageEvent<Meldung>) => melden(e.data)
     arbeiter.onerror = () => melden('geht nicht')
     const bild = leinwand.transferControlToOffscreen()
-    senden({ leinwand: bild, ruhig, tempo, fassung, ...masse() }, [bild])
+    // Safari gibt Arbeitern einen ungenauen Bildtakt (takt.ts)
+    const eigenerTakt = navigator.vendor.startsWith('Apple') && !ruhig
+    senden({ leinwand: bild, ruhig, tempo, fassung, eigenerTakt, ...masse() }, [bild])
+    if (eigenerTakt) {
+      let id = 0
+      const schirm = (t: number) => {
+        senden({ schirm: performance.timeOrigin + t })
+        id = requestAnimationFrame(schirm)
+      }
+      id = requestAnimationFrame(schirm)
+      aufraeumen.push(() => cancelAnimationFrame(id))
+    }
     oeffnen = (ziel) => senden({ ziel })
     laden = (n) => senden({ laden: n })
     groesse(senden)

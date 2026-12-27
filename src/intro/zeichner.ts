@@ -32,10 +32,15 @@ export function morgenFarbe(t: number, lr: number) {
   return `rgb(${a.map((v, k) => Math.round((v + (b[k] - v) * (x - i)) * 255)).join(',')})`
 }
 
-/** Mitte und Scheibenradius in Bildpunkten */
+/** Mitte und Scheibenradius in Bildpunkten; `name`: Oberkante des Namens. Am Handy steht er unter den Ringen, quer ist die Sonne dafür kleiner.
+ *  Auf großen Schirmen reichen die Ringe fast bis zum Rand, dort steht er dicht unter der Sonne */
 export function lage(b: number, h: number) {
-  const r = Math.min(b * 0.36, h * 0.28, 270) / MASS.mitte.bis
-  return { x: b / 2, y: h * (h > b ? 0.43 : 0.41), r }
+  const quer = b > h && h < 500
+  const r = Math.min(b * 0.36, h * (quer ? 0.2 : 0.28), 270) / MASS.mitte.bis
+  const y = h * (quer ? 0.39 : h > b ? 0.43 : 0.41)
+  const ringe = y + RINGE[1][1] * r
+  const name = quer || b < 600 ? ringe + Math.min(24, h * 0.026) : y + r * MASS.mitte.bis + Math.min(52, Math.max(18, h * 0.05))
+  return { x: b / 2, y, r, name }
 }
 
 const klemm = (x: number) => Math.min(1, Math.max(0, x))

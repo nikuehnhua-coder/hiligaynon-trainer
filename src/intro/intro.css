@@ -37,7 +37,7 @@ html:has(#intro.morgen:not(.oeffnet, .weg)) body {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--unter-sonne) + clamp(18px, 5vh, 52px));
+  top: var(--name-y);
   margin: 0;
   text-align: center;
   font-family: 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -59,7 +59,7 @@ html:has(#intro.morgen:not(.oeffnet, .weg)) body {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--unter-sonne) + clamp(18px, 5vh, 52px) + clamp(2.6rem, 13vw, 4rem));
+  top: calc(var(--name-y) + clamp(2.6rem, 13vw, 4rem));
   margin: 0;
   text-align: center;
   font: 550 1rem/1.4 'Bricolage Grotesque Variable', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -87,9 +87,16 @@ html:has(#intro.morgen:not(.oeffnet, .weg)) body {
     opacity 0.24s ease,
     transform 0.4s ease;
 }
+/* Der Notausgang (notausgang.ts) liegt unten über dem Namen: lieber weg als angeschnitten */
+#intro:has(~ .notausgang) :is(.intro-name, .intro-laedt) {
+  opacity: 0;
+}
 @media (max-height: 460px) {
   #intro .intro-name {
     font-size: 1.8rem;
+  }
+  #intro .intro-laedt {
+    top: calc(var(--name-y) + 2.2rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {

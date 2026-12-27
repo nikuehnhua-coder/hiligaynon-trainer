@@ -68,6 +68,10 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner läuft.
   - Strahlen bremsen weich ab und haben in jedem Bild nur eine Biegung; der Hintergrund wandert über mehr als eine Sekunde wie ein Morgenrot. Die Auflösung entscheidet vorab `probe`, nie mitten im Flug.
     Nur Antippen oder eine Taste beendet das Intro, eine Größenänderung nicht.
+  - **Nichts Schweres, solange sich etwas bewegt:** Die Straße wird erst aufgebaut, wenn alles stillsteht (`introRuht` in `buehne.ts`, Meldung `ruht` bei 2,9 s; Antippen löst es sofort aus). Nur in Safari: Chrome zeichnet unabhängig weiter, und mit langem Stau samt Kamerafahrt würde der Start dort bis 1,6 s länger. Vorher
+    lag dieser Aufbau mitten im Flug und hielt auf dem iPhone das Bild bis 0,2 s an. Die Dateien laden trotzdem früh.
+  - `takt.ts`: Safari gibt Arbeitern einen ungenauen Bildtakt (15–23 ms statt 16,7). Dort zählt der Zeichner selbst, die Seite schickt ihm je Bild die Uhrzeit des Bildschirms zum Angleichen. Chrome bleibt beim eigenen Takt.
+  - Wo Sonne und Name stehen, sagt `lage()` in `zeichner.ts`: am Handy der Name unter den Ringen, quer mit kleinerer Sonne, auf großen Schirmen dicht unter der Sonne. Der Ladetext hängt am Namen.
   - `zeichner.ts`: Hintergrund, Klingen, Scheibe, Strahlen, Übergang. Die runde Fassung liegt in `alt/`: Daraus ist das Icon gezeichnet, nicht löschen.
   - `ladestand.ts`: wie weit die App wirklich ist, acht Schritte. Dateien melden sich über die Ladeliste des Browsers, `lernstand`, `strasse` und `fertig` meldet die App mit `geschafft`.
     Intro (stehendes Bild, nach 350 ms „Lädt …“) und Ladebild (`src/strasse/neu/laden.tsx`) zeigen denselben Stand. Unter 350 ms ist nichts zu sehen, ab 5 s ein freundlicher Satz.

@@ -244,8 +244,8 @@ export default function Fahrplan({
                       ? tx('gerade nichts fällig', 'nothing due right now')
                       : tx('heute nichts fällig', 'nothing due today')
                     : tx(
-                        `${faellig} ${faellig === 1 ? 'Wort' : 'Wörter'} fällig`,
-                        `${faellig} ${faellig === 1 ? 'word' : 'words'} due`,
+                        nur ? `${faellig} fällig` : `${faellig} ${faellig === 1 ? 'Wort' : 'Wörter'} fällig`,
+                        nur ? `${faellig} due` : `${faellig} ${faellig === 1 ? 'word' : 'words'} due`,
                       )}
                   {faellig > 0 && nur && <> · {nur}</>}
                 </small>

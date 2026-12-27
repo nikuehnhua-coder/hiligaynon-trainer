@@ -71,6 +71,7 @@ const auf = await Promise.all(
     await s.waitForSelector('.meldung')
     await s.evaluate(() => navigator.serviceWorker.ready.then(() => 1))
     await s.reload()
+    await s.click('.tab:has-text("Lernen")') // seit dem 26.12. geht es nach dem Neuladen auf dem letzten Tab weiter
     await s.waitForSelector('.szene')
     await s.waitForTimeout(800)
     return { pause, k, s, pruefe, vorher: await lesen(s), text: await profil(s), halt: await thema(s), skript: await skripte(s) }

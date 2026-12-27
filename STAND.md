@@ -1,6 +1,6 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-27. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
+Stand: 2026-12-28. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
 ## Großer Feinschliff (2026-12-26)
 Auftrag: `auftraege-archiv/AUFTRAG-FEINSCHLIFF.md`, Entscheidungen: `FRAGEN.md` 27, Übriges aus der Fehlersuche: `VORSCHLAEGE.md`.
@@ -19,7 +19,7 @@ Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidu
 - `tests/ablauf/grenzen.mjs` hält das fest (Teil von `npm run ablauf`). Neue Regel in `STIL.md` 12: Bewegtes und Unbewegtes getrennt zeichnen.
 - **Bestätigt am echten Handy** (Nikolas, 26.12.): läuft viel besser und bleibt kühl. Das muss so bleiben, also nach jeder Änderung an der Szene `grenzen` und `tests/leistung.mjs`.
 - **Nachtrag (27.12.):** `auftraege-archiv/AUFTRAG-NACHTRAG.md`. Wischen wird nach dem Loslassen nur noch langsamer und schließt nahtlos an; „Stau ansehen“ ohne leeres Bild und ohne Schnitt; Wasser und Boote leben weiter, wenn der Finger liegt;
-  Anmeldecode mit gewöhnlicher Tastatur. Bekannte Grenze: Wischt man auf einem sehr langsamen Gerät fünfmal in gut einer Sekunde, wartet die Straße kurz, bis der nächste Halt gezeichnet ist.
+  Anmeldecode mit gewöhnlicher Tastatur. Dabei gefunden und behoben: leere Stellen beim Wischen bei vollem Rechner und eine zu weit hinausrutschende Straße an den Linienenden. Bekannte Grenze: Wischt man auf einem sehr langsamen Gerät fünfmal in gut einer Sekunde, wartet die Straße kurz, bis der nächste Halt gezeichnet ist.
 - **Später möglich:** fertige Halte als Bilder. Brächte vor allem weniger Speicher und schnelleren Aufbau; die Last in Ruhe ist schon klein.
 
 ## Noch offen aus früheren Runden (Einzelheiten: `STAND-ARCHIV.md`)

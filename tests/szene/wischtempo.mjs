@@ -82,7 +82,8 @@ for (const [name, wie, weg, dauer, pause] of reihen) for (const r of [1, -1]) {
   const l = await s.evaluate(() => window.l)
   const e = werte(l)
   const jetzt = Number((await halt()).match(/Halt (\d+)/i)[1])
-  const gut = e.dazu <= Math.max(0.15, e.los * 0.12) && jetzt - vorher === r * wie
+  // Bis 0,2 schwankt schon das eine Bild beim Loslassen; der alte Fehler lag bei 0,7 bis 3,3
+  const gut = e.dazu <= Math.max(0.25, e.los * 0.12) && jetzt - vorher === r * wie
   if (!gut) schlecht++
   console.log(`${gut ? ' ' : '✗'} ${name} ${r > 0 ? '→' : '←'}: ohne Finger noch ${e.dazu.toFixed(2)} schneller, beim Loslassen bis ${e.los.toFixed(2)}, höchstens ${e.hoechstes.toFixed(2)} Punkte/ms, ${jetzt - vorher} Halte`)
   if (process.env.ZEIGEN) console.log(e.g.filter((q) => q.v > 0.01).map((q) => `${q.finger ? 'F' : ' '}${q.v.toFixed(2)}`).join(' '))

@@ -34,32 +34,32 @@ Tastatur offen: Seite lässt sich nach unten schieben, Aufgabe und Eingabefeld v
 Figur führt durch die App. Vorbild nur als Idee: Dorfbewohnerin aus Clash of Clans, die von der Seite hereinkommt, etwas sagt, verschwindet. Nichts am Aussehen übernehmen. Viel Spielraum, man soll sie mögen.
 **Wer:** junge Schaffnerin des ISLAND QUEEN, Anfang 20, aus Iloilo. Kassiert, ruft Halte aus, kennt jeden. Herzlich, schlagfertig, ein bisschen frech, nie belehrend, nie Vorwürfe.
 Shirt in Jeepney-Farben, Bauchtasche mit Münzen, gefaltete Geldscheine zwischen den Fingern, kleines Handtuch über der Schulter. Respektvoll, keine Karikatur, nicht aufreizend, kein Klischee.
-- [ ] Name: kurz, glaubwürdig, Arbeitsname an einer Stelle änderbar, zwei andere in `FRAGEN.md`
+- [x] Name: kurz, glaubwürdig, Arbeitsname an einer Stelle änderbar, zwei andere in `FRAGEN.md`
 **Zeichnung:** Stil der Szene, aber groß: richtiges Gesicht, klare Mimik. Nicht nach Baukasten, Clipart, KI-Bild. Besonders Hände, Augen, Haaransatz, Proportionen.
-- [ ] drei deutlich verschiedene Entwürfe (Gesicht, Haare, Haltung, Vereinfachung); groß, Handygröße, neben dem Jeepney angesehen
-- [ ] unabhängiger Prüfer ohne Vorwissen beschreibt, wer das ist und wie sie wirkt
-- [ ] bester gewählt, mindestens zweimal überarbeitet, eingebaut
-- [ ] mindestens sieben Haltungen: winken, erklären und zeigen, lachen, jubeln, genervt (Stau), überrascht, nachdenklich; immer dieselbe Person
-- [ ] lebt: blinzelt, atmet, Mund und Hand beim Sprechen; mit Schwung von der Seite herein und hinaus; „weniger Bewegung“: nur einblenden
-- [ ] Steht hinten am ISLAND QUEEN schon jemand: erkennbar sie, klein; ist sie groß da, fehlt sie dort. Nur ohne Risiko
+- [x] drei deutlich verschiedene Entwürfe (Gesicht, Haare, Haltung, Vereinfachung); groß, Handygröße, neben dem Jeepney angesehen
+- [x] unabhängiger Prüfer ohne Vorwissen beschreibt, wer das ist und wie sie wirkt
+- [x] bester gewählt, mindestens zweimal überarbeitet, eingebaut
+- [x] mindestens sieben Haltungen: winken, erklären und zeigen, lachen, jubeln, genervt (Stau), überrascht, nachdenklich; immer dieselbe Person
+- [x] lebt: blinzelt, atmet, Mund und Hand beim Sprechen; mit Schwung von der Seite herein und hinaus; „weniger Bewegung“: nur einblenden
+- [x] Steht hinten am ISLAND QUEEN schon jemand: erkennbar sie, klein; ist sie groß da, fehlt sie dort. Nur ohne Risiko
 **Auftritte**
-- [ ] Neue Nutzer: nach dem Start Einführung in 4 bis 6 Schritten, zeigt auf echte Dinge (Straße/Halte, Lektion, Linien, Vokabeln/Wiederholen, Profil), höchstens zwei kurze Sätze, am Ende direkt in die erste Lektion, überspringbar
-- [ ] Bisherige Nutzer: keine Einführung, einmal kurze Begrüßung
-- [ ] Neue Linie, beim ersten Mal: 1 bis 2 Sätze zur Gegend, passender Hiligaynon-Satz mit Übersetzung, Ton falls vorhanden
-- [ ] Erstes Wiederholen: in zwei Sätzen, was „fällig“ heißt und warum Wörter wiederkommen
-- [ ] Ab und zu: geschaffter Halt, nach Pause („schön, dass du da bist“), Stau. Mehrere Sprüche je Anlass, nie zweimal hintereinander derselbe
-- [ ] Regeln: außer Einführung, neuer Linie, erstem Wiederholen höchstens einmal am Tag. Nie in Lektion, Test, Übung, nie mit anderem Fenster, Stempel, Sonne, Kamerafahrt. Tipp irgendwohin geht weiter oder schließt
-- [ ] Profil → Zahnrad: an/aus, „Einführung noch einmal ansehen“
+- [x] Neue Nutzer: nach dem Start Einführung in 4 bis 6 Schritten, zeigt auf echte Dinge (Straße/Halte, Lektion, Linien, Vokabeln/Wiederholen, Profil), höchstens zwei kurze Sätze, am Ende direkt in die erste Lektion, überspringbar
+- [x] Bisherige Nutzer: keine Einführung, einmal kurze Begrüßung
+- [x] Neue Linie, beim ersten Mal: 1 bis 2 Sätze zur Gegend, passender Hiligaynon-Satz mit Übersetzung, Ton falls vorhanden
+- [x] Erstes Wiederholen: in zwei Sätzen, was „fällig“ heißt und warum Wörter wiederkommen
+- [x] Ab und zu: geschaffter Halt, nach Pause („schön, dass du da bist“), Stau. Mehrere Sprüche je Anlass, nie zweimal hintereinander derselbe
+- [x] Regeln: außer Einführung, neuer Linie, erstem Wiederholen höchstens einmal am Tag. Nie in Lektion, Test, Übung, nie mit anderem Fenster, Stempel, Sonne, Kamerafahrt. Tipp irgendwohin geht weiter oder schließt
+- [x] Profil → Zahnrad: an/aus, „Einführung noch einmal ansehen“
 **Sprache und Fakten**
-- [ ] Hiligaynon nur aus den Daten, am liebsten bestätigt; alle benutzten Stellen für die Muttersprachlerin auflisten
-- [ ] Zu Orten nur Belegtes, im Zweifel allgemein
-- [ ] Alle Texte in einer Datei; am Ende laut im Kopf lesen: Mensch oder Bedienungsanleitung?
+- [x] Hiligaynon nur aus den Daten, am liebsten bestätigt; alle benutzten Stellen für die Muttersprachlerin auflisten
+- [x] Zu Orten nur Belegtes, im Zweifel allgemein
+- [x] Alle Texte in einer Datei; am Ende laut im Kopf lesen: Mensch oder Bedienungsanleitung?
 **Technik**
-- [ ] erst geladen, wenn gebraucht; kein langsamerer Start; keine laufende Animation, wenn weg; Straße darf ruhiger werden, solange sie groß da ist
-- [ ] Sprechblase verdeckt nie den Knopf; kleine/große Handys, Querformat, Desktop, Tag und Nacht; Tastatur und Vorleseprogramme
-- [ ] Gesagtes wird gemerkt, auch nach Abgleich und Laden einer Sicherung; alte Sicherungen funktionieren
-- [ ] Vorschauseite nur für ihn, nicht verlinkt: alle Haltungen groß, drei Entwürfe nebeneinander, jeder Auftritt per Knopf, ohne Lernstand zu ändern
-- [ ] volles Programm, veröffentlicht
+- [x] erst geladen, wenn gebraucht; kein langsamerer Start; keine laufende Animation, wenn weg; Straße darf ruhiger werden, solange sie groß da ist
+- [x] Sprechblase verdeckt nie den Knopf; kleine/große Handys, Querformat, Desktop, Tag und Nacht; Tastatur und Vorleseprogramme
+- [x] Gesagtes wird gemerkt, auch nach Abgleich und Laden einer Sicherung; alte Sicherungen funktionieren
+- [x] Vorschauseite nur für ihn, nicht verlinkt: alle Haltungen groß, drei Entwürfe nebeneinander, jeder Auftritt per Knopf, ohne Lernstand zu ändern
+- [x] volles Programm, veröffentlicht
 
 ## Block 4: Startanimation
 - [ ] Flackern vor dem Anfang: Homescreen und Safari Bild für Bild filmen, Sprung finden (Startbild → erste Fläche, Leinwand, Höhe, Schrift; heller Schimmer aus `MAENGEL.md`). Alles in unserer Hand beheben; was allein iOS macht, ehrlich dazuschreiben

@@ -2,16 +2,17 @@
 
 Stand: 2026-12-28. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
-## Großer Feinschliff (2026-12-26)
-Auftrag: `auftraege-archiv/AUFTRAG-FEINSCHLIFF.md`, Entscheidungen: `FRAGEN.md` 27, Übriges aus der Fehlersuche: `VORSCHLAEGE.md`.
-- **Bedienung:** Schalter für immer Tag; Wiederholen mit zwei Stufen, Wischkarte und „Rückgängig“; Einsprechen ohne automatische Bewertung; der Jeepney steht nur auf der eigenen Linie; rund 30 Fehler aus der Fehlersuche.
-- **Startanimation** weich, mit Morgenrot, bricht nicht mehr von selbst ab.
-- **Szene:** Concepcion und Ajuy als Nehrung im Meer, flache Mangrovenlandschaft und Salzbeete, eingebettete Hügel und Felsen, frühere Bergketten in Grün, Kanlaon nur auf Negros und klein auf Guimaras, Glocke von Pan-ay,
-  Mangroven, Strandgut, Kielwasser, Fahrzeuge mit Tiefe und acht andere Jeepneys.
-- Geprüft: Update von der vorigen Live-Fassung ohne Verlust, Abgleich altes gegen neues Gerät, 113 Logik-Tests, Nähte, Verkehr, iPhone-Simulator in Safari und vom Homescreen (Orte tags und nachts, Start gefilmt, je 14 Aufgaben einer Lektion).
-  Alle Abläufe grün; im Gesamtlauf fielen neun unter Last aus, einzeln wiederholt laufen sie (vier davon waren Tests, die noch den alten Bildschirm erwarteten). Tempo beim Wischen wie vorher, nachts mit langem Stau eine Spur zäher.
-- **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto (nur mit nachgestelltem Server).
-- Einen Prüfer ohne Vorwissen gab es für Ajuy, Concepcion, Mangrove School und Sibunag: Concepcion erkannte er sofort als Straße mitten im Meer.
+## Nachtauftrag (2026-12-28)
+Auftrag: `auftraege-archiv/AUFTRAG-NACHT.md`, selbst Entschiedenes: `FRAGEN.md` 30 bis 34. Alles live.
+- **Zahlen beim Wiederholen:** draußen und in der Übung dieselbe Zahl. Vorher zählten die Anzeigen beide Richtungen, die Übung nur die eingestellte, und sie rechneten nicht neu, wenn tagsüber ein Wort dazukam.
+- **Schreiben:** Aufgabe, Feld und Knopf stehen fest über der Tastatur.
+- **Schaffnerin** (Arbeitsname Maymay): Einführung für Neue, Hallo für alle anderen, neue Linien, „fällig“, ab und zu ein Spruch. Noch nicht zufrieden: In Safari bleibt die Uhrleiste hell, während die Einführung den Rest abdunkelt;
+  ihre Sätze hat noch keine Muttersprachlerin geprüft (Liste in `FRAGEN.md` 32).
+- **Start:** kein Stocken mehr im bewegten Teil, Name am Handy unter den Ringen. Was iOS vor dem ersten Bild selbst macht: `MAENGEL.md`.
+- **Musik: nur Hörprobe** (`…/?musik`), nicht eingebaut. **Wenn er etwas auswählt, so einbauen:** Ton nur bei offener Straße im Lernen-Tab, sonst weich ausblenden; eigener Schalter, unabhängig von den Klängen; der Stummschalter des iPhones gilt und
+  Musik des Nutzers läuft weiter (`navigator.audioSession.type = 'ambient'`, wo vorhanden; die Hörprobe benutzt absichtlich `playback`); am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen;
+  fertige kleine Tondateien, nie dauernd berechnen. Danach Wärme und Last prüfen (`tests/leistung.mjs`).
+- **Nicht geprüft:** echtes iPhone und Android, wie die Musik klingt.
 
 ## Leistung und Stabilität (2026-12-26)
 Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidungen: `FRAGEN.md` 28, Technik: `AUFBAU.md` („Puls“, „Nach einem Neustart“). Zurück ginge es mit dem git-Tag `vor-leistung`.
@@ -30,11 +31,12 @@ Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidu
 ## Nächste Schritte
 1. **Dateien seiner Freundin einarbeiten**, sobald er „Arbeite die Dateien ein“ schreibt: Ablauf in `PRUEFEN.md`. Beim ersten Mal genau hinsehen, die Grenzwerte der technischen Prüfung (`src/ton.ts`) kennen noch keine echte Stimme.
 2. **Neues Icon auf sein iPhone:** Dafür muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
-   Seine Rückmeldung zur Länge des Intros steht noch aus.
+   Lohnt sich jetzt doppelt: Das alte Symbol hat kein Startbild, deshalb ist der Bildschirm beim Öffnen gut 1,5 s weiß. Seine Rückmeldung zur Länge des Intros steht noch aus.
 3. **Auf seinem iPhone ansehen lassen** (Tempo und Wärme hat er am 26.12. bestätigt): Wischen und „Stau ansehen“ nach dem Nachtrag, Anmeldecode, Intro, Fahrt, Nachtlicht, Update, Offline, Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 17.
-5. Weitere Ideen: `VORSCHLAEGE.md`.
+5. **Seine Meinung zu Schaffnerin (Name, Aussehen, Sprüche) und Hörprobe** (`FRAGEN.md` 32 und 34).
+6. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git
 - Gearbeitet wird auf `szene-qualitaet`; Der lokale Zweig `main` hinkt hinterher; veröffentlicht wird mit

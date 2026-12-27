@@ -22,7 +22,10 @@ const pruefen = new URLSearchParams(location.search).has('review')
 // Nur für Nikolas, nirgends verlinkt: …/?schaffnerin zeigt alle Haltungen, Entwürfe und Auftritte
 const Vorschau = lazy(() => import('./schaffnerin/Vorschau'))
 const vorschau = new URLSearchParams(location.search).has('schaffnerin')
-if (!pruefen && !vorschau) {
+// Ebenso …/?musik: Hörprobe für Musik und Klänge
+const Hoerprobe = lazy(() => import('./hoerprobe/Hoerprobe'))
+const musik = new URLSearchParams(location.search).has('musik')
+if (!pruefen && !vorschau && !musik) {
   toeneEinrichten()
   neustartEinrichten()
 }
@@ -39,6 +42,10 @@ createRoot(document.getElementById('root')!).render(
       ) : vorschau ? (
         <Suspense>
           <Vorschau />
+        </Suspense>
+      ) : musik ? (
+        <Suspense>
+          <Hoerprobe />
         </Suspense>
       ) : (
         <App />

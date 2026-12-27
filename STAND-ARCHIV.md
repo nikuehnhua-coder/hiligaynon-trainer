@@ -2,6 +2,17 @@
 
 Nur bei Bedarf lesen. Aktueller Stand: `STAND.md`.
 
+## Großer Feinschliff (2026-12-26)
+Auftrag: `auftraege-archiv/AUFTRAG-FEINSCHLIFF.md`, Entscheidungen: `FRAGEN.md` 27, Übriges aus der Fehlersuche: `VORSCHLAEGE.md`.
+- **Bedienung:** Schalter für immer Tag; Wiederholen mit zwei Stufen, Wischkarte und „Rückgängig“; Einsprechen ohne automatische Bewertung; der Jeepney steht nur auf der eigenen Linie; rund 30 Fehler aus der Fehlersuche.
+- **Startanimation** weich, mit Morgenrot, bricht nicht mehr von selbst ab.
+- **Szene:** Concepcion und Ajuy als Nehrung im Meer, flache Mangrovenlandschaft und Salzbeete, eingebettete Hügel und Felsen, frühere Bergketten in Grün, Kanlaon nur auf Negros und klein auf Guimaras, Glocke von Pan-ay,
+  Mangroven, Strandgut, Kielwasser, Fahrzeuge mit Tiefe und acht andere Jeepneys.
+- Geprüft: Update von der vorigen Live-Fassung ohne Verlust, Abgleich altes gegen neues Gerät, 113 Logik-Tests, Nähte, Verkehr, iPhone-Simulator in Safari und vom Homescreen (Orte tags und nachts, Start gefilmt, je 14 Aufgaben einer Lektion).
+  Alle Abläufe grün; im Gesamtlauf fielen neun unter Last aus, einzeln wiederholt laufen sie (vier davon waren Tests, die noch den alten Bildschirm erwarteten). Tempo beim Wischen wie vorher, nachts mit langem Stau eine Spur zäher.
+- **Nicht geprüft:** echtes iPhone, echter Abgleich mit seinem Konto (nur mit nachgestelltem Server).
+- Einen Prüfer ohne Vorwissen gab es für Ajuy, Concepcion, Mangrove School und Sibunag: Concepcion erkannte er sofort als Straße mitten im Meer.
+
 ## Neun Wahrzeichen getauscht (2026-12-25)
 - **Live:** Roxas City (Kathedrale, Museum), Pilar (Höhle), Dao (Baum, Kirche), Sigma (Plaza), Mambusao (Kirche), Bago (Balay ni Tan Juan), Himamaylan (Kota), Kabankalan (Mag-aso), Concepcion (Pan de Azucar).
   Alte Zeichnungen, Flussbrücke und Bambusfloß sind aus der App entfernt (in git). Entscheidungen und Erfundenes: `FRAGEN.md` 26, Regeln: `STIL.md` 33, Quellen: `referenzen/QUELLEN.md`.

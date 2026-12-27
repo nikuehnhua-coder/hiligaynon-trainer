@@ -69,15 +69,15 @@ Shirt in Jeepney-Farben, Bauchtasche mit Münzen, gefaltete Geldscheine zwischen
 
 ## Block 5: Musik und Geräusche, nur als Hörprobe
 Kleiner, fröhlicher, entspannter, unaufdringlicher Soundtrack mit Inselgefühl, Wellen, ab und zu eine Möwe.
-- [ ] selbst geschrieben, nichts Bekanntes. Ukulele/Gitarre gezupft, Marimba/Kalimba, weicher Bass, sehr leise Percussion; ruhig, viel Luft; kein Piepsen, kein Klingelton
-- [ ] Hörseite nur für ihn, nicht verlinkt: drei deutlich verschiedene Stücke, 60 bis 90 s, nahtlos; Wellen (ungleiche Abstände) und Möwe (selten, fern, nie gleich) mit eigenen Reglern
-- [ ] drei bis vier Klänge im selben Stil: richtig, falsch, Lektion geschafft, Halt erreicht
-- [ ] messbar geprüft: Lautstärke, kein Übersteuern, kein Knacken an der Schleife, keine schrillen Höhen
-- [ ] Nicht einbauen. In `STAND.md` für später: Ton nur bei offener Straße im Lernen-Tab, sonst weich ausblenden; eigener Schalter; Stummschalter gilt, Musik des Nutzers läuft weiter (`navigator.audioSession` „ambient“, wo vorhanden); am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen; fertige kleine Tondateien statt Dauerberechnung
+- [x] selbst geschrieben, nichts Bekanntes. Ukulele/Gitarre gezupft, Marimba/Kalimba, weicher Bass, sehr leise Percussion; ruhig, viel Luft; kein Piepsen, kein Klingelton
+- [x] Hörseite nur für ihn, nicht verlinkt: drei deutlich verschiedene Stücke, 60 bis 90 s, nahtlos; Wellen (ungleiche Abstände) und Möwe (selten, fern, nie gleich) mit eigenen Reglern
+- [x] drei bis vier Klänge im selben Stil: richtig, falsch, Lektion geschafft, Halt erreicht
+- [x] messbar geprüft: Lautstärke, kein Übersteuern, kein Knacken an der Schleife, keine schrillen Höhen
+- [x] Nicht einbauen. In `STAND.md` für später: Ton nur bei offener Straße im Lernen-Tab, sonst weich ausblenden; eigener Schalter; Stummschalter gilt, Musik des Nutzers läuft weiter (`navigator.audioSession` „ambient“, wo vorhanden); am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen; fertige kleine Tondateien statt Dauerberechnung
 
 ## Prüfen und Abschluss
-- [ ] Volles Programm nach Block 1, 3 und 4: Abläufe, Update von der jetzigen Live-Fassung, Lernstand, Simulator Safari und Homescreen, übliche Android-Größe. Block 2 im Simulator mit echter Tastatur. Block 5 kurz
-- [ ] In Tests ist die Schaffnerin aus, außer in ihren eigenen
-- [ ] Obergrenzen-Test und Messskript einmal ganz am Ende: Speicher, Last in Ruhe, Startzeit nicht schlechter
-- [ ] Notizen aktualisiert, Regeln für die Figur in `STIL.md`, Auftrag ins Archiv
-- [ ] Bericht kurz, ohne Fachsprache: Links zu Vorschauseite und Hörseite, warum die Zahlen falsch waren, was beim Start geflackert hat, womit ich bei der Schaffnerin noch nicht zufrieden bin, was er am Handy testen soll
+- [x] Volles Programm nach Block 1, 3 und 4: Abläufe, Update von der jetzigen Live-Fassung, Lernstand, Simulator Safari und Homescreen, übliche Android-Größe. Block 2 im Simulator mit echter Tastatur. Block 5 kurz
+- [x] In Tests ist die Schaffnerin aus, außer in ihren eigenen
+- [x] Obergrenzen-Test und Messskript einmal ganz am Ende: Speicher, Last in Ruhe, Startzeit nicht schlechter
+- [x] Notizen aktualisiert, Regeln für die Figur in `STIL.md`, Auftrag ins Archiv
+- [x] Bericht kurz, ohne Fachsprache: Links zu Vorschauseite und Hörseite, warum die Zahlen falsch waren, was beim Start geflackert hat, womit ich bei der Schaffnerin noch nicht zufrieden bin, was er am Handy testen soll

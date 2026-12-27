@@ -1,0 +1,13 @@
+.hoerprobe { max-width: 620px; margin: 0 auto; padding: calc(var(--sicher-oben) + 20px) 16px 60px; line-height: 1.45; }
+.hoerprobe h1, .hoerprobe h2 { color: var(--meer); }
+.hoerprobe h2 { margin: 30px 0 8px; }
+.hoerprobe button { font: inherit; color: inherit; cursor: pointer; border: 2px solid var(--linie, #e5dcc8); border-radius: 16px; background: var(--papier); }
+.hp-stueck { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; margin-top: 10px; text-align: left; }
+.hp-stueck b { display: block; }
+.hp-stueck svg { flex: none; width: 44px; height: 44px; padding: 10px; box-sizing: border-box; border-radius: 50%; background: var(--meer); fill: #fff; }
+.hp-stueck[aria-pressed='true'] { border-color: var(--meer); }
+.hp-regler { display: flex; align-items: center; gap: 14px; min-height: 44px; }
+.hp-regler span { width: 70px; }
+.hp-regler input { flex: 1; accent-color: var(--meer); }
+.hp-klaenge { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hp-klaenge button { padding: 14px; font-weight: 600; }

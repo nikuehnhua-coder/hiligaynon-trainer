@@ -56,6 +56,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   - **Rückgängig** für die letzte Karte: Vor jeder Antwort wird ein Abdruck der betroffenen Einträge gemerkt und danach genau so zurückgeschrieben (Karte, Protokoll, Verwechslung). Test: `tests/ablauf/rueckgaengig.mjs`.
   - Ein Set mit lauter neuen Wörtern beginnt sofort mit ihnen.
   - `heutePlan` hält die zweite Richtung eines Worts bis morgen zurück, Termine bleiben unverändert. Überall `heutePlan`/`faelligAnzahl` zum Zählen nehmen, nie `faellig <= jetzt`.
+    `heute.ts` ist die eine gemeinsame Zählung für alle Anzeigen (eingestellte Richtung, rechnet auch neu, wenn im Laufe des Tages ein Wort dran ist). Test: `tests/ablauf/zahlen.mjs`: draußen = drinnen.
   - Sichere Wörter kommen im Satz (`satzFrage` in `saetze.ts`); „5 Minuten“ ist dieselbe Sitzung mit `minuten`, Reihenfolge nach `wichtigkeit`.
   - Verwechselte Paare (`verwechslung.ts`, `PaarTraining.tsx`): Jede Verwechslung und jede Übung ist ein eigener Eintrag in `einstellungen` (`paar:<id>|<id>:<zeit>`). Das Datenbankschema blieb
     dadurch gleich, und beim Abgleich zweier Geräte geht nichts verloren. Hinweis nach Fehlern: `statt()` in `pruefen.ts` (immer nur einer, höchstens zwei Zeilen).
@@ -63,6 +64,12 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Stile** für all das: `wiederholen.css` (nach `styles.css` geladen). Symbole (`Symbole.tsx`) sind flach mit Licht rechts oben, Stempel (`Jeepney.tsx`) kleine Marken mit Landschaft je Linie.
 - **Lektionsende**: Sonne geht über dem Meer auf und füllt den ganzen oberen Bildschirmteil (`Sonne.tsx`, Stil der Straßen-Szene, von ihm
   gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
+- **Schreiben mit offener Tastatur** (`tastatur.ts`, `tastatur.css`): Aufgabe, Feld und Knopf stehen fest zwischen oberem Rand und Tastatur; nur ein zu langer Aufgabentext scrollt in sich. Test: `tests/ablauf/tastatur.mjs` (acht Größen).
+- **Schaffnerin** (`src/schaffnerin/`): `texte.ts` alles, was sie sagt, und ihr Name (nur hier ändern); `anlass.ts` entscheidet, wann sie kommt (ohne Datenbank, `tests/schaffnerin.test.ts`); `useSchaffnerin.ts` verbindet mit der
+  Startseite und merkt sich Gesagtes in `einstellungen` (`schaffnerin…`, geht mit Abgleich und Sicherung mit); `figur.tsx`, `glieder.tsx` die Zeichnung; `Auftritt.tsx` wird erst geladen, wenn sie kommt.
+  Vorschauseite nur für ihn: `…/?schaffnerin` (Haltungen, Entwürfe, jeder Auftritt per Knopf, ohne Lernstand). In Tests ist sie aus, außer mit `mitSchaffnerin: true`. Regeln der Figur: `STIL.md` 36.
+- **Hörprobe** (`src/hoerprobe/`, `…/?musik`, nicht verlinkt, nicht in der App eingebaut): fertige Dateien in `public/hoerprobe/`, berechnet von `scripts/musik/bauen.mjs` (`stuecke.mjs` Noten, `klaenge.mjs` Instrumente,
+  `natur.mjs` Meer, Möwen, kurze Klänge). Die Schleife liegt vorn und hinten 0,25 s über, damit die Komprimierung an der Naht nicht knackt. Die Dateien werden nicht offline gespeichert.
 - **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Klingen fliegen dicht an der Kamera vorbei in die Tiefe und werden zur Sonne, dann Strahlen und Name (Zeiten in `ZEIT`, zusammen
   knapp 3 s); danach wandert die Sonne in 0,7 s an ihren Platz in der Szene, nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste
   überspringt, nicht nach Updates und nicht im Prüfmodus. Die App lädt dahinter, sobald der Zeichner läuft.

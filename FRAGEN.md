@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 33 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 34 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -238,6 +238,9 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 33 sowi
     - **Weißes Aufblitzen:** Dein Symbol auf dem iPhone ist vermutlich noch das alte. Dem fehlt das Startbild, deshalb ist der Bildschirm gut eine Sekunde weiß. Das geht nur weg, wenn du das Symbol neu anlegst (Anleitung direkt hier drunter, Reihenfolge einhalten).
       Ein ganz kurzes Aufhellen macht iOS auch danach noch selbst.
     - Der Name steht am Handy jetzt frei unter den Ringen, quer ist die Sonne dafür etwas kleiner. Auf Mac und Tablet bleibt er dicht unter der Sonne, weil die Ringe dort fast bis zum Rand reichen.
+
+34. **Musik (nur Hörprobe `…/?musik`, nichts eingebaut):** Welches der drei Stücke gefällt dir, oder keins? Passen Wellen und Möwen? Magst du die vier kurzen Klänge lieber als die jetzigen? Ich kann nicht hören, nur messen:
+    Lautstärke, Schleife und Höhen stimmen, über den Geschmack weiß ich nichts.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

@@ -5,30 +5,30 @@ Nach jedem Punkt abhaken und committen. Reihenfolge einhalten, nach jedem Block 
 **Immer:** Lernstand bleibt erhalten, Tests stumm, App so kühl und flüssig wie jetzt, alles Sichtbare auf Deutsch und Englisch.
 
 ## Vorab
-- [ ] CLAUDE, STAND, AUFBAU, STIL, PRUEFEN gelesen
-- [ ] Nachtrag zur Leistung (5a8f4a6, PRUEFEN.md): offen oder unveröffentlicht? Zuerst abschließen, kurz geprüft
+- [x] CLAUDE, STAND, AUFBAU, STIL, PRUEFEN gelesen
+- [x] Nachtrag zur Leistung (5a8f4a6, PRUEFEN.md): offen oder unveröffentlicht? Zuerst abschließen, kurz geprüft
 
 ## Block 1: Wiederholen, eine Zahl, die überall stimmt
 Erlebt: Vokabel-Tab 111 fällig, Übung 27. Schwere Wörter „14 fällig“, Übung sagt „heute nichts mehr dran“.
 Vermutung: `App.tsx`/`VokabelTab.tsx` zählen beide Richtungen, `Lernsitzung.tsx` die eingestellte. Erst nachstellen, dann nach weiteren Gründen suchen.
-- [ ] nachgestellt, Ursachen gefunden
-- [ ] Eine gemeinsame Stelle zählt, alle Anzeigen nutzen sie: Tab, „Fällig heute“, Sets, schwere Wörter, Fahrplan, „5 Minuten“, Übung. Draußen = drinnen
-- [ ] Richtet sich nach der eingestellten Richtung; nur eine gewählt: steht klein dabei; Umstellen ändert alle Zahlen sofort
-- [ ] In der Übung oben „noch 27“, zählt herunter statt „0/27“; falsche Karten, die heute wiederkommen, wirken nicht wie ein Zählfehler
-- [ ] Nach dem Schließen stimmt die Zahl sofort. Set fertig: „für heute fertig“, und klar, was man trotzdem üben kann
-- [ ] Nur eine Richtung: die andere zählt nicht heimlich mit; am Ende darf ein Knopf sie anbieten, mit ehrlicher Zahl
-- [ ] Nach je 20 Karten kurze Pause: „Noch 91. Weiter oder für heute genug?“ ohne schlechtes Gewissen
-- [ ] Durchgang als neuer Nutzer: fällig, schwer, sicher, neu klar? Was bewirkt der nächste Tipp? Vereinfachen, Größeres nur in `VORSCHLAEGE.md`
-- [ ] Termine und Lernmethode unverändert
-- [ ] Neuer Test: alle drei Richtungen, mehrere Sets, außen = innen, vor, während, nach dem Üben
-- [ ] volles Programm, veröffentlicht
+- [x] nachgestellt, Ursachen gefunden
+- [x] Eine gemeinsame Stelle zählt, alle Anzeigen nutzen sie: Tab, „Fällig heute“, Sets, schwere Wörter, Fahrplan, „5 Minuten“, Übung. Draußen = drinnen
+- [x] Richtet sich nach der eingestellten Richtung; nur eine gewählt: steht klein dabei; Umstellen ändert alle Zahlen sofort
+- [x] In der Übung oben „noch 27“, zählt herunter statt „0/27“; falsche Karten, die heute wiederkommen, wirken nicht wie ein Zählfehler
+- [x] Nach dem Schließen stimmt die Zahl sofort. Set fertig: „für heute fertig“, und klar, was man trotzdem üben kann
+- [x] Nur eine Richtung: die andere zählt nicht heimlich mit; am Ende darf ein Knopf sie anbieten, mit ehrlicher Zahl
+- [x] Nach je 20 Karten kurze Pause: „Noch 91. Weiter oder für heute genug?“ ohne schlechtes Gewissen
+- [x] Durchgang als neuer Nutzer: fällig, schwer, sicher, neu klar? Was bewirkt der nächste Tipp? Vereinfachen, Größeres nur in `VORSCHLAEGE.md`
+- [x] Termine und Lernmethode unverändert
+- [x] Neuer Test: alle drei Richtungen, mehrere Sets, außen = innen, vor, während, nach dem Üben
+- [x] volles Programm, veröffentlicht
 
 ## Block 2: Beim Schreiben verrutscht alles
 Tastatur offen: Seite lässt sich nach unten schieben, Aufgabe und Eingabefeld verschwinden.
-- [ ] Aufgabe, Feld, Knopf fest zwischen oberem Rand und Tastatur; iOS darf beim Antippen nicht verschieben
-- [ ] Passt es nicht: nur der Aufgabentext scrollt in sich, Feld und Knopf bleiben sichtbar
-- [ ] überall: Lektion, Wiederholen, Test, Lücken, Sätze, Hören, Einstufung; auch Rückmeldung nach dem Prüfen, kleine Handys, Querformat, Android
-- [ ] im Simulator mit echter Bildschirmtastatur geprüft, veröffentlicht
+- [x] Aufgabe, Feld, Knopf fest zwischen oberem Rand und Tastatur; iOS darf beim Antippen nicht verschieben
+- [x] Passt es nicht: nur der Aufgabentext scrollt in sich, Feld und Knopf bleiben sichtbar
+- [x] überall: Lektion, Wiederholen, Test, Lücken, Sätze, Hören, Einstufung; auch Rückmeldung nach dem Prüfen, kleine Handys, Querformat, Android
+- [x] im Simulator mit echter Bildschirmtastatur geprüft, veröffentlicht
 
 ## Block 3: Die Schaffnerin, erste Fassung
 Figur führt durch die App. Vorbild nur als Idee: Dorfbewohnerin aus Clash of Clans, die von der Seite hereinkommt, etwas sagt, verschwindet. Nichts am Aussehen übernehmen. Viel Spielraum, man soll sie mögen.

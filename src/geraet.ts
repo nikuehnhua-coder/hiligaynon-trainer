@@ -1,6 +1,7 @@
 // Verhalten wie eine native App auf dem iPhone: kein Zoom, Bildschirmtastatur, Farbe hinter der Statusleiste.
 
 import { lichtUm, stundeJetzt } from './strasse/neu/tageszeit'
+import { tastaturBeobachten } from './tastatur'
 
 const FLAECHEN = { meer: '#0f5257', sand: '#f7f2e8' }
 
@@ -33,28 +34,7 @@ export function geraetEinrichten() {
       if (!(e.target as Element).closest?.('input, textarea, .wb-details, .details, .beispiel')) e.preventDefault()
     })
 
-  tastaturBeobachten()
-}
-
-/** Safari verkleinert die Seite nicht, wenn die Tastatur aufgeht. Ihre Höhe steht deshalb in --tastatur. */
-function tastaturBeobachten() {
-  const sicht = window.visualViewport
-  if (!sicht || !window.matchMedia('(pointer: coarse)').matches) return
-  const html = document.documentElement
-  const messen = () => {
-    // Seit iOS 27 schrumpft innerHeight mit; clientHeight bleibt die Höhe ohne Tastatur
-    const hoehe = Math.round(Math.max(window.innerHeight, html.clientHeight) - sicht.height)
-    const offen = hoehe > 120 // kleinere Unterschiede sind Browserleisten
-    html.classList.toggle('tastatur-offen', offen)
-    html.style.setProperty('--tastatur', offen ? `${hoehe}px` : '0px')
-    // iOS schiebt die Seite beim Fokussieren hoch. Passt das Eingabefeld auch ohne Scrollen über die
-    // Tastatur, zurück an den Anfang (im Querformat ist dafür zu wenig Platz, dort bleibt es wie es ist).
-    const feld = document.querySelector('.lektion .eingabe, .lernen .eingabe')
-    if (offen && feld && feld.getBoundingClientRect().bottom + window.scrollY < sicht.height - 8)
-      window.scrollTo(0, 0)
-    if (!offen) volleHoehe()
-  }
-  sicht.addEventListener('resize', messen)
+  tastaturBeobachten(volleHoehe)
 }
 
 /** Am Handy scrollen die vier Hauptseiten in einem eigenen Bereich (.rolle in styles.css), nicht die ganze Seite */

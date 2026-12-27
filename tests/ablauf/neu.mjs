@@ -1,7 +1,7 @@
 // Neuer Nutzer ohne Daten: erster Halt komplett, Stempel, Jeepney-Fahrt, Wörterbuch, Profil, Linien
 import { laufen, lektionLoesen, starten } from './gemeinsam.mjs'
 
-await laufen('neu', 4181, ['iphone', 'd1280', 'd1920'], async ({ seite, bild, pruefe }) => {
+await laufen('neu', 4181, ['iphone', 'd1280', 'd1920'], async ({ seite, kontext, bild, pruefe }) => {
   await seite.waitForTimeout(500)
   await bild('1-start')
   await starten(seite)
@@ -36,6 +36,30 @@ await laufen('neu', 4181, ['iphone', 'd1280', 'd1920'], async ({ seite, bild, pr
   await seite.click('.neben:has-text("Anmelden")')
   await seite.waitForSelector('.dialog input[type=email]')
   await bild('9-anmelden')
+  // Codefeld mit nachgestelltem Server: Der Code enthält Buchstaben, also gewöhnliche Tastatur, nichts wird verbessert, Leerzeichen fallen weg
+  const geschickt = []
+  await kontext.route(/dexie\.cloud/, async (r) => {
+    const kopf = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+    if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: kopf })
+    if (!r.request().url().endsWith('/token')) return r.abort()
+    const frage = r.request().postDataJSON()
+    if (frage.otp) { geschickt.push(frage.otp); return r.fulfill({ status: 401, headers: kopf, body: 'Invalid OTP' }) }
+    return r.fulfill({ status: 200, headers: kopf, contentType: 'application/json', body: JSON.stringify({ type: 'otp-sent', otp_id: 'x' }) })
+  })
+  await seite.fill('.dialog input[type=email]', 'test@example.com')
+  await seite.click('.dialog .haupt')
+  const code = await seite.waitForSelector('.dialog input[name=otp]')
+  const feld = await code.evaluate((e) => ['type', 'inputmode', 'autocomplete', 'autocapitalize', 'autocorrect', 'spellcheck'].map((n) => e.getAttribute(n)).join())
+  pruefe(feld === 'text,,one-time-code,off,off,false', `Codefeld: ${feld}`)
+  await code.fill(' aB3 x9 K\u00a0')
+  pruefe(await code.inputValue() === 'aB3x9K', `Eingefügter Code: „${await code.inputValue()}“`)
+  await code.fill('')
+  await code.type('aB3x9K')
+  await bild('10-code')
+  await seite.click('.dialog .haupt')
+  for (let i = 0; i < 40 && !geschickt.length; i++) await seite.waitForTimeout(100)
+  pruefe(geschickt[0] === 'aB3x9K', `Abgeschickt: ${geschickt[0]}`)
+  await seite.waitForSelector('.dialog input[name=otp]') // falscher Code: gleich noch einmal
   await seite.click('.dialog .neben')
   await seite.waitForSelector('.dialog', { state: 'detached' })
 })

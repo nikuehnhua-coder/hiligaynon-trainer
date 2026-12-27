@@ -215,9 +215,10 @@ export function AnmeldeDialog() {
             name={name}
             autoFocus={i === 0}
             type={name === 'email' ? 'email' : 'text'}
-            inputMode={name === 'otp' ? 'numeric' : undefined}
             autoComplete={name === 'email' ? 'email' : name === 'otp' ? 'one-time-code' : 'off'}
             autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder={
               name === 'email'
                 ? tx('deine@email.de', 'you@email.com')
@@ -226,7 +227,7 @@ export function AnmeldeDialog() {
                   : (feld.placeholder ?? feld.label)
             }
             value={werte[name] ?? ''}
-            onChange={(e) => setWerte((w) => ({ ...w, [name]: e.target.value.trim() }))}
+            onChange={(e) => setWerte((w) => ({ ...w, [name]: e.target.value.replace(/\s+/g, '') }))}
           />
         ))}
         <div className="knopfreihe">

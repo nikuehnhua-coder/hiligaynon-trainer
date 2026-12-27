@@ -40,6 +40,9 @@ export function geraetEinrichten() {
 /** Am Handy scrollen die vier Hauptseiten in einem eigenen Bereich (.rolle in styles.css), nicht die ganze Seite */
 const rolle = () => { const r = document.querySelector<HTMLElement>('.rolle'); return r && getComputedStyle(r).overflowY === 'auto' ? r : null }
 export const gescrollt = () => rolle()?.scrollTop ?? window.scrollY
+export function scrollen(um: number) {
+  ;(rolle() ?? window).scrollBy(0, um)
+}
 export function nachOben() {
   rolle()?.scrollTo(0, 0)
   window.scrollTo(0, 0)

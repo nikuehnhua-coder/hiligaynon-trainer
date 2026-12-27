@@ -48,7 +48,7 @@ export async function laufen(name, port, geraete, ablauf) {
     geraete.map(async (g) => {
       const [art, optionen] = GERAETE[g]
       const browser = await art.launch()
-      const kontext = await browser.newContext({ locale: 'de-DE', serviceWorkers: 'block', ...optionen })
+      const kontext = await browser.newContext({ locale: 'de-DE', serviceWorkers: 'block', mitSchaffnerin: name.startsWith('schaffnerin'), ...optionen })
       // Die Kamerafahrt am Stau (einmal am Tag, rund 8 Sekunden ohne Bedienung) prüft stau.mjs; hier gilt sie für heute als gezeigt
       if (!name.startsWith('stau'))
         await kontext.addInitScript(() => {

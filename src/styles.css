@@ -4205,6 +4205,13 @@ html.tastatur-offen .dialog-hintergrund {
   }
 }
 
+/* Quer und auf Tablets ist der Inhalt schmaler als der Schirm: Sand in voller Breite, sonst scheint beim Scrollen die Himmelsfläche von .rolle durch */
+@media (min-width: 541px) and (pointer: coarse) {
+  .rolle > .app {
+    border-image: conic-gradient(var(--sand) 0 0) fill 0 / 0 / 0 100vw;
+  }
+}
+
 /* iPhone quer: die Szene nimmt nicht den ganzen Schirm ein */
 @media (orientation: landscape) and (max-height: 500px) {
   .strassen-pfad .buehne {

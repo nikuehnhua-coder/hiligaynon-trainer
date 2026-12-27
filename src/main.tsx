@@ -19,7 +19,10 @@ alteZeitzoneMerken().catch(() => {})
 // Link für Muttersprachler: …/?review öffnet nur den Prüfmodus
 const Pruefmodus = lazy(() => import('./Pruefmodus'))
 const pruefen = new URLSearchParams(location.search).has('review')
-if (!pruefen) {
+// Nur für Nikolas, nirgends verlinkt: …/?schaffnerin zeigt alle Haltungen, Entwürfe und Auftritte
+const Vorschau = lazy(() => import('./schaffnerin/Vorschau'))
+const vorschau = new URLSearchParams(location.search).has('schaffnerin')
+if (!pruefen && !vorschau) {
   toeneEinrichten()
   neustartEinrichten()
 }
@@ -33,6 +36,10 @@ createRoot(document.getElementById('root')!).render(
             <Pruefmodus />
           </Suspense>
         </div>
+      ) : vorschau ? (
+        <Suspense>
+          <Vorschau />
+        </Suspense>
       ) : (
         <App />
       )}

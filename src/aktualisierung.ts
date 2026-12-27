@@ -21,7 +21,7 @@ export function aktualisierungEinrichten() {
   let zuletzt = Date.now()
 
   const versuchen = () => {
-    if (bereit && !beschaeftigt && !document.querySelector('.blatt, .dialog')) wechseln?.()
+    if (bereit && !beschaeftigt && !document.querySelector('.blatt, .dialog, .sch')) wechseln?.()
   }
   const pruefen = () => {
     if (!registrierung || !navigator.onLine) return

@@ -1,0 +1,11 @@
+.sch-vorschau { max-width: 1080px; margin: 0 auto; padding: calc(var(--sicher-oben) + 20px) 16px 60px; line-height: 1.45; }
+.sch-vorschau h1, .sch-vorschau h2 { color: var(--meer); }
+.sch-vorschau h2 { margin: 34px 0 6px; }
+.sch-vorschau h3 { margin: 14px 0 6px; font-size: 1rem; }
+.sch-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
+.sch-knoepfe a { padding: 11px 16px; border-radius: 12px; background: var(--meer); color: #fff; font-weight: 600; text-decoration: none; }
+.sch-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
+.sch-raster figure { margin: 0; padding: 14px 14px 10px; border-radius: 18px; background: #dfeae2; overflow: hidden; }
+.sch-raster svg { display: block; width: 100%; overflow: visible; }
+.sch-raster figcaption { margin: 0 -14px -10px; padding: 8px 14px; position: relative; background: var(--papier); }
+@media (max-width: 560px) { .sch-raster { grid-template-columns: 1fr 1fr; } .sch-raster.drei { grid-template-columns: 1fr; } }

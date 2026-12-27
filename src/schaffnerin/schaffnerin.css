@@ -1,0 +1,79 @@
+/* Die Schaffnerin: Figur, Sprechblase, Brüstung, auf der sie lehnt. Bewegt sich nur, solange sie da ist. */
+.sch { --b: 146px; --blatt: #fffdf8; position: relative; z-index: 30; }
+.sch-tafel { position: fixed; left: max(8px, var(--sicher-links)); top: 0; width: min(430px, calc(100vw - 16px - var(--sicher-links) - var(--sicher-rechts))); padding-left: var(--b); min-height: calc(var(--b) * 1.26 + 12px); display: flex; flex-direction: column; justify-content: flex-end; transform: translateY(calc(var(--boden) - 100%)); pointer-events: none; z-index: 31; }
+.sch-tafel button { pointer-events: auto; }
+.sch-bild { position: absolute; left: 0; bottom: 10px; width: var(--b); height: calc(var(--b) * 1.26); overflow: visible; animation: sch-herein 620ms cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: 50% 100%; }
+.sch-bruestung { position: relative; margin-left: calc(-1 * var(--b)); min-height: 14px; border-radius: 9px; background: #0f5257; box-shadow: inset 0 3px 0 #2b858a, 0 3px 10px rgb(12 34 38 / 0.28); display: flex; align-items: center; justify-content: space-between; gap: 10px; animation: sch-hoch 260ms ease-out both; }
+.gefuehrt .sch-bruestung { min-height: 60px; border-radius: 16px; padding: 10px 8px 8px 14px; }
+.sch-blase { position: relative; margin: 0 0 16px 2px; padding: 12px 14px; border-radius: 18px; background: var(--blatt); color: #1f2a2b; box-shadow: 0 4px 18px rgb(12 34 38 / 0.24); pointer-events: auto; transform-origin: 0 70%; animation: sch-blase 280ms 260ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.sch-hopp ~ .sch-blase, .gefuehrt .sch-blase:not(:first-child) { animation-delay: 120ms; }
+.sch-blase::before { content: ''; position: absolute; left: -11px; bottom: 34px; width: 14px; height: 20px; background: var(--blatt); clip-path: polygon(100% 0, 100% 100%, 0 78%); }
+.sch-text { margin: 0; font-size: 1rem; line-height: 1.36; text-wrap: pretty; }
+.sch-blase:has(.sch-zu) .sch-text { padding-right: 20px; }
+.sch-satz { display: flex; align-items: center; gap: 8px; margin: 9px 0 0; padding-top: 8px; border-top: 1px solid #e4dccb; font-size: 0.92rem; line-height: 1.3; color: #586464; }
+.sch-satz strong { display: block; color: #0f5257; font-size: 1.02rem; }
+.sch-zu { position: absolute; right: 0; top: 0; width: 40px; height: 40px; padding: 0; border: 0; background: none; color: #586464; font-size: 1.25rem; line-height: 1; }
+.sch-weg, .sch-weiter { min-height: 44px; border: 0; border-radius: 12px; font-weight: 700; }
+.sch-weg { padding: 0 6px; background: none; color: #d5e6e2; font-weight: 600; font-size: 0.94rem; }
+.sch-weiter { padding: 0 18px; background: #fffdf8; color: #0f5257; }
+.sch-weiter:focus-visible, .sch-weg:focus-visible, .sch-zu:focus-visible { outline: 3px solid #dfae3d; outline-offset: 2px; }
+.sch-punkte { display: flex; gap: 6px; }
+.sch-punkte i { width: 7px; height: 7px; border-radius: 50%; background: #3f8287; }
+.sch-punkte i.an { background: #dfae3d; }
+.sch-grund { position: fixed; inset: 0; outline: none; }
+.sch-ring { position: fixed; border-radius: 20px; box-shadow: 0 0 0 3px #dfae3d, 0 0 0 200vmax rgb(10 32 35 / 0.58); pointer-events: none; animation: sch-da 220ms ease-out both; }
+.sch-ring.leer { left: 50%; top: 40%; box-shadow: 0 0 0 200vmax rgb(10 32 35 / 0.58); }
+.nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Leben ---------- */
+.sch-lid { opacity: 0; animation: sch-blinzeln 4.3s 0.9s infinite; }
+.sch-atmet { transform-origin: 0 246px; animation: sch-atmen 3.4s ease-in-out infinite; }
+.sch-kopf { transform-origin: 4px 60px; }
+.sch-zopf { transform-origin: -40px -30px; animation: sch-zopf 3.4s 0.3s ease-in-out infinite; }
+.sch-mund { transform-origin: 16px 26px; }
+.spricht .sch-mund { animation: sch-reden 0.62s ease-in-out infinite; }
+.spricht .sch-kopf { animation: sch-nicken 1.7s ease-in-out infinite; }
+.sch-winkt { animation: sch-winken 0.62s ease-in-out 5 alternate; }
+.sch-redet { animation: none; }
+.spricht .sch-redet { animation: sch-geste 1.25s ease-in-out infinite; }
+.sch-hopp { transform-origin: 0 246px; animation: sch-hopp 300ms ease-out; }
+
+/* ---------- Abgang ---------- */
+.geht .sch-bild { animation: sch-hinaus 330ms cubic-bezier(0.6, 0, 0.9, 0.4) both; }
+.geht .sch-blase, .geht .sch-bruestung, .geht .sch-ring { animation: sch-fort 200ms ease-in both; }
+
+@keyframes sch-herein { 0% { transform: translateX(-170%) rotate(-10deg); } 62% { transform: translateX(7%) rotate(4deg); } 82% { transform: translateX(-2%) rotate(-1.5deg); } 100% { transform: none; } }
+@keyframes sch-hinaus { 0% { transform: none; } 24% { transform: translateX(5%) rotate(3deg); } 100% { transform: translateX(-170%) rotate(-10deg); } }
+@keyframes sch-hoch { from { opacity: 0; transform: translateY(10px); } }
+@keyframes sch-da { from { opacity: 0; } }
+@keyframes sch-fort { to { opacity: 0; } }
+@keyframes sch-blase { from { opacity: 0; transform: scale(0.7); } }
+@keyframes sch-hopp { 40% { transform: scale(1.02, 0.97); } 70% { transform: scale(0.99, 1.02); } }
+@keyframes sch-blinzeln { 0%, 95.5%, 100% { opacity: 0; } 96%, 99% { opacity: 1; } }
+@keyframes sch-atmen { 50% { transform: scale(1.004, 1.011); } }
+@keyframes sch-zopf { 50% { transform: rotate(-3deg); } }
+@keyframes sch-reden { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(0.94, 0.55); } 55% { transform: scale(1.02, 1.12); } 78% { transform: scale(0.9, 0.7); } }
+@keyframes sch-nicken { 0%, 100% { transform: none; } 35% { transform: rotate(1.6deg) translateY(1px); } 70% { transform: rotate(-1.2deg); } }
+@keyframes sch-winken { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+@keyframes sch-geste { 50% { transform: rotate(-6deg); } }
+
+@media (min-width: 760px) {
+  .sch { --b: 206px; }
+  .sch-tafel { left: 26px; width: 560px; }
+  .sch-text { font-size: 1.1rem; }
+  .sch-blase { padding: 16px 20px; }
+}
+@media (max-width: 350px) { .sch { --b: 118px; } .sch-text { font-size: 0.95rem; } }
+/* Querformat am Handy: kleiner, damit das Gezeigte daneben Platz hat */
+@media (max-height: 480px) {
+  .sch { --b: 116px; }
+  .sch-tafel { left: max(14px, var(--sicher-links)); width: min(560px, calc(100vw - 28px - var(--sicher-links) - var(--sicher-rechts))); }
+  .gefuehrt .sch-bruestung { min-height: 52px; padding: 5px 6px 4px 14px; }
+  .sch-blase { margin-bottom: 10px; padding: 9px 13px; }
+  .sch-blase::before { bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sch *, .sch *::before { animation: none !important; }
+  .sch { animation: sch-da 200ms ease-out both; }
+  .sch.geht { animation: sch-fort 200ms ease-in both; }
+}

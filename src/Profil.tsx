@@ -21,7 +21,7 @@ import Abgleich, { AbgleichZeile } from './Abgleich'
 import Wochenrueckblick from './Wochenrueckblick'
 import Sicherung from './Sicherung'
 
-export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) => void }) {
+export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g: Grammatik) => void; onEinfuehrung: () => void }) {
   const daten = useLiveQuery(async () => {
     const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
     return {
@@ -44,6 +44,7 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
         'stau-fahrt': await holeEinstellung('stau-fahrt', true),
         'stau-derb': await holeEinstellung('stau-derb', true),
       },
+      schaffnerin: await holeEinstellung('schaffnerin', true),
       sprache: await holeEinstellung<Sprache>('sprache', 'de'),
       montag: montagVon(await heutigerLerntag()),
     }
@@ -176,6 +177,17 @@ export default function Profil({ onGrammatik }: { onGrammatik: (g: Grammatik) =>
                 />
               </label>
             ))}
+            <label className="zeile">
+              <span className="zeile-text">
+                {tx('Schaffnerin', 'Conductor')}
+                <small>{tx('Schaut ab und zu vorbei, höchstens einmal am Tag', 'Drops by now and then, at most once a day')}</small>
+              </span>
+              <input type="checkbox" className="schalter-knopf" checked={daten.schaffnerin} onChange={(e) => setzeEinstellung('schaffnerin', e.target.checked)} />
+            </label>
+            <button type="button" className="zeile tippbar" onClick={onEinfuehrung}>
+              <span className="zeile-text">{tx('Einführung noch einmal ansehen', 'Watch the introduction again')}</span>
+              <span className="pfeil" aria-hidden="true">›</span>
+            </button>
           </div>
         </section>
 

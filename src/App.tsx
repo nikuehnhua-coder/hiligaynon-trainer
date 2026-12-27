@@ -26,6 +26,7 @@ import { tagNachtSetzen } from './strasse/neu/tageszeit'
 import { aktualisierungPausieren } from './aktualisierung'
 import { ortMerken, startOrt, type OffeneUebung } from './neustart'
 import { buehneMelden } from './intro/buehne'
+import { einfuehrungWuenschen } from './schaffnerin/anlass'
 
 const KURZ_MINUTEN = 5 // „5 Minuten“ für unterwegs
 const TABS = ['pfad', 'vokabeln', 'woerterbuch', 'profil'] as const
@@ -123,7 +124,14 @@ export default function App() {
       )}
       {tab === 'woerterbuch' && <Woerterbuch />}
       {tab === 'profil' && (
-        <Profil key={profilNr} onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik, nurLesen: true })} />
+        <Profil
+          key={profilNr}
+          onGrammatik={(grammatik) => setVollbild({ art: 'grammatik', grammatik, nurLesen: true })}
+          onEinfuehrung={() => {
+            einfuehrungWuenschen()
+            setTab('pfad')
+          }}
+        />
       )}
       </div>
       </div>

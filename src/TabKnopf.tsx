@@ -20,6 +20,7 @@ export function TabKnopf({
   return (
     <button
       className={`tab ${aktiv ? 'aktiv' : ''}`}
+      data-tab={name}
       onClick={onClick}
       aria-current={aktiv ? 'page' : undefined}
     >

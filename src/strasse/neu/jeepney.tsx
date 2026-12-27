@@ -178,7 +178,7 @@ export function Jeepney({ route, name = 'ISLAND QUEEN' }: { route: string; name?
           </g>
         ))}
 
-        {/* Heckeinstieg: Haltestange, Trittbrett, ein Fahrgast steht hinten */}
+        {/* Heckeinstieg: Haltestange, Trittbrett, dort steht die Schaffnerin (groß: src/schaffnerin); ist sie groß da, blendet Auftritt.tsx sie hier aus */}
         <Fl d={re(L + 1, -68, 13, 45)} f={INNEN} />
         <Fl d={re(L + 1, -68, 13, 4)} f={R.grund} />
         <Fl d={re(L + 3, -43, 11, 3)} f={R.licht} />
@@ -188,13 +188,18 @@ export function Jeepney({ route, name = 'ISLAND QUEEN' }: { route: string; name?
         <Fl d={re(L - 10, -24.6, 24, 3.6)} f={CHROM.grund} />
         <Fl d={re(L - 10, -24.6, 24, 1.1)} f={CHROM.kante} />
         <Fl d={re(L - 10, -22, 24, 1)} f={CHROM.dunkel} />
-        <g>
+        <g className="jeep-schaffnerin">
+          <path d={`M${L - 4.6} -56q-4.4 0.4 -4.6 5q0 3 -2 4.4q4.4 0.2 5 -4.2q0.4 -2.4 2.4 -2.6z`} fill="#2c1e20" />
           <path d={`M${L - 5.4} -24.6l0.6 -12.6h6l1 12.6h-2.8l-0.8 -8l-1 8z`} fill={B.schatten} />
           <path d={`M${L - 0.2} -37.2h1.4l1 12.6h-2z`} fill={B.grund} />
           <Fl d={re(L - 6, -26, 3.8, 1.4) + re(L - 0.8, -26, 3.8, 1.4)} f="#33261f" />
-          <path d={`M${L - 5.8} -36.6q-0.8 -9.6 2 -11.6h4q3 1.8 2 11.6z`} fill={O.licht} />
-          <path d={`M${L - 5.8} -36.6q-0.8 -9.6 2 -11.6h1.4q-1.2 5 -0.8 11.6z`} fill={O.schatten} />
+          <path d={`M${L - 5.8} -36.6q-0.8 -9.6 2 -11.6h4q3 1.8 2 11.6z`} fill={T.licht} />
+          <path d={`M${L - 5.8} -36.6q-0.8 -9.6 2 -11.6h1.4q-1.2 5 -0.8 11.6z`} fill={T.schatten} />
+          <Fl d={re(L - 5.9, -42.6, 8.2, 1.5)} f={R.grund} />
+          <path d={`M${L - 4.6} -38.4h6.4q0.8 3 -0.8 4.4h-4.6q-1.6 -1.6 -1 -4.4z`} fill={O.licht} />
+          <Fl d={re(L - 4.7, -48, 2, 5.6)} f={N.weiss} />
           <Li d={`M${L + 0.6} -46.6L${L + 7} -51L${L + 12.6} -55`} f={HAUT[0]} b={2.2} rund />
+          <Li d={`M${L + 0.4} -46.5L${L + 3.8} -48.8`} f={R.licht} b={3} rund />
           <Fl d={re(L - 3, -50.4, 2.8, 3)} f={HAUT[1]} />
           <ellipse cx={L - 1.4} cy="-53.4" rx="3.5" ry="3.9" fill={HAUT[0]} />
           <path d={`M${L - 5.2} -52.4q-0.8 -5.4 3.8 -5.6q3.4 0 3.8 2.6h2.4l-0.4 1h-6q-0.6 2 -1.6 2.8z`} fill={R.grund} />

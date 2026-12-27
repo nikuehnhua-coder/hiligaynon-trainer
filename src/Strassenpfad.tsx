@@ -34,6 +34,8 @@ import Fahrplan, { useBreit } from './Fahrplan'
 import { Karte, stauKurz, stauZeile } from './strasse/stau/Karte'
 import { useStau } from './strasse/stau/useStau'
 import type { StauSzeneProps } from './strasse/stau/StauSzene'
+import { useSchaffnerin } from './schaffnerin/useSchaffnerin'
+import type { AuftrittProps } from './schaffnerin/Auftritt'
 import './strasse/strasse.css'
 import './strasse/stau/stau.css'
 
@@ -61,6 +63,14 @@ const Szene = lazy(async (): Promise<{ default: ComponentType<StauSzeneProps & {
     },
   }
 })
+
+// Die Schaffnerin wird erst geholt, wenn sie etwas zu sagen hat. Kommt sie nicht, fehlt eben nur sie
+const Schaffnerin = lazy((): Promise<{ default: ComponentType<AuftrittProps> }> => import('./schaffnerin/Auftritt').catch(() => ({ default: OhneSchaffnerin })))
+function OhneSchaffnerin({ onEnde }: AuftrittProps) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => onEnde(false), [])
+  return null
+}
 
 /** Fehlt die Szene oder geht beim Zeichnen etwas schief, steht dort die einfache Ansicht. Alles darunter läuft weiter. */
 class SzenenGrenze extends Component<{ children: ReactNode; onEinfach: (ja: boolean) => void }, { kaputt: boolean }> {
@@ -316,6 +326,14 @@ export default function Strassenpfad({
     io.observe(buehne.current)
     return () => { io.disconnect(); ruheSetzen('weg', false) }
   }, [szeneDa])
+
+  const schaffnerin = useSchaffnerin({
+    ruhig: szeneDa && !verdeckt && !fahrt && !stau.unterwegs && !stau.laeuft && !stau.loest && linieWahl === null && haltWahl === null,
+    linie: jeepLinie,
+    faellig: heute?.anzahl ?? 0,
+    fahrt: !!fahrt,
+    stau: !!stau.hinweis,
+  })
 
   if (!daten) return <Klemmt />
   const { gelernt, stand, grammatik } = daten
@@ -583,6 +601,19 @@ export default function Strassenpfad({
       )}
 
       {stau.karte && <Karte t={stau.karte} zu={stau.karteZu} />}
+      {schaffnerin.jetzt && (
+        <Suspense>
+          <Schaffnerin
+            anlass={schaffnerin.jetzt.anlass}
+            start={schaffnerin.jetzt.erste && aktuell?.lektionen[0] ? () => onLektion(aktuell.lektionen[0]) : undefined}
+            onDa={schaffnerin.jetzt.anlass.art === 'einfuehrung' ? undefined : schaffnerin.merken}
+            onEnde={(gesehen) => {
+              if (gesehen && schaffnerin.jetzt?.anlass.art === 'einfuehrung') schaffnerin.merken()
+              schaffnerin.weg(gesehen)
+            }}
+          />
+        </Suspense>
+      )}
       {offen?.grammatik && (
         <GrammatikBlatt
           einheit={offen}

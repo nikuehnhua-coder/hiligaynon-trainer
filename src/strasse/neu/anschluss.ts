@@ -41,8 +41,8 @@ export interface SzenenGriff {
   /** Der Finger hält die Straße; ab jetzt `zeige`, zum Schluss `gleite`. `richtung`: 1 = zu späteren Halten. Gibt die Stelle zurück, von der aus er zieht:
    *  Gleitet sie noch, ist das ihr Ziel, und der Rest des Weges läuft unter dem Finger weiter */
   fassen: (richtung: number) => number
-  /** Weich nach `ziel` gleiten, mit dem Schwung `v` (Einheiten je ms), den sie um `seit` hatte; `halt`: der Halt, der dann gezeigt wird */
-  gleite: (ziel: number, v: number, halt?: number, fertig?: () => void, seit?: number) => void
+  /** Weich nach `ziel` gleiten, mit dem Schwung `v` (Einheiten je ms); `halt`: der Halt, der dann gezeigt wird */
+  gleite: (ziel: number, v: number, halt?: number, fertig?: () => void) => void
 }
 export interface Zusatz {
   /** Straße vor dem ersten Halt, in Einheiten */

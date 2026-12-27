@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Nachlauf, Rollen, zielHalt } from '../src/strasse/neu/wischregeln'
+import { amRand, Nachlauf, Rollen, zielHalt } from '../src/strasse/neu/wischregeln'
 
 describe('ein Wisch, ein Halt', () => {
   it('egal wie schnell und wie weit', () => {
@@ -82,5 +82,21 @@ describe('Nachlauf am Trackpad', () => {
     const neu = [1, 3, 8, 16, 28, 40].map((dx, i) => ({ t: l.at(-1)!.t + 60 + i * 8, dx }))
     expect(zaehle([...l, ...neu])).toBe(1)
     expect(zaehle([...l.slice(0, 12), ...neu.map((e, i) => ({ t: l[12].t + i * 8, dx: -e.dx }))])).toBe(1)
+  })
+})
+
+describe('Straßenende', () => {
+  it('hält die Kamera nah am Ende, wie viel Schwung auch kommt, und springt dabei nicht', () => {
+    expect(amRand(500, 0, 1000)).toBe(500)
+    expect(amRand(-60, 0, 1000)).toBe(-60)
+    let vor = 0
+    for (let k = 0; k > -900; k -= 5) {
+      const jetzt = amRand(k, 0, 1000)
+      expect(jetzt).toBeGreaterThan(-125)
+      expect(vor - jetzt).toBeLessThan(5.001)
+      expect(jetzt).toBeLessThanOrEqual(vor)
+      vor = jetzt
+    }
+    expect(amRand(1900, 0, 1000)).toBeLessThan(1125)
   })
 })

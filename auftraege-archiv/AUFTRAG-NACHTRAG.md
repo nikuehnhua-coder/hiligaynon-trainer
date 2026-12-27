@@ -12,5 +12,5 @@ Die App läuft auf dem Handy jetzt viel besser und bleibt kühl. Das muss so ble
 - [x] **3. Wasser steht beim Wischen:** Wasser, Wellen und Boote halten an, solange der Finger liegt (`wischt` in puls.ts). Bleibt der Finger liegen oder bewegt sich kaum, soll alles nach etwa 150 ms weiterlaufen. Während der schnellen Bewegung weiterlaufen lassen, wenn es ohne Hänger geht, sonst dort anhalten. Beim Weiterlaufen kein Sprung.
   - [x] Prüf, welche anderen Animationen am selben Takt hängen, und behandle sie genauso.
 - [x] **4. Anmeldecode:** Der Code aus der Mail enthält Buchstaben, es öffnet sich aber nur die Zahlentastatur (Abgleich.tsx, inputMode numeric). Normale Tastatur, keine Autokorrektur, keine automatische Großschreibung. Leerzeichen beim Einfügen entfernen, das automatische Ausfüllen des Codes behalten.
-- [ ] **Prüfen:** nur Wischen, Stau und Anmeldefeld, dazu der Obergrenzen-Test und einmal das Messskript. Last in Ruhe und Speicher dürfen nicht steigen. Lernstand unverändert, Tests stumm.
-- [ ] Dann veröffentlichen, Notizen kurz ergänzen, Bericht in wenigen Sätzen.
+- [x] **Prüfen:** nur Wischen, Stau und Anmeldefeld, dazu der Obergrenzen-Test und einmal das Messskript. Last in Ruhe und Speicher dürfen nicht steigen. Lernstand unverändert, Tests stumm.
+- [x] Dann veröffentlichen, Notizen kurz ergänzen, Bericht in wenigen Sätzen.

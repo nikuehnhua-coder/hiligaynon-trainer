@@ -27,7 +27,7 @@ import { glatt } from './raster'
 import { nachUndNach, useBereich } from './portionen'
 import { bewegungVorbei, bildAbstand } from './zaeh'
 import { Abschied, geschoben, taktgeber, wischen } from './puls'
-import { Rollen } from './wischregeln'
+import { amRand, HINAUS, Rollen } from './wischregeln'
 import { randDing } from './rand'
 import { Fluegel, type Windrad } from './guimaras'
 import { landschaftVon, stationenDer, type Station } from './stationen'
@@ -616,7 +616,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const abgas = useRef<Abgas | null>(null)
   if (!abgas.current) abgas.current = new Abgas(() => rauchRef.current)
   useEffect(() => () => abgas.current?.stopp(), [])
-  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false, jeepney, amZiel: false, /** Kamera gleitet gerade */ rollen: null as { ziel: number; rollen: Rollen } | null, /** Der Finger hat sie wieder, der vorige Wisch rollt noch aus */ rest: null as Rollen | null, finger: 0 })
+  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false, jeepney, amZiel: false, /** Kamera gleitet gerade */ rollen: null as { ziel: number; rollen: Rollen } | null, /** Der Finger hat sie wieder, der vorige Wisch rollt noch aus */ rest: null as Rollen | null, finger: 0, /** Letztes Bild unter dem Finger */ gezeigt: { t: -1e9, k: 0 }, merkt: 0 })
   zeichner.kamera(() => zustand.current.kamera / (welt?.abstand ?? 1), faehrt)
   const rahmen = useRef<HTMLDivElement>(null)
   const fernsicht = useRef<FernsichtGriff>(null)
@@ -703,13 +703,16 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const anfang = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
     return [a <= anfang + 0.001 ? Infinity : k - a * welt.abstand, b >= letzter - 0.001 ? Infinity : b * welt.abstand - k]
   }
-  /** Gleitet nach `ziel` (Einheiten) und übernimmt den Schwung `v` (Einheiten je ms), den die Kamera um `seit` hatte. Nie weiter, als gezeichnet ist. */
-  const gleiten = (ziel: number, v: number, fertig?: () => void, seit = 0) => {
+  const gehalten = (k: number) => (welt ? amRand(k * welt.s, Math.min(0, linksRuf?.() ?? 0) * welt.s, xHalt(welt, letzter) * welt.s) / welt.s : k)
+  /** Gleitet nach `ziel` (Einheiten) und übernimmt den Schwung `v` (Einheiten je ms). Nie weiter, als gezeichnet ist. */
+  const gleiten = (ziel: number, v: number, fertig?: () => void) => {
     const q = zustand.current
     if (!welt) return
     const { abstand } = welt
     // Rollt unter dem Finger noch der vorige Wisch aus, zählt auch dessen Tempo
-    const schwung = v + (q.rest?.v ?? 0)
+    const mit = v + (q.rest?.v ?? 0)
+    // Vom Ziel weg geht es nur am Straßenende: Dort addiert sich der Schwung mehrerer Wische nicht
+    const schwung = (ziel - q.kamera) * mit < 0 ? Math.sign(mit) * Math.min(Math.abs(mit), HINAUS / welt.s) : mit
     q.rest = null
     q.ab?.()
     wischen(true)
@@ -722,9 +725,13 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       zeichner.wuensche([weiter < 0 ? Math.min(von, Math.max(0, von - 1)) : von, weiter > 0 ? Math.max(bis, Math.min(letzter, bis + 1)) : bis], [von, bis])
     }
     zeichnen()
-    const rollen = new Rollen(ziel - q.kamera, schwung)
+    // Weiter geht es ab dem zuletzt gezeigten Bild, nicht ab der letzten Meldung des Fingers: Die kommt irgendwann dazwischen, und das erste Bild
+    // nach dem Loslassen wäre sonst zu kurz
+    const hier = q.kamera
+    const vorher = v && performance.now() - q.gezeigt.t < 80 && (ziel - hier) * schwung > 0 ? q.gezeigt : null
+    const rollen = new Rollen(ziel - (vorher?.k ?? hier), schwung)
     q.rollen = { ziel, rollen }
-    let [id, zuletzt, haengt] = [0, seit, 0]
+    let [id, zuletzt, haengt] = [0, vorher?.t ?? 0, 0]
     const ende = () => {
       cancelAnimationFrame(id)
       q.ab = null
@@ -739,17 +746,19 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const schritt = (jetzt: number) => {
       const dt = zuletzt ? Math.min(64, Math.max(1, jetzt - zuletzt)) : 16
       if (!erstes) bildAbstand(jetzt - zuletzt)
-      erstes = false
       zuletzt = jetzt
       const frei = platz(ziel - rollen.rest)[rollen.rest < 0 ? 0 : 1]
       rollen.schritt(dt, frei)
+      // Nie hinter die Stelle zurück, an der der Finger schon war
+      if (erstes && vorher && Math.abs(rollen.rest) > Math.abs(ziel - hier)) rollen.rest = ziel - hier
+      erstes = false
       if (rollen.da) {
         zeichne(ziel, q.jeep)
         ende()
         fertig?.()
         return
       }
-      zeichne(ziel - rollen.rest, q.jeep)
+      zeichne(gehalten(ziel - rollen.rest), q.jeep)
       // Steht sie am Rand des Gezeichneten, wird der Halt noch einmal angefordert
       if (frei < 1 && ++haengt % 8 === 0) zeichnen()
       id = requestAnimationFrame(schritt)
@@ -761,6 +770,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const folgen = (finger: number) => {
     const q = zustand.current
     q.finger = finger
+    if (!q.merkt) q.merkt = requestAnimationFrame((t) => { q.merkt = 0; q.gezeigt = { t, k: q.kamera } })
     const k = finger - (q.rest?.rest ?? 0)
     const [l, r] = platz(q.kamera)
     const darf = Math.max(q.kamera - Math.max(0, l), Math.min(q.kamera + Math.max(0, r), k))
@@ -768,7 +778,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       if (q.rest) q.rest.rest = finger - darf
       else { q.rest = new Rollen(finger - darf, 0); restRollen() }
     }
-    zeichne(darf, q.jeep)
+    zeichne(gehalten(darf), q.jeep)
   }
   const restRollen = () => {
     const q = zustand.current
@@ -816,14 +826,14 @@ const ende = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
         zeichner.wuensche(richtung > 0 ? [k - 0.2, bis(1.6, 2)] : [bis(1.6, 2), k + 0.2], richtung > 0 ? [k, bis(1, 1)] : [bis(1, 1), k])
         return q.finger
       },
-      gleite(ziel, v, halt, fertig, seit) {
+      gleite(ziel, v, halt, fertig) {
         if (halt !== undefined) q.blick = halt
         q.frei = false
         gleiten(ziel, v, () => {
           // Neben dem Halt stehen bleiben (am Stau vor dem ersten Halt): Die Kamera gehört ihm dann nicht
           if (Math.abs(ziel - xHalt(welt, q.blick)) > 1) q.frei = true
           fertig?.()
-        }, seit)
+        })
       },
     }
   })

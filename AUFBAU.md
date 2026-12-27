@@ -102,7 +102,12 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   `Landschaft.tsx`) ist nicht mehr eingebunden; `Pfad.tsx` liefert noch Halt-Blatt und Grammatik-Blatt.
 
 - **Wischen** (`src/strasse/neu/wischen.ts`): Finger, Maus und Trackpad bewegen dieselbe Kamera wie die Pfeile und die Fahrt am Stau entlang; `zielHalt` (`wischregeln.ts`): Ein
-  Wisch ist immer genau ein Halt, der Nachlauf des Trackpads zählt nie doppelt. Weiter als bis zum fertig gezeichneten Halt geht es erst, wenn der nächste gezeichnet ist (`zeige`). Senkrechtes Scrollen bleibt beim Browser (`touch-action: pan-y`), nach einem Wisch wird der Klick verschluckt. Während der Jeepney fährt, ist Wischen aus (`fest`).
+  Wisch ist immer genau ein Halt, der Nachlauf des Trackpads zählt nie doppelt. Senkrechtes Scrollen bleibt beim Browser (`touch-action: pan-y`), nach einem Wisch wird der Klick verschluckt. Während der Jeepney fährt, ist Wischen aus (`fest`).
+  - **Tempo** (`Rollen` in `wischregeln.ts`): Nach dem Loslassen übernimmt die Kamera das Tempo des Fingers und wird bis zum Halt nur langsamer. Nur ohne Schwung (Pfeile, langsames Ziehen) zieht eine Feder.
+    Sie rechnet ab dem zuletzt gezeigten Bild weiter (`gezeigt`), sonst ist das erste Bild nach dem Loslassen zu kurz.
+    Fasst der Finger wieder an, läuft der Rest des vorigen Wegs unter ihm weiter (`rest`, `folgen` in `SzeneNeu.tsx`), statt anzuhalten. Vor noch nicht Gezeichnetem bremst sie weich; nie hart auf den Rand setzen, das gab Sprünge.
+    Am Straßenende hält der Rand dagegen (`amRand`, `HINAUS`), sonst addiert sich der Schwung mehrerer Wische.
+    Eilig gezeichnet wird nur bis zum Zielhalt, der danach nebenbei (`wuensche(bereich, eilig)`), sonst gibt es wieder lange Bilder.
 - **`Weite`** (`SzeneNeu.tsx`): unsichtbare Linie, die den Ebenen `mitte` und `strand` eine feste Breite gibt. Ohne sie malt Safari beim Nachzeichnen und Wegräumen die ganze Ebene neu (bis 290 ms Stillstand).
 - **Portionen** (`portionen.ts`): `useBereich` zeichnet um den gezeigten Halt herum in Viertelhalten nach, beide Nachbarn stehen bereit, Entferntes fliegt nach 0,9 s raus; `nachUndNach` rechnet
   das Lampenlicht in Häppchen von 6 ms. Nie eine ganze Szene auf einmal nachladen, das gab Hänger bis 0,75 s. Messen: `tests/szene/blaettern.mjs`.
@@ -112,7 +117,8 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   gewählte Linie gezeichnet; Angefangenes bricht ab und wird freigegeben (`Abschied` in `neu/puls.ts`). Der Knopf ist sofort markiert.
 - **Puls** (`src/strasse/neu/puls.ts`): Alles, was sich endlos **in** Zeichnungen bewegt, läuft nicht selbst, sondern rückt gemeinsam alle 62 ms weiter (`taktgeber`, Wellen über `imTakt`). Einzeln laufende Animationen in
   großen SVGs bauen sonst 60-mal je Sekunde das ganze Bild neu auf; das war die Hauptursache der Hitze. Räder und Flügel liegen als eigene Ebenen darüber (`neu/fahrend.tsx`).
-  Beim Wischen und Fahren (`wischen`), hinter Blättern, Lektionen, im Hintergrund und weggescrollt (`ruht`) steht der Takt; nach 40 s ohne Berührung schläft die Szene sanft ein, beim Antippen wacht sie auf.
+  Beim Wischen steht er nur, solange die Straße wirklich saust (`geschoben`, ab 0,3 Punkte je ms); liegt der Finger still oder rollt sie aus, geht es nach 150 ms weiter. Die Zeit der Szene steht dabei mit, deshalb springt nichts.
+  Bei der Fahrt des Jeepneys stehen Boote und Fahnen, hinter Blättern, Lektionen, im Hintergrund und weggescrollt (`ruht`) der ganze Takt; nach 40 s ohne Berührung schläft die Szene sanft ein, beim Antippen wacht sie auf.
   Aufschiebbare Arbeit gehört in `inRuhe`. Nie während einer Bewegung `getAnimations`, `getCTM` oder `playState` abfragen: Das erzwingt eine Neuberechnung.
 - **Kein `:has(…)` und kein Klassenschalter mit allgemeinem Ziel** (`> *`, `> :not(…)`, `[class^=…]`) auf Vorfahren der Szene: Eine solche Regel ließ den Browser bei jedem neuen Element alle 13.000 Elemente neu berechnen.
 - **Schwache Geräte** (`neu/zaeh.ts`): Stockt es dauerhaft, fallen in drei Stufen Nebenbewegungen weg (erst Glitzern und Dampf, dann weniger Verkehr, zuletzt Boote und Fahnen). Nur nach unten, gilt für den Lerntag
@@ -172,6 +178,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 - **Stau** (`src/strasse/stau/`, in der App und auf der Testseite): hängt über die Prop `zusatz` in `SzeneNeu.tsx` (Typen in `neu/anschluss.ts`); ohne sie bleibt die Szene, wie sie war.
   `logik.ts` (Länge, Laune, Reihenfolge aus Ereignissen), `anordnung.ts` (wer steht wo, samt Füllfahrzeugen; Zufall hängt nur am einzelnen Fahrzeug, damit nach einer Lektion der Rest derselbe bleibt), `fueller.tsx` (Füllfahrzeuge, Drängler, Läufer, Leinen, Kram), `rollen.tsx` (22 Figurengruppen), `wagen.tsx` (Autos, Vans, Laster, Busse), `jeeps.tsx` (acht andere Jeepneys, Auswahl nach `saat % 8`), `wagenteile.tsx` (Radkästen, Spiegel, Dachlast), `figur.tsx`, `reihe.tsx`, `vorne.tsx` (Polizist, Mann an der Haube),
   `gegenverkehr.tsx`, `blasen.tsx`, `sprueche.ts`, `fahrt.ts` (Tempo der Kamerafahrt), `StauSzene.tsx` (Regie: Kamerafahrt, Wischen, Vorbeiwinken, Jubel).
+  „Stau ansehen“ (`hinblenden`): Das Bild bleibt stehen und lebt weiter, bis die ganze Strecke in Portionen gezeichnet ist, erst dann wird kurz umgeblendet. Antippen blendet weich zurück (`abbrechen`); `ueberspringen` springt sofort.
   In der App: `ereignisse.ts` liest den Lernstand (nur lesend) und macht daraus Ereignisse, `useStau.ts` entscheidet über Kamerafahrt und Auflösen nach einer Lektion, `AppSzene.tsx` ist die Szene mit eigener
   Fehlergrenze (bei Absturz oder Ladefehler steht dort `SzeneNeu`), `Karte.tsx` die Übersetzung beim Antippen. Die Szene bekommt immer dieselben Rückrufe und wird während einer Fahrt nie neu gezeichnet.
   Beim Auflösen wird auch gezeichnet, was noch außerhalb des Bildes steht und gleich hindurchfährt (`zieht`). Zeichenreihenfolge überall über `ebene(dy)`.

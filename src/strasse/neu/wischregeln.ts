@@ -23,6 +23,19 @@ const FEDER = 0.0085
 /** So viele ms vor dem Rand des Gezeichneten beginnt sie zu bremsen */
 const VORHER = 140
 
+/** So weit gibt die Straße am Ende der Linie und hinter dem Nachbarhalt dem Finger höchstens nach (Punkte); weiter hinaus hält der Rand weich dagegen */
+export const NACHGEBEN = 84
+const DARUEBER = 40
+/** Schneller trägt der Schwung nicht über das Straßenende hinaus (Punkte je ms) */
+export const HINAUS = 1
+/** Stelle der Kamera (Punkte), an den Enden begrenzt: Mehrere kräftige Wische hintereinander schieben sie sonst weit über die Straße hinaus */
+export const amRand = (k: number, links: number, rechts: number) => {
+  const zu = k < links ? links - k : k > rechts ? k - rechts : 0
+  if (zu <= NACHGEBEN) return k
+  const weit = NACHGEBEN + DARUEBER * (1 - Math.exp((NACHGEBEN - zu) / DARUEBER))
+  return k < links ? links - weit : rechts + weit
+}
+
 /** Bewegung der Kamera zu einem Ziel. `rest`: Weg bis dorthin mit Vorzeichen, `v`: Tempo je ms (positiv = zum Ziel, wenn `rest` positiv ist).
  *  Mit Schwung wird sie nur langsamer, nie schneller: Rest = d·(1 − t/T)^n. Ohne Schwung (Pfeil, langsam gezogen) zieht eine Feder ohne Nachschwingen. */
 export class Rollen {

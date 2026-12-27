@@ -3,12 +3,10 @@
 // Senkrechtes Ziehen gehört der Seite (touch-action: pan-y), ein Wisch löst nie einen Tipp aus.
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 import type { SzenenGriff } from './anschluss'
-import { Nachlauf, SCHWUNG, WEIT, zielHalt } from './wischregeln'
+import { NACHGEBEN, Nachlauf, SCHWUNG, WEIT, zielHalt } from './wischregeln'
 
 /** Ab hier zählt eine Bewegung als Wisch (Bildpunkte) */
 const SCHWELLE = 8
-/** So weit gibt die Straße am Ende der Linie und hinter dem Nachbarhalt höchstens nach (Bildpunkte) */
-const NACHGEBEN = 84
 
 interface Wunsch {
   griff: RefObject<SzenenGriff | null>
@@ -29,7 +27,7 @@ interface Wunsch {
 export function useWischen(w: Wunsch) {
   const jetzt = useRef(w)
   useEffect(() => { jetzt.current = w })
-  const zug = useRef<{ id: number; x: number; y: number; k: number; von: number; zieht: boolean; aus: boolean; v: number; t: number; vx: number; spaet: number } | null>(null)
+  const zug = useRef<{ id: number; x: number; y: number; k: number; von: number; zieht: boolean; aus: boolean; v: number; t: number; vx: number } | null>(null)
   const gewischt = useRef(-1e9)
   const blick = useRef(w.blick)
   // Mit Pfeil oder Schild woandershin: Das gilt, nicht der letzte Wisch
@@ -50,16 +48,16 @@ export function useWischen(w: Wunsch) {
     const gummi = (weit: number) => (NACHGEBEN / m.s) * (1 - Math.exp((-weit * m.s) / (NACHGEBEN * 2.2)))
     g.zeige(k < l ? l - gummi(l - k) : k > r ? r + gummi(k - r) : k)
   }
-  const hin = (i: number, v: number, seit: number) => {
+  const hin = (i: number, v: number) => {
     const { griff, onHalt, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
     if (!g || !m) return
-    g.gleite(i * m.abstand, v / m.s, i, () => onRuhe?.(false), seit)
+    g.gleite(i * m.abstand, v / m.s, i, () => onRuhe?.(false))
     if (i !== blick.current) { blick.current = i; onHalt(i) }
   }
-  /** `zug`: so weit gezogen, in Halten; `seit`: wann die Kamera dem Finger zuletzt gefolgt ist */
-  const loslassen = (von: number, zug: number, v: number, seit: number) => {
+  /** `zug`: so weit gezogen, in Halten */
+  const loslassen = (von: number, zug: number, v: number) => {
     const { griff, letzter, links, onHalt, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
@@ -68,16 +66,16 @@ export function useWischen(w: Wunsch) {
     const l = Math.min(0, links()) / m.abstand
     const amStau = (ziel: number) => {
       if (blick.current !== 0) { blick.current = 0; onHalt(0) }
-      g.gleite(ziel * m.abstand, v / m.s, 0, () => onRuhe?.(true), seit)
+      g.gleite(ziel * m.abstand, v / m.s, 0, () => onRuhe?.(true))
     }
     // Vor dem ersten Halt steht nur Stau: Dort bleibt das Bild stehen, wo es ausrollt
     if (l < -0.2 && von < 0.5 && k < 0) {
       const wurf = k + (v * 420) / m.s / m.abstand
       const ziel = Math.max(l, von < -0.05 || v > -SCHWUNG ? wurf : Math.min(wurf, k - 0.55))
       if (ziel < -WEIT) return amStau(ziel)
-      if (von < -0.05 || v >= 0) return hin(0, v, seit)
+      if (von < -0.05 || v >= 0) return hin(0, v)
     }
-    hin(zielHalt({ von: Math.max(0, Math.round(von)), zug, v, letzter }), v, seit)
+    hin(zielHalt({ von: Math.max(0, Math.round(von)), zug, v, letzter }), v)
   }
   /** Beginn eines Wischs: Kamera greifen. Wer schnell hintereinander wischt, blättert vom schon angepeilten Halt weiter */
   const greifen = (richtung: number) => {
@@ -89,7 +87,7 @@ export function useWischen(w: Wunsch) {
 
   const unten = (e: PointerEvent) => {
     if (!e.isPrimary || e.button !== 0) return
-    zug.current = { id: e.pointerId, x: e.clientX, y: e.clientY, k: 0, von: 0, zieht: false, aus: false, v: 0, t: e.timeStamp, vx: e.clientX, spaet: -1 }
+    zug.current = { id: e.pointerId, x: e.clientX, y: e.clientY, k: 0, von: 0, zieht: false, aus: false, v: 0, t: e.timeStamp, vx: e.clientX }
   }
   const bewegt = (e: PointerEvent) => {
     const z = zug.current
@@ -112,9 +110,6 @@ export function useWischen(w: Wunsch) {
       const v = (z.vx - e.clientX) / dt
       z.v = z.v * Math.exp(-dt / 22) + v * (1 - Math.exp(-dt / 22))
       ;[z.vx, z.t] = [e.clientX, e.timeStamp]
-      // So viel später als der Finger ist die Kamera unterwegs: Um genauso viel bleibt sie auch nach dem Loslassen zurück
-      const spaet = Math.max(0, Math.min(60, performance.now() - e.timeStamp))
-      z.spaet = z.spaet < 0 ? spaet : z.spaet * 0.8 + spaet * 0.2
     }
     setzen(z.k - (e.clientX - z.x) / m.s, z.von)
   }
@@ -126,8 +121,7 @@ export function useWischen(w: Wunsch) {
     gewischt.current = performance.now()
     const m = jetzt.current.griff.current?.bild()
     // Wer vor dem Loslassen anhält, hat keinen Schwung mehr
-    const steht = e.timeStamp - z.t > 80
-    if (m) loslassen(z.von, (z.x - z.vx) / m.s / m.abstand, steht ? 0 : z.v, steht ? 0 : z.t + z.spaet)
+    if (m) loslassen(z.von, (z.x - z.vx) / m.s / m.abstand, e.timeStamp - z.t > 80 ? 0 : z.v)
   }
   /** Steht das Bild vor dem ersten Halt am Stau? */
   const frei = () => { const g = jetzt.current.griff.current; return !!g && blick.current === 0 && g.kamera() < -1 && !g.wischbar() && jetzt.current.darf() }
@@ -145,7 +139,7 @@ export function useWischen(w: Wunsch) {
       const [von, zug] = [q.von, (q.k - q.k0) / m.abstand]
       q = null
       gewischt.current = performance.now()
-      loslassen(von, zug, v, 0)
+      loslassen(von, zug, v)
     }
     const rad = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.ctrlKey) return

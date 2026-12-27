@@ -81,8 +81,10 @@ Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbei
 - **Wischen:** `node tests/ablauf/alle.mjs wischen` (drei Teile: `bedienung`, `zwanzig`, `zwanzig-stau`; einzeln mit `GERAET=iphone node tests/ablauf/wischen.mjs bedienung`), `node tests/szene/blaettern.mjs [pfeile|wischen] [0|1|2]` (Bildrate über fünf Halte, viermal
   gebremst, 0 ohne Stau, 1 langer Stau, 2 langer Stau nachts; allein laufen lassen). Stand 26.12. mit langem Stau: längster Hänger 33 ms (am 25.12. 83 ms, davor bis 750 ms).
   Der Testfinger schickt seine Ereignisse an das Element unter dem Finger, wenn das getroffene mitten im Wisch neu gezeichnet wurde (so macht es ein echter Finger); vorher war `wischen/d1280` in 3 von 7 Läufen grundlos rot.
+- **Tempo beim Wischen:** `node tests/szene/wischtempo.mjs` (45 s, allein): Wird die Kamera nach dem Loslassen noch einmal schneller? `BREMSE=2` oder `4`, `ZEIGEN=1` zeigt jedes Bild. **Am Straßenende:** `node tests/szene/strassenende.mjs` (25 s): Mehrere kräftige Wische dürfen die Straße nicht weit hinausschieben. **Wasser unter dem Finger:** `node tests/szene/wasser-finger.mjs` (25 s).
 - **Scrollen messen:** `fern.mjs @tests/simulator/scrollmessen.js`: Beim Scrollen und Dehnen darf nichts seine Größe ändern oder springen.
 - **Zugeklappter Mac:** Tests laufen dann in Zeitüberschreitungen. Sind mehrere Abläufe rot, zuerst `pmset -g log | grep -E "Entering Sleep|Wake" | tail` ansehen, dann einzeln wiederholen.
+- **Wischen im Simulator:** Eingespielte Wische (`swipe`) stocken beim Anfassen bis zu 1 s, im alten wie im neuen Stand; das ist der Simulator. Tempo nur mit Wischen messen, die ein Skript in der Seite selbst auslöst, und immer alt gegen neu.
 - **Bildrate in Safari:** `node tests/simulator/fern.mjs @tests/simulator/blaettern.js 60` (Homepage offen, 20 s; je Fassung mindestens dreimal, die Werte schwanken). Chrome und Safari haben
   verschiedene Schwächen: Eine Verbesserung in dem einen kann den anderen langsamer machen, deshalb immer beide messen, alt gegen neu.
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
@@ -105,6 +107,7 @@ Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbei
 - Die Stau-Testseite zeigt gebaute Dateien: nach Änderungen an der Szene erst `npx vite build --config strasse-prototyp/stau/vite.config.ts`.
 
 ## Stau (App und Testseite)
+- `node tests/szene/stau-ansehen.mjs`: „Stau ansehen“ hin und zurück, viermal gebremst: längstes Bild, wie lange die Szene leer ist (`RUNDEN=10`, je Runde 12 s, allein).
 - `node tests/szene/stau-app-tempo.mjs`: Bildrate in der echten App vom Intro über die Kamerafahrt bis zum Stand (Vorschau 4185, allein laufen lassen, 40 s).
 - Bauen und stumm ansehen: `npx vite build --config strasse-prototyp/stau/vite.config.ts`, dann `npx vite preview --config … --port 4292`. Nur `npm run stau` (Port 4290) kann hupen, wenn man den Schalter anmacht.
 - `URL_STAU=http://localhost:4292 node tests/szene/stau.mjs [fahrt|ueberspringen|loesen|blaettern|blasen]`: Bedienung, Blasen, Kamera endet genau in der normalen Ansicht (40 s).

@@ -201,6 +201,12 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 28 sowi
     - **Stürzt die Seite zweimal kurz hintereinander ab**, startet die App ohne Straße, mit einem Knopf, der sie zurückholt.
     - **Schwache Geräte** lassen nach und nach Glitzern, Dampf und einen Teil des Verkehrs weg und versuchen es am nächsten Tag wieder mit mehr.
 
+## Nachtrag zur Leistung (27.12.)
+
+29. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
+    - **Wasser und Boote** halten nur noch an, solange die Straße schnell vorbeizieht. Liegt der Finger still, geht es sofort weiter.
+    - **„Stau ansehen“** wird nach dem Antippen kurz blasser, bis hinten alles gezeichnet ist. Erst dann blendet das Bild um.
+
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 
 Intro und Korrekturen kommen mit dem normalen Update. Nur das Icon wechselt erst, wenn du die App neu anlegst. **Dabei löscht das iPhone den Lernstand

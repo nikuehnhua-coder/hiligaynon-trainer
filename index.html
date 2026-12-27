@@ -39,7 +39,7 @@
     </style>
     <script>
       ;(function () {
-        var weg = /[?&]review\b/.test(location.search)
+        var weg = /[?&](review|schaffnerin|musik)\b/.test(location.search)
         try {
           weg = weg || sessionStorage.getItem('intro') === '1'
           sessionStorage.setItem('intro', '1')

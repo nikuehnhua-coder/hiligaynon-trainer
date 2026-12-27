@@ -1,6 +1,6 @@
 # Fragen an dich
 
-Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 28 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
+Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 33 sowie die Unterpunkte von 21, am wichtigsten ist 17 (Sprüche im Stau). Ich habe überall eine Lösung gewählt; hier steht, wo du es anders wollen könntest.
 
 3. **Tageszeit:** Sie folgt der Uhr deines Geräts, mit Sonnenaufgang gegen 6 und Untergang gegen 18 Uhr wie auf den Philippinen. Im deutschen
    Sommer ist es dann in der App schon dunkel, während es draußen hell ist. Willst du stattdessen die aktuelle Zeit in Iloilo?
@@ -206,6 +206,33 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 28 sowi
 29. **Selbst entschieden, sag Bescheid, wenn du etwas anders willst:**
     - **Wasser und Boote** halten nur noch an, solange die Straße schnell vorbeizieht. Liegt der Finger still, geht es sofort weiter.
     - **„Stau ansehen“** wird nach dem Antippen kurz blasser, bis hinten alles gezeichnet ist. Erst dann blendet das Bild um.
+
+## Nachtauftrag (28.12.)
+
+30. **Wiederholen, selbst entschieden:**
+    - Überall steht jetzt „Wörter“ statt „Karten“, und jede Zahl zählt nur die Richtung, die du gerade übst.
+    - Nach 20 Wörtern kommt eine Pause mit der Frage, ob es weitergeht. Sind weniger als 5 übrig, läuft es einfach durch.
+    - Die andere Richtung wird am Ende angeboten und gilt nur für diese Runde, deine Einstellung bleibt.
+    - Kommt heute noch etwas dazu, steht dort „heute kommen noch …“.
+31. **Schreiben, selbst entschieden:** Auf kleinen Handys verschwinden beim Tippen Umschalter und Abschnittsleiste, quer auch die Kopfzeile, damit Aufgabe, Feld und Knopf Platz haben.
+32. **Schaffnerin:**
+    - **Name:** Sie heißt vorläufig **Maymay**. Andere Vorschläge: **Joy** oder **Lenlen**. Welcher gefällt euch? (Steht nur an einer Stelle.)
+    - **Aussehen:** Von drei Entwürfen habe ich den mit Kappe und Pferdeschwanz genommen, ein unabhängiger Prüfer hätte denselben gewählt. Alle drei stehen auf der Vorschauseite `…/?schaffnerin`.
+    - Sprüche verschwinden nach 14 Sekunden von selbst, bei einem Hiligaynon-Satz nach 21. Im Stau meldet sie sich höchstens jeden dritten Tag, nach einer Pause erst ab drei Tagen.
+    - Wer schon länger dabei ist, bekommt nur ein kurzes Hallo und für schon befahrene Linien keinen Spruch mehr.
+    - **Für die Muttersprachlerin:** Diese Sätze sagt sie, alle aus den Lehrbüchern von 1971. Klingt einer heute komisch, tauschen wir ihn aus:
+
+      | Wo | Satz | Bedeutung |
+      |---|---|---|
+      | Ende der Einführung | Sige, dali. | Los, komm. |
+      | Linie 2 | Ang syudad malayo sa baryo. | Die Stadt ist weit vom Dorf. |
+      | Linie 3 (Guimaras) | Dala sang mangga. | Bring eine Mango mit. |
+      | Linie 4 (Negros) | Masakay sila sa bapor? | Werden sie das Schiff nehmen? |
+      | Linie 5 (Capiz) | Gusto ko magkaon. | Ich möchte essen. |
+      | Linie 6 (Nord-Iloilo) | Nagdakop sila sang isda. | Sie haben Fische gefangen. |
+      | Linie 7 (Mindanao) | Nagalupad ang pispis. | Der Vogel fliegt. |
+      | Halt geschafft | Salamat gid. | Vielen Dank. |
+      | Stau | Dali lang. | Nur ganz kurz. |
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

@@ -56,7 +56,7 @@ Nachgesehen am 28.12.2026. Nur Aussagen, die mehrere Quellen stützen; umstritte
 | Guimaras ist berühmt für süße Mangos | [IPOPHL](https://ipophil.gov.ph/?p=14847), erste geschützte Herkunftsangabe des Landes (2023) |
 | Mehr als die Hälfte des Zuckers kommt aus Negros Occidental | [Landwirtschaftsministerium](https://saad.da.gov.ph/phase-2/negros-occidental/) (über 60 %), [Wikipedia](https://en.wikipedia.org/wiki/Negros_Occidental) |
 | Roxas City ist bekannt für Fisch und Muscheln | [Roxas City](https://roxascity.gov.ph/roxas-city/), [Manila Bulletin](https://mb.com.ph/2024/10/29/fun-facts-about-capiz) |
-| Fischerei in Estancia und Carles | [Estancia](https://en.wikipedia.org/wiki/Estancia,_Iloilo), [Carles](https://www.Wikipedia.org/wiki/Carles,_Iloilo) |
+| Fischerei in Estancia und Carles | [Estancia](https://en.wikipedia.org/wiki/Estancia,_Iloilo), [Carles](https://en.wikipedia.org/wiki/Carles,_Iloilo) |
 | Viele Familien in Soccsksargen stammen aus Iloilo | [MindaNews](https://mindanews.com/top-stories/2014/10/koronadal-forges-sisterhood-with-iloilo/) (Koronadal: rund 60 % aus den Western Visayas) |
 
 ## Lizenz dieser Daten

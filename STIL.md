@@ -346,3 +346,13 @@ Wasser, Teiche und Beete hinter der Straße waren früher gezeichnet, als sähe 
 - Mangroven: deckende Krone aus Ballen (kein Loch, durch das Sand scheint), darunter einzelne, klar lesbare Stelzwurzeln in Bögen. Gruppen ungleich groß und ungleich verteilt.
 - Treibholz: heller, schlanker Stamm mit Wurzelteller und Ästen. Dunkel und rund wird es zum Wal.
 - Die Glocke von Pan-ay (`glocke-panay.tsx`) ist der Star des Orts: breiter als hoch, von unten gesehen, Ringe und Rand wölben sich nach oben, Klöppel, Patina. Nachts leuchtet der Raum dahinter, nicht die Glocke.
+
+## 36. Die Schaffnerin (`src/schaffnerin/`)
+- **Wer sie ist:** Anfang 20, aus Iloilo, kassiert im ISLAND QUEEN. Herzlich, schlagfertig, ein bisschen frech; nie belehrend, nie ein Vorwurf. Mit Respekt gezeichnet: normale Körpermaße, keine Karikatur, kein Akzent im Text.
+- **Immer gleich:** weinrote Kappe mit Stern, hoher Pferdeschwanz, petrolfarbenes Shirt mit gelb-weinroten Kanten wie der Jeepney, weißes Handtuch über der Schulter, Bauchtasche in Ocker, Scheine zwischen den Fingern.
+- Flach wie alles andere, Licht von rechts oben, Schattenkante links. Umrisse kommen aus Flächen, nie aus Linien. Das Gesicht trägt den Ausdruck: Brauen, Augen und Mund wechseln je Haltung.
+- **Bewegung:** kommt mit Schwung von der Seite, atmet, blinzelt, bewegt beim Reden Mund und Hand. Danach Ruhe. Bei „weniger Bewegung“ blendet sie nur ein. Ist sie weg, läuft nichts weiter.
+- **Nur einmal da:** Steht sie groß vorn, fehlt sie klein am Heck.
+- **Verdeckt nie den Hauptknopf** und steht nie zusammen mit einem Fenster, dem Stempel, der Sonne oder der Kamerafahrt.
+- Höchstens zwei kurze Sätze je Blase, deutsch und englisch. Hiligaynon nur als Satz aus den Daten, zu Orten nur Belegtes (`data/QUELLEN.md`).
+- Neue Haltungen auf `…/?schaffnerin` groß **und** klein ansehen: Der Ausdruck muss auf Handygröße lesbar sein.

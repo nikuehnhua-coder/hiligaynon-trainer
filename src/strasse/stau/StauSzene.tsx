@@ -34,6 +34,8 @@ const streckeVon = (stationen: Station[], abstand: number, halt: number): Streck
 const plaetzeVorn = (o: Station) => { const z = o.zebra !== false && o.prov < 0.5 ? (o.zebraBei ?? 128) : 999; return z < 148 ? { x: z + 36, fahrer: Math.min(106, z - 26) } : { x: Math.min(150, z - 33), fahrer: 104 } }
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const bilder = (n: number) => new Promise<void>((f) => { const g = (k: number) => (k ? requestAnimationFrame(() => g(k - 1)) : f()); g(n) })
+/** Erst wenn wirklich nichts mehr zu sehen ist: Auf langsamen Geräten beginnt die Blende später. Notfalls (App im Hintergrund) geht es trotzdem weiter */
+const ausgeblendet = (a: Animation) => Promise.race([a.finished.catch(() => {}), pause(ZU + 700)])
 const pause = (ms: number) => new Promise<void>((f) => setTimeout(f, ms))
 
 export interface StauGriff {
@@ -48,6 +50,8 @@ export interface StauGriff {
   lektion: () => void
   stopp: () => void
   ueberspringen: () => void
+  /** Dasselbe, aber weich: Wer die Fahrt antippt, kommt ohne harten Schnitt zum Jeepney zurück */
+  abbrechen: () => void
   zumJeepney: () => void
   /** Für Prüfskripte: Fahrt zu einem festen Zeitpunkt (Sekunden) */
   stand: (f: Fassung, t: number) => void
@@ -76,6 +80,8 @@ export interface StauSzeneProps extends Omit<SzeneNeuProps, 'zusatz' | 'still'> 
 /** Handy: höchstens eine Blase. In Bildpunkten, denn auf niedrigen Bildschirmen passt mehr Straße ins Bild */
 const schmal = (b: ZusatzBild) => b.breite * b.s < 700
 type Lauf = { ab: () => void }
+/** Umblenden zwischen Jeepney und Stauende: zu und wieder auf (ms) */
+const [ZU, AUF] = [170, 280]
 export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGriff, onTipp, onFahrt, onLaeuft, onWeg, onLektion, onLosfahren, onAngekommen, fest = false, ...szene }: StauSzeneProps) {
   const eigener = useRef<SzenenGriff | null>(null)
   const kamera = szenenGriff ?? eigener
@@ -220,23 +226,66 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
   const letzterSprecher = () => { const q = letztes.current; const p = q?.auf.plaetze[q.auf.plaetze.length - 1]; return p && sprecher().find((s) => s.id === p.id) }
   /** Kurz hinter dem Jeepney: wer im Schlussbild am weitesten vorn steht */
   const ersterSprecher = (ziel: number, breite: number) => sprecher().filter((s) => s.id !== 'polizist' && s.id !== 'fahrer' && s.laune >= 1 && Math.abs(s.x - ziel) < breite / 2 - 14)[0]
+  /** Vom Jeepney ans Stauende: Das Bild bleibt stehen und lebt weiter, bis die ganze Strecke gezeichnet ist. Erst dann wird kurz umgeblendet */
+  const bereitet = useRef(false)
+  const hinblenden = async (los: () => void) => {
+    const [m, k, el] = [kamera.current?.bild(), anfang(), huelle.current]
+    if (!m || k === null || !el || bereitet.current) return false
+    bereitet.current = true
+    try {
+      const [von, bis] = [k / m.abstand, m.ziel / m.abstand]
+      // Wer inzwischen wischt, blättert oder lernt, will die Fahrt nicht mehr
+      const gilt = () => da.current && modus.current === 'normal' && noetig() && kamera.current?.kamera() === m.ziel && kamera.current.bild()?.s === m.s
+      const spaetestens = performance.now() + 8000
+      kamera.current!.vorzeichnen(von, bis)
+      for (let n = 1; kamera.current!.gezeichnet()[0] > von + 0.001; n++) {
+        await bilder(2)
+        if (!gilt() || performance.now() > spaetestens) return false
+        if (n % 30 === 0) kamera.current!.vorzeichnen(von, bis)
+      }
+      await bilder(2)
+      if (!gilt()) return false
+      los()
+      const blende = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ZU, fill: 'forwards', easing: 'ease-in' })
+      await ausgeblendet(blende)
+      if (!gilt()) { blende.cancel(); beenden(); return false }
+      lauf.current = { ab: () => { vorbereitet.current = false; heim() } }
+      modus.current = 'fahrt'
+      vorbereitet.current = true
+      ablage.leeren()
+      kamera.current!.beginne()
+      kamera.current!.zeige(k)
+      klasse('st-kamera', true)
+      verkehr.current?.fuellen(k, m.ziel)
+      await bilder(2)
+      blende.cancel()
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: AUF, easing: 'ease-out' })
+      return vorbereitet.current
+    } finally { bereitet.current = false }
+  }
+  /** Angetippt: kurz ausblenden, am Jeepney wieder auf */
+  const abbrechen = () => {
+    const [el, l] = [huelle.current, lauf.current]
+    if (!l || !el || modus.current !== 'fahrt' || ruhig()) return l?.ab()
+    if (geht.current === l) return
+    geht.current = l
+    const blende = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ZU, fill: 'forwards', easing: 'ease-in' })
+    void ausgeblendet(blende).then(async () => {
+      if (lauf.current === l) { l.ab(); await bilder(2) }
+      geht.current = null
+      blende.cancel()
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: AUF, easing: 'ease-out' })
+    })
+  }
+  const geht = useRef<Lauf | null>(null)
+  const da = useRef(true)
+  useEffect(() => { da.current = true; return () => { da.current = false } }, [])
   const fahrt = async (f: Fassung) => {
     if (!noetig()) return
     const zielform = FAHRTEN[f]
-    onLaeuft?.(true)
-    onFahrt?.(true)
-    if (!vorbereitet.current) {
-      if (ruhig() || kamera.current!.kamera() === kamera.current!.bild()?.ziel) {
-        // Vom Jeepney aus: erst zeichnen, dann weich zum Stauende umblenden
-        const el = huelle.current
-        el?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards', id: 'blende' })
-        await pause(270)
-        await vorbereiten()
-        el?.getAnimations().filter((a) => a.id === 'blende').forEach((a) => a.cancel())
-        if (!vorbereitet.current) return
-        el?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 })
-      } else if (!(await vorbereiten())) return
-    }
+    const los = () => { onLaeuft?.(true); onFahrt?.(true) }
+    if (vorbereitet.current) los()
+    else if (!(await hinblenden(los))) return
     vorbereitet.current = false
     const [k0, m] = [kamera.current!.kamera(), kamera.current!.bild()!]
     const wer = letzterSprecher()
@@ -454,7 +503,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
     onAngekommen?.()
   }
 
-  const alles = { bereit: () => !!kamera.current?.bild() && !!letztes.current, noetig, vorbereiten, fahrt, lektion, stopp, ueberspringen: () => lauf.current?.ab(), zumJeepney: () => { lauf.current?.ab(); if (modus.current === 'frei') zurueck() }, stand: (f: Fassung, t: number) => { const [k, m] = [anfang(), kamera.current?.bild()]; if (m && k !== null) kamera.current?.zeige(k + (m.ziel - k) * verlauf(FAHRTEN[f], (t - FAHRTEN[f].standbild) / FAHRTEN[f].dauer)[0]) } }
+  const alles = { bereit: () => !!kamera.current?.bild() && !!letztes.current, noetig, vorbereiten, fahrt, lektion, stopp, ueberspringen: () => lauf.current?.ab(), abbrechen, zumJeepney: () => { lauf.current?.ab(); if (modus.current === 'frei') zurueck() }, stand: (f: Fassung, t: number) => { const [k, m] = [anfang(), kamera.current?.bild()]; if (m && k !== null) kamera.current?.zeige(k + (m.ziel - k) * verlauf(FAHRTEN[f], (t - FAHRTEN[f].standbild) / FAHRTEN[f].dauer)[0]) } }
   // Beim Linienwechsel stehen kurz zwei Szenen: Die alte darf den Griff der neuen nicht löschen
   useEffect(() => {
     if (!griff) return
@@ -464,7 +513,7 @@ export function StauSzene({ stau, an, derb = true, ton = false, griff, szenenGri
   useEffect(() => () => { ablage.leeren() }, [ablage])
 
   const tippen = (e: React.MouseEvent) => {
-    if (modus.current === 'fahrt' || modus.current === 'loest') { lauf.current?.ab(); return }
+    if (modus.current === 'fahrt' || modus.current === 'loest') { abbrechen(); return }
     const ziel = e.target as Element
     const blase = ziel.closest<HTMLElement>('[data-blase]')
     const nr = blase?.dataset.blase ?? ziel.closest<SVGElement>('[data-stau]')?.dataset.stau ?? ziel.closest<SVGElement>('[data-wer]')?.dataset.wer

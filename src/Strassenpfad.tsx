@@ -398,7 +398,7 @@ export default function Strassenpfad({
       className={`strassen-pfad ${stau.unterwegs ? 'st-unterwegs' : ''}`}
       onClick={(e) => {
         // Während der Kamerafahrt überspringt jeder Tipp, auch neben die Szene
-        if (stau.unterwegs && !(e.target as Element).closest('.st-szene')) stau.griff.current?.ueberspringen()
+        if (stau.unterwegs && !(e.target as Element).closest('.st-szene')) stau.griff.current?.abbrechen()
       }}
     >
       <div className="buehne" ref={buehne}>
@@ -446,7 +446,14 @@ export default function Strassenpfad({
           <button
             type="button"
             className="st-ansehen"
-            onClick={() => (!amJeepney ? zumJeepney() : stau.weg ? stau.griff.current?.zumJeepney() : void stau.griff.current?.fahrt('ruhig').catch(() => {}))}
+            onClick={(e) => {
+              if (!amJeepney) return zumJeepney()
+              if (stau.weg) return stau.griff.current?.zumJeepney()
+              // Bis die Strecke gezeichnet ist, vergeht ein Moment: Der Knopf zeigt gleich, dass er getroffen wurde
+              const knopf = e.currentTarget
+              knopf.setAttribute('aria-busy', 'true')
+              void stau.griff.current?.fahrt('ruhig').catch(() => {}).finally(() => knopf.removeAttribute('aria-busy'))
+            }}
           >
             {!amJeepney || stau.weg ? tx('Zum Jeepney', 'To the jeepney') : tx('Stau ansehen', 'See the jam')}
           </button>

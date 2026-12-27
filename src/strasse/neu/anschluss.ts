@@ -32,6 +32,9 @@ export interface SzenenGriff {
   ende: () => void
   /** Gezeichneten Bereich setzen, in Halten */
   fenster: (von: number, bis: number) => void
+  /** Diese Strecke (Halte) in kleinen Portionen dazuzeichnen, während die Szene weiterlebt; `gezeichnet`: was schon steht */
+  vorzeichnen: (von: number, bis: number) => void
+  gezeichnet: () => [number, number]
   bild: () => { s: number; abstand: number; breite: number; ziel: number } | null
   /** Darf jetzt gewischt werden? Nicht während der Jeepney fährt oder der Zusatz die Kamera führt */
   wischbar: () => boolean

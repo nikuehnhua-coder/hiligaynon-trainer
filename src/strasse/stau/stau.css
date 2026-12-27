@@ -126,6 +126,8 @@
 .st-schild { position: absolute; width: max-content; max-width: calc(100% - 340px); z-index: 4; left: 50%; bottom: 10px; margin: 0; transform: translateX(-50%); padding: 7px 18px; border-radius: 18px; background: rgb(255 250 240 / 0.94); font-size: 1rem; box-shadow: 0 1px 4px rgb(24 40 48 / 0.18); }
 .st-schild strong { color: #9b2f3a; }
 .st-ansehen { position: absolute; z-index: 4; left: 12px; bottom: 10px; width: auto; min-height: 0; height: 32px; padding: 0 13px; border: 0; border-radius: 16px; background: rgb(255 250 240 / 0.88); color: #0f5257; font: 700 0.84rem/32px var(--anzeige); cursor: pointer; box-shadow: 0 1px 4px rgb(24 40 48 / 0.18); }
+.st-ansehen { transition: opacity 0.12s; }
+.st-ansehen[aria-busy] { opacity: 0.55; }
 .st-ansehen::before { content: ''; position: absolute; inset: -8px; }
 
 .st-karte-grund { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; }

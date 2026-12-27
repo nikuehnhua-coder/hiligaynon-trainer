@@ -116,7 +116,7 @@ export function useStau({ bereit, fahrt, onLosfahren }: { bereit: boolean; fahrt
   useEffect(() => {
     if (!unterwegs) return
     const id = window.setTimeout(() => { griff.current?.ueberspringen(); setUnterwegs(false); setLaeuft(false) }, 20_000)
-    const taste = () => griff.current?.ueberspringen()
+    const taste = () => griff.current?.abbrechen()
     window.addEventListener('keydown', taste)
     return () => { window.clearTimeout(id); window.removeEventListener('keydown', taste) }
   }, [unterwegs])

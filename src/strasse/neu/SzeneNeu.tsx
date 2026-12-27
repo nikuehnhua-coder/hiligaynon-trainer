@@ -795,6 +795,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       ruht(ja) { q.faehrt = !ja; setFaehrt(!ja) },
       ende() { q.rest = null; wischen(false); q.frei = false; q.faehrt = false; zeichne(xHalt(welt, q.blick), q.jeep); setFaehrt(false); zeichner.stoppen(false) },
       fenster: (von, bis) => zeichner.setze(([a, b]) => (a === von && b === bis ? [a, b] : [von, bis])),
+      vorzeichnen: (von, bis) => zeichner.wuensche([von, bis], [von, bis]),
+      gezeichnet: () => zeichner.steht.current,
       bild: () => ({ s: welt.s, abstand: welt.abstand, breite: welt.breite, ziel: xHalt(welt, q.blick) }),
       wischbar: () => !q.frei && !q.sprung && (!q.faehrt || !!q.ab),
       fassen(richtung) {

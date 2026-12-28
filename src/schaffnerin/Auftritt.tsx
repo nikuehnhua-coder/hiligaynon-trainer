@@ -71,10 +71,10 @@ function platzAnDerStrasse(blase: number): Platz {
   return { unten, breite, eng: false }
 }
 interface Ring { left: number; top: number; width: number; height: number; leer?: boolean }
-/** Der helle Ausschnitt. Ohne Ziel schrumpft er dort, wo er war, auf nichts; so gleitet er immer nur weiter */
+/** Der helle Ausschnitt. Ohne Ziel schrumpft er dort, wo er war, auf nichts; so gleitet er immer nur weiter. Unten bleibt sein Rahmen ganz im Bild */
 const ringUm = (ziel: string | undefined, alt: Ring): Ring => {
   const r = ziel ? zuSehen(ziel)?.getBoundingClientRect() : null
-  return r ? { left: r.left - 5, top: r.top - 5, width: r.width + 10, height: r.height + 10 } : { left: alt.left + alt.width / 2, top: alt.top + alt.height / 2, width: 0, height: 0, leer: true }
+  return r ? { left: r.left - 5, top: r.top - 5, width: r.width + 10, height: Math.min(r.bottom + 5, window.innerHeight - 8) - r.top + 5 } : { left: alt.left + alt.width / 2, top: alt.top + alt.height / 2, width: 0, height: 0, leer: true }
 }
 
 export interface AuftrittProps {
@@ -248,6 +248,7 @@ function Gefuehrt({ ring, onTipp, onAbbruch, children }: { ring: Ring; onTipp: (
       onClick={onTipp}
     >
       <div className={`sch-ring ${ring.leer ? 'leer' : ''}`} style={{ left: ring.left, top: ring.top, width: ring.width, height: ring.height }} />
+      <div className="sch-boden" />
       <div aria-live="polite">{children}</div>
     </div>
   )

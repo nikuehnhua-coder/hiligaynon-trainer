@@ -355,6 +355,7 @@ Wasser, Teiche und Beete hinter der Straße waren früher gezeichnet, als sähe 
   Die Blase wächst nur nach oben. Reicht der Platz nicht, wird sie kleiner, nie verschoben. Kurze Sprüche kommen immer am unteren Rand der Straße.
 - **Bewegung:** Haltungen gehen weich ineinander über, sie schaut und zeigt dorthin, worum es geht. Eigenheiten (Scheine auffächern, nachzählen, Kappe, Blick zum Jeepney) selten, immer nur eine, nie zweimal dieselbe. Nach dem Reden hört sie zu.
   Bei „weniger Bewegung“ steht sie still. Ist sie weg, läuft nichts weiter.
+- Während der Einführung sind auch die beiden Safari-Leisten dunkel: oben über den Seitenhintergrund (`randAbdunkeln`), unten über einen 4 Pixel hohen Streifen (`.sch-boden`).
 - **Arme:** Ober- und Unterarm sind zwei Stücke mit runden Enden und treffen sich in einem runden Ellbogen, der Unterarm liegt vor dem Ärmel. So reißt in keiner Beugung etwas auf.
 - **Kleine Dinge, mehr nicht:** Namensschild, Armband, Stift an der Kappe. Scheine sind Pesos, längs gefaltet, in der Hand gehalten. Münzen schauen aus der Tasche.
 - Bei kurzen Sprüchen lehnt sie im Fenster des Jeepneys. Ein feiner heller Rand trennt sie vom Hintergrund, auch nachts.

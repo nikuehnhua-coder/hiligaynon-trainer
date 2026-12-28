@@ -74,3 +74,7 @@
   .sch { animation: sch-da 200ms ease-out both; }
   .sch.geht { animation: sch-fort 200ms ease-in both; }
 }
+/* Safari färbt seine Leiste unten nach dem, was fest am unteren Rand steht: ein Streifen genau in der Farbe der abgedunkelten Tab-Leiste. Unter 4 Pixeln beachtet Safari ihn nicht */
+.sch-boden { display: none; }
+@media (pointer: coarse) and (display-mode: browser) { .sch-boden { display: block; position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: #717d7c; pointer-events: none; } }
+.geht .sch-boden { display: none; }

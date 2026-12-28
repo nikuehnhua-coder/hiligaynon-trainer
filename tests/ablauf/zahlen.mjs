@@ -23,7 +23,7 @@ await laufen('zahlen', 4194, ['iphone', 'd1280'], async ({ seite, bild: sofort, 
   }
   const richtung = (r) => ({ beide: 'Beide', 'hil-de': 'Hil → DE', 'de-hil': 'DE → Hil' })[r]
 
-  const datei = lernstandDatei(1)
+  const datei = lernstandDatei(3)
   const d = JSON.parse(datei.buffer.toString())
   d.einstellungen = [...d.einstellungen.filter((e) => !['lernmodus', 'richtung'].includes(e.schluessel)), { schluessel: 'lernmodus', wert: 'aufdecken' }]
   await laden(seite, { ...datei, buffer: Buffer.from(JSON.stringify(d)) })

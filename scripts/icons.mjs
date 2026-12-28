@@ -28,7 +28,7 @@ await br.close()
 // Startbilder: iOS zeigt sie vom Antippen bis zum ersten Bild der App (sonst weiß). Nur die Anfangsfarbe des Intros; je iPhone-Größe
 // eine Datei, die Verweise stehen in index.html. Breite × Höhe in Punkten, Pixeldichte
 const IPHONES = [[320, 568, 2], [375, 667, 2], [414, 736, 3], [375, 812, 3], [414, 896, 2], [414, 896, 3], [390, 844, 3], [428, 926, 3], [393, 852, 3], [430, 932, 3], [402, 874, 3], [420, 912, 3], [440, 956, 3]]
-const NACHT = [0x0b, 0x3f, 0x45]
+const DUNST = [0xfd, 0xfc, 0xf9] // DUNST in src/intro/zeichner.ts
 const block = (art, d) => {
   const k = Buffer.concat([Buffer.from(art), d])
   const [l, c] = [Buffer.alloc(4), Buffer.alloc(4)]
@@ -42,7 +42,7 @@ for (const [b, h, d] of IPHONES) {
   kopf.writeUInt32BE(b * d)
   kopf.writeUInt32BE(h * d, 4)
   kopf.set([8, 2], 8)
-  const zeile = Buffer.concat([Buffer.from([0]), Buffer.concat(Array(b * d).fill(Buffer.from(NACHT)))])
+  const zeile = Buffer.concat([Buffer.from([0]), Buffer.concat(Array(b * d).fill(Buffer.from(DUNST)))])
   const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), block('IHDR', kopf), block('IDAT', deflateSync(Buffer.concat(Array(h * d).fill(zeile)), { level: 9 })), block('IEND', Buffer.alloc(0))])
   writeFileSync(`public/start/${b * d}x${h * d}.png`, png)
 }

@@ -109,6 +109,8 @@ Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbei
 - **Start vom Homescreen filmen:** `xcrun simctl io booted recordVideo`, dazwischen die App mit `xcrun simctl terminate booted com.apple.webapp` beenden. Ein echter Kaltstart ist es erst, wenn die App vorher gut 100 s offen war und
   danach 20 s vergehen; gleich nacheinander gestartet sieht alles besser aus. Mindestens drei Starts, die Schwankung ist groß. Das Startbild speichert iOS nur beim Anlegen des Symbols.
 - **Stolperstelle:** `preview_start` öffnet die App auch im Browser-Bereich der Desktop-App; `fern.mjs` steuert dann diesen statt des Simulators. Den Tab gleich schließen.
+- **Startanimation vergleichen:** `node tests/szene/intro-vergleich.mjs bild.png [zeiten] [BxH] [dichte] [webkit]` legt Leinwand und Ebenen nebeneinander samt Unterschied (Dev-Server). Flüssigkeit im Film:
+  `bash tests/simulator/intro-messen.sh <Gerät> <Ordner> <Anzahl> ebenen leinwand`, auswerten mit `node tests/simulator/filmtakt.mjs film.mp4 [--farben]`. Der erste Start nach einem Neubau ist unbrauchbar (lädt alles neu).
 - `node tests/szene/intro-last.mjs`: Rechenzeit der Grafikkarte je Bild, alle Fassungen im Vergleich (Dev-Server muss laufen).
 - Ist der Mac durch andere Programme belastet, dauert der Aufbau der Straße länger; `intro.mjs` rechnet diese Zeit heraus und nennt sie.
   Laufen beim ganzen `npm run ablauf` wechselnde Abläufe in Zeitgrenzen (Last über etwa 20, siehe `uptime`), die roten einzeln nacheinander wiederholen:

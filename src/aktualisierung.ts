@@ -2,6 +2,7 @@
 // nachsehen. Deshalb: beim Zurückkehren und stündlich prüfen, im Hintergrund laden und erst wechseln, wenn es
 // nicht stört (nie mitten in einer Lektion).
 import { registerSW } from 'virtual:pwa-register'
+import { introLaeuftNoch } from './intro/buehne'
 
 const PRUEFEN_MS = 60 * 60 * 1000
 const GLEICH_NACH_START_MS = 15_000
@@ -33,7 +34,8 @@ export function aktualisierungEinrichten() {
     immediate: true,
     onNeedRefresh() {
       bereit = true
-      if (document.hidden || Date.now() - gestartet < GLEICH_NACH_START_MS) versuchen()
+      // Mitten in der Startanimation blitzte es: Dann kommt sie beim Weglegen oder beim nächsten Öffnen
+      if (document.hidden || (!introLaeuftNoch() && Date.now() - gestartet < GLEICH_NACH_START_MS)) versuchen()
     },
     onRegisteredSW(_url, r) {
       registrierung = r

@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/bricolage-grotesque'
 import '../src/styles.css'
 import '../src/strasse/strasse.css'
+import { ebenenBauen } from '../src/intro/ebenen'
+import { vorlagenZeichnen } from '../src/intro/vorlagen'
 import { buehneHolen, introVorbei } from '../src/intro/buehne'
 import { spielen } from '../src/intro/intro-spiel'
 import { MASS } from '../src/intro/sonnenform'
@@ -44,7 +46,11 @@ if (q.has('folge')) {
   const name = flaeche.querySelector<HTMLElement>('.intro-name')!
   name.style.transition = 'none'
   let bewegungen: Animation[] | null = null
+  // &mit=ebenen: der Flug so, wie ihn der Grafikchip aus den vorab gezeichneten Ebenen zeigt
+  const dichte = Math.min(3, devicePixelRatio)
+  const spiel = q.get('mit') === 'ebenen' ? ebenenBauen(leinwand, vorlagenZeichnen(b, h, dichte)!, { b, h }, 1).los() : null
   const stand = async (t: number) => {
+    spiel?.stellen(t)
     const wo = buehneHolen()
     if (!wo || wo === 'einfach') return false
     const u = Math.min(1, Math.max(0, (t - ZEIT.ende) / ZEIT.uebergang))

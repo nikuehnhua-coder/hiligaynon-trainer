@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b3f45" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="theme-color" content="#fdfcf9" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -26,16 +27,17 @@
     <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/start/1260x2736.png" />
     <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/start/1320x2868.png" />
     <title>Hiligaynon-Trainer</title>
-    <!-- Erste Fläche beim Öffnen: Farbe des Intros (src/intro/), sonst Sand. Einmal je Öffnen, nicht nach einem Update, nicht im Prüfmodus. -->
+    <!-- Erste Fläche beim Öffnen: heller Morgendunst (DUNST in src/intro/zeichner.ts), fast das Weiß, das iOS zwischen Startbild und erstem Bild selbst zeigt. Ohne Intro Sand. Einmal je Öffnen, nicht nach einem Update, nicht im Prüfmodus. -->
     <style>
-      html { background: #0b3f45; }
+      html { background: #fdfcf9; color-scheme: light only; }
       html.ohne-intro { background: #f7f2e8; }
       .ohne-intro #intro { display: none; }
-      #intro { position: fixed; inset: 0; z-index: 1000; background: #0b3f45; box-shadow: 0 0 0 200px #0b3f45; } /* Schatten: iOS misst die Höhe beim Start kurz zu klein */
+      #intro { position: fixed; inset: 0; z-index: 1000; background: #fdfcf9; box-shadow: 0 0 0 200px #fdfcf9; } /* Schatten: iOS misst die Höhe beim Start kurz zu klein */
       /* Vom Homescreen schneidet iOS feste Flächen beim Start eine halbe Sekunde lang um die Höhe der Uhrleiste ab, normalen Inhalt nicht */
       .vom-home #intro { position: absolute; bottom: auto; height: 100lvh; }
-      #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #intro > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
       #intro .intro-name { opacity: 0; }
+      #intro .dunst { position: absolute; inset: 0; background: #fdfcf9; }
     </style>
     <script>
       ;(function () {
@@ -51,7 +53,7 @@
   </head>
   <body>
     <!-- Die Leinwand steht schon hier: Safari malt eine Seite erst, wenn sie etwas Größeres enthält, und zeigt bis dahin Weiß -->
-    <div id="intro" aria-hidden="true"><canvas width="600" height="600"></canvas><p class="intro-name">Hiligaynon</p></div>
+    <div id="intro" aria-hidden="true"><canvas width="600" height="600"></canvas><p class="intro-name">Hiligaynon</p><div class="dunst"></div></div>
     <div id="root"></div>
     <script type="module" src="/src/start.ts"></script>
   </body>

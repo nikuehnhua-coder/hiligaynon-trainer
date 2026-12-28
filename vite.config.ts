@@ -115,8 +115,8 @@ export default defineConfig({
         short_name: 'Hiligaynon',
         description: 'Hiligaynon (Ilonggo) lernen – wie es heute in Iloilo und Bacolod gesprochen wird',
         lang: 'de',
-        theme_color: '#0b3f45', // wie der Anfang des Intros, damit der Start aus einem Guss ist
-        background_color: '#0b3f45',
+        theme_color: '#fdfcf9', // wie der Anfang des Intros (DUNST in src/intro/zeichner.ts), damit der Start aus einem Guss ist
+        background_color: '#fdfcf9',
         display: 'standalone',
         icons: [
           { src: 'logo-sonne-192.png', sizes: '192x192', type: 'image/png' },

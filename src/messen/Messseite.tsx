@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import App from '../App'
 import { nachIntro } from '../intro/buehne'
+import { type Startweg, startweg, startwegSetzen } from '../intro/startweg'
 import * as messung from '../strasse/neu/messung'
 import { type Gefuehl, gefuehl, gefuehlSetzen } from '../strasse/neu/wischregeln'
 import { type Abschnitt, bericht, type Messung } from './rechnen'
@@ -12,6 +13,7 @@ import './messen.css'
 const ABLAGE = 'messen'
 type Schritt = 'start' | Abschnitt | 'fertig'
 const GEFUEHL: [Gefuehl, string][] = [['frueher', 'wie früher'], ['straffer', 'etwas straffer'], ['weicher', 'etwas weicher']]
+const WEGE: [Startweg, string][] = [['ebenen', 'neu'], ['leinwand', 'wie bisher']]
 const warte = (ms: number) => new Promise<void>((f) => setTimeout(f, ms))
 const bis = async (f: () => unknown, ms: number) => { const ende = performance.now() + ms; while (!f() && performance.now() < ende) await warte(60); return !!f() }
 
@@ -24,7 +26,7 @@ function geraet() {
   return [
     `Gerät: ${art}, Bildschirm ${screen.width}×${screen.height}, ${devicePixelRatio}-fach`,
     `System laut Browser: ${system ?? 'unbekannt'}${safari ? `, Safari ${safari}` : ''}`,
-    `Geöffnet: ${home ? 'vom Homescreen' : 'im Browser'}, Wischgefühl: ${GEFUEHL.find(([g]) => g === gefuehl())![1]}`,
+    `Geöffnet: ${home ? 'vom Homescreen' : 'im Browser'}, Wischgefühl: ${GEFUEHL.find(([g]) => g === gefuehl())![1]}, Startanimation: ${WEGE.find(([w]) => w === startweg())![1]}`,
     ...(matchMedia('(prefers-reduced-motion: reduce)').matches ? ['„Bewegung reduzieren“ ist an'] : []),
   ]
 }
@@ -38,6 +40,7 @@ export default function Messseite() {
   const [bisher] = useState(lesen)
   const [schritt, setSchritt] = useState<Schritt>(bisher ? 'intro' : 'start')
   const [wahl, setWahl] = useState(gefuehl)
+  const [weg, setWeg] = useState(startweg)
   const [zahl, setZahl] = useState(0)
   const [text, setText] = useState('')
   const [kopiert, setKopiert] = useState<'ja' | 'nein' | null>(null)
@@ -129,6 +132,12 @@ export default function Messseite() {
               <div className="mess-wahl" role="radiogroup" aria-label="Wischgefühl">
                 {GEFUEHL.map(([g, name]) => (
                   <button key={g} role="radio" aria-checked={wahl === g} onClick={() => { gefuehlSetzen(g); setWahl(g) }}>{name}</button>
+                ))}
+              </div>
+              <p className="mess-klein">Startanimation (zu sehen beim nächsten Öffnen der App):</p>
+              <div className="mess-wahl" role="radiogroup" aria-label="Startanimation">
+                {WEGE.map(([w, name]) => (
+                  <button key={w} role="radio" aria-checked={weg === w} onClick={() => { startwegSetzen(w); setWeg(w) }}>{name}</button>
                 ))}
               </div>
               <button className="haupt" onClick={() => setSchritt('ruhig')}>Messung starten</button>

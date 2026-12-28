@@ -5,19 +5,27 @@
   cursor: pointer;
   transition: opacity var(--weg, 0.6s) ease;
 }
-#intro.morgen {
-  box-shadow: 0 0 0 200px #7b2632;
-  background-color: #7b2632; /* Safari färbt die Leiste hinter der Uhr danach. Den Weg dorthin bewegt intro-spiel.ts */
-}
-/* Außerhalb der Fläche (iOS misst beim Start kurz zu klein) und in den Leisten von Safari ist die Farbe des body zu sehen */
+/* Außerhalb der Fläche (iOS misst beim Start kurz zu klein) ist die Farbe des body zu sehen. Beginn: heller Dunst (DUNST in zeichner.ts) */
 html:has(#intro:not(.oeffnet, .weg)) body {
+  background: #fdfcf9;
+}
+html:has(#intro.da:not(.oeffnet, .weg)) body {
   background: #0b3f45;
 }
-html:has(#intro.morgen:not(.oeffnet, .weg)) body {
+#intro.da {
+  box-shadow: 0 0 0 200px #0b3f45;
+  background-color: #0b3f45;
+}
+/* Erst wenn der Himmel oben wirklich rot ist: iOS färbt den Schleier hinter der Uhr danach */
+#intro.name {
+  box-shadow: 0 0 0 200px #7b2632;
+  background-color: #7b2632;
+}
+html:has(#intro.name:not(.oeffnet, .weg)) body {
   background: #7b2632;
 }
-#intro canvas,
-#intro svg {
+#intro > canvas,
+#intro > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -26,12 +34,24 @@ html:has(#intro.morgen:not(.oeffnet, .weg)) body {
   transition: opacity 0.3s ease;
 }
 /* Die Ströme fliegen herein: Ein Einblenden würde sie im Bild auftauchen lassen */
-#intro canvas {
+#intro > canvas {
   transition: none;
 }
-#intro.da canvas,
-#intro.da svg {
+#intro.da > canvas,
+#intro.da > svg {
   opacity: 1;
+}
+/* Vorab gezeichnete Ebenen (ebenen.ts) über der Leinwand. Bewegungen setzt das Programm; bis dahin ist nichts von ihnen zu sehen */
+.intro-ebenen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+}
+.intro-ebenen * {
+  position: absolute;
+  opacity: 1;
+  transition: none;
 }
 #intro .intro-name {
   position: absolute;

@@ -8,8 +8,12 @@ import { GOLD_L, GOLD_S, HELL, type Klinge, LICHT, MASS, SICHEL, TOENE, tonstufe
 
 export const NACHT = '#0b3f45'
 export const ABEND = '#7b2632'
+/** Der allererste Augenblick: heller Morgendunst, fast genau das Weiß, das iOS zwischen Startbild und erstem Bild zeigt. Dieselbe Farbe in index.html,
+ *  scripts/icons.mjs (Startbilder) und vite.config.ts */
+export const DUNST = '#fdfcf9'
+export const DUNST_MS = 360
 /** Flache Ringe um die fertige Sonne, von außen nach innen: Farbe, Radius */
-const RINGE: [string, number][] = [
+export const RINGE: [string, number][] = [
   [ABEND, 0], // füllt das ganze Bild; ring[0] ist die Deckkraft der beiden anderen
   ['#9a3a3a', 4.3],
   ['#bb4f3e', 3.15],
@@ -23,7 +27,18 @@ const MORGEN = [NACHT, '#33434f', '#65464b', '#94473c', '#8d383a', ABEND]
 /** Wie weit der Morgen im Abstand `lr` von der Sonne ist (0–1): Er wandert von ihr nach außen und braucht an jeder Stelle gut eine Sekunde */
 const [SAUM, FERN] = [2.4, 8.5]
 const WEG = 0.62
-const morgenAn = (t: number, lr: number) => klemm(((t - ZEIT.morgen) / ZEIT.rot) * (1 + SAUM * WEG) - (lr / FERN) * SAUM * WEG)
+export const morgenAn = (t: number, lr: number) => klemm(((t - ZEIT.morgen) / ZEIT.rot) * (1 + SAUM * WEG) - (lr / FERN) * SAUM * WEG)
+/** So viele Bilder des Morgenrots gibt es für ebenen.ts */
+export const GRAD_ZAHL = 14
+/** Morgenrot über der Nacht: Farbe und Deckkraft (0–255), wie im Fragment-Programm unten */
+export function morgenWerte(t: number, lr: number): [number, number, number, number] {
+  const m = morgenAn(t, lr)
+  const x = m * m * (3 - 2 * m) * (MORGEN.length - 1.0001)
+  const i = Math.floor(x)
+  const [a, b] = [rgb(MORGEN[i]), rgb(MORGEN[Math.min(i + 1, MORGEN.length - 1)])]
+  const [r, g, bl] = a.map((v, k) => Math.round((v + (b[k] - v) * (x - i)) * 255))
+  return [r, g, bl, Math.round(weich(0, 0.25, m) * 255)]
+}
 /** Himmelsfarbe des Intros im Abstand `lr` (Scheibenradien) zur Zeit t: für die Leiste hinter der Uhr, die der Browser färbt */
 export function morgenFarbe(t: number, lr: number) {
   const x = weich(0, 1, morgenAn(t, lr)) * (MORGEN.length - 1)
@@ -43,8 +58,8 @@ export function lage(b: number, h: number) {
   return { x: b / 2, y, r, name }
 }
 
-const klemm = (x: number) => Math.min(1, Math.max(0, x))
-const weich = (a: number, b: number, x: number) => {
+export const klemm = (x: number) => Math.min(1, Math.max(0, x))
+export const weich = (a: number, b: number, x: number) => {
   const t = klemm((x - a) / (b - a))
   return t * t * (3 - 2 * t)
 }
@@ -60,7 +75,7 @@ const STRAHLEN: Strahl[] = Array.from({ length: 8 }, (_, k) =>
   ([[-1, MASS.seite], [1, MASS.seite], [0, MASS.mitte]] as const).map(([s, teil]) => ({ buendel: k, winkel: ((k * 45 + s * teil.grad) * Math.PI) / 180, teil })),
 ).flat()
 /** Wann das Bündel sitzt. Gegen den Uhrzeigersinn: Wer ankommt, dreht sich über die noch leeren Plätze herein */
-const RASTET = Array.from({ length: 8 }, (_, k) => ZEIT.rast + ((8 - k) % 8) * ZEIT.abstand)
+export const RASTET = Array.from({ length: 8 }, (_, k) => ZEIT.rast + ((8 - k) % 8) * ZEIT.abstand)
 /** Querschnitte einer Klinge, einer davon genau an der dicksten Stelle */
 const [VORN, SPITZE] = [20, 8]
 const STUFEN = VORN + SPITZE
@@ -78,7 +93,7 @@ const tonFliessend = (wert: number) => {
 
 /** Bahn eines Bündels, `u` = Rest des Weges (1 vorn an der Kamera, 0 am Platz). Alles läuft mit Tempo null aus. Die Drehung ist früher fertig als
  *  die Größe: Auf dem letzten Stück kommt es gerade herein und streift seine Nachbarn nicht. */
-const bahn = (u: number) => ({
+export const bahn = (u: number) => ({
   groesse: Math.exp(2.2 * u * u),
   dreh: 3.1 * Math.pow(u, 4.8),
   bogen: 2.3 * Math.pow(u, 2.6), // so viel krümmt sich ein Strahl insgesamt, überall gleich stark
@@ -92,10 +107,14 @@ function klingen(ziel: Float32Array, t: number, rein: number, glanz: (k: number)
     ziel[n++] = x; ziel[n++] = y; ziel[n++] = c[0]; ziel[n++] = c[1]; ziel[n++] = c[2]; ziel[n++] = 1
   }
   const reihe = STRAHLEN.map((s) => ({ s, u: klemm((RASTET[s.buendel] - t) / ZEIT.flug) })).filter((q) => q.u < 1).sort((a, b) => a.u - b.u)
-  for (const { s, u } of reihe) {
-    const { teil, winkel, buendel } = s
+  for (const { s, u } of reihe) klinge(ecke, s, u, rein, glanz(s.buendel), dunkel)
+  return n / WERTE
+}
+type Ecke = (x: number, y: number, c: readonly number[]) => void
+/** Wo eine Klinge liegt: `ort` folgt ihrer Mitte vom Fuß (0) zur Spitze (1), `breite` ist die halbe Breite dort */
+function klingenlage(teil: Strahl['teil'], winkel: number, u: number, rein: number) {
     const laenge = (teil.bis - MASS.von) * (1 - rein)
-    if (laenge < 0.01) continue
+    if (laenge < 0.01) return null
     const { groesse: g, dreh, bogen, laenge: streckung } = bahn(u)
     // Fuß auf der Spirale; von dort ein Kreisbogen, dessen Spitze nachgezogen wird
     const am = winkel - dreh
@@ -111,7 +130,12 @@ function klingen(ziel: Float32Array, t: number, rein: number, glanz: (k: number)
       return { x: fx + Math.sin(start - halb) * sehne, y: fy - Math.cos(start - halb) * sehne, tx: Math.sin(w), ty: -Math.cos(w) }
     }
     const breite = (x: number) => teil.b * (x < teil.knick ? teil.fuss + (1 - teil.fuss) * (x / teil.knick) : (1 - x) / (1 - teil.knick)) * (1 - 0.4 * rein) * g
-    const hell = glanz(buendel)
+    return { ort, breite }
+}
+function klinge(ecke: Ecke, { teil, winkel }: Strahl, u: number, rein: number, hell: number, dunkel: readonly number[]) {
+    const lage = klingenlage(teil, winkel, u, rein)
+    if (!lage) return
+    const { ort, breite } = lage
     // Am Platz gelten die festen Tonstufen der fertigen Sonne; je weiter weg, desto fließender
     const lose = weich(0, 0.42, u)
     const quer = Math.cos(winkel) * LICHT[0] + Math.sin(winkel) * LICHT[1]
@@ -153,14 +177,43 @@ function klingen(ziel: Float32Array, t: number, rein: number, glanz: (k: number)
         ecke(rx, ry, ca); ecke(ox, oy, ca); ecke(sx, sy, cb); ecke(ox, oy, ca); ecke(vx, vy, cb); ecke(sx, sy, cb)
       }
     }
-  }
-  return n / WERTE
 }
+/** Dreht ein Bündel von seinem Ort bei `u` gerade nach oben und bringt es auf seine Größe am Platz */
+export function hinstellen(k: number, u: number) {
+  const { groesse, dreh } = bahn(u)
+  const a = dreh - (k * Math.PI) / 4
+  const [c, s] = [Math.cos(a) / groesse, Math.sin(a) / groesse]
+  return (x: number, y: number): [number, number] => [x * c - y * s, x * s + y * c]
+}
+/** Ein Bündel, wie es bei `u` aussieht, aber gerade hingestellt (nach oben, in der Größe am Platz): Vorlage für ebenen.ts, die es dreht und vergrößert */
+export function buendelform(ziel: Float32Array, k: number, u: number, hell: number, nur = -1) {
+  const gerade = hinstellen(k, u)
+  let n = 0
+  const kasten = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }
+  const ecke: Ecke = (x, y, f) => {
+    const [px, py] = gerade(x, y)
+    kasten.x0 = Math.min(kasten.x0, px); kasten.x1 = Math.max(kasten.x1, px); kasten.y0 = Math.min(kasten.y0, py); kasten.y1 = Math.max(kasten.y1, py)
+    ziel[n++] = px; ziel[n++] = py; ziel[n++] = f[0]; ziel[n++] = f[1]; ziel[n++] = f[2]; ziel[n++] = 1
+  }
+  STRAHLEN.filter((q) => q.buendel === k).forEach((q, i) => { if (nur < 0 || i === nur) klinge(ecke, q, u, 0, hell, [0, 0, 0]) })
+  return { zahl: n / WERTE, kasten }
+}
+/** Umriss eines Bündels bei `u`, wo es wirklich ist (Scheibenradien um die Sonne): danach richtet ebenen.ts die Vorlagen aus. `nur`: nur dieser Strahl des Bündels */
+export function umriss(k: number, u: number, nur = -1): [number, number][] {
+  return STRAHLEN.filter((s) => s.buendel === k).filter((_, i) => nur < 0 || i === nur).flatMap(({ teil, winkel }) => {
+    const { ort, breite } = klingenlage(teil, winkel, u, 0)!
+    return [0, 0.2, 0.4, 0.6, 0.8, 1].flatMap((x) => {
+      const [o, w] = [ort(x), breite(x)]
+      return [[o.x - o.ty * w, o.y + o.tx * w], [o.x + o.ty * w, o.y - o.tx * w]] as [number, number][]
+    })
+  })
+}
+export const BUENDEL_WERTE = (PUNKTE / 8) * WERTE
 
-const KLINGE_ECKEN = `#version 300 es
+export const KLINGE_ECKEN = `#version 300 es
 in vec2 e;in vec4 farbe;uniform vec2 mitte,bild,schub;uniform float r;out vec4 c;
 void main(){vec2 p=mitte+vec2(e.x+schub.x,-e.y-schub.y)*r;gl_Position=vec4(p/bild*2.-1.,0.,1.);c=farbe;}`
-const KLINGE_FARBE = `#version 300 es
+export const KLINGE_FARBE = `#version 300 es
 precision mediump float;in vec4 c;uniform vec4 ton;uniform float misch,deckt;out vec4 aus;
 void main(){aus=vec4(mix(c.rgb,ton.rgb,misch),1.)*deckt;}`
 

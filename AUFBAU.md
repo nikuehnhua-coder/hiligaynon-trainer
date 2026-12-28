@@ -82,7 +82,13 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
     Nur Antippen oder eine Taste beendet das Intro, eine Größenänderung nicht.
   - **Nichts Schweres, solange sich etwas bewegt:** Die Straße wird erst aufgebaut, wenn alles stillsteht (`introRuht` in `buehne.ts`, Meldung `ruht` bei 2,9 s; Antippen löst es sofort aus). Nur in Safari: Chrome zeichnet unabhängig weiter, und mit langem Stau samt Kamerafahrt würde der Start dort bis 1,6 s länger. Vorher
     lag dieser Aufbau mitten im Flug und hielt auf dem iPhone das Bild bis 0,2 s an. Die Dateien laden trotzdem früh.
-  - `takt.ts`: Safari gibt Arbeitern einen ungenauen Bildtakt (15–23 ms statt 16,7). Dort zählt der Zeichner selbst, die Seite schickt ihm je Bild die Uhrzeit des Bildschirms zum Angleichen. Chrome bleibt beim eigenen Takt.
+  - **Ebenen statt Leinwand** (seit 2026-12-29, `ebenen.ts`, `vorlagen.ts`): Der Zeichner malt vor dem Start alle Formen auf Sammelbilder (etwa 0,3 s, noch im hellen Dunst), danach verschiebt, verzerrt und
+    blendet nur noch der Grafikchip. Los geht es, wenn alles gezeichnet ist und vier Bilder ruhig waren. Die Leinwand übernimmt beim Laden, bei Größenänderung und beim Übergang in die Straße. Der alte Weg
+    (`leinwand`) bleibt wählbar: Messseite, gemerkt in `startweg.ts`. Regeln für Safari: Bewegungen nie mit `delay` anlegen (starten sonst über die Seite), Bilder als Sammelbild übertragen, nie einzeln.
+  - **Heller Beginn:** Startbilder, Seite, Leisten und die Fläche `.dunst` haben dasselbe fast weiße `#fdfcf9`, der Dunst löst sich in 0,36 s auf. Safari liest die Leistenfarbe nur einmal, deshalb bleiben die Leisten
+    dort beim Start hell. Der Schleier hinter der Uhr folgt der Farbe von `#intro`: Weinrot erst ab `.name`, wenn der Himmel oben wirklich rot ist.
+  - Eine bereitliegende neue Fassung lädt nie, solange das Intro läuft (`aktualisierung.ts`), sonst blitzt es mitten im Flug.
+  - `takt.ts` (nur noch für die Leinwand): Safari gibt Arbeitern einen ungenauen Bildtakt (15–23 ms statt 16,7). Dort zählt der Zeichner selbst, die Seite schickt ihm je Bild die Uhrzeit des Bildschirms zum Angleichen. Chrome bleibt beim eigenen Takt.
   - Wo Sonne und Name stehen, sagt `lage()` in `zeichner.ts`: am Handy der Name unter den Ringen, quer mit kleinerer Sonne, auf großen Schirmen dicht unter der Sonne. Der Ladetext hängt am Namen.
   - `zeichner.ts`: Hintergrund, Klingen, Scheibe, Strahlen, Übergang. Die runde Fassung liegt in `alt/`: Daraus ist das Icon gezeichnet, nicht löschen.
   - `ladestand.ts`: wie weit die App wirklich ist, acht Schritte. Dateien melden sich über die Ladeliste des Browsers, `lernstand`, `strasse` und `fertig` meldet die App mit `geschafft`.

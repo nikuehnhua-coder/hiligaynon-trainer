@@ -3,7 +3,7 @@
 import { buehneHolen, introSteht, introVorbei, strahlenSitzen } from './buehne.ts'
 import { spielen } from './intro-spiel.ts'
 
-/** Erfüllt, sobald das Intro zu sehen ist, spätestens nach 0,7 Sekunden */
+/** Erfüllt, sobald die App laden darf (siehe intro-spiel.ts), spätestens nach 0,7 Sekunden */
 let los = () => {}
 export const introLaeuft = new Promise<void>((f) => (los = f))
 

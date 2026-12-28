@@ -4,10 +4,13 @@ import { ablauf, type Masse, type Meldung } from './ablauf.ts'
 import type { Buehne, Landeplatz } from './buehne.ts'
 import { sonne } from './sonnenform.ts'
 import type { Fassung } from './alt/zeichner.ts'
+import { ebenenBauen, type Ebenenspiel } from './ebenen.ts'
+import { startweg } from './startweg.ts'
 import { beimLaden, ladeanteil, LANGE_MS, RUHIG_MS } from './ladestand.ts'
-import { einrichten, lage, morgenFarbe, ZEIT } from './zeichner.ts'
+import type { Vorlage } from './vorlagen.ts'
+import { DUNST, DUNST_MS, einrichten, lage, morgenFarbe, NACHT, RASTET, ZEIT } from './zeichner.ts'
 
-export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; tempo?: number; fassung?: Fassung; eigenerTakt?: boolean }) | { schirm: number } | { ziel: Landeplatz | null } | { laden: number } | Masse
+export type Auftrag = (Masse & { leinwand: OffscreenCanvas; ruhig: boolean; tempo?: number; fassung?: Fassung; eigenerTakt?: boolean; /** Den Flug mit vorab gezeichneten Ebenen spielen (ebenen.ts) */ ebenen?: boolean; schirmdichte?: number }) | { los: number } | { vorbereiten: true } | { schirm: number } | { ziel: Landeplatz | null } | { laden: number } | Masse
 
 export interface Spiel {
   /** Ist die App so weit? null: noch warten, 'einfach': da, aber ohne Szene */
@@ -24,13 +27,15 @@ export interface Spiel {
   ruhig?: boolean
   tempo?: number
   fassung?: Fassung
+  /** Wer den Flug zeigt; sonst gilt die Wahl der Messseite */
+  mit?: 'ebenen' | 'leinwand'
 }
 
 /** Was außer der Szene mit auftaucht: die Bedienung darunter */
 const BEDIENUNG = '.strassen-pfad > :not(.buehne)'
 
 /** Gibt `ueberspringen` und `stopp` zurück */
-export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuft, ruht, sitzt, ruhig = false, tempo = 1, fassung }: Spiel) {
+export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuft, ruht, sitzt, ruhig = false, tempo = 1, fassung, mit = startweg() }: Spiel) {
   const masse = (): Masse => ({ b: flaeche.clientWidth, h: flaeche.clientHeight, d: Math.min(2, devicePixelRatio || 1) })
   // In der App steht sie schon in index.html
   const leinwand = flaeche.querySelector('canvas') ?? document.createElement('canvas')
@@ -39,6 +44,7 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
   let bewegungen: Animation[] = []
   let [vorbei, ende, oeffnet, uebersprungen, standbild] = [false, false, false, false, ruhig]
   let oeffnen: (ziel: Landeplatz | null) => void = () => {}
+  let spiel: Ebenenspiel | null = null
   let laden: (anteil: number) => void = () => {}
   const uebergang = fassung ? 1 : ZEIT.uebergang
 
@@ -69,26 +75,47 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     const id = window.setTimeout(stopp, ms + 20)
     aufraeumen.push(() => window.clearTimeout(id))
   }
-  /** Der Himmel am oberen Rand als Farbe der Seite: Danach färbt der Browser die Leiste hinter der Uhr. Im selben Takt wie auf der Leinwand */
+  const vomHome = !!(navigator as { standalone?: boolean }).standalone
+  /** Farbe hinter der Uhr. Vom Homescreen gibt es keine Leisten, und Safari liest die Farbe nur einmal am Anfang ab und übernimmt spätere nur halb
+   *  (ausprobiert mit iOS 27, auch mit eigenen Streifen am Rand): Dort bleiben sie den ganzen Start über hell wie der Anfang, ohne Wechsel */
+  const mitfaerben = !vomHome && !(navigator.vendor.startsWith('Apple') && navigator.maxTouchPoints > 0)
+  const rand = (farbe: string) => {
+    if (!mitfaerben) return
+    leiste?.setAttribute('content', farbe)
+    document.body.style.backgroundColor = farbe
+  }
+  const randWeg = () => {
+    document.body.style.backgroundColor = ''
+  }
+  /** `f` mehrmals je Sekunde mit dem Fortschritt 0–1. Nicht in jedem Bild: Die Seite soll beim Flug nichts zu tun haben */
+  const nachundnach = (ms: number, f: (x: number) => void) => {
+    const ab = performance.now()
+    const id = window.setInterval(() => {
+      const x = Math.min(1, (performance.now() - ab) / ms)
+      f(x)
+      if (x === 1) window.clearInterval(id)
+    }, 120)
+    aufraeumen.push(() => window.clearInterval(id))
+    return () => window.clearInterval(id)
+  }
+  /** Der Morgendunst vom Anfang löst sich auf */
+  const dunstWeg = () => {
+    const dunst = flaeche.querySelector<HTMLElement>('.dunst')
+    if (!dunst) return
+    if (standbild) return dunst.remove()
+    // Bei den Ebenen läuft er schon mit
+    if (!spiel) dunst.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DUNST_MS / tempo, easing: 'ease-in-out', fill: 'forwards' })
+    spaeter(() => dunst.remove(), (DUNST_MS + 400) / tempo)
+    nachundnach(DUNST_MS / tempo, (x) => rand(`color-mix(in srgb, ${NACHT} ${Math.round(x * 100)}%, ${DUNST})`))
+  }
+  /** Der Himmel am oberen Rand, im selben Takt wie im Bild */
   const sonnenaufgang = () => {
     const { b, h } = masse()
     const o = lage(b, h)
-    const farbe = (x: number) => morgenFarbe(ZEIT.morgen + x * ZEIT.rot, o.y / o.r)
-    const zeit = { duration: (ZEIT.rot * 1000) / tempo }
-    const farben = Array.from({ length: 13 }, (_, i) => farbe(i / 12))
-    const laeufe = [
-      flaeche.animate(farben.map((f) => ({ backgroundColor: f, boxShadow: `0 0 0 200px ${f}` })), zeit),
-      document.body.animate(farben.map((f) => ({ backgroundColor: f })), zeit),
-    ]
-    const ab = performance.now()
-    const id = window.setInterval(() => {
-      const x = Math.min(1, (performance.now() - ab) / zeit.duration)
-      leiste?.setAttribute('content', farbe(x))
-      if (x === 1) window.clearInterval(id)
-    }, 100)
+    const halt = nachundnach((ZEIT.rot * 1000) / tempo, (x) => rand(morgenFarbe(ZEIT.morgen + x * ZEIT.rot, o.y / o.r)))
     himmelWeg = () => {
-      window.clearInterval(id)
-      laeufe.forEach((a) => a.cancel())
+      halt()
+      randWeg()
       leisteFrei()
     }
   }
@@ -98,11 +125,15 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     const farbe = document.documentElement.style.getPropertyValue('--rand')
     if (farbe) leiste?.setAttribute('content', farbe)
   }
-  let himmelWeg = leisteFrei
+  let himmelWeg = () => {
+    randWeg()
+    leisteFrei()
+  }
   aufraeumen.push(() => himmelWeg())
   const ueberspringen = () => {
     if (uebersprungen) return
     uebersprungen = true
+    laeuft?.()
     ruht?.()
     // Kommt die Szene gleich, gehört sie dazu; sonst nicht darauf warten
     geduld = performance.now() + 600
@@ -175,6 +206,7 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
     if (vorbei) return
     performance.mark(`intro ${m}`) // zum Nachmessen auf Geräten
     if (m === 'da' || m === 'geht nicht') laeuft?.()
+    if (m === 'da') dunstWeg()
     if (m === 'ruht' || m === 'geht nicht' || ruhig) ruht?.()
     if (m === 'name') sitzt?.()
     if (m === 'geht nicht') stillesBild()
@@ -222,14 +254,23 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
   }
   if ('transferControlToOffscreen' in leinwand) {
     const arbeiter = new Worker(new URL('./arbeiter.ts', import.meta.url), { type: 'module' })
-    const senden = (a: Auftrag, mit: Transferable[] = []) => arbeiter.postMessage(a, mit)
-    arbeiter.onmessage = (e: MessageEvent<Meldung>) => melden(e.data)
+    const senden = (a: Auftrag, dazu: Transferable[] = []) => arbeiter.postMessage(a, dazu)
+    const ebenen = mit === 'ebenen' && !ruhig && !fassung
+    arbeiter.onmessage = (e: MessageEvent<Meldung | 'zeichnet' | 'uebernommen' | { vorlagen: Vorlage[] }>) => {
+      if (typeof e.data === 'object') ebenenStarten(e.data.vorlagen)
+      else if (e.data === 'zeichnet') laeuft?.()
+      else if (e.data === 'uebernommen') uebernommen()
+      else melden(e.data)
+    }
     arbeiter.onerror = () => melden('geht nicht')
     const bild = leinwand.transferControlToOffscreen()
     // Safari gibt Arbeitern einen ungenauen Bildtakt (takt.ts)
     const eigenerTakt = navigator.vendor.startsWith('Apple') && !ruhig
-    senden({ leinwand: bild, ruhig, tempo, fassung, eigenerTakt, ...masse() }, [bild])
-    if (eigenerTakt) {
+    senden({ leinwand: bild, ruhig, tempo, fassung, eigenerTakt, ebenen, schirmdichte: Math.min(3, devicePixelRatio || 1), ...masse() }, [bild])
+    let schirmLaeuft = false
+    const schirmTakt = () => {
+      if (!eigenerTakt || schirmLaeuft) return
+      schirmLaeuft = true
       let id = 0
       const schirm = (t: number) => {
         senden({ schirm: performance.timeOrigin + t })
@@ -238,9 +279,55 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
       id = requestAnimationFrame(schirm)
       aufraeumen.push(() => cancelAnimationFrame(id))
     }
-    oeffnen = (ziel) => senden({ ziel })
-    laden = (n) => senden({ laden: n })
-    groesse(senden)
+    if (!ebenen) schirmTakt()
+    /** Der Flug auf dem Grafikchip. Muss danach etwas gezeichnet werden (Ladeanzeige, Übergang, neue Größe), übernimmt die Leinwand im selben Bild */
+    let dann: (() => void)[] = []
+    const uebernehmen = (f: () => void) => {
+      if (!spiel) return f()
+      schirmTakt()
+      dann.push(f)
+      if (dann.length === 1) senden({ los: spiel.jetzt() })
+    }
+    const uebernommen = () => {
+      // Zwei Bilder warten: Erst dann ist das erste Bild der Leinwand sicher zu sehen
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        spiel?.weg()
+        spiel = null
+        for (const f of dann.splice(0)) f()
+      }))
+    }
+    const ebenenStarten = (vorlagen: Vorlage[]) => {
+      if (vorbei) return
+      const bau = ebenenBauen(leinwand, vorlagen, masse(), tempo, flaeche.querySelector<HTMLElement>('.dunst'), flaeche.querySelector<HTMLElement>('.intro-name'))
+      // Erst wenn alle Ebenen einmal im Bild waren und die ladende App ein paar Bilder lang Ruhe gibt, geht es los. Solange steht der helle Dunst
+      const ruhe = (f: () => void) => {
+        const spaetestens = performance.now() + 500
+        let [vor, gut] = [0, 0]
+        const bild = (t: number) => {
+          gut = vor && t - vor < 24 ? gut + 1 : 0
+          vor = t
+          if (gut >= 4 || performance.now() > spaetestens) f()
+          else requestAnimationFrame(bild)
+        }
+        requestAnimationFrame(bild)
+      }
+      ruhe(() => {
+        if (vorbei) return
+        const s = (spiel = bau.los())
+        aufraeumen.push(() => s.weg())
+        const zeiten: [Meldung, number][] = [['da', 0], ['morgen', ZEIT.morgen], ['name', ZEIT.name], ['ruht', ZEIT.name + 0.5], ['ende', ZEIT.ende]]
+        // Die App lädt, während der Arbeiter die Vorlagen zeichnet. Ihre Straße baut sie erst, wenn die Strahlen sitzen: Vorher nähme sie dem Grafikchip
+        // Rechenzeit weg, und es ruckelte. Die übrigen Zeitpunkte erst setzen, wenn er alle Bewegungen sicher übernommen hat
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (vorbei) return
+          aufraeumen.push(spaeter(() => ruht?.(), Math.max(0, ((Math.max(...RASTET) - s.jetzt()) * 1000) / tempo)))
+          for (const [m, t] of zeiten) aufraeumen.push(spaeter(() => { melden(m); if (m === 'ruht') senden({ vorbereiten: true }) }, Math.max(0, ((t - s.jetzt()) * 1000) / tempo)))
+        }))
+      })
+    }
+    oeffnen = (ziel) => uebernehmen(() => senden({ ziel }))
+    laden = (n) => uebernehmen(() => senden({ laden: n }))
+    groesse((m) => uebernehmen(() => senden(m)))
     aufraeumen.push(() => arbeiter.terminate())
   } else {
     // Ältere Browser: im Hauptteil zeichnen

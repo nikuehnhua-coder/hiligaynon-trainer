@@ -2264,6 +2264,19 @@ textarea {
 }
 
 /* ---------- Profil ---------- */
+/* Bleibt oben stehen, auch unter der Uhr; darunter läuft der Inhalt weich in den Sand aus */
+.profil-kopf {
+  margin-bottom: 20px;
+  box-shadow: none;
+}
+.profil-kopf::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 18px;
+  background: linear-gradient(var(--sand), color-mix(in srgb, var(--sand) 0%, transparent));
+  pointer-events: none;
+}
 .profil {
   display: flex;
   flex-direction: column;
@@ -3984,11 +3997,6 @@ textarea {
     display: block;
     column-count: 2;
     column-gap: 32px;
-  }
-
-  .profil > .leiste {
-    column-span: all;
-    margin-bottom: 20px;
   }
 
   .profil > .bereich {

@@ -1,5 +1,5 @@
 import { nachOben } from './geraet'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, holeEinstellung, setzeEinstellung } from './db'
 import { stempelLesen } from './stempel'
@@ -63,14 +63,15 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
 
   if (einstellungen)
     return (
-      <main className="profil einstellungen">
-        <div className="leiste">
+      <>
+      <Kopf>
           <button className="zurueck" onClick={() => setEinstellungen(false)}>
             ‹ {tx('Profil', 'Profile')}
           </button>
           <span className="leiste-titel">{tx('Einstellungen', 'Settings')}</span>
           <span />
-        </div>
+      </Kopf>
+      <main className="profil einstellungen">
       <section className="bereich">
           <h2 className="abschnitt">{tx('Lernen', 'Learning')}</h2>
           <div className="gruppe sprachwahl">
@@ -208,11 +209,12 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
         <Sicherung />
         <PruefLink />
       </main>
+      </>
     )
 
   return (
-    <main className="profil">
-      <div className="leiste">
+    <>
+      <Kopf>
         <span />
         <span className="leiste-titel">{tx('Profil', 'Profile')}</span>
         <button
@@ -222,7 +224,8 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
         >
           <ZahnradSymbol />
         </button>
-      </div>
+      </Kopf>
+    <main className="profil">
       <AbgleichZeile onClick={() => setEinstellungen(true)} />
 
       <section className="bereich">
@@ -382,6 +385,7 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
       </section>
 
     </main>
+    </>
   )
 }
 
@@ -389,6 +393,15 @@ const wochentagLang = (tag: string) =>
   new Date(`${tag}T12:00`).toLocaleDateString(tx('de-DE', 'en-GB'), { weekday: 'long' })
 
 /** Abschnitt zum Auf- und Zuklappen; was darin steht, entsteht erst beim Öffnen. */
+/** Kopfzeile, bleibt beim Scrollen stehen. Außerhalb von `main`: Am Desktop fließt das in zwei Spalten, dort klebt nichts */
+function Kopf({ children }: { children: ReactNode }) {
+  return (
+    <header className="kleben profil-kopf">
+      <div className="leiste">{children}</div>
+    </header>
+  )
+}
+
 function Klappe({
   titel,
   zahl,
@@ -398,7 +411,7 @@ function Klappe({
   titel: string
   zahl: string
   offen: boolean
-  children: React.ReactNode
+  children: ReactNode
 }) {
   const [offen, setOffen] = useState(anfangs)
   return (

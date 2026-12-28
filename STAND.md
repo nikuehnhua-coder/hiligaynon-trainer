@@ -2,17 +2,20 @@
 
 Stand: 2026-12-28. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
 
-## Nachtauftrag (2026-12-28)
-Auftrag: `auftraege-archiv/AUFTRAG-NACHT.md`, selbst Entschiedenes: `FRAGEN.md` 30 bis 34. Alles live.
-- **Zahlen beim Wiederholen:** draußen und in der Übung dieselbe Zahl. Vorher zählten die Anzeigen beide Richtungen, die Übung nur die eingestellte, und sie rechneten nicht neu, wenn tagsüber ein Wort dazukam.
-- **Schreiben:** Aufgabe, Feld und Knopf stehen fest über der Tastatur.
-- **Schaffnerin** (Arbeitsname Maymay): Einführung für Neue, Hallo für alle anderen, neue Linien, „fällig“, ab und zu ein Spruch. Noch nicht zufrieden: In Safari bleibt die Uhrleiste hell, während die Einführung den Rest abdunkelt;
-  ihre Sätze hat noch keine Muttersprachlerin geprüft (Liste in `FRAGEN.md` 32).
-- **Start:** kein Stocken mehr im bewegten Teil, Name am Handy unter den Ringen. Was iOS vor dem ersten Bild selbst macht: `MAENGEL.md`.
-- **Musik: nur Hörprobe** (`…/?musik`), nicht eingebaut. **Wenn er etwas auswählt, so einbauen:** Ton nur bei offener Straße im Lernen-Tab, sonst weich ausblenden; eigener Schalter, unabhängig von den Klängen; der Stummschalter des iPhones gilt und
+## Schaffnerin 2 und Musik (2026-12-28)
+Auftrag: `auftraege-archiv/AUFTRAG-SCHAFFNERIN-2.md`, selbst Entschiedenes: `FRAGEN.md` 32 und 34. Alles live.
+- **Schaffnerin** (Arbeitsname Maymay): steht in der Einführung fest an einer Stelle, bewegt sich weich, zeigt und schaut richtig, neu gezeichnet; alt und neu nebeneinander auf `…/?schaffnerin`. Regeln: `STIL.md` 36.
+  Noch nicht zufrieden: Beim Zeigen zur Straße ist der Finger klein gegen die Scheine; auf 320 Pixel breiten Handys ist die Blase schmal und hoch. Ihre Sätze hat noch keine Muttersprachlerin geprüft (Liste in `FRAGEN.md` 32).
+- **Musik: nur Hörprobe** (`…/?musik`), nicht eingebaut. „Morgens am Kai“ gibt es in drei neuen Fassungen (A behutsam, B Strand, C mutig, `scripts/musik/kai.mjs`), darunter die erste. Er entscheidet mit seiner Schwester.
+  Gemessen, nicht gehört: Alle gleich laut, die Töne schwellen in rund 17 ms an statt sofort, harte Anschläge 16,8 dB vorher, 12,8 / 10,8 / 10,0 dB jetzt (A / B / C), Höhen gleich geblieben.
+  **Wenn er etwas auswählt, so einbauen:** Ton nur bei offener Straße im Lernen-Tab, sonst weich ausblenden; eigener Schalter, unabhängig von den Klängen; der Stummschalter des iPhones gilt und
   Musik des Nutzers läuft weiter (`navigator.audioSession.type = 'ambient'`, wo vorhanden; die Hörprobe benutzt absichtlich `playback`); am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen;
   fertige kleine Tondateien, nie dauernd berechnen. Danach Wärme und Last prüfen (`tests/leistung.mjs`).
 - **Nicht geprüft:** echtes iPhone und Android, wie die Musik klingt.
+
+## Nachtauftrag (2026-12-28)
+Auftrag: `auftraege-archiv/AUFTRAG-NACHT.md`, selbst Entschiedenes: `FRAGEN.md` 30 bis 34. Alles live: Zahlen beim Wiederholen (draußen und drinnen gleich), Schreiben fest über der Tastatur, erste Schaffnerin, ruhigere Startanimation.
+Was iOS vor dem ersten Bild selbst macht: `MAENGEL.md`.
 
 ## Leistung und Stabilität (2026-12-26)
 Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidungen: `FRAGEN.md` 28, Technik: `AUFBAU.md` („Puls“, „Nach einem Neustart“). Zurück ginge es mit dem git-Tag `vor-leistung`.
@@ -35,7 +38,7 @@ Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidu
 3. **Auf seinem iPhone ansehen lassen** (Tempo und Wärme hat er am 26.12. bestätigt): Wischen und „Stau ansehen“ nach dem Nachtrag, Anmeldecode, Intro, Fahrt, Nachtlicht, Update, Offline, Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 17.
-5. **Seine Meinung zu Schaffnerin (Name, Aussehen, Sprüche) und Hörprobe** (`FRAGEN.md` 32 und 34).
+5. **Seine Meinung:** Name der Schaffnerin und welche Fassung von „Morgens am Kai“ (A, B, C oder die erste; `FRAGEN.md` 32 und 34). Danach die Musik einbauen.
 6. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git

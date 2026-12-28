@@ -37,18 +37,18 @@ Das Herumspringen wirkt nicht gut: In der Einführung steht sie am Handy auf vie
 
 ## 5. Musik: „Morgens am Kai“ weiterentwickeln
 Aufbau und besonders der Anfang sind „verdammt gut“, erinnern an die Stimmung von Stardew Valley. Das soll bleiben, aber nichts daraus nachspielen. Auch die Instrumente passen.
-- [ ] Takte 1 bis 8 behalten Melodie, Akkorde und Ruhe; dort nur Klang und Anschlag ändern
-- [ ] Ende: Ab Takt 17 (etwa Sekunde 46) kippt es in e-Moll, Marimba wird schwer, Melodie endet tief: melancholisch, fast Schlaflied. Neu schreiben: bleibt in Dur, etwas mehr Schwung, Melodie endet offen und hell, sodass der Anfang wie eine Antwort klingt
-- [ ] Töne zu kräftig: weicherer Anschlag bei Kalimba, Ukulele und Marimba, weniger Klopfen am Tonanfang, leisere Spitzen, mehr Unterschied zwischen leise und laut. Nicht dumpf, nicht verwaschen. Jetzt springt die Lautstärke bei einem Anschlag um etwa 11 dB in 20 ms: deutlich sanfter, vorher und nachher messen
-- [ ] Klingt ein bisschen nach chinesischem Tempel (fast reine Pentatonik, glockige Kalimba, viel Hall). Quarte und Septime der Tonleiter öfter in der Melodie, Terzen und Sexten als zweite Stimme, weniger Hall und weniger Glocke auf der Melodie
-- [ ] Mehr Strand: locker geschlagene Ukulele mit leichtem Off-Beat, warme Akkorde mit Sexte oder großer Septime, weiche Gitarre mit kleinen Slides, sanfter Shaker, federnder Bass. Entspannt, kein Hawaii-Klischee, keine Hotellobby
-- [ ] Etwa 90 bis 110 Sekunden, mit einem zweiten fröhlichen Teil, damit sich die Schleife nicht abnutzt
-- [ ] Drei Fassungen auf die Hörseite, ganz oben: A nur weicher und mit neuem Ende, B dazu mit deutlich mehr Strand, C die mutigste Strandfassung. Darunter das Original zum Vergleich und die übrigen Stücke. Gleiche Lautstärke, Umschalten an derselben Stelle ohne Pause
-- [ ] Noch nicht in die App einbauen. Er entscheidet mit seiner Schwester
+- [x] Takte 1 bis 8 behalten Melodie, Akkorde und Ruhe; dort nur Klang und Anschlag ändern
+- [x] Ende: Ab Takt 17 (etwa Sekunde 46) kippt es in e-Moll, Marimba wird schwer, Melodie endet tief: melancholisch, fast Schlaflied. Neu schreiben: bleibt in Dur, etwas mehr Schwung, Melodie endet offen und hell, sodass der Anfang wie eine Antwort klingt
+- [x] Töne zu kräftig: weicherer Anschlag bei Kalimba, Ukulele und Marimba, weniger Klopfen am Tonanfang, leisere Spitzen, mehr Unterschied zwischen leise und laut. Nicht dumpf, nicht verwaschen. Jetzt springt die Lautstärke bei einem Anschlag um etwa 11 dB in 20 ms: deutlich sanfter, vorher und nachher messen
+- [x] Klingt ein bisschen nach chinesischem Tempel (fast reine Pentatonik, glockige Kalimba, viel Hall). Quarte und Septime der Tonleiter öfter in der Melodie, Terzen und Sexten als zweite Stimme, weniger Hall und weniger Glocke auf der Melodie
+- [x] Mehr Strand: locker geschlagene Ukulele mit leichtem Off-Beat, warme Akkorde mit Sexte oder großer Septime, weiche Gitarre mit kleinen Slides, sanfter Shaker, federnder Bass. Entspannt, kein Hawaii-Klischee, keine Hotellobby
+- [x] Etwa 90 bis 110 Sekunden, mit einem zweiten fröhlichen Teil, damit sich die Schleife nicht abnutzt
+- [x] Drei Fassungen auf die Hörseite, ganz oben: A nur weicher und mit neuem Ende, B dazu mit deutlich mehr Strand, C die mutigste Strandfassung. Darunter das Original zum Vergleich und die übrigen Stücke. Gleiche Lautstärke, Umschalten an derselben Stelle ohne Pause
+- [x] Noch nicht in die App einbauen. Er entscheidet mit seiner Schwester
 
 ## Prüfen und Abschluss
 - [x] Schaffnerin: eigene Abläufe, Simulator in Safari und vom Homescreen, kleines Handy, Querformat, Desktop, tags und nachts, Obergrenzen-Test. Startzeit und Last in Ruhe unverändert. Den Rest nur kurz
-- [ ] Musik: Schleife ohne Knacken, kein Übersteuern, nichts Schrilles
-- [ ] Lernstand unverändert, Tests stumm. Schaffnerin und Hörseite einzeln veröffentlichen
-- [ ] `STIL.md`, `STAND.md` und Vorschauseite aktualisieren (alt und neu nebeneinander), Auftrag ins Archiv
-- [ ] Bericht kurz und ohne Fachsprache, mit Links zu beiden Seiten und dem, womit ich selbst noch nicht zufrieden bin
+- [x] Musik: Schleife ohne Knacken, kein Übersteuern, nichts Schrilles
+- [x] Lernstand unverändert, Tests stumm. Schaffnerin und Hörseite einzeln veröffentlichen
+- [x] `STIL.md`, `STAND.md` und Vorschauseite aktualisieren (alt und neu nebeneinander), Auftrag ins Archiv
+- [x] Bericht kurz und ohne Fachsprache, mit Links zu beiden Seiten und dem, womit ich selbst noch nicht zufrieden bin

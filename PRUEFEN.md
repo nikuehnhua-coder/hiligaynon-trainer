@@ -39,7 +39,8 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 ## Schaffnerin und Hörprobe
 - `node tests/ablauf/alle.mjs schaffnerin` (Einführung, Hallo, „fällig“, neue Linie, Schalter; Teil von `npm run ablauf`), dazu
   `schaffnerin-platz` (13 Bildschirmgrößen: steht sie über alle Schritte auf den Pixel gleich, verdeckt sie etwas? 2 Minuten). Mit `GERAET=iphone` oder `d1280` nur eine Hälfte. Neue Haltungen auf `…/?schaffnerin` ansehen, groß und klein.
-- `node tests/hoerprobe.mjs` (1 Minute, stumm): packt die Töne in Safari und Chrome aus, prüft Übersteuern, Schleife, Längen und alle Knöpfe. `node scripts/musik/bauen.mjs [name]` rechnet sie neu (10 s) und nennt Lautheit und Spitzen.
+- `node tests/hoerprobe.mjs` (1 Minute, stumm): packt die Töne in Safari und Chrome aus, prüft Übersteuern, Schleife, Längen und alle Knöpfe. `node scripts/musik/bauen.mjs [name]` rechnet sie neu (10 s) und nennt Lautheit, Spitzen und wie hart die Töne anfangen; mit `messen` dahinter schreibt es keine Dateien.
+  Bricht der Test mitten drin ab, bleibt sein Server auf Port 4198 offen: beenden, sonst startet kein anderer Test.
   Wie es klingt, kann ich nicht beurteilen, nur messen: Entscheiden muss er.
 
 ## Prüfseite für die Muttersprachlerin

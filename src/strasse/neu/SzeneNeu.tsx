@@ -793,8 +793,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     }
     let schnellBis = 0
     for (const t of zeiten) if (Math.abs(bei(t).v) * welt.s > 0.3) schnellBis = t
-    // Die letzten paar Punkte sieht man kaum noch, sie dauern aber fast eine halbe Sekunde: Die Seite darunter zeigt den neuen Halt schon jetzt
-    const fastDa = zeiten.find((t) => Math.abs(bei(t).rest) * welt.s < 3 && Math.abs(bei(t).v) * welt.s < 0.05) ?? dauer
+    // Den letzten Punkt sieht man nicht mehr, er dauert aber noch eine Viertelsekunde: Die Seite darunter zeigt den neuen Halt schon jetzt
+    const fastDa = zeiten.find((t) => Math.abs(bei(t).rest) * welt.s < 1.2 && Math.abs(bei(t).v) * welt.s < 0.03) ?? dauer
     const bald = window.setTimeout(() => {
       const { fertig } = q
       if (!fertig || Math.abs(ziel - xHalt(welt, q.blick)) > 1) return

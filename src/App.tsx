@@ -22,6 +22,7 @@ import { alleLektionen, type Lektion as LektionT } from './lernpfad'
 import { tx, useSpracheGeladen } from './sprache'
 import { nachOben, randfarbe } from './geraet'
 import { holeEinstellung } from './db'
+import { klang } from './klang'
 import { tagNachtSetzen } from './strasse/neu/tageszeit'
 import { aktualisierungPausieren } from './aktualisierung'
 import { ortMerken, startOrt, type OffeneUebung } from './neustart'
@@ -79,6 +80,8 @@ export default function App() {
   useEffect(() => randfarbe(vollbild ? 'sand' : tab === 'pfad' ? 'himmel' : 'meer'), [tab, vollbild])
 
   useEffect(() => aktualisierungPausieren(vollbild !== null), [vollbild])
+  const uebt = vollbild !== null && !(vollbild.art === 'grammatik' && vollbild.nurLesen)
+  useEffect(() => { if (uebt) klang.beginn() }, [uebt])
 
   if (!sprache) return null // erst zeichnen, wenn die App-Sprache feststeht
 

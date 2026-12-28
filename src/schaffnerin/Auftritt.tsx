@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { Vorlesen } from '../Aussprache'
 import { useBlattTasten } from '../blattTasten'
 import { gescrollt, nachOben, randAbdunkeln } from '../geraet'
+import { spielen } from '../klang'
 import { alleSaetze } from '../saetze'
 import { tx } from '../sprache'
 import { ruheSetzen } from '../strasse/neu/puls'
@@ -112,6 +113,8 @@ export default function Auftritt({ anlass, start, onDa, onEnde }: AuftrittProps)
   // Solange sie groß da ist, ruht die Straße, und am Heck des Jeepneys fehlt sie
   useEffect(() => {
     rufe.current.onDa?.()
+    // In ihrer Tasche klimpert das Wechselgeld
+    spielen('muenzen', { warten: 500, laut: 0.7 })
     ruheSetzen('schaffnerin', true)
     const klein = [...document.querySelectorAll<SVGElement>('.jeep-schaffnerin')]
     for (const e of klein) e.style.opacity = '0'

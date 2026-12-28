@@ -73,7 +73,18 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
   pruefe((await an()) === 'Alles zusammen', `${art}: neben „Alles zusammen“ läuft noch etwas (${await an()})`)
   await druecken(/^Wellen und Möwen/, true)
   pruefe((await an()) === 'Mit Schwung+Wellen und Möwen', `${art}: Meer doppelt (${await an()})`)
-  for (const n of ['Richtig', 'Falsch', 'Lektion geschafft', 'Halt erreicht']) await druecken(new RegExp(`^${n}$`), true)
+  // Jeder Klang der App hat einen Knopf und klingt, jede Fassung; Schleifen gehen beim zweiten Tipp aus
+  for (const b of await p.$$('[data-klang]')) {
+    const n = await b.getAttribute('data-klang')
+    const fassungen = Number((await b.textContent()).match(/(\d) Fassungen/)?.[1] ?? 1)
+    for (let i = 0; i < fassungen; i++) {
+      const vor = await gespielt()
+      await b.click()
+      for (let k = 0; k < 40 && (await gespielt()) === vor; k++) await p.waitForTimeout(50)
+      pruefe((await gespielt()) > vor, `${art}: „${n}“ Fassung ${i + 1} löst keinen Ton aus`)
+    }
+    if (await b.getAttribute('aria-pressed')) { await b.click(); pruefe((await b.getAttribute('aria-pressed')) === 'false', `${art}: „${n}“ geht nicht aus`) }
+  }
   await p.locator('input[type=range]').first().fill('0.2')
   pruefe(!(await p.getByRole('alert').count()), `${art}: Fehlermeldung zu sehen`)
   await p.waitForTimeout(Math.max(0, 13000 - (Date.now() - seit)))

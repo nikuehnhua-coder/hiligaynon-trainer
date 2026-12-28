@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { sprich, Vorlesen } from './Aussprache'
 import { HoerFeld } from './Hoeren'
+import { klaengeVorladen, spielen, ZUM_WISCHEN } from './klang'
 import { Kuerzel, NichtGesucht } from './Lektion'
 import { ausgangssprache, bedeutung, nutzungName, themaName, tx, wortartName } from './sprache'
 import { Zurueck } from './Symbole'
@@ -58,6 +59,7 @@ export function Wischkarte({
 
   const umdrehen = useCallback(() => {
     if (weg.current) return
+    spielen('umdrehen')
     if (!offen && !hilZuerst) sprich(wort, true)
     onUmdrehen()
   }, [offen, hilZuerst, wort, onUmdrehen])
@@ -67,12 +69,15 @@ export function Wischkarte({
       if (weg.current || !offen) return
       weg.current = true
       griff.current = null
+      spielen(gewusst ? 'rechts' : 'links')
       lege((gewusst ? 1 : -1) * Math.max(420, window.innerWidth * 0.7), true)
       if (huelle.current) huelle.current.style.opacity = '0'
       onAntwort(gewusst)
     },
     [offen, onAntwort],
   )
+
+  useEffect(() => void klaengeVorladen(ZUM_WISCHEN), [])
 
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {

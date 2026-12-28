@@ -179,7 +179,6 @@ export default function Grammatik({
       const xp = xpFuerLektion(fehler)
       await lektionEintragen({ lektionId: grammatikLogId(grammatik), xp, fehler, aufgaben, neueWoerter: 0, dauer: dauer.current })
       uebungFertig()
-      klang.geschafft()
       setAbschluss({
         vorher: vorher.current ?? (await belohnungsStand()),
         nachher: await belohnungsStand(),

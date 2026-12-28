@@ -1,4 +1,6 @@
 // Spielt die Hörprobe: ein Stück in der Schleife, dazu Wellen und Möwen in ungleichen Abständen. Alles aus fertigen Dateien (scripts/musik/bauen.mjs).
+import { klangDatei } from '../klang'
+
 const ORDNER = `${import.meta.env.BASE_URL}hoerprobe/`
 /** Vor und hinter der Schleife liegt sie noch einmal: Die komprimierte Datei darf dort ungenau sein (RAND in scripts/musik/bauen.mjs) */
 const RAND = 0.25
@@ -18,8 +20,56 @@ export type Stueck = keyof typeof STUECKE
 export const KAI: Stueck[] = ['kai-meer', 'kai-schwung', 'kai-gemuetlich', 'morgen']
 export const FRUEHER: Stueck[] = ['kai-a', 'kai-b', 'kai-c']
 export type Regler = 'musik' | 'wellen' | 'moewen'
-export const KLAENGE = { richtig: 'Richtig', falsch: 'Falsch', geschafft: 'Lektion geschafft', halt: 'Halt erreicht' } as const
-export type Klang = keyof typeof KLAENGE
+/** Alle Klänge der App. Dateiname, wie er heißt, wann er kommt, wie viele Fassungen; `schleife`: läuft, bis man noch einmal tippt */
+export interface Klang { datei: string; name: string; wann: string; fassungen?: number; schleife?: number }
+const k = (datei: string, name: string, wann: string, fassungen?: number, schleife?: number): Klang => ({ datei, name, wann, fassungen, schleife })
+export const KLAENGE: [string, Klang[]][] = [
+  ['Lernen', [
+    k('beginn', 'Los geht’s', 'Zweimal aufs Blech klopfen, wenn eine Übung beginnt'),
+    k('richtig', 'Richtig', 'Steigt, solange du richtig liegst', 5),
+    k('fast', 'Fast', 'Kleiner Tippfehler', 2),
+    k('falsch', 'Falsch', 'Freundlich, ohne Schimpfen', 3),
+    k('paar', 'Paar gefunden', 'Beim Zuordnen, steigt mit jedem Paar', 5),
+    k('neu', 'Neues Wort', 'Ganz leise, nur wenn es keine Aussprache gibt', 3),
+    k('geschafft', 'Lektion geschafft', 'Mit Fehlern'),
+    k('fehlerfrei', 'Fehlerfrei', 'Etwas reicher'),
+  ]],
+  ['Halte und Linien', [
+    k('stempel', 'Stempel', 'Trifft im Heft auf'),
+    k('halt', 'Halt geschafft', 'Gleich nach dem Stempel'),
+    k('linie', 'Linie geschafft', 'Endstation, der größte Moment'),
+    k('boot', 'Boot', 'Nach Guimaras'),
+    k('faehre', 'Fähre', 'Nach Bacolod'),
+    k('flugzeug', 'Flugzeug', 'Nach Mindanao'),
+  ]],
+  ['Wiederholen', [
+    k('umdrehen', 'Karte umdrehen', 'Sehr leise', 3),
+    k('rechts', 'Weiß ich', 'Karte fliegt nach rechts', 3),
+    k('links', 'Weiß ich nicht', 'Karte fliegt nach links', 3),
+    k('rueckgaengig', 'Rückgängig', 'Karte kommt zurück'),
+    k('tagfertig', 'Alles für heute', 'Nichts mehr fällig'),
+    k('muenzen', 'Münzen', 'Schaffnerin kommt, Tagesziel oder Serie', 3),
+  ]],
+  ['Straße und Start', [
+    k('klick', 'Einrasten', 'Am Halt nach dem Wischen, kaum zu hören', 3),
+    k('hupe', 'Hupe', 'Fahrzeug im Stau antippen'),
+    k('stau', 'Stau', 'Bei „Stau ansehen“'),
+    k('start', 'Sonnenaufgang', 'Nur wo der Browser beim Öffnen schon Ton erlaubt'),
+    k('start-kurz', 'Sonnenaufgang, kurz', 'Bei der ersten Berührung nach dem Öffnen'),
+  ]],
+  ['Umgebung', [
+    k('meer', 'Meer', 'An der Küste', undefined, 12),
+    k('welle', 'Welle', 'An der Küste, ab und zu', 4),
+    k('moewe', 'Möwe', 'An der Küste, tagsüber', 4),
+    k('rohr', 'Wind im Zuckerrohr', 'Auf dem Land', undefined, 14),
+    k('vogel', 'Vogel', 'Im Landesinneren, tagsüber', 5),
+    k('hahn', 'Hahn', 'Morgens'),
+    k('grillen', 'Grillen', 'Nachts', undefined, 12),
+    k('gecko', 'Gecko', 'Nachts, selten'),
+    k('glocke', 'Kirchenglocke', 'Bei Kirchen, selten'),
+    k('wasserfall', 'Wasserfall', 'Mag-aso-Fälle', undefined, 10),
+  ]],
+]
 
 const zwischen = (a: number, b: number) => a + Math.random() * (b - a)
 
@@ -42,7 +92,7 @@ export function spielerBauen(werte: Record<Regler, number>) {
   const holen = (name: string) => {
     let p = vorrat.get(name)
     if (!p) {
-      p = fetch(`${ORDNER}${name}.m4a`).then((a) => (a.ok ? a.arrayBuffer() : Promise.reject(new Error(`${name}: ${a.status}`)))).then((b) => c.decodeAudioData(b))
+      p = fetch(name.startsWith('/') || name.includes(':') ? name : `${ORDNER}${name}.m4a`).then((a) => (a.ok ? a.arrayBuffer() : Promise.reject(new Error(`${name}: ${a.status}`)))).then((b) => c.decodeAudioData(b))
       p.catch(() => vorrat.delete(name))
       vorrat.set(name, p)
     }
@@ -80,6 +130,7 @@ export function spielerBauen(werte: Record<Regler, number>) {
     g.gain.setTargetAtTime(0, ab, sanft)
     q.stop(ab + sanft * 6)
   }
+  const bett = new Map<string, AudioBufferSourceNode>()
   /** Wellen kommen alle 4 bis 11 Sekunden, Möwen selten; Größe, Seite und Höhe wechseln jedes Mal */
   let [letzteWelle, letzteMoewe] = [0, 0]
   const andere = (n: number, alt: number) => { let k = alt; while (k === alt) k = 1 + Math.floor(Math.random() * n); return k }
@@ -146,9 +197,14 @@ export function spielerBauen(werte: Record<Regler, number>) {
       await c.resume()
       await naturAn()
     },
-    async klang(k: Klang) {
+    /** Genau so laut wie in der App. Die Schleifen laufen, bis man noch einmal tippt */
+    async klang(k: Klang, fassung: number, an = true) {
+      const alt = bett.get(k.datei)
+      if (!an) { bett.delete(k.datei); return alt?.stop() }
       await c.resume()
-      geben(await holen(k), summe, { staerke: 0.8 })
+      const b = await holen(klangDatei(k.fassungen ? `${k.datei}-${fassung}` : k.datei))
+      if (k.schleife) bett.set(k.datei, schleife(b, k.schleife, summe))
+      else geben(b, summe)
     },
     regeln(r: Regler, wert: number) {
       weg[r].gain.setTargetAtTime(wert ** 2, c.currentTime, 0.05)

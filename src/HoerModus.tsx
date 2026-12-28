@@ -62,12 +62,12 @@ export default function HoerModus({ onEnde }: { onEnde: () => void }) {
     (nochmal: boolean) => {
       const [erste, ...rest] = schlange ?? []
       const neu: HoerAufgabe[] = nochmal && erste ? [...rest, { ...erste, nochmal: true }] : rest
-      if (!neu.length && gesamt) klang.geschafft()
+      if (!neu.length && gesamt) klang.geschafft(!falsch.length && !ausgelassen)
       setSchlange(neu)
       setAusgang(null)
       setSchritt((n) => n + 1)
     },
-    [schlange, gesamt],
+    [schlange, gesamt, falsch.length, ausgelassen],
   )
   // Falsches kommt am Ende einmal wieder
   const weiter = useCallback(() => naechste(ausgang?.ergebnis === 'falsch' && !aufgabe?.nochmal), [naechste, ausgang, aufgabe])

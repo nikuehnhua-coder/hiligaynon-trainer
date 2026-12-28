@@ -128,8 +128,12 @@ export default defineConfig({
       workbox: {
         globIgnores: ['start/**'], // Startbilder holt iOS beim Hinzufügen selbst
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
-        // Musik wird nicht mit der App geladen, sondern beim ersten Hören; danach ist sie auch offline da
-        runtimeCaching: [{ urlPattern: /\/assets\/[^/]+\.m4a$/, handler: 'CacheFirst', options: { cacheName: 'musik', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } } }],
+        // Musik und Klänge werden nicht mit der App geladen, sondern beim ersten Hören oder einige Zeit nach dem Start; danach ist sie auch offline da
+        runtimeCaching: [
+          { urlPattern: /\/assets\/(zum-)?(lied|thema)-[^/]+\.m4a$/, handler: 'CacheFirst', options: { cacheName: 'musik', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [200] } } },
+          // Klänge und Umgebung (gut 60 kleine Dateien), Platz für zwei Fassungen
+          { urlPattern: /\/assets\/[^/]+\.m4a$/, handler: 'CacheFirst', options: { cacheName: 'klaenge', expiration: { maxEntries: 150 }, cacheableResponse: { statuses: [200] } } },
+        ],
       },
     }),
   ],

@@ -23,7 +23,7 @@ import { Buch, Flamme, UhrSymbol } from './Symbole'
 import { GrammatikBlatt, HaltBlatt, Ring, type Zustand } from './Pfad'
 import { NACHTRAG, stempelLesen } from './stempel'
 import { wortDatei } from './vokabeln'
-import { motor } from './klang'
+import { klaengeVorladen, motor, spielen } from './klang'
 import { Laden } from './strasse/neu/laden'
 import { Abschied, ruheSetzen } from './strasse/neu/puls'
 import { ortMerken, sparsam, startOrt, strasseWieder } from './neustart'
@@ -36,6 +36,8 @@ import { useStau } from './strasse/stau/useStau'
 import type { StauSzeneProps } from './strasse/stau/StauSzene'
 import { useSchaffnerin } from './schaffnerin/useSchaffnerin'
 import { useMusik } from './musik'
+import { stundeJetzt } from './strasse/neu/tageszeit'
+import { stimmungAm, useUmgebung } from './umgebung'
 import type { AuftrittProps } from './schaffnerin/Auftritt'
 import './strasse/strasse.css'
 import './strasse/stau/stau.css'
@@ -168,6 +170,12 @@ function Klemmt() {
   )
 }
 
+/** Meer, Vögel, Grillen: was man an diesem Halt hört */
+function Umgebung({ halt }: { halt: HaltInfo }) {
+  useUmgebung(stimmungAm(halt.ort, halt.szene, stundeJetzt()))
+  return null
+}
+
 export default function Strassenpfad({
   onLektion,
   onEinstufung,
@@ -274,6 +282,10 @@ export default function Strassenpfad({
     return () => window.clearTimeout(t)
   }, [fahrt?.los, fahrt?.wechsel, ohneSzene])
 
+  const stauKlang = useRef<(() => void) | undefined>(undefined)
+  const langerStau = stau.viele
+  useEffect(() => { if (langerStau) void klaengeVorladen(['stau', 'hupe']) }, [langerStau])
+
   // Motorgeräusch zur Fahrt
   const sound = useRef<ReturnType<typeof motor>>(null)
   useEffect(() => {
@@ -293,6 +305,9 @@ export default function Strassenpfad({
   }, [fahrt?.los, ohneSzene])
 
   useEffect(() => { if (fahrt?.wechsel === 'an') sound.current?.fahren(2.4) }, [fahrt?.wechsel])
+  // Auf eine neue Linie geht es mit dem Boot, der Fähre oder dem Flugzeug
+  const reise = fahrt?.los && fahrt.wechsel === 'ab' ? linieVon(pfad.find((e) => e.id === fahrt.nach)!.linie).reise : undefined
+  useEffect(() => { if (reise) spielen(reise, { warten: 1500 }) }, [reise])
 
   // Immer dieselben Funktionen: Sonst würde die Szene bei jeder Änderung neu gezeichnet, auch mitten in der Kamerafahrt
   const szene = useRef({ onHalt: (() => {}) as (i: number) => void, onAngekommen() {} })
@@ -337,6 +352,7 @@ export default function Strassenpfad({
   })
   // Ist die Schaffnerin da, spielt ihr Thema
   useMusik(szeneDa ? (schaffnerin.jetzt ? 'thema' : 'lied') : null)
+
 
   if (!daten) return <Klemmt />
   const { gelernt, stand, grammatik } = daten
@@ -398,7 +414,10 @@ export default function Strassenpfad({
   }
 
   szene.current = {
-    onHalt: haltWaehlen,
+    onHalt(i) {
+      if (!fahrt && i !== iWahl) spielen('klick')
+      haltWaehlen(i)
+    },
     onAngekommen() {
       if (!fahrt?.los) return
       if (fahrt.wechsel === 'ab') return setFahrt({ ...fahrt, wechsel: 'an' })
@@ -424,6 +443,7 @@ export default function Strassenpfad({
         if (stau.unterwegs && !(e.target as Element).closest('.st-szene')) stau.griff.current?.abbrechen()
       }}
     >
+      {szeneDa && <Umgebung halt={halt} />}
       <div className="buehne" ref={buehne}>
         {szeneDa && ohneStrasse && (
           <div className="szene szene-neu">
@@ -471,7 +491,9 @@ export default function Strassenpfad({
             className="st-ansehen"
             onClick={(e) => {
               if (!amJeepney) return zumJeepney()
+              stauKlang.current?.()
               if (stau.weg) return stau.griff.current?.zumJeepney()
+              stauKlang.current = spielen('stau')
               // Bis die Strecke gezeichnet ist, vergeht ein Moment: Der Knopf zeigt gleich, dass er getroffen wurde
               const knopf = e.currentTarget
               knopf.setAttribute('aria-busy', 'true')

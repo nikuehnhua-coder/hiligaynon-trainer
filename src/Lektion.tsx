@@ -3,10 +3,10 @@ import { Nachfrage } from './Nachfrage'
 import { db, stempelSammeln, type Richtung } from './db'
 import { stempelLesen } from './stempel'
 import { belohnungsStand, lektionEintragen, xpFuerLektion, type Stand } from './belohnung'
-import { klang } from './klang'
+import { folge, klang, klangDauer } from './klang'
 import { lektionsWoerterSpeichern } from './lernen'
 import { einheitVon, lektionGeschafft, type Einheit, type Lektion as LektionT } from './lernpfad'
-import { ortVon } from './route'
+import { halteDerLinie, ortVon } from './route'
 import { Stempel } from './Jeepney'
 import { auswahl, gemeint, pruefe, statt, type Ergebnis } from './pruefen'
 import { Formatiert } from './Formatiert'
@@ -22,6 +22,7 @@ import { entwurfLesen, entwurfMerken, entwurfWeg, uebungFertig } from './neustar
 import { anzahl, ausgangssprache, bedeutung, einheitTitel, spracheInfo, tx, useSprache } from './sprache'
 import Sonne from './Sonne'
 import { ErgebnisZeichen, Flamme } from './Symbole'
+import { tonVon } from './aufnahmen'
 import { Vorlesen } from './Aussprache'
 import { HoerFeld } from './Hoeren'
 import { hoerWoerter, pruefeGehoert } from './hoerplan'
@@ -195,6 +196,9 @@ export default function Lektion({ lektion, onEnde: ende }: { lektion: LektionT; 
     return new Set([...bekannt].filter((id) => !neu?.has(id) || ids.indexOf(id) < hier))
   }, [aufgabe, bekannt, neu, lektion])
   const fertig = neu !== null && schlange.length === 0
+  // Ein neues Wort klingt ganz leise an, außer es wird gleich vorgesprochen
+  const neuesWort = aufgabe?.art === 'neu' && !tonVon(aufgabe.wort.id) ? aufgabe.wort.id : null
+  useEffect(() => { if (neuesWort) klang.neu() }, [neuesWort])
 
   const fehlerZahl = [...fehler.values()].reduce((a, b) => a + b, 0)
   const fortschritt = erledigt / Math.max(1, erledigt + schlange.length)
@@ -280,7 +284,6 @@ export default function Lektion({ lektion, onEnde: ende }: { lektion: LektionT; 
         dauer: dauer.current,
       })
       uebungFertig()
-      klang.geschafft()
       // Halt jetzt komplett? Dann gibt es den Stempel.
       const gelernt = new Set((await db.karten.toArray()).map((k) => k.wortId))
       const haltFertig = einheit?.lektionen.every((l) => lektionGeschafft(l, gelernt)) ?? false
@@ -813,6 +816,14 @@ export function Kuerzel({ children }: { children: React.ReactNode }) {
   return <p className="kuerzel">{children}</p>
 }
 
+/** Stempel mit sattem Aufdruck, dann das Jingle; mit der Endstation das große. Für Tagesziel und Serie klimpern danach die Münzen */
+function abschlussKlang({ stempel, fehlerfrei, muenzen }: { stempel: Einheit | null; fehlerfrei: boolean; muenzen: boolean }) {
+  const jingle = !stempel ? (fehlerfrei ? 'fehlerfrei' : 'geschafft') : halteDerLinie(stempel.linie).filter((e) => !e.grammatik).at(-1)?.id === stempel.id ? 'linie' : 'halt'
+  // Der Stempel trifft nach 0,85 s auf (.aufdrucken)
+  const ab = stempel ? 1250 : 150
+  return folge(...(stempel ? [[850, 'stempel'] as [number, 'stempel']] : []), [ab, jingle], ...(muenzen ? [[ab + klangDauer(jingle) + 150, 'muenzen'] as [number, 'muenzen']] : []))
+}
+
 export function Abschluss({
   titel,
   unter,
@@ -840,6 +851,11 @@ export function Abschluss({
   const genauigkeit = Math.round((100 * Math.max(0, aufgaben - fehler)) / Math.max(1, aufgaben))
   const serieNeu = !vorher.heuteAktiv && nachher.heuteAktiv
   const zielNeu = vorher.xpHeute < vorher.tagesziel && nachher.xpHeute >= nachher.tagesziel
+  useEffect(
+    () => abschlussKlang({ stempel, fehlerfrei: fehler === 0, muenzen: serieNeu || zielNeu }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
   const [angezeigtXp, setAngezeigtXp] = useState(0)
 
   useEffect(() => {

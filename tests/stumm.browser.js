@@ -28,6 +28,17 @@
       }
     }
   }
+  // Test-Chromium kann kein AAC und bekäme die Klänge nie zu fassen: Dort gibt es stattdessen eine Sekunde Stille. Nicht, wenn Musik geprüft oder gemessen wird
+  const Offline = window.OfflineAudioContext
+  if (Offline) {
+    const entpacke = Offline.prototype.decodeAudioData
+    Offline.prototype.decodeAudioData = async function (daten) {
+      try { return await entpacke.call(this, daten) } catch (e) {
+        if (!window.ersatzton && localStorage.getItem('ohne-musik') !== '1') throw e
+        return this.createBuffer(2, 24_000, 24_000)
+      }
+    }
+  }
   const Medium = window.HTMLMediaElement
   if (Medium) {
     const spiele = Medium.prototype.play

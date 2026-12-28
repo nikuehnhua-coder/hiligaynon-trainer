@@ -1,4 +1,4 @@
-// Berechnet die Hörprobe neu: node scripts/musik/bauen.mjs [name …]. Braucht afconvert (macOS). Schreibt nach public/hoerprobe/ und src/musik/, prüft dabei und gibt nichts wieder.
+// Berechnet die Hörprobe neu: node scripts/musik/bauen.mjs [klaenge | name …]. Braucht afconvert (macOS). Schreibt nach public/hoerprobe/ und src/musik/, prüft dabei und gibt nichts wieder.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -7,6 +7,7 @@ import { anschlaege, filter, lautheit, RATE, spitze, wav } from './klaenge.mjs'
 import { kurze, meer, moewe, welle } from './natur.mjs'
 import { kaiA, kaiB, kaiC, kaiGemuetlich, kaiSchwung } from './kai.mjs'
 import { kaiMeer } from './mischung.mjs'
+import { KLAENGE, SCHLEIFEN, UMGEBUNG } from './app.mjs'
 import { zumLied, zumThema } from './bruecken.mjs'
 import { abend, mangoThema, mittag, morgen } from './stuecke.mjs'
 
@@ -22,6 +23,15 @@ const APP = {
   thema: () => ({ s: mangoThema().spur, schleife: true, rate: 96000 }),
   'zum-thema': () => ({ s: zumThema(), rate: 96000 }),
   'zum-lied': () => ({ s: zumLied(), rate: 96000 }),
+}
+/** Klänge und Umgebung der App, nach src/klaenge/. Umgebung: Hintergrund leise und gleich laut, Rufe etwas darüber */
+const lautAuf = (s, lufs) => { const g = 10 ** ((lufs - lautheit(s)) / 20); return s.map((a) => a.map((x) => x * g)) }
+const KLEIN = {
+  ...Object.fromEntries(Object.entries(KLAENGE).map(([name, f]) => [name, () => ({ s: f(), rate: 64000 })])),
+  ...Object.fromEntries(Object.entries(UMGEBUNG).map(([name, f]) => [name, () => ({ s: f(), schleife: SCHLEIFEN.includes(name), rate: 48000 })])),
+  meer: () => ({ s: lautAuf(meer(), -35), schleife: true, rate: 48000 }),
+  ...Object.fromEntries([0.15, 0.45, 0.7, 1].map((g, i) => [`welle-${i + 1}`, () => ({ s: lautAuf(welle(40 + i, g), -34), rate: 48000 })])),
+  ...Object.fromEntries([3, 1, 5, 2].map((r, i) => [`moewe-${i + 1}`, () => ({ s: lautAuf(moewe(70 + i, r), -36), rate: 48000 })])),
 }
 const alles = {
   ...APP,
@@ -44,8 +54,12 @@ const wunsch = process.argv.slice(2).filter((x) => x !== 'messen')
 const ordner = mkdtempSync(join(tmpdir(), 'musik-'))
 mkdirSync('public/hoerprobe', { recursive: true })
 mkdirSync('src/musik', { recursive: true })
-for (const [name, machen] of Object.entries(alles)) {
-  if (wunsch.length && !wunsch.includes(name)) continue
+mkdirSync('src/klaenge', { recursive: true })
+// „klaenge“: alle Klänge der App, sonst einzelne Namen; Namen der App-Klänge gibt es auf der alten Hörprobe zum Teil noch einmal
+const KLAENGE_DER_APP = wunsch.includes('klaenge') || wunsch.some((w) => w in KLEIN)
+const liste = [...(KLAENGE_DER_APP ? [] : Object.entries(alles).map((e) => [...e, false])), ...Object.entries(KLEIN).map((e) => [...e, true])]
+for (const [name, machen, klein] of liste) {
+  if (wunsch.length && !wunsch.includes(name) && !(klein && wunsch.includes('klaenge'))) continue
   const { s, schleife, rate } = machen()
   const n = s[0].length
   const naht = Math.max(...s.map((a) => Math.abs(a[0] - a[n - 1])))
@@ -56,6 +70,6 @@ for (const [name, machen] of Object.entries(alles)) {
   if (nurMessen) continue
   const roh = join(ordner, `${name}.wav`)
   writeFileSync(roh, wav(schleife ? rund(s, RAND) : s))
-  execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', String(rate), '-q', '127', roh, `${name in APP ? 'src/musik' : 'public/hoerprobe'}/${name}.m4a`])
+  execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', String(s[0].length < RATE * 0.5 ? 48000 : rate), '-q', '127', roh, `${klein ? 'src/klaenge' : name in APP ? 'src/musik' : 'public/hoerprobe'}/${name}.m4a`])
 }
 rmSync(ordner, { recursive: true })

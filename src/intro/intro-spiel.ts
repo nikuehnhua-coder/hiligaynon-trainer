@@ -314,6 +314,7 @@ export function spielen(flaeche: HTMLElement, { bereit, bedienbar, fertig, laeuf
       ruhe(() => {
         if (vorbei) return
         const s = (spiel = bau.los())
+        performance.mark('intro los') // der Startklang richtet sich danach
         aufraeumen.push(() => s.weg())
         const zeiten: [Meldung, number][] = [['da', 0], ['morgen', ZEIT.morgen], ['name', ZEIT.name], ['ruht', ZEIT.name + 0.5], ['ende', ZEIT.ende]]
         // Die App lädt, während der Arbeiter die Vorlagen zeichnet. Ihre Straße baut sie erst, wenn die Strahlen sitzen: Vorher nähme sie dem Grafikchip

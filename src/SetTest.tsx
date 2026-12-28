@@ -56,8 +56,8 @@ export default function SetTest({ set, onEnde }: { set: VokabelSet; onEnde: () =
   const weiter = useCallback(() => {
     setAusgang(null)
     setNr((n) => n + 1)
-    if (nr + 1 === fragen.length) klang.geschafft()
-  }, [nr, fragen.length])
+    if (nr + 1 === fragen.length) klang.geschafft(!falsch.length)
+  }, [nr, fragen.length, falsch.length])
   const nochmal = (woerter: Wort[]) => {
     setFragen(fragenBauen(woerter))
     setFalsch([])

@@ -3,9 +3,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { holeEinstellung } from './db'
+import { abgeschaltet, darfKlingen, getippt, zuhoeren } from './hoerzeit'
 import { nachIntro } from './intro/buehne'
 import { useKeinTon } from './keinTon'
-import { audioKontext } from './klang'
+import { audioKontext, beiVorrang } from './klang'
 import liedDatei from './musik/lied.m4a?url'
 import themaDatei from './musik/thema.m4a?url'
 import zumLiedDatei from './musik/zum-lied.m4a?url'
@@ -19,17 +20,13 @@ const LEISER = 0.12
 const RAND = 0.25
 /** Entpackt braucht die Musik so nur halb so viel Speicher; über 12 kHz ist in ihr nichts */
 const ABTASTRATE = 24_000
-/** Rührt sich so lange niemand, hört sie auf und kommt mit dem nächsten Tipp wieder */
-const NIEMAND_DA_MS = 5 * 60_000
 
 const DATEIEN = { lied: liedDatei, thema: themaDatei, 'zum-lied': zumLiedDatei, 'zum-thema': zumThemaDatei }
 type Teil = keyof typeof DATEIEN
 interface Stimme { art: Stueck; q: AudioBufferSourceNode; weg: GainNode; start: number; stelle: number }
 
 let soll: Stueck | null = null
-let introWeg = false
-let getippt = false
-let niemandDa = false
+let leise = false
 let c: AudioContext | null = null
 let summe: GainNode | null = null
 let stimme: Stimme | null = null
@@ -79,8 +76,8 @@ function anfangen(art: Stueck, start: number, einblenden: number) {
 
 /** Bringt das, was klingt, auf das, was klingen soll */
 function anpassen() {
-  const will = introWeg && !document.hidden && !niemandDa ? soll : null
-  document.documentElement.dataset.musik = will ?? ''
+  const will = darfKlingen() ? soll : null
+  if ((document.documentElement.dataset.musik ?? '') !== (will ?? '')) document.documentElement.dataset.musik = will ?? ''
   if (!will) {
     if (stimme) ausklingen(c!.currentTime, document.hidden ? 0.03 : 0.2)
     if (bruecke && bruecke.start > (c?.currentTime ?? 0)) bruecke.q.stop()
@@ -88,19 +85,17 @@ function anpassen() {
     return
   }
   // Vor dem ersten Tipp darf ein Browser keinen Ton machen
-  if (!getippt || stimme?.art === will) return
+  if (!getippt() || (stimme?.art === will && c?.state === 'running')) return
   if (!c) {
-    // Der Stummschalter des iPhones gilt, und Musik aus anderen Apps läuft weiter
-    const sitzung = (navigator as { audioSession?: { type: string } }).audioSession
-    if (sitzung) sitzung.type = 'ambient'
     c = audioKontext(true)
     if (!c) return
     c.addEventListener('statechange', anpassen)
     summe = c.createGain()
-    summe.gain.value = LAUT
+    summe.gain.value = leise ? LEISER : LAUT
     summe.connect(c.destination)
   }
   if (c.state !== 'running') return void audioKontext(true)
+  if (stimme?.art === will) return
   const ueber: Teil = `zum-${will}`
   const fehlt = ([will, ueber] as const).filter((t) => !fertig.has(t))
   if (fehlt.length) {
@@ -122,45 +117,21 @@ function anpassen() {
   anfangen(will, wann + ZWEI_SCHLAEGE[will], 0.01)
 }
 
-let uhr = 0
-function jemandDa() {
-  window.clearTimeout(uhr)
-  uhr = window.setTimeout(() => { niemandDa = true; anpassen() }, NIEMAND_DA_MS)
-  if (niemandDa) { niemandDa = false; anpassen() }
-}
-function tipp() {
-  getippt = true
-  jemandDa()
-  if (soll && (!stimme || c?.state !== 'running')) anpassen()
-}
-function gesehen() {
-  anpassen()
-  // Im Hintergrund soll nichts weiterlaufen, auch kein stiller Ton
-  if (document.hidden) window.setTimeout(() => { if (document.hidden && c?.state === 'running') void c.suspend().catch(() => {}) }, 400)
-}
-
 let eingerichtet = false
 function einrichten() {
   if (eingerichtet) return
   eingerichtet = true
-  // iOS lässt Ton nur aus einem fertigen Tipp heraus an, nicht schon beim Aufsetzen des Fingers
-  for (const e of ['click', 'touchend', 'keydown']) window.addEventListener(e, tipp, { capture: true, passive: true })
-  document.addEventListener('visibilitychange', gesehen)
+  zuhoeren(anpassen)
+  // Solange eine Aussprache oder ein Jingle läuft, tritt die Musik zurück
+  beiVorrang((ja) => {
+    leise = ja
+    if (c && summe) summe.gain.setTargetAtTime(ja ? LEISER : LAUT, c.currentTime, 0.08)
+  })
   nachIntro(() => {
-    introWeg = true
-    anpassen()
     // Erst wenn die Straße steht, damit der Start nicht langsamer wird
     window.setTimeout(() => { if (soll) void laden('thema').then(() => Promise.all([laden('zum-thema'), laden('zum-lied'), laden('lied')])).catch(() => {}) }, 2500)
   })
 }
-
-/** Solange eine Aussprache läuft, tritt die Musik zurück */
-export function musikLeiser(ja: boolean) {
-  if (c && summe) summe.gain.setTargetAtTime(ja ? LEISER : LAUT, c.currentTime, 0.08)
-}
-
-/** In Prüfskripten bleibt sie aus, außer in ihren eigenen (tests/stumm.mjs) */
-const abgeschaltet = () => { try { return localStorage.getItem('ohne-musik') === '1' } catch { return false } }
 
 /** Startseite: welches Lied gerade passt, `null` für Stille. Verlässt man die Seite, klingt es aus */
 export function useMusik(stueck: Stueck | null) {

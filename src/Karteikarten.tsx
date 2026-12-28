@@ -3,11 +3,11 @@
 import { useCallback, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { holeEinstellung, setzeEinstellung, type Richtung } from './db'
-import { klang } from './klang'
 import { Segmente } from './Schalter'
 import type { VokabelSet } from './sets'
 import { anzahl, ausgangssprache, spracheInfo, tx } from './sprache'
 import type { Wort } from './vokabeln'
+import { klang, spielen } from './klang'
 import { FLUG_MS, Rueckgaengig, Wischkarte } from './Wischkarte'
 
 const mischen = <T,>(a: T[]) =>
@@ -30,9 +30,9 @@ export default function Karteikarten({ set, onEnde }: { set: VokabelSet; onEnde:
   const antworte = (gewusst: boolean) => {
     if (!wort) return
     fliegt.current = true
-    if (gewusst) klang.paar()
     setTimeout(() => {
       fliegt.current = false
+      if (nr + 1 === stapel.length) klang.geschafft(gewusst && !nochmal.length)
       if (!gewusst) setNochmal((n) => [...n, wort])
       setLetzte(gewusst)
       setVon(undefined)
@@ -42,6 +42,7 @@ export default function Karteikarten({ set, onEnde }: { set: VokabelSet; onEnde:
   }
   const nimmZurueck = useCallback(() => {
     if (letzte === null || fliegt.current) return
+    spielen('rueckgaengig')
     if (!letzte) setNochmal((n) => n.slice(0, -1))
     setNr((n) => n - 1)
     setOffen(true)

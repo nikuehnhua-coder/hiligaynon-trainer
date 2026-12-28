@@ -43,7 +43,7 @@ import { hatTon } from './aufnahmen'
 import { HoerFeld } from './Hoeren'
 import { ANTEIL_WIEDERHOLEN, pruefeGehoert } from './hoerplan'
 import { useKeinTon } from './keinTon'
-import { toeneAn } from './klang'
+import { klang, spielen, toeneAn } from './klang'
 import { hoerbar } from './tonspeicher'
 import { FLUG_MS, Rueckgaengig, Rueckseite, Wischkarte } from './Wischkarte'
 
@@ -263,6 +263,7 @@ export default function Lernsitzung({
     if (!letzte || !wahl || sperre.current) return
     sperre.current = true
     setSpeichert(true)
+    spielen('rueckgaengig')
     try {
       await streicheVerwechslung() // eine schon beantwortete, noch offene Karte wird ebenfalls frisch gestellt
       if (await zuruecknehmen(letzte.abdruck, letzte.verwechslung)) {
@@ -302,6 +303,8 @@ export default function Lernsitzung({
       if (!karte || aufgedeckt) return
       setGewaehlt(id)
       setVorschlag(id === karte.wort.id ? Rating.Good : Rating.Again)
+      if (id === karte.wort.id) klang.richtig()
+      else klang.falsch()
       if (id !== karte.wort.id) merkeVerwechslung(karte.wort.id, id)
       setAufgedeckt(true)
     },
@@ -311,6 +314,7 @@ export default function Lernsitzung({
   // „Weiß ich nicht“: Lösung zeigen, zählt wie eine falsche Antwort
   const aufgeben = useCallback(() => {
     if (!karte || aufgedeckt) return
+    klang.falsch()
     setAufgegeben(true)
     if (modus === 'tippen') setPruefung({ ergebnis: 'falsch' })
     if (modus === 'auswahl') setGewaehlt('?')
@@ -321,6 +325,7 @@ export default function Lernsitzung({
   const satzAntwort: Antwort = (ergebnis, loesung, wortId, grund, aufgegeben, teile, gegeben) => {
     if (!karte || !frage || aufgedeckt) return
     if (gegeben) merkeVerwechslung(karte.wort.id, gegeben)
+    klang[ergebnis]()
     setSatzAusgang({ ergebnis, loesung, wortId, grund, aufgegeben, teile, satz: frage.satz })
     // Lag der Fehler woanders im Satz, war das gefragte Wort trotzdem gewusst
     const wortOk = !aufgegeben && !!teile && wortImSatzRichtig(frage.satz, karte.wort, teile)
@@ -333,6 +338,7 @@ export default function Lernsitzung({
     if (!karte || aufgedeckt || !eingabe.trim()) return
     const p = (hoert ? pruefeGehoert : pruefe)(eingabe, karte.wort, karte.richtung)
     setPruefung(p)
+    klang[p.ergebnis]()
     if (p.anderes) merkeVerwechslung(karte.wort.id, p.anderes.id)
     setVorschlag(p.ergebnis === 'falsch' ? Rating.Again : Rating.Good) // ein kleiner Tippfehler zählt als gewusst
     setAufgedeckt(true)
@@ -361,6 +367,10 @@ export default function Lernsitzung({
     window.addEventListener('keydown', taste)
     return () => window.removeEventListener('keydown', taste)
   }, [karte, aufgedeckt, modus, optionen, vorschlag, waehle, bewerte, aufgeben, frage, paare, pause])
+
+  // Alles für heute geschafft
+  const amEnde = karte === null && geschafft > 0 && offen === 0
+  useEffect(() => { if (amEnde) spielen(set ? 'geschafft' : 'tagfertig', { warten: 600 }) }, [amEnde, set])
 
   // Verwechselte Paare zuerst, solange man noch frisch ist
   if (paare.length && wissen)

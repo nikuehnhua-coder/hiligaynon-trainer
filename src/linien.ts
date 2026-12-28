@@ -9,6 +9,7 @@ export interface Linie {
   nameEn?: string // nur wenn der Name übersetzt werden muss
   schild?: string // kürzer für das Schild am Jeepney, wie auf echten Schildern
   anreise?: { de: string; en: string } // Hinweis beim Umsteigen, z. B. Fähre
+  reise?: 'boot' | 'faehre' | 'flugzeug' // was dabei zu hören ist
   orte: string[]
 }
 
@@ -28,6 +29,7 @@ export const LINIEN: Record<number, Linie> = {
     stufe: 2,
     name: 'Guimaras',
     anreise: { de: 'Mit dem Boot nach Guimaras', en: 'By boat to Guimaras' },
+    reise: 'boot',
     orte: ['Jordan', 'Buenavista', 'San Lorenzo', 'Sibunag', 'Nueva Valencia'],
   },
   4: {
@@ -35,6 +37,7 @@ export const LINIEN: Record<number, Linie> = {
     name: 'Negros Occidental',
     schild: 'Negros Occ.',
     anreise: { de: 'Mit der Fähre nach Bacolod', en: 'By ferry to Bacolod' },
+    reise: 'faehre',
     orte: ['Bacolod', 'Talisay', 'Silay', 'Victorias', 'Cadiz', 'Sagay', 'Escalante', 'San Carlos', 'Bago', 'La Carlota', 'Himamaylan', 'Kabankalan', 'Sipalay'],
   },
   5: {
@@ -53,6 +56,7 @@ export const LINIEN: Record<number, Linie> = {
     stufe: 6,
     name: 'Soccsksargen',
     anreise: { de: 'Mit dem Flieger nach Mindanao', en: 'By plane to Mindanao' },
+    reise: 'flugzeug',
     orte: ['Koronadal', 'General Santos', 'Tacurong', 'Isulan', 'Polomolok', 'Tupi', 'Banga', 'Surallah'],
   },
 }

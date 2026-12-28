@@ -39,6 +39,7 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
       musik: await holeEinstellung('musik', true),
+      umgebung: await holeEinstellung('umgebung', true),
       tagNacht: await holeEinstellung('tag-nacht', true),
       stau: {
         'stau': await holeEinstellung('stau', true),
@@ -119,7 +120,9 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
               </select>
             </label>
             <label className="zeile">
-              <span className="zeile-text">{tx('Töne', 'Sounds')}</span>
+              <span className="zeile-text">{tx('Klänge', 'Sounds')}
+                <small>{tx('Richtig, falsch, geschafft, Motor, automatische Aussprache', 'Right, wrong, done, engine, automatic pronunciation')}</small>
+              </span>
               <input
                 type="checkbox"
                 className="schalter-knopf"
@@ -139,8 +142,15 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
             </label>
             <label className="zeile">
               <span className="zeile-text">
+                {tx('Umgebung', 'Ambience')}
+                <small>{tx('Meer, Vögel und Grillen auf der Straße, sehr leise', 'Sea, birds and crickets on the street, very quiet')}</small>
+              </span>
+              <input type="checkbox" className="schalter-knopf" checked={daten.umgebung} onChange={(e) => setzeEinstellung('umgebung', e.target.checked)} />
+            </label>
+            <label className="zeile">
+              <span className="zeile-text">
                 {tx('Gerade kein Ton', 'Can’t listen now')}
-                <small>{tx('Bis morgen keine Höraufgaben und keine Musik, nur auf diesem Gerät', 'No listening tasks and no music until tomorrow, on this device only')}</small>
+                <small>{tx('Bis morgen ganz still und ohne Höraufgaben, nur auf diesem Gerät', 'Silent and without listening tasks until tomorrow, on this device only')}</small>
               </span>
               <input type="checkbox" className="schalter-knopf" checked={ohneTon} onChange={(e) => keinTonSetzen(e.target.checked)} />
             </label>

@@ -62,12 +62,13 @@ export default function Zuordnen({ set, onEnde }: { set: VokabelSet; onEnde: () 
     setWahl({})
     if (neu.l !== neu.r) {
       fehlerRef.current++
+      klang.falsch()
       setFehler(fehlerRef.current)
       setDaneben({ l: neu.l, r: neu.r })
       setTimeout(() => setDaneben(null), 450)
       return
     }
-    klang.paar()
+    klang.paar(gefunden.size)
     const g = new Set(gefunden).add(id)
     setGefunden(g)
     if (g.size === paare.length) {
@@ -75,7 +76,7 @@ export default function Zuordnen({ set, onEnde }: { set: VokabelSet; onEnde: () 
       ;(async () => {
         const bisher = await holeEinstellung<number | null>(bestzeitId(set.id), null)
         if (bisher === null || t < bisher) await setzeEinstellung(bestzeitId(set.id), t)
-        klang.geschafft()
+        klang.geschafft(!fehlerRef.current)
         setEnde({ zeit: t, bisher })
       })()
     }

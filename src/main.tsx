@@ -11,6 +11,7 @@ import { alteZeitzoneMerken } from './lerntag'
 import { toeneEinrichten } from './tonspeicher'
 import { Fehlergrenze } from './Fehlergrenze'
 import { neustartEinrichten } from './neustart'
+import { startklangEinrichten } from './startklang'
 
 geraetEinrichten()
 aktualisierungEinrichten()
@@ -31,6 +32,7 @@ const messen = new URLSearchParams(location.search).has('messen')
 if (!pruefen && !vorschau && !musik) {
   toeneEinrichten()
   neustartEinrichten()
+  startklangEinrichten()
 }
 
 createRoot(document.getElementById('root')!).render(

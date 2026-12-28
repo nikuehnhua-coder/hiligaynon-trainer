@@ -215,7 +215,7 @@ export default function Auftritt({ anlass, start, onDa, onEnde }: AuftrittProps)
       </div>
       {gefuehrt && (
         <div className="sch-bruestung">
-          <button type="button" className="sch-weg" disabled={letzte} style={letzte ? { visibility: 'hidden' } : undefined} onClick={(e) => { e.stopPropagation(); enden() }}>{t(KNOEPFE.ueberspringen)}</button>
+          {letzte ? <span /> : <button type="button" className="sch-weg" onClick={(e) => { e.stopPropagation(); enden() }}>{t(KNOEPFE.ueberspringen)}</button>}
           <span className="sch-punkte" aria-hidden="true">{alle.map((_, i) => <i key={i} className={i === nr ? 'an' : ''} />)}</span>
           <button type="button" className="sch-weiter" autoFocus onClick={(e) => { e.stopPropagation(); if (letzte) enden(start); else weiter() }}>
             {t(!letzte ? KNOEPFE.weiter : start ? KNOEPFE.los : KNOEPFE.fertig)}

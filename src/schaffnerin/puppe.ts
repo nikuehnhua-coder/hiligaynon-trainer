@@ -52,7 +52,7 @@ const BILDER: Record<Haltung, Bild> = {
   jubeln: { l: { b: [-84, 70], c: [-88, 14], hand: 'faustL', w: -4 }, r: { b: [88, 72], c: [92, 18], hand: 'geld', w: 2 }, kopf: -3, nick: -2, lid: 7.6, unter: -8, brauen: [-5, -5, 0, 0], mund: 'gross', faecher: 1.25, danach: 'ruhig' },
   genervt: { l: { b: [-88, 138], c: [-100, 90], hand: 'offenL', w: -44, redet: 0.6 }, r: { b: [80, 146], c: [66, 112], hand: 'geld', w: 6 }, kopf: 7, dreh: -1.5, blick: [-3.6, -1.6], lid: 4, unter: 5.4, brauen: [1.500, -5, 1.5, -1], mund: 'schief' },
   ueberrascht: { l: { b: [-82, 140], c: [-68, 84], hand: 'offenL', w: -14 }, r: { b: [82, 136], c: [88, 84], hand: 'geld', w: 8 }, kopf: -3, nick: -1.5, neig: -1, lid: 10.4, unter: 7.6, brauen: [-8, -8, 0, 0], mund: 'o', danach: 'ruhig' },
-  nachdenken: { l: { b: [-64, 166], c: [-5, 82], hand: 'kinn', w: 14 }, r: { b: [80, 150], c: [44, 138], hand: 'geld', w: 10 }, kopf: 5, dreh: 2, nick: -2, blick: [3, -3.4], lid: 8.4, unter: 6, brauen: [-1, -6, 2, -1], mund: 'spitz' },
+  nachdenken: { l: { b: [-63, 162], c: [4, 74], hand: 'kinn', w: 6 }, r: { b: [80, 150], c: [44, 138], hand: 'geld', w: 10 }, kopf: 5, dreh: 2, nick: -2, blick: [3, -3.4], lid: 8.4, unter: 6, brauen: [-1, -6, 2, -1], mund: 'spitz' },
 }
 /** Kleine Eigenheiten, solange sie zuhört: Arme und Blick, die sich dafür kurz ändern */
 const NEBENBEI: Record<Exclude<Eigenheit, 'blinzeln'>, Partial<Bild>> = {
@@ -128,7 +128,7 @@ const FEDER: Record<Schluessel, [number, number]> = (() => {
 const ALLE = Object.keys(FEDER) as Schluessel[]
 
 export interface Lage { s: Stellung; zopf: number; /** Lidschlag, 0 offen bis 1 zu */ zu: number; handL: HandForm; handR: HandForm; altL?: HandForm; altR?: HandForm; /** 0 bis 1: neue Hand eingeblendet */ neuL: number; neuR: number }
-const HAND_MS = 150
+const HAND_MS = 80
 
 export class Puppe {
   private v = Object.fromEntries(ALLE.map((k) => [k, 0])) as unknown as Stellung
@@ -266,7 +266,8 @@ export class Puppe {
     z.mxr = mx + (z.mxr - mx) * schmal
     z.myl = my - neig / 2 + rund * 3
     z.myr = my + neig / 2 + rund * 3
-    z.mo = my + 5.500 - rund * 5
+    // Genervt redet sie mit geradem Mund, sonst lächelt sie dabei
+    z.mo = my + (this.h === 'genervt' ? 1.5 : 5.5) - rund * 5
     z.mu = z.mo + 1 + auf * 17
     z.mk = 8 - rund * 7
     z.mz = 5 * (1 - rund * 0.6)

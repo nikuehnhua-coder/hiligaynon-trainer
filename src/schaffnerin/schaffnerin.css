@@ -59,7 +59,7 @@
   .sch-text { font-size: 1.1rem; }
   .sch-blase { padding: 16px 20px; }
 }
-@media (max-width: 350px) { .sch-text { font-size: 0.95rem; } }
+@media (max-width: 350px) { .sch-text { font-size: 0.95rem; } .sch-bruestung { padding-left: 8px; gap: 4px; } .sch-weg { font-size: 0.86rem; padding: 0 4px; } .sch-weiter { padding: 0 14px; } .sch-punkte { gap: 4px; } }
 .eng .sch-text { font-size: 0.94rem; line-height: 1.32; }
 .eng .sch-satz { margin-top: 6px; padding-top: 6px; }
 /* Querformat am Handy: über die ganze Breite, damit die Blase flach bleibt */

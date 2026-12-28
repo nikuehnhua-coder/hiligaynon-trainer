@@ -1,7 +1,7 @@
 // Die Schaffnerin des ISLAND QUEEN, groß gezeichnet. Kopf, Rumpf und Kleidung sind immer dieselben; alles Bewegliche kommt als Zahlen aus puppe.ts.
 import { memo } from 'react'
 import { N, P, ton } from '../strasse/farben'
-import { HAAR, Hand, HAUT, schattenseite, umriss, z, type HandForm, type Punkt } from './glieder'
+import { HAAR, Hand, HAUT, stueck, z, type HandForm, type Punkt } from './glieder'
 import { SCHULTER, type Lage, type Stellung } from './puppe'
 
 const [T, R, O, H] = [P.petrol, P.rot, P.ocker, P.holz]
@@ -10,7 +10,7 @@ const LIPPE = '#96423d'
 const RACHEN = '#6f2b30'
 const WANGE = '#cf6a52'
 const ARM_SCHATTEN = '#a3654a'
-const BREITEN: [number, number, number] = [14, 11.8, 8.300]
+const [SCHULTER_W, ELLBOGEN_W, GELENK_W] = [13.500, 11.200, 8.300]
 /** Der Kopf sitzt etwas tiefer auf dem Hals als früher */
 const KOPF_Y = 5
 
@@ -45,23 +45,19 @@ function Aermel({ k, links }: { k: Knochen; links: boolean }) {
     </>
   )
 }
-const Haut = ({ k }: { k: Knochen }) => (
+const Oberarm = ({ k }: { k: Knochen }) => (
   <>
-    <path d={umriss(k.s, k.b, k.c, ...BREITEN)} fill={HAUT.grund} />
-    <path d={schattenseite(k.s, k.b, k.c, ...BREITEN)} fill={ARM_SCHATTEN} />
+    <path d={stueck(k.s, k.b, SCHULTER_W, ELLBOGEN_W)} fill={HAUT.grund} />
+    <path d={stueck(k.s, k.b, SCHULTER_W, ELLBOGEN_W, true)} fill={ARM_SCHATTEN} />
   </>
 )
-/** Unterarm und Hand noch einmal vorn: Sie liegen vor Handtuch und Gesicht */
+/** Unterarm und Hand liegen vor Ärmel, Handtuch und Gesicht */
 function Unterarm({ k, form, alt, neu, faecher, armband }: { k: Knochen; form: HandForm; alt?: HandForm; neu: number; faecher: number; armband?: boolean }) {
   const w = (Math.atan2(k.c[1] - k.b[1], k.c[0] - k.b[0]) * 180) / Math.PI
   const l = Math.hypot(k.c[0] - k.b[0], k.c[1] - k.b[1])
-  // Ist der Arm eng gebeugt, liegt der Unterarm bis fast zum Ellbogen vor dem Ärmel
-  const o = Math.atan2(k.b[1] - k.s[1], k.b[0] - k.s[0])
-  const eng = Math.min(1, Math.max(0, (-Math.cos(rad(w) - o) - 0.2) * 2.5))
-  const ab = 0.35 - 0.27 * eng
   return (
     <g>
-      <path d={umriss(k.s, k.b, k.c, ...BREITEN, ab)} fill={HAUT.grund} /><path d={schattenseite(k.s, k.b, k.c, ...BREITEN, ab - 0.05)} fill={ARM_SCHATTEN} />
+      <path d={stueck(k.b, k.c, ELLBOGEN_W, GELENK_W)} fill={HAUT.grund} /><path d={stueck(k.b, k.c, ELLBOGEN_W, GELENK_W, true)} fill={ARM_SCHATTEN} />
       <g transform={`translate(${z(k.c[0])} ${z(k.c[1])}) rotate(${z(k.hand)}) scale(1.080)`}>
         {alt && <g opacity={z(Math.min(1, 2 - 2 * neu))}><Hand form={alt} faecher={faecher} /></g>}
         <g opacity={alt ? z(Math.min(1, neu * 2)) : undefined}><Hand form={form} faecher={faecher} /></g>
@@ -268,7 +264,7 @@ export function Schaffnerin({ lage, id = 'sch' }: { lage: Lage; id?: string }) {
     <g transform={`rotate(${z(s.neig)} 0 246)`}>
       <g className="sch-atmet">
         <g transform={kopf}><Zopf w={z(lage.zopf)} /></g>
-        <Haut k={l} /><Haut k={r} />
+        <Oberarm k={l} /><Oberarm k={r} />
         <Rumpf />
         <Tasche />
         <Aermel k={r} links={false} />

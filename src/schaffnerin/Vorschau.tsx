@@ -1,16 +1,25 @@
-// Vorschauseite nur für Nikolas (…/?schaffnerin), nirgends verlinkt: Haltungen, Entwürfe und jeder Auftritt. Ändert nichts am Lernstand.
+// Vorschauseite nur für Nikolas (…/?schaffnerin), nirgends verlinkt: bewegte Figur, alt und neu nebeneinander, Entwürfe und jeder Auftritt. Ändert nichts am Lernstand.
 import { useState } from 'react'
-import { ENTWUERFE } from './entwuerfe'
-import { HALTUNGEN, RAHMEN, Schaffnerin, type Haltung } from './figur'
+import { ENTWUERFE } from './alt/entwuerfe'
+import { RAHMEN as RAHMEN_ALT, Schaffnerin as Erste, type Haltung as HaltungAlt } from './alt/figur'
+import { Bewegt } from './Bewegt'
+import { RAHMEN, Schaffnerin } from './figur'
+import { HALTUNGEN, stehend, type Eigenheit, type Haltung } from './puppe'
 import { LINIEN_BLASEN, NAME, SPRUECHE } from './texte'
 import './schaffnerin.css'
 import './vorschau.css'
 
-const HEISST: Record<Haltung, string> = { ruhig: 'steht einfach da', winken: 'winkt', erklaeren: 'erklärt', zeigen: 'zeigt', lachen: 'lacht', jubeln: 'jubelt', genervt: 'genervt vom Stau', ueberrascht: 'überrascht', nachdenken: 'denkt nach' }
+const HEISST: Record<Haltung, string> = { ruhig: 'hört zu', winken: 'winkt', erklaeren: 'erklärt', zeigen: 'zeigt zur Straße', zeigenLinien: 'zeigt zu den Linien', zeigenUnten: 'zeigt nach unten', lachen: 'lacht', jubeln: 'jubelt', genervt: 'genervt vom Stau', ueberrascht: 'überrascht', nachdenken: 'denkt nach' }
+const EIGEN: Record<Eigenheit, string> = { faecher: 'Scheine auffächern', zaehlen: 'nachzählen', kappe: 'Kappe zurechtrücken', jeepney: 'Blick zum Jeepney', blinzeln: 'doppelt blinzeln' }
+/** Haltungen, die es schon in der ersten Fassung gab */
+const VORHER: Partial<Record<Haltung, HaltungAlt>> = { ruhig: 'ruhig', winken: 'winken', erklaeren: 'erklaeren', zeigen: 'zeigen', lachen: 'lachen', jubeln: 'jubeln', genervt: 'genervt', ueberrascht: 'ueberrascht', nachdenken: 'nachdenken' }
 const ARTEN = { halt: 'Halt geschafft', pause: 'Nach einer Pause', stau: 'Im Stau' }
+const PROBE = 'So rede ich, wenn der Satz etwas länger ist. Verstehst du mich gut?'
 
 export default function Vorschau() {
-  const [redet, setRedet] = useState(false)
+  const [haltung, setHaltung] = useState<Haltung>('winken')
+  const [text, setText] = useState<string | null>(PROBE)
+  const [wunsch, setWunsch] = useState<{ was: Eigenheit; nr: number }>()
   const auftritte: [string, [string, string][]][] = [
     ['Einmal', [['einfuehrung', 'Einführung für Neue'], ['hallo', 'Begrüßung für alle, die schon dabei sind'], ['faellig', 'Erstes Wiederholen']]],
     ['Neue Linie', Object.keys(LINIEN_BLASEN).map((l) => [`linie-${l}`, `Linie ${l}`])],
@@ -21,6 +30,17 @@ export default function Vorschau() {
       <h1>{NAME}, die Schaffnerin</h1>
       <p>Nur für dich, die Seite ist nirgends verlinkt. Nichts hier ändert deinen Lernstand.</p>
 
+      <h2>In Bewegung</h2>
+      <p>Tipp Haltungen nacheinander an: Sie geht weich von einer in die nächste. Lässt du sie in Ruhe, macht sie ab und zu etwas von selbst.</p>
+      <div className="sch-probe">
+        <figure><svg viewBox={RAHMEN} role="img" aria-label={HEISST[haltung]}><Bewegt haltung={haltung} text={text} wunsch={wunsch} nach={haltung === 'zeigenUnten' ? 70 : undefined} /></svg></figure>
+        <div>
+          <div className="sch-knoepfe">{HALTUNGEN.map((h) => <button key={h} type="button" aria-pressed={h === haltung} onClick={() => { setHaltung(h); setText(h === haltung && text === PROBE ? `${PROBE} ` : PROBE) }}>{HEISST[h]}</button>)}</div>
+          <h3>Kleine Eigenheiten</h3>
+          <div className="sch-knoepfe hell">{(Object.keys(EIGEN) as Eigenheit[]).map((e) => <button key={e} type="button" onClick={() => { setHaltung('ruhig'); setText(null); setWunsch((w) => ({ was: e, nr: (w?.nr ?? 0) + 1 })) }}>{EIGEN[e]}</button>)}</div>
+        </div>
+      </div>
+
       <h2>Auftritte</h2>
       <p>Jeder Knopf öffnet die Straße und spielt genau diesen Auftritt. Zurück geht es mit „Zurück“ im Browser.</p>
       {auftritte.map(([titel, l]) => (
@@ -30,12 +50,15 @@ export default function Vorschau() {
         </section>
       ))}
 
-      <h2>Haltungen</h2>
-      <label><input type="checkbox" checked={redet} onChange={(e) => setRedet(e.target.checked)} /> Sie redet gerade</label>
-      <div className="sch-raster">
+      <h2>Alt und neu</h2>
+      <p>Links die erste Fassung vom 28. Dezember, rechts die überarbeitete.</p>
+      <div className="sch-paare">
         {HALTUNGEN.map((h) => (
           <figure key={h}>
-            <svg viewBox={RAHMEN} role="img" aria-label={HEISST[h]}><Schaffnerin haltung={h} spricht={redet} /></svg>
+            <div>
+              {VORHER[h] ? <svg className="erste" viewBox={RAHMEN_ALT} role="img" aria-label={`${HEISST[h]}, alt`}><Erste haltung={VORHER[h]} /></svg> : <span>gab es noch nicht</span>}
+              <svg viewBox={RAHMEN} role="img" aria-label={`${HEISST[h]}, neu`}><Schaffnerin lage={stehend(h)} id={`v-${h}`} /></svg>
+            </div>
             <figcaption>{HEISST[h]}</figcaption>
           </figure>
         ))}

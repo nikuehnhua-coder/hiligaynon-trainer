@@ -1,5 +1,5 @@
 // Drei Entwürfe der Schaffnerin (28.12.2026), nur für die Vorschauseite. Jeder ist anders gebaut: Kopf, Haare, Haltung, Vereinfachung.
-import { N, P, ton } from '../strasse/farben'
+import { N, P, ton } from '../../strasse/farben'
 import { Hand, HAAR, HAUT, schattenseite, umriss, type Punkt } from './glieder'
 
 const [T, R, O] = [P.petrol, P.rot, P.ocker]

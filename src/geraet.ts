@@ -5,7 +5,8 @@ import { tastaturBeobachten } from './tastatur'
 
 const FLAECHEN = { meer: '#0f5257', sand: '#f7f2e8' }
 
-let [himmelOben, jetzt]: [string | null, string] = [null, 'himmel']
+let [himmelOben, jetzt, dunkel]: [string | null, keyof typeof FLAECHEN | 'himmel', boolean] = [null, 'himmel', false]
+const SCHLEIER = [10, 32, 35, 0.58] // wie .sch-ring in schaffnerin/schaffnerin.css
 /** Die Szene meldet die Farbe ihrer Oberkante (mit Dunst und Verlauf), damit beim Dehnen keine Stufe zu sehen ist. */
 export function himmelsrand(farbe: string) {
   himmelOben = farbe
@@ -16,11 +17,28 @@ export function himmelsrand(farbe: string) {
 export function randfarbe(flaeche: keyof typeof FLAECHEN | 'himmel') {
   jetzt = flaeche
   // Der Himmel der Startseite richtet sich nach der Uhrzeit
-  const farbe = flaeche === 'himmel' ? (himmelOben ?? lichtUm(stundeJetzt()).himmel[0]) : FLAECHEN[flaeche]
+  const hell = flaeche === 'himmel' ? (himmelOben ?? lichtUm(stundeJetzt()).himmel[0]) : FLAECHEN[flaeche]
+  const farbe = dunkel ? abgedunkelt(hell) : hell
   document.documentElement.style.backgroundColor = farbe
   document.documentElement.style.setProperty('--rand', farbe) // Safari färbt die Leiste oben nach dem Seitenhintergrund (styles.css)
   // Solange das Intro läuft, gehört die Leiste ihm; es holt sich die Farbe am Ende aus --rand (intro/intro-spiel.ts)
   if (!document.querySelector('#intro:not(.oeffnet)')) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe)
+}
+
+/** Dieselbe Farbe unter dem dunklen Schleier der Einführung */
+function abgedunkelt(farbe: string) {
+  const stift = document.createElement('canvas').getContext('2d')
+  if (!stift) return farbe
+  stift.fillStyle = farbe
+  const hex = stift.fillStyle
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return farbe
+  return `#${[1, 3, 5].map((i, n) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - SCHLEIER[3]) + SCHLEIER[n] * SCHLEIER[3]).toString(16).padStart(2, '0')).join('')}`
+}
+/** Solange die Einführung den Schirm abdunkelt, wird auch die Leiste mit der Uhr dunkel */
+export function randAbdunkeln(an: boolean) {
+  if (an === dunkel) return
+  dunkel = an
+  randfarbe(jetzt)
 }
 
 export function geraetEinrichten() {

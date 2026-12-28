@@ -4,12 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { createPortal } from 'react-dom'
 import { Vorlesen } from '../Aussprache'
 import { useBlattTasten } from '../blattTasten'
-import { scrollen } from '../geraet'
+import { gescrollt, nachOben, randAbdunkeln } from '../geraet'
 import { alleSaetze } from '../saetze'
 import { tx } from '../sprache'
 import { ruheSetzen } from '../strasse/neu/puls'
 import type { Anlass } from './anlass'
-import { RAHMEN, Schaffnerin } from './figur'
+import { Bewegt } from './Bewegt'
+import { Fenster, RAHMEN, SEITEN, Sims } from './figur'
 import { EINFUEHRUNG, FAELLIG, HALLO, KNOEPFE, LINIE_SONST, LINIEN_BLASEN, NAME, SPRUECHE, type Blase, type Zweisprachig } from './texte'
 import './schaffnerin.css'
 
@@ -28,33 +29,52 @@ function blasen(a: Anlass): Blase[] {
 }
 const zuSehen = (wahl: string) => [...document.querySelectorAll<HTMLElement>(wahl)].find((e) => e.offsetParent !== null || e.getClientRects().length > 0)
 
-interface Platz { unten: number; ring: { left: number; top: number; width: number; height: number } | null }
-/** Wo steht sie? Nie über dem, worauf sie zeigt, und nie über dem Hauptknopf. */
-function platzFinden(hoehe: number, ziel: string | undefined): Platz {
-  const [hoch, oben] = [window.innerHeight, 10]
-  if (ziel) {
-    const e = zuSehen(ziel)
-    if (e) {
-      let r = e.getBoundingClientRect()
-      const leiste = zuSehen('.tabs')?.getBoundingClientRect()
-      const boden = leiste && leiste.top > hoch / 2 && !e.closest('.tabs') ? leiste.top : hoch
-      // Sehr niedrig (Querformat) oder weiter unten auf der Seite: das Gezeigte ganz nach unten holen, darüber ist Platz für sie
-      if (!e.matches('.buehne') && (r.bottom > boden - 4 || r.top < oben || (r.top - 14 - oben < hoehe && hoch - r.bottom - 14 < hoehe))) {
-        scrollen(r.bottom - (boden - 14))
-        r = e.getBoundingClientRect()
-      }
-      const ring = { left: r.left - 5, top: r.top - 5, width: r.width + 10, height: r.height + 10 }
-      const unten = hoch - r.bottom - 14 >= hoehe || e.matches('.buehne') ? hoch : r.top - 14
-      return { unten: Math.max(unten, Math.min(hoch, hoehe + oben)), ring }
-    }
-  }
-  // Ohne Ziel: am unteren Rand der Straße, damit Titel und Knopf darunter frei bleiben
+interface Platz {
+  /** Unterkante und Breite der Figur: gilt für den ganzen Auftritt, nur Drehen oder Vergrößern des Fensters ändert es */
+  unten: number
+  breite: number
+  /** wenig Platz: Balken und Schrift kleiner */
+  eng: boolean
+}
+const SIMS = 36 / 262 // Höhe der Fensterkante zur Breite der Figur
+
+/** Einführung: fest links über der unteren Leiste, so groß, dass Straße und Linien darüber frei bleiben */
+function festerPlatz(): Platz {
+  const [hoch, breit] = [window.innerHeight, window.innerWidth]
+  const seite = document.querySelector<HTMLElement>('.strassen-pfad')
+  if (seite) seite.style.transform = ''
+  const leiste = zuSehen('.tabs')?.getBoundingClientRect()
+  const boden = (leiste && leiste.top > hoch / 2 ? leiste.top : hoch) - 8
+  const linien = zuSehen('.linien-wahl, .fp-linien')?.getBoundingClientRect().bottom ?? hoch / 2
+  const hoechstens = breit >= 760 && hoch > 480 ? 206 : 146
+  const frei = boden - linien - 7
+  const eng = frei < 246
+  const balken = eng ? 54 : 60
+  const breite = Math.floor(Math.min(hoechstens, (frei - balken) / SEITEN))
+  if (breite >= 84 || !seite) return { unten: boden, breite: Math.max(84, breite), eng }
+  // Dafür ist der Schirm zu niedrig (quer oder sehr klein): Die Seite dahinter wird für die Einführung etwas kleiner
+  const quer = breit > hoch
+  const faktor = (boden - balken - (quer ? 86 : 86 * SEITEN + 7)) / linien
+  seite.style.transformOrigin = quer ? '100% 0' : '50% 0'
+  seite.style.transform = `scale(${faktor.toFixed(3)})`
+  return { unten: boden, breite: quer ? Math.floor(Math.min(146, breit * (1 - faktor) - 24, (boden - balken - 10) / SEITEN)) : 86, eng: true }
+}
+/** Kurzer Spruch: am unteren Rand der Straße, damit Titel und Hauptknopf darunter frei bleiben */
+function platzAnDerStrasse(blase: number): Platz {
+  const hoch = window.innerHeight
+  const breite = hoch <= 480 ? 116 : window.innerWidth >= 760 ? 190 : window.innerWidth <= 350 ? 118 : 140
+  const hoehe = Math.max(breite * (SEITEN + SIMS), blase) + 10
   const buehne = zuSehen('.buehne')?.getBoundingClientRect()
   const knopf = zuSehen('.halt-info .haupt')?.getBoundingClientRect()
-  let unten = buehne ? Math.min(buehne.bottom, hoch) : hoch
-  if (unten < hoehe + oben) unten = Math.min(hoch, hoehe + oben)
-  if (knopf && knopf.top > oben && unten > knopf.top - 8 && unten - hoehe < knopf.bottom) unten = Math.max(knopf.top - 8, Math.min(hoehe + oben, knopf.top - 8))
-  return { unten, ring: null }
+  let unten = Math.max(buehne ? Math.min(buehne.bottom - 4, hoch) : hoch, Math.min(hoch, hoehe))
+  if (knopf && knopf.top > 10 && unten > knopf.top - 8 && unten - hoehe < knopf.bottom) unten = knopf.top - 8
+  return { unten, breite, eng: false }
+}
+interface Ring { left: number; top: number; width: number; height: number; leer?: boolean }
+/** Der helle Ausschnitt. Ohne Ziel schrumpft er dort, wo er war, auf nichts; so gleitet er immer nur weiter */
+const ringUm = (ziel: string | undefined, alt: Ring): Ring => {
+  const r = ziel ? zuSehen(ziel)?.getBoundingClientRect() : null
+  return r ? { left: r.left - 5, top: r.top - 5, width: r.width + 10, height: r.height + 10 } : { left: alt.left + alt.width / 2, top: alt.top + alt.height / 2, width: 0, height: 0, leer: true }
 }
 
 export interface AuftrittProps {
@@ -72,9 +92,9 @@ export default function Auftritt({ anlass, start, onDa, onEnde }: AuftrittProps)
   const gefuehrt = anlass.art === 'einfuehrung'
   const [nr, setNr] = useState(0)
   const [geht, setGeht] = useState(false)
-  const [spricht, setSpricht] = useState(true)
   const [platz, setPlatz] = useState<Platz | null>(null)
-  const tafel = useRef<HTMLDivElement>(null)
+  const [ring, setRing] = useState<Ring>(() => ({ left: window.innerWidth / 2, top: window.innerHeight * 0.3, width: 0, height: 0, leer: true }))
+  const blaseRef = useRef<HTMLDivElement>(null)
   const blase = alle[Math.min(nr, alle.length - 1)]
   const satz = blase.satz ? alleSaetze.find((s) => s.id === blase.satz) : undefined
   const letzte = nr >= alle.length - 1
@@ -109,25 +129,37 @@ export default function Auftritt({ anlass, start, onDa, onEnde }: AuftrittProps)
     return () => window.clearTimeout(id)
   }, [geht])
 
-  // Mund und Hand bewegen sich ungefähr so lange, wie man für den Satz braucht
   const text = t(blase.text)
-  useEffect(() => {
-    setSpricht(true)
-    const id = window.setTimeout(() => setSpricht(false), 500 + text.length * 42)
-    return () => window.clearTimeout(id)
-  }, [nr, text])
-
+  // Der Platz wird einmal bestimmt und bleibt; nur wenn sich das Fenster ändert, wird neu gemessen
   useLayoutEffect(() => {
-    const messen = () => tafel.current && setPlatz(platzFinden(tafel.current.offsetHeight, blase.ziel))
+    if (gefuehrt && gescrollt() > 0) nachOben()
+    const messen = () => setPlatz(gefuehrt ? festerPlatz() : platzAnDerStrasse(blaseRef.current?.offsetHeight ?? 0))
     messen()
     window.addEventListener('resize', messen)
-    // Nachgeladene Schrift und Drehen des Geräts ändern die Höhe noch einmal
-    const id = window.setTimeout(messen, 350)
     return () => {
       window.removeEventListener('resize', messen)
-      window.clearTimeout(id)
+      const seite = document.querySelector<HTMLElement>('.strassen-pfad')
+      if (seite) seite.style.transform = seite.style.transformOrigin = ''
     }
-  }, [blase])
+  }, [gefuehrt])
+  useLayoutEffect(() => { if (platz) setRing((alt) => ringUm(blase.ziel, alt)) }, [platz, blase])
+  // Der Schleier liegt auch über der Leiste mit der Uhr, außer wenn gerade die Straße hell ist
+  const obenHell = !ring.leer && ring.top <= 0
+  useEffect(() => {
+    if (!gefuehrt) return
+    randAbdunkeln(!geht && !obenHell)
+    return () => randAbdunkeln(false)
+  }, [gefuehrt, geht, obenHell])
+
+  // Die Blase wächst nach oben: Unterkante und Spitze stehen fest
+  const hoehe = useRef(0)
+  useLayoutEffect(() => {
+    const e = blaseRef.current
+    if (!e) return
+    const [alt, neu] = [hoehe.current, e.offsetHeight]
+    hoehe.current = neu
+    if (alt && alt !== neu && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) e.animate([{ height: `${alt}px` }, { height: `${neu}px` }], { duration: 240, easing: 'ease-out' })
+  }, [nr])
 
   // Ein Spruch zwischendurch: Jeder Tipp irgendwohin schließt ihn und wirkt trotzdem dort, wo er hingeht
   useEffect(() => {
@@ -151,51 +183,59 @@ export default function Auftritt({ anlass, start, onDa, onEnde }: AuftrittProps)
     }
   }, [gefuehrt, blase])
 
+  const b = platz?.breite ?? 140
+  // Von der Schulter zu dem, worauf sie zeigt
+  const nach = !ring.leer && platz ? (Math.atan2(ring.top + ring.height / 2 - (platz.unten - 60 - b * 0.55), ring.left + ring.width / 2 - b * 0.72) * 180) / Math.PI : undefined
   const inhalt = (
-    <div className="sch-tafel" ref={tafel} style={{ '--boden': `${platz?.unten ?? 0}px`, visibility: platz ? undefined : 'hidden' } as CSSProperties}>
-      <svg className="sch-bild" viewBox={RAHMEN} aria-hidden="true">
-        <g key={nr} className={nr ? 'sch-hopp' : undefined}><Schaffnerin haltung={blase.haltung} spricht={spricht && !geht} /></g>
-      </svg>
-      <div className="sch-blase" key={nr}>
-        <p className="sch-text" id="sch-text">
-          <span className="nur-vorlesen">{NAME}: </span>
-          {text}
-        </p>
-        {satz && (
-          <p className="sch-satz">
-            <Vorlesen wort={satz} klein />
-            <span>
-              <strong lang="hil">{satz.hil}</strong> <span>{tx(satz.de, satz.en)}</span>
-            </span>
+    <div className="sch-anker" style={{ top: Math.round(platz?.unten ?? 0), '--b': `${b}px`, visibility: platz ? undefined : 'hidden' } as CSSProperties}>
+    <div className={`sch-tafel ${platz?.eng ? 'eng' : ''}`}>
+      <div className="sch-wagen">
+        {!gefuehrt && <svg className="sch-fenster" viewBox={RAHMEN} aria-hidden="true"><Fenster /></svg>}
+        <svg className="sch-bild" viewBox={RAHMEN} aria-hidden="true">
+          <Bewegt haltung={blase.haltung} miene={blase.miene} nach={nach} text={geht ? null : text} />
+        </svg>
+        {!gefuehrt && <svg className="sch-sims" viewBox="-128 0 262 36" aria-hidden="true"><Sims /></svg>}
+      </div>
+      <div className="sch-blase" ref={blaseRef}>
+        <div className="sch-worte" key={nr}>
+          <p className="sch-text" id="sch-text">
+            <span className="nur-vorlesen">{NAME}: </span>
+            {text}
           </p>
-        )}
+          {satz && (
+            <p className="sch-satz">
+              <Vorlesen wort={satz} klein />
+              <span>
+                <strong lang="hil">{satz.hil}</strong> <span>{tx(satz.de, satz.en)}</span>
+              </span>
+            </p>
+          )}
+        </div>
         {!gefuehrt && <button type="button" className="sch-zu" aria-label={t(KNOEPFE.schliessen)} onClick={() => enden()}>×</button>}
       </div>
-      <div className="sch-bruestung">
-        {gefuehrt && (
-          <>
-            {letzte ? <span /> : <button type="button" className="sch-weg" onClick={(e) => { e.stopPropagation(); enden() }}>{t(KNOEPFE.ueberspringen)}</button>}
-            <span className="sch-punkte" aria-hidden="true">{alle.map((_, i) => <i key={i} className={i === nr ? 'an' : ''} />)}</span>
-            <button type="button" className="sch-weiter" autoFocus onClick={(e) => { e.stopPropagation(); if (letzte) enden(start); else weiter() }}>
-              {t(!letzte ? KNOEPFE.weiter : start ? KNOEPFE.los : KNOEPFE.fertig)}
-            </button>
-          </>
-        )}
-      </div>
+      {gefuehrt && (
+        <div className="sch-bruestung">
+          <button type="button" className="sch-weg" disabled={letzte} style={letzte ? { visibility: 'hidden' } : undefined} onClick={(e) => { e.stopPropagation(); enden() }}>{t(KNOEPFE.ueberspringen)}</button>
+          <span className="sch-punkte" aria-hidden="true">{alle.map((_, i) => <i key={i} className={i === nr ? 'an' : ''} />)}</span>
+          <button type="button" className="sch-weiter" autoFocus onClick={(e) => { e.stopPropagation(); if (letzte) enden(start); else weiter() }}>
+            {t(!letzte ? KNOEPFE.weiter : start ? KNOEPFE.los : KNOEPFE.fertig)}
+          </button>
+        </div>
+      )}
+    </div>
     </div>
   )
   return createPortal(
     <div className={`sch ${gefuehrt ? 'gefuehrt' : ''} ${geht ? 'geht' : ''}`}>
-      {gefuehrt ? <Gefuehrt platz={platz} onTipp={(aufZiel) => (letzte && aufZiel ? enden(start) : weiter())} onAbbruch={() => enden()}>{inhalt}</Gefuehrt> : <div role="status">{inhalt}</div>}
+      {gefuehrt ? <Gefuehrt ring={ring} onTipp={() => { if (!letzte) weiter() }} onAbbruch={() => enden()}>{inhalt}</Gefuehrt> : <div role="status">{inhalt}</div>}
     </div>,
     document.body,
   )
 }
 
 /** Einführung: Alles andere wird dunkler, das Gezeigte bleibt hell. Tastatur und Vorleseprogramme bleiben darin, Esc überspringt */
-function Gefuehrt({ platz, onTipp, onAbbruch, children }: { platz: Platz | null; onTipp: (aufZiel: boolean) => void; onAbbruch: () => void; children: React.ReactNode }) {
+function Gefuehrt({ ring, onTipp, onAbbruch, children }: { ring: Ring; onTipp: () => void; onAbbruch: () => void; children: React.ReactNode }) {
   const blatt = useBlattTasten<HTMLDivElement>(onAbbruch)
-  const r = platz?.ring
   return (
     <div
       ref={blatt}
@@ -205,9 +245,9 @@ function Gefuehrt({ platz, onTipp, onAbbruch, children }: { platz: Platz | null;
       aria-label={tx('Einführung', 'Introduction')}
       aria-describedby="sch-text"
       tabIndex={-1}
-      onClick={(e) => onTipp(!!r && e.clientX > r.left && e.clientX < r.left + r.width && e.clientY > r.top && e.clientY < r.top + r.height)}
+      onClick={onTipp}
     >
-      <div className={`sch-ring ${r ? '' : 'leer'}`} style={r ?? undefined} />
+      <div className={`sch-ring ${ring.leer ? 'leer' : ''}`} style={{ left: ring.left, top: ring.top, width: ring.width, height: ring.height }} />
       <div aria-live="polite">{children}</div>
     </div>
   )

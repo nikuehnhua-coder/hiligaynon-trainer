@@ -9,3 +9,16 @@
 .sch-raster svg { display: block; width: 100%; overflow: visible; }
 .sch-raster figcaption { margin: 0 -14px -10px; padding: 8px 14px; position: relative; background: var(--papier); }
 @media (max-width: 560px) { .sch-raster { grid-template-columns: 1fr 1fr; } .sch-raster.drei { grid-template-columns: 1fr; } }
+.sch-vorschau .sch-lid { opacity: 0; }
+.sch-knoepfe button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--meer); color: #fff; font-weight: 600; }
+.sch-knoepfe button[aria-pressed='true'] { background: #9b2f3a; }
+.sch-knoepfe.hell button { background: #dfeae2; color: var(--meer); }
+.sch-probe { display: grid; grid-template-columns: minmax(230px, 380px) 1fr; gap: 20px; align-items: start; margin-top: 12px; }
+.sch-probe figure { margin: 0; padding: 26px 26px 0; border-radius: 18px; background: #dfeae2; overflow: hidden; }
+.sch-probe svg, .sch-paare svg { display: block; width: 100%; overflow: visible; }
+.sch-paare { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-top: 12px; }
+.sch-paare figure { margin: 0; border-radius: 18px; background: #dfeae2; overflow: hidden; }
+.sch-paare figure > div { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: end; padding: 16px 20px 0; }
+.sch-paare span { align-self: center; text-align: center; color: #586464; }
+.sch-paare figcaption { position: relative; padding: 8px 14px; background: var(--papier); }
+@media (max-width: 760px) { .sch-probe { grid-template-columns: 1fr; } }

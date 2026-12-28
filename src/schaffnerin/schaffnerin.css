@@ -1,13 +1,27 @@
-/* Die Schaffnerin: Figur, Sprechblase, Brüstung, auf der sie lehnt. Bewegt sich nur, solange sie da ist. */
-.sch { --b: 146px; --blatt: #fffdf8; position: relative; z-index: 30; }
-.sch-tafel { position: fixed; left: max(8px, var(--sicher-links)); top: 0; width: min(430px, calc(100vw - 16px - var(--sicher-links) - var(--sicher-rechts))); padding-left: var(--b); min-height: calc(var(--b) * 1.26 + 12px); display: flex; flex-direction: column; justify-content: flex-end; transform: translateY(calc(var(--boden) - 100%)); pointer-events: none; z-index: 31; }
+/* Die Schaffnerin: Figur, Sprechblase, Balken der Einführung, Jeepney-Fenster. Die Figur selbst bewegt puppe.ts, hier kommt und geht sie. */
+.sch { --blatt: #fffdf8; position: relative; z-index: 30; }
+/* Der Anker ist eine Linie ohne Höhe an der festen Unterkante, alles wächst von dort nach oben */
+.sch-anker { position: fixed; left: max(8px, var(--sicher-links)); width: min(430px, calc(100vw - 16px - var(--sicher-links) - var(--sicher-rechts))); height: 0; z-index: 31; pointer-events: none; }
+.sch-tafel { --hoch: calc(var(--b) * 1.2443); position: absolute; left: 0; right: 0; bottom: 0; padding-left: calc(var(--b) + 2px); min-height: calc(var(--hoch) + var(--b) * 0.1374); display: flex; flex-direction: column; justify-content: flex-end; }
 .sch-tafel button { pointer-events: auto; }
-.sch-bild { position: absolute; left: 0; bottom: 10px; width: var(--b); height: calc(var(--b) * 1.26); overflow: visible; animation: sch-herein 620ms cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: 50% 100%; }
-.sch-bruestung { position: relative; margin-left: calc(-1 * var(--b)); min-height: 14px; border-radius: 9px; background: #0f5257; box-shadow: inset 0 3px 0 #2b858a, 0 3px 10px rgb(12 34 38 / 0.28); display: flex; align-items: center; justify-content: space-between; gap: 10px; animation: sch-hoch 260ms ease-out both; }
-.gefuehrt .sch-bruestung { min-height: 60px; border-radius: 16px; padding: 10px 8px 8px 14px; }
-.sch-blase { position: relative; margin: 0 0 16px 2px; padding: 12px 14px; border-radius: 18px; background: var(--blatt); color: #1f2a2b; box-shadow: 0 4px 18px rgb(12 34 38 / 0.24); pointer-events: auto; transform-origin: 0 70%; animation: sch-blase 280ms 260ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
-.sch-hopp ~ .sch-blase, .gefuehrt .sch-blase:not(:first-child) { animation-delay: 120ms; }
+.sch-wagen { position: absolute; left: 0; bottom: 0; width: var(--b); height: calc(var(--hoch) + var(--b) * 0.1374); z-index: 1; animation: sch-vorfahren 760ms cubic-bezier(0.2, 0.85, 0.3, 1) both; }
+.sch-wagen svg { position: absolute; left: 0; width: var(--b); height: var(--hoch); overflow: visible; }
+.sch-fenster, .sch-bild { bottom: calc(var(--b) * 0.1374); }
+.sch-wagen .sch-sims { bottom: 0; height: calc(var(--b) * 0.1374); filter: drop-shadow(0 2px 3px rgb(12 34 38 / 0.35)); }
+.sch-fenster { filter: drop-shadow(0 2px 5px rgb(12 34 38 / 0.35)); }
+/* Ein feiner heller Saum und ein weicher Schatten lösen sie vom Hintergrund, bei Tag und bei Nacht */
+.sch-bild { filter: drop-shadow(0 0 0.8px rgb(255 246 226 / 0.95)) drop-shadow(0 0 0.8px rgb(255 246 226 / 0.7)) drop-shadow(0 2px 4px rgb(8 26 30 / 0.4)); }
+.gefuehrt .sch-tafel { --balken: 60px; min-height: calc(var(--hoch) + var(--balken)); }
+.gefuehrt .sch-tafel.eng { --balken: 54px; }
+.gefuehrt .sch-wagen { bottom: calc(var(--balken) - 1px); height: var(--hoch); animation: sch-herein 620ms cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-origin: 50% 100%; }
+.gefuehrt .sch-bild { bottom: 0; }
+.sch-bruestung { position: relative; z-index: 2; margin-left: calc(-1 * var(--b) - 2px); height: var(--balken); flex: none; box-sizing: border-box; border-radius: 12px 12px 16px 16px; padding: 12px 8px 6px 14px; background: linear-gradient(#c9d8d3 0 3px, #dfae3d 3px 5.500px, #9b2f3a 5.500px 8px, #0f5257 8px); box-shadow: 0 3px 10px rgb(12 34 38 / 0.28); display: flex; align-items: center; justify-content: space-between; gap: 10px; animation: sch-hoch 260ms ease-out both; }
+.sch-blase { position: relative; margin: 0 0 14px 2px; padding: 12px 14px; border-radius: 18px; background: var(--blatt); color: #1f2a2b; box-shadow: 0 4px 18px rgb(12 34 38 / 0.24); pointer-events: auto; transform-origin: 0 calc(100% - 44px); animation: sch-blase 280ms 300ms cubic-bezier(0.2, 1.3, 0.4, 1) both; }
 .sch-blase::before { content: ''; position: absolute; left: -11px; bottom: 34px; width: 14px; height: 20px; background: var(--blatt); clip-path: polygon(100% 0, 100% 100%, 0 78%); }
+.sch:not(.gefuehrt) .sch-blase { margin-left: 9px; }
+.sch-worte { animation: sch-da 260ms ease-out both; }
+.eng .sch-blase { margin-bottom: 9px; padding: 9px 12px; }
+.eng .sch-blase::before { bottom: 18px; }
 .sch-text { margin: 0; font-size: 1rem; line-height: 1.36; text-wrap: pretty; }
 .sch-blase:has(.sch-zu) .sch-text { padding-right: 20px; }
 .sch-satz { display: flex; align-items: center; gap: 8px; margin: 9px 0 0; padding-top: 8px; border-top: 1px solid #e4dccb; font-size: 0.92rem; line-height: 1.3; color: #586464; }
@@ -21,59 +35,42 @@
 .sch-punkte i { width: 7px; height: 7px; border-radius: 50%; background: #3f8287; }
 .sch-punkte i.an { background: #dfae3d; }
 .sch-grund { position: fixed; inset: 0; outline: none; }
-.sch-ring { position: fixed; border-radius: 20px; box-shadow: 0 0 0 3px #dfae3d, 0 0 0 200vmax rgb(10 32 35 / 0.58); pointer-events: none; animation: sch-da 220ms ease-out both; }
-.sch-ring.leer { left: 50%; top: 40%; box-shadow: 0 0 0 200vmax rgb(10 32 35 / 0.58); }
+.sch-ring { position: fixed; border-radius: 20px; box-shadow: 0 0 0 3px #dfae3d, 0 0 0 200vmax rgb(10 32 35 / 0.58); pointer-events: none; animation: sch-da 220ms ease-out both; transition: left 420ms, top 420ms, width 420ms, height 420ms, box-shadow 420ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+.sch-ring.leer { box-shadow: 0 0 0 0 #dfae3d, 0 0 0 200vmax rgb(10 32 35 / 0.58); }
 .nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- Leben ---------- */
-.sch-lid { opacity: 0; animation: sch-blinzeln 4.3s 0.9s infinite; }
 .sch-atmet { transform-origin: 0 246px; animation: sch-atmen 3.4s ease-in-out infinite; }
-.sch-kopf { transform-origin: 4px 60px; }
-.sch-zopf { transform-origin: -40px -30px; animation: sch-zopf 3.4s 0.3s ease-in-out infinite; }
-.sch-mund { transform-origin: 16px 26px; }
-.spricht .sch-mund { animation: sch-reden 0.62s ease-in-out infinite; }
-.spricht .sch-kopf { animation: sch-nicken 1.7s ease-in-out infinite; }
-.sch-winkt { animation: sch-winken 0.62s ease-in-out 5 alternate; }
-.sch-redet { animation: none; }
-.spricht .sch-redet { animation: sch-geste 1.25s ease-in-out infinite; }
-.sch-hopp { transform-origin: 0 246px; animation: sch-hopp 300ms ease-out; }
 
 /* ---------- Abgang ---------- */
-.geht .sch-bild { animation: sch-hinaus 330ms cubic-bezier(0.6, 0, 0.9, 0.4) both; }
+.geht .sch-wagen { animation: sch-hinaus 330ms cubic-bezier(0.6, 0, 0.9, 0.4) both; }
 .geht .sch-blase, .geht .sch-bruestung, .geht .sch-ring { animation: sch-fort 200ms ease-in both; }
 
 @keyframes sch-herein { 0% { transform: translateX(-170%) rotate(-10deg); } 62% { transform: translateX(7%) rotate(4deg); } 82% { transform: translateX(-2%) rotate(-1.5deg); } 100% { transform: none; } }
-@keyframes sch-hinaus { 0% { transform: none; } 24% { transform: translateX(5%) rotate(3deg); } 100% { transform: translateX(-170%) rotate(-10deg); } }
+@keyframes sch-vorfahren { 0% { transform: translateX(-130%); } 60% { transform: translateX(4%) rotate(1.2deg); } 80% { transform: translateX(-1%) rotate(-0.6deg); } 100% { transform: none; } }
+@keyframes sch-hinaus { 0% { transform: none; } 24% { transform: translateX(4%); } 100% { transform: translateX(-170%); } }
 @keyframes sch-hoch { from { opacity: 0; transform: translateY(10px); } }
 @keyframes sch-da { from { opacity: 0; } }
 @keyframes sch-fort { to { opacity: 0; } }
 @keyframes sch-blase { from { opacity: 0; transform: scale(0.7); } }
-@keyframes sch-hopp { 40% { transform: scale(1.02, 0.97); } 70% { transform: scale(0.99, 1.02); } }
-@keyframes sch-blinzeln { 0%, 95.5%, 100% { opacity: 0; } 96%, 99% { opacity: 1; } }
 @keyframes sch-atmen { 50% { transform: scale(1.004, 1.011); } }
-@keyframes sch-zopf { 50% { transform: rotate(-3deg); } }
-@keyframes sch-reden { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(0.94, 0.55); } 55% { transform: scale(1.02, 1.12); } 78% { transform: scale(0.9, 0.7); } }
-@keyframes sch-nicken { 0%, 100% { transform: none; } 35% { transform: rotate(1.6deg) translateY(1px); } 70% { transform: rotate(-1.2deg); } }
-@keyframes sch-winken { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
-@keyframes sch-geste { 50% { transform: rotate(-6deg); } }
 
 @media (min-width: 760px) {
-  .sch { --b: 206px; }
-  .sch-tafel { left: 26px; width: 560px; }
+  .sch-anker { left: 26px; width: 560px; }
   .sch-text { font-size: 1.1rem; }
   .sch-blase { padding: 16px 20px; }
 }
-@media (max-width: 350px) { .sch { --b: 118px; } .sch-text { font-size: 0.95rem; } }
-/* Querformat am Handy: kleiner, damit das Gezeigte daneben Platz hat */
+@media (max-width: 350px) { .sch-text { font-size: 0.95rem; } }
+.eng .sch-text { font-size: 0.94rem; line-height: 1.32; }
+.eng .sch-satz { margin-top: 6px; padding-top: 6px; }
+/* Querformat am Handy: über die ganze Breite, damit die Blase flach bleibt */
 @media (max-height: 480px) {
-  .sch { --b: 116px; }
-  .sch-tafel { left: max(14px, var(--sicher-links)); width: min(560px, calc(100vw - 28px - var(--sicher-links) - var(--sicher-rechts))); }
-  .gefuehrt .sch-bruestung { min-height: 52px; padding: 5px 6px 4px 14px; }
+  .sch-anker { left: max(14px, var(--sicher-links)); width: min(560px, calc(100vw - 28px - var(--sicher-links) - var(--sicher-rechts))); }
+  .gefuehrt .sch-anker { width: calc(100vw - 28px - var(--sicher-links) - var(--sicher-rechts)); }
   .sch-blase { margin-bottom: 10px; padding: 9px 13px; }
-  .sch-blase::before { bottom: 20px; }
+  .sch-blase::before { bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sch *, .sch *::before { animation: none !important; }
+  .sch *, .sch *::before { animation: none !important; transition: none !important; }
   .sch { animation: sch-da 200ms ease-out both; }
   .sch.geht { animation: sch-fort 200ms ease-in both; }
 }

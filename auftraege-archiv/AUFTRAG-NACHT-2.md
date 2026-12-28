@@ -97,7 +97,19 @@ Nur wenn in `audio-eingang` eine Datei `hiligaynon-review-….txt` liegt, sonst 
 - [ ] Originaldatei nie verändern, löschen oder ins Repo legen.
 
 ## Prüfen und Abschluss
-- [ ] Volles Programm nach Block 1, 3 und 4: Abläufe, Update von der Live-Fassung, Lernstand, Simulator in Safari und vom Homescreen, übliche Android-Größe. Den Rest kurz.
-- [ ] Obergrenzen-Test und Messskript am Ende: Speicher, Last in Ruhe und Startzeit nicht schlechter als vorher, sonst ehrlich nennen.
-- [ ] Notizen aktualisieren, Auftrag ins Archiv.
-- [ ] Bericht kurz und ohne Fachsprache: was live ist, was nicht, Messwerte vorher/nachher in kleiner Tabelle, Links zur Mess- und Hörseite, was er morgen am Handy testen soll.
+- [x] Volles Programm nach Block 1, 3 und 4: Abläufe, Update von der Live-Fassung, Lernstand, Simulator in Safari und vom Homescreen, übliche Android-Größe. Den Rest kurz.
+- [x] Obergrenzen-Test und Messskript am Ende: Speicher, Last in Ruhe und Startzeit nicht schlechter als vorher, sonst ehrlich nennen.
+- [x] Notizen aktualisieren, Auftrag ins Archiv.
+- [x] Bericht kurz und ohne Fachsprache: was live ist, was nicht, Messwerte vorher/nachher in kleiner Tabelle, Links zur Mess- und Hörseite, was er morgen am Handy testen soll.
+
+## Endmessung (2026-12-29, Mac, vorher = Tag `vor-nacht-2`, nachher = ed212c5)
+| | vorher | nachher |
+|---|---|---|
+| Last in Ruhe (zwei Messungen, Chromium) | 5,4 / 5,0 % | 6,3 / 6,4 % |
+| Speicher in Ruhe | 382 / 388 MB | 410 / 409 MB |
+| Speicher am Ende der Linienwechsel | 740 MB | 689 MB |
+| Längster Hänger beim Linienwechsel | 33 ms | 33 ms |
+| Schnelles Wischen, längster Bildabstand (ungebremst) | 67 / 50 ms | 67 / 50 ms |
+
+Der Zuwachs in Ruhe kommt vom Grafikteil (2,1–2,4 → 3,2–3,3 %), die Rechenzeit der Seite ist gleich. Obergrenzen eingehalten. Startzeit: siehe Block 3.
+**Block 7 übersprungen:** keine Datei `hiligaynon-review-….txt` in `audio-eingang/`.

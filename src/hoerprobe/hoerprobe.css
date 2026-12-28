@@ -11,3 +11,6 @@
 .hp-regler input { flex: 1; accent-color: var(--meer); }
 .hp-klaenge { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hp-klaenge button { padding: 14px; font-weight: 600; }
+.hp-stueck > span { flex: 1; min-width: 0; }
+.hp-weg { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--linie, #e5dcc8); overflow: hidden; }
+.hp-weg i { display: block; height: 100%; background: var(--meer); }

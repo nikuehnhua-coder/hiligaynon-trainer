@@ -37,7 +37,7 @@ export function filter(art, f, q = Math.SQRT1_2, db = 0) {
 
 /* ---------------- Instrumente: geben je einen Ton zurück ---------------- */
 /** Gezupfte Saite (Karplus-Strong): ein kurzes Rauschen läuft im Kreis und wird dabei immer weicher */
-export function saite(f, { dauer = 2.2, weich = 4000, korpus = [[380, 1.4, 5], [760, 1.6, 3]], klang = 0.55, rnd }) {
+export function saite(f, { dauer = 2.2, weich = 4000, korpus = [[380, 1.4, 5], [760, 1.6, 3]], klang = 0.55, an = 60, rnd }) {
   const n = Math.round(dauer * RATE)
   const aus = new Float64Array(n)
   const umlauf = RATE / f - 0.5
@@ -61,10 +61,12 @@ export function saite(f, { dauer = 2.2, weich = 4000, korpus = [[380, 1.4, 5], [
     i = j
     let y = wert
     for (const g of koerper) y = g(y)
-    aus[k] = y * Math.min(1, k / 60) * Math.min(1, (n - k) / 2200)
+    aus[k] = y * (an > 60 ? sanft(k / an) : Math.min(1, k / 60)) * Math.min(1, (n - k) / 2200)
   }
   return laut(aus)
 }
+/** Weiches Anschwellen von 0 auf 1 */
+const sanft = (x) => (x >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * x))
 /** Klangstab: ein Grundton und wenige Obertöne, die schnell verschwinden */
 function stab(f, dauer, teile, anschlag, tock, rnd) {
   const n = Math.round(dauer * RATE)
@@ -85,16 +87,63 @@ function stab(f, dauer, teile, anschlag, tock, rnd) {
 }
 export const marimba = (f, rnd) => stab(f, 1.9, [[1, 1, 0.21 * (330 / f) ** 0.5], [3.98, 0.15, 0.045], [9.6, 0.03, 0.015]], 130, 0.35, rnd)
 export const kalimba = (f, rnd) => stab(f, 2.4, [[1, 1, 0.34 * (440 / f) ** 0.4], [2.01, 0.1, 0.16], [5.4, 0.09, 0.05]], 90, 0.22, rnd)
-export function bass(f, dauer) {
+export function bass(f, dauer, an = 0.014) {
   const n = Math.round((dauer + 0.25) * RATE)
   const aus = new Float64Array(n)
   const w = (2 * Math.PI * f) / RATE
   for (let k = 0; k < n; k++) {
     const s = k / RATE
-    const huelle = Math.min(1, s / 0.014) * Math.exp(-s * 1.5) * Math.min(1, Math.max(0, (dauer + 0.25 - s) / 0.25))
+    const huelle = Math.min(1, s / an) * Math.exp(-s * 1.5) * Math.min(1, Math.max(0, (dauer + 0.25 - s) / 0.25))
     aus[k] = huelle * (Math.sin(w * k) + 0.34 * Math.exp(-s * 2) * Math.sin(2 * w * k) + 0.12 * Math.exp(-s * 5) * Math.sin(3 * w * k))
   }
   return laut(aus)
+}
+/** Kalimba und Marimba mit weichem Anschlag: Der Ton schwillt in `an` Sekunden an, kein Klopfen, weniger Glocke; leise Töne sind auch dunkler */
+export function weicherStab(f, { dauer = 2.2, an = 0.016, hell = 0.5, halb = 0.36, teile }) {
+  const n = Math.round(dauer * RATE)
+  const aus = new Float64Array(n)
+  for (const [vielfach, staerke, kurz] of teile) {
+    if (f * vielfach > 6000) continue
+    const w = (2 * Math.PI * f * vielfach) / RATE
+    const ab = 0.5 ** (1 / (halb * kurz * (440 / f) ** 0.4 * RATE))
+    let a = vielfach === 1 ? 1 : staerke * (0.4 + 1.2 * hell)
+    for (let k = 0; k < n; k++, a *= ab) aus[k] += a * Math.sin(w * k)
+  }
+  for (let k = 0; k < n; k++) aus[k] *= sanft(k / (an * RATE)) * Math.min(1, (n - k) / 4000)
+  return laut(aus)
+}
+/** Leises Pfeifen: fast reiner Ton mit Atem, gleitet zum nächsten Ton hinüber und bebt erst, wenn er liegt. `toene`: [Beginn, Länge, Höhe, Stärke] in Sekunden */
+export function pfeifen(toene, dauer, rnd) {
+  const n = Math.round(dauer * RATE)
+  const aus = new Float64Array(n)
+  const [b1, b2] = [filter('band', 900, 2.4), filter('tief', 2600)]
+  let [i, f, a, p] = [-1, toene[0][2], 0, 0]
+  for (let k = 0; k < n; k++) {
+    const t = k / RATE
+    while (i + 1 < toene.length && t >= toene[i + 1][0]) i++
+    const [von, lang, ziel, st] = i < 0 ? [0, 0, f, 0] : toene[i]
+    const seit = t - von
+    f += (ziel - f) * (1 - Math.exp(-1 / (0.028 * RATE)))
+    const soll = seit < lang * 0.94 ? st * (0.86 + 0.14 * Math.min(1, seit / 0.3)) : 0
+    a += (soll - a) * (1 - Math.exp(-1 / ((soll > a ? 0.03 : 0.055) * RATE)))
+    const beben = Math.sin(2 * Math.PI * 5.1 * t) * 0.006 * Math.min(1, Math.max(0, (seit - 0.22) / 0.3))
+    p += (2 * Math.PI * f * (1 + beben)) / RATE
+    aus[k] = a * (Math.sin(p) + 0.05 * Math.sin(2 * p) + 0.09 * b2(b1(rnd() * 2 - 1)))
+  }
+  return aus
+}
+/** Rutscht in den Ton hinein: beginnt `halbe` Halbtöne daneben und gleitet in `sekunden` hinauf (oder herunter) */
+export function rutschen(ton, halbe, sekunden = 0.11) {
+  const aus = new Float64Array(ton.length)
+  let ort = 0
+  for (let k = 0; k < aus.length; k++) {
+    const g = 1 - sanft(k / (sekunden * RATE))
+    const i = Math.floor(ort)
+    if (i + 1 >= ton.length) break
+    aus[k] = ton[i] + (ton[i + 1] - ton[i]) * (ort - i)
+    ort += 2 ** ((halbe * g) / 12)
+  }
+  return aus
 }
 /** Rassel: kurzes, gedämpftes Rauschen, das weich anschwillt */
 export function rassel(rnd, dauer = 0.09) {
@@ -219,4 +268,25 @@ export function wav(s, rnd = zufall(9)) {
   b.writeUInt32LE(RATE, 24); b.writeUInt32LE(RATE * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 4, 40)
   for (let k = 0; k < n; k++) for (const c of [0, 1]) b.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(s[c][k] * 32767 + rnd() - rnd()))), 44 + k * 4 + c * 2)
   return b
+}
+/** Wie hart die Töne anfangen: Anstieg der Lautstärke innerhalb von 20 ms, je Anschlag. Gibt die Mitte und die harten Fälle (90 %) in dB */
+export function anschlaege(s) {
+  const schritt = Math.round(0.005 * RATE)
+  const mono = s[0].map((x, k) => x + s[1][k])
+  const l = []
+  for (let i = 0; i + 2 * schritt <= mono.length; i += schritt) {
+    let e = 0
+    for (let k = i; k < i + 2 * schritt; k++) e += mono[k] * mono[k]
+    l.push(10 * Math.log10(e / (2 * schritt) + 1e-7))
+  }
+  const an = []
+  for (let i = 4; i < l.length - 1; i++) {
+    const d = l[i] - l[i - 4]
+    let groesster = d > 2.5
+    for (let j = Math.max(4, i - 12); groesster && j < Math.min(l.length, i + 13); j++) if (l[j] - l[j - 4] > d) groesster = false
+    if (groesster) an.push(d)
+  }
+  an.sort((a, b) => a - b)
+  const bei = (x) => an[Math.min(an.length - 1, Math.floor(an.length * x))] ?? 0
+  return { zahl: an.length, mitte: bei(0.5), hart: bei(0.9) }
 }

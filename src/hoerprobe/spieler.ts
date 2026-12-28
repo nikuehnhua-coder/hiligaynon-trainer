@@ -3,11 +3,16 @@ const ORDNER = `${import.meta.env.BASE_URL}hoerprobe/`
 /** Vor und hinter der Schleife liegt sie noch einmal: Die komprimierte Datei darf dort ungenau sein (RAND in scripts/musik/bauen.mjs) */
 const RAND = 0.25
 export const STUECKE = {
-  morgen: { name: 'Morgens am Kai', dauer: 68.571, text: 'Gezupfte Ukulele, darüber eine Kalimba. Sonnig und gemächlich.' },
+  'kai-a': { name: 'A · Behutsam', dauer: 102.857, text: 'Das Stück, das du kennst, nur weicher angeschlagen. Dazu ein fröhlicher zweiter Teil und ein helles Ende.' },
+  'kai-b': { name: 'B · Am Strand', dauer: 102.857, text: 'Wie A, dazu locker geschlagene Ukulele, eine weiche Gitarre, Rassel und federnder Bass.' },
+  'kai-c': { name: 'C · Barfuß', dauer: 102.857, text: 'Die mutigste: mehr Schwung, eine Hand auf dem Holz, und im fröhlichen Teil pfeift jemand mit.' },
+  morgen: { name: 'Morgens am Kai, bisher', dauer: 68.571, text: 'Die erste Fassung zum Vergleich.' },
   mittag: { name: 'Mangoschatten', dauer: 67.2, text: 'Marimba vorn, der Bass tänzelt, die Ukulele tupft dazwischen. Das munterste der drei.' },
   abend: { name: 'Letzte Fahrt', dauer: 75.789, text: 'Gitarre im Dreivierteltakt, ohne Schlagwerk. Ruhig, für den Abend.' },
 } as const
 export type Stueck = keyof typeof STUECKE
+/** Fassungen desselben Stücks, gleich schnell: Beim Umschalten geht es an derselben Stelle weiter */
+export const KAI: Stueck[] = ['kai-a', 'kai-b', 'kai-c', 'morgen']
 export type Regler = 'musik' | 'wellen' | 'moewen'
 export const KLAENGE = { richtig: 'Richtig', falsch: 'Falsch', geschafft: 'Lektion geschafft', halt: 'Halt erreicht' } as const
 export type Klang = keyof typeof KLAENGE
@@ -51,25 +56,25 @@ export function spielerBauen(werte: Record<Regler, number>) {
     q.start()
     return q
   }
-  let laeuft: { q: AudioBufferSourceNode; g: GainNode } | null = null
+  let laeuft: { q: AudioBufferSourceNode; g: GainNode; s: Stueck; beginn: number } | null = null
   let [gewuenscht, natur]: [Stueck | null, number[]] = [null, []]
   let grund: AudioBufferSourceNode | null = null
-  const schleife = (b: AudioBuffer, dauer: number, ziel: AudioNode) => {
+  const schleife = (b: AudioBuffer, dauer: number, ziel: AudioNode, wann = 0, stelle = 0) => {
     const q = c.createBufferSource()
     q.buffer = b
     q.loop = true
     q.loopStart = RAND
     q.loopEnd = RAND + dauer
     q.connect(ziel)
-    q.start(0, RAND)
+    q.start(wann, RAND + stelle)
     return q
   }
-  const ausklingen = () => {
+  const ausklingen = (ab = c.currentTime, sanft = 0.25) => {
     if (!laeuft) return
     const { q, g } = laeuft
     laeuft = null
-    g.gain.setTargetAtTime(0, c.currentTime, 0.25)
-    q.stop(c.currentTime + 1.5)
+    g.gain.setTargetAtTime(0, ab, sanft)
+    q.stop(ab + sanft * 6)
   }
   /** Wellen kommen alle 5 bis 14 Sekunden, Möwen selten; Größe, Seite und Höhe wechseln jedes Mal */
   let [letzteWelle, letzteMoewe] = [0, 0]
@@ -104,13 +109,28 @@ export function spielerBauen(werte: Record<Regler, number>) {
       await c.resume()
       const b = await holen(s)
       if (gewuenscht !== s) return
-      ausklingen()
+      const { dauer } = STUECKE[s]
+      const wann = c.currentTime + 0.05
       const g = c.createGain()
-      g.gain.setValueAtTime(0, c.currentTime)
-      g.gain.linearRampToValueAtTime(1, c.currentTime + 0.4)
       g.connect(weg.musik)
-      laeuft = { q: schleife(b, STUECKE[s].dauer, g), g }
+      if (laeuft && KAI.includes(s) && KAI.includes(laeuft.s)) {
+        // Dieselbe Stelle, kurz überblendet, ohne Pause
+        const stelle = ((wann - laeuft.beginn) % STUECKE[laeuft.s].dauer) % dauer
+        ausklingen(wann, 0.03)
+        g.gain.setValueAtTime(0, wann)
+        g.gain.setTargetAtTime(1, wann, 0.03)
+        laeuft = { q: schleife(b, dauer, g, wann, stelle), g, s, beginn: wann - stelle }
+        return
+      }
+      ausklingen()
+      g.gain.setValueAtTime(0, wann)
+      g.gain.linearRampToValueAtTime(1, wann + 0.4)
+      laeuft = { q: schleife(b, dauer, g, wann), g, s, beginn: wann }
+      // Die anderen Fassungen schon holen, damit das Umschalten sofort geht
+      if (KAI.includes(s)) for (const k of KAI) void holen(k).catch(() => {})
     },
+    /** Wo das Stück gerade ist, in Sekunden */
+    stelle: () => (laeuft ? Math.max(0, c.currentTime - laeuft.beginn) % STUECKE[laeuft.s].dauer : null),
     musikAus() {
       gewuenscht = null
       ausklingen()

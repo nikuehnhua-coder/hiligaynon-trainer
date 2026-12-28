@@ -11,12 +11,16 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
   const k = await br.newContext({ ...optionen, locale: 'de-DE', serviceWorkers: 'block' })
   const p = await k.newPage()
   p.on('pageerror', (e) => pruefe(false, `${art}: ABSTURZ ${e.message}`))
+  // Daneben die Vorschau der Schaffnerin offen lassen: Auf keiner der beiden Seiten darf „Die App lädt gerade nicht“ erscheinen
+  const neben = await k.newPage()
+  await neben.goto(`${s.url}?schaffnerin`)
+  const seit = Date.now()
   await p.goto(`${s.url}?musik`)
   await p.waitForSelector('.hoerprobe')
   const werte = await p.evaluate(async () => {
     const c = new OfflineAudioContext(2, 1, 44100)
     const aus = {}
-    for (const [name, dauer] of Object.entries({ morgen: 68.571, mittag: 67.2, abend: 75.789, meer: 12, richtig: 0, falsch: 0, geschafft: 0, halt: 0, 'welle-1': 0, 'welle-4': 0, 'moewe-1': 0, 'moewe-3': 0 })) {
+    for (const [name, dauer] of Object.entries({ 'kai-a': 102.857, 'kai-b': 102.857, 'kai-c': 102.857, morgen: 68.571, mittag: 67.2, abend: 75.789, meer: 12, richtig: 0, falsch: 0, geschafft: 0, halt: 0, 'welle-1': 0, 'welle-4': 0, 'moewe-1': 0, 'moewe-3': 0 })) {
       const b = await c.decodeAudioData(await (await fetch(`hoerprobe/${name}.m4a`)).arrayBuffer())
       let [spitze, naht, sonst] = [0, 0, 0]
       for (const kanal of [0, 1]) {
@@ -47,7 +51,15 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
     await p.waitForTimeout(700)
     pruefe((await gespielt()) > vor === soll, `${art}: „${name}“ ${soll ? 'löst keinen Ton aus' : 'spielt weiter'}`)
   }
-  await druecken(/Morgens am Kai/, true)
+  // Umschalten zwischen den Fassungen: gleiche Stelle, der Balken springt nicht zurück
+  const weg = () => p.$eval('.hp-weg i', (e) => parseFloat(e.style.width))
+  await druecken(/A · Behutsam/, true)
+  await p.waitForTimeout(3000)
+  const vorher = await weg()
+  for (const n of [/B · Am Strand/, /C · Barfuß/]) await druecken(n, true)
+  pruefe(vorher > 1.5 && (await weg()) > vorher, `${art}: Umschalten fängt vorne an (${vorher} → ${await weg()})`)
+  pruefe((await p.locator('.hp-stueck[aria-pressed="true"]').count()) === 1, `${art}: zwei Fassungen zugleich an`)
+  await druecken(/Morgens am Kai, bisher/, true)
   await druecken(/Mangoschatten/, true)
   pruefe((await p.locator('.hp-stueck[aria-pressed="true"]').count()) === 1, `${art}: zwei Stücke zugleich an`)
   await druecken(/Mangoschatten/, false)
@@ -55,6 +67,8 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
   for (const n of ['Richtig', 'Falsch', 'Lektion geschafft', 'Halt erreicht']) await druecken(new RegExp(`^${n}$`), true)
   await p.locator('input[type=range]').first().fill('0.2')
   pruefe(!(await p.getByRole('alert').count()), `${art}: Fehlermeldung zu sehen`)
+  await p.waitForTimeout(Math.max(0, 13000 - (Date.now() - seit)))
+  for (const [n, x] of [['?musik', p], ['?schaffnerin', neben]]) pruefe(!(await x.$('.notausgang')), `${art} ${n}: „Die App lädt gerade nicht“`)
   await br.close()
 }
 s.stopp()

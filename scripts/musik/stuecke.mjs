@@ -2,7 +2,7 @@
 import { bass, einpegeln, faerben, filter, hall, hoehe, kalimba, klopfen, legen, marimba, rassel, saite, spur, zufall } from './klaenge.mjs'
 
 /** Griffe der Ukulele (g C E A) */
-const UKE = {
+export const UKE = {
   G: 'G4 D4 G4 B4', Em7: 'G4 D4 E4 B4', Cadd9: 'G4 D4 E4 C5', D: 'A4 D4 F#4 D5', Bm: 'B4 D4 F#4 B4', C: 'G4 C4 E4 C5', D7: 'A4 D4 F#4 C5', Em: 'G4 E4 G4 B4',
   Fmaj7: 'A4 C4 F4 C5', Dm7: 'A4 D4 F4 C5', Gm7: 'G4 D4 F4 Bb4', C7: 'G4 C4 E4 Bb4', Bbmaj7: 'Bb4 D4 F4 A4', Am7: 'G4 C4 E4 A4',
 }
@@ -10,10 +10,10 @@ const UKE = {
 const GIT = {
   D: 'D3 A3 D4 F#4', AC: 'C#3 A3 C#4 E4', Bm7: 'B2 A3 D4 F#4', Fism: 'F#2 A3 C#4 F#4', G: 'G2 B3 D4 G4', DF: 'F#2 A3 D4 F#4', Em7: 'E2 B3 D4 G4', Asus: 'A2 G3 D4 E4', A: 'A2 A3 C#4 E4', Fism7: 'F#2 A3 C#4 E4',
 }
-const liste = (s) => s.split(' ')
+export const liste = (s) => s.split(' ')
 
 /** Baut ein Stück: Takte zählen, Spieler setzen Töne mit kleinen menschlichen Ungenauigkeiten */
-function stueck({ tempo, schlaege, takte, swing = 0, saat }, spielen) {
+export function stueck({ tempo, schlaege, takte, swing = 0, saat, raumklang = { menge: 0.24 }, oben = 7200, mehr }, spielen) {
   const viertel = 60 / tempo
   const dauer = takte * schlaege * viertel
   const [trocken, raum] = [spur(dauer), spur(dauer)]
@@ -55,11 +55,12 @@ function stueck({ tempo, schlaege, takte, swing = 0, saat }, spielen) {
       })
     },
   }
+  if (mehr) Object.assign(spieler, mehr({ setzen, ton, rnd, viertel, schlaege }))
   spielen(spieler)
-  const h = hall(raum, { menge: 0.24 })
+  const h = hall(raum, raumklang)
   const misch = trocken.map((a, c) => a.map((x, k) => x + h[c][k] - raum[c][k]))
   // Unten aufräumen, oben weich: nichts Schrilles
-  const weich = faerben(faerben(misch, () => filter('hoch', 55)), () => filter('tief', 7200, 0.6))
+  const weich = faerben(faerben(misch, () => filter('hoch', 55)), () => filter('tief', oben, 0.6))
   return { dauer, spur: einpegeln(weich, -20) }
 }
 

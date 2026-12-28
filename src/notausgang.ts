@@ -1,8 +1,10 @@
 // Kommt die App gar nicht erst hoch (Datei fehlt, kein Netz, Speicher hängt), bleibt niemand vor der Sonne sitzen:
 // Nach ein paar Sekunden erscheint ein Knopf zum Neuladen. Bewusst ohne React, denn vielleicht fehlt genau das.
+/** Woran man sieht, dass etwas da ist: die App oder eine der Vorschauseiten (?musik, ?schaffnerin) */
+const DA = '.app, .hoerprobe, .sch-vorschau'
 export function notausgang(ms = 12_000) {
   window.setTimeout(() => {
-    if (document.querySelector('.app, .notausgang')) return
+    if (document.querySelector(`${DA}, .notausgang`)) return
     const deutsch = !navigator.language || navigator.language.startsWith('de')
     const el = document.createElement('div')
     el.className = 'notausgang'
@@ -18,7 +20,7 @@ export function notausgang(ms = 12_000) {
     document.body.append(el)
     // Kommt die App doch noch, geht der Hinweis von selbst weg
     const nachsehen = window.setInterval(() => {
-      if (!document.querySelector('.app')) return
+      if (!document.querySelector(DA)) return
       window.clearInterval(nachsehen)
       el.remove()
     }, 400)

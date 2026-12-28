@@ -1,6 +1,6 @@
 // Hörprobe nur für Nikolas (…/?musik), nirgends verlinkt. In der App selbst ist davon nichts eingebaut.
 import { useEffect, useRef, useState } from 'react'
-import { KLAENGE, type Klang, type Regler, spielerBauen, STUECKE, type Stueck } from './spieler'
+import { KAI, KLAENGE, type Klang, type Regler, spielerBauen, STUECKE, type Stueck } from './spieler'
 import './hoerprobe.css'
 
 const REGLER: [Regler, string][] = [['musik', 'Musik'], ['wellen', 'Wellen'], ['moewen', 'Möwen']]
@@ -25,18 +25,27 @@ export default function Hoerprobe() {
     }
   }
   const meerUm = () => { setMeer(!meer); versuchen(holen().meerAn(!meer)) }
+  const [stelle, setStelle] = useState(0)
+  useEffect(() => {
+    if (!stueck) return
+    const id = window.setInterval(() => setStelle(spieler.current?.stelle() ?? 0), 250)
+    return () => window.clearInterval(id)
+  }, [stueck])
+  const knopf = (s: Stueck) => (
+    <button key={s} className="hp-stueck" aria-pressed={stueck === s} onClick={() => waehlen(s)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">{stueck === s ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}</svg>
+      <span><b>{STUECKE[s].name}</b>{STUECKE[s].text}{stueck === s && <i className="hp-weg"><i style={{ width: `${(100 * stelle) / STUECKE[s].dauer}%` }} /></i>}</span>
+    </button>
+  )
   return (
     <main className="hoerprobe">
       <h1>Hörprobe</h1>
       <p>Nur für dich, die Seite ist nirgends verlinkt. In der App ist noch nichts davon eingebaut.</p>
-      <h2>Drei Stücke</h2>
-      <p>Jedes läuft endlos. Lass es ruhig zwei, drei Minuten laufen: Es soll nicht nerven.</p>
-      {(Object.keys(STUECKE) as Stueck[]).map((s) => (
-        <button key={s} className="hp-stueck" aria-pressed={stueck === s} onClick={() => waehlen(s)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">{stueck === s ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}</svg>
-          <span><b>{STUECKE[s].name}</b>{STUECKE[s].text}</span>
-        </button>
-      ))}
+      <h2>Morgens am Kai, drei neue Fassungen</h2>
+      <p>Tipp während der Musik auf eine andere Fassung: Sie macht an derselben Stelle weiter. Die ersten 20 Sekunden haben überall dieselbe Melodie, danach gehen sie auseinander.</p>
+      {KAI.map(knopf)}
+      <h2>Die anderen zwei Stücke</h2>
+      {(Object.keys(STUECKE) as Stueck[]).filter((s) => !KAI.includes(s)).map(knopf)}
       <h2>Meer</h2>
       <button className="hp-stueck" aria-pressed={meer} onClick={meerUm}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{meer ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}</svg>

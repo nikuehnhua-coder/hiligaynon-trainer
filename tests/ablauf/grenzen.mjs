@@ -73,7 +73,9 @@ try {
     document.querySelector('.neu-zelle g').append(g)
     void getComputedStyle(g).fill
   }))
-  messwert('neu berechnete Elemente, wenn eins dazukommt', Math.max(0, ...einfuegen.filter((e) => e.name === 'UpdateLayoutTree').map((e) => e.args.elementCount)))
+  // Einträge am Rand der Aufzeichnung kommen manchmal ohne Zahl. Hat keiner eine, ist die Messung ungültig und bleibt rot
+  const neuBerechnet = einfuegen.filter((e) => e.name === 'UpdateLayoutTree').map((e) => e.args.elementCount).filter(Number.isFinite)
+  messwert('neu berechnete Elemente, wenn eins dazukommt', neuBerechnet.length ? Math.max(...neuBerechnet) : NaN)
   const laufend = await seite.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.ownerSVGElement && a.playState === 'running' && a.effect.getTiming().iterations === Infinity && !/^(st-hopp|st-winkt|neu-rad)$/.test(a.animationName)).map((a) => a.animationName))
   messwert('selbst laufende Bewegungen in Zeichnungen', laufend.length)
   if (laufend.length) console.log(`    ${[...new Set(laufend)].join(', ')}`)

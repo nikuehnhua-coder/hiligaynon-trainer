@@ -37,17 +37,17 @@ Die Boote ruckeln sichtbar: Sie rücken nur achtmal je Sekunde vor (`puls.ts`), 
 - [x] Alles andere suchen, was auffällig abgehackt wirkt: Bojen, Fahnen, Wimpel, Palmen, Wäsche, Rauch. Beheben, wo man es sieht.
 - [x] Außerhalb des Bilds steht alles. Last in Ruhe höchstens minimal höher, vorher und nachher messen, auch auf Linie 3 und 4 mit vielen Booten.
 
-## Block 3: Startanimation
+## Block 3: Startanimation (fertig, live)
 Es flackert weiter jedes Mal kurz, bevor sie beginnt, und stockt noch.
 ### a) Flackern
-- [ ] Vermutung: iOS zeigt zwischen Startbild und erstem Bild seine eigene weiße Fläche. Das Intro beginnt hell, in fast genau diesem Weiß, wie heller Morgendunst, und geht in 300 bis 400 ms weich in die bekannten Farben über. Startbilder, html, #intro, Leinwand, theme-color und manifest passen dazu. Danach bleibt die Animation, wie sie ist.
-- [ ] Zeigt iOS im dunklen Modus Schwarz: herausfinden, ob es sich festlegen lässt (color-scheme), sonst passende Startbilder für dunkel.
-- [ ] Andere Ursachen prüfen: Einblenden der Leinwand, Höhenkorrektur für die Uhrleiste, Wechsel der Leistenfarbe. Im Simulator je zehn Kaltstarts filmen, Safari und Homescreen, altes und neues Symbol, Bild für Bild.
+- [x] Vermutung: iOS zeigt zwischen Startbild und erstem Bild seine eigene weiße Fläche. Das Intro beginnt hell, in fast genau diesem Weiß, wie heller Morgendunst, und geht in 300 bis 400 ms weich in die bekannten Farben über. Startbilder, html, #intro, Leinwand, theme-color und manifest passen dazu. Danach bleibt die Animation, wie sie ist.
+- [x] Zeigt iOS im dunklen Modus Schwarz: herausfinden, ob es sich festlegen lässt (color-scheme), sonst passende Startbilder für dunkel.
+- [x] Andere Ursachen prüfen: Einblenden der Leinwand, Höhenkorrektur für die Uhrleiste, Wechsel der Leistenfarbe. Im Simulator je zehn Kaltstarts filmen, Safari und Homescreen, altes und neues Symbol, Bild für Bild.
 ### b) Stocken
-- [ ] Die Leinwand läuft in Safari über eine selbst gebaute Uhr im Arbeiter (`takt.ts`), nicht fest am Bildschirm. Das kann selbst das Stocken sein.
-- [ ] Neuer Weg: Sonne, Strahlen, Ringe und Name vor dem Start einmal als eigene Ebenen zeichnen, dann nur noch vom Grafikchip bewegen, drehen, einblenden. Sieht genauso aus wie jetzt, auch die Zacken.
-- [ ] Los geht es erst, wenn alle Ebenen fertig sind. Bis zum Ende lädt und baut die App nichts Großes auf dem Hauptfaden.
-- [ ] Beide Wege vergleichen. Der flüssigere wird Standard, der andere bleibt auf der Messseite wählbar.
+- [x] Die Leinwand läuft in Safari über eine selbst gebaute Uhr im Arbeiter (`takt.ts`), nicht fest am Bildschirm. Das kann selbst das Stocken sein.
+- [x] Neuer Weg: Sonne, Strahlen, Ringe und Name vor dem Start einmal als eigene Ebenen zeichnen, dann nur noch vom Grafikchip bewegen, drehen, einblenden. Sieht genauso aus wie jetzt, auch die Zacken.
+- [x] Los geht es erst, wenn alle Ebenen fertig sind. Bis zum Ende lädt und baut die App nichts Großes auf dem Hauptfaden.
+- [x] Beide Wege vergleichen. Der flüssigere wird Standard, der andere bleibt auf der Messseite wählbar.
 
 ## Block 4: Klänge in der ganzen App, gleich veröffentlichen
 Ob Töne passen, merkt er erst in der Praxis. Einbauen und live stellen. Die Musik selbst nicht anrühren.

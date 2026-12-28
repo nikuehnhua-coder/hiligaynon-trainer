@@ -26,3 +26,6 @@ abnahme/bilder/
 *.tsbuildinfo
 strasse-prototyp/stau/dist
 strasse-prototyp/stau/bilder
+
+# Entwurf für Datenschutz und Quellen: nicht veröffentlichen, bevor Nikolas ihn freigibt
+entwuerfe/

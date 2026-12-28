@@ -455,7 +455,7 @@ function AufgabeAnsicht({
   }
 }
 
-function NeuesWort({
+export function NeuesWort({
   wort,
   bekannt,
   onWeiter,

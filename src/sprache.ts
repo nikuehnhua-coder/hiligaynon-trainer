@@ -1,7 +1,7 @@
 // Sprache der App: Deutsch oder Englisch. Sie bestimmt alle Texte der Oberfläche und zugleich,
 // von welcher Sprache aus Hiligaynon gelernt wird (Bedeutungen in Fragen, Antworten, Wörterbuch).
 import { useLiveQuery } from 'dexie-react-hooks'
-import { holeEinstellung, setzeEinstellung } from './db'
+import { db, holeEinstellung, setzeEinstellung } from './db'
 import type { Wort } from './vokabeln'
 
 export type Sprache = 'de' | 'en'
@@ -13,7 +13,24 @@ export const SPRACHEN: { wert: Sprache; name: string; kurz: string; auf: string 
 export const spracheInfo = (s: Sprache) => SPRACHEN.find((x) => x.wert === s)!
 
 let aktuell: Sprache = 'de'
-holeEinstellung<Sprache>('sprache', 'de').then((s) => (aktuell = s))
+
+const MERKER = 'sprache-start'
+/** Solange niemand gewählt hat: beim allerersten Start die Sprache des Handys. Wer schon vor dieser Regel da war, behält Deutsch.
+ *  Der Merker liegt nur auf diesem Gerät, damit er beim Abgleich keine echte Wahl überschreibt. */
+const startsprache: Promise<Sprache> = (async () => {
+  try {
+    const da = localStorage.getItem(MERKER)
+    if (da === 'de' || da === 'en') return da
+    const benutzt = (await db.einstellungen.count()) + (await db.karten.count()) + (await db.lektionslog.count()) > 0
+    const s: Sprache = benutzt || (navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en'
+    localStorage.setItem(MERKER, s)
+    return s
+  } catch {
+    return 'de'
+  }
+})()
+export const spracheHolen = async () => (await holeEinstellung<Sprache | null>('sprache', null)) ?? (await startsprache)
+spracheHolen().then((s) => (aktuell = s))
 
 /** Text in der App-Sprache: tx('Weiter', 'Continue'). */
 export const tx = (de: string, en: string) => (aktuell === 'en' ? en : de)
@@ -27,7 +44,7 @@ export async function spracheSetzen(s: Sprache) {
 
 /** Sprache, sobald sie aus der Datenbank geladen ist (vorher undefined). */
 export function useSpracheGeladen(): Sprache | undefined {
-  const s = useLiveQuery(() => holeEinstellung<Sprache>('sprache', 'de'))
+  const s = useLiveQuery(spracheHolen)
   if (s) {
     aktuell = s
     document.documentElement.lang = s
@@ -37,7 +54,7 @@ export function useSpracheGeladen(): Sprache | undefined {
 
 /** Aktuelle Ausgangssprache; Komponenten zeichnen sich beim Umstellen neu. */
 export function useSprache(): Sprache {
-  const s = useLiveQuery(() => holeEinstellung<Sprache>('sprache', 'de'))
+  const s = useLiveQuery(spracheHolen)
   if (s) aktuell = s
   return s ?? aktuell
 }
@@ -132,6 +149,9 @@ const WORTARTEN_EN: Record<string, string> = {
   Konjunktion: 'conjunction',
   Partikel: 'particle',
 }
+/** Das alte Wörterbuch nennt manches Substantiv, das hier als Verb oder Adjektiv übersetzt ist („hulat“, warten): dann keine Wortart zeigen */
+export const wortartVon = (w: Wort) =>
+  w.wortart && !(w.wortart === 'Substantiv' && !/[A-ZÄÖÜ]/.test(w.de.split(/[;,]/)[0].replace(/\(.*?\)/g, ''))) ? wortartName(w.wortart) : ''
 export const wortartName = (w: string) => (aktuell === 'en' ? (WORTARTEN_EN[w] ?? w) : w)
 
 /** Einzahl/Mehrzahl in der App-Sprache: anzahl(3, 'Wort', 'Wörter', 'word', 'words') → „3 Wörter“. */

@@ -5,8 +5,6 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 ## Offen (Stand 2026-12-28)
 - Ladebild: Der Fortschritt ist im Standbild nur an der Zahl der hellen Strahlen zu erkennen; blasse Strahlen auf Rot sind eher schwach.
 - Ablauf `wischen` kann unter voller Last beim Laden des Teststands scheitern; allein wiederholen, dann ist er grün.
-- Nachts ist „ISLAND QUEEN“ unter den Lämpchen am Dach kaum lesbar.
-- Nachts sind die Kirchenfenster in Pavia matt, obwohl die Fassade angestrahlt ist.
 - Die Rauchfahne des Kanlaon reicht an manchen Halten bis vor Sonne oder Mond; einzelne Sterne liegen auf dünnen Wolken.
 - Tiefe weiße Wolken vor den Bergen lesen sich aus der Ferne ein wenig wie Schnee.
 - Start vom Homescreen (am 28.12. im Simulator rund 20 Starts gefilmt, auf dem echten iPhone nicht geprüft): Was vor dem ersten Bild der Seite liegt, macht iOS allein.
@@ -34,7 +32,7 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 - Tech School: Der Jeepney im Bau ist heller, liest sich aus der Ferne aber weiter eher als Werkstatt. Der Hof davor ist recht leer, solange kein Jeepney davor steht.
 - Tagesstätte: Die drei Gebäudeteile hängen gestalterisch wenig zusammen. Riverside School: Der Fluss liegt nur vorn am Ufer, nicht am Haus.
 - Wiederkehrende Leute und Dinge an mehreren Schulen: Paar mit Schirm, Eimerträger, Reifenbeete, Radfahrer.
-- Kleinigkeiten: College mit angeklebt wirkenden Dachdreiecken am Turm; Farbeimer in Mandurriao kaum zu erkennen; Vogelscheuche der Farm School wirkt wie eine Person auf der Veranda.
+- Kleinigkeiten: College mit angeklebt wirkenden Dachdreiecken am Turm; Farbeimer in Mandurriao kaum zu erkennen.
 
 ## Bewusst so gelassen
 - Während der Fahrt ziehen Bäume und Laternen des Vordergrunds kurz vor Jeepney und Zebrastreifen vorbei; im Stand ist beides frei.

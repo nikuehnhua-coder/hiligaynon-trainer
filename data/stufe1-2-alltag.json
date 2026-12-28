@@ -522,7 +522,7 @@
   {
     "id": "banwa",
     "hil": "banwa",
-    "en": "town, community, a compactly settled area usually larger than a village but smaller than a city; citizen",
+    "en": "town, community; settled area larger than a village but smaller than a city; citizen",
     "de": "Stadt; Ort",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1726,7 +1726,7 @@
   {
     "id": "dyip",
     "hil": "dyip",
-    "en": "jeepney, renovated war surplus jeeps used as public transportation",
+    "en": "jeepney; originally renovated war surplus jeeps, used as public transportation",
     "de": "Jeepney",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1918,7 +1918,7 @@
   {
     "id": "kari",
     "hil": "kari",
-    "en": "to approach, to come near the speaker",
+    "en": "to come here, to approach the speaker",
     "de": "kommen (her)",
     "wortart": "Verb",
     "wurzel": null,
@@ -2256,7 +2256,7 @@
   {
     "id": "may",
     "hil": "may",
-    "en": "to have, the existence of something, to be in existence",
+    "en": "there is, to have; to exist",
     "de": "es gibt; haben",
     "wortart": "Verb",
     "wurzel": null,
@@ -2427,7 +2427,7 @@
   {
     "id": "uli",
     "hil": "uli",
-    "en": "to go home, to go back to the house",
+    "en": "to go home, to go back home",
     "de": "heimgehen",
     "wortart": "Verb",
     "wurzel": null,
@@ -2577,7 +2577,7 @@
   {
     "id": "tigulang",
     "hil": "tigulang",
-    "en": "of people, old",
+    "en": "old (people)",
     "de": "alt (Menschen)",
     "wortart": "Adjektiv",
     "wurzel": null,
@@ -2682,7 +2682,7 @@
   {
     "id": "malayo",
     "hil": "malayo",
-    "en": "of distance, far",
+    "en": "far, distant",
     "de": "weit (entfernt)",
     "wortart": "Adjektiv",
     "wurzel": null,
@@ -3156,7 +3156,7 @@
   {
     "id": "bata",
     "hil": "bata",
-    "en": "child, baby, young girl or boy usually below the age of ten years old",
+    "en": "child, baby; young girl or boy below about ten years",
     "de": "Kind",
     "wortart": "Substantiv",
     "wurzel": null,

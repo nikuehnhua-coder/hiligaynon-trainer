@@ -255,7 +255,7 @@
   {
     "id": "katoliko",
     "hil": "katoliko",
-    "en": "Catholic, a member of the Roman Catholic Church",
+    "en": "Catholic; member of the Roman Catholic Church",
     "de": "Katholik; katholisch",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -633,7 +633,7 @@
   {
     "id": "kompare",
     "hil": "kompare",
-    "en": "comrade, relationship between the godfather and parents of the godchild",
+    "en": "comrade; relationship between the godfather and the parents of the godchild",
     "de": "Kumpel; Pate des eigenen Kindes",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -654,7 +654,7 @@
   {
     "id": "kasimanwa",
     "hil": "kasimanwa",
-    "en": "folks from the same town or place of origin",
+    "en": "person from the same town; folks from the same place of origin",
     "de": "Landsmann; aus demselben Ort",
     "wortart": "Substantiv",
     "wurzel": null,

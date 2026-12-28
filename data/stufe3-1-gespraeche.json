@@ -172,7 +172,7 @@
   {
     "id": "bala",
     "hil": "bala",
-    "en": "question particle to express doubt or uncertainty; tag question particle",
+    "en": "question particle (doubt); expresses doubt or uncertainty, also as a tag question",
     "de": "Fragepartikel (Zweifel)",
     "wortart": "Partikel",
     "wurzel": null,
@@ -499,7 +499,7 @@
   {
     "id": "yari",
     "hil": "yari",
-    "en": "objective demonstrative meaning here, near the speaker",
+    "en": "here (near the speaker); demonstrative",
     "de": "hier (ist)",
     "wortart": "Demonstrativ",
     "wurzel": null,
@@ -1435,7 +1435,7 @@
   {
     "id": "pista",
     "hil": "pista",
-    "en": "fiesta, religious feast day of a saint, variant of pyésta",
+    "en": "fiesta; religious feast day of a saint, variant of pyésta",
     "de": "Fest; Fiesta",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1676,7 +1676,7 @@
   {
     "id": "banig",
     "hil": "banig",
-    "en": "native mat made from strips of palm leaves woven together",
+    "en": "woven mat; native mat made of strips of palm leaves",
     "de": "(geflochtene) Matte",
     "wortart": "Substantiv",
     "wurzel": null,

@@ -12,7 +12,7 @@ import { alleLinien, halteDerLinie, linieVon, ortVon, vokabelHalte } from './rou
 import { fertigeGrammatik, type Grammatik } from './grammatikDaten'
 import { Stempel } from './Jeepney'
 import { Blitz, Buch, Flamme, HoerSymbol, PausenSymbol, StempelSymbol, ZahnradSymbol } from './Symbole'
-import { SPRACHEN, spracheSetzen, tx, type Sprache } from './sprache'
+import { SPRACHEN, spracheHolen, spracheSetzen, tx, type Sprache } from './sprache'
 import { heutigerLerntag, montagVon } from './lerntag'
 import { tagNachtSetzen } from './strasse/neu/tageszeit'
 import { Segmente } from './Schalter'
@@ -47,7 +47,7 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
         'stau-derb': await holeEinstellung('stau-derb', true),
       },
       schaffnerin: await holeEinstellung('schaffnerin', true),
-      sprache: await holeEinstellung<Sprache>('sprache', 'de'),
+      sprache: await spracheHolen(),
       montag: montagVon(await heutigerLerntag()),
     }
   })

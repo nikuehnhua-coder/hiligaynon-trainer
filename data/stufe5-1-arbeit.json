@@ -863,7 +863,7 @@
   {
     "id": "petsa",
     "hil": "petsa",
-    "en": "date, day of the week and month of the year",
+    "en": "date; day of the week and month of the year",
     "de": "Datum",
     "wortart": "Substantiv",
     "wurzel": null,

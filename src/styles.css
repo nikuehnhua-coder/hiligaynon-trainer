@@ -2145,9 +2145,16 @@ textarea {
   }
 }
 
+/* Zwischen Bild und Text: Das Konfetti fällt hinter der Schrift */
+.abschluss {
+  isolation: isolate;
+}
+.abschluss-sonne {
+  z-index: -2;
+}
 .konfetti {
   position: absolute;
-  z-index: 1;
+  z-index: -1;
   inset: 0;
   pointer-events: none;
 }
@@ -4017,6 +4024,16 @@ textarea {
   }
 }
 
+/* Am Handy nirgends eine Scrollleiste, auch nicht auf iPhones vor iOS 18.2 (die kennen scrollbar-width nicht) */
+@media (pointer: coarse) {
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ---------- iPhone: Tastatur, Blätter, Tippflächen, Querformat ---------- */
 
 /* Safari auf dem iPhone färbt die Flächen hinter Uhr und Adresszeile und beim Dehnen am oberen Rand nach dem Hintergrund der
@@ -4062,6 +4079,28 @@ textarea {
   }
   .rolle > .app {
     min-height: 100%;
+  }
+  /* Lektionsende mit Sonne: rollt ebenfalls für sich, damit beim Ziehen über den oberen Rand der Himmel weitergeht (--rand aus Sonne.tsx) */
+  html:has(.abschluss.mit-sonne > .abschluss-sonne),
+  html:has(.abschluss.mit-sonne > .abschluss-sonne) body {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .app:has(> .abschluss > .abschluss-sonne) {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: none contain;
+    touch-action: pan-y;
+    background: linear-gradient(var(--rand, var(--sand)) 50%, var(--sand) 50%);
+  }
+  .app > .abschluss:has(> .abschluss-sonne) {
+    flex-shrink: 0;
+    background: linear-gradient(transparent 200px, var(--sand) 200px);
   }
   /* Auf der Leiste gezogen, darf sich nichts bewegen */
   .tabs {
@@ -4903,8 +4942,6 @@ textarea.eingabe {
   font-size: 3rem;
 }
 .spiel-ende .set-woerter {
-  max-height: 40dvh;
-  overflow-y: auto;
   margin: 6px 0;
 }
 .zeit {

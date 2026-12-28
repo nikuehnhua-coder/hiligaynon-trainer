@@ -1,5 +1,6 @@
 // Lernen-Tab als Straßen-Ansicht: oben die Szene mit Jeepney und Wahrzeichen, darunter der gewählte Halt.
 // Fortschritt, Stempel und Sperren kommen aus dem Lernpfad (gleiche Regeln wie im alten senkrechten Pfad).
+import SicherungsHinweis from './SicherungsHinweis'
 import { geschafft } from './intro/ladestand'
 import { Component, lazy, startTransition, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -592,6 +593,7 @@ export default function Strassenpfad({
             )}
 
             <div className="pfad-unten">
+              <SicherungsHinweis />
               <section className="statusleiste">
                 <div className={`status ${stand.heuteAktiv ? 'an' : ''}`}>
                   <span className="status-wert serie">

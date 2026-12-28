@@ -149,7 +149,7 @@
   {
     "id": "patis",
     "hil": "patis",
-    "en": "fish sauce made from marinated shrimps or fish",
+    "en": "fish sauce; made from marinated shrimps or fish",
     "de": "Fischsoße",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -170,7 +170,7 @@
   {
     "id": "ginamos",
     "hil": "ginamos",
-    "en": "native fish sauce made out of marinated fish",
+    "en": "fish paste, shrimp paste; native sauce made of marinated fish",
     "de": "Garnelen-/Fischpaste",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -402,7 +402,7 @@
   {
     "id": "litson",
     "hil": "litson",
-    "en": "whole pig roasted on live coal pit",
+    "en": "roast pig; whole pig roasted over live coal",
     "de": "Spanferkel",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -423,7 +423,7 @@
   {
     "id": "pansit",
     "hil": "pansit",
-    "en": "cooked noodles with mixed vegetables and dumplings",
+    "en": "pancit, cooked noodles; with mixed vegetables and dumplings",
     "de": "gebratene Nudeln (Pancit)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -570,7 +570,7 @@
   {
     "id": "empanada",
     "hil": "empanada",
-    "en": "native pie of meat baked with pastry crust",
+    "en": "empanada; native meat pie baked with a pastry crust",
     "de": "gefüllte Teigtasche",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -591,7 +591,7 @@
   {
     "id": "suman",
     "hil": "suman",
-    "en": "sticky cooked rice wrapped in banana leaf",
+    "en": "sticky rice in banana leaf; cooked and wrapped",
     "de": "Klebreis im Bananenblatt",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -612,7 +612,7 @@
   {
     "id": "haleya",
     "hil": "haleya",
-    "en": "jelly made from coconut milk and brown sugar",
+    "en": "sweet jam; jelly made from coconut milk and brown sugar",
     "de": "süßes Mus (z. B. aus Ube)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -801,7 +801,7 @@
   {
     "id": "balut",
     "hil": "balut",
-    "en": "unhatched embryo of duck or chicken, boiled and eaten as a delicacy",
+    "en": "balut; unhatched duck or chicken embryo, boiled and eaten as a delicacy",
     "de": "angebrütetes Entenei",
     "wortart": "Substantiv",
     "wurzel": null,

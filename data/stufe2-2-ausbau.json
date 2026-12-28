@@ -1159,7 +1159,7 @@
   {
     "id": "bangko",
     "hil": "bangko",
-    "en": "wooden bench long enough for two or more people to sit on",
+    "en": "wooden bench; long enough for two or more people",
     "de": "Bank (zum Sitzen)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3033,7 +3033,7 @@
   {
     "id": "patay-tot",
     "hil": "patay",
-    "en": "dead person, dead plant or animal, corpse; death",
+    "en": "dead person, corpse; dead plant or animal; death",
     "de": "tot; Tote(r)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3165,7 +3165,7 @@
   {
     "id": "bastos",
     "hil": "bastos",
-    "en": "rude, uncouth, offensive in manner or action, lacking in social refinement",
+    "en": "rude, uncouth; offensive in manner or action, lacking in social refinement",
     "de": "unhöflich; grob",
     "wortart": "Adjektiv",
     "wurzel": null,
@@ -3428,7 +3428,7 @@
   {
     "id": "manang",
     "hil": "manang",
-    "en": "respect term for a lady older than the speaker",
+    "en": "respectful form for an older lady; older than the speaker",
     "de": "ältere Schwester; Anrede für ältere Frauen",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3450,7 +3450,7 @@
   {
     "id": "manong",
     "hil": "manong",
-    "en": "respect term for men older than the speaker",
+    "en": "respectful form for an older man; older than the speaker",
     "de": "älterer Bruder; Anrede für ältere Männer",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3472,7 +3472,7 @@
   {
     "id": "inday",
     "hil": "inday",
-    "en": "younger girls of age one to fifteen, address term for girls chronologically younger than the speaker, address term for unfamiliar non-acquainted informal relationship",
+    "en": "form of address for girls; for girls of about one to fifteen, younger than the speaker or not known personally",
     "de": "Anrede für Mädchen",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3493,7 +3493,7 @@
   {
     "id": "dodong",
     "hil": "dodong",
-    "en": "young boy from about age one to fifteen",
+    "en": "young boy; of about one to fifteen years",
     "de": "Anrede für Jungen",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3668,7 +3668,7 @@
   {
     "id": "dalaga",
     "hil": "dalaga",
-    "en": "unmarried girl, between the age of about fifteen to thirty",
+    "en": "unmarried girl; between about fifteen and thirty years",
     "de": "junge (unverheiratete) Frau",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -4125,7 +4125,7 @@
   {
     "id": "dalang-dalang",
     "hil": "dalang-dalang",
-    "en": "to lose oneself, to lose one’s way",
+    "en": "to lose one’s way, to get lost",
     "de": "sich verlaufen",
     "wortart": "Verb",
     "wurzel": null,
@@ -4409,7 +4409,7 @@
   {
     "id": "gisi",
     "hil": "gisi",
-    "en": "to tear, to slit with a sharp instrument, to split, to break asunder",
+    "en": "to tear, to split; to slit with a sharp instrument, to break apart",
     "de": "zerreißen",
     "wortart": "Verb",
     "wurzel": null,
@@ -4607,7 +4607,7 @@
   {
     "id": "uyon",
     "hil": "uyon",
-    "en": "to take a liking to, to be pleased with",
+    "en": "to like, to be pleased with; to take a liking to",
     "de": "einverstanden sein; gefallen",
     "wortart": "Verb",
     "wurzel": null,
@@ -4673,7 +4673,7 @@
   {
     "id": "dangat",
     "hil": "dangat",
-    "en": "to reach, to acquire, to get at, to secure, to take hold of",
+    "en": "to reach, to get at; to acquire, to secure, to take hold of",
     "de": "erreichen",
     "wortart": "Verb",
     "wurzel": null,

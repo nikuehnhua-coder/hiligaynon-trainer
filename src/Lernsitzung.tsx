@@ -19,7 +19,7 @@ import { db, type Richtung } from './db'
 import { fertigeGrammatik } from './grammatikDaten'
 import { useLernUhr } from './lernzeit'
 import { auswahl, heisst, pruefe, type Pruefung } from './pruefen'
-import { knopfWirktSelbst, Kuerzel, NichtGesucht, WeissNicht, type Antwort, type Ausgang } from './Lektion'
+import { knopfWirktSelbst, Kuerzel, NeuesWort, NichtGesucht, WeissNicht, type Antwort, type Ausgang } from './Lektion'
 import PaarTraining from './PaarTraining'
 import { satzFrage, wortImSatzRichtig, type SatzFrage } from './saetze'
 import { LueckenSatz, SatzBauen, SatzTippen } from './Satzaufgaben'
@@ -34,7 +34,7 @@ import {
   themaName,
   tx,
   useSprache,
-  wortartName,
+  wortartVon,
 } from './sprache'
 import type { VokabelSet } from './sets'
 import { alleWoerter, wortNachId, type Wort } from './vokabeln'
@@ -48,6 +48,7 @@ import { hoerbar } from './tonspeicher'
 import { FLUG_MS, Rueckgaengig, Rueckseite, Wischkarte } from './Wischkarte'
 
 const PAARE_PRO_SITZUNG = 3 // verwechselte Paare, die beim Wiederholen von selbst kommen
+const VORSTELLEN = 3 // so viele neue Wörter eines Sets werden am Stück vorgestellt, bevor sie abgefragt werden
 const PAUSE_NACH = 20 // nach so vielen Karten fragt die App, ob es für heute reicht …
 const PAUSE_AB = 5 // … aber nicht, wenn es ohnehin gleich geschafft ist
 
@@ -71,6 +72,8 @@ export default function Lernsitzung({
   const nur = useMemo(() => (set ? new Set(set.woerter.map((w) => w.id)) : undefined), [set])
   const [neue, setNeue] = useState<Lernkarte[]>([]) // auf Wunsch: neue Wörter des Sets
   const [unbekannt, setUnbekannt] = useState(0)
+  const [gezeigt, setGezeigt] = useState<ReadonlySet<string>>(new Set()) // neue Wörter, die schon vorgestellt sind
+  const [gruppe, setGruppe] = useState<Wort[]>([]) // die mit dem ersten zusammen vorgestellt werden
   const abfrage = useAbfrage()
   const sprache = useSprache()
   const [extra, setExtra] = useState<Richtung | null>(null) // auf Wunsch danach noch die andere Richtung, ohne die Einstellung zu ändern
@@ -344,10 +347,13 @@ export default function Lernsitzung({
     setAufgedeckt(true)
   }
 
+  // Ganz neue Wörter eines Sets erst zeigen, immer ein paar am Stück, dann abfragen
+  const zeigen = karte && karte.karte === null ? (gezeigt.has(karte.wort.id) ? gruppe.find((w) => !gezeigt.has(w.id)) : karte.wort) : undefined
+
   // Tastatur: 1–4 wählen, Enter oder Leertaste weiter. „Aufdecken“ hat seine eigenen Tasten (Wischkarte.tsx)
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
-      if (!karte || paare.length || e.repeat) return
+      if (!karte || zeigen || paare.length || e.repeat) return
       if (pause) {
         if ((e.key !== 'Enter' && e.key !== ' ') || knopfWirktSelbst(e.target as HTMLElement)) return
         e.preventDefault()
@@ -366,7 +372,7 @@ export default function Lernsitzung({
     }
     window.addEventListener('keydown', taste)
     return () => window.removeEventListener('keydown', taste)
-  }, [karte, aufgedeckt, modus, optionen, vorschlag, waehle, bewerte, aufgeben, frage, paare, pause])
+  }, [karte, aufgedeckt, modus, optionen, vorschlag, waehle, bewerte, aufgeben, frage, paare, pause, zeigen])
 
   // Alles für heute geschafft
   const amEnde = karte === null && geschafft > 0 && offen === 0
@@ -492,8 +498,8 @@ export default function Lernsitzung({
           <p>
             {offen > 0
               ? tx(
-                  `Die Zeit ist um. ${anzahl(offen, 'Wort ist', 'Wörter sind', '', '')} heute noch fällig, die laufen nicht weg.`,
-                  `Time’s up. ${anzahl(offen, '', '', 'word is', 'words are')} still due today, no rush.`,
+                  `Die Zeit ist um. Noch ${anzahl(offen, 'Wort', 'Wörter', '', '')} für später.`,
+                  `Time’s up. ${anzahl(offen, '', '', 'word', 'words')} left for later.`,
                 )
               : set
                 ? nurJetzt
@@ -510,7 +516,7 @@ export default function Lernsitzung({
                 `${anzahl(spaeter, 'Wort wird', 'Wörter werden', '', '')} heute noch fällig.`,
                 `${anzahl(spaeter, '', '', 'word', 'words')} will be due later today.`,
               )}`}
-            {warten > 0 &&
+            {warten > 0 && !(minuten && offen > 0) &&
               ` ${tx(
                 `Jedes Wort kommt pro Tag nur in einer Richtung dran, ${anzahl(warten, 'Wort wartet', 'Wörter warten', '', '')} deshalb bis morgen.`,
                 `Each word comes up in only one direction per day, so ${anzahl(warten, '', '', 'word waits', 'words wait')} until tomorrow.`,
@@ -622,6 +628,21 @@ export default function Lernsitzung({
     )
   }
 
+  if (zeigen)
+    return (
+      <main className="lektion">
+        {kopfleiste}
+        <NeuesWort
+          key={zeigen.id}
+          wort={zeigen}
+          bekannt={wissen?.bekannt ?? new Set()}
+          onWeiter={() => {
+            if (zeigen === wort) setGruppe([karte, ...neue].slice(1, VORSTELLEN).map((k) => k.wort))
+            setGezeigt((g) => new Set(g).add(zeigen.id))
+          }}
+        />
+      </main>
+    )
   const hilZuerst = richtung === 'hil-de'
   if (modus === 'aufdecken')
     return (
@@ -676,7 +697,7 @@ export default function Lernsitzung({
           )}
           <p className="thema">
             {themaName(wort.thema)}
-            {wort.wortart ? ` · ${wortartName(wort.wortart)}` : ''}
+            {wortartVon(wort) && ` · ${wortartVon(wort)}`}
           </p>
         </div>
 

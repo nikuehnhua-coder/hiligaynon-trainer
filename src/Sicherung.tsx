@@ -1,6 +1,7 @@
 import { tx } from './sprache'
 import { useRef, useState } from 'react'
 import { backupLaden, backupSpeichern } from './backup'
+import { erinnertMerken } from './sicherungsZeit'
 
 export default function Sicherung() {
   const eingabe = useRef<HTMLInputElement>(null)
@@ -8,6 +9,7 @@ export default function Sicherung() {
 
   async function speichern() {
     const r = await backupSpeichern()
+    if (r !== 'abgebrochen') erinnertMerken()
     if (r === 'heruntergeladen')
       setMeldung({
         text: tx(

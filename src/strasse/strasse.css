@@ -1720,3 +1720,33 @@
   50% { opacity: 0.72; }
 }
 
+
+/* Erinnerung an die Sicherung, höchstens einmal im Monat (SicherungsHinweis.tsx) */
+.sicherungs-hinweis {
+  position: relative;
+  padding: 14px 16px;
+  border: 1px solid var(--linie);
+  border-radius: 18px;
+  background: var(--papier);
+  animation: einblenden 0.4s ease-out both;
+}
+.sicherungs-hinweis p {
+  margin: 0 36px 12px 0;
+  line-height: 1.4;
+}
+.sicherungs-hinweis .schliessen {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+/* Am Computer ist unter dem Fahrplan kein Platz: oben rechts über dem Himmel */
+@media (min-width: 900px) {
+  .sicherungs-hinweis {
+    position: fixed;
+    z-index: 5;
+    top: 16px;
+    right: 16px;
+    width: 360px;
+    box-shadow: 0 6px 24px rgb(10 32 35 / 0.22);
+  }
+}

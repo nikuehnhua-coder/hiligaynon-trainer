@@ -2,7 +2,7 @@
   {
     "id": "ihaw",
     "hil": "ihaw",
-    "en": "to broil, to roast over live coal",
+    "en": "to broil, to roast; over live coal",
     "de": "grillen; schlachten",
     "wortart": "Verb",
     "wurzel": "ihaw",
@@ -44,7 +44,7 @@
   {
     "id": "sugba",
     "hil": "sugba",
-    "en": "to roast, to broil, to broil directly on top of live coal",
+    "en": "to roast, to broil; directly on top of live coal",
     "de": "über offenem Feuer grillen",
     "wortart": "Verb",
     "wurzel": "sugba",
@@ -65,7 +65,7 @@
   {
     "id": "tig-ang",
     "hil": "tig-ang",
-    "en": "to set over the fire to cook, to cook steamed rice",
+    "en": "to cook rice, to put on to cook; to set over the fire, to cook steamed rice",
     "de": "Reis aufsetzen; kochen",
     "wortart": "Verb",
     "wurzel": "tig-ang",
@@ -128,7 +128,7 @@
   {
     "id": "baid",
     "hil": "baid",
-    "en": "to sharpen, to rub against a stone so as to sharpen",
+    "en": "to sharpen; to rub against a stone so as to sharpen",
     "de": "schärfen; schleifen",
     "wortart": "Verb",
     "wurzel": "baid",
@@ -191,7 +191,7 @@
   {
     "id": "paypay",
     "hil": "paypay",
-    "en": "to fan for air, to beckon to, to call back with a hand gesture",
+    "en": "to fan, to beckon; to fan for air, to call back with a hand gesture",
     "de": "fächeln; heranwinken",
     "wortart": "Verb",
     "wurzel": "paypay",
@@ -212,7 +212,7 @@
   {
     "id": "bulad",
     "hil": "bulad",
-    "en": "to spread out, to dry in the sun",
+    "en": "to dry in the sun; to spread out",
     "de": "in der Sonne trocknen",
     "wortart": "Verb",
     "wurzel": "bulad",
@@ -233,7 +233,7 @@
   {
     "id": "bunlaw",
     "hil": "bunlaw",
-    "en": "to rinse, to finish washing with clean water",
+    "en": "to rinse; to finish washing with clean water",
     "de": "ausspülen (Wäsche)",
     "wortart": "Verb",
     "wurzel": "bunlaw",
@@ -380,7 +380,7 @@
   {
     "id": "takod",
     "hil": "takod",
-    "en": "to put on, to connect, as of electric wire, to install",
+    "en": "to connect, to install; to put on, for example an electric wire",
     "de": "anschließen; verbinden",
     "wortart": "Verb",
     "wurzel": "takod",
@@ -548,7 +548,7 @@
   {
     "id": "hikap",
     "hil": "hikap",
-    "en": "to touch with the hand, to feel, to handle",
+    "en": "to touch, to feel; to touch with the hand, to handle",
     "de": "berühren; anfassen",
     "wortart": "Verb",
     "wurzel": "hikap",
@@ -569,7 +569,7 @@
   {
     "id": "kugos",
     "hil": "kugos",
-    "en": "to bear, to hug, to cradle like a baby, to carry a baby in the arms",
+    "en": "to carry in the arms (a baby); to bear, to hug, to cradle like a baby",
     "de": "auf dem Arm tragen (Kind)",
     "wortart": "Verb",
     "wurzel": "kugos",
@@ -653,7 +653,7 @@
   {
     "id": "yawyaw",
     "hil": "yawyaw",
-    "en": "to scold, to quarrel on top of one’s voice",
+    "en": "to scold; to quarrel at the top of one’s voice",
     "de": "schimpfen; meckern",
     "wortart": "Verb",
     "wurzel": "yawyaw",
@@ -947,7 +947,7 @@
   {
     "id": "tuman",
     "hil": "tuman",
-    "en": "to obey, to accomplish as requested",
+    "en": "to obey, to fulfil; to accomplish as requested",
     "de": "gehorchen; erfüllen",
     "wortart": "Verb",
     "wurzel": "tuman",
@@ -968,7 +968,7 @@
   {
     "id": "usik",
     "hil": "usik",
-    "en": "to waste, to make something into a waste for trivial reasons",
+    "en": "to waste; to waste something for trivial reasons",
     "de": "verschwenden",
     "wortart": "Verb",
     "wurzel": "usik",

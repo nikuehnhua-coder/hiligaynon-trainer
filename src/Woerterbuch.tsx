@@ -13,7 +13,7 @@ import {
   themaName,
   tx,
   useSprache,
-  wortartName,
+  wortartVon,
 } from './sprache'
 
 const einfach = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -26,8 +26,12 @@ const lautgleich = (s: string) => einfach(s).replace(/[^a-z0-9]/g, '').replace(/
 
 const BESTER = '='
 
+/** Die Suche bleibt stehen, wenn man kurz auf einen anderen Tab geht */
+let gemerkt = ''
+
 export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
-  const [suche, setSuche] = useState('')
+  const [suche, setSucheHier] = useState(gemerkt)
+  const setSuche = (s: string) => setSucheHier((gemerkt = s))
   const [offen, setOffen] = useState<string | null>(null)
   const sprache = useSprache()
   const staende = useLiveQuery(wortStaende)
@@ -69,22 +73,24 @@ export default function Woerterbuch({ onZurueck }: { onZurueck?: () => void }) {
     const treffer = !wortwoertlich.length && klang.length > 2 ? sortiert.filter((w) => lautgleich(w.hil).includes(klang)) : wortwoertlich
     const map = new Map<string, Wort[]>()
     // Genaue Treffer (das Wort selbst oder eine seiner Bedeutungen) stehen ganz oben
-    const genau = (w: Wort) =>
-      einfach(w.hil) === q ||
-      // „eat“ meint auch „to eat“
-      bedeutung(w, false, sprache)
-        .split(/[;,]/)
-        .some(
-          (t) =>
-            einfach(
-              t
-                .replace(/\(.*?\)/g, '')
-                .replace(/[?!.]/g, '')
-                .trim()
-                .replace(sprache === 'en' ? /^to /i : /^$/, ''),
-            ) === (sprache === 'en' ? q.replace(/^to /, '') : q),
-        )
-    const oben = q ? treffer.filter(genau) : []
+    const teile = (t: string) =>
+      t.split(/[;,]/).map((x) => einfach(x.replace(/\(.*?\)/g, '').replace(/[?!.]/g, '').trim()))
+    // „eat“ meint auch „to eat“
+    const ohneTo = (t: string) => t.replace(/^to /, '')
+    // Je weiter vorn die gesuchte Bedeutung steht, desto besser passt das Wort; Englisch zählt auch im deutschen Wörterbuch, aber danach
+    const rang = (w: Wort) => {
+      if (einfach(w.hil) === q) return 0
+      const en = teile(w.en).map(ohneTo).indexOf(ohneTo(q))
+      const eigen = sprache === 'en' ? en : teile(w.de).indexOf(q)
+      return eigen >= 0 ? 1 + eigen : en >= 0 ? 20 + en : -1
+    }
+    const oben = q
+      ? treffer
+          .map((w) => ({ w, r: rang(w) }))
+          .filter((x) => x.r >= 0)
+          .sort((a, b) => a.r - b.r || a.w.stufe - b.w.stufe)
+          .map((x) => x.w)
+      : []
     if (oben.length) map.set(BESTER, oben)
     for (const w of treffer) {
       if (oben.includes(w)) continue
@@ -183,7 +189,7 @@ function Eintrag({ wort }: { wort: Wort }) {
       )}
       <p className="wb-meta">
         {[
-          wort.wortart && wortartName(wort.wortart),
+          wortartVon(wort),
           themaName(wort.thema),
           `${tx('Stufe', 'Level')} ${wort.stufe} (${stufeName(wort.stufe)})`,
         ]
@@ -213,14 +219,13 @@ function Eintrag({ wort }: { wort: Wort }) {
           {wort.beispiel_en && <p className="en">{wort.beispiel_en}</p>}
         </div>
       )}
-      {wort.notizen && ausgangssprache() === 'de' && <p className="notiz">{wort.notizen}</p>}
       {wort.affixe && (
         <p className="wb-klein">
           {tx('Affixe', 'Affixes')}: {tx(wort.affixe, wort.affixe.replaceAll('Bindeglied', 'linker'))}
         </p>
       )}
       <details className="wb-quelle">
-        <summary>{tx('Quelle anzeigen', 'Show source')}</summary>
+        <summary>{wort.notizen ? tx('Quelle und Notizen', 'Source and notes') : tx('Quelle anzeigen', 'Show source')}</summary>
         {wort.quellen.length ? (
           <ul>
             {wort.quellen.map((q) => (
@@ -230,10 +235,8 @@ function Eintrag({ wort }: { wort: Wort }) {
         ) : (
           <p>{tx('Keine, aus allgemeinem Wissen', 'None, from general knowledge')}</p>
         )}
+        {wort.notizen && <p>{tx(wort.notizen, `Research notes (German): ${wort.notizen}`)}</p>}
       </details>
-      {wort.notizen && ausgangssprache() === 'en' && (
-        <p className="wb-klein">Research notes (German): {wort.notizen}</p>
-      )}
     </div>
   )
 }

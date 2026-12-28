@@ -2,7 +2,7 @@
   {
     "id": "hatod",
     "hil": "hatod",
-    "en": "to deliver personally, to carry a message",
+    "en": "to deliver, to carry a message; to deliver personally",
     "de": "hinbringen; liefern",
     "wortart": "Verb",
     "wurzel": "hatod",
@@ -44,7 +44,7 @@
   {
     "id": "hakot",
     "hil": "hakot",
-    "en": "to carry to another place, to bring in successive loads, to transport",
+    "en": "to carry away, to transport; to carry to another place, to bring in successive loads",
     "de": "wegtragen; transportieren",
     "wortart": "Verb",
     "wurzel": "hakot",
@@ -338,7 +338,7 @@
   {
     "id": "uba",
     "hil": "uba",
-    "en": "to take off, especially clothing, to denude",
+    "en": "to take off (clothes); to undress",
     "de": "ausziehen (Kleidung)",
     "wortart": "Verb",
     "wurzel": "uba",
@@ -485,7 +485,7 @@
   {
     "id": "pauli",
     "hil": "pauli",
-    "en": "to go home, to go back to the house",
+    "en": "to go home, to go back home",
     "de": "nach Hause gehen",
     "wortart": "Verb",
     "wurzel": "pauli",
@@ -590,7 +590,7 @@
   {
     "id": "liko",
     "hil": "liko",
-    "en": "to turn the corner, to turn a street corner",
+    "en": "to turn the corner",
     "de": "abbiegen",
     "wortart": "Verb",
     "wurzel": "liko",

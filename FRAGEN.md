@@ -245,9 +245,19 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 34 sowi
     - **Passen die Übergänge und die Lautstärke?** Am schnellsten zu hören über Profil → Zahnrad → „Einführung noch einmal ansehen“ und dann mit einem Tipp schließen.
     - Selbst entschieden: Das Thema der Schaffnerin ist 8 Takte lang (19 s), weil die Melodie erst dann ganz ist und von selbst in den Anfang zurückführt. Nach ihr geht „Morgens am Kai“ am Anfang eines Teils weiter.
       In Lektionen ist es still. Nach 5 Minuten ohne Berührung hört die Musik auf und kommt beim nächsten Tipp wieder.
-    - **Sollen Meer und Möwen auch in die App?** Eingebaut ist nur das Lied, weil Wellen im Landesinneren nicht passen. Dann am Wasser mehr, sonst wenig oder nichts.
-    - Magst du die vier kurzen Klänge auf der Hörseite (`…/?musik`) lieber als die jetzigen?
     - Ich kann nicht hören, nur messen: Lautstärke, Schleife und Takt stimmen, über den Geschmack weiß ich nichts.
+
+35. **Klänge (seit 29.12. in der App, alle zum Anhören auf `…/?musik`):** Ich kann nur messen, nicht hören. Sag einfach, was nervt oder fehlt, jeder Klang lässt sich einzeln ändern.
+    - Selbst entschieden: Bei einem neuen Wort kommt nur dann ein Klang, wenn es keine Aussprache gibt. Meer, Vögel und Grillen sind sehr leise und haben einen eigenen Schalter.
+    - Beim Öffnen erlaubt das iPhone keinen Ton. Der Sonnenaufgang bleibt dort still, erst die erste Berührung bringt eine kurze Fassung.
+    - Welcher Ort wie klingt, habe ich aus der Szene abgeleitet: Wasser unten = Meer, Provinz = Vögel und Zuckerrohr, Kirche = selten eine Glocke. Passt irgendwo etwas nicht?
+
+36. **Kleinigkeiten vom 29.12.:**
+    - **Englische Bedeutungen:** 138 statt 71 geglättet, weil bei gleicher Regel mehr betroffen waren. Alt und neu stehen in `data/ENGLISCH-GEGLAETTET.md`, bitte sie einmal überfliegen lassen.
+    - Neue Wörter aus einem Set werden immer zu dritt vorgestellt und dann abgefragt. Lieber mehr oder weniger am Stück?
+    - Die Erinnerung an die Sicherung kommt erst ab 15 gelernten Wörtern und drei Tagen, höchstens einmal im Monat, unter dem Startknopf.
+    - Die Arbeitsnotizen an den Wörtern sind jetzt auch auf den Karteikarten eingeklappt, nicht nur im Wörterbuch.
+    - **Datenschutz und Quellen:** Entwurf mit Lücken in `entwuerfe/DATENSCHUTZ-UND-QUELLEN.md`, nur auf deinem Mac.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

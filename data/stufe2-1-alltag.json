@@ -107,7 +107,7 @@
   {
     "id": "nanay",
     "hil": "nanay",
-    "en": "mother, respect form for older aunts or older ladies in the family",
+    "en": "mother; also a respectful form for older aunts or ladies in the family",
     "de": "Mama",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -317,7 +317,7 @@
   {
     "id": "tatay",
     "hil": "tatay",
-    "en": "father, respect form for older male relatives",
+    "en": "father; also a respectful form for older male relatives",
     "de": "Papa",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -548,7 +548,7 @@
   {
     "id": "kagab-i",
     "hil": "kagab-i",
-    "en": "last night, the night preceding",
+    "en": "last night",
     "de": "gestern Abend; letzte Nacht",
     "wortart": "Adverb",
     "wurzel": null,
@@ -632,7 +632,7 @@
   {
     "id": "manghod",
     "hil": "manghod",
-    "en": "younger sibling, term used for people younger in age than the speaker",
+    "en": "younger sibling; also for people younger than the speaker",
     "de": "jüngeres Geschwister",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1032,7 +1032,7 @@
   {
     "id": "dumdum",
     "hil": "dumdum",
-    "en": "to think, to recollect, to remember, to bear in mind, to recall",
+    "en": "to think, to remember; to recollect, to bear in mind, to recall",
     "de": "denken; sich erinnern",
     "wortart": "Verb",
     "wurzel": null,
@@ -1053,7 +1053,7 @@
   {
     "id": "tiya",
     "hil": "tiya",
-    "en": "aunt, respect term for older females",
+    "en": "aunt; also a respectful form for older women",
     "de": "Tante",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1116,7 +1116,7 @@
   {
     "id": "balaka",
     "hil": "balaka",
-    "en": "to feel concerned about something or somebody, to worry",
+    "en": "to worry, to feel concerned; about something or somebody",
     "de": "sich sorgen",
     "wortart": "Verb",
     "wurzel": null,
@@ -1158,7 +1158,7 @@
   {
     "id": "tiyo",
     "hil": "tiyo",
-    "en": "uncle, respect form for older male persons",
+    "en": "uncle; also a respectful form for older men",
     "de": "Onkel",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1179,7 +1179,7 @@
   {
     "id": "dugay",
     "hil": "dugay",
-    "en": "of time, long",
+    "en": "long (time)",
     "de": "lange (Zeit)",
     "wortart": "Adverb",
     "wurzel": null,
@@ -2105,7 +2105,7 @@
   {
     "id": "maligo",
     "hil": "maligo",
-    "en": "to take a bath, to bathe, to swim in the river or the ocean",
+    "en": "to take a bath, to bathe; to swim in the river or the ocean",
     "de": "baden; duschen",
     "wortart": "Verb",
     "wurzel": null,
@@ -2189,7 +2189,7 @@
   {
     "id": "laba",
     "hil": "laba",
-    "en": "of clothes, to wash",
+    "en": "to wash (clothes)",
     "de": "(Wäsche) waschen",
     "wortart": "Verb",
     "wurzel": null,
@@ -2252,7 +2252,7 @@
   {
     "id": "hugas",
     "hil": "hugas",
-    "en": "to wash hands and other objects except clothes",
+    "en": "to wash (not clothes); to wash hands and other objects",
     "de": "(ab)waschen (nicht Wäsche)",
     "wortart": "Verb",
     "wurzel": null,
@@ -2399,7 +2399,7 @@
   {
     "id": "pyesta",
     "hil": "pyesta",
-    "en": "fiesta, religious feast of a patron saint which is celebrated with pomp and carnivalistic tradition",
+    "en": "fiesta; religious feast of a patron saint, celebrated with pomp and carnival traditions",
     "de": "Fest (des Schutzheiligen)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2567,7 +2567,7 @@
   {
     "id": "bulig",
     "hil": "bulig",
-    "en": "bunch of banana fruits intact on the trunk, help; to help, to assist, to aid",
+    "en": "to help, help; to assist, to aid; bunch of bananas still on the trunk",
     "de": "helfen; Hilfe",
     "wortart": "Substantiv",
     "wurzel": null,

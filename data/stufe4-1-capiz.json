@@ -178,7 +178,7 @@
   {
     "id": "balahibo",
     "hil": "balahibo",
-    "en": "of animals, fur; of people, skin hair",
+    "en": "fur, body hair; fur of animals, skin hair of people",
     "de": "Fell; Körperhaar",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -244,7 +244,7 @@
   {
     "id": "binhi",
     "hil": "binhi",
-    "en": "seedling, plant grown from seed",
+    "en": "seedling; plant grown from seed",
     "de": "Setzling; Saatgut",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -376,7 +376,7 @@
   {
     "id": "galab",
     "hil": "galab",
-    "en": "to cut with a sickle, to gather rice grains with a sickle",
+    "en": "to cut with a sickle, to harvest rice; to gather rice grains with a sickle",
     "de": "mit der Sichel schneiden; Reis ernten",
     "wortart": "Verb",
     "wurzel": null,
@@ -618,7 +618,7 @@
   {
     "id": "mabaskog",
     "hil": "mabaskog",
-    "en": "of sound, loud; of force, strong",
+    "en": "loud, strong; loud of sound, strong of force",
     "de": "laut; kräftig",
     "wortart": "Adjektiv",
     "wurzel": null,
@@ -816,7 +816,7 @@
   {
     "id": "bingaw",
     "hil": "bingaw",
-    "en": "of teeth, missing, jagged",
+    "en": "missing (teeth), jagged",
     "de": "mit Zahnlücke; schartig",
     "wortart": "Adjektiv",
     "wurzel": null,
@@ -948,7 +948,7 @@
   {
     "id": "balikid",
     "hil": "balikid",
-    "en": "to turn one’s head to look back, to turn over to the other side in a lying position",
+    "en": "to turn around, to look back; to turn one’s head, to turn over to the other side while lying",
     "de": "sich umdrehen; zurückschauen",
     "wortart": "Verb",
     "wurzel": null,
@@ -970,7 +970,7 @@
   {
     "id": "bangon",
     "hil": "bangon",
-    "en": "to arise, to get up from bed, to get up from a lying position",
+    "en": "to get up, to arise; from bed or from a lying position",
     "de": "aufstehen (aus dem Liegen)",
     "wortart": "Verb",
     "wurzel": null,
@@ -1014,7 +1014,7 @@
   {
     "id": "batok",
     "hil": "batok",
-    "en": "to resist, to oppose to compete, to debate",
+    "en": "to resist, to oppose; to compete, to debate",
     "de": "sich widersetzen",
     "wortart": "Verb",
     "wurzel": null,
@@ -1102,7 +1102,7 @@
   {
     "id": "bunggo",
     "hil": "bunggo",
-    "en": "to bump against, to push against something with force",
+    "en": "to bump against; to push against something with force",
     "de": "anstoßen; zusammenstoßen",
     "wortart": "Verb",
     "wurzel": null,
@@ -1124,7 +1124,7 @@
   {
     "id": "buung",
     "hil": "buung",
-    "en": "to break into small pieces, to scatter into fragments",
+    "en": "to break into pieces, to shatter; to scatter into fragments",
     "de": "zerbrechen; zerschlagen",
     "wortart": "Verb",
     "wurzel": null,
@@ -1234,7 +1234,7 @@
   {
     "id": "guyod",
     "hil": "guyod",
-    "en": "to tug along, to drag along, to pull, to trail along the ground",
+    "en": "to drag along, to pull; to tug along, to trail along the ground",
     "de": "ziehen; schleppen",
     "wortart": "Verb",
     "wurzel": null,
@@ -1278,7 +1278,7 @@
   {
     "id": "habyog",
     "hil": "habyog",
-    "en": "to swing, hurl, to rock, especially to a far distance",
+    "en": "to swing, to hurl; to rock, especially to a far distance",
     "de": "schwingen; schleudern",
     "wortart": "Verb",
     "wurzel": null,
@@ -1344,7 +1344,7 @@
   {
     "id": "halunhon",
     "hil": "halunhon",
-    "en": "to swallow a big chunk of food without chewing, to gulp down the throat",
+    "en": "to gulp down; to swallow a big chunk of food without chewing",
     "de": "hinunterschlingen",
     "wortart": "Verb",
     "wurzel": null,
@@ -1366,7 +1366,7 @@
   {
     "id": "halong",
     "hil": "halong",
-    "en": "to handle with care, to treat tenderly, to cherish",
+    "en": "to handle with care, to cherish; to treat tenderly",
     "de": "sorgsam behandeln; aufpassen auf",
     "wortart": "Verb",
     "wurzel": null,
@@ -1432,7 +1432,7 @@
   {
     "id": "angkab",
     "hil": "angkab",
-    "en": "of animals, to snap, to bite, to seize with teeth so as to grip or bite",
+    "en": "to snap, to bite (animals); to seize with the teeth so as to grip or bite",
     "de": "zuschnappen (Tiere)",
     "wortart": "Verb",
     "wurzel": null,
@@ -1476,7 +1476,7 @@
   {
     "id": "hulip",
     "hil": "hulip",
-    "en": "to fill in strips, to patch a hole in a mat",
+    "en": "to patch, to mend; to fill in strips, to patch a hole in a mat",
     "de": "flicken; ausbessern",
     "wortart": "Verb",
     "wurzel": null,
@@ -1696,7 +1696,7 @@
   {
     "id": "banga",
     "hil": "banga",
-    "en": "native earthen jar used as water container",
+    "en": "earthen water jar; native jar used as a water container",
     "de": "Wasserkrug aus Ton",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1718,7 +1718,7 @@
   {
     "id": "dagum",
     "hil": "dagum",
-    "en": "sewing needle, injection needle",
+    "en": "needle; sewing needle, injection needle",
     "de": "Nadel (Näh- oder Spritzennadel)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1872,7 +1872,7 @@
   {
     "id": "tampis",
     "hil": "tampis",
-    "en": "apron, piece of cloth worn over the skirt for decoration",
+    "en": "apron; piece of cloth worn over the skirt for decoration",
     "de": "Schürze",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1938,7 +1938,7 @@
   {
     "id": "bugkos",
     "hil": "bugkos",
-    "en": "bundle, string used to tie a package",
+    "en": "bundle, string; string used to tie a package",
     "de": "Bündel; Schnur zum Binden",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2488,7 +2488,7 @@
   {
     "id": "asilo",
     "hil": "asilo",
-    "en": "sanctuary, institution of relief or care for the destitute or afflicted",
+    "en": "sanctuary, home; institution of relief or care for people in need",
     "de": "Heim; Zufluchtsort",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2576,7 +2576,7 @@
   {
     "id": "bilas",
     "hil": "bilas",
-    "en": "the affinal relation of husbands or wives of siblings",
+    "en": "spouse of one’s spouse’s sibling; relation between the husbands or wives of siblings",
     "de": "Schwager/Schwägerin (Ehepartner der Geschwister des Partners)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2598,7 +2598,7 @@
   {
     "id": "dalagita",
     "hil": "dalagita",
-    "en": "young girl between the age of ten years old to about fifteen years old",
+    "en": "young girl; between about ten and fifteen years",
     "de": "junges Mädchen (etwa 10–15 Jahre)",
     "wortart": "Substantiv",
     "wurzel": null,

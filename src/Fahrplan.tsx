@@ -1,5 +1,6 @@
 // Startseite am Desktop (ab 900 px): Linien und Strecke als waagrechter Fahrplan, darunter der gewählte
 // Halt und der heutige Stand. Auf dem iPhone bleibt alles wie in Strassenpfad.tsx.
+import SicherungsHinweis from './SicherungsHinweis'
 import { useSyncExternalStore } from 'react'
 import type { Stand } from './belohnung'
 import { linieVon } from './route'
@@ -269,6 +270,7 @@ export default function Fahrplan({
           )}
         </section>
       </div>
+      <SicherungsHinweis />
     </div>
   )
 }

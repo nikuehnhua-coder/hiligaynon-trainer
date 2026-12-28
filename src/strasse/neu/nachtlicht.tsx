@@ -1,6 +1,6 @@
 // Lichtquellen der Nacht: Jeepney innen und außen, Mond und Lampen auf dem Wasser, lange Schatten bei tiefer Sonne.
 import { memo } from 'react'
-import { Fl, re, reihe, z, zufall } from '../bauten/teile'
+import { Fl, re, reihe, Text, z, zufall } from '../bauten/teile'
 import { raster } from './raster'
 import { GEHWEG, MAUER } from './strasse'
 import type { Station } from './stationen'
@@ -11,7 +11,7 @@ const WARM = '#ffd38a'
 
 /** Liegt als eigenes Bild über dem abgedunkelten Jeepney (gleiche Maße): Innenlicht, Lichterkette, Scheinwerfer, Rücklicht */
 export const JeepLicht = memo(function JeepLicht() {
-  const kette = reihe(17, (i) => { const x = -89 + i * 9.1; return { x, y: -73.6 + Math.abs(Math.sin((i * Math.PI) / 4)) * 2.6 } })
+  const kette = reihe(17, (i) => { const x = -89 + i * 9.1; return { x, y: -80.4 + Math.abs(Math.sin((i * Math.PI) / 4)) * 2 } })
   return (
     <g>
       <defs>
@@ -27,6 +27,8 @@ export const JeepLicht = memo(function JeepLicht() {
         {/* Fenster: warmes Licht, die Fahrgäste bleiben als Umrisse erkennbar */}
         <Fl d={reihe(6, (i) => re(-75 + i * 18.6, -66, 16, 20)).join('') + 'M39 -66h18l5 19h-23z'} f="url(#nl-innen)" />
         <Fl d={reihe(6, (i) => re(-75 + i * 18.6, -66, 16, 2.4)).join('')} f="#fff0c4" o={0.8} />
+        {/* Der Name leuchtet wie ein Leuchtkasten; die Lichterkette hängt darüber an der Dachkante */}
+        <Fl d={re(-62, -75.6, 84, 8)} f="#7e2631" /><Text x={-20} y={-69.4} g={6} f="#ffe7ad" t="ISLAND QUEEN" sperr={0.16} />
         {kette.map((q, i) => <g key={i}><circle cx={z(q.x)} cy={z(q.y)} r="4.6" fill="url(#neu-schein)" opacity="0.8" /><circle cx={z(q.x)} cy={z(q.y)} r="1.15" fill={[WARM, '#ff9b7a', '#9fe0d2', '#ffe9b0'][i % 4]} /></g>)}
         <circle cx="101" cy="-31.500" r="16" fill="url(#neu-schein)" /><circle cx="101.500" cy="-31.500" r="3.600" fill="#fff4d2" />
         <circle cx="-93" cy="-26" r="11" fill="url(#nl-rot)" />

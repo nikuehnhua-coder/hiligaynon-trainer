@@ -5,7 +5,7 @@ import { sprich, Vorlesen } from './Aussprache'
 import { HoerFeld } from './Hoeren'
 import { klaengeVorladen, spielen, ZUM_WISCHEN } from './klang'
 import { Kuerzel, NichtGesucht } from './Lektion'
-import { ausgangssprache, bedeutung, nutzungName, themaName, tx, wortartName } from './sprache'
+import { ausgangssprache, bedeutung, nutzungName, themaName, tx, wortartVon } from './sprache'
 import { Zurueck } from './Symbole'
 import { Vergleich } from './Vergleich'
 import type { Wort } from './vokabeln'
@@ -163,7 +163,7 @@ export function Wischkarte({
               )}
               <p className="thema">
                 {themaName(wort.thema)}
-                {wort.wortart ? ` · ${wortartName(wort.wortart)}` : ''}
+                {wortartVon(wort) && ` · ${wortartVon(wort)}`}
               </p>
               <small className="kk-hinweis">{tx('Tippen zum Umdrehen', 'Tap to flip')}</small>
             </div>
@@ -260,8 +260,6 @@ function Zusaetze({ wort }: { wort: Wort }) {
         </div>
       )}
 
-      {wort.notizen && ausgangssprache() === 'de' && <p className="notiz">{wort.notizen.replaceAll('laut Motus', 'laut Wörterbuch')}</p>}
-
       <details className="details" onClick={(e) => e.stopPropagation()}>
         <summary>{tx('Details & Quellen', 'Details & sources')}</summary>
         <dl>
@@ -293,9 +291,9 @@ function Zusaetze({ wort }: { wort: Wort }) {
               tx('keine – aus allgemeinem Wissen', 'none – from general knowledge')
             )}
           </dd>
-          {wort.notizen && ausgangssprache() === 'en' && (
+          {wort.notizen && (
             <>
-              <dt>Research notes (German)</dt>
+              <dt>{tx('Notizen', 'Research notes (German)')}</dt>
               <dd>{wort.notizen}</dd>
             </>
           )}

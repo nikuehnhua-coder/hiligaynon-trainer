@@ -52,24 +52,24 @@ Es flackert weiter jedes Mal kurz, bevor sie beginnt, und stockt noch.
 ## Block 4: Klänge in der ganzen App, gleich veröffentlichen
 Ob Töne passen, merkt er erst in der Praxis. Einbauen und live stellen. Die Musik selbst nicht anrühren.
 ### Klangwelt
-- [ ] Alles passt zu „Morgens am Kai“: Tonart, Instrumente (Ukulele, Marimba, Kalimba, Pfeifen, Holz, Shaker), dazu echte Dinge der Straße. Weich im Anschlag, kurz, warm. Kein Piepsen, kein Kasino. Die alten Pieptöne in `klang.ts` ersetzen.
-- [ ] Kleine fertige Dateien, für häufige Klänge drei bis fünf leicht verschiedene Fassungen.
+- [x] Alles passt zu „Morgens am Kai“: Tonart, Instrumente (Ukulele, Marimba, Kalimba, Pfeifen, Holz, Shaker), dazu echte Dinge der Straße. Weich im Anschlag, kurz, warm. Kein Piepsen, kein Kasino. Die alten Pieptöne in `klang.ts` ersetzen.
+- [x] Kleine fertige Dateien, für häufige Klänge drei bis fünf leicht verschiedene Fassungen.
 ### Wo etwas klingt (Vorschlag, ergänzen oder weglassen, was in der Praxis nervt)
-- [ ] Start: Sonnenaufgang mit leisem Meer, aufsteigender Lauf zu den Strahlen, warmer Akkord zum Namen, der in „Morgens am Kai“ übergeht. Kein Ton erlaubt: still, die erste Berührung bringt eine kurze Fassung. Kein zusätzlicher Startknopf.
-- [ ] Lektion: Beginn (zweimal aufs Blech klopfen), richtig, fast, falsch (freundlich), Paar gefunden. Mehrere richtige hintereinander steigen etwas in der Tonhöhe, nach einem Fehler wieder unten. Neues Wort: ganz leise.
-- [ ] Lektionsende: kurzes Jingle zur Sonne, fehlerfrei etwas reicher.
-- [ ] Halt geschafft: Stempel mit sattem Aufdruck, dann Jingle. Linie geschafft: der größte Moment der App. Neue Linie: je nach Anreise Bootstuten, Fähre oder Flugzeug.
-- [ ] Wiederholen: Karte links und rechts verschieden, Umdrehen, Rückgängig, alles für heute geschafft. Tagesziel und Serie: Münzen in der Tasche der Schaffnerin.
-- [ ] Straße: Anlassen, Fahren, Bremsen und Hupe klanglich angleichen. Einrasten an einem Halt höchstens ganz leises Holzklicken. „Stau ansehen“: leises Durcheinander aus Hupen und Motoren.
-- [ ] Schaffnerin: kurzes Münzklimpern, wenn sie kommt. Ihr Thema bleibt.
-- [ ] Umgebung je Halt, sehr leise: Meer und Möwen von der Hörseite an der Küste, im Landesinneren Vögel und Wind im Zuckerrohr, morgens ein Hahn, nachts Grillen und ab und zu ein Gecko, bei Kirchen selten eine Glocke, bei den Mag-aso-Wasserfällen Wasser. Beim Wischen weich überblenden.
-- [ ] Bewusst still: normales Antippen, Tabs, Scrollen, Tastatur, Fehlermeldungen.
+- [x] Start: Sonnenaufgang mit leisem Meer, aufsteigender Lauf zu den Strahlen, warmer Akkord zum Namen, der in „Morgens am Kai“ übergeht. Kein Ton erlaubt: still, die erste Berührung bringt eine kurze Fassung. Kein zusätzlicher Startknopf.
+- [x] Lektion: Beginn (zweimal aufs Blech klopfen), richtig, fast, falsch (freundlich), Paar gefunden. Mehrere richtige hintereinander steigen etwas in der Tonhöhe, nach einem Fehler wieder unten. Neues Wort: ganz leise.
+- [x] Lektionsende: kurzes Jingle zur Sonne, fehlerfrei etwas reicher.
+- [x] Halt geschafft: Stempel mit sattem Aufdruck, dann Jingle. Linie geschafft: der größte Moment der App. Neue Linie: je nach Anreise Bootstuten, Fähre oder Flugzeug.
+- [x] Wiederholen: Karte links und rechts verschieden, Umdrehen, Rückgängig, alles für heute geschafft. Tagesziel und Serie: Münzen in der Tasche der Schaffnerin.
+- [x] Straße: Anlassen, Fahren, Bremsen und Hupe klanglich angleichen. Einrasten an einem Halt höchstens ganz leises Holzklicken. „Stau ansehen“: leises Durcheinander aus Hupen und Motoren.
+- [x] Schaffnerin: kurzes Münzklimpern, wenn sie kommt. Ihr Thema bleibt.
+- [x] Umgebung je Halt, sehr leise: Meer und Möwen von der Hörseite an der Küste, im Landesinneren Vögel und Wind im Zuckerrohr, morgens ein Hahn, nachts Grillen und ab und zu ein Gecko, bei Kirchen selten eine Glocke, bei den Mag-aso-Wasserfällen Wasser. Beim Wischen weich überblenden.
+- [x] Bewusst still: normales Antippen, Tabs, Scrollen, Tastatur, Fehlermeldungen.
 ### Regeln
-- [ ] Aussprache geht immer vor: Musik und Umgebung werden leiser. Nie zwei Jingles gleichzeitig. Bei Jingles tritt die Musik kurz zurück.
-- [ ] In Lektionen keine Musik und keine Umgebung. Auf der Prüfseite und beim Einsprechen völlige Ruhe.
-- [ ] Drei Schalter: Klänge, Musik, Umgebung. „Gerade kein Ton“ und der Stummschalter des iPhones gelten für alles, Musik des Nutzers läuft weiter.
-- [ ] Lautstärken abgestimmt und gemessen, auch für den kleinen Handylautsprecher. Kein Klang verzögert einen Tipp oder den Start, geladen wird im Hintergrund, auch offline.
-- [ ] Hörseite `…/?musik`: alle Klänge mit Namen und Abspielknopf.
+- [x] Aussprache geht immer vor: Musik und Umgebung werden leiser. Nie zwei Jingles gleichzeitig. Bei Jingles tritt die Musik kurz zurück.
+- [x] In Lektionen keine Musik und keine Umgebung. Auf der Prüfseite und beim Einsprechen völlige Ruhe.
+- [x] Drei Schalter: Klänge, Musik, Umgebung. „Gerade kein Ton“ und der Stummschalter des iPhones gelten für alles, Musik des Nutzers läuft weiter.
+- [x] Lautstärken abgestimmt und gemessen, auch für den kleinen Handylautsprecher. Kein Klang verzögert einen Tipp oder den Start, geladen wird im Hintergrund, auch offline.
+- [x] Hörseite `…/?musik`: alle Klänge mit Namen und Abspielknopf.
 
 ## Block 5: Profil
 - [x] Die Zeile oben mit „Profil“ und dem Zahnrad bleibt beim Scrollen fest stehen, auch unter der Uhr, mit weichem Übergang zum Inhalt. Zahnrad immer erreichbar. Kein Springen beim Überdehnen, am Desktop ebenso sinnvoll.
@@ -77,15 +77,15 @@ Ob Töne passen, merkt er erst in der Praxis. Einbauen und live stellen. Die Mus
 ## Block 6: Kleinigkeiten (zuerst prüfen, was schon erledigt ist)
 - [ ] 1. Scrollleiste am Handy überall ausblenden: Lektionen, Fenster, Wörterbuch, Prüfseite, auch auf älteren iPhones.
 - [ ] 2. Harte Kante, wenn man am Lektionsende über den oberen Rand zieht. Himmel ohne Übergang weiterführen, ebenso Einstufung, Wochenrückblick, Fahrplan, Stempel, Ende von Wiederholen und Test.
-- [ ] 3. Holprige und überlange englische Bedeutungen glätten (71 Stück, `VORSCHLAEGE.md`). Bedeutung nicht verändern, Liste alt und neu für die Muttersprachlerin.
-- [ ] 4. Wörterbuch: Suche bleibt beim Tabwechsel stehen, „water“ findet tubig zuerst, Arbeitsnotizen und lange Quellen einklappen, unpassende Wortarten weglassen.
-- [ ] 5. Neue Wörter aus einem Set erst vorstellen, dann abfragen.
-- [ ] 6. Sprache beim ersten Start nach dem Handy: Deutsch bei deutschem Handy, sonst Englisch. Bestehende Nutzer behalten ihre.
-- [ ] 7. Wer nicht angemeldet ist, wird höchstens einmal im Monat sanft an die Sicherung erinnert.
-- [ ] 8. Schlusstext der „5 Minuten“, Fehlerliste im Hör-Modus, Konfetti über dem Text.
-- [ ] 9. Bildfehler aus `MAENGEL.md`: Schild ISLAND QUEEN nachts lesbar, Kirchenfenster in Pavia nachts, Vogelscheuche der Farm School.
-- [ ] 10. `VORSCHLAEGE.md` aufräumen: Gebautes raus, Offenes nach Wirkung sortiert.
-- [ ] 11. Entwurf für Datenschutz und Quellenangaben nur als Datei vorbereiten, mit Platzhaltern statt Name und Adresse, nicht veröffentlichen.
+- [x] 3. Holprige und überlange englische Bedeutungen glätten (71 Stück, `VORSCHLAEGE.md`). Bedeutung nicht verändern, Liste alt und neu für die Muttersprachlerin.
+- [x] 4. Wörterbuch: Suche bleibt beim Tabwechsel stehen, „water“ findet tubig zuerst, Arbeitsnotizen und lange Quellen einklappen, unpassende Wortarten weglassen.
+- [x] 5. Neue Wörter aus einem Set erst vorstellen, dann abfragen.
+- [x] 6. Sprache beim ersten Start nach dem Handy: Deutsch bei deutschem Handy, sonst Englisch. Bestehende Nutzer behalten ihre.
+- [x] 7. Wer nicht angemeldet ist, wird höchstens einmal im Monat sanft an die Sicherung erinnert.
+- [x] 8. Schlusstext der „5 Minuten“, Fehlerliste im Hör-Modus, Konfetti über dem Text.
+- [x] 9. Bildfehler aus `MAENGEL.md`: Schild ISLAND QUEEN nachts lesbar, Kirchenfenster in Pavia nachts, Vogelscheuche der Farm School.
+- [x] 10. `VORSCHLAEGE.md` aufräumen: Gebautes raus, Offenes nach Wirkung sortiert.
+- [x] 11. Entwurf für Datenschutz und Quellenangaben nur als Datei vorbereiten, mit Platzhaltern statt Name und Adresse, nicht veröffentlichen.
 - Die alte Szene noch nicht löschen.
 
 ## Block 7: Aufnahmen der Muttersprachlerin

@@ -1,7 +1,8 @@
 // Aufgehende Sonne über dem Meer am Ende einer Lektion: füllt den ganzen oberen Bildschirmteil, gezeichnet wie die
 // Straßen-Szene (feste Palette, drei Tonstufen). Das Licht kommt von der Sonne in der Mitte, darum liegen die hellen
 // Seiten der Inseln innen. Der Ablauf der Animation (so-…) steht in styles.css.
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { randfarbe, randMalen } from './geraet'
 import { GOLD_L, HELL, scheibe, strahlbilder } from './intro/sonnenform'
 import { licht, mische, N, P, schatten, tief } from './strasse/farben'
 
@@ -162,21 +163,47 @@ const MEER = [
   P.petrol.schatten,
 ]
 
+/** Himmel vor und nach Sonnenaufgang als Verlauf von y = -80 bis zum Horizont */
+const LUFT: [number, string][] = [[0, '#3f93b8'], [0.42, '#7fc3cf'], [0.74, '#f0dba6'], [1, '#f7bd78']]
+const FRUEH: [number, string][] = [[0, '#24507c'], [0.6, '#6b8fae'], [1, '#e3a183']]
+function farbeBei(verlauf: typeof LUFT, y: number) {
+  const t = Math.min(1, Math.max(0, (y + 80) / (H + 80)))
+  const i = Math.max(1, verlauf.findIndex(([s]) => s >= t))
+  const [[a, von], [b, bis]] = [verlauf[i - 1], verlauf[i]]
+  return mische(von, bis, (t - a) / (b - a))
+}
+const stufen = (verlauf: typeof LUFT) => verlauf.map(([s, f]) => <stop key={s} offset={s} stopColor={f} />)
+
 export default function Sonne() {
+  const buehne = useRef<HTMLDivElement>(null)
+  // Der Rand über der Seite (Statusleiste, Ziehen über den Rand) hat genau die Farbe der obersten Himmelszeile, auch während es hell wird
+  useEffect(() => {
+    const e = buehne.current!
+    const malen = () => {
+      const { width: b, height: h } = e.getBoundingClientRect()
+      const oben = UNTEN / 2 - h / 2 / Math.min(b / 390, h / UNTEN)
+      const dunkel = Number(getComputedStyle(e.querySelector('.so-frueh')!).opacity)
+      randMalen(mische(farbeBei(LUFT, oben), farbeBei(FRUEH, oben), dunkel))
+      if (dunkel === 0) clearInterval(t)
+    }
+    const t = window.setInterval(malen, 120)
+    malen()
+    window.addEventListener('resize', malen)
+    return () => {
+      clearInterval(t)
+      window.removeEventListener('resize', malen)
+      randfarbe('sand')
+    }
+  }, [])
   return (
-    <div className="abschluss-sonne" aria-hidden="true">
+    <div className="abschluss-sonne" aria-hidden="true" ref={buehne}>
       <svg viewBox={`0 0 390 ${UNTEN}`}>
         <defs>
           <linearGradient id="so-luft" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-80" y2={H}>
-            <stop offset="0" stopColor="#3f93b8" />
-            <stop offset="0.42" stopColor="#7fc3cf" />
-            <stop offset="0.74" stopColor="#f0dba6" />
-            <stop offset="1" stopColor="#f7bd78" />
+            {stufen(LUFT)}
           </linearGradient>
           <linearGradient id="so-frueh" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-80" y2={H}>
-            <stop offset="0" stopColor="#24507c" />
-            <stop offset="0.6" stopColor="#6b8fae" />
-            <stop offset="1" stopColor="#e3a183" />
+            {stufen(FRUEH)}
           </linearGradient>
           <radialGradient id="so-schein">
             <stop offset="0.25" stopColor="#fff0bd" stopOpacity="0.95" />

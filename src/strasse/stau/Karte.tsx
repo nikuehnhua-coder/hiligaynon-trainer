@@ -1,7 +1,7 @@
 // Was jemand im Stau gesagt hat: Übersetzung, wie grob, woher. Dazu die Texte, die den Stau erklären.
 import { useState } from 'react'
 import { useBlattTasten } from '../../blattTasten'
-import { tx, wortartName } from '../../sprache'
+import { tx, wortartVon } from '../../sprache'
 import { wortNachId } from '../../vokabeln'
 import { GROB, WER, type Spruch } from './sprueche'
 
@@ -41,7 +41,7 @@ export function Karte({ t, zu }: { t: Getippt; zu: () => void }) {
         {wort && !auf && <button type="button" className="haupt zweit" onClick={() => setAuf(true)}>{tx(`„${wort.hil}“ im Wörterbuch`, `“${wort.hil}” in the dictionary`)}</button>}
         {wort && auf && (
           <div className="st-eintrag">
-            <strong>{wort.hil}</strong> {wort.wortart && <small>{wortartName(wort.wortart)}</small>}
+            <strong>{wort.hil}</strong> {wortartVon(wort) && <small>{wortartVon(wort)}</small>}
             <p>{tx(wort.de, wort.en)}</p>
             {wort.beispiel_hil && <p><i>{wort.beispiel_hil}</i>{wort.beispiel_en ? ` (${wort.beispiel_en})` : ''}</p>}
             <p className="leise">{tx('Quelle', 'Source')}: {wort.quellen.join('; ')}</p>

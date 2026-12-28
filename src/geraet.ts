@@ -13,6 +13,13 @@ export function himmelsrand(farbe: string) {
   if (jetzt === 'himmel') randfarbe('himmel')
 }
 
+/** Vollbild mit eigenem Himmel (Lektionsende): Der Rand nimmt dessen Farbe an, bis wieder `randfarbe` gerufen wird. */
+export function randMalen(farbe: string) {
+  document.documentElement.style.backgroundColor = farbe
+  document.documentElement.style.setProperty('--rand', farbe)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', farbe)
+}
+
 /** Farbe am oberen Rand (Statusleiste, Browserleiste), falls iOS die App nicht selbst darunter zeichnet. */
 export function randfarbe(flaeche: keyof typeof FLAECHEN | 'himmel') {
   jetzt = flaeche

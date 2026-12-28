@@ -615,7 +615,7 @@
   {
     "id": "badlong",
     "hil": "badlong",
-    "en": "to point out a fault or mistake, to correct by telling a person",
+    "en": "to correct, to reprimand; to point out a fault or mistake to a person",
     "de": "tadeln; zurechtweisen",
     "wortart": "Verb",
     "wurzel": null,
@@ -762,7 +762,7 @@
   {
     "id": "tagalog",
     "hil": "Tagalog",
-    "en": "language spoken principally in the Greater Manila area, and in Bata’an, Bulacan, Occidental Mindoro, Oriental Mindoro, Quezon and Rizal provinces",
+    "en": "Tagalog (language); spoken mainly in the Greater Manila area and in Bataan, Bulacan, Occidental Mindoro, Oriental Mindoro, Quezon and Rizal",
     "de": "Tagalog (Sprache)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -804,7 +804,7 @@
   {
     "id": "buyayaw",
     "hil": "buyayaw",
-    "en": "to abuse in strong language, to curse, to scold, to use swear words",
+    "en": "to curse, to swear; to scold, to abuse in strong language",
     "de": "beschimpfen; fluchen",
     "wortart": "Verb",
     "wurzel": null,
@@ -976,7 +976,7 @@
   {
     "id": "destino",
     "hil": "destino",
-    "en": "destination, assignment for place of work",
+    "en": "destination, place of work; assignment",
     "de": "Einsatzort; Bestimmung",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1511,7 +1511,7 @@
   {
     "id": "kolehiyo",
     "hil": "kolehiyo",
-    "en": "college, especially a religious-order-managed school",
+    "en": "college; especially one managed by a religious order",
     "de": "College; Hochschule",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -1745,7 +1745,7 @@
   {
     "id": "dikta",
     "hil": "dikta",
-    "en": "to dictate, Nagdíkta ang ma’éstra sa kláse",
+    "en": "to dictate",
     "de": "diktieren",
     "wortart": "Verb",
     "wurzel": null,
@@ -2000,7 +2000,7 @@
   {
     "id": "ngutngut",
     "hil": "ngutngut",
-    "en": "to be painful, to feel a sharp pain, to ache",
+    "en": "to feel a sharp pain, to ache; to be painful",
     "de": "stechend schmerzen",
     "wortart": "Verb",
     "wurzel": null,
@@ -2455,7 +2455,7 @@
   {
     "id": "tinikling",
     "hil": "tinikling",
-    "en": "Filipino dance using bamboo poles",
+    "en": "tinikling; Filipino dance with bamboo poles",
     "de": "Tinikling (Bambustanz)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2476,7 +2476,7 @@
   {
     "id": "sipa",
     "hil": "sipa",
-    "en": "kick, Filipino game of kick ball",
+    "en": "sipa (kick ball), kick; Filipino game of kick ball",
     "de": "Sipa (Kickball-Spiel); Tritt",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2497,7 +2497,7 @@
   {
     "id": "sungka",
     "hil": "sungka",
-    "en": "Filipino game of stones, appeal",
+    "en": "sungka (game of stones); Filipino game; appeal",
     "de": "Sungka (Brettspiel mit Steinen)",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2560,7 +2560,7 @@
   {
     "id": "abay",
     "hil": "abay",
-    "en": "of weddings, witness",
+    "en": "witness (at a wedding)",
     "de": "Trauzeuge; Brautjungfer",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -2753,7 +2753,7 @@
   {
     "id": "salo",
     "hil": "salo",
-    "en": "to eat together, to partake of a meal together",
+    "en": "to eat together, to share a meal",
     "de": "zusammen essen",
     "wortart": "Verb",
     "wurzel": null,
@@ -2879,7 +2879,7 @@
   {
     "id": "tabo",
     "hil": "tabo",
-    "en": "to come together, to meet purposely, to fetch from an airport or pier",
+    "en": "to meet, to pick up; to come together, to meet on purpose, to fetch from an airport or pier",
     "de": "sich treffen; abholen",
     "wortart": "Verb",
     "wurzel": null,
@@ -2921,7 +2921,7 @@
   {
     "id": "larga",
     "hil": "larga",
-    "en": "to travel away on a boat, to sail away",
+    "en": "to sail away, to leave by boat",
     "de": "ablegen; abfahren (Schiff)",
     "wortart": "Verb",
     "wurzel": null,
@@ -3007,7 +3007,7 @@
   {
     "id": "balsa",
     "hil": "balsa",
-    "en": "raft, ferry, a native raft made of tied bamboo trunks",
+    "en": "raft, ferry; native raft made of tied bamboo trunks",
     "de": "Floß",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3028,7 +3028,7 @@
   {
     "id": "baroto",
     "hil": "baroto",
-    "en": "canoe, a native canoe made from carved trunks of trees",
+    "en": "canoe; native canoe carved from a tree trunk",
     "de": "Einbaum; Kanu",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3160,7 +3160,7 @@
   {
     "id": "banas",
     "hil": "banas",
-    "en": "path, a footpath through uncleared areas",
+    "en": "path, footpath; through uncleared areas",
     "de": "Pfad",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3204,7 +3204,7 @@
   {
     "id": "munisipyo",
     "hil": "munisipyo",
-    "en": "municipal town hall, municipal office building",
+    "en": "town hall, municipal office building",
     "de": "Rathaus; Gemeindeverwaltung",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -3553,7 +3553,7 @@
   {
     "id": "tiayon",
     "hil": "tiayon",
-    "en": "to live together as husband and wife, to get along together, to be compatible in personality",
+    "en": "to live together, to get along; as husband and wife, to be compatible in personality",
     "de": "zusammenleben; miteinander auskommen",
     "wortart": "Verb",
     "wurzel": null,
@@ -3706,7 +3706,7 @@
   {
     "id": "gutok",
     "hil": "gutok",
-    "en": "of clothes, tight",
+    "en": "tight (clothes)",
     "de": "eng (Kleidung)",
     "wortart": "Adjektiv",
     "wurzel": null,
@@ -3772,7 +3772,7 @@
   {
     "id": "lapuyot",
     "hil": "lapuyot",
-    "en": "sticky, thick in texture especially of liquids",
+    "en": "sticky, thick; especially of liquids",
     "de": "dickflüssig; klebrig",
     "wortart": "Adjektiv",
     "wurzel": null,
@@ -3948,7 +3948,7 @@
   {
     "id": "alkansiya",
     "hil": "alkansiya",
-    "en": "coin bank, empty coconut shell used as a coin bank",
+    "en": "coin bank; also an empty coconut shell used as one",
     "de": "Sparschwein; Spardose",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -4080,7 +4080,7 @@
   {
     "id": "eskoba",
     "hil": "eskoba",
-    "en": "of shoes, brush",
+    "en": "brush (for shoes)",
     "de": "Bürste",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -4190,7 +4190,7 @@
   {
     "id": "barandilya",
     "hil": "barandilya",
-    "en": "railing made of iron serving as a guard or support, iron guard rail",
+    "en": "railing, guard rail; made of iron, as a guard or support",
     "de": "Geländer",
     "wortart": "Substantiv",
     "wurzel": null,
@@ -4520,7 +4520,7 @@
   {
     "id": "kabugaw",
     "hil": "kabugaw",
-    "en": "native grapefruit, which is big and sweet",
+    "en": "pomelo; native grapefruit, big and sweet",
     "de": "Pomelo",
     "wortart": "Substantiv",
     "wurzel": null,

@@ -1,10 +1,10 @@
 // Führt die Messseite (…/?messen) einmal ganz durch: node tests/szene/messen.mjs [webkit|chromium] (gebaute App, rund 40 s). Bilder nach /tmp/messen-*.png
-import * as stumm from '../stumm.mjs'
+import { chromium, webkit } from '../stumm.mjs'
 import { server } from '../ablauf/gemeinsam.mjs'
 
 const art = process.argv[2] ?? 'webkit'
 const s = await server(art === 'webkit' ? 4191 : 4192)
-const b = await stumm[art].launch()
+const b = await (art === 'webkit' ? webkit : chromium).launch()
 const k = await b.newContext({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2, mitIntro: true, serviceWorkers: 'block', locale: 'de-DE' })
 await k.route(/dexie\.cloud/, (r) => r.abort())
 const p = await k.newPage()

@@ -10,25 +10,25 @@ Zweifel in `FRAGEN.md`, dann weiter. Zurück ginge es mit dem git-Tag `vor-nacht
 
 ## Block 1: Wischen zwischen den Halten
 Das Gefühl ist seit dem Nachtrag schlechter: statisch, stoppt abrupt, ruckelt trotzdem. „Wird nur langsamer, nie wieder schneller“ war falsch und gilt nicht mehr.
-- [ ] Die Vorgabe aus Tests und Notizen streichen.
+- [x] Die Vorgabe aus Tests und Notizen streichen.
 ### a) Das alte Gefühl zurück
-- [ ] Genau die Feder von vor f394520 (FEDER 0.0085, `gleiten` in SzeneNeu.tsx): nimmt nach dem Loslassen Fahrt auf, läuft lang und weich aus. Keine eigene Kurve erfinden.
+- [x] Genau die Feder von vor f394520 (FEDER 0.0085, `gleiten` in SzeneNeu.tsx): nimmt nach dem Loslassen Fahrt auf, läuft lang und weich aus. Keine eigene Kurve erfinden.
       Vergleich bei 330 Punkten Weg und Tempo 0,8: steigt nach 50 ms auf 1,08, bei 600 ms auf 0,07. Die jetzige wird nur langsamer und bricht bei 600 ms aus 0,18 ab.
-- [ ] Kein Zurück zum alten Halt und Warten, wenn der nächste noch nicht gezeichnet ist (`steht(i)`, `hin(start, 0)`): daher kam das Stocken von früher.
-- [ ] Behalten: genau ein Halt je Wisch, nahtloser Anschluss beim nächsten Wisch, Verhalten an den Straßenenden, Trackpad-Nachlauf, nie eine leere Stelle.
+- [x] Kein Zurück zum alten Halt und Warten, wenn der nächste noch nicht gezeichnet ist (`steht(i)`, `hin(start, 0)`): daher kam das Stocken von früher.
+- [x] Behalten: genau ein Halt je Wisch, nahtloser Anschluss beim nächsten Wisch, Verhalten an den Straßenenden, Trackpad-Nachlauf, nie eine leere Stelle.
 ### b) Das Ruckeln an der Wurzel
 Gemessen an 4a04342 (Chromium, 390×844, dreifache Auflösung, viermal gebremst, vier Wische): je Bild rund 9 ms Layerize und 4 ms Paint, dazu Skriptblöcke bis 91 ms.
-- [ ] Nachprüfen.
-- [ ] Nach dem Loslassen läuft die Fahrt als fertige Animation auf dem Grafikchip (Web Animations, nur `transform`, alle Ebenen mit derselben Federkurve als Stützstellen). Greift der Finger hinein, übernimmt er exakt an der sichtbaren Stelle.
-- [ ] `zeichne` setzt beim Wischen nur noch Ebenen (nicht Räder, Jeepney-Körper, Licht, Rauch, Sichtbarkeit der Berge).
-- [ ] Beim Loslassen und während der Fahrt kein React-Aufbau (`setFaehrt`, `flushSync` in `melden`), kein Zeichnen großer Teile, keine Messung des Layouts. Alles davor oder danach.
-- [ ] Ebenen und Speicher auf der Grafikseite zählen, übergroße Ebenen verkleinern, wenn das hilft.
-- [ ] Reicht das nicht: an zwei Halten die unbewegten Teile der Nachbarhalte während der Fahrt als fertiges Bild zeigen, das die App selbst aus der Zeichnung erzeugt. Zeichnung bleibt einzige Quelle. Nur übernehmen, wenn messbar flüssiger und gleich aussehend.
-- [ ] Ziel: kein sichtbarer Hänger bei viermal gebremstem Prozessor, vorher und nachher mit Zahlen.
+- [x] Nachprüfen.
+- [x] Nach dem Loslassen läuft die Fahrt als fertige Animation auf dem Grafikchip (Web Animations, nur `transform`, alle Ebenen mit derselben Federkurve als Stützstellen). Greift der Finger hinein, übernimmt er exakt an der sichtbaren Stelle.
+- [x] `zeichne` setzt beim Wischen nur noch Ebenen (nicht Räder, Jeepney-Körper, Licht, Rauch, Sichtbarkeit der Berge).
+- [x] Beim Loslassen und während der Fahrt kein React-Aufbau (`setFaehrt`, `flushSync` in `melden`), kein Zeichnen großer Teile, keine Messung des Layouts. Alles davor oder danach.
+- [x] Ebenen und Speicher auf der Grafikseite zählen, übergroße Ebenen verkleinern, wenn das hilft.
+- [x] (nicht nötig, das Ziel ist auch so erreicht) Reicht das nicht: an zwei Halten die unbewegten Teile der Nachbarhalte während der Fahrt als fertiges Bild zeigen, das die App selbst aus der Zeichnung erzeugt. Zeichnung bleibt einzige Quelle. Nur übernehmen, wenn messbar flüssiger und gleich aussehend.
+- [x] Ziel: kein sichtbarer Hänger bei viermal gebremstem Prozessor, vorher und nachher mit Zahlen.
 ### c) Messseite für sein echtes iPhone (`…/?messen`)
-- [ ] Führt in etwa einer Minute durch: fünf ruhige Wische, fünf schnelle, einmal „Stau ansehen“, einmal Startanimation. Zeichnet jedes Bild auf: Abstände, Hänger, was gerade lief, Gerät, iOS, Bildrate, ob vom Homescreen.
-- [ ] Umschalter für das Wischgefühl: „wie früher“ (Standard), „etwas straffer“, „etwas weicher“. Die Wahl gilt danach auf diesem Gerät.
-- [ ] Knopf „Ergebnis kopieren“, kurzer Text ohne persönliche Daten. Ehrlich dazuschreiben, was die Zahlen nicht zeigen (was der Grafikchip allein macht).
+- [x] Führt in etwa einer Minute durch: fünf ruhige Wische, fünf schnelle, einmal „Stau ansehen“, einmal Startanimation. Zeichnet jedes Bild auf: Abstände, Hänger, was gerade lief, Gerät, iOS, Bildrate, ob vom Homescreen.
+- [x] Umschalter für das Wischgefühl: „wie früher“ (Standard), „etwas straffer“, „etwas weicher“. Die Wahl gilt danach auf diesem Gerät.
+- [x] Knopf „Ergebnis kopieren“, kurzer Text ohne persönliche Daten. Ehrlich dazuschreiben, was die Zahlen nicht zeigen (was der Grafikchip allein macht).
 
 ## Block 2: Boote und anderes Schwankende
 Die Boote ruckeln sichtbar: Sie rücken nur achtmal je Sekunde vor (`puls.ts`), dazu in groben Stufen (`steps(8)` in `strasse.css`).

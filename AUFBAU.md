@@ -119,12 +119,14 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
 
 - **Wischen** (`src/strasse/neu/wischen.ts`): Finger, Maus und Trackpad bewegen dieselbe Kamera wie die Pfeile und die Fahrt am Stau entlang; `zielHalt` (`wischregeln.ts`): Ein
   Wisch ist immer genau ein Halt, der Nachlauf des Trackpads zählt nie doppelt. Senkrechtes Scrollen bleibt beim Browser (`touch-action: pan-y`), nach einem Wisch wird der Klick verschluckt. Während der Jeepney fährt, ist Wischen aus (`fest`).
-  - **Tempo** (`Rollen` in `wischregeln.ts`): Nach dem Loslassen übernimmt die Kamera das Tempo des Fingers und wird bis zum Halt nur langsamer. Nur ohne Schwung (Pfeile, langsames Ziehen) zieht eine Feder.
-    Sie rechnet ab dem zuletzt gezeigten Bild weiter (`gezeigt`), sonst ist das erste Bild nach dem Loslassen zu kurz.
-    Fasst der Finger wieder an, läuft der Rest des vorigen Wegs unter ihm weiter (`rest`, `folgen` in `SzeneNeu.tsx`), statt anzuhalten. Vor noch nicht Gezeichnetem bremst sie weich; nie hart auf den Rand setzen, das gab Sprünge.
-    Die Kamera darf nur dorthin, wo jetzt **und** nach allen bestellten Änderungen gezeichnet ist (`sicher` in `portionen.ts`); einen neuen Halt meldet `melden` mit `flushSync`. Kommt React verspätet, räumte sonst eine alte Bestellung weg, was man gerade sieht.
-    Am Straßenende hält der Rand dagegen (`amRand`, `HINAUS`), sonst addiert sich der Schwung mehrerer Wische.
-    Eilig gezeichnet wird nur bis zum Zielhalt, der danach nebenbei (`wuensche(bereich, eilig)`), sonst gibt es wieder lange Bilder.
+  - **Gefühl** (`feder` in `wischregeln.ts`): kritisch gedämpfte Feder, Wert 0.0085 („wie früher“, sein Wunsch vom 29.12.2026): nimmt nach dem Loslassen Fahrt auf, läuft lang und weich aus. Auf der Messseite wählbar: straffer, weicher (`GEFUEHLE`, gilt je Gerät).
+    Nie eine eigene Kurve dafür erfinden, nie „wird nur langsamer“: Das fand er statisch und abrupt.
+  - **Fahrt auf dem Grafikchip** (`abheben` in `SzeneNeu.tsx`): Ist der Weg bis zum Halt gezeichnet, bekommen alle Ebenen dieselbe Federkurve als fertige Bewegung (Web Animations, nur `transform`, gemeinsame `startTime`). Danach darf die Seite arbeiten, ohne dass die Straße stockt.
+    Leere Ebenen bleiben draußen, sonst rechnet der Browser doch jedes Bild selbst. Fehlt noch etwas, geht es Bild für Bild (`gleiten`) bis an den Rand des Gezeichneten, dann hebt sie ab. Greift der Finger hinein, übernimmt er an der sichtbaren Stelle (`fassen`), der Rest läuft unter ihm weiter (`rest`, `folgen`).
+    Die Kamera darf nur dorthin, wo jetzt **und** nach allen bestellten Änderungen gezeichnet ist (`sicher` in `portionen.ts`), nie auf eine leere Stelle.
+  - **Neuer Halt** (`merken`, `melden` in `wischen.ts`): gilt sofort (`data-ziel` an `.st-szene`, daran lesen die Prüfskripte), gemeldet wird er erst auf dem letzten Punkt der Fahrt oder wenn jemand einen Knopf drückt. Beim Loslassen und während der Fahrt baut React nichts neu auf.
+    Am Straßenende hält der Rand dagegen (`amRand`, `HINAUS`), sonst addiert sich der Schwung mehrerer Wische. Eilig gezeichnet wird nur bis zum Zielhalt, der danach nebenbei (`wuensche(bereich, eilig)`), sonst gibt es wieder lange Bilder.
+- **Messseite** (`src/messen/`, `…/?messen`, auch Einstellungen → Straße): normale App mit einer Tafel, misst Wischen, Stau und Startanimation. Der Stau ist dort immer da (`MESSEN` in `ereignisse.ts`), der Lernstand wird nur gelesen. Was gerade läuft, meldet `neu/messung.ts`.
 - **`Weite`** (`SzeneNeu.tsx`): unsichtbare Linie, die den Ebenen `mitte` und `strand` eine feste Breite gibt. Ohne sie malt Safari beim Nachzeichnen und Wegräumen die ganze Ebene neu (bis 290 ms Stillstand).
 - **Portionen** (`portionen.ts`): `useBereich` zeichnet um den gezeigten Halt herum in Viertelhalten nach, beide Nachbarn stehen bereit, Entferntes fliegt nach 0,9 s raus; `nachUndNach` rechnet
   das Lampenlicht in Häppchen von 6 ms. Nie eine ganze Szene auf einmal nachladen, das gab Hänger bis 0,75 s. Messen: `tests/szene/blaettern.mjs`.

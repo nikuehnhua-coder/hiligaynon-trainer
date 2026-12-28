@@ -1,6 +1,15 @@
 # Stand und nächste Schritte
 
-Stand: 2026-12-28. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
+Stand: 2026-12-29. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abgeschlossene Runden in `STAND-ARCHIV.md`.
+
+## Nachtauftrag 2 (2026-12-28/29)
+Auftrag mit Messwerten: `auftraege-archiv/AUFTRAG-NACHT-2.md`, selbst Entschiedenes: `FRAGEN.md` 35 und 36. Zurück ginge es mit dem git-Tag `vor-nacht-2` (nur auf seinem Mac).
+- **Wischen** ohne Hänger beim Nachladen, **Boote, Leinen, Fahnen, Wäsche** schaukeln weich, **Startanimation** beginnt hell und läuft auf dem Grafikchip, **Profil-Kopfzeile** steht fest.
+- **Klänge in der ganzen App**, passend zur Musik, dazu Umgebung je Halt. Drei Schalter (Klänge, Musik, Umgebung), alles zum Anhören auf `…/?musik`. Aufbau: `AUFBAU.md`.
+- **Kleinigkeiten:** Suche, neue Wörter aus Sets, Sprache beim ersten Start, Erinnerung an die Sicherung, 138 englische Bedeutungen (`data/ENGLISCH-GEGLAETTET.md`), Himmel über dem Lektionsende, drei Bildfehler.
+- **Messseite** auf dem Handy: `…/?messen`, vom Homescreen über Profil → Zahnrad → Straße.
+- **Nicht geprüft:** echtes iPhone, echtes Android, wie die Klänge wirklich klingen. Der Start ist, wenn die App noch im Speicher lag, rund eine halbe Sekunde länger als vorher.
+- **Übersprungen:** Aufnahmen der Muttersprachlerin, in `audio-eingang/` lag keine Datei `hiligaynon-review-….txt`. Was beim ersten Mal zu beachten ist, steht in Block 7 des Auftrags (erst in einer Kopie testen, erwartete Zahlen, napulo und gihapon nicht ändern).
 
 ## Schaffnerin 2 und Musik (2026-12-28)
 Auftrag: `auftraege-archiv/AUFTRAG-SCHAFFNERIN-2.md`, selbst Entschiedenes: `FRAGEN.md` 32 und 34. Alles live.
@@ -10,7 +19,6 @@ Auftrag: `auftraege-archiv/AUFTRAG-SCHAFFNERIN-2.md`, selbst Entschiedenes: `FRA
   Gewechselt wird auf dem nächsten halben Takt über einen kurzen Überleiter aus Ukulele und Marimba, „Morgens am Kai“ geht danach am Anfang eines Teils weiter. Aufbau: `AUFBAU.md` („Musik“). Eigener Schalter „Musik“ in den Einstellungen, von Anfang an ein.
   Still in Lektionen, auf anderen Tabs, im Hintergrund, bei „Gerade kein Ton“ und wenn 5 Minuten niemand etwas berührt. Beginnt erst nach der ersten Berührung (Vorgabe der Browser). Last und Speicher: kein messbarer Unterschied.
   **Sein Urteil zum Klang, nicht mehr anrühren:** Ukulele „super“, Marimba aus „Mangoschatten“, Pfeifen „cool“; nur eine Melodie zugleich, einfache Griffe, Übergänge nie erzwungen.
-  **Noch offen:** Meer, Möwen und die vier kurzen Klänge gibt es nur auf der Hörseite (`…/?musik`). Wenn sie in die App sollen: am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen.
   Klingen die Möwen noch unecht: echte, frei nutzbare Aufnahme vorschlagen (Download nur nach seinem OK).
 - **Nicht geprüft:** echtes iPhone (Simulator ja) und Android, wie die Musik klingt, vor allem die Übergänge.
 
@@ -33,13 +41,13 @@ Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidu
 - Fotos: Die Erlaubnis galt immer nur für den jeweiligen Auftrag; für weitere braucht es ein neues OK.
 
 ## Nächste Schritte
-1. **Dateien seiner Freundin einarbeiten**, sobald er „Arbeite die Dateien ein“ schreibt: Ablauf in `PRUEFEN.md`. Beim ersten Mal genau hinsehen, die Grenzwerte der technischen Prüfung (`src/ton.ts`) kennen noch keine echte Stimme.
+1. **Dateien seiner Freundin einarbeiten**, sobald er „Arbeite die Dateien ein“ schreibt: Ablauf in `PRUEFEN.md`. Vorher Block 7 in `auftraege-archiv/AUFTRAG-NACHT-2.md` lesen. Beim ersten Mal genau hinsehen, die Grenzwerte der technischen Prüfung (`src/ton.ts`) kennen noch keine echte Stimme.
 2. **Neues Icon auf sein iPhone:** Dafür muss er die App auf dem iPhone löschen und neu anlegen, das löscht dort den Lernstand: Anleitung am Ende von `FRAGEN.md`.
-   Lohnt sich jetzt doppelt: Das alte Symbol hat kein Startbild, deshalb ist der Bildschirm beim Öffnen gut 1,5 s weiß. Seine Rückmeldung zur Länge des Intros steht noch aus.
+   Lohnt sich doppelt: Alte Symbole behalten ihr altes Startbild (oder haben keins), der helle Übergang ins Intro kommt erst mit dem neuen Symbol.
 3. **Auf seinem iPhone ansehen lassen** (Tempo und Wärme hat er am 26.12. bestätigt): Wischen und „Stau ansehen“ nach dem Nachtrag, Anmeldecode, Intro, Fahrt, Nachtlicht, Update, Offline, Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 17.
-5. **Seine Meinung:** Name der Schaffnerin, Übergänge und Lautstärke der Musik, Meer und Möwen auch in der App? (`FRAGEN.md` 32 und 34)
+5. **Seine Meinung:** Name der Schaffnerin, Musik, Klänge und ihre Lautstärke (`FRAGEN.md` 32, 34 und 35).
 6. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git

@@ -54,7 +54,7 @@ const ablaeufe = {
     await seite.click('.set-zeile:not(:disabled)')
     await seite.waitForSelector('.set-ansicht')
     await seite.click('.set-ansicht button:has-text("neu")')
-    await seite.waitForSelector('.lernen')
+    await seite.waitForSelector('.neu-wort') // neue Wörter werden erst vorgestellt
     await seite.waitForTimeout(400)
     await bild('1-neues-set')
     pruefe(!(await seite.$('.ende')), 'Neues Set beginnt mit „nichts mehr dran“')

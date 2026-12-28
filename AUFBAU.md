@@ -49,6 +49,10 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Falsche Antworten kommen am Ende noch einmal. „Weiß ich nicht“ (Esc) zählt als falsch.
 - **Tab Vokabeln** (`VokabelTab.tsx`, `sets.ts`): „Fällig heute“, „Meine schweren Wörter“, Sets nach Linie/Thema/Stufe mit
   Karteikarten, Lernen (FSRS), Test und Zuordnen. Hier bleiben beide Richtungen wählbar. Am Desktop ist rechts immer ein Set offen (fällige, sonst verwechselte, schwere, neue).
+- **Sprache beim ersten Start** (`spracheHolen` in `sprache.ts`): gewählte Einstellung, sonst der Merker `sprache-start` auf dem Gerät. Der wird einmal gesetzt: deutsches Handy oder schon vorhandener Lernstand = Deutsch, sonst Englisch. Nie `holeEinstellung('sprache', …)` direkt benutzen.
+- **Erinnerung an die Sicherung** (`SicherungsHinweis.tsx`, Regeln in `sicherungsZeit.ts`): höchstens alle 30 Tage, nur ohne Anmeldung. **Neue Wörter aus Sets** stellt `Lernsitzung.tsx` immer zu dritt vor (`VORSTELLEN`).
+- **Englische Bedeutungen:** Auf Knöpfen steht nur, was vor dem ersten Strichpunkt kommt, höchstens zwei Angaben (`kurzEn`). Kurzform nach vorn, Erklärung hinter den Strichpunkt. `wortartVon` lässt unpassende Wortarten weg.
+- **Farbe über dem oberen Rand** (`--rand`): `randfarbe()` je Seite; am Lektionsende malt `Sonne.tsx` sie mit `randMalen()` in der Farbe der obersten Himmelszeile.
 - **Wiederholen** (`Lernsitzung.tsx`, Regeln in `lernen.ts`):
   - **Nur zwei Stufen** (gewusst = `Good`, nicht gewusst = `Again`). Bei Auswahl, Tippen und Sätzen entscheidet die App, es gibt nur „Weiter“ und beim Tippen „War doch richtig“. Alte Bewertungen
     (Schwer, Leicht) bleiben im Protokoll stehen; eine Lektion speichert Wörter mit Fehler weiter als `Hard`.

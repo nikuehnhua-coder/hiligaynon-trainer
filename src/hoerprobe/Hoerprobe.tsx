@@ -6,7 +6,7 @@ import './hoerprobe.css'
 const REGLER: [Regler, string][] = [['musik', 'Musik'], ['wellen', 'Wellen'], ['moewen', 'Möwen']]
 
 export default function Hoerprobe() {
-  const [werte, setWerte] = useState<Record<Regler, number>>({ musik: 0.75, wellen: 0.6, moewen: 0.5 })
+  const [werte, setWerte] = useState<Record<Regler, number>>({ musik: 0.75, wellen: 0.53, moewen: 0.48 })
   const [stueck, setStueck] = useState<Stueck | null>(null)
   const [meer, setMeer] = useState(false)
   const [fehler, setFehler] = useState(false)
@@ -49,7 +49,7 @@ export default function Hoerprobe() {
       <h1>Hörprobe</h1>
       <p>Nur für dich, die Seite ist nirgends verlinkt. In der App ist noch nichts davon eingebaut.</p>
       <h2>Morgens am Kai</h2>
-      <p>Oben alles zusammen, darunter das Lied allein. Die Übergänge sind neu, und das Pfeifen fängt jetzt schon kurz nach der Hälfte an.</p>
+      <p>Oben alles zusammen, darunter das Lied allein. Es spielt immer nur eine Melodie: erst die Marimba, dann pfeift jemand allein, zum Schluss antwortet wieder die Marimba.</p>
       <p>Tipp während der Musik auf eine andere Fassung: Sie macht im selben Takt weiter.</p>
       {KAI.map(knopf)}
       <h2>Die anderen zwei Stücke</h2>

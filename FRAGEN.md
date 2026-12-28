@@ -243,7 +243,7 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 34 sowi
 
 34. **Musik (nur Hörprobe `…/?musik`, nichts eingebaut):**
     - **Passt „Alles zusammen“?** Das ist „Mit Schwung“ mit Wellen und Möwen, fest abgemischt. Selbst entschieden: Wellen brechen am Ende der Melodiebögen, Möwen rufen nur in den Pausen der Melodie, und das Pfeifen
-      beginnt nach genau einer Minute, erst zusammen mit der Marimba.
+      beginnt nach genau einer Minute, ohne Marimba darunter.
     - Magst du die vier kurzen Klänge lieber als die jetzigen?
     - Ich kann nicht hören, nur messen: Lautstärke, Schleife, Höhen und Anschlag stimmen, über den Geschmack weiß ich nichts.
 

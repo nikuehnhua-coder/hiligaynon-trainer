@@ -364,4 +364,4 @@ Wasser, Teiche und Beete hinter der Straße waren früher gezeichnet, als sähe 
 - Höchstens zwei kurze Sätze je Blase, deutsch und englisch. Hiligaynon nur als Satz aus den Daten, zu Orten nur Belegtes (`data/QUELLEN.md`).
 - Neue Haltungen auf `…/?schaffnerin` groß **und** klein ansehen: Der Ausdruck muss auf Handygröße lesbar sein.
 - **Mund** (sein Wunsch): schmal, zwei Lippen, die in den Winkeln spitz zulaufen, keine Striche an den Mundwinkeln (sah wie Schmutz aus). Beim Reden bewegt sich nur der Unterkiefer, der Mund wandert nicht nach oben.
-- **Körper** (sein Wunsch): weiblich, aber nicht sexualisiert: schmale Schultern und Arme, Taille, Hüfte, lockerer Stoff, nichts betont.
+- **Körper** (sein Wunsch): zierlich und weiblich, nicht sexualisiert: Der Oberkörper ist schmaler als der Kopf, dünne Arme, leichte Taille, nichts betont. Ein breiter Brustkorb wirkte auf ihn „brutal“. Breite: `ZIERLICH` in `figur.tsx`, `SCHMAL` in `puppe.ts`.

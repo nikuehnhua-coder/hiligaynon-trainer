@@ -9,10 +9,10 @@ const WELLEN = [
   [2.5, 0.45, -0.4, 0.8], [9.2, 1, 0.2, 1], [15.8, 0.3, 0.5, 0.75], [21.6, 0.7, -0.3, 0.95], [29.4, 1, 0.1, 1], [35.6, 0.15, -0.5, 0.75], [40.6, 0.7, 0.4, 0.95], [48.8, 0.45, -0.2, 0.8],
   [55.6, 0.3, 0.45, 0.75], [60.2, 1, -0.1, 1], [69.6, 0.7, 0.3, 0.9], [76.4, 0.3, -0.5, 0.75], [81.2, 0.7, 0, 0.95], [89.4, 0.45, 0.5, 0.8], [96.2, 0.3, -0.35, 0.75], [101.2, 1, 0.2, 1],
 ]
-/** [Sekunde, Saat, Zahl der Rufe, Seite, Stärke]; ab Sekunde 60 pfeift jemand, dann nur noch kurz und am Rand */
-const MOEWEN = [[8.6, 71, 1, 0.6, 0.85], [18.4, 73, 2, -0.7, 0.8], [38.2, 70, 3, 0.7, 1], [58.6, 73, 2, -0.6, 0.9], [79.2, 71, 1, 0.8, 0.7], [109.2, 72, 3, -0.7, 0.85]]
+/** [Sekunde, Saat, Zahl der Rufe, Seite, Stärke]; ab Sekunde 60 bis 100 pfeift jemand, dann nur in der langen Pause */
+const MOEWEN = [[8.5, 71, 2, 0.6, 0.85], [18.3, 73, 3, -0.7, 0.8], [36.9, 70, 5, 0.7, 1], [77, 71, 2, 0.8, 0.75], [109.1, 72, 4, -0.7, 0.9]]
 /** Lautstärke gegenüber der Musik */
-export const PEGEL = { rauschen: 0.4, wellen: 0.42, moewen: 0.4 }
+export const PEGEL = { rauschen: 0.4, wellen: 0.33, moewen: 0.36 }
 
 export function teile() {
   const { dauer, spur: musik } = kaiSchwung()

@@ -1,5 +1,5 @@
 // Meer, Möwen und die kurzen Klänge der App für die Hörprobe
-import { bass, faerben, filter, hall, hoehe, kalimba, klopfen, legen, marimba, RATE, rassel, saite, spitze, spur, zufall } from './klaenge.mjs'
+import { bass, faerben, filter, hall, hoehe, kalimba, klopfen, lautheit, legen, marimba, RATE, rassel, saite, spitze, spur, zufall } from './klaenge.mjs'
 
 const weichRand = (s, ein, aus) =>
   s.map((a) => a.map((x, k) => x * Math.min(1, k / (ein * RATE)) * Math.min(1, (a.length - 1 - k) / (aus * RATE))))
@@ -50,32 +50,43 @@ export function welle(saat, gross) {
   return aufSpitze(weichRand(s, 0.4, 1.4), -5 - (1 - gross) * 3)
 }
 
-/** Möwe: ein paar Rufe, jeder steigt kurz an und fällt dann ab. Klar zu erkennen, aber ohne schrille Höhen */
+/** Möwe: heller, rauer Schrei. Der Grundton liegt hoch und ist leise, die Obertöne zwischen 2,5 und 5 kHz tragen (sonst klingt es, als ob ein Mensch eine Möwe nachmacht).
+ *  Die Stimme kippt am Anfang nach oben, ist rau und bricht zum Ende weg; nach dem langen ersten Ruf werden die nächsten kürzer und schneller */
 export function moewe(saat, rufe) {
   const rnd = zufall(saat)
-  const ziel = spur(1.2 + rufe * 0.62 + 2.4)
-  let zeit = 0.1
-  const grund = 860 + rnd() * 190
+  const ziel = spur(1.4 + rufe * 0.5 + 1.6)
+  let zeit = 0.05
+  const grund = 1080 + rnd() * 200
+  const staerken = [0.32, 0.85, 1, 0.8, 0.5, 0.32, 0.2, 0.12]
   for (let r = 0; r < rufe; r++) {
-    const dauer = 0.3 + rnd() * 0.2 + (r === 0 ? 0.14 : 0)
+    const dauer = r === 0 ? 0.5 + rnd() * 0.14 : 0.3 - Math.min(0.09, r * 0.022) + rnd() * 0.05
     const n = Math.round(dauer * RATE)
-    const [f0, rau] = [grund * (1 - r * 0.025) * (0.98 + rnd() * 0.04), 24 + rnd() * 10]
-    let p = 0
+    const f0 = grund * (r === 0 ? 1.06 : 1 - r * 0.012) * (0.985 + rnd() * 0.03)
+    const kipp = 0.09 + rnd() * 0.05
+    const rausch = filter('band', 3600, 1.1)
+    let [p, wackel, wackelZiel] = [0, 0, 0]
     const ton = Float64Array.from({ length: n }, (_, k) => {
       const x = k / n
-      // Rasch hinauf, dann in weitem Bogen hinunter
-      const f = f0 * (x < 0.18 ? 0.8 + 0.36 * Math.sin((x / 0.18) * (Math.PI / 2)) : 1.16 - 0.42 * ((x - 0.18) / 0.82) ** 1.4)
+      // Unruhe der Stimme: kleine, zufällige Sprünge statt eines gleichmäßigen Bebens
+      if (k % 180 === 0) wackelZiel = (rnd() - 0.5) * 0.05
+      wackel += (wackelZiel - wackel) * 0.012
+      const f = f0 * (x < kipp ? 0.72 + 0.62 * (x / kipp) ** 0.7 : 1.34 - 0.2 * ((x - kipp) / (1 - kipp)) - 0.34 * ((x - kipp) / (1 - kipp)) ** 4) * (1 + wackel)
       p += (2 * Math.PI * f) / RATE
-      const huelle = Math.sin(Math.PI * Math.min(1, x / 0.24) * 0.5) * (1 - x) ** 0.8
-      const zittern = 1 - 0.22 * (0.5 + 0.5 * Math.sin((2 * Math.PI * rau * k) / RATE))
-      return huelle * zittern * (Math.sin(p) + 0.62 * Math.sin(2 * p + 0.4) + 0.38 * Math.sin(3 * p + 1) + 0.14 * Math.sin(4 * p + 2) + 0.03 * (rnd() * 2 - 1))
+      const huelle = Math.min(1, k / (0.012 * RATE)) * Math.min(1, ((1 - x) / 0.3) ** 1.2) * (0.75 + 0.25 * Math.sin(Math.PI * x))
+      // Rau: jede zweite Schwingung etwas schwächer, in der Mitte des Rufs am stärksten
+      const rau = 1 + 0.34 * Math.sin(Math.PI * x) * Math.sin(p / 2)
+      const auf = Math.min(1, x / 0.15)
+      const stimme = staerken.reduce((e, st, i) => ((i + 1) * f < 9500 ? e + st * (i > 1 ? auf : 1) * Math.sin((i + 1) * p + i * i * 0.7) : e), 0)
+      return huelle * (rau * stimme * 0.4 + 0.32 * auf * rausch(rnd() * 2 - 1))
     })
-    legen(ziel, ton, zeit, 0.5 * (1 - r * 0.09), 0, false)
-    zeit += dauer + 0.09 + rnd() * 0.16
+    legen(ziel, ton, zeit, 0.5 * (r === 0 ? 1 : 0.92 - r * 0.07), 0, false)
+    zeit += dauer + (r === 0 ? 0.1 : 0.06) + rnd() * 0.05
   }
-  const fern = faerben(faerben(ziel, () => filter('tief', 3400), false), () => filter('hoch', 500), false)
-  const nass = hall(fern, { menge: 0.4, laenge: 0.84, dumpf: 0.5, kreis: false })
-  return aufSpitze(weichRand(nass, 0.01, 0.8), -9)
+  // Draußen: kaum Nachhall, die Ferne nimmt nur die obersten Höhen
+  const fern = faerben(faerben(ziel, () => filter('tief', 5200), false), () => filter('hoch', 900), false)
+  const nass = weichRand(hall(fern, { menge: 0.16, laenge: 0.8, dumpf: 0.35, kreis: false }), 0.005, 0.6)
+  const g = 10 ** ((-22 - lautheit(nass)) / 20)
+  return nass.map((a) => a.map((x) => x * g))
 }
 
 /* ---------------- Kurze Klänge ---------------- */

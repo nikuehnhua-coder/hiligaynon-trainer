@@ -20,7 +20,7 @@ export interface Stellung {
 export type Schluessel = keyof Stellung
 type Mund = Pick<Stellung, 'mxl' | 'myl' | 'mxr' | 'myr' | 'mo' | 'mu' | 'mk' | 'mz' | 'ml'>
 
-export const SCHULTER = { l: [-37, 97] as Punkt, r: [43, 97] as Punkt }
+export const SCHULTER = { l: [-28, 95] as Punkt, r: [36, 95] as Punkt }
 const m = (mxl: number, myl: number, mxr: number, myr: number, mo: number, mu: number, mk: number, mz: number, ml: number): Mund => ({ mxl, myl, mxr, myr, mo, mu, mk, mz, ml })
 export const MUND = {
   laechelt: m(3.5, 29.2, 27.5, 27.4, 33.8, 33.8, 7, 0, 2),
@@ -62,7 +62,11 @@ const NEBENBEI: Record<Exclude<Eigenheit, 'blinzeln'>, Partial<Bild>> = {
   jeepney: { kopf: -4, dreh: 3.2, nick: -3.5, blick: [3.4, -2.8], lid: 8.6, brauen: [-3, -3, 0, 0] },
 }
 
-function arm(s: Punkt, g: Glied, links: boolean): [number, number, number, number, number] {
+/** Die Haltungen sind für breitere Schultern notiert: Ellbogen und Hände rücken mit an den schmaleren Körper, außer die Hand ist schon davor */
+const SCHMAL = 9
+function arm(s: Punkt, h: Glied, links: boolean): [number, number, number, number, number] {
+  const ran = ([x, y]: Punkt): Punkt => [links ? (x < -40 ? x + SCHMAL : x) : (x > 48 ? x - SCHMAL : x), y]
+  const g = { ...h, b: ran(h.b), c: ran(h.c) }
   const o = ab(grad(Math.atan2(g.b[1] - s[1], g.b[0] - s[0])), links ? 0 : -180)
   const u = ab(grad(Math.atan2(g.c[1] - g.b[1], g.c[0] - g.b[0])), links ? -200 : -240)
   return [o, Math.hypot(g.b[0] - s[0], g.b[1] - s[1]), u, Math.hypot(g.c[0] - g.b[0], g.c[1] - g.b[1]), ab(g.w - u - 90, -180)]

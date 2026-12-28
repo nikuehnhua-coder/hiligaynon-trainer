@@ -11,7 +11,7 @@ const LIPPE = { oben: '#a24f45', unten: '#b7655a', linie: '#74332f' }
 const RACHEN = '#6f2b30'
 const WANGE = '#cf6a52'
 const ARM_SCHATTEN = '#a3654a'
-const [SCHULTER_W, ELLBOGEN_W, GELENK_W] = [11.500, 9.500, 7.200]
+const [SCHULTER_W, ELLBOGEN_W, GELENK_W] = [9.400, 8, 6.300]
 /** Der Kopf sitzt etwas tiefer auf dem Hals als früher */
 const KOPF_Y = 5
 
@@ -32,13 +32,13 @@ function Aermel({ k, links }: { k: Knochen; links: boolean }) {
   const [dx, dy] = [k.b[0] - k.s[0], k.b[1] - k.s[1]]
   const l = Math.hypot(dx, dy)
   const [ux, uy] = [dx / l, dy / l]
-  const lang = Math.max(31, l * 0.74)
-  const p = (t: number, q: number) => `${z(k.s[0] + ux * lang * t - uy * q * 0.860)} ${z(k.s[1] + uy * lang * t + ux * q * 0.860)}`
+  const lang = Math.max(28, l * 0.68)
+  const p = (t: number, q: number) => `${z(k.s[0] + ux * lang * t - uy * q * 0.720)} ${z(k.s[1] + uy * lang * t + ux * q * 0.720)}`
   const d = uy > 0 ? 1 : -1 // die Seite, die nach links zeigt
   const [hell, dunkel] = links ? [R.grund, R.schatten] : [R.licht, R.grund]
   return (
     <>
-      <path d={`M${p(0, -17)}A14.600 14.600 0 0 0 ${p(0, 17)}Q${p(0.5, 20)} ${p(1, 19)}Q${p(1.080, 0)} ${p(1, -19)}Q${p(0.5, -20)} ${p(0, -17)}z`} fill={hell} />
+      <path d={`M${p(0, -17)}A12.200 12.200 0 0 0 ${p(0, 17)}Q${p(0.5, 20)} ${p(1, 19)}Q${p(1.080, 0)} ${p(1, -19)}Q${p(0.5, -20)} ${p(0, -17)}z`} fill={hell} />
       <path d={`M${p(-0.3, 6 * d)}Q${p(-0.250, 15 * d)} ${p(0, 17 * d)}Q${p(0.5, 20 * d)} ${p(1, 19 * d)}L${p(1.040, 8 * d)}Q${p(0.5, 9 * d)} ${p(-0.3, 6 * d)}z`} fill={dunkel} />
       <path d={`M${p(0.3, -6 * d)}Q${p(0.55, -9 * d)} ${p(0.72, -15 * d)}M${p(0.45, 1 * d)}Q${p(0.62, 0)} ${p(0.76, -4 * d)}`} stroke={dunkel} strokeWidth="1.800" fill="none" strokeLinecap="round" />
       <path d={`M${p(0.84, 19.500)}L${p(1.010, 19.200)}Q${p(1.090, 0)} ${p(1.010, -19.200)}L${p(0.84, -19.500)}Q${p(0.920, 0)} ${p(0.84, 19.500)}z`} fill={O.licht} />
@@ -59,7 +59,7 @@ function Unterarm({ k, form, alt, neu, faecher, armband }: { k: Knochen; form: H
   return (
     <g>
       <path d={stueck(k.b, k.c, ELLBOGEN_W, GELENK_W)} fill={HAUT.grund} /><path d={stueck(k.b, k.c, ELLBOGEN_W, GELENK_W, true)} fill={ARM_SCHATTEN} />
-      <g transform={`translate(${z(k.c[0])} ${z(k.c[1])}) rotate(${z(k.hand)}) scale(1)`}>
+      <g transform={`translate(${z(k.c[0])} ${z(k.c[1])}) rotate(${z(k.hand)}) scale(0.920)`}>
         {alt && <g opacity={z(Math.min(1, 2 - 2 * neu))}><Hand form={alt} faecher={faecher} /></g>}
         <g opacity={alt ? z(Math.min(1, neu * 2)) : undefined}><Hand form={form} faecher={faecher} /></g>
       </g>
@@ -190,28 +190,30 @@ function Kopf({ s, zu, id }: { s: Stellung; zu: number; id: string }) {
   )
 }
 
-const UMRISS_L = 'C-48 212 -36 194 -36 178C-36 166 -41 158 -45 146C-49 136 -49 126 -47 118'
+const UMRISS_L = 'C-48 212 -37 194 -37 178C-37 166 -40 158 -43 146C-46 136 -47 126 -46 118'
+/** Zierlich: Der ganze Oberkörper ist schmaler als der Kopf mit Kappe */
+const ZIERLICH = { x: 0.88, b: 0.780 }
 const Rumpf = memo(() => (
-  <g>
+  <g transform={`translate(${ZIERLICH.x} 0) scale(${ZIERLICH.b} 1)`}>
     {/* Hals: schmal, läuft weich in die Schultern aus, oben der Schatten vom Kinn */}
     <path d="M-8 38C-8 56 -12 65 -25 72L4 92L24 69.500C18 64 14 56 14 38z" fill={HAUT.grund} />
     <path d="M-8 38C-8 56 -12 65 -25 72L-6 85C-3 72 1 62 14 57V38z" fill={HAUT.schatten} />
     <path d="M-6 78Q0 82 4 81" stroke={HAUT.schatten} strokeWidth="1.800" fill="none" strokeLinecap="round" />
     {/* Rumpf: schmale Schultern, sanfte Rundung, Taille, Hüfte. Alles unter lockerem Stoff, nichts betont */}
-    <path d={`M-52 250${UMRISS_L}C-50 100 -45 84 -34 79Q-28 76 -21 71Q3 89 26 69Q33 74 40 77.500C52 83 57 100 53 116C56 126 56 136 52 146C47 158 43 166 43 178C43 194 56 212 60 250z`} fill={T.grund} />
+    <path d={`M-52 250${UMRISS_L}C-50 100 -45 84 -34 79Q-28 76 -21 71Q3 89 26 69Q33 74 40 77.500C52 83 56 100 52 116C53 126 52 136 50 146C46 158 44 166 44 178C44 194 56 212 60 250z`} fill={T.grund} />
     <path d={`M-52 250${UMRISS_L}L-31 114C-32 134 -25 158 -22 178Q-24 212 -29 250z`} fill={T.schatten} />
-    <path d="M53 116C56 126 56 136 52 146C47 158 43 166 43 178C43 194 56 212 60 250H45C42 214 32 194 32 176Q42 146 39 112z" fill={T.licht} />
-    <path d="M-28 154Q-10 165 6 161Q26 163 43 150Q34 170 14 169Q-12 172 -28 154z" fill={T.schatten} opacity="0.450" />
+    <path d="M52 116C53 126 52 136 50 146C46 158 44 166 44 178C43 194 56 212 60 250H45C42 214 32 194 32 176Q42 146 39 112z" fill={T.licht} />
+    <path d="M-28 154Q-10 165 6 161Q26 163 43 150Q34 170 14 169Q-12 172 -28 154z" fill={T.schatten} opacity="0.220" />
     {/* Raglanärmel: Das Weinrot beginnt schon am Kragen, darum wächst der Ärmel aus der Schulter */}
     <path d="M-21 71Q-28 76 -34 79C-45 84 -50 100 -47 120Q-37 116 -32 105Q-27 91 -15 79z" fill={R.schatten} />
     <path d="M26 69Q33 74 40 77.500C52 83 57 100 53 120Q44 116 38 105Q32 89 20 77z" fill={R.licht} />
     <path d="M-15 79Q-27 91 -32 105Q-35 113 -42 118M20 77Q32 89 38 105Q42 113 49 118" stroke={ton(R.schatten, -0.04)} strokeWidth="1.400" fill="none" strokeLinecap="round" />
     <path d="M-21 71Q3 90 26 69l5 3.500Q4 101 -26.500 74.500z" fill={O.licht} /><path d="M-21 71l-5.500 3.500Q-12 87 2 89.500l0.500 -8Q-11 80 -21 71z" fill={O.schatten} />
     {/* Die Streifen folgen der Rundung */}
-    <path d="M-48.300 128Q4 149 55.200 125Q55.500 132 53.700 139Q4 164 -47 140.500Q-48.500 134 -48.300 128z" fill={R.grund} /><path d="M-45.700 144Q4 167 52.700 143.500L51 148.300Q4 172 -43.900 149z" fill={O.licht} />
-    <path d="M-48.300 128Q-40 131.500 -31 134L-29.500 146.200Q-38 143.800 -47 140.500Q-48.500 134 -48.300 128z" fill={R.schatten} /><path d="M-45.700 144Q-37 147.800 -28.500 150L-27 154.700Q-35 152.500 -43.900 149z" fill={O.schatten} />
+    <path d="M-46.100 128Q4 148 52.300 126Q52.300 133 51.200 139.500Q4 162 -44.700 140.500Q-45.900 134 -46.100 128z" fill={R.grund} /><path d="M-43.700 144Q4 165.500 50.500 143.500L49.300 148.300Q4 170.500 -42.300 149z" fill={O.licht} />
+    <path d="M-46.100 128Q-39 131 -31 133L-29.500 145.800Q-37 143.600 -44.700 140.500Q-45.900 134 -46.100 128z" fill={R.schatten} /><path d="M-43.700 144Q-36 147.300 -28.500 149.300L-27 154Q-35 152 -42.300 149z" fill={O.schatten} />
     {/* Falten: zur Taille hin und an der Achsel */}
-    <path d="M42 171Q32 181 18 183M43 182Q36 187 29 189M-35 172Q-27 182 -15 185" stroke={T.schatten} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.700" />
+    <path d="M42 171Q32 181 18 183M43 182Q36 187 29 189M-35 172Q-27 182 -15 185" stroke={T.schatten} strokeWidth="1.700" fill="none" strokeLinecap="round" opacity="0.500" />
     <path d="M48 121Q41 123 36 129" stroke={T.schatten} strokeWidth="1.700" fill="none" strokeLinecap="round" opacity="0.500" />
     {/* Namensschild: zwei Striche statt Schrift */}
     <g transform="translate(-3 -4) rotate(-5 20 116)"><path d="M9 109h23q2 0 2 2v9q0 2 -2 2h-23q-2 0 -2 -2v-9q0 -2 2 -2z" fill={N.weiss} /><path d="M7 111q0 -2 2 -2h23q2 0 2 2v1.500H7z" fill={R.grund} /><path d="M11 116h15M11 119h9" stroke={T.grund} strokeWidth="1.600" strokeLinecap="round" /></g>
@@ -231,9 +233,9 @@ const Muenze = ({ x, y, r, w, gold }: { x: number; y: number; r: number; w: numb
 }
 /** Gürtel mit Bauchtasche: Das Kleingeldfach steht offen, drei Münzen schauen heraus */
 const Tasche = memo(() => (
-  <g>
+  <g transform={`translate(${ZIERLICH.x} 0) scale(${ZIERLICH.b} 1)`}>
     <path d="M-37.300 188Q4 205 44.600 186.500Q45.500 193 48.300 200Q4 221 -41 202Q-38.500 195 -37.300 188z" fill={H.schatten} /><path d="M20 197Q35 193 44.600 186.500Q45.500 193 48.300 200Q38 206 22 209z" fill={H.grund} />
-    <g transform="translate(0.400 21) scale(0.900)">
+    <g transform="translate(-0.200 34) scale(1.030 0.840)">
     <path d="M-31 197Q4 208 39 195Q47 218 38 237Q4 247 -30 238Q-39 218 -31 197z" fill={O.grund} />
     <path d="M-31 197Q-24 199.500 -16 201Q-22 220 -16 241Q-24 240 -30 238Q-39 218 -31 197z" fill={O.schatten} />
     <path d="M-28 200Q4 210 36 198.500Q38 203 38.500 207Q4 219 -31 208.500Q-30 204 -28 200z" fill={ton(H.schatten, -0.1)} />
@@ -248,7 +250,7 @@ const Tasche = memo(() => (
 
 /** Kleines Handtuch, weich über die Schulter gelegt: oben schmiegt es sich an, unten fällt es schräg auseinander */
 const Handtuch = memo(() => (
-  <g transform="translate(3 0)">
+  <g transform="translate(2 12) scale(0.780 0.860)">
     <path d="M-47 86C-44 77 -34 73 -23 72C-16 75 -14 85 -13 96C-12 112 -10 124 -14 139C-21 144 -28 140 -33 142C-38 143 -42 139 -44 136C-39 118 -43 104 -47 86z" fill={N.weiss} />
     <path d="M-47 86C-44 77 -37 74 -31 73C-35 84 -31 96 -30 108C-29 122 -32 132 -33 142C-38 143 -42 139 -44 136C-39 118 -43 104 -47 86z" fill="#d3dcd8" />
     <path d="M-21 77C-24 90 -20 104 -21 118" stroke="#d3dcd8" strokeWidth="2.400" fill="none" strokeLinecap="round" />

@@ -5,7 +5,7 @@
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { Abgas, AbgasWolken } from '../abgas'
 import { Berge, type Fernblick, HORIZONT } from './ferne'
-import { Fernsicht, gipfel, type FernsichtGriff } from './fernsicht'
+import { Fernsicht, gipfel, type FernsichtGriff, type Lage } from './fernsicht'
 import { Wolken } from './wolken'
 import { FERNFENSTER, Hinterhaeuser, Hinterland } from './hintergrund'
 import { INNEN, INNEN_L, INNEN_W, LAMPE, SCHEIN, zufall } from '../bauten/teile'
@@ -26,8 +26,9 @@ import { Laden } from './laden'
 import { glatt } from './raster'
 import { nachUndNach, useBereich } from './portionen'
 import { bewegungVorbei, bildAbstand } from './zaeh'
-import { Abschied, geschoben, taktgeber, wischen } from './puls'
-import { amRand, HINAUS, Rollen } from './wischregeln'
+import { Abschied, geschoben, saustNoch, taktgeber, wischen } from './puls'
+import { amRand, angekommen, feder, HINAUS, Rollen, zahm } from './wischregeln'
+import { fahrtMelden } from './messung'
 import { randDing } from './rand'
 import { Fluegel, type Windrad } from './guimaras'
 import { landschaftVon, stationenDer, type Station } from './stationen'
@@ -543,6 +544,13 @@ export interface SzeneNeuProps {
   jeep?: 'da' | 'weg' | 'abfahrt' | 'ankunft'
 }
 
+/** Eine Fahrt, die der Grafikchip allein ausführt */
+interface Flug {
+  /** Kamera, Weg bis zum Ziel und Tempo zu einem Zeitpunkt (Uhr des Bildschirms) */
+  stelle: (jetzt: number) => { k: number; rest: number; v: number }
+  /** Die Seite übernimmt wieder, an genau der Stelle */
+  ende: () => void
+}
 interface Mass { b: number; h: number; dichte: number }
 let letztesMass: { fenster: string; mass: Mass } | undefined
 const fenstermass = () => `${window.innerWidth}x${window.innerHeight}x${window.devicePixelRatio}`
@@ -556,8 +564,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const ro = new ResizeObserver(() => {
       const neu = { b: el.clientWidth, h: el.clientHeight, dichte: window.devicePixelRatio || 1 }
       if (still === undefined && neu.b && neu.h) letztesMass = { fenster: fenstermass(), mass: neu }
-      // In breiten Fenstern ändert ein längerer Text darunter die Höhe um einen Punkt: Dafür nicht die ganze Straße neu berechnen, gezeichnet ist ohnehin über den Rand hinaus
-      setMass((alt) => (alt && alt.b === neu.b && Math.abs(alt.h - neu.h) <= 1 && alt.dichte === neu.dichte ? alt : neu))
+      // In breiten Fenstern ändert ein längerer Text darunter die Höhe um ein, zwei Punkte: Dafür nicht die ganze Straße neu berechnen, gezeichnet ist ohnehin über den Rand hinaus
+      setMass((alt) => (alt && alt.b === neu.b && Math.abs(alt.h - neu.h) <= 2 && alt.dichte === neu.dichte ? alt : neu))
     })
     ro.observe(el)
     return () => ro.disconnect()
@@ -611,13 +619,16 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   const anmelden = useCallback<Anmelden>((name, f) => (el) => { if (el) ebenen.current.set(name, [el, f]); else ebenen.current.delete(name) }, [])
   const jeepEbene = useRef<SVGSVGElement>(null)
   const jeepLicht = useRef<SVGSVGElement>(null)
+  const rauchBild = useRef<SVGSVGElement>(null)
   const rauchKamera = useRef<SVGGElement>(null)
   const rauchRef = useRef<SVGGElement>(null)
   const abgas = useRef<Abgas | null>(null)
   if (!abgas.current) abgas.current = new Abgas(() => rauchRef.current)
   useEffect(() => () => abgas.current?.stopp(), [])
-  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false, jeepney, amZiel: false, /** Kamera gleitet gerade */ rollen: null as { ziel: number; rollen: Rollen } | null, /** Der Finger hat sie wieder, der vorige Wisch rollt noch aus */ rest: null as Rollen | null, finger: 0, /** Letztes Bild unter dem Finger */ gezeigt: { t: -1e9, k: 0 }, merkt: 0 })
-  zeichner.kamera(() => zustand.current.kamera / (welt?.abstand ?? 1), faehrt)
+  const zustand = useRef({ kamera: 0, jeep: 0, winkel: 0, halt: position, blick, faehrt: false, frei: false, unterbrochen: false, ab: null as (() => void) | null, sprung: false, jeepney, amZiel: false, /** Kamera gleitet gerade */ rollen: null as { ziel: number; rollen: Rollen } | null, /** Der Finger hat sie wieder, der vorige Wisch rollt noch aus */ rest: null as Rollen | null, finger: 0, /** Letztes Bild unter dem Finger */ gezeigt: { t: -1e9, k: 0 }, merkt: 0, /** Die Fahrt läuft allein auf dem Grafikchip; hier steht, wo sie zu einem Zeitpunkt ist */ flug: null as Flug | null, /** was nach der Fahrt noch gemeldet werden muss */ fertig: null as (() => void) | null, /** zuletzt gestelltes Teil des Jeepneys und des Rauchs */ jeepVon: null as Element | null, koerper: '', rauch: null as { welt: Welt; x: number; y: number } | null })
+  zeichner.kamera(() => kameraStelle() / (welt?.abstand ?? 1), faehrt)
+  /** Wo die Kamera jetzt gerade wirklich ist, auch mitten in der Fahrt auf dem Grafikchip */
+  const kameraStelle = () => { const q = zustand.current; return q.flug ? q.flug.stelle(performance.now()).k : q.kamera }
   const rahmen = useRef<HTMLDivElement>(null)
   const fernsicht = useRef<FernsichtGriff>(null)
   const weite = useRef<WeiteGriff>(null)
@@ -626,15 +637,15 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
   useEffect(() => (da && !steht && rahmen.current ? taktgeber(rahmen.current, () => zustand.current.faehrt) : undefined), [da, steht])
   const geht = useContext(Abschied)
   useEffect(() => { if (geht) { zeichner.stoppen(true); zeichner.setze([zustand.current.blick, zustand.current.blick]) } else zeichner.stoppen(false) }, [geht, zeichner])
-  const kameraJetzt = useCallback(() => zustand.current.kamera, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- liest nur aus `zustand`
+  const kameraJetzt = useCallback(() => kameraStelle(), [])
   const [neu, setNeu] = useState(0)
 
-  const zeichne = (kamera: number, jeep: number, neigung = 0, huepf = 0) => {
-    if (!welt) return
-    const { s, breite } = welt
-    const q = zustand.current
+  /** Wo jede Ebene liegt, wenn die Kamera bei `kamera` steht. Stellt noch nichts um */
+  const lagen = (kamera: number, jeep: number, w: Welt, fahrend: boolean): Lage[] => {
+    const { s, breite } = w
     const letzter = stationen.length - 1
-    const u = Math.min(letzter, Math.max(0, kamera / welt.abstand))
+    const u = Math.min(letzter, Math.max(0, kamera / w.abstand))
     const [i0, i1] = [Math.floor(u), Math.min(letzter, Math.floor(u) + 1)]
     const t = (i: number) => stationen[i].tiefe ?? 0
     const senkung = t(i0) + (t(i1) - t(i0)) * sanft(u - i0)
@@ -642,33 +653,64 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     // verteilt: im Stand scharf und ohne Nähte (auch bei Browserzoom), beim Ankommen ohne Sprung
     const lage = (k: number, f: number) => (breite / 2 - k * f) * s + RAND_SEITE_PX
     const rast = (k: number, f: number) => Math.round(lage(k, f) / RAST) * RAST - lage(k, f)
-    const seite = (f: number) => lage(kamera, f) + (still !== undefined ? rast(kamera, f) : rast(i0 * welt.abstand, f) * (1 - (u - i0)) + rast(i1 * welt.abstand, f) * (u - i0))
-    const ruht = (v: number) => (q.faehrt ? v : aufPixel(welt, v))
+    const seite = (f: number) => lage(kamera, f) + (still !== undefined ? rast(kamera, f) : rast(i0 * w.abstand, f) * (1 - (u - i0)) + rast(i1 * w.abstand, f) * (u - i0))
+    const ruht = (v: number) => (fahrend ? Math.round(v * 100) / 100 : aufPixel(w, v))
     // Über offener Fläche rückt das ferne Land zum Horizont und wird dabei flacher (weite.tsx)
-    const [uferY, k] = landLage(welt.flach.length ? fernUm(stationen, u) : 0)
+    const [uferY, k] = landLage(w.flach.length ? fernUm(stationen, u) : 0)
+    const l: Lage[] = []
     for (const [name, [el, f]] of ebenen.current) {
-      const hinten = name === 'berge' || name === 'hinterland'
+      const hinten = w.flach.length > 0 && (name === 'berge' || name === 'hinterland')
       const y = name === 'vorn' || name === 'himmel' ? 0 : -senkung * s
-      if (hinten && welt.flach.length) el.style.visibility = k < 0.01 ? 'hidden' : 'visible'
-      el.style.transform = hinten && k < 1 ? `translate3d(${ruht(seite(f))}px, ${(y + (uferY - welt.oben) * s + RAND_OBEN_PX - k * ((LANDFUSS - welt.oben) * s + RAND_OBEN_PX)).toFixed(2)}px, 0) scale(1, ${k.toFixed(4)})` : `translate3d(${ruht(seite(f))}px, ${ruht(y)}px, 0)`
+      l.push(hinten ? { el, da: k < 0.01 ? 0 : 1, transform: `translate3d(${ruht(seite(f))}px, ${(k < 1 ? y + (uferY - w.oben) * s + RAND_OBEN_PX - k * ((LANDFUSS - w.oben) * s + RAND_OBEN_PX) : ruht(y)).toFixed(2)}px, 0) scale(1, ${k.toFixed(4)})` }
+        : { el, transform: `translate3d(${ruht(seite(f))}px, ${ruht(y)}px, 0)` })
     }
-    weite.current?.zeige(u, RAND_SEITE_PX, senkung)
-    fernsicht.current?.zeige(u, RAND_SEITE_PX)
+    l.push(...(weite.current?.lage(u, RAND_SEITE_PX, senkung) ?? []), ...(fernsicht.current?.lage(u, RAND_SEITE_PX) ?? []))
     const j = jeepEbene.current
     if (j) {
-      const x = jeep * s + seite(1)
-      const y = (JEEP_Y - welt.oben - senkung) * s + RAND_OBEN_PX
-      j.style.transform = `translate3d(${x - 125 * JEEP_GROESSE * s}px, ${y - 126 * JEEP_GROESSE * s}px, 0)`
-      q.winkel += ((jeep - q.jeep) / (13 * JEEP_GROESSE)) * (180 / Math.PI)
-      j.querySelectorAll<SVGGElement>('.jeep-rad').forEach((r) => r.setAttribute('transform', `rotate(${q.winkel.toFixed(2)} ${r.dataset.cx} ${r.dataset.cy})`))
-      if (jeepLicht.current) {
-        jeepLicht.current.style.transform = j.style.transform
-        jeepLicht.current.querySelector('.jeep-licht-koerper')?.setAttribute('transform', `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`)
-      }
-      j.querySelector('.jeep-koerper')?.setAttribute('transform', `translate(0 ${huepf.toFixed(3)}) rotate(${neigung.toFixed(3)} 2 -13)`)
+      const transform = `translate3d(${(jeep * s + seite(1) - 125 * JEEP_GROESSE * s).toFixed(2)}px, ${((JEEP_Y - w.oben - senkung) * s + RAND_OBEN_PX - 126 * JEEP_GROESSE * s).toFixed(2)}px, 0)`
+      l.push({ el: j, transform })
+      if (jeepLicht.current) l.push({ el: jeepLicht.current, transform })
     }
-    rauchKamera.current?.setAttribute('transform', `translate(${((seite(1) - RAND_SEITE_PX) / s).toFixed(2)} ${(-welt.oben - senkung).toFixed(2)})`)
-    if (q.faehrt) geschoben((kamera - q.kamera) * s)
+    // Der Rauch steht dort, wo ihn die Fahrt gelassen hat; beim Wischen wird sein Bild nur verschoben
+    const r = rauchBild.current
+    if (r) {
+      const [x, y] = [seite(1) - RAND_SEITE_PX, (-w.oben - senkung) * s]
+      const q = zustand.current
+      if (q.rauch?.welt !== w) { q.rauch = { welt: w, x, y }; rauchKamera.current?.setAttribute('transform', `translate(${(x / s).toFixed(2)} ${(y / s).toFixed(2)})`) }
+      l.push({ el: r, transform: `translate3d(${(x - q.rauch.x).toFixed(2)}px, ${(y - q.rauch.y).toFixed(2)}px, 0)` })
+    }
+    return l
+  }
+  const stelle = ({ el, transform, da }: Lage) => {
+    if (da !== undefined) {
+      const [o, v] = [da >= 0.9995 ? '1' : da.toFixed(3), da < 0.004 ? 'hidden' : 'visible']
+      if (el.style.opacity !== o) el.style.opacity = o
+      if (el.style.visibility !== v) el.style.visibility = v
+      if (da < 0.004) return
+    }
+    if (el.style.transform !== transform) el.style.transform = transform
+  }
+  /** Stellt die Szene auf eine Stelle. Beim Wischen werden nur Ebenen verschoben; Räder, Wippen und Rauch ändern sich nur, wenn der Jeepney fährt (`bewegung`) */
+  const zeichne = (kamera: number, jeep: number, bewegung?: { neigung: number; huepf: number }) => {
+    if (!welt) return
+    const q = zustand.current
+    if (bewegung) q.rauch = null
+    lagen(kamera, jeep, welt, q.faehrt).forEach(stelle)
+    const j = jeepEbene.current
+    if (j) {
+      const neuesBild = q.jeepVon !== j
+      if (jeep !== q.jeep || neuesBild) {
+        q.winkel += ((jeep - q.jeep) / (13 * JEEP_GROESSE)) * (180 / Math.PI)
+        j.querySelectorAll<SVGGElement>('.jeep-rad').forEach((r) => r.setAttribute('transform', `rotate(${q.winkel.toFixed(2)} ${r.dataset.cx} ${r.dataset.cy})`))
+      }
+      const koerper = `translate(0 ${(bewegung?.huepf ?? 0).toFixed(3)}) rotate(${(bewegung?.neigung ?? 0).toFixed(3)} 2 -13)`
+      if (koerper !== q.koerper || neuesBild) {
+        j.querySelector('.jeep-koerper')?.setAttribute('transform', koerper)
+        jeepLicht.current?.querySelector('.jeep-licht-koerper')?.setAttribute('transform', koerper)
+      }
+      [q.jeepVon, q.koerper] = [j, koerper]
+    }
+    if (q.faehrt) geschoben((kamera - q.kamera) * welt.s)
     q.kamera = kamera
     q.jeep = jeep
   }
@@ -704,61 +746,133 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     return [a <= anfang + 0.001 ? Infinity : k - a * welt.abstand, b >= letzter - 0.001 ? Infinity : b * welt.abstand - k]
   }
   const gehalten = (k: number) => (welt ? amRand(k * welt.s, Math.min(0, linksRuf?.() ?? 0) * welt.s, xHalt(welt, letzter) * welt.s) / welt.s : k)
-  /** Gleitet nach `ziel` (Einheiten) und übernimmt den Schwung `v` (Einheiten je ms). Nie weiter, als gezeichnet ist. */
+  /** Ist der ganze Weg von `k` nach `ziel` gezeichnet, auch das kleine Stück, um das die Feder überschwingt? Neben dem Bildrand ist immer etwas Vorrat */
+  const wegFrei = (k: number, ziel: number) => {
+    const [l, r] = platz(k)
+    return ziel >= k ? r >= ziel - k - 1 : l >= k - ziel - 1
+  }
+  /** Die Fahrt zum Halt als fertige Bewegung für den Grafikchip: Alle Ebenen bekommen dieselbe Federkurve als Stützstellen. Danach darf die App arbeiten,
+   *  ohne dass die Straße stockt. `t0`: Zeitpunkt, an dem die Kamera `rest` vor dem Ziel war und das Tempo `v` hatte */
+  const abheben = (ziel: number, rest: number, v: number, t0: number, kante: number | null, vorbei: () => void) => {
+    const q = zustand.current
+    if (!welt) return
+    const bei = (ms: number) => {
+      const [r, tempo] = feder(rest, v, Math.max(0, ms))
+      // Nie hinter die Stelle zurück, an der der Finger schon war
+      const k = kante !== null && rest ? (rest > 0 ? Math.max(kante, ziel - r) : Math.min(kante, ziel - r)) : ziel - r
+      return { k: gehalten(k), rest: r, v: tempo }
+    }
+    const zeiten: number[] = []
+    // Dicht, solange sie schnell ist, dann seltener: Zwischen zwei Stützstellen geht es geradeaus
+    for (let t = 0; ; t += t < 260 ? 8 : t < 520 ? 16 : 32) {
+      const [r, tempo] = feder(rest, v, t)
+      zeiten.push(t)
+      if (angekommen(r, tempo) || t > 2600) break
+    }
+    const dauer = zeiten.at(-1)!
+    const reihen = new Map<Lage['el'], { transform: string; da?: number }[]>()
+    zeiten.forEach((t, i) => {
+      for (const { el, transform, da } of lagen(i === zeiten.length - 1 ? ziel : bei(t).k, q.jeep, welt, true)) {
+        const reihe = reihen.get(el)
+        if (reihe) reihe.push({ transform, da })
+        else reihen.set(el, [{ transform, da }])
+      }
+    })
+    const laeufe: Animation[] = []
+    for (const [el, l] of reihen) {
+      // Leere Ebenen (kein Stau, kein Rauch) kann der Grafikchip nicht übernehmen: Der Browser rechnete sie sonst bei jedem Bild selbst weiter
+      if (el === rauchBild.current ? !abgas.current?.lebt : !el.querySelector('svg, canvas')) continue
+      const blendet = l.some((x) => x.da !== undefined && x.da !== l[0].da)
+      if (l.every((x) => (x.da ?? 1) < 0.004) || (!blendet && l.every((x) => x.transform === l[0].transform))) continue
+      if (l[0].da !== undefined && el.style.visibility !== 'visible') el.style.visibility = 'visible'
+      const a = el.animate(l.map((x, i) => ({ offset: Math.min(1, zeiten[i] / dauer), transform: x.transform, ...(blendet ? { opacity: x.da } : {}) })), { duration: dauer, fill: 'both' })
+      a.startTime = t0
+      laeufe.push(a)
+    }
+    let schnellBis = 0
+    for (const t of zeiten) if (Math.abs(bei(t).v) * welt.s > 0.3) schnellBis = t
+    saustNoch(t0 + schnellBis - performance.now())
+    // Rollt sie nur noch aus, kommt nebenbei schon der übernächste Halt dran: Der nächste Wisch beginnt oft, bevor sie steht
+    const voraus = window.setTimeout(() => zeichner.wischt('langsam', Math.max(0, Math.min(letzter, Math.round(ziel / welt.abstand)))), Math.max(0, t0 + schnellBis - performance.now()))
+    fahrtMelden(true)
+    const uhr = window.setTimeout(vorbei, Math.max(0, t0 + dauer - performance.now()) + 4)
+    q.flug = {
+      stelle: (jetzt) => bei(jetzt - t0),
+      ende() {
+        window.clearTimeout(uhr)
+        window.clearTimeout(voraus)
+        const { k } = bei(performance.now() - t0)
+        q.flug = null
+        saustNoch(-1e3)
+        fahrtMelden(false)
+        // Erst feststellen, dann loslassen: Dazwischen darf kein Bild liegen
+        zeichne(angekommen(ziel - k, 0) ? ziel : k, q.jeep)
+        laeufe.forEach((a) => a.cancel())
+      },
+    }
+  }
+  /** Gleitet nach `ziel` (Einheiten) und übernimmt den Schwung `v` (Einheiten je ms). Ist auf dem Weg noch nicht alles gezeichnet, folgt sie Bild für Bild dem,
+   *  was schon da ist, und hebt ab, sobald der Rest steht. Nie zurück, nie auf eine leere Stelle. */
   const gleiten = (ziel: number, v: number, fertig?: () => void) => {
     const q = zustand.current
     if (!welt) return
     const { abstand } = welt
-    // Rollt unter dem Finger noch der vorige Wisch aus, zählt auch dessen Tempo
-    const mit = v + (q.rest?.v ?? 0)
-    // Vom Ziel weg geht es nur am Straßenende: Dort addiert sich der Schwung mehrerer Wische nicht
+    // Rollt noch der vorige Wisch aus oder läuft schon eine Fahrt (zweimal schnell auf den Pfeil), zählt auch deren Tempo
+    const mit = v + (q.rest?.v ?? q.flug?.stelle(performance.now()).v ?? 0)
+    // Vom Ziel weg geht es nur am Straßenende oder beim Umkehren: Dort addiert sich der Schwung mehrerer Wische nicht
     const schwung = (ziel - q.kamera) * mit < 0 ? Math.sign(mit) * Math.min(Math.abs(mit), HINAUS / welt.s) : mit
     q.rest = null
     q.ab?.()
     wischen(true)
     q.faehrt = true
-    setFaehrt(true)
-    // Beim Wischen auch schon den übernächsten Halt, aber nur nebenbei: Der nächste Wisch kommt oft, bevor dieser zu Ende ist
-    const weiter = v ? Math.sign(ziel - q.kamera) : 0
-    const zeichnen = () => {
-      const [von, bis] = [Math.min(ziel, q.kamera) / abstand, Math.max(ziel, q.kamera) / abstand]
-      zeichner.wuensche([weiter < 0 ? Math.min(von, Math.max(0, von - 1)) : von, weiter > 0 ? Math.max(bis, Math.min(letzter, bis + 1)) : bis], [von, bis])
-    }
-    zeichnen()
-    // Weiter geht es ab dem zuletzt gezeigten Bild, nicht ab der letzten Meldung des Fingers: Die kommt irgendwann dazwischen, und das erste Bild
-    // nach dem Loslassen wäre sonst zu kurz
-    const hier = q.kamera
-    const vorher = v && performance.now() - q.gezeigt.t < 80 && (ziel - hier) * schwung > 0 ? q.gezeigt : null
-    const rollen = new Rollen(ziel - (vorher?.k ?? hier), schwung)
-    q.rollen = { ziel, rollen }
-    let [id, zuletzt, haengt] = [0, vorher?.t ?? 0, 0]
+    zeichner.wischt(true)
+    let id = 0
     const ende = () => {
       cancelAnimationFrame(id)
+      q.flug?.ende()
       q.ab = null
       q.rollen = null
       bewegungVorbei()
       wischen(false)
       q.faehrt = false
-      setFaehrt(false)
+      zeichner.wischt(false)
     }
     q.ab = ende
-    let erstes = true
+    q.fertig = fertig ?? null
+    const da = () => {
+      zeichne(ziel, q.jeep)
+      ende()
+      zeichne(ziel, q.jeep)
+      q.fertig = null
+      fertig?.()
+      if (!q.faehrt) zeichner.wischt(false, q.blick)
+    }
+    // Weiter geht es ab dem zuletzt gezeigten Bild, nicht ab der letzten Meldung des Fingers: Die kommt irgendwann dazwischen, und das erste Bild
+    // nach dem Loslassen wäre sonst zu kurz
+    const hier = q.kamera
+    const vorher = v && performance.now() - q.gezeigt.t < 80 && (ziel - hier) * schwung > 0 ? q.gezeigt : null
+    const rest = ziel - (vorher?.k ?? hier)
+    if (Math.abs(ziel - hier) < 0.35 && Math.abs(schwung) < 0.02) return da()
+    q.rollen = { ziel, rollen: new Rollen(rest, schwung) }
+    if (wegFrei(hier, ziel)) return abheben(ziel, rest, zahm(rest, schwung), vorher?.t ?? performance.now(), vorher ? hier : null, da)
+    // Der Halt ist noch nicht gezeichnet: Das eilt jetzt
+    const zeichnen = () => {
+      const [von, bis] = [Math.min(ziel, q.kamera) / abstand, Math.max(ziel, q.kamera) / abstand]
+      zeichner.wuensche([von, bis], [von, bis])
+    }
+    zeichnen()
+    const { rollen } = q.rollen
+    let [zuletzt, haengt] = [vorher?.t ?? 0, 0]
     const schritt = (jetzt: number) => {
       const dt = zuletzt ? Math.min(64, Math.max(1, jetzt - zuletzt)) : 16
-      if (!erstes) bildAbstand(jetzt - zuletzt)
+      if (zuletzt) bildAbstand(jetzt - zuletzt)
       zuletzt = jetzt
       const frei = platz(ziel - rollen.rest)[rollen.rest < 0 ? 0 : 1]
       rollen.schritt(dt, frei)
-      // Nie hinter die Stelle zurück, an der der Finger schon war
-      if (erstes && vorher && Math.abs(rollen.rest) > Math.abs(ziel - hier)) rollen.rest = ziel - hier
-      erstes = false
-      if (rollen.da) {
-        zeichne(ziel, q.jeep)
-        ende()
-        fertig?.()
-        return
-      }
-      zeichne(gehalten(ziel - rollen.rest), q.jeep)
+      if (rollen.da) return da()
+      const k = gehalten(ziel - rollen.rest)
+      zeichne(k, q.jeep)
+      if (wegFrei(k, ziel)) return abheben(ziel, rollen.rest, rollen.v, jetzt, null, da)
       // Steht sie am Rand des Gezeichneten, wird der Halt noch einmal angefordert
       if (frei < 1 && ++haengt % 8 === 0) zeichnen()
       id = requestAnimationFrame(schritt)
@@ -800,7 +914,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     if (!griffRef || !welt) return
     const q = zustand.current
     griffRef.current = {
-      kamera: () => q.kamera,
+      kamera: kameraStelle,
       zeige: (k) => (q.frei ? zeichne(k, q.jeep) : folgen(k)),
       beginne() { q.rest = null; q.ab?.(); zeichner.stoppen(true); q.frei = true; q.faehrt = true; setFaehrt(true) },
       ruht(ja) { q.faehrt = !ja; setFaehrt(!ja) },
@@ -811,19 +925,24 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       bild: () => ({ s: welt.s, abstand: welt.abstand, breite: welt.breite, ziel: xHalt(welt, q.blick) }),
       wischbar: () => !q.frei && !q.sprung && (!q.faehrt || !!q.ab),
       fassen(richtung) {
+        // Läuft noch eine Fahrt, übernimmt der Finger genau dort, wo sie gerade zu sehen ist, und ihr Rest läuft unter ihm weiter
         const lief = q.rollen
+        const jetzt = q.flug?.stelle(performance.now())
         q.ab?.()
-        q.rest = lief?.rollen ?? null
-        q.finger = lief ? lief.ziel : q.kamera
-        if (lief) restRollen()
+        q.fertig = null
+        q.rest = lief ? (jetzt ? new Rollen(jetzt.rest, jetzt.v) : lief.rollen) : null
+        q.finger = lief ? q.kamera + q.rest!.rest : q.kamera
         wischen(true)
         q.frei = false
         q.faehrt = true
-        setFaehrt(true)
+        zeichner.wischt(true)
+        if (lief) restRollen()
+        // Der nächste Halt ist fast immer schon da. Sonst eilt er jetzt, nicht erst beim Loslassen
         const [k, halt] = [q.kamera / welt.abstand, q.blick]
-const ende = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
-        const bis = (weit: number, halte: number) => (richtung > 0 ? Math.max(k, Math.min(letzter, Math.max(k + weit, halt + halte))) : Math.min(k, Math.max(ende, Math.min(k - weit, halt - halte))))
-        zeichner.wuensche(richtung > 0 ? [k - 0.2, bis(1.6, 2)] : [bis(1.6, 2), k + 0.2], richtung > 0 ? [k, bis(1, 1)] : [bis(1, 1), k])
+        const ende = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
+        const bis = richtung > 0 ? Math.min(letzter, Math.max(k, halt + 1)) : Math.max(ende, Math.min(k, halt - 1))
+        const eilig: [number, number] = richtung > 0 ? [k, Math.max(k, bis)] : [Math.min(k, bis), k]
+        zeichner.wuensche(eilig, eilig)
         return q.finger
       },
       gleite(ziel, v, halt, fertig) {
@@ -857,7 +976,15 @@ const ende = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
     gleiten(xHalt(welt, blick), 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blick, welt])
-  useEffect(() => () => { zustand.current.rest = null; zustand.current.ab?.(); wischen(false) }, [welt])
+  // Andere Größe mitten in der Fahrt: Sie steht dann gleich am Ziel, und der neue Halt muss trotzdem gemeldet werden
+  useEffect(() => () => {
+    const q = zustand.current
+    const { fertig } = q
+    q.rest = q.fertig = null
+    q.ab?.()
+    wischen(false)
+    if (fertig) window.setTimeout(fertig)
+  }, [welt])
 
   /** Eine Fahrt des Jeepneys mit Wippen, Rucklern, Rauch und Nachfedern. Gibt zurück, wie man sie abbricht. */
   const fahre = ({ kamera: [k0, k1], jeep: [j0, j1], art, fertig }: { kamera: [number, number]; jeep: [number, number]; art?: 'ankunft' | 'abfahrt'; fertig?: () => void }) => {
@@ -910,7 +1037,7 @@ const ende = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
         ausstoss -= 1
         rauch.ausstossen(jeep - 104 * JEEP_GROESSE, JEEP_Y + (huepf - 14) * JEEP_GROESSE, (tempo * strecke) / (dauer / 1000) / flaeche, dichte)
       }
-      zeichne(kamera, jeep, neigung, huepf)
+      zeichne(kamera, jeep, { neigung, huepf })
       if (t >= ende && !angekommen) { angekommen = true; fertig?.() }
       if (t < ende + ausrollen) id = requestAnimationFrame(schritt)
       else {
@@ -1061,7 +1188,7 @@ const ende = Math.min(0, linksRuf?.() ?? 0) / welt.abstand
             {zb && zusatz?.verkehr ? bereit && zusatz.verkehr(zb) : still === undefined && bereit && <Verkehr stationen={stationen} linie={landschaftVon(linie)} abstand={welt.abstand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} nacht={licht.lampen > 0.7} kamera={kameraJetzt} neu={neu} />}
           </div>
           {zb && zusatz?.hinten && <div ref={anmelden('stau', 1)} className="neu-ebene">{bereit && zusatz.hinten(zb)}</div>}
-          <svg className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
+          <svg ref={rauchBild} className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX, overflow: 'visible' }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
             <g ref={rauchKamera}><AbgasWolken ref={rauchRef} /></g>
           </svg>
           {jeepney !== 'weg' && <svg ref={jeepEbene} className="neu-ebene jeep" style={{ filter: 'var(--bild)' }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">

@@ -7,6 +7,7 @@ import { mische, N, P } from '../farben'
 import { Fl, re, reihe, stufen, z, zufall, type Stufen } from '../bauten/teile'
 import { MEER } from './boote'
 import { DUNST } from './ferne'
+import type { Lage } from './fernsicht'
 import { STERN_X } from './himmel'
 import { rausch } from './kontur'
 import { graeser, GRAS } from './natur'
@@ -167,7 +168,7 @@ export function Nahwasser({ von, bis, zonen, abstand, f }: { von: number; bis: n
 
 /* ---------------- Ferne: Wasserfläche, Inseln, Boote ---------------- */
 
-export interface WeiteGriff { zeige: (u: number, seite: number, senkung: number) => void }
+export interface WeiteGriff { lage: (u: number, seite: number, senkung: number) => Lage[] }
 const TIEFE = 56
 /** Wasser von oben (Horizont) nach unten in ruhigen Streifen, hinten blass und dünn */
 function Flaeche({ b, s }: { b: number; s: Stufen }) {
@@ -189,15 +190,14 @@ export const Fernflaeche = memo(forwardRef<WeiteGriff, { zonen: Flachzone[]; hal
   const el = useRef(new Map<string, HTMLElement>())
   const merke = (n: string) => (e: HTMLElement | null) => { if (e) el.current.set(n, e); else el.current.delete(n) }
   useImperativeHandle(ref, () => ({
-    zeige: (u, seite, senkung) => {
+    lage: (u, seite, senkung) => {
+      const stellen: Lage[] = []
       const fern = fernUm(halte, u)
       const y = (landLage(fern)[0] - oben - senkung) * s
       const setze = (n: string, x: number, da: number) => {
         const e = el.current.get(n)
         if (!e) return
-        e.style.opacity = da.toFixed(3)
-        e.style.visibility = da < 0.004 ? 'hidden' : 'visible'
-        if (da >= 0.004) e.style.transform = `translate3d(${(x * s + seite).toFixed(2)}px, ${y.toFixed(2)}px, 0)`
+        stellen.push({ el: e, da, transform: `translate3d(${(x * s + seite).toFixed(2)}px, ${y.toFixed(2)}px, 0)` })
       }
       zonen.forEach((q, k) => {
         setze(`w${k}`, 0, u > q.a - 1 && u < q.b + 1 && fern > 0.002 ? 1 : 0)
@@ -209,6 +209,7 @@ export const Fernflaeche = memo(forwardRef<WeiteGriff, { zonen: Flachzone[]; hal
           setze(`m${i}`, breite / 2 + (i - u) * abstand * 0.5, da)
         }
       })
+      return stellen
     },
   }))
   const svg = (k: ReactNode) => <svg className="neu-bild" width={1} height={1} aria-hidden="true"><g transform={`scale(${s})`}>{k}</g></svg>

@@ -1,4 +1,4 @@
-// Position und Tempo der Kamera je Bild beim Wischen: Wird sie nach dem Loslassen noch einmal schneller?
+// Position und Tempo der Kamera je Bild beim Wischen: Läuft sie nach dem Loslassen weich weiter und lang aus, oder bleibt sie hängen und bricht ab?
 //   node tests/szene/wischtempo.mjs      DIST=<Ordner>, BREMSE=4, ZEIGEN=1 (Tempo je Bild, F = Finger liegt). Chromium, allein laufen lassen, rund 45 s
 // Vierfach gebremst kommt das Zeichnen bei fünf schnellen Wischen nicht nach: Dann wartet die Kamera kurz am Rand, das ist kein Fehler
 import { createServer } from 'node:http'
@@ -25,7 +25,7 @@ await s.addInitScript(() => {
   window.requestAnimationFrame = (ruf) => echt((t) => {
     ruf(t)
     if (!window.liest) return
-    const m = document.querySelector('.neu-e-mitte')?.style.transform.match(/translate3d\((-?[\d.]+)/)
+    const m = getComputedStyle(document.querySelector('.neu-e-mitte')).transform.match(/, (-?[\d.]+), -?[\d.]+\)$/)
     if (!m) return
     const [l, q] = [window.l, [t, -Number(m[1]), window.finger]]
     if (l.at(-1)?.[0] === t) l[l.length - 1] = q
@@ -58,34 +58,27 @@ const wisch = async (r, weg, dauer, auslauf = 0.8) => {
   for (let p = 0; p < 1;) { await new Promise((f) => setTimeout(f, 8)); p = Math.min(1, (uhr() - t0) / dauer); void punkt('touchMove', x0 - r * weg * form(p)) }
   await punkt('touchEnd')
 }
-/** Geglättet über fünf Bilder (80 ms: Kürzeres sieht man nicht); zählt, wo es ohne Finger wieder schneller wird, und die tiefste Delle dazwischen */
+/** Nach dem letzten Loslassen: wie lange sie rollt, wie schnell sie noch ist, kurz bevor sie steht, und ob sie unterwegs stehen bleibt (Tempo unter 0,05 weit vor dem Ziel) */
 const werte = (l) => {
-  const v = l.slice(1).map((q, i) => ({ t: q[0], dt: q[0] - l[i][0], v: (q[1] - l[i][1]) / Math.max(1, q[0] - l[i][0]), finger: q[2] || l[i][2] }))
-  const g = v.map((q, i) => ({ ...q, v: Math.abs([-2, -1, 0, 1, 2].reduce((s, j) => s + (v[i + j] ?? q).v, 0)) / 5 }))
-  let [dazu, tief, los] = [0, Infinity, 0]
-  let start = null
-  for (const q of g) {
-    if (q.finger) { tief = Infinity; start = null; continue }
-    if (start === null) { start = q.v; los = Math.max(los, q.v) }
-    tief = Math.min(tief, q.v)
-    dazu = Math.max(dazu, q.v - tief)
-  }
-  return { dazu, los, hoechstes: Math.max(...g.map((q) => q.v)), dauer: g.length ? g.at(-1).t - g[0].t : 0, g }
+  const v = l.slice(1).map((q, i) => ({ t: q[0], x: q[1], v: Math.abs(q[1] - l[i][1]) / Math.max(1, q[0] - l[i][0]), finger: q[2] || l[i][2] }))
+  const g = v.slice(v.findLastIndex((q) => q.finger) + 1)
+  const ziel = l.at(-1)[1]
+  const steht = g.findIndex((q) => Math.abs(q.x - ziel) < 0.5)
+  const weg = g.slice(0, steht < 0 ? undefined : steht + 1)
+  return { dauer: weg.length ? weg.at(-1).t - weg[0].t : 0, spitze: Math.max(0, ...weg.map((q) => q.v)), schluss: Math.max(0, ...weg.slice(-4, -1).map((q) => q.v)), haengt: weg.slice(1).filter((q) => q.v < 0.05 && Math.abs(q.x - ziel) > 12).length, g: v }
 }
 const reihen = [['einer, flott', 1, 150, 110, 700], ['einer, langsam', 1, 130, 260, 700], ['einer, sehr schnell', 1, 200, 80, 700], ['fünf schnelle', 5, 160, 110, 170], ['fünf sehr schnelle', 5, 190, 80, 90], ['fünf gemächliche', 5, 140, 200, 420]]
 let schlecht = 0
 for (const [name, wie, weg, dauer, pause] of reihen) for (const r of [1, -1]) {
   const vorher = Number((await halt()).match(/Halt (\d+)/i)[1])
   await s.evaluate(() => { window.l = [] })
-  for (let i = 0; i < wie; i++) { await wisch(r, weg, dauer); await s.waitForTimeout(pause) }
-  await s.waitForTimeout(2200)
-  const l = await s.evaluate(() => window.l)
-  const e = werte(l)
+  for (let i = 0; i < wie; i++) { await wisch(r, weg, dauer); if (i < wie - 1) await s.waitForTimeout(pause) }
+  await s.waitForTimeout(1900)
+  const e = werte(await s.evaluate(() => window.l))
   const jetzt = Number((await halt()).match(/Halt (\d+)/i)[1])
-  // Bis 0,2 schwankt schon das eine Bild beim Loslassen; der alte Fehler lag bei 0,7 bis 3,3
-  const gut = e.dazu <= Math.max(0.25, e.los * 0.12) && jetzt - vorher === r * wie
+  const gut = e.dauer > 500 && e.schluss < 0.12 && e.haengt <= (process.env.BREMSE ? 6 : 1) && jetzt - vorher === r * wie
   if (!gut) schlecht++
-  console.log(`${gut ? ' ' : '✗'} ${name} ${r > 0 ? '→' : '←'}: ohne Finger noch ${e.dazu.toFixed(2)} schneller, beim Loslassen bis ${e.los.toFixed(2)}, höchstens ${e.hoechstes.toFixed(2)} Punkte/ms, ${jetzt - vorher} Halte`)
+  console.log(`${gut ? ' ' : '✗'} ${name} ${r > 0 ? '→' : '←'}: rollt ${Math.round(e.dauer)} ms, höchstens ${e.spitze.toFixed(2)}, kurz vor dem Stehen ${e.schluss.toFixed(2)} Punkte/ms, hängt ${e.haengt} Bilder, ${jetzt - vorher} Halte`)
   if (process.env.ZEIGEN) console.log(e.g.filter((q) => q.v > 0.01).map((q) => `${q.finger ? 'F' : ' '}${q.v.toFixed(2)}`).join(' '))
 }
 await b.close()

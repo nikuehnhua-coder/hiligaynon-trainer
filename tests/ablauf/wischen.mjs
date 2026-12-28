@@ -61,7 +61,7 @@ await laufen(`wischen-${teil}`, { bedienung: 4196, zwanzig: 4197, 'zwanzig-stau'
   const ruhe = () => seite.evaluate(async () => {
     const lage = () => new DOMMatrix(getComputedStyle(document.querySelector('.linien-bild:not(.alt) .neu-e-mitte')).transform).m41
     let [vor, still] = [NaN, 0]
-    for (let i = 0; i < 160 && still < 7; i++) { await new Promise((f) => setTimeout(f, 50)); const l = lage(); still = l === vor && !document.querySelector('.neu-haelt') ? still + 1 : 0; vor = l }
+    for (let i = 0; i < 160 && still < 7; i++) { await new Promise((f) => setTimeout(f, 50)); const l = lage(); still = l === vor && !document.querySelector('.linien-bild:not(.alt) .neu-e-mitte').getAnimations().length ? still + 1 : 0; vor = l }
   })
   /** Wartet, bis etwas stimmt: Neben anderen Abläufen zeichnet der Rechner manchmal langsamer */
   const bis = async (f) => { for (let i = 0; i < 25; i++) { if (await f()) return true; await seite.waitForTimeout(200) } return false }
@@ -70,10 +70,15 @@ await laufen(`wischen-${teil}`, { bedienung: 4196, zwanzig: 4197, 'zwanzig-stau'
     for (const r of [1, -1]) {
       const von = await nummer()
       await seite.evaluate(() => {
-        const lies = () => Number((document.querySelector('.halt-kicker')?.textContent ?? document.querySelector('.fahrplan')?.textContent ?? '').match(/Halt (\d+)/)?.[1])
+        // Der neue Halt gilt mit dem Loslassen (`data-ziel`), die Seite darunter zieht erst nach, wenn die Straße steht
+        const lies = () => Number(document.querySelector('.st-szene')?.dataset.ziel ?? (document.querySelector('.halt-kicker')?.textContent ?? document.querySelector('.fahrplan')?.textContent ?? '').match(/Halt (\d+)/)?.[1])
         window.spur = [lies()]; window.haenger = 0; window.spurt = true
+        // Jede Meldung einzeln mitschreiben, nicht nur je Bild: Stockt der Rechner, liegen zwei Wische zwischen zwei Bildern
+        window.lauscher?.disconnect()
+        window.lauscher = new MutationObserver((l) => { for (const m of l) if (m.oldValue && Number(m.oldValue) !== window.spur.at(-1)) window.spur.push(Number(m.oldValue)); const n = lies(); if (n !== window.spur.at(-1)) window.spur.push(n) })
+        window.lauscher.observe(document.querySelector('.st-szene'), { attributeFilter: ['data-ziel'], attributeOldValue: true })
         let vor = performance.now()
-        const f = (t) => { const n = lies(); if (n !== window.spur.at(-1)) window.spur.push(n); window.haenger = Math.max(window.haenger, t - vor); vor = t; if (window.spurt) requestAnimationFrame(f) }
+        const f = (t) => { window.haenger = Math.max(window.haenger, t - vor); vor = t; if (window.spurt) requestAnimationFrame(f) }
         requestAnimationFrame(f)
       })
       for (let i = 0; i < 20; i++) {

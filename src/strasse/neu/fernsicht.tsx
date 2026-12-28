@@ -145,9 +145,11 @@ const Dampf = ({ teil }: { teil: 0 | 1 }) => <g transform={`translate(${z(0.006 
 
 /* ---------------- Ebene ---------------- */
 
-export interface FernsichtGriff { zeige: (u: number, seite: number) => void }
+/** Stelle eines Dings der Szene: `da` = wie deutlich es zu sehen ist (undefined: immer ganz) */
+export interface Lage { el: HTMLElement | SVGElement; transform: string; da?: number }
+export interface FernsichtGriff { lage: (u: number, seite: number) => Lage[] }
 interface Props { orte: string[]; breite: number; abstand: number; s: number; oben: number; handy: boolean }
-/** `zeige(u, …)`: u = Kamera in Halten. Benachbarte Ausblicke gleiten ineinander oder blenden im Dunst über */
+/** `lage(u, …)`: u = Kamera in Halten. Benachbarte Ausblicke gleiten ineinander oder blenden im Dunst über */
 export const Fernsicht = memo(forwardRef<FernsichtGriff, Props>(function Fernsicht({ orte, breite, s, oben, handy }, ref) {
   const l = ausblicke(orte)
   const stadt = l.some((q) => q.stadt)
@@ -157,15 +159,14 @@ export const Fernsicht = memo(forwardRef<FernsichtGriff, Props>(function Fernsic
   const mitte = breite / 2
   const basis = (BASIS - oben) * s
   useImperativeHandle(ref, () => ({
-    zeige: (u, seite) => {
+    lage: (u, seite) => {
+      const stellen: Lage[] = []
       const i = Math.max(0, Math.min(l.length - 1, Math.floor(u)))
       const [a, b, t] = [l[i] ?? {}, l[Math.min(l.length - 1, i + 1)] ?? {}, glatt((u - i - 0.15) / 0.7)]
       const setze = (n: string, x: number, g: number, da: number) => {
         const e = el.current.get(n)
         if (!e) return
-        e.style.opacity = da.toFixed(3)
-        e.style.visibility = da < 0.004 ? 'hidden' : 'visible'
-        if (da >= 0.004) e.style.transform = `translate3d(${(x * s + seite).toFixed(2)}px, ${basis.toFixed(2)}px, 0) scale(${g.toFixed(4)})`
+        stellen.push({ el: e, da, transform: `translate3d(${(x * s + seite).toFixed(2)}px, ${basis.toFixed(2)}px, 0) scale(${g.toFixed(4)})` })
       }
       setze('stadt', mitte - (u - l.findIndex((q) => q.stadt)) * 60, 1, (a.stadt ? 1 - t : 0) + (b.stadt ? t : 0))
       const [ka, kb] = [a.kanlaon, b.kanlaon]
@@ -178,8 +179,9 @@ export const Fernsicht = memo(forwardRef<FernsichtGriff, Props>(function Fernsic
         const weit = Math.abs(xa - xb) > 70
         const x = weit ? (t < 0.5 ? xa : xb) : xa + (xb - xa) * t
         const g = weit ? (t < 0.5 ? p.g : q.g) : p.g + (q.g - p.g) * t
-        setze(w, mitte + x - (u - Math.round(u)) * 14, g, weit ? da * Math.abs(2 * t - 1) : da)
+        setze(w, mitte + x - (u - Math.max(0, Math.min(l.length - 1, u))) * 14, g, weit ? da * Math.abs(2 * t - 1) : da)
       }
+      return stellen
     },
   }))
   const svg = (k: ReactNode, klasse = 'neu-bild') => <svg className={klasse} width={1} height={1} aria-hidden="true"><g transform={`scale(${s})`}>{k}</g></svg>

@@ -14,14 +14,25 @@ export function zielHalt({ von, zug, v, letzter }: { von: number; zug: number; v
 }
 
 /* ---------- Ausrollen ---------- */
-/** So lange rollt ein gewöhnlicher Wisch aus (ms) */
-const ROLLT = 650
-/** Länger darf es nicht dauern: Wer so langsam loslässt, wird zum Halt hin angeschoben */
-const ZU_LANG = 2600
-/** Wie straff die Kamera ohne eigenen Schwung einrastet (je ms) */
-const FEDER = 0.0085
-/** So viele ms vor dem Rand des Gezeichneten beginnt sie zu bremsen */
-const VORHER = 140
+/** Wie straff die Kamera am Halt einrastet (je ms). „früher“ ist das Gefühl, das Nikolas mag (2026-12-29): nimmt nach dem Loslassen Fahrt auf und läuft lang und weich aus */
+export const GEFUEHLE = { frueher: 0.0085, straffer: 0.0105, weicher: 0.007 } as const
+export type Gefuehl = keyof typeof GEFUEHLE
+const NAME = 'wischgefuehl'
+let gemerkt: Gefuehl | undefined
+/** Seine Wahl auf der Messseite, gilt auf diesem Gerät */
+export function gefuehl(): Gefuehl {
+  if (!gemerkt) {
+    gemerkt = 'frueher'
+    try { const g = localStorage.getItem(NAME); if (g && g in GEFUEHLE) gemerkt = g as Gefuehl } catch { /* dann wie früher */ }
+  }
+  return gemerkt
+}
+export function gefuehlSetzen(g: Gefuehl) {
+  gemerkt = g
+  try { localStorage.setItem(NAME, g) } catch { /* gilt bis zum Schließen */ }
+}
+/** Weiter trägt ein sehr kräftiger Wisch nicht über den Halt hinaus (Einheiten) */
+const DARUEBER_HINAUS = 34
 
 /** So weit gibt die Straße am Ende der Linie und hinter dem Nachbarhalt dem Finger höchstens nach (Punkte); weiter hinaus hält der Rand weich dagegen */
 export const NACHGEBEN = 84
@@ -36,43 +47,40 @@ export const amRand = (k: number, links: number, rechts: number) => {
   return k < links ? links - weit : rechts + weit
 }
 
-/** Bewegung der Kamera zu einem Ziel. `rest`: Weg bis dorthin mit Vorzeichen, `v`: Tempo je ms (positiv = zum Ziel, wenn `rest` positiv ist).
- *  Mit Schwung wird sie nur langsamer, nie schneller: Rest = d·(1 − t/T)^n. Ohne Schwung (Pfeil, langsam gezogen) zieht eine Feder ohne Nachschwingen. */
+/** Feder ohne Nachschwingen, genau gerechnet: gleich weich bei jeder Bildrate. `rest`: Weg bis zum Ziel, `v`: Tempo je ms in Richtung `rest`, nach `t` ms */
+export const feder = (rest: number, v: number, t: number, f = GEFUEHLE[gefuehl()]): [rest: number, v: number] => {
+  const [e, c] = [Math.exp(-f * t), f * rest - v]
+  return [(rest + c * t) * e, (v + f * c * t) * e]
+}
+/** So viel Schwung verträgt die Feder, ohne den Halt weit zu überfahren */
+export const zahm = (rest: number, v: number, f = GEFUEHLE[gefuehl()]) => {
+  const zuWeit = (w: number) => {
+    const c = Math.abs(w) - f * Math.abs(rest)
+    return c > 0 && (c / f) * Math.exp(-1 - (f * Math.abs(rest)) / c) > DARUEBER_HINAUS
+  }
+  if (rest * v < 0 || !zuWeit(v)) return v
+  let [a, b] = [0, Math.abs(v)]
+  for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (zuWeit(m)) b = m; else a = m }
+  return Math.sign(v) * a
+}
+export const angekommen = (rest: number, v: number) => Math.abs(rest) < 0.35 && Math.abs(v) < 0.02
+
+/** Bewegung der Kamera zu einem Ziel, Bild für Bild: solange der Finger die Straße hält oder dort, wo sie hinsoll, noch nicht alles gezeichnet ist */
 export class Rollen {
   rest: number
   v: number
-  private n: number
-  constructor(rest: number, v: number) {
-    ;[this.rest, this.v] = [rest, v]
-    this.n = rest * v > 0 ? Math.min(4, Math.max(1.5, (v * ROLLT) / rest)) : 0
-  }
-  private bremsen(rest: number, n: number, dt: number): number {
-    const T = (n * rest) / this.v
-    if (dt >= T) { this.v = 0; return 0 }
-    const neu = rest * (1 - dt / T) ** n
-    this.v = (n * neu) / (T - dt)
-    return neu
-  }
-  /** `dt` ms weiter; `frei`: Weg bis zum Rand des Gezeichneten in Richtung Ziel (ohne Vorzeichen). Dort bremst sie weich, statt anzustoßen */
+  constructor(rest: number, v: number) { [this.rest, this.v] = [rest, zahm(rest, v)] }
+  /** `dt` ms weiter; `frei`: Weg bis zum Rand des Gezeichneten in Richtung Ziel (ohne Vorzeichen). Ist noch nicht alles gezeichnet, zieht sie nur bis dorthin und folgt ihm */
   schritt(dt: number, frei = Infinity) {
     const seite = Math.sign(this.rest)
-    const hin = this.v * seite
     const weit = Math.abs(this.rest)
-    if (this.n && (hin <= 0 || (this.n * weit) / hin > ZU_LANG)) this.n = 0
-    if (this.n) {
-      if (frei < weit - 0.01 && frei < hin * VORHER + 0.5) this.rest -= seite * Math.max(0, frei) - (frei > 0 ? this.bremsen(seite * frei, 2, dt) : (this.v = 0))
-      else this.rest = this.bremsen(this.rest, this.n, dt)
-      return
-    }
-    // Feder, genau gerechnet: gleich weich bei 60 und 120 Bildern. Ist noch nicht alles gezeichnet, zieht sie nur bis zu dessen Rand und folgt ihm
     const d = seite * Math.max(0, Math.min(weit, frei))
-    const [e, c] = [Math.exp(-FEDER * dt), FEDER * d - this.v]
-    let neu = (d + c * dt) * e
-    this.v = (this.v + FEDER * c * dt) * e
-    if (frei < weit && neu * seite < 0) [neu, this.v] = [0, 0]
+    let [neu, v] = feder(d, this.v, dt)
+    if (frei < weit && neu * seite < 0) [neu, v] = [0, 0]
+    this.v = v
     this.rest -= d - neu
   }
-  get da() { return Math.abs(this.rest) < 0.35 && Math.abs(this.v) < 0.02 }
+  get da() { return angekommen(this.rest, this.v) }
 }
 
 /** Erkennt am Trackpad, wann nach einem gezählten Wisch wirklich ein neuer beginnt. Der Browser meldet nicht, wann die Finger weg sind, und das

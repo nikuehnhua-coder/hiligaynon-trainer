@@ -49,6 +49,8 @@ export function geschoben(px: number) {
   if (Math.abs(px) > SCHNELL * Math.min(50, Math.max(8, t - gemeldet))) schnell = t
   gemeldet = t
 }
+/** Die Kamera läuft allein auf dem Grafikchip und ist noch so viele ms schnell unterwegs */
+export const saustNoch = (ms: number) => { schnell = jetzt() + ms }
 /** Nur solange die Straße wirklich saust, wird nichts neu gezeichnet. Liegt der Finger still oder rollt sie langsam aus, leben Wasser und Boote weiter */
 const saust = () => wischt && jetzt() - schnell < WEITER_NACH
 /** Der Finger liegt auf der Straße (oder sie rollt aus), und sie bewegt sich kaum */

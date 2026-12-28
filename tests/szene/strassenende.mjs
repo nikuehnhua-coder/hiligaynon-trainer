@@ -24,7 +24,7 @@ await s.addInitScript(() => {
   window.requestAnimationFrame = (ruf) => echt((t) => {
     ruf(t)
     if (!window.liest) return
-    const m = document.querySelector('.neu-e-mitte')?.style.transform.match(/translate3d\((-?[\d.]+)/)
+    const m = getComputedStyle(document.querySelector('.neu-e-mitte')).transform.match(/, (-?[\d.]+), -?[\d.]+\)$/)
     if (!m) return
     const [l, q] = [window.l, [t, -Number(m[1]), window.finger]]
     if (l.at(-1)?.[0] === t) l[l.length - 1] = q

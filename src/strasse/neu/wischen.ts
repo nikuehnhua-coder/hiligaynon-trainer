@@ -19,7 +19,7 @@ interface Wunsch {
   links: () => number
   darf: () => boolean
   onStart?: () => void
-  /** Der Halt steht fest, das Bild gleitet noch */
+  /** Der neue Halt; gemeldet, sobald die Straße steht (oder jemand einen Knopf drückt) */
   onHalt: (i: number) => void
   /** Zur Ruhe gekommen; `frei`: neben dem ersten Halt, am Stau */
   onRuhe?: (frei: boolean) => void
@@ -31,8 +31,10 @@ export function useWischen(w: Wunsch) {
   const zug = useRef<{ id: number; x: number; y: number; k: number; von: number; zieht: boolean; aus: boolean; v: number; t: number; vx: number } | null>(null)
   const gewischt = useRef(-1e9)
   const blick = useRef(w.blick)
+  /** Der neue Halt ist noch nicht gemeldet */
+  const offen = useRef(false)
   // Mit Pfeil oder Schild woandershin: Das gilt, nicht der letzte Wisch
-  useEffect(() => { blick.current = w.blick }, [w.blick])
+  useEffect(() => { blick.current = w.blick; offen.current = false }, [w.blick])
 
   /** So weit reicht ein Wisch, der bei `von` beginnt (Halte): bis zu den Nachbarn; am Stau vor dem ersten Halt frei bis zu dessen Ende */
   const grenzen = (von: number): [number, number] => {
@@ -49,20 +51,38 @@ export function useWischen(w: Wunsch) {
     const gummi = (weit: number) => (NACHGEBEN / m.s) * (1 - Math.exp((-weit * m.s) / (NACHGEBEN * 2.2)))
     g.zeige(k < l ? l - gummi(l - k) : k > r ? r + gummi(k - r) : k)
   }
-  /** Den neuen Halt sofort melden, immer erst nach `gleite`: Käme er verspätet bei der Szene an, während schon der nächste Wisch läuft, hielte sie ihn für
-   *  einen neuen Befehl, spränge zurück und räumte weg, was man gerade sieht (am Trackpad bei vollem Rechner) */
-  const melden = (i: number) => {
+  /** Der neue Halt gilt sofort, gemeldet wird er erst, wenn die Straße steht: Die Seite darunter neu aufzubauen, kostet sonst mitten in der Fahrt Bilder */
+  const merken = (i: number) => {
     if (i === blick.current) return
     blick.current = i
-    flushSync(() => jetzt.current.onHalt(i))
+    offen.current = true
+    // für die Prüfskripte: der Halt, zu dem es geht
+    if (jetzt.current.huelle.current) jetzt.current.huelle.current.dataset.ziel = String(i + 1)
   }
+  /** Immer in einem Zug: Käme er verspätet bei der Szene an, während schon der nächste Wisch läuft, hielte sie ihn für einen neuen Befehl, spränge zurück
+   *  und räumte weg, was man gerade sieht (am Trackpad bei vollem Rechner) */
+  const melden = () => {
+    if (!offen.current) return
+    offen.current = false
+    flushSync(() => jetzt.current.onHalt(blick.current))
+  }
+  // Wer während der Fahrt einen Knopf drückt, meint den Halt, zu dem sie geht: Der muss dann schon gelten
+  useEffect(() => {
+    const gleich = (e: Event) => {
+      const imBild = e.type !== 'keydown' && jetzt.current.huelle.current?.contains(e.target as Node)
+      if (offen.current && !(imBild && (e.type === 'pointerdown' || performance.now() - gewischt.current < 300))) melden()
+    }
+    for (const art of ['pointerdown', 'click', 'keydown']) window.addEventListener(art, gleich, true)
+    return () => { for (const art of ['pointerdown', 'click', 'keydown']) window.removeEventListener(art, gleich, true) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const hin = (i: number, v: number) => {
     const { griff, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
     if (!g || !m) return
-    g.gleite(i * m.abstand, v / m.s, i, () => onRuhe?.(false))
-    melden(i)
+    merken(i)
+    g.gleite(i * m.abstand, v / m.s, i, () => { melden(); onRuhe?.(false) })
   }
   /** `zug`: so weit gezogen, in Halten */
   const loslassen = (von: number, zug: number, v: number) => {
@@ -73,8 +93,8 @@ export function useWischen(w: Wunsch) {
     const k = g.kamera() / m.abstand
     const l = Math.min(0, links()) / m.abstand
     const amStau = (ziel: number) => {
-      g.gleite(ziel * m.abstand, v / m.s, 0, () => onRuhe?.(true))
-      melden(0)
+      merken(0)
+      g.gleite(ziel * m.abstand, v / m.s, 0, () => { melden(); onRuhe?.(true) })
     }
     // Vor dem ersten Halt steht nur Stau: Dort bleibt das Bild stehen, wo es ausrollt
     if (l < -0.2 && von < 0.5 && k < 0) {

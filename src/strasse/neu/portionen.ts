@@ -37,7 +37,8 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
   /** wirklich im Bild (nicht nur angefordert) */
   const steht = useRef<Bereich>(bereich)
   const wunsch = useRef<Bereich | null>(null)
-  const [q] = useState(() => ({ ab: () => {}, eilig: null as Bereich | null, kamera: () => ort, haelt: false, gestoppt: false, raeumt: false, /** Bestellt, aber noch nicht im Bild: Bei vollem Rechner dauert das bis zu einer Sekunde */ bestellt: [] as Bereich[] }))
+  const [q] = useState(() => ({ ab: () => {}, eilig: null as Bereich | null, kamera: () => ort, haelt: false, wischt: false as boolean | 'langsam', gestoppt: false, raeumt: false, /** Bestellt, aber noch nicht im Bild: Bei vollem Rechner dauert das bis zu einer Sekunde */ bestellt: [] as Bereich[], /** Der Halt und seine beiden Nachbarn, dazu immer die Stelle der Kamera */ umgebung: (i: number): Bereich => [i, i] }))
+  q.umgebung = (i) => [Math.max(links(), Math.min(i - 1, q.kamera() - 0.6)), Math.min(letzter, Math.max(i + 1, q.kamera() + 0.6))]
   useLayoutEffect(() => {
     steht.current = bereich
     const da = q.bestellt.indexOf(bereich)
@@ -57,6 +58,8 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       }
       // Liegt der Wunsch ganz woanders, wird nicht die ganze Strecke dazwischen gezeichnet
       const e = q.eilig
+      // Während Finger oder Schwung die Straße bewegen, wird nur gezeichnet, was die Kamera gleich braucht
+      if (q.wischt === true && (!e || (a <= e[0] + 0.001 && b >= e[1] - 0.001))) return
       if (w[0] > b || w[1] < a) return tun(w, !!e)
       const k = q.kamera()
       const [fehltL, fehltR] = [a - w[0], w[1] - b]
@@ -65,7 +68,7 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
         const [na, nb] = nachRechts ? [a, Math.min(w[1], b + PORTION)] : [Math.max(w[0], a - PORTION), b]
         return tun([Math.max(na, Math.min(w[0], k - BEHALTEN)), Math.min(nb, Math.max(w[1], k + BEHALTEN))], !!e && (nachRechts ? b < e[1] - 0.001 : a > e[0] + 0.001))
       }
-      if (q.haelt || (a >= w[0] - 0.001 && b <= w[1] + 0.001)) return
+      if (q.haelt || q.wischt || (a >= w[0] - 0.001 && b <= w[1] + 0.001)) return
       // Aufräumen hat Zeit: Wer gerade blättert, kommt vielleicht gleich zurück
       const id = setTimeout(() => { q.raeumt = true; q.ab = leerlauf(() => bestelle(a < w[0] - 0.001 ? [Math.min(w[0], a + PORTION), b] : [a, Math.max(w[1], b - PORTION)])) }, q.raeumt ? 40 : 900)
       q.ab = () => clearTimeout(id)
@@ -81,13 +84,21 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
       /** Die Kamerafahrt am Stau bestimmt selbst, was gezeichnet ist */
       stoppen(ja: boolean) { q.gestoppt = ja; if (ja) q.ab(); else weiter() },
       kamera(f: () => number, haelt: boolean) { q.kamera = f; q.haelt = haelt },
+      /** Die Straße wird gewischt: Alles, was warten kann, wartet. `langsam`: Sie rollt nur noch aus, Zeichnen in freien Augenblicken ist erlaubt, Wegräumen nicht.
+       *  Danach kommen die Nachbarn von `mitte` dran */
+      wischt(ja: boolean | 'langsam', mitte?: number) {
+        q.wischt = ja
+        if (ja === true) return
+        if (mitte !== undefined && !q.gestoppt) this.wuensche(q.umgebung(mitte))
+        else weiter()
+      },
     }
   })
   useEffect(() => { werkzeug.weiter() }, [bereich, werkzeug])
   // In Ruhe: beide Nachbarn und immer die Stelle, an der die Kamera gerade ist: Bei vollem Rechner hinkt sie dem Halt hinterher, und was man sieht, darf nie weg. Während des Intros nichts vorausladen, damit der Übergang in die Szene nicht stockt
   useEffect(() => {
     if (!an) return
-    const abmelden = nachIntro(() => werkzeug.wuensche([Math.max(links(), Math.min(ort - 1, q.kamera() - 0.6)), Math.min(letzter, Math.max(ort + 1, q.kamera() + 0.6))]))
+    const abmelden = nachIntro(() => werkzeug.wuensche(q.umgebung(ort)))
     return abmelden
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [an, ort, letzter, werkzeug])

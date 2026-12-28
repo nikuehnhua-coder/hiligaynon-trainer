@@ -132,6 +132,9 @@ export class Abgas {
     this.takt = lebend ? requestAnimationFrame(this.schritt) : 0
   }
 
+  /** Ist gerade Rauch zu sehen? */
+  get lebt() { return this.takt !== 0 }
+
   stopp() {
     if (this.takt) cancelAnimationFrame(this.takt)
     this.takt = 0

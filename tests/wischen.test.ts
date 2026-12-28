@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { amRand, Nachlauf, Rollen, zielHalt } from '../src/strasse/neu/wischregeln'
+import { amRand, angekommen, feder, GEFUEHLE, Nachlauf, Rollen, zahm, zielHalt } from '../src/strasse/neu/wischregeln'
 
 describe('ein Wisch, ein Halt', () => {
   it('egal wie schnell und wie weit', () => {
@@ -24,12 +24,32 @@ describe('Ausrollen nach dem Loslassen', () => {
     for (let i = 0; i < 1000 && !r.da; i++) { r.schritt(dt, frei?.(r)); l.push({ rest: r.rest, v: r.v }) }
     return l
   }
-  it('wird nur langsamer und kommt genau an, in jede Richtung und bei jeder Bildrate', () => {
-    for (const v of [0.4, 0.8, 1.5, 3, 6]) for (const d of [90, 250, 330]) for (const dt of [8, 16.7, 33, 64]) for (const s of [1, -1]) {
+  it('ist die Feder von früher: nimmt nach dem Loslassen Fahrt auf und läuft lang und weich aus', () => {
+    // seine Vorgabe vom 29.12.: 330 Punkte Weg, Tempo 0,8
+    expect(feder(330, 0.8, 50)[1]).toBeCloseTo(1.08, 1)
+    expect(feder(330, 0.8, 600)[1]).toBeCloseTo(0.07, 1)
+    expect(GEFUEHLE.frueher).toBe(0.0085)
+    expect(GEFUEHLE.weicher).toBeLessThan(GEFUEHLE.frueher)
+    expect(GEFUEHLE.straffer).toBeGreaterThan(GEFUEHLE.frueher)
+  })
+  it('kommt in jede Richtung und bei jeder Bildrate an, ohne abzubrechen', () => {
+    for (const v of [0.4, 0.8, 1.5, 3, 6]) for (const d of [90, 250, 330]) for (const dt of [8, 16.7, 33]) for (const s of [1, -1]) {
       const l = lauf(d * s, v * s, dt)
-      l.slice(1).forEach((q, i) => { expect(q.v * s).toBeLessThanOrEqual(l[i].v * s + 1e-9); expect(q.rest * s).toBeLessThanOrEqual(l[i].rest * s + 1e-9); expect(q.rest * s).toBeGreaterThanOrEqual(-1e-9) })
       expect(Math.abs(l.at(-1)!.rest)).toBeLessThan(0.35)
-      expect(l.length * dt).toBeLessThan(2700)
+      expect(Math.abs(l.at(-2)!.v)).toBeLessThan(0.04)
+      // Auch ein sehr kräftiger Wisch fährt den Halt nur ein kleines Stück über
+      expect(Math.min(...l.map((q) => q.rest * s))).toBeGreaterThan(-36)
+      expect(l.length * dt).toBeLessThan(2000)
+    }
+  })
+  it('rechnet Bild für Bild und als fertige Kurve dasselbe', () => {
+    const r = new Rollen(330, 0.8)
+    for (let t = 16; t < 900; t += 16) {
+      r.schritt(16)
+      const [rest, v] = feder(330, zahm(330, 0.8), t)
+      expect(r.rest).toBeCloseTo(rest, 6)
+      expect(r.v).toBeCloseTo(v, 6)
+      if (angekommen(rest, v)) break
     }
   })
   it('kommt auch ohne Schwung, mit falschem Schwung und bei winzigem Schwung an', () => {

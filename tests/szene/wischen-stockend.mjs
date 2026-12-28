@@ -39,7 +39,7 @@ const lauf = async (saat) => {
   await s.waitForSelector('.neu-laden.weg', { state: 'attached' })
   await s.waitForTimeout(4000)
   await s.evaluate((saat) => {
-    const halt = () => document.querySelector('.fahrplan')?.textContent.match(/Halt (\d+)/)?.[1]
+    const halt = () => document.querySelector('.st-szene')?.dataset.ziel
     Object.assign(window, { leer: [], halte: new Set() })
     window.nachBild = (t) => {
       window.halte.add(halt())

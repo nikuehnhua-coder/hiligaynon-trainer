@@ -763,11 +763,13 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       return { k: gehalten(k), rest: r, v: tempo }
     }
     const zeiten: number[] = []
-    // Dicht, solange sie schnell ist, dann seltener: Zwischen zwei Stützstellen geht es geradeaus
-    for (let t = 0; ; t += t < 260 ? 8 : t < 520 ? 16 : 32) {
+    // Zwischen zwei Stützstellen geht es geradeaus: so dicht, dass die Kurve nirgends mehr als ein Drittel Bildpunkt davon abweicht
+    for (let t = 0; ;) {
       const [r, tempo] = feder(rest, v, t)
       zeiten.push(t)
       if (angekommen(r, tempo) || t > 2600) break
+      const biegung = (Math.abs(feder(rest, v, t + 1)[1] - tempo) + 1e-6) * welt.s
+      t += Math.max(8, Math.min(60, Math.sqrt(2.6 / biegung)))
     }
     const dauer = zeiten.at(-1)!
     const reihen = new Map<Lage['el'], { transform: string; da?: number }[]>()

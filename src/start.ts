@@ -4,4 +4,6 @@ import { introLaeuft } from './intro/intro.ts'
 import { notausgang } from './notausgang.ts'
 
 notausgang()
+// Die Messseite misst auch die Startanimation, von Anfang an
+if (/[?&]messen\b/.test(location.search)) void import('./messen/schreiber.ts').then((m) => m.beginnen())
 introLaeuft.then(() => import('./main.tsx')).catch(() => notausgang(0))

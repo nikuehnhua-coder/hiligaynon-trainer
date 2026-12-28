@@ -196,6 +196,11 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
               <span className="zeile-text">{tx('Einführung noch einmal ansehen', 'Watch the introduction again')}</span>
               <span className="pfeil" aria-hidden="true">›</span>
             </button>
+            {/* Vom Homescreen gibt es keine Adresszeile, die Messseite braucht also einen Weg dorthin */}
+            <button type="button" className="zeile tippbar" onClick={() => window.location.assign('?messen')}>
+              <span className="zeile-text">{tx('Messen, wie flüssig die Straße läuft', 'Measure how smoothly the street runs')}</span>
+              <span className="pfeil" aria-hidden="true">›</span>
+            </button>
           </div>
         </section>
 

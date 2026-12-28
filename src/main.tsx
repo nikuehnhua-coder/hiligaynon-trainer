@@ -25,6 +25,9 @@ const vorschau = new URLSearchParams(location.search).has('schaffnerin')
 // Ebenso …/?musik: Hörprobe für Musik und Klänge
 const Hoerprobe = lazy(() => import('./hoerprobe/Hoerprobe'))
 const musik = new URLSearchParams(location.search).has('musik')
+// …/?messen: die App mit einer Tafel, die misst, wie flüssig sie auf diesem Gerät läuft
+const Messseite = lazy(() => import('./messen/Messseite'))
+const messen = new URLSearchParams(location.search).has('messen')
 if (!pruefen && !vorschau && !musik) {
   toeneEinrichten()
   neustartEinrichten()
@@ -46,6 +49,10 @@ createRoot(document.getElementById('root')!).render(
       ) : musik ? (
         <Suspense>
           <Hoerprobe />
+        </Suspense>
+      ) : messen ? (
+        <Suspense>
+          <Messseite />
         </Suspense>
       ) : (
         <App />

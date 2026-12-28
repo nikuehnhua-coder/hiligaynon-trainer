@@ -2,6 +2,7 @@
 // So sind beide Nachbarhalte fertig, bevor man sie braucht, und das Telefon hält nie die ganze Linie im Speicher.
 import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { nachIntro } from '../../intro/buehne'
+import { melden } from './messung'
 
 export const leerlauf = (f: () => void, spaetestens = 1200) => {
   if (typeof requestIdleCallback === 'function') { const id = requestIdleCallback(f, { timeout: spaetestens }); return () => cancelIdleCallback(id) }
@@ -43,10 +44,11 @@ export function useBereich({ ort, links, letzter, an }: { ort: number; links: ()
     steht.current = bereich
     const da = q.bestellt.indexOf(bereich)
     if (da >= 0) q.bestellt.splice(0, da + 1)
+    if (!q.bestellt.length) melden('zeichnen', false)
   })
 
   const [werkzeug] = useState(() => {
-    const bestelle = (neu: Bereich) => { q.bestellt.push(neu); startTransition(() => setBereich(neu)) }
+    const bestelle = (neu: Bereich) => { q.bestellt.push(neu); melden('zeichnen', true); startTransition(() => setBereich(neu)) }
     const weiter = () => {
       q.ab()
       const [w, [a, b]] = [wunsch.current, steht.current]

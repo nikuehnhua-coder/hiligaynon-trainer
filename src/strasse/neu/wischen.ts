@@ -4,6 +4,7 @@
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import type { SzenenGriff } from './anschluss'
+import { melden as messMelden } from './messung'
 import { NACHGEBEN, Nachlauf, SCHWUNG, WEIT, zielHalt } from './wischregeln'
 
 /** Ab hier zählt eine Bewegung als Wisch (Bildpunkte) */
@@ -64,7 +65,9 @@ export function useWischen(w: Wunsch) {
   const melden = () => {
     if (!offen.current) return
     offen.current = false
+    messMelden('seite', true)
     flushSync(() => jetzt.current.onHalt(blick.current))
+    messMelden('seite', false)
   }
   // Wer während der Fahrt einen Knopf drückt, meint den Halt, zu dem sie geht: Der muss dann schon gelten
   useEffect(() => {
@@ -86,6 +89,7 @@ export function useWischen(w: Wunsch) {
   }
   /** `zug`: so weit gezogen, in Halten */
   const loslassen = (von: number, zug: number, v: number) => {
+    messMelden('finger', false)
     const { griff, letzter, links, onRuhe } = jetzt.current
     const g = griff.current
     const m = g?.bild()
@@ -110,6 +114,7 @@ export function useWischen(w: Wunsch) {
     const g = jetzt.current.griff.current!
     const von = frei() ? g.kamera() / g.bild()!.abstand : blick.current
     jetzt.current.onStart?.()
+    messMelden('finger', true)
     return { von, k: g.fassen(richtung) }
   }
 

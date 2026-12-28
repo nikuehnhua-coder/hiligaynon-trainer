@@ -2,7 +2,7 @@
 // Hier wird nur gelesen. Der Stau ändert nie etwas am Lernstand.
 import { db, holeEinstellung } from '../../db'
 import { pfad, type Einheit } from '../../lernpfad'
-import { heutigerLerntag, tagBestimmer } from '../../lerntag'
+import { heutigerLerntag, lerntag, tagBestimmer } from '../../lerntag'
 import type { Ereignis } from './logik'
 
 interface Eintrag { zeit: number; tag?: string; lektionId: string }
@@ -44,7 +44,11 @@ export function mitWiederholungen(lektionen: Ereignis[], wiederholungen: { zeit:
 export interface StauDaten { ereignisse: Ereignis[]; heute: string; an: boolean; fahrt: boolean; derb: boolean; ton: boolean }
 export const OHNE_STAU: StauDaten = { ereignisse: [], heute: '', an: false, fahrt: false, derb: false, ton: false }
 
+/** Auf der Messseite steht immer ein langer Stau, damit es etwas zu messen gibt. Der Lernstand bleibt unberührt */
+const MESSEN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('messen')
+
 export async function stauDaten(): Promise<StauDaten> {
+  if (MESSEN) return { ereignisse: [{ zeit: Date.now() - 12 * 86_400_000, art: 'lektion', tag: lerntag(Date.now() - 12 * 86_400_000) }], heute: await heutigerLerntag(), an: true, fahrt: false, derb: false, ton: false }
   const tagVon = await tagBestimmer()
   const gelerntAm = new Map<string, number>()
   for (const k of await db.karten.toArray()) gelerntAm.set(k.wortId, Math.min(gelerntAm.get(k.wortId) ?? Infinity, k.erstelltAm))

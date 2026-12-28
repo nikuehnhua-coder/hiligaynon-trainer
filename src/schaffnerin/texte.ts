@@ -1,7 +1,6 @@
 // Alles, was die Schaffnerin sagt, an einer Stelle: [deutsch, englisch]. Hiligaynon steht hier nie, nur die Kennung eines Satzes aus data/saetze.
 // Ton: herzlich, schlagfertig, ein bisschen frech. Nie belehrend, nie ein Vorwurf. Höchstens zwei kurze Sätze je Blase.
 // Zu Orten nur Belegtes (Quellen: data/QUELLEN.md, Abschnitt „Was die Schaffnerin über Orte sagt“).
-import { alleLinien, LINIEN } from '../route'
 import type { Haltung, MUND } from './puppe'
 
 /** Arbeitsname. Nur hier ändern, die Texte holen ihn sich */
@@ -19,13 +18,10 @@ export interface Blase {
   ziel?: string
 }
 
-/** Erste und letzte Linie, die in der App wirklich zu sehen ist: Kommt eine dazu, stimmt der Satz von selbst */
-const [ERSTE, LETZTE] = [LINIEN[alleLinien[0]], LINIEN[alleLinien[alleLinien.length - 1]]]
-
 export const EINFUEHRUNG: Blase[] = [
   { haltung: 'winken', text: [`Hallo! Ich bin ${NAME}, ich kassiere im Island Queen. Rück ein Stück, ich zeig dir alles.`, `Hi! I’m ${NAME}, I collect the fares on the Island Queen. Scoot over, I’ll show you around.`] },
   { haltung: 'zeigen', ziel: '.buehne', text: ['Das ist unsere Strecke. An jedem Halt lernst du neue Wörter, dann fahren wir weiter.', 'This is our route. You pick up new words at every stop, then we drive on.'] },
-  { haltung: 'zeigenLinien', ziel: '.linien-wahl, .fp-linien', text: [`Hier sind alle Linien, von ${ERSTE.name} bis ${LETZTE.name}. Eine nach der anderen, wir haben Zeit.`, `Here are all the routes, from ${ERSTE.nameEn ?? ERSTE.name} to ${LETZTE.nameEn ?? LETZTE.name}. One after the other, there’s no rush.`] },
+  { haltung: 'zeigenLinien', ziel: '.linien-wahl, .fp-linien', text: ['Hier sind alle Linien, von Panay bis Negros Occidental. Eine nach der anderen, wir haben Zeit.', 'Here are all the routes, from Panay to Negros Occidental. One after the other, there’s no rush.'] },
   { haltung: 'zeigenUnten', ziel: '.tab[data-tab="vokabeln"]', text: ['Was du gelernt hast, liegt hier. Bevor dir ein Wort entwischt, hol ich es zurück.', 'Everything you’ve learned lives here. Before a word slips away, I’ll bring it back.'] },
   { haltung: 'zeigenUnten', miene: 'lacht', ziel: '.tab[data-tab="profil"]', text: ['Da sind deine Stempel und die Einstellungen. Mich kannst du dort auch abschalten, aber wer macht denn so was.', 'Your stamps and the settings are here. You can switch me off there too, but who would do that.'] },
   { haltung: 'jubeln', satz: 's3-sige-dali', text: ['Genug geredet, hier geht’s los. Acht bis zehn Wörter, das schaffst du sogar im Stehen.', 'Enough talking, this is where it starts. Eight to ten words, you can do that standing up.'] },

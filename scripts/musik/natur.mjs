@@ -17,7 +17,7 @@ export function meer(saat = 5, dauer = 12) {
     const [t1, t2, h] = [filter('tief', 700, 0.5), filter('tief', 3200, 0.5), filter('hoch', 140)]
     const roh = Float64Array.from({ length: n + ueber }, () => h(t2(t1(rnd() * 2 - 1))))
     return Float64Array.from({ length: n }, (_, k) => (k < ueber ? roh[k] * Math.sqrt(k / ueber) + roh[n + k] * Math.sqrt(1 - k / ueber) : roh[k]))
-  }), -16)
+  }), -22)
 }
 
 /** Eine einzelne Welle: rollt an, bricht weich, zieht zischend ab. `gross` 0–1 */
@@ -47,10 +47,10 @@ export function welle(saat, gross) {
       return hoch(tief2 * 2.4 * kraft + (zisch2 - tief1 * 0.5) * 0.42 * saum)
     })
   })
-  return aufSpitze(weichRand(s, 0.4, 1.4), -9 - (1 - gross) * 4)
+  return aufSpitze(weichRand(s, 0.4, 1.4), -5 - (1 - gross) * 3)
 }
 
-/** Ferne Möwe: ein paar Rufe, jeder steigt kurz an und fällt dann ab; viel Raum, kaum Höhen */
+/** Möwe: ein paar Rufe, jeder steigt kurz an und fällt dann ab. Klar zu erkennen, aber ohne schrille Höhen */
 export function moewe(saat, rufe) {
   const rnd = zufall(saat)
   const ziel = spur(1.2 + rufe * 0.62 + 2.4)
@@ -68,14 +68,14 @@ export function moewe(saat, rufe) {
       p += (2 * Math.PI * f) / RATE
       const huelle = Math.sin(Math.PI * Math.min(1, x / 0.24) * 0.5) * (1 - x) ** 0.8
       const zittern = 1 - 0.22 * (0.5 + 0.5 * Math.sin((2 * Math.PI * rau * k) / RATE))
-      return huelle * zittern * (Math.sin(p) + 0.5 * Math.sin(2 * p + 0.4) + 0.24 * Math.sin(3 * p + 1) + 0.03 * (rnd() * 2 - 1))
+      return huelle * zittern * (Math.sin(p) + 0.62 * Math.sin(2 * p + 0.4) + 0.38 * Math.sin(3 * p + 1) + 0.14 * Math.sin(4 * p + 2) + 0.03 * (rnd() * 2 - 1))
     })
     legen(ziel, ton, zeit, 0.5 * (1 - r * 0.09), 0, false)
     zeit += dauer + 0.09 + rnd() * 0.16
   }
-  const fern = faerben(faerben(ziel, () => filter('tief', 1900), false), () => filter('hoch', 500), false)
-  const nass = hall(fern, { menge: 0.75, laenge: 0.86, dumpf: 0.55, kreis: false })
-  return aufSpitze(weichRand(nass, 0.01, 0.8), -14)
+  const fern = faerben(faerben(ziel, () => filter('tief', 3400), false), () => filter('hoch', 500), false)
+  const nass = hall(fern, { menge: 0.4, laenge: 0.84, dumpf: 0.5, kreis: false })
+  return aufSpitze(weichRand(nass, 0.01, 0.8), -9)
 }
 
 /* ---------------- Kurze Klänge ---------------- */

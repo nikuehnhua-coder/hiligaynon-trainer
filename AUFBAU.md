@@ -70,7 +70,7 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   `Bewegt.tsx` bewegt sie, solange sie da ist; `Auftritt.tsx` (Platz, Blase, Ausschnitt) wird erst geladen, wenn sie kommt. Welche Linien sie nennt, kommt aus `linien.ts`. `alt/` ist die erste Fassung, nur für die Vorschauseite.
   Vorschauseite nur für ihn: `…/?schaffnerin` (alt und neu nebeneinander, Haltungen und Eigenheiten in Bewegung, Entwürfe, jeder Auftritt per Knopf, ohne Lernstand). In Tests ist sie aus, außer mit `mitSchaffnerin: true`. Regeln der Figur: `STIL.md` 36.
 - **Hörprobe** (`src/hoerprobe/`, `…/?musik`, nicht verlinkt, nicht in der App eingebaut): fertige Dateien in `public/hoerprobe/`, berechnet von `scripts/musik/bauen.mjs` (`stuecke.mjs` Noten, `kai.mjs` die neuen Fassungen von „Morgens am Kai“, `klaenge.mjs` Instrumente,
-  `natur.mjs` Meer, Möwen, kurze Klänge). Die Schleife liegt vorn und hinten 0,25 s über, damit die Komprimierung an der Naht nicht knackt. Die Dateien werden nicht offline gespeichert.
+  `natur.mjs` Meer, Möwen, kurze Klänge, `mischung.mjs` „Alles zusammen“ mit festen Zeiten und Pegeln). Die Schleife liegt vorn und hinten 0,25 s über, damit die Komprimierung an der Naht nicht knackt. Die Dateien werden nicht offline gespeichert.
   Fassungen desselben Stücks (`KAI` in `spieler.ts`) wechseln im selben Takt, auch bei anderem Tempo (`tempo` in `STUECKE`).
 - **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Klingen fliegen dicht an der Kamera vorbei in die Tiefe und werden zur Sonne, dann Strahlen und Name (Zeiten in `ZEIT`, zusammen
   knapp 3 s); danach wandert die Sonne in 0,7 s an ihren Platz in der Szene, nachts wird sie zum Mond. Einmal je Öffnen, Antippen oder Taste

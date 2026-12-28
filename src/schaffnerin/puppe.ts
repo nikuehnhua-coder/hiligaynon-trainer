@@ -20,16 +20,16 @@ export interface Stellung {
 export type Schluessel = keyof Stellung
 type Mund = Pick<Stellung, 'mxl' | 'myl' | 'mxr' | 'myr' | 'mo' | 'mu' | 'mk' | 'mz' | 'ml'>
 
-export const SCHULTER = { l: [-41, 98] as Punkt, r: [47, 98] as Punkt }
+export const SCHULTER = { l: [-37, 97] as Punkt, r: [43, 97] as Punkt }
 const m = (mxl: number, myl: number, mxr: number, myr: number, mo: number, mu: number, mk: number, mz: number, ml: number): Mund => ({ mxl, myl, mxr, myr, mo, mu, mk, mz, ml })
 export const MUND = {
-  laechelt: m(-2, 24.6, 32, 21, 32.4, 32.4, 9, 0, 3.4),
-  hoert: m(0, 25.4, 30, 22.4, 31.4, 31.4, 9, 0, 3.4),
-  lacht: m(-3, 22.8, 34, 19.4, 28.4, 45.5, 8, 5.6, 1.7),
-  gross: m(-5.5, 20.6, 36.500, 16.6, 27, 54, 7, 7, 1.7),
-  schief: m(2, 30, 33, 22.4, 28.6, 28.6, 10, 0, 3.4),
-  o: m(9.500, 30, 24.500, 29.4, 19.5, 42, -1, 0, 2.4),
-  spitz: m(8, 28, 27, 25, 30.4, 30.4, 6, 0, 3.9),
+  laechelt: m(3.5, 29.2, 27.5, 27.4, 33.8, 33.8, 7, 0, 2),
+  hoert: m(5, 29.8, 26.5, 28.2, 33, 33, 6, 0, 2),
+  lacht: m(2.5, 28, 29, 25.8, 30.6, 43.5, 5.5, 4.4, 1.8),
+  gross: m(1, 27, 31, 24.6, 30, 48.5, 5, 5.2, 1.8),
+  schief: m(6, 32.4, 26.5, 28.8, 30.8, 30.8, 6, 0, 2),
+  o: m(10, 32.4, 22, 31.8, 25.5, 41, 0, 0, 2.2),
+  spitz: m(8.5, 31.4, 23.5, 30, 32.2, 32.2, 4, 0, 2.4),
 }
 
 const grad = (r: number) => (r * 180) / Math.PI
@@ -39,7 +39,7 @@ const ab = (w: number, von: number) => ((((w - von) % 360) + 360) % 360) + von
 interface Glied { b: Punkt; c: Punkt; hand: HandForm; w: number; redet?: number }
 interface Bild { l: Glied; r: Glied; kopf?: number; dreh?: number; nick?: number; neig?: number; blick?: Punkt; lid?: number; unter?: number; brauen?: [number, number, number, number]; mund: keyof typeof MUND; faecher?: number; kappe?: number; /** Wohin sie zurückfällt, wenn sie fertig geredet hat */ danach?: Haltung; winkt?: boolean }
 
-const HUEFTE: Glied = { b: [-88, 140], c: [-63, 170], hand: 'huefte', w: 112 }
+const HUEFTE: Glied = { b: [-85, 141], c: [-58, 171], hand: 'huefte', w: 112 }
 const GELD: Glied = { b: [80, 138], c: [88, 92], hand: 'geld', w: 6 }
 const BILDER: Record<Haltung, Bild> = {
   ruhig: { l: HUEFTE, r: GELD, kopf: 3, dreh: 1, lid: 8.2, unter: 5.4, brauen: [-1, -1, 0, 0], mund: 'hoert' },
@@ -254,24 +254,25 @@ export class Puppe {
     let i = r.laute.length - 1
     while (i >= 0 && r.laute[i].ab > t) i--
     const l = i < 0 ? { ab: 0, auf: 0, rund: 0 } : r.laute[i]
-    const breit = z.mu - z.mo > 20 ? 1 : 0 // lacht beim Reden
-    const auf = (t - l.ab < 95 ? l.auf : l.auf * 0.25) * (breit ? 1.25 : 1)
+    const breit = z.mu - z.mo > 12 ? 1 : 0 // lacht beim Reden
+    const auf = (t - l.ab < 95 ? l.auf : l.auf * 0.25) * (breit ? 1.15 : 1)
     const satz = r.saetze.find((x) => t >= x.ab - 120 && t < x.bis)
     const rund = Math.max(0, l.rund) * auf
     if (this.h === 'ueberrascht' && t < 420) return
-    const [mx, my] = [(z.mxl + z.mxr) / 2, (z.myl + z.myr) / 2]
-    const schmal = 0.92 - rund * 0.36
-    const neig = (z.myr - z.myl) * schmal
-    z.mxl = mx + (z.mxl - mx) * schmal
-    z.mxr = mx + (z.mxr - mx) * schmal
+    // Der Mund bleibt beim Reden, wo er ist: Die Oberlippe hebt sich kaum, nur der Unterkiefer geht auf und zu
+    const ruhe = MUND[this.h === 'genervt' ? 'schief' : 'laechelt']
+    const [mx, my] = [(ruhe.mxl + ruhe.mxr) / 2, (ruhe.myl + ruhe.myr) / 2]
+    const schmal = (breit ? 1 : 0.92) - rund * 0.36
+    const neig = (ruhe.myr - ruhe.myl) * schmal
+    z.mxl = mx + (ruhe.mxl - mx) * schmal
+    z.mxr = mx + (ruhe.mxr - mx) * schmal
     z.myl = my - neig / 2 + rund * 3
     z.myr = my + neig / 2 + rund * 3
-    // Genervt redet sie mit geradem Mund, sonst lächelt sie dabei
-    z.mo = my + (this.h === 'genervt' ? 1.5 : 5.5) - rund * 5
-    z.mu = z.mo + 1 + auf * 17
-    z.mk = 8 - rund * 7
-    z.mz = 5 * (1 - rund * 0.6)
-    z.ml = 2.300
+    z.mo = ruhe.mo - auf * 1.8 - rund * 3
+    z.mu = ruhe.mo + 0.4 + auf * 11
+    z.mk = 6.5 - rund * 5.5
+    z.mz = 3.8 * (1 - rund * 0.6)
+    z.ml = 2
     if (satz) {
       const u = (t - satz.ab) / Math.max(1, satz.bis - satz.ab)
       const bogen = Math.sin(Math.PI * Math.min(1, Math.max(0, u)))

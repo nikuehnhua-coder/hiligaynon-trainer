@@ -21,7 +21,7 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
   const werte = await p.evaluate(async () => {
     const c = new OfflineAudioContext(2, 1, 44100)
     const aus = {}
-    for (const [name, dauer] of Object.entries({ 'kai-schwung': 110, 'kai-gemuetlich': 120, 'kai-a': 102.857, 'kai-b': 102.857, 'kai-c': 102.857, morgen: 68.571, mittag: 67.2, abend: 75.789, meer: 12, richtig: 0, falsch: 0, geschafft: 0, halt: 0, 'welle-1': 0, 'welle-4': 0, 'moewe-1': 0, 'moewe-3': 0 })) {
+    for (const [name, dauer] of Object.entries({ 'kai-meer': 110, 'kai-schwung': 110, 'kai-gemuetlich': 120, 'kai-a': 102.857, 'kai-b': 102.857, 'kai-c': 102.857, morgen: 68.571, mittag: 67.2, abend: 75.789, meer: 12, richtig: 0, falsch: 0, geschafft: 0, halt: 0, 'welle-1': 0, 'welle-4': 0, 'moewe-1': 0, 'moewe-3': 0 })) {
       const b = await c.decodeAudioData(await (await fetch(`hoerprobe/${name}.m4a`)).arrayBuffer())
       let [spitze, naht, sonst] = [0, 0, 0]
       for (const kanal of [0, 1]) {
@@ -66,7 +66,13 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
   await druecken(/^Mangoschatten/, true)
   pruefe((await p.locator('.hp-stueck[aria-pressed="true"]').count()) === 1, `${art}: zwei Stücke zugleich an`)
   await druecken(/^Mangoschatten/, false)
-  await druecken(/Wellen und Möwen/, true)
+  await druecken(/^Wellen und Möwen/, true)
+  // Das Meer darf nie doppelt laufen: „Alles zusammen“ schaltet es aus, und wer es dann anschaltet, hört das Lied allein weiter
+  const an = () => p.$$eval('.hp-stueck[aria-pressed="true"] b', (l) => l.map((e) => e.textContent).join('+'))
+  await druecken(/^Alles zusammen/, true)
+  pruefe((await an()) === 'Alles zusammen', `${art}: neben „Alles zusammen“ läuft noch etwas (${await an()})`)
+  await druecken(/^Wellen und Möwen/, true)
+  pruefe((await an()) === 'Mit Schwung+Wellen und Möwen', `${art}: Meer doppelt (${await an()})`)
   for (const n of ['Richtig', 'Falsch', 'Lektion geschafft', 'Halt erreicht']) await druecken(new RegExp(`^${n}$`), true)
   await p.locator('input[type=range]').first().fill('0.2')
   pruefe(!(await p.getByRole('alert').count()), `${art}: Fehlermeldung zu sehen`)

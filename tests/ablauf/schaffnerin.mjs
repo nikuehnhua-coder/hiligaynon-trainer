@@ -32,7 +32,7 @@ await laufen('schaffnerin', 4191, process.env.GERAET ? [process.env.GERAET] : ['
     }
   }
   pruefe(stellen.size === 1, `sie wandert in der Einführung: ${[...stellen].join(' / ')}`)
-  pruefe([...texte].some((x) => x.includes('von Iloilo City bis Nord-Iloilo')), 'Text zu den Linien passt nicht zu den sichtbaren Linien')
+  pruefe([...texte].some((x) => x.includes('von Panay bis Negros Occidental')), 'Text zu den Linien fehlt')
   pruefe(texte.size === 6, `${texte.size} statt 6 Schritte`)
   pruefe(!(await lager(seite)).gesagt.length, 'vor dem Ende schon gemerkt')
   await seite.click('.sch-weiter')

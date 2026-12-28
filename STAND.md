@@ -4,11 +4,13 @@ Stand: 2026-12-28. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 
 ## Schaffnerin 2 und Musik (2026-12-28)
 Auftrag: `auftraege-archiv/AUFTRAG-SCHAFFNERIN-2.md`, selbst Entschiedenes: `FRAGEN.md` 32 und 34. Alles live.
-- **Schaffnerin** (Arbeitsname Maymay): steht in der Einführung fest an einer Stelle, bewegt sich weich, zeigt und schaut richtig, neu gezeichnet; alt und neu nebeneinander auf `…/?schaffnerin`. Regeln: `STIL.md` 36.
+- **Schaffnerin** (Arbeitsname Maymay): steht in der Einführung fest an einer Stelle, bewegt sich weich, zeigt und schaut richtig, neu gezeichnet, danach auf seinen Wunsch Mund (schmaler, saubere Winkel, bleibt beim Reden am Platz) und Körper (Taille, Hüfte, schmalere Schultern und Arme) überarbeitet; Linientext fest „von Panay bis Negros Occidental“ (sein Wortlaut); alt und neu nebeneinander auf `…/?schaffnerin`. Regeln: `STIL.md` 36.
   Noch nicht zufrieden: Beim Zeigen zur Straße ist der Finger klein gegen die Scheine; auf 320 Pixel breiten Handys ist die Blase schmal und hoch. Ihre Sätze hat noch keine Muttersprachlerin geprüft (Liste in `FRAGEN.md` 32).
 - **Musik: nur Hörprobe** (`…/?musik`), nicht eingebaut. Die Fassungen A, B, C mit weicheren Klängen fand er alle schlechter als das Original, vor allem die Instrumente (stehen eingeklappt ganz unten auf der Seite).
   **Sein Urteil zum Klang:** Ukulele des Originals „super, kein Grund zur Veränderung“; Marimba aus „Mangoschatten“ statt der Kalimba; Pfeifen aus C ist „cool“; mehr Schwung wie Mangoschatten, Charakter behalten.
-  Danach gebaut: `kaiVomOriginal` in `scripts/musik/kai.mjs`, ein Stück in zwei Tempi („Mit Schwung“ 96, „Gemütlich“ 88), nur mit den Instrumenten aus `stuecke.mjs`, Pfeifen in den letzten 12 Takten. Wartet auf sein Urteil.
+  Danach gebaut: `kaiVomOriginal` in `scripts/musik/kai.mjs`, ein Stück in zwei Tempi („Mit Schwung“ 96, „Gemütlich“ 88), nur mit den Instrumenten aus `stuecke.mjs`.
+  Sein Urteil: „Mit Schwung“ ist „deutlich besser“, aber Übergänge klangen „erzwungen“, Pfeifen früher, Möwen lauter und markanter, weniger Grundrauschen, Wellen lauter und etwas öfter. Umgesetzt: Teile schließen auf G und leiten über
+  G7 weiter, Pfeifen ab 1:00 statt 1:20, Meer neu abgestimmt, dazu „Alles zusammen“ (`scripts/musik/mischung.mjs`), fest abgemischt. Wartet auf sein Urteil.
   **Wenn er etwas auswählt, so einbauen:** Ton nur bei offener Straße im Lernen-Tab, sonst weich ausblenden; eigener Schalter, unabhängig von den Klängen; der Stummschalter des iPhones gilt und
   Musik des Nutzers läuft weiter (`navigator.audioSession.type = 'ambient'`, wo vorhanden; die Hörprobe benutzt absichtlich `playback`); am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen;
   fertige kleine Tondateien, nie dauernd berechnen. Danach Wärme und Last prüfen (`tests/leistung.mjs`).
@@ -39,7 +41,7 @@ Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidu
 3. **Auf seinem iPhone ansehen lassen** (Tempo und Wärme hat er am 26.12. bestätigt): Wischen und „Stau ansehen“ nach dem Nachtrag, Anmeldecode, Intro, Fahrt, Nachtlicht, Update, Offline, Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 17.
-5. **Seine Meinung:** Name der Schaffnerin und welches Tempo von „Morgens am Kai“ („Mit Schwung“ oder „Gemütlich“; `FRAGEN.md` 32 und 34). Danach die Musik einbauen.
+5. **Seine Meinung:** Name der Schaffnerin und ob „Alles zusammen“ von „Morgens am Kai“ so passt ( `FRAGEN.md` 32 und 34). Danach die Musik einbauen.
 6. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git

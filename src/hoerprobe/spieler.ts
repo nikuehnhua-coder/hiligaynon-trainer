@@ -3,6 +3,7 @@ const ORDNER = `${import.meta.env.BASE_URL}hoerprobe/`
 /** Vor und hinter der Schleife liegt sie noch einmal: Die komprimierte Datei darf dort ungenau sein (RAND in scripts/musik/bauen.mjs) */
 const RAND = 0.25
 export const STUECKE = {
+  'kai-meer': { name: 'Alles zusammen', dauer: 110, tempo: 96, text: '„Mit Schwung“ mit Wellen und Möwen, fertig abgemischt.' },
   'kai-schwung': { name: 'Mit Schwung', dauer: 110, tempo: 96, text: 'Fast so flott wie Mangoschatten.' },
   'kai-gemuetlich': { name: 'Gemütlich', dauer: 120, tempo: 88, text: 'Genau dasselbe Stück, nur etwas langsamer, näher am Original.' },
   morgen: { name: 'Das Original', dauer: 68.571, tempo: 84, text: 'Die erste Fassung mit der Kalimba, zum Vergleich.' },
@@ -14,7 +15,7 @@ export const STUECKE = {
 } as const
 export type Stueck = keyof typeof STUECKE
 /** Fassungen desselben Stücks: Beim Umschalten geht es im selben Takt weiter, auch wenn das Tempo anders ist */
-export const KAI: Stueck[] = ['kai-schwung', 'kai-gemuetlich', 'morgen']
+export const KAI: Stueck[] = ['kai-meer', 'kai-schwung', 'kai-gemuetlich', 'morgen']
 export const FRUEHER: Stueck[] = ['kai-a', 'kai-b', 'kai-c']
 export type Regler = 'musik' | 'wellen' | 'moewen'
 export const KLAENGE = { richtig: 'Richtig', falsch: 'Falsch', geschafft: 'Lektion geschafft', halt: 'Halt erreicht' } as const
@@ -79,7 +80,7 @@ export function spielerBauen(werte: Record<Regler, number>) {
     g.gain.setTargetAtTime(0, ab, sanft)
     q.stop(ab + sanft * 6)
   }
-  /** Wellen kommen alle 5 bis 14 Sekunden, Möwen selten; Größe, Seite und Höhe wechseln jedes Mal */
+  /** Wellen kommen alle 4 bis 11 Sekunden, Möwen selten; Größe, Seite und Höhe wechseln jedes Mal */
   let [letzteWelle, letzteMoewe] = [0, 0]
   const andere = (n: number, alt: number) => { let k = alt; while (k === alt) k = 1 + Math.floor(Math.random() * n); return k }
   const naturAn = async () => {
@@ -87,12 +88,12 @@ export function spielerBauen(werte: Record<Regler, number>) {
     const spaeter = (platz: number, ms: number, f: () => void) => (natur[platz] = window.setTimeout(f, ms))
     const welleKommt = () => {
       letzteWelle = andere(4, letzteWelle)
-      void holen(`welle-${letzteWelle}`).then((b) => natur.length && geben(b, weg.wellen, { tempo: zwischen(0.88, 1.1), seite: zwischen(-0.5, 0.5), staerke: zwischen(0.55, 1) }))
-      spaeter(0, zwischen(5000, 14000), welleKommt)
+      void holen(`welle-${letzteWelle}`).then((b) => natur.length && geben(b, weg.wellen, { tempo: zwischen(0.88, 1.1), seite: zwischen(-0.5, 0.5), staerke: zwischen(0.75, 1) }))
+      spaeter(0, zwischen(4000, 11000), welleKommt)
     }
     const moeweRuft = () => {
       letzteMoewe = andere(4, letzteMoewe)
-      void holen(`moewe-${letzteMoewe}`).then((b) => natur.length && geben(b, weg.moewen, { tempo: zwischen(0.9, 1.08), seite: zwischen(-0.8, 0.8), staerke: zwischen(0.3, 0.8) }))
+      void holen(`moewe-${letzteMoewe}`).then((b) => natur.length && geben(b, weg.moewen, { tempo: zwischen(0.9, 1.08), seite: zwischen(-0.8, 0.8), staerke: zwischen(0.65, 1) }))
       spaeter(1, zwischen(18000, 55000), moeweRuft)
     }
     spaeter(0, 400, welleKommt)

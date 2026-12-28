@@ -21,10 +21,17 @@ export default function Hoerprobe() {
       holen().musikAus()
     } else {
       setStueck(s)
+      // In „Alles zusammen“ ist das Meer schon drin
+      if (s === 'kai-meer' && meer) { setMeer(false); void holen().meerAn(false) }
       versuchen(holen().spielen(s))
     }
   }
-  const meerUm = () => { setMeer(!meer); versuchen(holen().meerAn(!meer)) }
+  const meerUm = () => {
+    // Läuft „Alles zusammen“, geht das Lied allein weiter, sonst wäre das Meer doppelt da
+    if (!meer && stueck === 'kai-meer') waehlen('kai-schwung')
+    setMeer(!meer)
+    versuchen(holen().meerAn(!meer))
+  }
   const [stelle, setStelle] = useState(0)
   useEffect(() => {
     if (!stueck) return
@@ -41,8 +48,8 @@ export default function Hoerprobe() {
     <main className="hoerprobe">
       <h1>Hörprobe</h1>
       <p>Nur für dich, die Seite ist nirgends verlinkt. In der App ist noch nichts davon eingebaut.</p>
-      <h2>Morgens am Kai, neu vom Original aus</h2>
-      <p>Die Ukulele ist dieselbe wie im Original. Die Melodie spielt jetzt die Marimba aus Mangoschatten, dazu Bass, Rassel und eine Hand auf dem Holz. Zum Schluss pfeift jemand die fröhliche Melodie.</p>
+      <h2>Morgens am Kai</h2>
+      <p>Oben alles zusammen, darunter das Lied allein. Die Übergänge sind neu, und das Pfeifen fängt jetzt schon kurz nach der Hälfte an.</p>
       <p>Tipp während der Musik auf eine andere Fassung: Sie macht im selben Takt weiter.</p>
       {KAI.map(knopf)}
       <h2>Die anderen zwei Stücke</h2>
@@ -50,9 +57,10 @@ export default function Hoerprobe() {
       <h2>Meer</h2>
       <button className="hp-stueck" aria-pressed={meer} onClick={meerUm}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{meer ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}</svg>
-        <span><b>Wellen und Möwen</b>Kommen in ungleichen Abständen, die Möwen selten und weit weg. Passt zu jedem Stück.</span>
+        <span><b>Wellen und Möwen</b>Nur das Meer, ohne Lied. Du kannst es auch zu jedem Stück dazuschalten.</span>
       </button>
       <h2>Lautstärke</h2>
+      <p>Wellen und Möwen gelten nur für das Meer einzeln. In „Alles zusammen“ sind sie fest abgemischt.</p>
       {REGLER.map(([r, name]) => (
         <label key={r} className="hp-regler">
           <span>{name}</span>

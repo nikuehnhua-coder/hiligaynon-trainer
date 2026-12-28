@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { tonVon } from './aufnahmen'
 import { keinTon } from './keinTon'
 import { audioKontext } from './klang'
+import { musikLeiser } from './musik'
 import { tx } from './sprache'
 import { verlangsamt } from './ton'
 import { tonDatei } from './tonspeicher'
@@ -58,8 +59,10 @@ export async function sprich(ding: { id: string }, automatisch = false, langsam 
   quelle.buffer = b
   quelle.connect(c.destination)
   laufend = quelle
+  musikLeiser(true)
   quelle.start()
   await new Promise<void>((fertig) => (quelle.onended = () => fertig()))
+  if (laufend === quelle) musikLeiser(false)
   return 'gespielt'
 }
 

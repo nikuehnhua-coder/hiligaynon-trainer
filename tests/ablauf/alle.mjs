@@ -31,6 +31,7 @@ const ablaeufe = [
   ['tastatur.mjs'],
   ['schaffnerin.mjs'],
   ['schaffnerin-platz.mjs'],
+  ['musik.mjs'],
   ['ueberstand.mjs'],
   ['stau.mjs', 'lernen'],
   ['stau.mjs', 'ausfall'],

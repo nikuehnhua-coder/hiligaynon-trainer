@@ -8,6 +8,8 @@ const skript = { content: readFileSync(new URL('stumm.browser.js', import.meta.u
 const ohneIntro = { content: "try { sessionStorage.setItem('intro', '1') } catch {}" }
 /** Die Schaffnerin würde sich über jeden Ablauf legen: nur mit newContext({ mitSchaffnerin: true }) */
 const ohneSchaffnerin = { content: "try { localStorage.setItem('ohne-schaffnerin', '1') } catch {}" }
+/** Musik der Startseite zählt sonst bei den Tönen mit: nur mit newContext({ mitMusik: true }) */
+const ohneMusik = { content: "try { localStorage.setItem('ohne-musik', '1') } catch {}" }
 
 /** Ist der Bildschirm des Macs gesperrt, stellt der WebKit-Testbrowser Mausereignisse um ein festes Stück versetzt zu (am 26.12. gemessen, auch bei
  *  der alten Fassung). Dann wird die Stelle ausgeglichen und, wo es Touch gibt, statt mit der Maus mit dem Finger getippt; sonst bleibt alles, wie es ist. */
@@ -46,11 +48,12 @@ function stummerBrowser(browser) {
   const ausgleich = browser.browserType().name() === 'webkit' ? mausAusgleichen : (s) => s
   const [kontext, seite] = [browser.newContext.bind(browser), browser.newPage.bind(browser)]
   browser.newContext = async (o) => {
-    const { mitIntro, mitSchaffnerin, ...rest } = o ?? {}
+    const { mitIntro, mitSchaffnerin, mitMusik, ...rest } = o ?? {}
     const k = await kontext(rest)
     await k.addInitScript(skript)
     if (!mitIntro) await k.addInitScript(ohneIntro)
     if (!mitSchaffnerin) await k.addInitScript(ohneSchaffnerin)
+    if (!mitMusik) await k.addInitScript(ohneMusik)
     const neu = k.newPage.bind(k)
     k.newPage = async () => ausgleich(await neu(), rest.hasTouch)
     return k
@@ -60,6 +63,7 @@ function stummerBrowser(browser) {
     await s.context().addInitScript(skript)
     await s.context().addInitScript(ohneIntro)
     await s.context().addInitScript(ohneSchaffnerin)
+    await s.context().addInitScript(ohneMusik)
     return ausgleich(s, o?.hasTouch)
   }
   return browser

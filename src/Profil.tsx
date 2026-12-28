@@ -38,6 +38,7 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
       grammatik: await fertigeGrammatik(),
       tagesziel: await holeEinstellung('tagesziel', STANDARD_TAGESZIEL),
       toene: await holeEinstellung('toene', true),
+      musik: await holeEinstellung('musik', true),
       tagNacht: await holeEinstellung('tag-nacht', true),
       stau: {
         'stau': await holeEinstellung('stau', true),
@@ -130,8 +131,15 @@ export default function Profil({ onGrammatik, onEinfuehrung }: { onGrammatik: (g
             </label>
             <label className="zeile">
               <span className="zeile-text">
+                {tx('Musik', 'Music')}
+                <small>{tx('Auf der Straße und wenn die Schaffnerin etwas erklärt', 'On the street and when the conductor explains something')}</small>
+              </span>
+              <input type="checkbox" className="schalter-knopf" checked={daten.musik} onChange={(e) => setzeEinstellung('musik', e.target.checked)} />
+            </label>
+            <label className="zeile">
+              <span className="zeile-text">
                 {tx('Gerade kein Ton', 'Can’t listen now')}
-                <small>{tx('Bis morgen keine Höraufgaben, nur auf diesem Gerät', 'No listening tasks until tomorrow, on this device only')}</small>
+                <small>{tx('Bis morgen keine Höraufgaben und keine Musik, nur auf diesem Gerät', 'No listening tasks and no music until tomorrow, on this device only')}</small>
               </span>
               <input type="checkbox" className="schalter-knopf" checked={ohneTon} onChange={(e) => keinTonSetzen(e.target.checked)} />
             </label>

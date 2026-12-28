@@ -1,7 +1,7 @@
 // Leistung und Stabilität der gebauten App messen (vorher npm run build). Ganz allein laufen lassen, bei ruhigem Mac.
 //   node tests/leistung.mjs [linien|wischen|ruhe|wege] [chromium|webkit]     ohne Angabe: alle vier in Chromium, zusammen rund 4 Minuten
 //   DIST=<Ordner> misst einen anderen Bau (alt gegen neu), LINIE=4 HALT=2 eine andere Stelle, BREMSE=4 bremst den Prozessor (nur Chromium),
-//   MINUTEN=10 (oder SEKUNDEN=10) ändert die Dauer von „ruhe“, STIL='.boje{animation:none}' schaltet dort zum Suchen etwas ab, STAU=1 mit langem Stau, WARTE=100 lässt „ruhe“ erst nach 100 s messen (dann döst die Szene), WECHSEL=100 und WISCHE=50 ändern die Anzahl, ZEIT=21 die Uhrzeit, JSON=1 gibt nur Zahlen aus.
+//   MINUTEN=10 (oder SEKUNDEN=10) ändert die Dauer von „ruhe“, STIL='.boje{animation:none}' schaltet dort zum Suchen etwas ab, STAU=1 mit langem Stau, WARTE=100 lässt „ruhe“ erst nach 100 s messen (dann döst die Szene), WECHSEL=100 und WISCHE=50 ändern die Anzahl, ZEIT=21 die Uhrzeit, MUSIK=1 lässt bei „ruhe“ die Musik laufen (nur webkit), JSON=1 gibt nur Zahlen aus.
 // Speicher: ganzer Prozess der Seite (das zählt für das Handy). Last: Rechenzeit aller Prozesse des Browsers, 100 % = ein Kern voll.
 import { execFileSync } from 'node:child_process'
 import { createReadStream, existsSync, statSync } from 'node:fs'
@@ -42,7 +42,7 @@ const seitenProzess = () => eigene().filter((p) => (inWebkit ? /WebContent/ : /t
 const grafik = () => eigene().filter((p) => (inWebkit ? /\.GPU/ : /type=gpu/).test(p.was)).reduce((s, p) => s + p.mb, 0)
 
 async function start({ stau = !!U.STAU, bremse = Number(U.BREMSE ?? 1) } = {}) {
-  const k = await b.newContext({ ...(inWebkit ? devices['iPhone 14'] : { deviceScaleFactor: 3, hasTouch: true, isMobile: true }), viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, locale: 'de-DE', serviceWorkers: 'block' })
+  const k = await b.newContext({ ...(inWebkit ? devices['iPhone 14'] : { deviceScaleFactor: 3, hasTouch: true, isMobile: true }), viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, locale: 'de-DE', serviceWorkers: 'block', mitMusik: !!U.MUSIK })
   await k.route(/dexie\.cloud/, (r) => r.abort())
   await k.addInitScript((h) => {
     const alt = Date.prototype.getHours
@@ -200,7 +200,9 @@ const ablaeufe = {
   async ruhe() {
     const { s, c, zahlen, ende } = await start()
     if (U.STIL) await s.addStyleTag({ content: U.STIL }) // zum Suchen: einzelne Bewegungen abschalten
+    if (U.MUSIK) await s.keyboard.press('Shift') // erst nach einer Berührung darf sie spielen
     await pause(Number(U.WARTE ?? 6) * 1000)
+    if (U.MUSIK && !(await s.evaluate(() => window.tonAusgeloest.aufnahme))) throw new Error('Die Musik spielt nicht (Test-Chromium kann kein AAC: webkit nehmen)')
     const ms = U.MINUTEN ? Number(U.MINUTEN) * 60_000 : Number(U.SEKUNDEN ?? 20) * 1000
     if (U.ZEIGEN) console.log(await s.evaluate(() => { const m = {}; for (const a of document.getAnimations()) if (a.playState === 'running') { const k = `${a.animationName ?? a.transitionProperty ?? a.id} ${a.effect.target?.getAttribute?.('class')} ${a.effect.getTiming().duration}`; m[k] = (m[k] ?? 0) + 1 } return m }))
     // Ein Rechenkern hat immer zu tun: Sonst taktet der Mac herunter, wenn die Seite wenig tut, und dieselbe Arbeit sähe teurer aus

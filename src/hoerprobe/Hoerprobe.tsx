@@ -1,4 +1,4 @@
-// Hörprobe nur für Nikolas (…/?musik), nirgends verlinkt. In der App selbst ist davon nichts eingebaut.
+// Hörprobe nur für Nikolas (…/?musik), nirgends verlinkt. Die Musik der App selbst: src/musik.ts.
 import { useEffect, useRef, useState } from 'react'
 import { FRUEHER, KAI, KLAENGE, type Klang, type Regler, spielerBauen, STUECKE, type Stueck } from './spieler'
 import './hoerprobe.css'
@@ -47,7 +47,7 @@ export default function Hoerprobe() {
   return (
     <main className="hoerprobe">
       <h1>Hörprobe</h1>
-      <p>Nur für dich, die Seite ist nirgends verlinkt. In der App ist noch nichts davon eingebaut.</p>
+      <p>Nur für dich, die Seite ist nirgends verlinkt. In der App spielen inzwischen „Morgens am Kai“ (Mit Schwung) und der Anfang von „Mangoschatten“, wenn die Schaffnerin da ist. Meer, Möwen und Klänge gibt es bisher nur hier.</p>
       <h2>Morgens am Kai</h2>
       <p>Oben alles zusammen, darunter das Lied allein. Es spielt immer nur eine Melodie: erst die Marimba, dann pfeift jemand allein, zum Schluss antwortet wieder die Marimba.</p>
       <p>Tipp während der Musik auf eine andere Fassung: Sie macht im selben Takt weiter.</p>

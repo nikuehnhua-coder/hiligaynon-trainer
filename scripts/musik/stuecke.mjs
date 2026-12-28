@@ -86,12 +86,12 @@ export const morgen = () =>
   })
 
 /** 2: Marimba vorn, Bass tänzelt, die Ukulele tupft dazwischen. Das munterste */
-export const mittag = () =>
-  stueck({ tempo: 100, schlaege: 4, takte: 28, saat: 23 }, (s) => {
+const mango = (takte) =>
+  stueck({ tempo: 100, schlaege: 4, takte, saat: 23 }, (s) => {
     const A = 'Fmaj7 Fmaj7 Gm7 C7 Fmaj7 Dm7 Bbmaj7 C7'
     const B = 'Bbmaj7 Am7 Gm7 Fmaj7 Bbmaj7 Am7 Gm7 C7'
     const grund = { Fmaj7: ['F2', 'C3', 'A2'], Gm7: ['G2', 'D3', 'Bb2'], C7: ['C3', 'G2', 'E2'], Dm7: ['D3', 'A2', 'F2'], Bbmaj7: ['Bb2', 'F2', 'D3'], Am7: ['A2', 'E3', 'C3'] }
-    liste(`${A} ${B} ${A} Fmaj7 Dm7 Gm7 C7`).forEach((akkord, t) => {
+    liste(`${A} ${B} ${A} Fmaj7 Dm7 Gm7 C7`).slice(0, takte).forEach((akkord, t) => {
       const g = liste(UKE[akkord])
       const teilB = t >= 8 && t < 16
       if (teilB) [1, 2, 3, 2, 0, 2, 3, 2].forEach((k, i) => s.uke(t, i / 2, g[k], i % 4 ? 0.2 : 0.28))
@@ -104,10 +104,14 @@ export const mittag = () =>
     })
     const thema = ['C5:.75 D5:.75 C5:.5 A4:2', 'r:.5 F4:.5 A4:.5 C5:2.5', 'D5:.75 F5:.75 D5:.5 Bb4:2', 'r:.5 G4:.5 Bb4:.5 C5:2.5', 'C5:.75 D5:.75 C5:.5 F5:2', 'r:.5 D5:.5 F5:.5 E5:.5 D5:.5 C5:.5 A4:1', 'D5:1 Bb4:.5 D5:1 C5:.5 Bb4:1', 'C5:1.5 G4:2.5']
     s.melodie(0, thema, 'marimba', 0.42)
+    if (takte === thema.length) return
     s.melodie(8, ['F5:1.5 D5:.5 A4:2', 'C5:1.5 E5:.5 C5:2', 'Bb4:1 D5:1 F5:1.5 D5:.5', 'C5:3 r:1', 'F5:1.5 G5:.5 F5:1 D5:1', 'E5:1.5 C5:.5 A4:2', 'Bb4:1 D5:1 G5:1 F5:1', 'E5:2 r:2'], 'kalimba', 0.34)
     s.melodie(16, thema, 'marimba', 0.42)
     s.melodie(24, ['r:4', 'A4:.75 C5:.75 D5:2.5', 'r:4', 'Bb4:.75 A4:.75 G4:2.5'], 'kalimba', 0.32)
   })
+export const mittag = () => mango(28)
+/** Nur das Thema (8 Takte, 19,2 s), endlos: Es endet auf C7 und fällt von selbst zurück auf F. In der App die Musik der Schaffnerin */
+export const mangoThema = () => mango(8)
 
 /** 3: Gitarre im Dreivierteltakt, kein Schlagwerk, viel Raum. Abend am Wasser */
 export const abend = () =>

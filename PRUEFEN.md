@@ -40,6 +40,7 @@ Im Simulator vor `stand.js` erst `leeren.js`: Geladene Lernstände mischen sich 
 - `node tests/ablauf/alle.mjs schaffnerin` (Einführung, Hallo, „fällig“, neue Linie, Schalter; Teil von `npm run ablauf`), dazu
   `schaffnerin-platz` (13 Bildschirmgrößen: steht sie über alle Schritte auf den Pixel gleich, verdeckt sie etwas? 2 Minuten). Mit `GERAET=iphone` oder `d1280` nur eine Hälfte. Neue Haltungen auf `…/?schaffnerin` ansehen, groß und klein.
 - `node tests/hoerprobe.mjs` (1 Minute, stumm): packt die Töne in Safari und Chrome aus, prüft Übersteuern, Schleife, Längen und alle Knöpfe. `node scripts/musik/bauen.mjs [name]` rechnet sie neu (10 s) und nennt Lautheit, Spitzen und wie hart die Töne anfangen; mit `messen` dahinter schreibt es keine Dateien.
+- `node tests/ablauf/alle.mjs musik` (20 s): Musik der Startseite, still bis zum ersten Tipp, Wechsel zum Thema und zurück im Takt, aus in Lektion, anderen Tabs und mit Schalter. Last: `node tests/leistung.mjs ruhe webkit` mit und ohne `MUSIK=1`.
 - Hörprobe, `schaffnerin` und `schaffnerin-platz` nacheinander starten, nicht zugleich: Der Mac ist sonst überlastet, und es kommen falsche Zeitfehler.
   Wie es klingt, kann ich nicht beurteilen, nur messen: Entscheiden muss er.
 

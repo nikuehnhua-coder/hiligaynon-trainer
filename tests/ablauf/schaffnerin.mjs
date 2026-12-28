@@ -96,7 +96,7 @@ await laufen('schaffnerin', 4191, process.env.GERAET ? [process.env.GERAET] : ['
   await seite.waitForTimeout(500)
   await seite.keyboard.press('Escape').catch(() => {})
   await einstellungen(seite)
-  await seite.click('.zeile:has-text("Schaffnerin")')
+  await seite.click('.zeile:has-text("Schaut ab und zu")')
   await seite.evaluate(() => new Promise((f) => { const r = indexedDB.open('hiligaynon-trainer'); r.onsuccess = () => { const t = r.result.transaction('einstellungen', 'readwrite'); t.objectStore('einstellungen').put({ schluessel: 'schaffnerin-zuletzt', wert: '2026-01-01' }); t.oncomplete = () => { r.result.close(); f() } } }))
   await seite.goto(url)
   await seite.click('.tab:has-text("Lernen")')

@@ -35,6 +35,7 @@ import { Karte, stauKurz, stauZeile } from './strasse/stau/Karte'
 import { useStau } from './strasse/stau/useStau'
 import type { StauSzeneProps } from './strasse/stau/StauSzene'
 import { useSchaffnerin } from './schaffnerin/useSchaffnerin'
+import { useMusik } from './musik'
 import type { AuftrittProps } from './schaffnerin/Auftritt'
 import './strasse/strasse.css'
 import './strasse/stau/stau.css'
@@ -334,6 +335,8 @@ export default function Strassenpfad({
     fahrt: !!fahrt,
     stau: !!stau.hinweis,
   })
+  // Ist die Schaffnerin da, spielt ihr Thema
+  useMusik(szeneDa ? (schaffnerin.jetzt ? 'thema' : 'lied') : null)
 
   if (!daten) return <Klemmt />
   const { gelernt, stand, grammatik } = daten

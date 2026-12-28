@@ -241,11 +241,13 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 34 sowi
       Ein ganz kurzes Aufhellen macht iOS auch danach noch selbst.
     - Der Name steht am Handy jetzt frei unter den Ringen, quer ist die Sonne dafür etwas kleiner. Auf Mac und Tablet bleibt er dicht unter der Sonne, weil die Ringe dort fast bis zum Rand reichen.
 
-34. **Musik (nur Hörprobe `…/?musik`, nichts eingebaut):**
-    - **Passt „Alles zusammen“?** Das ist „Mit Schwung“ mit Wellen und Möwen, fest abgemischt. Selbst entschieden: Wellen brechen am Ende der Melodiebögen, Möwen rufen nur in den Pausen der Melodie, und das Pfeifen
-      beginnt nach genau einer Minute, ohne Marimba darunter.
-    - Magst du die vier kurzen Klänge lieber als die jetzigen?
-    - Ich kann nicht hören, nur messen: Lautstärke, Schleife, Höhen und Anschlag stimmen, über den Geschmack weiß ich nichts.
+34. **Musik (jetzt in der App):**
+    - **Passen die Übergänge und die Lautstärke?** Am schnellsten zu hören über Profil → Zahnrad → „Einführung noch einmal ansehen“ und dann mit einem Tipp schließen.
+    - Selbst entschieden: Das Thema der Schaffnerin ist 8 Takte lang (19 s), weil die Melodie erst dann ganz ist und von selbst in den Anfang zurückführt. Nach ihr geht „Morgens am Kai“ am Anfang eines Teils weiter.
+      In Lektionen ist es still. Nach 5 Minuten ohne Berührung hört die Musik auf und kommt beim nächsten Tipp wieder.
+    - **Sollen Meer und Möwen auch in die App?** Eingebaut ist nur das Lied, weil Wellen im Landesinneren nicht passen. Dann am Wasser mehr, sonst wenig oder nichts.
+    - Magst du die vier kurzen Klänge auf der Hörseite (`…/?musik`) lieber als die jetzigen?
+    - Ich kann nicht hören, nur messen: Lautstärke, Schleife und Takt stimmen, über den Geschmack weiß ich nichts.
 
 ## Anleitung: So kommt das neue Icon auf dein iPhone
 

@@ -6,17 +6,13 @@ Stand: 2026-12-28. Regeln stehen in `CLAUDE.md`, der Aufbau in `AUFBAU.md`, abge
 Auftrag: `auftraege-archiv/AUFTRAG-SCHAFFNERIN-2.md`, selbst Entschiedenes: `FRAGEN.md` 32 und 34. Alles live.
 - **Schaffnerin** (Arbeitsname Maymay): steht in der Einführung fest an einer Stelle, bewegt sich weich, zeigt und schaut richtig, neu gezeichnet, danach auf seinen Wunsch Mund (schmaler, saubere Winkel, bleibt beim Reden am Platz) und Körper (zierlich, Oberkörper schmaler als der Kopf) überarbeitet; Linientext fest „von Panay bis Negros Occidental“ (sein Wortlaut); alt und neu nebeneinander auf `…/?schaffnerin`. Regeln: `STIL.md` 36.
   Noch nicht zufrieden: Beim Zeigen zur Straße ist der Finger klein gegen die Scheine; auf 320 Pixel breiten Handys ist die Blase schmal und hoch. Ihre Sätze hat noch keine Muttersprachlerin geprüft (Liste in `FRAGEN.md` 32).
-- **Musik: nur Hörprobe** (`…/?musik`), nicht eingebaut. Die Fassungen A, B, C mit weicheren Klängen fand er alle schlechter als das Original, vor allem die Instrumente (stehen eingeklappt ganz unten auf der Seite).
-  **Sein Urteil zum Klang:** Ukulele des Originals „super, kein Grund zur Veränderung“; Marimba aus „Mangoschatten“ statt der Kalimba; Pfeifen aus C ist „cool“; mehr Schwung wie Mangoschatten, Charakter behalten.
-  Danach gebaut: `kaiVomOriginal` in `scripts/musik/kai.mjs`, ein Stück in zwei Tempi („Mit Schwung“ 96, „Gemütlich“ 88), nur mit den Instrumenten aus `stuecke.mjs`.
-  Zwei Runden Rückmeldung zu „Mit Schwung“: Übergänge klangen „erzwungen“, danach war es „unruhig“ und „verwaschen“, Pfeifen und Instrumente zusammen „too much“. Jetzt: nur eine Melodie zugleich (Marimba, ab 1:00 Pfeifen allein,
-  ab 1:40 antwortet die Marimba), ein Griff je Takt, Teile schließen auf G und leiten über G7 weiter, Ukulelensaiten enden beim Umgreifen, im fröhlichen Teil zupft sie nur auf den Schlägen.
-  Meer: wenig Grundrauschen, einzelne Wellen, Möwen schrill mit starken Obertönen (vorher klangen sie „wie ein Mensch, der eine Möwe nachmacht“). „Alles zusammen“ ist fest abgemischt (`scripts/musik/mischung.mjs`). Wartet auf sein Urteil.
-  Klingen die Möwen immer noch unecht: echte, frei nutzbare Aufnahme vorschlagen (Download nur nach seinem OK).
-  **Wenn er etwas auswählt, so einbauen:** Ton nur bei offener Straße im Lernen-Tab, sonst weich ausblenden; eigener Schalter, unabhängig von den Klängen; der Stummschalter des iPhones gilt und
-  Musik des Nutzers läuft weiter (`navigator.audioSession.type = 'ambient'`, wo vorhanden; die Hörprobe benutzt absichtlich `playback`); am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen;
-  fertige kleine Tondateien, nie dauernd berechnen. Danach Wärme und Last prüfen (`tests/leistung.mjs`).
-- **Nicht geprüft:** echtes iPhone und Android, wie die Musik klingt.
+- **Musik ist in der App** (seit 2026-12-28, sein Auftrag): Auf der Straße läuft „Morgens am Kai“ (Fassung „Mit Schwung“), und solange die Schaffnerin da ist, ihr Thema: die ersten 8 Takte von „Mangoschatten“ als Schleife (19 s).
+  Gewechselt wird auf dem nächsten halben Takt über einen kurzen Überleiter aus Ukulele und Marimba, „Morgens am Kai“ geht danach am Anfang eines Teils weiter. Aufbau: `AUFBAU.md` („Musik“). Eigener Schalter „Musik“ in den Einstellungen, von Anfang an ein.
+  Still in Lektionen, auf anderen Tabs, im Hintergrund, bei „Gerade kein Ton“ und wenn 5 Minuten niemand etwas berührt. Beginnt erst nach der ersten Berührung (Vorgabe der Browser). Last und Speicher: kein messbarer Unterschied.
+  **Sein Urteil zum Klang, nicht mehr anrühren:** Ukulele „super“, Marimba aus „Mangoschatten“, Pfeifen „cool“; nur eine Melodie zugleich, einfache Griffe, Übergänge nie erzwungen.
+  **Noch offen:** Meer, Möwen und die vier kurzen Klänge gibt es nur auf der Hörseite (`…/?musik`). Wenn sie in die App sollen: am Meer mehr Wellen, im Landesinneren weniger, nachts Grillen statt Möwen.
+  Klingen die Möwen noch unecht: echte, frei nutzbare Aufnahme vorschlagen (Download nur nach seinem OK).
+- **Nicht geprüft:** echtes iPhone (Simulator ja) und Android, wie die Musik klingt, vor allem die Übergänge.
 
 ## Nachtauftrag (2026-12-28)
 Auftrag: `auftraege-archiv/AUFTRAG-NACHT.md`, selbst Entschiedenes: `FRAGEN.md` 30 bis 34. Alles live: Zahlen beim Wiederholen (draußen und drinnen gleich), Schreiben fest über der Tastatur, erste Schaffnerin, ruhigere Startanimation.
@@ -43,7 +39,7 @@ Auftrag mit allen Messwerten: `auftraege-archiv/AUFTRAG-LEISTUNG.md`, Entscheidu
 3. **Auf seinem iPhone ansehen lassen** (Tempo und Wärme hat er am 26.12. bestätigt): Wischen und „Stau ansehen“ nach dem Nachtrag, Anmeldecode, Intro, Fahrt, Nachtlicht, Update, Offline, Abgleich. Danach die alte Szene löschen
    (Liste unten).
 4. **Seine Antworten zu `FRAGEN.md`**, vor allem Punkt 17.
-5. **Seine Meinung:** Name der Schaffnerin und ob „Alles zusammen“ von „Morgens am Kai“ so passt ( `FRAGEN.md` 32 und 34). Danach die Musik einbauen.
+5. **Seine Meinung:** Name der Schaffnerin, Übergänge und Lautstärke der Musik, Meer und Möwen auch in der App? (`FRAGEN.md` 32 und 34)
 6. Weitere Ideen: `VORSCHLAEGE.md`.
 
 ## Git

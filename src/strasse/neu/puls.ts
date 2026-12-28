@@ -63,6 +63,42 @@ function eis(ja: boolean) {
   if (ja) eisSeit = jetzt()
   else { versatz += jetzt() - eisSeit; eisSeit = 0 }
   for (const el of rahmen) el.classList.toggle('neu-ruht', ja)
+  schaukeluhrStellen(!ja, weich)
+  for (const g of gruppen) g.stellen()
+}
+/** Bewegungen, die der Grafikchip allein ausführt (schaukeln.ts). Stehen mit der Szene still, werden mit ihr langsamer und ruhen außerhalb des Bilds */
+const gruppen = new Set<{ stellen: () => void; tempo: () => void }>()
+/** Eine Uhr für alle Boote, Fahnen und Bojen, ob gehoben oder noch in der Zeichnung: Liegt ein Boot auf der Grenze zweier Abschnitte, schaukeln beide
+ *  Hälften genau gleich. Nur gerechnet: Als eigene Bewegung ohne Ziel hielte sie den Browser in jedem Bild wach */
+const schaukeluhr = { stand: 0, seit: 0, tempo: 1, geht: true }
+const schaukelzeit = () => schaukeluhr.stand + (schaukeluhr.geht ? (jetzt() - schaukeluhr.seit) * schaukeluhr.tempo : 0)
+function schaukeluhrStellen(geht: boolean, schnell: number) {
+  schaukeluhr.stand = schaukelzeit()
+  Object.assign(schaukeluhr, { seit: jetzt(), geht, tempo: schnell })
+}
+const SCHAUKELT = /^(boot|boje|neu-weht|neu-fahne)/
+/** `ab`: So viele ms ist die Bewegung der gemeinsamen Uhr voraus */
+export function grafikGruppe(el: HTMLElement, bewegungen: { a: Animation; ab: number }[]) {
+  let [sichtbar, laeuft] = [false, false]
+  const g = {
+    stellen() {
+      const soll = sichtbar && !eisSeit && stufe() < 3
+      if (soll === laeuft) return
+      laeuft = soll
+      const wo = schaukelzeit()
+      for (const { a, ab } of bewegungen) if (soll) { a.currentTime = wo + ab; a.playbackRate = weich; a.play() } else a.pause()
+    },
+    tempo() { if (laeuft) for (const { a } of bewegungen) a.updatePlaybackRate(weich) },
+  }
+  g.stellen()
+  gruppen.add(g)
+  const io = new IntersectionObserver((l) => { sichtbar = l.at(-1)!.isIntersecting; g.stellen() }, { rootMargin: '0px 40px' })
+  io.observe(el)
+  return () => {
+    gruppen.delete(g)
+    io.disconnect()
+    bewegungen.forEach(({ a }) => a.cancel())
+  }
 }
 /** Arbeit, die warten darf, bis der Finger die Straße loslässt: eine je Schlag */
 const spaeter = new Set<() => void>()
@@ -82,6 +118,7 @@ function schlag() {
   tempo = doestSeit ? Math.max(0, tempo - dt / 3400) : Math.min(1, tempo + dt / 500)
   weich = tempo * tempo * (3 - 2 * tempo)
   if (tempo !== vorher && (nr % 3 === 0 || tempo === 0 || tempo === 1)) for (const el of rahmen) for (const q of el.querySelectorAll('.neu-rotor, .st-lauf')) for (const a of q.getAnimations()) a.updatePlaybackRate(weich)
+  if (tempo !== vorher && (nr % 3 === 0 || tempo === 0 || tempo === 1)) { schaukeluhrStellen(true, weich); for (const g of gruppen) g.tempo() }
   // Die Zeit der Szene steht, solange nichts gezeichnet wird: So geht es danach ohne Sprung weiter
   const steht = saust()
   if (!steht) { zeit += (dt / 1000) * weich; nr++ }
@@ -136,7 +173,7 @@ if (typeof document !== 'undefined') {
 const KURZ = /^(st-hopp|st-winkt|neu-rad)$/
 /** Alles Endlose in einer Zeichnung kommt in den Takt, auch was später dazukommt; dazu zwei ganze Bilder, die nur langsam schimmern */
 const imBild = (el: Element, name: string) => (el instanceof SVGElement && !!el.ownerSVGElement && !KURZ.test(name)) || name === 'neu-glitzern' || name === 'neu-dampf'
-interface Gast { a: Animation; el: Element; wo: Element; ab: number; seit: number; langsam: boolean; /** läuft genau wie diese Verschiebung (Leute, die umdrehen) */ leit?: Animation }
+interface Gast { a: Animation; el: Element; wo: Element; ab: number; seit: number; langsam: boolean; schaukelt: boolean; /** läuft genau wie diese Verschiebung (Leute, die umdrehen) */ leit?: Animation }
 
 /** Übernimmt die Animationen unter `wurzel`, die der Grafikchip nicht allein kann: Sie stehen auf Pause und werden von Hand weitergestellt.
  *  `haelt`: gerade nicht (Kamera unterwegs), außer der Finger hält die Straße nur fest */
@@ -168,7 +205,7 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
       const ab = Number(a.currentTime ?? 0)
       a.pause()
       const leit = /^st-(dreht|dreht-schimpf|rennt|tobt)$/.test(name) ? el.closest('.st-lauf')?.getAnimations()[0] : undefined
-      gaeste.set(a, { a, el, wo, ab, seit: eigen, langsam: name === 'neu-dampf', leit })
+      gaeste.set(a, { a, el, wo, ab, seit: eigen, langsam: name === 'neu-dampf', schaukelt: SCHAUKELT.test(name), leit })
     }
   }
   const endet = (e: AnimationEvent) => { for (const g of gaeste.values()) if (g.el === e.target && (g.a as CSSAnimation).animationName === e.animationName) geht(g) }
@@ -190,11 +227,12 @@ export function taktgeber(wurzel: HTMLElement, haelt: () => boolean) {
     }
     const s = stufe()
     if (n % (s >= 2 ? 4 : 2)) return
+    const schaukeln = schaukelzeit()
     for (const g of gaeste.values()) {
       // `playState` hier nie abfragen: Das rechnet jedes Mal die ganze Seite neu
       if (!g.el.isConnected) { geht(g); continue }
       if ((s && faelltWeg((g.a as CSSAnimation).animationName, s)) || (g.langsam && n % 8) || !plaetze.get(g.wo)?.sichtbar) continue
-      g.a.currentTime = g.leit ? g.leit.currentTime : g.ab + (eigen - g.seit) * 1000
+      g.a.currentTime = g.schaukelt ? schaukeln : g.leit ? g.leit.currentTime : g.ab + (eigen - g.seit) * 1000
     }
   }
   wurzel.addEventListener('animationstart', kommt)

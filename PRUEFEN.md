@@ -99,7 +99,7 @@ Er legt sie in `audio-eingang/` (gitignored, nie ins Repo) und schreibt „Arbei
 - **Szene prüfen** (Dev-Server muss laufen, Skripte in `tests/szene/`, lange Läufe mit `caffeinate -i` davor):
   `luecken.mjs [linien] [--groesse=1208x330,iPhone,110%]` (Löcher, harte Kanten, leerer Vordergrund, Schwebendes), `naehte.mjs [linien]`,
   `start.mjs` (Startknopf ohne Scrollen ab 1200×580), `verkehr.mjs`, `tempo.mjs 1:0` (Linie:Halt, gebremster Prozessor), `foto.mjs` (Bilder
-  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `fahrzeuge.mjs ziel.png [1s,2r]` (alle Arten im Gegenverkehr auf einem Bogen; `s` und `r` schicken die seltenen vorbei), `boote.mjs` (Boote als Bildfolge), `folge.mjs` (Intro samt Übergang als Bildfolge),
+  nach Liste), `bogen.mjs` (mehrere Bilder auf einen Bogen), `gipfel.mjs` (ist der Kanlaon frei zu sehen?), `fahrzeuge.mjs ziel.png [1s,2r]` (alle Arten im Gegenverkehr auf einem Bogen; `s` und `r` schicken die seltenen vorbei), `boote.mjs` (Boote als Bildfolge), `boote-vergleich.mjs` (gehobene Boote und Fahnen gegen die Zeichnung, `--ganz --zeit=21 --webkit`), `folge.mjs` (Intro samt Übergang als Bildfolge),
   `intro-tempo.mjs` (Intro bei gebremstem Prozessor, nach `npm run build`). `luecken` und `naehte` dürfen zu zweit laufen (Linien aufteilen); `verkehr`, `tempo`, `npm run test` und `npm run ablauf` immer ganz allein (sonst Zeitüberschreitungen).
   `luecken` über alle Linien dauert zu zweit rund 10 Minuten: im Hintergrund starten.
   Linien durch Leerzeichen trennen (`luecken.mjs 1 2`), nicht durch Kommas. Bilder ohne Jeepney: `"ohne":["jeep"]` in der Liste für `foto.mjs`. Während ein

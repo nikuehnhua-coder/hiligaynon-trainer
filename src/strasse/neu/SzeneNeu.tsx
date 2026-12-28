@@ -37,6 +37,7 @@ import { Strassenleben, WZ_DX } from './strassenleben'
 import { istImmerTag, lichtUm, stundeJetzt, WECHSEL } from './tageszeit'
 import { stegUmrisse } from './kaiecke'
 import { amKai, Uferlauf, verlauf, type Uferhalt, type Verlauf } from './ufer'
+import { schaukelnBald } from './schaukeln'
 import { Verkehr } from './verkehr'
 import { Brandung } from './wellen'
 import { Platz } from './vorplaetze'
@@ -279,10 +280,18 @@ function Zelle({ welt, von: von0, bis: bis0, yo, yu, nacht, strahler, reihe, kla
     else nachUndNach((function* () { while (bild.isConnected && !lauf.next().done) yield })())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nacht, stand])
+  // Boote, Leinen und Bojen als eigene kleine Bilder (schaukeln.ts), sobald nichts anderes ansteht: Bis dahin rücken sie in der Zeichnung vor
+  const boote = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const [bild, ebene] = [ref.current, boote.current]
+    if (!bild || !ebene || !bild.closest('.neu-boote') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    return schaukelnBald(bild, ebene)
+  }, [children, stand])
   const lage = { left: px, top: aufPixel(welt, (yo - welt.oben) * welt.s + RAND_OBEN_PX), width: breitePx, height: h * welt.s }
   return (
     <>
       <svg ref={ref} className={`neu-zelle neu-bild ${klasse}`} data-naht={reihe || undefined} style={lage} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true"><g>{children}</g></svg>
+      <div ref={boote} className="neu-schaukelt" style={lage} aria-hidden="true" />
       {nacht && strahler && <Anstrahlung {...strahler} lage={lage} sicht={`${von} ${yo} ${b} ${h}`} />}
       {nacht && <svg ref={licht} className="neu-zelle neu-lichter" style={{ ...lage, opacity: 'var(--lampen)' }} viewBox={`${von} ${yo} ${b} ${h}`} aria-hidden="true" />}
     </>

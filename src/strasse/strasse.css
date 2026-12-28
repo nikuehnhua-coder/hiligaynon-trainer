@@ -1324,9 +1324,36 @@
   display: none;
 }
 
+/* Boote, Leinen, Bojen: kleine eigene Bilder über der Zeichnung (neu/schaukeln.ts) */
+.neu-schaukelt {
+  position: absolute;
+  overflow: hidden; /* gleicher Rand wie die Zeichnung: Liegt ein Boot auf der Grenze, zeigt jeder Abschnitt seine Hälfte */
+  pointer-events: none;
+}
+
+.neu-schaukelt:empty {
+  display: none;
+}
+
+.neu-schaukelt div {
+  position: absolute;
+}
+
+.neu-schaukelt div > div {
+  width: 100%;
+}
+
+.neu-schaukelt svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  filter: var(--bild);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .neu-lebt .weht {
-    animation: neu-weht 2.8s steps(4) infinite alternate;
+    animation: neu-weht 2.8s steps(12) infinite alternate;
     transform-box: fill-box;
     transform-origin: 50% 0;
   }
@@ -1377,7 +1404,7 @@
   }
 
   .neu-lebt .weht-fahne {
-    animation: neu-fahne 2.4s steps(4) infinite alternate;
+    animation: neu-fahne 2.4s steps(12) infinite alternate;
     transform-box: fill-box;
     transform-origin: 0 50%;
   }

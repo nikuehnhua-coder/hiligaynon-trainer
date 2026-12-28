@@ -15,7 +15,7 @@ export type Bootsart = 'klein' | 'kutter' | 'mittel' | 'gross'
 /** Sekunden für ein Auf und Ab, Hub in Einheiten, Neigung in Grad, Zug an der Leine */
 const DUENUNG: Record<Bootsart, [t: number, hub: number, neig: number, zug: number]> = { klein: [3.6, 2.3, 2.8, 1.8], kutter: [4.7, 2.2, 1.9, 1.5], mittel: [6.4, 1.7, 0.85, 1.1], gross: [9, 1.2, 0.32, 0.8] }
 /** Eigener Rhythmus je Boot; Boot und Leine mit gleichem `takt` bewegen sich zusammen */
-const gang = (art: Bootsart, takt: number, g = 1): CSSProperties => {
+export const gang = (art: Bootsart, takt: number, g = 1): CSSProperties => {
   const [t, hub, neig, zug] = DUENUNG[art]
   const q = (i: number) => zufall(takt * 1.7 + i * 3.1)
   const sek = t * (0.86 + q(1) * 0.3)
@@ -43,7 +43,7 @@ export function Schwimmend({ art, takt, von, bis, f, tiefe, davor, fahrt, childr
   const w = bis - von
   const t = tiefe ?? 8
   return (
-    <g className="boot" style={gang(art, eigen)}>
+    <g className="boot" data-frei={takt === undefined ? art : undefined} style={gang(art, eigen)}>
       <clipPath id={id}><path d="M-400 -300H400V1.600H-400z" /></clipPath>
       {/* Ringe laufen vom Rumpf weg */}
       {[0, 1].map((i) => <ellipse key={i} className={`boot-ring r${i}`} cx={z((von + bis) / 2)} cy="2.500" rx={z(w * 0.56)} ry={z(3 + t * 0.32)} fill="none" stroke={N.weiss} strokeWidth="0.900" opacity="0" />)}

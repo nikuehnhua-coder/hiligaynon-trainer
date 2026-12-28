@@ -140,6 +140,10 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   Bei der Fahrt des Jeepneys stehen Boote und Fahnen, hinter Blättern, Lektionen, im Hintergrund und weggescrollt (`ruht`) der ganze Takt; nach 40 s ohne Berührung schläft die Szene sanft ein, beim Antippen wacht sie auf.
   Aufschiebbare Arbeit gehört in `inRuhe`. Nie während einer Bewegung `getAnimations`, `getCTM` oder `playState` abfragen: Das erzwingt eine Neuberechnung.
 - **Kein `:has(…)` und kein Klassenschalter mit allgemeinem Ziel** (`> *`, `> :not(…)`, `[class^=…]`) auf Vorfahren der Szene: Eine solche Regel ließ den Browser bei jedem neuen Element alle 13.000 Elemente neu berechnen.
+- **Schaukelndes auf dem Grafikchip** (`neu/schaukeln.ts`): Boote, Leinen, Bojen, Fahnen, Wäsche und Dampf werden, sobald nichts anderes ansteht, aus der Zeichnung kopiert und liegen als kleine eigene Bilder darüber
+  (`.neu-schaukelt`), weich bewegt statt in Stufen. Die Zeichnung bleibt die einzige Quelle: Neue Boote und Fahnen mit den üblichen Klassen (`Schwimmend`, `Leine`, `boje`, `weht`, `weht-fahne`) gehen von selbst mit. Schaum, Ringe
+  und Spiegelung bleiben im Puls. Was davor liegt, wird mitkopiert. Liegt ein Boot auf der Grenze zweier Abschnitte, zeigt jeder seine Hälfte: Darum gibt es eine gemeinsame Uhr (`schaukelzeit` in `puls.ts`), der Takt kommt vom Ort,
+  und alle Abschnitte setzen im selben Augenblick ein. Die Uhr nie als Animation ohne Ziel bauen, das hält den Browser in jedem Bild wach. Prüfen: `tests/szene/boote-vergleich.mjs`.
 - **Schwache Geräte** (`neu/zaeh.ts`): Stockt es dauerhaft, fallen in drei Stufen Nebenbewegungen weg (erst Glitzern und Dampf, dann weniger Verkehr, zuletzt Boote und Fahnen). Nur nach unten, gilt für den Lerntag
   (`localStorage` `zaeh`), am nächsten Tag eine Stufe höher. Ein vierfach gebremster Prozessor löst nichts aus.
 - **Nach einem Neustart** (`src/neustart.ts`): `ort` merkt sich Tab, Linie, Halt und offene Übung (nach Neuladen am selben Lerntag, nach Neuöffnen 30 Minuten), `entwurf` die Antworten einer angefangenen Lektion,

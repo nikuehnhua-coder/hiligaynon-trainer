@@ -32,10 +32,10 @@ Gemessen an 4a04342 (Chromium, 390×844, dreifache Auflösung, viermal gebremst,
 
 ## Block 2: Boote und anderes Schwankende
 Die Boote ruckeln sichtbar: Sie rücken nur achtmal je Sekunde vor (`puls.ts`), dazu in groben Stufen (`steps(8)` in `strasse.css`).
-- [ ] Schwanken, Heben und Ziehen an der Leine flüssig: jedes sichtbare Boot als eigene kleine Ebene, nur vom Grafikchip bewegt, ohne die große Zeichnung neu aufzubauen. Weiche Kurven statt Stufen.
-- [ ] Spiegelung, Schaum und Ringe dürfen seltener rücken, wenn es nicht auffällt. Das Boot löst sich nie sichtbar vom Wasser.
-- [ ] Alles andere suchen, was auffällig abgehackt wirkt: Bojen, Fahnen, Wimpel, Palmen, Wäsche, Rauch. Beheben, wo man es sieht.
-- [ ] Außerhalb des Bilds steht alles. Last in Ruhe höchstens minimal höher, vorher und nachher messen, auch auf Linie 3 und 4 mit vielen Booten.
+- [x] Schwanken, Heben und Ziehen an der Leine flüssig: jedes sichtbare Boot als eigene kleine Ebene, nur vom Grafikchip bewegt, ohne die große Zeichnung neu aufzubauen. Weiche Kurven statt Stufen.
+- [x] Spiegelung, Schaum und Ringe dürfen seltener rücken, wenn es nicht auffällt. Das Boot löst sich nie sichtbar vom Wasser.
+- [x] Alles andere suchen, was auffällig abgehackt wirkt: Bojen, Fahnen, Wimpel, Palmen, Wäsche, Rauch. Beheben, wo man es sieht.
+- [x] Außerhalb des Bilds steht alles. Last in Ruhe höchstens minimal höher, vorher und nachher messen, auch auf Linie 3 und 4 mit vielen Booten.
 
 ## Block 3: Startanimation
 Es flackert weiter jedes Mal kurz, bevor sie beginnt, und stockt noch.
@@ -72,7 +72,7 @@ Ob Töne passen, merkt er erst in der Praxis. Einbauen und live stellen. Die Mus
 - [ ] Hörseite `…/?musik`: alle Klänge mit Namen und Abspielknopf.
 
 ## Block 5: Profil
-- [ ] Die Zeile oben mit „Profil“ und dem Zahnrad bleibt beim Scrollen fest stehen, auch unter der Uhr, mit weichem Übergang zum Inhalt. Zahnrad immer erreichbar. Kein Springen beim Überdehnen, am Desktop ebenso sinnvoll.
+- [x] Die Zeile oben mit „Profil“ und dem Zahnrad bleibt beim Scrollen fest stehen, auch unter der Uhr, mit weichem Übergang zum Inhalt. Zahnrad immer erreichbar. Kein Springen beim Überdehnen, am Desktop ebenso sinnvoll.
 
 ## Block 6: Kleinigkeiten (zuerst prüfen, was schon erledigt ist)
 - [ ] 1. Scrollleiste am Handy überall ausblenden: Lektionen, Fenster, Wörterbuch, Prüfseite, auch auf älteren iPhones.

@@ -351,7 +351,13 @@ Wasser, Teiche und Beete hinter der Straße waren früher gezeichnet, als sähe 
 - **Wer sie ist:** Anfang 20, aus Iloilo, kassiert im ISLAND QUEEN. Herzlich, schlagfertig, ein bisschen frech; nie belehrend, nie ein Vorwurf. Mit Respekt gezeichnet: normale Körpermaße, keine Karikatur, kein Akzent im Text.
 - **Immer gleich:** weinrote Kappe mit Stern, hoher Pferdeschwanz, petrolfarbenes Shirt mit gelb-weinroten Kanten wie der Jeepney, weißes Handtuch über der Schulter, Bauchtasche in Ocker, Scheine zwischen den Fingern.
 - Flach wie alles andere, Licht von rechts oben, Schattenkante links. Umrisse kommen aus Flächen, nie aus Linien. Das Gesicht trägt den Ausdruck: Brauen, Augen und Mund wechseln je Haltung.
-- **Bewegung:** kommt mit Schwung von der Seite, atmet, blinzelt, bewegt beim Reden Mund und Hand. Danach Ruhe. Bei „weniger Bewegung“ blendet sie nur ein. Ist sie weg, läuft nichts weiter.
+- **Fester Platz** (Wunsch von Nikolas, 2026-12-28): In der Einführung steht sie vom ersten bis zum letzten Schritt auf den Pixel genau an derselben Stelle, links über der unteren Leiste. Nur Text, Haltung und Ausschnitt wechseln.
+  Die Blase wächst nur nach oben. Reicht der Platz nicht, wird sie kleiner, nie verschoben. Kurze Sprüche kommen immer am unteren Rand der Straße.
+- **Bewegung:** Haltungen gehen weich ineinander über, sie schaut und zeigt dorthin, worum es geht. Eigenheiten (Scheine auffächern, nachzählen, Kappe, Blick zum Jeepney) selten, immer nur eine, nie zweimal dieselbe. Nach dem Reden hört sie zu.
+  Bei „weniger Bewegung“ steht sie still. Ist sie weg, läuft nichts weiter.
+- **Arme:** Ober- und Unterarm sind zwei Stücke mit runden Enden und treffen sich in einem runden Ellbogen, der Unterarm liegt vor dem Ärmel. So reißt in keiner Beugung etwas auf.
+- **Kleine Dinge, mehr nicht:** Namensschild, Armband, Stift an der Kappe. Scheine sind Pesos, längs gefaltet, in der Hand gehalten. Münzen schauen aus der Tasche.
+- Bei kurzen Sprüchen lehnt sie im Fenster des Jeepneys. Ein feiner heller Rand trennt sie vom Hintergrund, auch nachts.
 - **Nur einmal da:** Steht sie groß vorn, fehlt sie klein am Heck.
 - **Verdeckt nie den Hauptknopf** und steht nie zusammen mit einem Fenster, dem Stempel, der Sonne oder der Kamerafahrt.
 - Höchstens zwei kurze Sätze je Blase, deutsch und englisch. Hiligaynon nur als Satz aus den Daten, zu Orten nur Belegtes (`data/QUELLEN.md`).

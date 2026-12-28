@@ -66,8 +66,9 @@ Vor Codeänderungen lesen. Regeln und Entscheidungen von Nikolas stehen in `CLAU
   gewählt); Strahlen klappen als Fächer auf. Inhalt (Sonne, Inseln, Meer, Boot) beibehalten.
 - **Schreiben mit offener Tastatur** (`tastatur.ts`, `tastatur.css`): Aufgabe, Feld und Knopf stehen fest zwischen oberem Rand und Tastatur; nur ein zu langer Aufgabentext scrollt in sich. Test: `tests/ablauf/tastatur.mjs` (acht Größen).
 - **Schaffnerin** (`src/schaffnerin/`): `texte.ts` alles, was sie sagt, und ihr Name (nur hier ändern); `anlass.ts` entscheidet, wann sie kommt (ohne Datenbank, `tests/schaffnerin.test.ts`); `useSchaffnerin.ts` verbindet mit der
-  Startseite und merkt sich Gesagtes in `einstellungen` (`schaffnerin…`, geht mit Abgleich und Sicherung mit); `figur.tsx`, `glieder.tsx` die Zeichnung; `Auftritt.tsx` wird erst geladen, wenn sie kommt.
-  Vorschauseite nur für ihn: `…/?schaffnerin` (Haltungen, Entwürfe, jeder Auftritt per Knopf, ohne Lernstand). In Tests ist sie aus, außer mit `mitSchaffnerin: true`. Regeln der Figur: `STIL.md` 36.
+  Startseite und merkt sich Gesagtes in `einstellungen` (`schaffnerin…`, geht mit Abgleich und Sicherung mit); `puppe.ts` Haltungen als Zahlen und die Bewegung dazwischen (ohne React), `figur.tsx`, `glieder.tsx` die Zeichnung,
+  `Bewegt.tsx` bewegt sie, solange sie da ist; `Auftritt.tsx` (Platz, Blase, Ausschnitt) wird erst geladen, wenn sie kommt. Welche Linien sie nennt, kommt aus `linien.ts`. `alt/` ist die erste Fassung, nur für die Vorschauseite.
+  Vorschauseite nur für ihn: `…/?schaffnerin` (alt und neu nebeneinander, Haltungen und Eigenheiten in Bewegung, Entwürfe, jeder Auftritt per Knopf, ohne Lernstand). In Tests ist sie aus, außer mit `mitSchaffnerin: true`. Regeln der Figur: `STIL.md` 36.
 - **Hörprobe** (`src/hoerprobe/`, `…/?musik`, nicht verlinkt, nicht in der App eingebaut): fertige Dateien in `public/hoerprobe/`, berechnet von `scripts/musik/bauen.mjs` (`stuecke.mjs` Noten, `klaenge.mjs` Instrumente,
   `natur.mjs` Meer, Möwen, kurze Klänge). Die Schleife liegt vorn und hinten 0,25 s über, damit die Komprimierung an der Naht nicht knackt. Die Dateien werden nicht offline gespeichert.
 - **Start und Intro** (`src/start.ts`, `src/intro/`): Goldene Klingen fliegen dicht an der Kamera vorbei in die Tiefe und werden zur Sonne, dann Strahlen und Name (Zeiten in `ZEIT`, zusammen

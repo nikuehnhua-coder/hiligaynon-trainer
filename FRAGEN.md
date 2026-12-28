@@ -220,6 +220,8 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 34 sowi
     - **Aussehen:** Von drei Entwürfen habe ich den mit Kappe und Pferdeschwanz genommen, ein unabhängiger Prüfer hätte denselben gewählt. Alle drei stehen auf der Vorschauseite `…/?schaffnerin`.
     - Sprüche verschwinden nach 14 Sekunden von selbst, bei einem Hiligaynon-Satz nach 21. Im Stau meldet sie sich höchstens jeden dritten Tag, nach einer Pause erst ab drei Tagen.
     - Wer schon länger dabei ist, bekommt nur ein kurzes Hallo und für schon befahrene Linien keinen Spruch mehr.
+    - **Zweite Fassung, selbst entschieden:** Im Querformat und auf sehr niedrigen Bildschirmen wird die Startseite während der Einführung etwas kleiner gezeigt, damit Straße, Linien und Tabs ganz zu sehen sind. Danach ist alles wie vorher.
+      Bei kurzen Sprüchen lehnt sie jetzt in einem Fenster des Jeepneys, das ersetzt den grünen Streifen. Auf der Vorschauseite stehen alt und neu nebeneinander: Ist es noch dieselbe Maymay für dich?
     - **Für die Muttersprachlerin:** Diese Sätze sagt sie, alle aus den Lehrbüchern von 1971. Klingt einer heute komisch, tauschen wir ihn aus:
 
       | Wo | Satz | Bedeutung |

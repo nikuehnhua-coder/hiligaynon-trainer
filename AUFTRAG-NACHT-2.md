@@ -75,8 +75,8 @@ Ob Töne passen, merkt er erst in der Praxis. Einbauen und live stellen. Die Mus
 - [x] Die Zeile oben mit „Profil“ und dem Zahnrad bleibt beim Scrollen fest stehen, auch unter der Uhr, mit weichem Übergang zum Inhalt. Zahnrad immer erreichbar. Kein Springen beim Überdehnen, am Desktop ebenso sinnvoll.
 
 ## Block 6: Kleinigkeiten (zuerst prüfen, was schon erledigt ist)
-- [ ] 1. Scrollleiste am Handy überall ausblenden: Lektionen, Fenster, Wörterbuch, Prüfseite, auch auf älteren iPhones.
-- [ ] 2. Harte Kante, wenn man am Lektionsende über den oberen Rand zieht. Himmel ohne Übergang weiterführen, ebenso Einstufung, Wochenrückblick, Fahrplan, Stempel, Ende von Wiederholen und Test.
+- [x] 1. Scrollleiste am Handy überall ausblenden: Lektionen, Fenster, Wörterbuch, Prüfseite, auch auf älteren iPhones.
+- [x] 2. Harte Kante, wenn man am Lektionsende über den oberen Rand zieht. Himmel ohne Übergang weiterführen, ebenso Einstufung, Wochenrückblick, Fahrplan, Stempel, Ende von Wiederholen und Test.
 - [x] 3. Holprige und überlange englische Bedeutungen glätten (71 Stück, `VORSCHLAEGE.md`). Bedeutung nicht verändern, Liste alt und neu für die Muttersprachlerin.
 - [x] 4. Wörterbuch: Suche bleibt beim Tabwechsel stehen, „water“ findet tubig zuerst, Arbeitsnotizen und lange Quellen einklappen, unpassende Wortarten weglassen.
 - [x] 5. Neue Wörter aus einem Set erst vorstellen, dann abfragen.

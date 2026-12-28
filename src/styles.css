@@ -1959,6 +1959,14 @@ textarea {
   overflow: hidden;
   background: #f7bd78;
 }
+/* Die Lichtringe laufen nach oben in die Farbe des Randes aus */
+.abschluss-sonne::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64px;
+  background: linear-gradient(var(--rand, transparent), transparent);
+}
 .abschluss-sonne svg {
   display: block;
   width: 100%;

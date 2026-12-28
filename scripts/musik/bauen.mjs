@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { anschlaege, filter, lautheit, RATE, spitze, wav } from './klaenge.mjs'
 import { kurze, meer, moewe, welle } from './natur.mjs'
-import { kaiA, kaiB, kaiC } from './kai.mjs'
+import { kaiA, kaiB, kaiC, kaiGemuetlich, kaiSchwung } from './kai.mjs'
 import { abend, mittag, morgen } from './stuecke.mjs'
 
 /** So viel liegt vor und hinter der Schleife noch einmal: Die komprimierte Datei darf am Rand ungenau sein, gespielt wird nur dazwischen */
@@ -15,7 +15,7 @@ const rund = (s, rand) => {
   return s.map((a) => Float64Array.from({ length: n + 2 * v }, (_, k) => a[(k - v + n) % n]))
 }
 const alles = {
-  ...Object.fromEntries(Object.entries({ 'kai-a': kaiA, 'kai-b': kaiB, 'kai-c': kaiC, morgen, mittag, abend }).map(([name, f]) => [name, () => ({ s: f().spur, schleife: true, rate: 112000 })])),
+  ...Object.fromEntries(Object.entries({ 'kai-gemuetlich': kaiGemuetlich, 'kai-schwung': kaiSchwung, 'kai-a': kaiA, 'kai-b': kaiB, 'kai-c': kaiC, morgen, mittag, abend }).map(([name, f]) => [name, () => ({ s: f().spur, schleife: true, rate: 112000 })])),
   meer: () => ({ s: meer(), schleife: true, rate: 64000 }),
   ...Object.fromEntries([0.15, 0.45, 0.7, 1].map((g, i) => [`welle-${i + 1}`, () => ({ s: welle(40 + i, g), rate: 72000 })])),
   ...Object.fromEntries([3, 1, 5, 2].map((r, i) => [`moewe-${i + 1}`, () => ({ s: moewe(70 + i, r), rate: 64000 })])),

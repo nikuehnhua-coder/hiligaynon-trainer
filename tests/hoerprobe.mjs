@@ -4,6 +4,7 @@ import { chromium, devices, webkit } from './stumm.mjs'
 import { BILDER, server } from './ablauf/gemeinsam.mjs'
 
 const s = await server(4198)
+process.on('uncaughtException', (e) => { console.log(`✗ abgebrochen: ${e.message}`); s.stopp(); process.exit(1) })
 let schlecht = 0
 const pruefe = (ok, text) => { if (!ok) { schlecht++; console.log(`✗ ${text}`) } }
 for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']], ['Chrome', chromium, { viewport: { width: 1280, height: 800 } }]]) {
@@ -20,7 +21,7 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
   const werte = await p.evaluate(async () => {
     const c = new OfflineAudioContext(2, 1, 44100)
     const aus = {}
-    for (const [name, dauer] of Object.entries({ 'kai-a': 102.857, 'kai-b': 102.857, 'kai-c': 102.857, morgen: 68.571, mittag: 67.2, abend: 75.789, meer: 12, richtig: 0, falsch: 0, geschafft: 0, halt: 0, 'welle-1': 0, 'welle-4': 0, 'moewe-1': 0, 'moewe-3': 0 })) {
+    for (const [name, dauer] of Object.entries({ 'kai-schwung': 110, 'kai-gemuetlich': 120, 'kai-a': 102.857, 'kai-b': 102.857, 'kai-c': 102.857, morgen: 68.571, mittag: 67.2, abend: 75.789, meer: 12, richtig: 0, falsch: 0, geschafft: 0, halt: 0, 'welle-1': 0, 'welle-4': 0, 'moewe-1': 0, 'moewe-3': 0 })) {
       const b = await c.decodeAudioData(await (await fetch(`hoerprobe/${name}.m4a`)).arrayBuffer())
       let [spitze, naht, sonst] = [0, 0, 0]
       for (const kanal of [0, 1]) {
@@ -53,16 +54,18 @@ for (const [art, browser, optionen] of [['Safari', webkit, devices['iPhone 14']]
   }
   // Umschalten zwischen den Fassungen: gleiche Stelle, der Balken springt nicht zurück
   const weg = () => p.$eval('.hp-weg i', (e) => parseFloat(e.style.width))
-  await druecken(/A · Behutsam/, true)
+  await druecken(/^Mit Schwung/, true)
   await p.waitForTimeout(3000)
   const vorher = await weg()
-  for (const n of [/B · Am Strand/, /C · Barfuß/]) await druecken(n, true)
+  for (const n of [/^Gemütlich/, /^Mit Schwung/]) await druecken(n, true)
   pruefe(vorher > 1.5 && (await weg()) > vorher, `${art}: Umschalten fängt vorne an (${vorher} → ${await weg()})`)
   pruefe((await p.locator('.hp-stueck[aria-pressed="true"]').count()) === 1, `${art}: zwei Fassungen zugleich an`)
-  await druecken(/Morgens am Kai, bisher/, true)
-  await druecken(/Mangoschatten/, true)
+  await druecken(/^Das Original/, true)
+  await p.getByText('Frühere Versuche').click()
+  await druecken(/C · Barfuß/, true)
+  await druecken(/^Mangoschatten/, true)
   pruefe((await p.locator('.hp-stueck[aria-pressed="true"]').count()) === 1, `${art}: zwei Stücke zugleich an`)
-  await druecken(/Mangoschatten/, false)
+  await druecken(/^Mangoschatten/, false)
   await druecken(/Wellen und Möwen/, true)
   for (const n of ['Richtig', 'Falsch', 'Lektion geschafft', 'Halt erreicht']) await druecken(new RegExp(`^${n}$`), true)
   await p.locator('input[type=range]').first().fill('0.2')

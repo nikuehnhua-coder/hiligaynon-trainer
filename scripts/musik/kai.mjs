@@ -1,6 +1,6 @@
 // „Morgens am Kai“, zweite Runde: drei Fassungen eines Stücks. Takte 1 bis 8 sind Note für Note die alten, danach geht es hell weiter und endet offen.
 // Alle drei sind gleich lang und gleich schnell, damit man mittendrin umschalten kann.
-import { bass, hoehe, pfeifen, rassel, rutschen, saite, weicherStab } from './klaenge.mjs'
+import { bass, hoehe, marimba, pfeifen, rassel, rutschen, saite, weicherStab } from './klaenge.mjs'
 import { liste, stueck, UKE } from './stuecke.mjs'
 
 const TAKTE = 36
@@ -154,3 +154,45 @@ function kai(fassung) {
 export const kaiA = () => kai('a')
 export const kaiB = () => kai('b')
 export const kaiC = () => kai('c')
+
+/* ---------------- Dritte Runde: wieder vom Original aus ---------------- */
+// Wunsch von Nikolas (2026-12-28): Klang wie in den ersten Stücken. Ukulele genau wie im Original, die Marimba aus „Mangoschatten“ statt der Kalimba,
+// Bass, Rassel und Hand wie dort, am Ende das Pfeifen aus Fassung C. Deshalb hier nur die Instrumente aus stuecke.mjs und derselbe Raum.
+const BASS3 = {
+  G: ['G2', 'D3', 'B2'], Gmaj7: ['G2', 'D3', 'B2'], G6: ['G2', 'D3', 'B2'], GB: ['B2', 'G2', 'D3'], Em7: ['E2', 'B2', 'G2'], Cadd9: ['C3', 'G2', 'E2'], C: ['C3', 'G2', 'E2'], Cmaj7: ['C3', 'G2', 'E2'], C6: ['C3', 'G2', 'E2'],
+  D: ['D3', 'A2', 'F#2'], D6: ['D3', 'A2', 'F#2'], D7: ['D3', 'A2', 'F#2'], Bm: ['B2', 'F#2', 'D3'],
+}
+/** Zweiter Durchgang: dieselbe Melodie, die langen Töne bekommen eine kleine Antwort */
+const NOCHMAL = ['r:1 B4:.5 D5:.5 E5:1.5 D5:.5', 'B4:2.5 D5:.5 B4:1', 'r:1 G4:.5 A4:.5 D5:1 E5:1', 'F#5:1.5 E5:.5 D5:1 A4:1', 'E5:1 G5:.5 E5:.5 D5:1 C5:1', 'D5:1 F#5:.5 E5:.5 D5:1 A4:1', 'B4:1.5 D5:.5 B4:2', 'r:2 G4:.5 A4:.5 B4:.5 D5:.5']
+const TAKTE3 = 44
+function kaiVomOriginal(tempo) {
+  const griffe = liste(`${ANFANG} G Em7 Cadd9 D C D G G ${HELL} G GB Cadd9 D G Bm C D7 ${HELL} Cmaj7 D C6 D`)
+  if (griffe.length !== TAKTE3) throw new Error(`${griffe.length} Akkorde`)
+  return stueck({ tempo, schlaege: 4, takte: TAKTE3, swing: 0.09, saat: 11 }, (s) => {
+    griffe.forEach((akkord, t) => {
+      const g = liste(G[akkord])
+      const letzter = t === TAKTE3 - 1
+      // Ukulele: Muster und Stärke wie im Original
+      const muster = t % 4 === 3 ? [1, 2, 3, 0, 1, 2, 3, null] : [1, 2, 3, 0, 1, 3, 2, 0]
+      muster.forEach((k, i) => k !== null && s.uke(t, i / 2, g[k], i === 0 ? 0.42 : i % 2 ? 0.25 : 0.32))
+      // Bass, Rassel und Hand wie in Mangoschatten; sie kommen nach und nach dazu
+      ;[[0, 1.4], [1.5, 1.2], [3, 0.9]].forEach(([x, l], i) => !(letzter && i === 2) && s.bass(t, x, BASS3[akkord][i], l, i ? 0.23 : 0.36))
+      if (t >= 4) for (let i = 0; i < 8; i++) if (!letzter || i < 5) s.rassel(t, i / 2, i % 2 ? 0.04 : 0.022)
+      if (t >= 8 && !letzter) { s.klopfen(t, 0, 0.12); s.klopfen(t, 2.5, 0.08) }
+    })
+    s.melodie(0, THEMA, 'marimba', 0.47)
+    s.melodie(8, NOCHMAL, 'marimba', 0.47)
+    s.melodie(16, FROH, 'marimba', 0.47)
+    s.melodie(24, WIEDER, 'marimba', 0.47)
+    // Schluss: jemand pfeift den fröhlichen Teil, die Marimba geht leise eine Terz oder Sexte darunter mit
+    const toene = []
+    singen(s, 32, [...FROH, ...SCHLUSS], (t, schlag, n, st, l, akkord) => {
+      toene.push([((t - 32) * 4 + schlag + (schlag % 1 ? 0.09 : 0)) * s.viertel + 0.05, l * s.viertel, hoehe(n), st])
+      const f = l >= 0.5 && darunter(n, akkord)
+      if (f) s.setzen(t, schlag, marimba(f, s.rnd), 0.22, 0.22, 0.7)
+    }, 0.5, griffe)
+    s.setzen(32, 0, pfeifen(toene, 12 * 4 * s.viertel + 0.3, s.rnd), 0.4, 0.05, 0.45, 0)
+  })
+}
+export const kaiGemuetlich = () => kaiVomOriginal(88)
+export const kaiSchwung = () => kaiVomOriginal(96)

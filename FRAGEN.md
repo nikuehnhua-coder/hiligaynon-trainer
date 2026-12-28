@@ -242,8 +242,8 @@ Offen sind Punkt 3, 4, 6 bis 8, 10, 11, 13, 15 bis 20, 22 bis 24, 26 bis 34 sowi
     - Der Name steht am Handy jetzt frei unter den Ringen, quer ist die Sonne dafür etwas kleiner. Auf Mac und Tablet bleibt er dicht unter der Sonne, weil die Ringe dort fast bis zum Rand reichen.
 
 34. **Musik (nur Hörprobe `…/?musik`, nichts eingebaut):**
-    - **Welche Fassung von „Morgens am Kai“?** A (behutsam), B (Strand), C (die mutigste) oder die erste. Man kann auch mischen, zum Beispiel „B, aber ohne Rassel“ oder „A mit dem Pfeifen aus C“.
-    - Das Pfeifen in C ist Geschmackssache: Es kommt nur im fröhlichen Teil vor und lässt sich einzeln weglassen.
+    - **„Mit Schwung“ oder „Gemütlich“?** Dasselbe Stück in zwei Tempi, neu vom Original aus. Selbst entschieden: Bass und Rassel sind wie in Mangoschatten und kommen nach und nach dazu; statt des traurigen Teils
+      in Moll steht der fröhliche aus Fassung C, erst mit Marimba, am Schluss gepfiffen.
     - Passen Wellen und Möwen? Magst du die vier kurzen Klänge lieber als die jetzigen?
     - Ich kann nicht hören, nur messen: Lautstärke, Schleife, Höhen und Anschlag stimmen, über den Geschmack weiß ich nichts.
 

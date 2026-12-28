@@ -1,6 +1,6 @@
 // Hörprobe nur für Nikolas (…/?musik), nirgends verlinkt. In der App selbst ist davon nichts eingebaut.
 import { useEffect, useRef, useState } from 'react'
-import { KAI, KLAENGE, type Klang, type Regler, spielerBauen, STUECKE, type Stueck } from './spieler'
+import { FRUEHER, KAI, KLAENGE, type Klang, type Regler, spielerBauen, STUECKE, type Stueck } from './spieler'
 import './hoerprobe.css'
 
 const REGLER: [Regler, string][] = [['musik', 'Musik'], ['wellen', 'Wellen'], ['moewen', 'Möwen']]
@@ -41,11 +41,12 @@ export default function Hoerprobe() {
     <main className="hoerprobe">
       <h1>Hörprobe</h1>
       <p>Nur für dich, die Seite ist nirgends verlinkt. In der App ist noch nichts davon eingebaut.</p>
-      <h2>Morgens am Kai, drei neue Fassungen</h2>
-      <p>Tipp während der Musik auf eine andere Fassung: Sie macht an derselben Stelle weiter. Die ersten 20 Sekunden haben überall dieselbe Melodie, danach gehen sie auseinander.</p>
+      <h2>Morgens am Kai, neu vom Original aus</h2>
+      <p>Die Ukulele ist dieselbe wie im Original. Die Melodie spielt jetzt die Marimba aus Mangoschatten, dazu Bass, Rassel und eine Hand auf dem Holz. Zum Schluss pfeift jemand die fröhliche Melodie.</p>
+      <p>Tipp während der Musik auf eine andere Fassung: Sie macht im selben Takt weiter.</p>
       {KAI.map(knopf)}
       <h2>Die anderen zwei Stücke</h2>
-      {(Object.keys(STUECKE) as Stueck[]).filter((s) => !KAI.includes(s)).map(knopf)}
+      {(Object.keys(STUECKE) as Stueck[]).filter((s) => !KAI.includes(s) && !FRUEHER.includes(s)).map(knopf)}
       <h2>Meer</h2>
       <button className="hp-stueck" aria-pressed={meer} onClick={meerUm}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{meer ? <path d="M7 5h4v14H7zM13 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}</svg>
@@ -63,6 +64,10 @@ export default function Hoerprobe() {
         {(Object.keys(KLAENGE) as Klang[]).map((k) => <button key={k} onClick={() => versuchen(holen().klang(k))}>{KLAENGE[k]}</button>)}
       </div>
       {fehler && <p role="alert">Das hat gerade nicht geladen. Prüf die Verbindung und tipp noch einmal.</p>}
+      <details className="hp-frueher">
+        <summary>Frühere Versuche (A, B, C)</summary>
+        {FRUEHER.map(knopf)}
+      </details>
     </main>
   )
 }

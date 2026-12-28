@@ -3,16 +3,19 @@ const ORDNER = `${import.meta.env.BASE_URL}hoerprobe/`
 /** Vor und hinter der Schleife liegt sie noch einmal: Die komprimierte Datei darf dort ungenau sein (RAND in scripts/musik/bauen.mjs) */
 const RAND = 0.25
 export const STUECKE = {
-  'kai-a': { name: 'A · Behutsam', dauer: 102.857, text: 'Das Stück, das du kennst, nur weicher angeschlagen. Dazu ein fröhlicher zweiter Teil und ein helles Ende.' },
-  'kai-b': { name: 'B · Am Strand', dauer: 102.857, text: 'Wie A, dazu locker geschlagene Ukulele, eine weiche Gitarre, Rassel und federnder Bass.' },
-  'kai-c': { name: 'C · Barfuß', dauer: 102.857, text: 'Die mutigste: mehr Schwung, eine Hand auf dem Holz, und im fröhlichen Teil pfeift jemand mit.' },
-  morgen: { name: 'Morgens am Kai, bisher', dauer: 68.571, text: 'Die erste Fassung zum Vergleich.' },
-  mittag: { name: 'Mangoschatten', dauer: 67.2, text: 'Marimba vorn, der Bass tänzelt, die Ukulele tupft dazwischen. Das munterste der drei.' },
-  abend: { name: 'Letzte Fahrt', dauer: 75.789, text: 'Gitarre im Dreivierteltakt, ohne Schlagwerk. Ruhig, für den Abend.' },
+  'kai-schwung': { name: 'Mit Schwung', dauer: 110, tempo: 96, text: 'Fast so flott wie Mangoschatten.' },
+  'kai-gemuetlich': { name: 'Gemütlich', dauer: 120, tempo: 88, text: 'Genau dasselbe Stück, nur etwas langsamer, näher am Original.' },
+  morgen: { name: 'Das Original', dauer: 68.571, tempo: 84, text: 'Die erste Fassung mit der Kalimba, zum Vergleich.' },
+  'kai-a': { name: 'A · Behutsam', dauer: 102.857, tempo: 84, text: 'Weicher angeschlagen.' },
+  'kai-b': { name: 'B · Am Strand', dauer: 102.857, tempo: 84, text: 'Geschlagene Ukulele, Gitarre, Rassel.' },
+  'kai-c': { name: 'C · Barfuß', dauer: 102.857, tempo: 84, text: 'Mit dem Pfeifen.' },
+  mittag: { name: 'Mangoschatten', dauer: 67.2, tempo: 100, text: 'Marimba vorn, der Bass tänzelt, die Ukulele tupft dazwischen. Das munterste der drei.' },
+  abend: { name: 'Letzte Fahrt', dauer: 75.789, tempo: 76, text: 'Gitarre im Dreivierteltakt, ohne Schlagwerk. Ruhig, für den Abend.' },
 } as const
 export type Stueck = keyof typeof STUECKE
-/** Fassungen desselben Stücks, gleich schnell: Beim Umschalten geht es an derselben Stelle weiter */
-export const KAI: Stueck[] = ['kai-a', 'kai-b', 'kai-c', 'morgen']
+/** Fassungen desselben Stücks: Beim Umschalten geht es im selben Takt weiter, auch wenn das Tempo anders ist */
+export const KAI: Stueck[] = ['kai-schwung', 'kai-gemuetlich', 'morgen']
+export const FRUEHER: Stueck[] = ['kai-a', 'kai-b', 'kai-c']
 export type Regler = 'musik' | 'wellen' | 'moewen'
 export const KLAENGE = { richtig: 'Richtig', falsch: 'Falsch', geschafft: 'Lektion geschafft', halt: 'Halt erreicht' } as const
 export type Klang = keyof typeof KLAENGE
@@ -109,13 +112,15 @@ export function spielerBauen(werte: Record<Regler, number>) {
       await c.resume()
       const b = await holen(s)
       if (gewuenscht !== s) return
-      const { dauer } = STUECKE[s]
+      const { dauer, tempo } = STUECKE[s]
       const wann = c.currentTime + 0.05
       const g = c.createGain()
       g.connect(weg.musik)
-      if (laeuft && KAI.includes(s) && KAI.includes(laeuft.s)) {
-        // Dieselbe Stelle, kurz überblendet, ohne Pause
-        const stelle = ((wann - laeuft.beginn) % STUECKE[laeuft.s].dauer) % dauer
+      const verwandt = [...KAI, ...FRUEHER]
+      if (laeuft && verwandt.includes(s) && verwandt.includes(laeuft.s)) {
+        // Derselbe Takt, kurz überblendet, ohne Pause
+        const alt = STUECKE[laeuft.s]
+        const stelle = ((((wann - laeuft.beginn) % alt.dauer) * alt.tempo) / tempo) % dauer
         ausklingen(wann, 0.03)
         g.gain.setValueAtTime(0, wann)
         g.gain.setTargetAtTime(1, wann, 0.03)

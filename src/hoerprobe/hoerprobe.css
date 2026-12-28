@@ -14,3 +14,5 @@
 .hp-stueck > span { flex: 1; min-width: 0; }
 .hp-weg { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--linie, #e5dcc8); overflow: hidden; }
 .hp-weg i { display: block; height: 100%; background: var(--meer); }
+.hp-frueher { margin-top: 30px; }
+.hp-frueher summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--meer); font-weight: 600; }

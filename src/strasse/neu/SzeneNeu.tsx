@@ -793,6 +793,14 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     }
     let schnellBis = 0
     for (const t of zeiten) if (Math.abs(bei(t).v) * welt.s > 0.3) schnellBis = t
+    // Die letzten paar Punkte sieht man kaum noch, sie dauern aber fast eine halbe Sekunde: Die Seite darunter zeigt den neuen Halt schon jetzt
+    const fastDa = zeiten.find((t) => Math.abs(bei(t).rest) * welt.s < 3 && Math.abs(bei(t).v) * welt.s < 0.05) ?? dauer
+    const bald = window.setTimeout(() => {
+      const { fertig } = q
+      if (!fertig || Math.abs(ziel - xHalt(welt, q.blick)) > 1) return
+      q.fertig = null
+      fertig()
+    }, Math.max(0, t0 + fastDa - performance.now()))
     saustNoch(t0 + schnellBis - performance.now())
     // Rollt sie nur noch aus, kommt nebenbei schon der übernächste Halt dran: Der nächste Wisch beginnt oft, bevor sie steht
     const voraus = window.setTimeout(() => zeichner.wischt('langsam', Math.max(0, Math.min(letzter, Math.round(ziel / welt.abstand)))), Math.max(0, t0 + schnellBis - performance.now()))
@@ -803,6 +811,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       ende() {
         window.clearTimeout(uhr)
         window.clearTimeout(voraus)
+        window.clearTimeout(bald)
         const { k } = bei(performance.now() - t0)
         q.flug = null
         saustNoch(-1e3)
@@ -845,6 +854,7 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
       zeichne(ziel, q.jeep)
       ende()
       zeichne(ziel, q.jeep)
+      const { fertig } = q
       q.fertig = null
       fertig?.()
       if (!q.faehrt) zeichner.wischt(false, q.blick)

@@ -5,6 +5,7 @@ Nur Offenes und Regeln. Das Protokoll je Station (Qualitätsrunde und Teil 1, be
 ## Offen (Stand 2026-12-28)
 - Ladebild: Der Fortschritt ist im Standbild nur an der Zahl der hellen Strahlen zu erkennen; blasse Strahlen auf Rot sind eher schwach.
 - Ablauf `wischen` kann unter voller Last beim Laden des Teststands scheitern; allein wiederholen, dann ist er grün.
+- Wischen in Safari: Bei drei Sprüngen im Halbsekundentakt fehlte im Simulator für ein Bild unten links ein Stück Wiese (29.12., gefilmt). Ob Tests so etwas sehen: nein, nur ein Film im Simulator (Safari malt verspätet, im Aufbau der Seite stimmt alles).
 - Die Rauchfahne des Kanlaon reicht an manchen Halten bis vor Sonne oder Mond; einzelne Sterne liegen auf dünnen Wolken.
 - Tiefe weiße Wolken vor den Bergen lesen sich aus der Ferne ein wenig wie Schnee.
 - Start vom Homescreen (am 28.12. im Simulator rund 20 Starts gefilmt, auf dem echten iPhone nicht geprüft): Was vor dem ersten Bild der Seite liegt, macht iOS allein.

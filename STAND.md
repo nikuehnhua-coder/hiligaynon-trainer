@@ -7,6 +7,7 @@ Auftrag mit Messwerten: `auftraege-archiv/AUFTRAG-NACHT-2.md`, selbst Entschiede
 - **Wischen** ohne Hänger beim Nachladen, **Boote, Leinen, Fahnen, Wäsche** schaukeln weich, **Startanimation** beginnt hell und läuft auf dem Grafikchip, **Profil-Kopfzeile** steht fest.
 - **Klänge in der ganzen App**, passend zur Musik, dazu Umgebung je Halt. Drei Schalter (Klänge, Musik, Umgebung), alles zum Anhören auf `…/?musik`. Aufbau: `AUFBAU.md`.
 - **Kleinigkeiten:** Suche, neue Wörter aus Sets, Sprache beim ersten Start, Erinnerung an die Sicherung, 138 englische Bedeutungen (`data/ENGLISCH-GEGLAETTET.md`), Himmel über dem Lektionsende, drei Bildfehler.
+- **Nachgebessert am 29.12. vormittags** (von ihm gemeldet): Der Jeepney blieb nach dem Wischen am Bildschirm stehen und sprang dann weg; der Stau tauchte auf dem Rückweg verspätet auf. Beides behoben, neuer Test `wischen.mjs haften`.
 - **Messseite** auf dem Handy: `…/?messen`, vom Homescreen über Profil → Zahnrad → Straße.
 - **Nicht geprüft:** echtes iPhone, echtes Android, wie die Klänge wirklich klingen. Der Start ist, wenn die App noch im Speicher lag, rund eine halbe Sekunde länger als vorher.
 - **Gemessen:** in Ruhe etwas mehr als vorher (Last 5,2 → 6,4 %, Speicher 385 → 410 MB, am Mac), Obergrenzen eingehalten. Ob das iPhone kühl bleibt, muss er bestätigen.

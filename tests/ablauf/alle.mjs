@@ -10,6 +10,7 @@ const ablaeufe = [
   ['grenzen.mjs'],
   ['linienwechsel.mjs'],
   ['wischen.mjs', 'bedienung'],
+  ['wischen.mjs', 'haften'],
   ['wischen.mjs', 'zwanzig'],
   ['wischen.mjs', 'zwanzig-stau'],
   ['intro.mjs'],

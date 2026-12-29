@@ -448,6 +448,9 @@ const Weite = ({ welt, f }: { welt: Welt; f: number }) => {
   const [a, b] = [-(Math.max(0, -welt.abschnitte.reduce((m, t) => Math.min(m, t.von), 0)) * Math.max(1, f) + welt.breite) * welt.s, ((welt.stationen.length - 1) * welt.abstand * f + welt.rand + welt.breite) * welt.s]
   return <div className="neu-weite" aria-hidden="true" style={{ left: Math.round(a), width: Math.round(b - a) }} />
 }
+/** Dieselbe Linie für kleine Ebenen am Jeepney (Stau, Leute davor, Lichter), nur bis zu den beiden Nachbarhalten. Ohne sie wirft Safari ihr Bild weg, sobald man
+ *  einen Halt weiter ist, und malt es erst nach der Fahrt zurück wieder: Der Stau tauchte dann verspätet auf (29.12.2026, im Simulator gefilmt) */
+const Naehe = ({ welt, x }: { welt: Welt; x: number }) => <div className="neu-weite" aria-hidden="true" style={{ left: Math.round((x - welt.abstand) * welt.s), top: Math.round((JEEP_Y - welt.oben) * welt.s), width: Math.round(2 * welt.abstand * welt.s) }} />
 /** `fenster` = Kamerabereich in Halten, dessen Abschnitte gezeichnet sind */
 const Kulisse = memo(function Kulisse({ welt, fernsicht, weite, fenster, anmelden, teil, nacht, still, tief = false }: { welt: Welt; fernsicht?: Ref<FernsichtGriff>; weite?: Ref<WeiteGriff>; fenster: [number, number]; anmelden: Anmelden; teil: 'hinten' | 'vorn'; nacht: boolean; still: boolean; tief?: boolean }) {
   const n = welt.stationen.length
@@ -792,7 +795,8 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
     const laeufe: Animation[] = []
     for (const [el, l] of reihen) {
       // Leere Ebenen (kein Stau, kein Rauch) kann der Grafikchip nicht übernehmen: Der Browser rechnete sie sonst bei jedem Bild selbst weiter
-      if (el === rauchBild.current ? !abgas.current?.lebt : !el.querySelector('svg, canvas')) continue
+      // Der Jeepney und sein Licht sind selbst ein Bild: Sie müssen immer mit, sonst bleiben sie am Bildschirm stehen und springen am Ende weg
+      if (el === rauchBild.current ? !abgas.current?.lebt : !el.matches('svg, canvas') && !el.querySelector('svg, canvas')) continue
       const blendet = l.some((x) => x.da !== undefined && x.da !== l[0].da)
       if (l.every((x) => (x.da ?? 1) < 0.004) || (!blendet && l.every((x) => x.transform === l[0].transform))) continue
       if (l[0].da !== undefined && el.style.visibility !== 'visible') el.style.visibility = 'visible'
@@ -1208,18 +1212,18 @@ export function SzeneNeu({ halte, linie, position, blick = position, onAngekomme
           <div ref={anmelden('verkehr', 1)} className="neu-ebene">
             {zb && zusatz?.verkehr ? bereit && zusatz.verkehr(zb) : still === undefined && bereit && <Verkehr stationen={stationen} linie={landschaftVon(linie)} abstand={welt.abstand} halb={welt.breite / 2} s={welt.s} oben={welt.oben - RAND_OBEN_PX / welt.s} nacht={licht.lampen > 0.7} kamera={kameraJetzt} neu={neu} />}
           </div>
-          {zb && zusatz?.hinten && <div ref={anmelden('stau', 1)} className="neu-ebene">{bereit && zusatz.hinten(zb)}</div>}
+          {zb && zusatz?.hinten && <div ref={anmelden('stau', 1)} className="neu-ebene"><Naehe welt={welt} x={xHalt(welt, position)} />{bereit && zusatz.hinten(zb)}</div>}
           <svg ref={rauchBild} className="neu-ebene" style={{ left: RAND_SEITE_PX, top: RAND_OBEN_PX, overflow: 'visible' }} width={welt.breite * welt.s} height={welt.hoehePx} viewBox={`0 0 ${welt.breite} ${welt.hoehePx / welt.s}`} aria-hidden="true">
             <g ref={rauchKamera}><AbgasWolken ref={rauchRef} /></g>
           </svg>
           {jeepney !== 'weg' && <svg ref={jeepEbene} className="neu-ebene jeep" style={{ filter: 'var(--bild)' }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true">
             <Jeepney route={(halte[0]?.schild ?? '').toUpperCase()} />
           </svg>}
-          {zb && zusatz?.davor && <div ref={anmelden('davor', 1)} className="neu-ebene">{bereit && zusatz.davor(zb)}</div>}
+          {zb && zusatz?.davor && <div ref={anmelden('davor', 1)} className="neu-ebene"><Naehe welt={welt} x={xHalt(welt, position)} />{bereit && zusatz.davor(zb)}</div>}
           {/* Dunst der Tageszeit liegt über Häusern, Verkehr und Jeepney gleich; erst darüber kommen seine Lampen */}
           {licht.dunst > 0.004 && <div className="neu-hauch" style={{ background: licht.hauch, opacity: licht.dunst }} />}
           {nacht && jeepney !== 'weg' && <svg ref={jeepLicht} className="neu-ebene jeep neu-lichter" style={{ opacity: licht.lampen }} width={240 * js} height={134 * js} viewBox="-125 -126 240 134" aria-hidden="true"><JeepLicht /></svg>}
-          {zb && zusatz?.lichter && <div ref={anmelden('stau-lichter', 1)} className="neu-ebene neu-lichter">{bereit && zusatz.lichter(zb)}</div>}
+          {zb && zusatz?.lichter && <div ref={anmelden('stau-lichter', 1)} className="neu-ebene neu-lichter"><Naehe welt={welt} x={xHalt(welt, position)} />{bereit && zusatz.lichter(zb)}</div>}
           <div style={{ filter: hell }}><Schilder teil="tafel" nacht={nacht} welt={welt} halte={halte} fenster={fenster} anmelden={anmelden} onHalt={onHalt} /></div>
           <Kulisse welt={welt} fenster={fenster} anmelden={anmelden} teil="vorn" key={`v${spaet}`} nacht={nacht} still={still !== undefined} />
           {/* Abendorte: Auch Strand und Meer bekommen das warme Licht des Himmels */}

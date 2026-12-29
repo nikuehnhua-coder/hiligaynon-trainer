@@ -1,5 +1,5 @@
 // Durch die Halte wischen: Finger, Maus und Trackpad; Enden der Linie, Schilder, Stau, Linienwechsel. Nirgends darf die Straße leer sein.
-//   node tests/ablauf/wischen.mjs [bedienung|zwanzig|zwanzig-stau]: drei unabhängige Teile. GERAET=iphone|d1280: nur eins davon.
+//   node tests/ablauf/wischen.mjs [bedienung|zwanzig|zwanzig-stau|haften]: vier unabhängige Teile. GERAET=iphone|d1280: nur eins davon.
 //   Höchstens zwei Browser zugleich. Stillstand streng messen: GRENZE=700, allein und bei ruhigem Mac
 import { lernstand } from '../daten/lesen.mjs'
 import { laden, laufen } from './gemeinsam.mjs'
@@ -48,8 +48,48 @@ const finger = (seite, { x, y = 230, dx, dy = 0, ms, halten = 0, ziel }) => seit
   return unterwegs
 }, { x, y, dx, dy, ms, halten, ziel })
 
+/** Alles auf Höhe der Straße (Jeepney, sein Licht, Verkehr, Schilder) läuft in jedem Bild genau mit der Häuserzeile mit, unter dem Finger und auf der Fahrt danach.
+ *  Am 29.12.2026 blieb der Jeepney nach dem Loslassen am Bildschirm stehen und sprang erst am Ende weg. */
+async function haften({ kontext, pruefe, url, breite }) {
+  for (const [wann, stunde] of [['tags', 12], ['nachts', 22]]) {
+    const seite = await kontext.newPage()
+    // Uhr der Seite auf eine feste Tageszeit stellen (als Text, damit die Regel gegen geänderte Grundfunktionen hier nicht greift)
+    await seite.addInitScript({ content: `Date.prototype.getHours = () => ${stunde}` })
+    await seite.goto(url)
+    await seite.waitForSelector('.neu-laden.weg', { state: 'attached' })
+    await seite.waitForTimeout(1800)
+    for (const [weg, dx] of [['weg vom Jeepney', -90], ['zurück zu ihm', 90]]) {
+      await seite.evaluate(() => {
+        const x = (e) => new DOMMatrix(getComputedStyle(e).transform).m41
+        const bild = document.querySelector('.linien-bild:not(.alt)') ?? document
+        const mitte = bild.querySelector('.neu-e-mitte')
+        const mit = [...bild.querySelectorAll('.neu-ebene.jeep')].map((e, i) => [i ? 'Licht des Jeepneys' : 'Jeepney', e])
+        const m = window.haft = { bilder: 0, jeeps: mit.length, weit: 0, ab: {}, laeuft: true }
+        const [m0, start] = [x(mitte), mit.map(([, e]) => x(e))]
+        const f = () => {
+          const d = x(mitte) - m0
+          m.bilder += Math.abs(d) > 3
+          m.weit = Math.max(m.weit, Math.abs(d))
+          mit.forEach(([n, e], i) => { m.ab[n] = Math.max(m.ab[n] ?? 0, Math.abs(x(e) - start[i] - d)) })
+          if (m.laeuft) requestAnimationFrame(f)
+        }
+        f()
+      })
+      await finger(seite, { x: breite * (dx < 0 ? 0.7 : 0.3), dx, ms: 110 })
+      await seite.waitForTimeout(2600)
+      const m = await seite.evaluate(() => { window.haft.laeuft = false; return window.haft })
+      pruefe(m.weit > 200 && m.bilder > 10, `${wann}, ${weg}: Die Straße fährt nicht (${Math.round(m.weit)} Punkte, ${m.bilder} Bilder)`)
+      pruefe(m.jeeps === (stunde === 12 ? 1 : 2), `${wann}: ${m.jeeps} Ebenen am Jeepney`)
+      // Zwei Punkte Spielraum: Die Häuserzeile rastet je Halt auf ganze Bildpunkte ein
+      for (const [n, a] of Object.entries(m.ab)) pruefe(a < 2.5, `${wann}, ${weg}: ${n} löst sich bis zu ${Math.round(a)} Punkte von der Straße`)
+    }
+    await seite.close()
+  }
+}
+
 const teil = process.argv[2] ?? 'bedienung'
-await laufen(`wischen-${teil}`, { bedienung: 4196, zwanzig: 4197, 'zwanzig-stau': 4198 }[teil], process.env.GERAET ? [process.env.GERAET] : ['iphone', 'd1280'], async ({ seite, bild, pruefe, geraet }) => {
+await laufen(`wischen-${teil}`, { bedienung: 4196, zwanzig: 4197, 'zwanzig-stau': 4198, haften: 4199 }[teil], process.env.GERAET ? [process.env.GERAET] : ['iphone', 'd1280'], async ({ seite, kontext, bild, pruefe, geraet, url }) => {
+  if (teil === 'haften') return haften({ kontext, pruefe, url, breite: seite.viewportSize().width })
   const iphone = geraet === 'iphone'
   const [b, y] = [seite.viewportSize().width, 230]
   await seite.waitForSelector('.neu-laden.weg', { state: 'attached' })
